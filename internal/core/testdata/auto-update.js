@@ -5,7 +5,7 @@ let calls = 0, installs = 0, finish, cancelInstall, onProgress;
 window.runtime = { EventsOn(event, handler) { if (event === 'progress') onProgress = handler; } };
 if (scenario === 'cached' || scenario === 'upgraded') localStorage.setItem('updateCheck', JSON.stringify(cached));
 if (scenario === 'disabled') localStorage.setItem('autoCheckUpdates', 'off');
-window.go = { main: { App: {
+window.go = { app: { App: {
   GetVersion: async () => scenario === 'upgraded' ? '4.2.2' : '4.2.1',
   UpdateWindowReady() {},
   GetStatus: async () => scenario === 'installing'

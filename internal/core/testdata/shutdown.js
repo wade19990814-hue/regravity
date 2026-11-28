@@ -9,7 +9,7 @@ function failIfRequested() {
   if (err) throw err;
 }
 
-window.go = {main: {App: {
+window.go = {app: {App: {
   GetVersion: async () => 'test',
   GetStatus: async () => ({
     AppDir: 'C:/Antigravity', AppVersion: '2.33.0', ...installed,

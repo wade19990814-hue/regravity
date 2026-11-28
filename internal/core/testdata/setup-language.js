@@ -1,5 +1,5 @@
 localStorage.setItem('autoCheckUpdates', 'off');
-window.go = {main: {App: {
+window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
   GetStatus: async () => ({AppDir: 'D:/Antigravity', AppVersion: 'test', CurrentLanguage: 'en'}),

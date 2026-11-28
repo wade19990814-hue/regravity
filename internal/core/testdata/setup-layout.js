@@ -2,7 +2,7 @@ localStorage.setItem('autoCheckUpdates', 'off');
 localStorage.setItem('setupLanguage', 'zh-CN');
 let onProgress, cancelInstall;
 window.runtime = {EventsOn(event, handler) { if (event === 'progress') onProgress = handler; }};
-window.go = {main: {App: {
+window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
   GetStatus: async () => ({

@@ -12,7 +12,7 @@ This portable Windows tool localizes the Antigravity desktop interface and adds 
 
 ## Project documentation
 
-- `README.md` is the default English guide. Start with what the tool does, where to download it, and how to apply and restore settings. Keep affected language guides in sync. State the verified client version near the download and put missing-runtime help under troubleshooting.
+- `README.md` is the default English guide. Start with what the tool does, where to download it, and how to apply and restore settings. Keep affected language guides in `docs/i18n/` in sync. State the verified client version near the download and put missing-runtime help under troubleshooting.
 - Write steps in the guide’s language. When the setup tool uses a different language, describe the control by its action or location and give the original label beside the screenshot if needed. Display compact screenshots and short command or build sections inline.
 - When shortening a guide, preserve its three disclaimer clauses on affiliation, trademark ownership, and scope of use.
 - The GitHub About description should identify the app, platform, and main uses in one short sentence.

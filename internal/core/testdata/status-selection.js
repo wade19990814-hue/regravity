@@ -6,7 +6,7 @@ const status = (dir, version) => ({
 });
 let finishDetection;
 let chooseDirectory;
-window.go = {main: {App: {
+window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
   GetStatus: () => new Promise(resolve => { finishDetection = resolve; }),

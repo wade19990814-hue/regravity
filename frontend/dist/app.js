@@ -246,7 +246,7 @@
   });
 
   function backend() {
-    return window.go && window.go.main && window.go.main.App ? window.go.main.App : null;
+    return window.go?.app?.App ?? null;
   }
 
   const accountsPanel = createAccountsPanel({

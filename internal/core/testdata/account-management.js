@@ -9,7 +9,7 @@ const state = {canRemoveSelectedService:true,disabledProviders:[],customServices
   sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
 const actions = [];
 let firstList = true;
-window.go = {main: {App: {
+window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
   GetLocales: async () => [],

@@ -1,11 +1,16 @@
 package main
 
 import (
+	"embed"
 	"fmt"
 	"os"
 
+	"regravity/internal/app"
 	"regravity/internal/core"
 )
+
+//go:embed assets/patches
+var patchesFS embed.FS
 
 // One binary is both the windowed app and the command line tool. The locale
 // store is built once and shared, so a window click and a console command can
@@ -23,9 +28,9 @@ func main() {
 	}
 	svc := core.NewService(store)
 	if len(os.Args) > 1 {
-		os.Exit(runCLI(svc, os.Args[1:]))
+		os.Exit(app.RunCLI(svc, os.Args[1:]))
 	}
 
 	// The GUI is the default entry point; the CLI lives in the same binary.
-	runWails(svc)
+	app.RunGUI(svc)
 }
