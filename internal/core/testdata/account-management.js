@@ -45,8 +45,10 @@ window.go = {main: {App: {
       const custom = selection.custom || state.selectedCustom;
       const target = {google:action === 'google-add-copy' ? 'school' : 'desktop', ...selection,models:[...selection.models,...custom.map(id => 'custom:'+id)]};
       if (action === 'google-add-copy') check('Google copy choice keeps account label', value, 'School');
-      setTimeout(() => Object.assign(state, {instanceId:action, runningGoogle:target.google, runningModels:target.models,
-        runningExecutor:target.executor, selectedModels:selection.models, selectedCustom:custom, available:[], googleDelivery:'copied'}), 650);
+      const onboarding = action === 'google-add-copy';
+      setTimeout(() => Object.assign(state, {instanceId:action, runningGoogle:target.google, runningModels:onboarding ? [] : target.models,
+        runningExecutor:target.executor, executor:target.executor, selectedModels:selection.models, selectedCustom:custom, available:[],
+        catalogueError:onboarding ? 'HTTP 401' : '', serviceReady:!onboarding, googleDelivery:onboarding ? 'copied' : ''}), 650);
       return structuredClone({...state, target});
     }
     if (action === 'switch') state.accounts.forEach(row => {row.active = row.id === value;});
@@ -133,12 +135,16 @@ verify(async () => {
   await click(el('subscriptionBulk').querySelector('button'));
   check('selection keeps earlier model hidden by filter and selected custom model', el('pendingModel').textContent.includes('3'), true);
   check('choosing alone does not apply', actions.includes('select-models'), false);
+  await click('executor');
+  await click('modelList');
+  check('refresh preserves the pending executor choice', el('executor').checked, true);
   await click('modelSave');
   check('old process cannot confirm applied models', el('modelStatus').textContent.includes('已应用模型'), false);
   await settle(2000);
   check('both models persisted in one operation', state.selectedModels.join(','), 'test-model-1,test-model-6');
   check('manual custom model shares the same apply operation',state.selectedCustom.join(','),'custom-id');
   check('batch apply sends one restart-capable operation', actions.filter(a => a === 'select-models' || a === 'restart').length, 1);
+  check('the refreshed executor choice was applied', state.executor, true);
   check('catalog restored after restart', el('modelChoices').children.length, 8);
   check('both applied models stay checked', el('modelChoices').querySelectorAll(':checked').length, 2);
   check('no redundant apply action for the current model', hidden('modelApply'), true);
@@ -150,6 +156,7 @@ verify(async () => {
   await click('copyLoginLink');
   await settle(2000);
   check('copy is confirmed after native delivery', el('modelStatus').textContent.includes('已复制'), true);
+  check('a pending Google login is independent of model discovery', el('modelStatus').textContent.includes('401'), false);
   await click('modelDisable');
   check('disabling hides management controls', hidden('modelFields'), true);
   await click('closeModels');

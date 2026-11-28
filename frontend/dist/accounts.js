@@ -5,7 +5,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
   let tab = 'accounts', draft = null, confirmAction, loginAction;
-  let customDraft = null, editingService;
+  let customDraft = null, executorDraft = null, editingService;
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
   const needsUpdate = () => state && !state.offline && (!state.instanceId || typeof state.catalogueError !== 'string');
@@ -117,7 +117,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const chosen = draft || new Set(installed);
     const executor = el('executor');
     executor.disabled = busy || !chosen.size;
-    if (!chosen.size) executor.checked = false;
+    executor.checked = chosen.size > 0 && (executorDraft ?? !!state?.executor);
     const installedCustom = state?.selectedCustom || [];
     const selected = customDraft || new Set(installedCustom);
     const pending = chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
@@ -259,9 +259,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     syncChoice();
   }
   function render(value) {
-    if (state?.accounts?.find(a => a.active)?.id !== value?.accounts?.find(a => a.active)?.id) draft = null;
+    if (!value || state?.accounts?.find(a => a.active)?.id !== value?.accounts?.find(a => a.active)?.id) {
+      draft = null; executorDraft = null;
+    }
     state = value;
-    el('executor').checked = !!value?.executor;
     if (online()) { drawAccounts(); drawModels(); }
     controls();
   }
@@ -301,6 +302,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const changingFeature = action === 'enable' || action === 'disable';
     const chatAuth = ['add','login'].includes(action);
     const googleAdd = ['google-add','google-add-copy'].includes(action);
+    const googleChange = googleAdd || action === 'google-switch';
     const applying = action === 'select-models';
     const copied = label('登录链接已复制。请粘贴到本机要使用的浏览器中完成登录。','Link copied. Paste it into your preferred browser on this computer to sign in.');
     let poll, checking = false, cancelled = false;
@@ -361,23 +363,23 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         let confirmed = false;
         for (let i = 0; i < (action === 'google-add-copy' ? 60 : 20) && valid(); i++) {
           result = await call('status', 'delivery');
-          if (restarting && result.instanceId && result.instanceId !== instanceId && result.catalogueError) throw Error(result.catalogueError);
-          confirmed = !result.offline && (!restarting || (target && result.instanceId && result.instanceId !== instanceId &&
-            result.serviceReady && result.runningGoogle === target.google && result.runningExecutor === target.executor &&
-            JSON.stringify(result.runningModels) === JSON.stringify(target.models)));
+          const newProfile = target && result.instanceId && result.instanceId !== instanceId && result.runningGoogle === target.google;
+          if (applying && newProfile && result.catalogueError) throw Error(result.catalogueError);
+          confirmed = !result.offline && (!restarting || (newProfile && (googleChange || (result.serviceReady &&
+            result.runningExecutor === target.executor && JSON.stringify(result.runningModels) === JSON.stringify(target.models)))));
           if (confirmed && (action !== 'google-add-copy' || ['copied','failed'].includes(result.googleDelivery))) break;
           await wait(500);
         }
         if (valid() && restarting && !confirmed) throw Error(label('设置已保存，尚未确认新进程已载入。请重启 Antigravity 后刷新状态。',
           'Settings saved. The new instance has not confirmed them. Restart Antigravity and refresh status.'));
-        if (valid() && action === 'google-add-copy' && confirmed && result.googleDelivery === 'pending')
+        if (valid() && action === 'google-add-copy' && confirmed && !['copied','failed'].includes(result.googleDelivery))
           throw Error(label('已切换 Google 账号，仍在等待登录链接。请在 Antigravity 中开始登录。',
             'Google profile switched. Start sign-in in Antigravity to copy the link.'));
       }
       if (!valid()) return;
       if (['switch','logout','select-models'].includes(action)) {
         draft = null; el('modelFilter').value = '';
-        if (applying) customDraft = null;
+        if (applying) { customDraft = null; executorDraft = null; }
       }
       if (applying && result.sharing && !result.available.length) {
         render(result);
@@ -390,7 +392,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + (result.selectedModels.length + result.selectedCustom.length);
-      notice([message, result.warning, result.catalogueError].filter(Boolean).join(' · '));
+      notice([message, result.warning, googleChange ? '' : result.catalogueError].filter(Boolean).join(' · '));
     } catch (error) {
       if (!valid()) return;
       if (changingFeature) showOperationError(label('应用失败','Could not apply settings'), error, force ? null : () => run(action, '', true));
@@ -409,7 +411,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('accountsDetail').textContent = st ? (st.AccountModels ? label('已启用','On') : label('未启用','Off')) : '';
   }
   function toggle(open) {
-    customDraft = null;
+    customDraft = null; executorDraft = null;
     epoch++; busy = false; state = null; draft = null;
     el('modelFilter').value = '';
     el('managerMenu').open = false;
@@ -467,7 +469,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       event.preventDefault(); el('modelFilter').value = ''; drawModels();
     }
   };
-  el('executor').onchange = syncChoice;
+  el('executor').onchange = () => { executorDraft = el('executor').checked; syncChoice(); };
   el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked}));
   return {
     statusChanged(st) {
