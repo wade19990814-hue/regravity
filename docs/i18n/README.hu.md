@@ -44,9 +44,9 @@ Ha a modell több gondolkodási szintet támogat, a modell menüjében megjeleni
 
 > Őrizze meg az első alkalmazáskor létrejövő `resources/app.asar.clean-backup` fájlt. A Regravity ebből állítja vissza az eredeti alkalmazást.
 
-### Fiókok és modellek
+### Szolgáltatók és modellek
 
-A Regravity ebből az ágból fordított változatában nyissa meg a **Fiókok és modellek** részt, és engedélyezze a funkciót az Antigravity 2.36.0 Windows x64-es verziójához. Google- vagy ChatGPT-fiók hozzáadásakor megnyithatja az alapértelmezett böngészőt, vagy bemásolhatja a bejelentkezési hivatkozást egy másik böngészőbe ezen a gépen. Jelölje be a kívánt modelleket, és alkalmazza a választást. Az újraindítás után az Antigravity csevegőmenüjében válthat közöttük. Ha a Google-fiókja hozzáfér az Orchestratorhoz, a tervezést a Neonra, a végrehajtást pedig a GPT-re bízhatja. Minden Google-fiók ugyanazokat a helyi projekteket és beszélgetési előzményeket használja.
+A Regravity ebből az ágból fordított változatában nyissa meg a **Szolgáltatók és modellek** részt, és engedélyezze a funkciót az Antigravity 2.36.0 Windows x64-es verziójához. Google- vagy ChatGPT-fiók hozzáadásakor megnyithatja az alapértelmezett böngészőt, vagy bemásolhatja a bejelentkezési hivatkozást egy másik böngészőbe ezen a gépen. Jelölje be a kívánt modelleket, és alkalmazza a választást. Az újraindítás után az Antigravity csevegőmenüjében válthat közöttük. Ha a Google-fiókja hozzáfér az Orchestratorhoz, a tervezést a Neonra, a végrehajtást pedig a GPT-re bízhatja. Minden Google-fiók ugyanazokat a helyi projekteket és beszélgetési előzményeket használja.
 
 ## PowerShell
 

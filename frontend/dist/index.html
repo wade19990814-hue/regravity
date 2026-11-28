@@ -88,7 +88,7 @@
         </label>
         <button class="feature-setting feature-link" id="openModels" aria-controls="modelsPanel" aria-expanded="false">
           <span class="feature-symbol account-symbol" aria-hidden="true"></span>
-          <span data-en="Accounts and models">账号与模型</span><span class="setting-detail" id="accountsDetail"></span><span class="chevron" aria-hidden="true"></span>
+          <span data-en="Providers and models">供应商和模型</span><span class="setting-detail" id="accountsDetail"></span><span class="chevron" aria-hidden="true"></span>
         </button>
       </div>
     </section>
@@ -96,13 +96,13 @@
     <section class="models-panel hidden" id="modelsPanel" aria-labelledby="modelsTitle">
       <div class="manager-heading">
         <button class="back-button" id="closeModels"><span class="chevron" aria-hidden="true"></span><span data-en="Back">返回</span></button>
-        <h2 id="modelsTitle" data-en="Accounts and models" tabindex="-1">账号与模型</h2>
+        <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
         <label class="privacy-control"><span data-en="Hide account details">隐私打码</span><input id="accountPrivacy" class="setting-switch" type="checkbox" role="switch"></label>
         <details class="more-actions manager-menu hidden" id="managerMenu">
           <summary aria-label="更多操作" title="更多操作" data-en-title="More actions"><span aria-hidden="true"></span></summary>
           <div class="action-list">
             <button id="modelRefresh" data-en="Refresh">刷新状态</button>
-            <button id="modelDisable" data-en="Disable accounts and models">关闭账号与模型</button>
+            <button id="modelDisable" data-en="Disable providers and models">关闭供应商和模型</button>
           </div>
         </details>
       </div>
@@ -113,7 +113,7 @@
       </div>
       <fieldset class="manager-body hidden" id="modelFields">
         <div class="manager-tabs" role="tablist" aria-labelledby="modelsTitle">
-          <button id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Accounts">账号</button>
+          <button id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Providers">供应商</button>
           <button id="modelsTab" role="tab" aria-selected="false" aria-controls="modelsView" tabindex="-1" data-en="Models">模型</button>
         </div>
         <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">

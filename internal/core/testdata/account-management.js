@@ -73,6 +73,7 @@ verify(async () => {
   check('entry follows the thinking effort setting', el('openModels').previousElementSibling.contains(el('effortSlider')), true);
   check('entry belongs to the feature group', el('openModels').parentElement.className, 'features');
   await click('openModels');
+  check('entry and page share the provider name', el('openModels').querySelector('[data-en]').textContent === '供应商和模型' && el('modelsTitle').textContent === '供应商和模型' && el('accountsTab').textContent === '供应商',true);
   check('account panel opens in the same window', hidden('modelsPanel'), false);
   check('installation overview is out of the way', hidden('statusCard'), true);
   check('integration offers enable before any account action', hidden('modelFields'), true);

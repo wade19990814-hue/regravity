@@ -90,7 +90,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 	if features.accountModels {
 		if !installed.patched && initialHash != models.OfficialArchive {
-			return nil, fmt.Errorf("Accounts and models require Antigravity Windows x64 2.36.0")
+			return nil, fmt.Errorf("Providers and models require Antigravity Windows x64 2.36.0")
 		}
 		if err := assertArchiveUnchanged(filepath.Join(p.ResourcesDir, "bin", "language_server.exe"), models.OfficialServer); err != nil {
 			return nil, err

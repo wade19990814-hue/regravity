@@ -44,9 +44,9 @@ Pokud model nabízí více úrovní uvažování, objeví se v nabídce modelu p
 
 > Ponechte si soubor `resources/app.asar.clean-backup` vytvořený při prvním použití. Regravity z něj obnovuje původní aplikaci.
 
-### Účty a modely
+### Poskytovatelé a modely
 
-V sestavení Regravity z této větve otevřete **Účty a modely** a zapněte tuto funkci pro Antigravity 2.36.0 na Windows x64. Při přidávání účtu Google nebo ChatGPT otevřete výchozí prohlížeč nebo zkopírujte přihlašovací odkaz do jiného prohlížeče na tomto počítači. Zaškrtněte požadované modely a výběr jednou potvrďte. Po restartu mezi nimi můžete přepínat v nabídce chatu Antigravity. Pokud má váš účet Google přístup k Orchestratoru, můžete plánování svěřit modelu Neon a provádění úloh modelu GPT. Všechny účty Google sdílejí místní projekty a historii konverzací.
+V sestavení Regravity z této větve otevřete **Poskytovatelé a modely** a zapněte tuto funkci pro Antigravity 2.36.0 na Windows x64. Při přidávání účtu Google nebo ChatGPT otevřete výchozí prohlížeč nebo zkopírujte přihlašovací odkaz do jiného prohlížeče na tomto počítači. Zaškrtněte požadované modely a výběr jednou potvrďte. Po restartu mezi nimi můžete přepínat v nabídce chatu Antigravity. Pokud má váš účet Google přístup k Orchestratoru, můžete plánování svěřit modelu Neon a provádění úloh modelu GPT. Všechny účty Google sdílejí místní projekty a historii konverzací.
 
 ## PowerShell
 

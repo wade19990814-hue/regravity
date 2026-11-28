@@ -90,9 +90,9 @@
   <sub>常規檔位（高）與高亮最高檔位（極高），直接在模型選單中拖曳切換。</sub>
 </p>
 
-### 帳號與模型
+### 供應商與模型
 
-使用本分支建置的 Regravity，在 **帳號與模型** 中為 Windows x64 版 Antigravity 2.36.0 啟用此功能。新增 Google 或 ChatGPT 帳號時，可在預設瀏覽器登入，也可複製連結到這台電腦的其他瀏覽器。在 **模型** 中勾選多個訂閱模型，一次套用並重新啟動後，即可在 Antigravity 聊天的模型選單中切換。若 Google 帳號具備 Orchestrator 權限，可在 Antigravity 的模型設定中選擇由 Neon 規劃、GPT 執行。所有 Google 帳號共用本機原有的專案與對話記錄。
+使用本分支建置的 Regravity，在 **供應商與模型** 中為 Windows x64 版 Antigravity 2.36.0 啟用此功能。新增 Google 或 ChatGPT 帳號時，可在預設瀏覽器登入，也可複製連結到這台電腦的其他瀏覽器。在 **模型** 中勾選多個訂閱模型，一次套用並重新啟動後，即可在 Antigravity 聊天的模型選單中切換。若 Google 帳號具備 Orchestrator 權限，可在 Antigravity 的模型設定中選擇由 Neon 規劃、GPT 執行。所有 Google 帳號共用本機原有的專案與對話記錄。
 
 ## 更新與命令列
 

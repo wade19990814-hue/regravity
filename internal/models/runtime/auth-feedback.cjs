@@ -12,11 +12,11 @@ main:has(#result) #pending{display:none}
 const hash = text => createHash('sha256').update(text).digest('base64');
 const messages = {
   pending: ['正在确认 ChatGPT 登录…', 'Regravity 正在验证授权并保存账号。', 'Confirming your ChatGPT sign-in…', 'Regravity is verifying the authorization and saving your account.'],
-  success: ['ChatGPT 登录成功', '订阅已授权。你可以关闭此页，回到 Regravity 的「账号与模型」选择模型。', 'Signed in to ChatGPT', 'Your subscription is authorized. Close this tab and choose a model in Regravity under Accounts and models.'],
-  limited: ['ChatGPT 已登录，订阅尚未授权', '可以关闭此页。在 Regravity 的「账号与模型」中点「重新授权」，允许使用订阅额度。', 'Signed in without subscription access', 'Close this tab. In Regravity, open Accounts and models and choose Reauthorize to grant subscription access.'],
+  success: ['ChatGPT 登录成功', '订阅已授权。你可以关闭此页，回到 Regravity 的「供应商和模型」选择模型。', 'Signed in to ChatGPT', 'Your subscription is authorized. Close this tab and choose a model in Regravity under Providers and models.'],
+  limited: ['ChatGPT 已登录，订阅尚未授权', '可以关闭此页。在 Regravity 的「供应商和模型」中点「重新授权」，允许使用订阅额度。', 'Signed in without subscription access', 'Close this tab. In Regravity, open Providers and models and choose Reauthorize to grant subscription access.'],
   denied: ['本次 ChatGPT 授权已取消', '可以关闭此页。需要连接时，请在 Regravity 中重新发起授权。', 'ChatGPT authorization canceled', 'Close this tab. You can start authorization again in Regravity.'],
   duplicate: ['这个 ChatGPT 账号已经添加', '可以关闭此页，在 Regravity 中选择已有账号。要添加另一个账号，请在授权时选择其他账号。', 'This ChatGPT account is already connected', 'Close this tab and select the existing account in Regravity. To add another account, select it during authorization.'],
-  failed: ['ChatGPT 登录未完成', '请返回 Regravity 的「账号与模型」查看原因并重试。', 'ChatGPT sign-in did not finish', 'Return to Accounts and models in Regravity for the error details and try again.']
+  failed: ['ChatGPT 登录未完成', '请返回 Regravity 的「供应商和模型」查看原因并重试。', 'ChatGPT sign-in did not finish', 'Return to Providers and models in Regravity for the error details and try again.']
 };
 
 function beginAuthFeedback(response, languages = '') {

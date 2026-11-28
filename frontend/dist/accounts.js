@@ -249,7 +249,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     hide(el('modelEmpty'), !!rows.length);
     if (!rows.length) el('modelEmpty').textContent = ids.length ? label('没有匹配的模型。','No matching models.') :
       state.sharing ? label('暂无模型，请获取模型列表。','Fetch models to load the list.') :
-      label('请先在「账号」中授权 ChatGPT 订阅。','Authorize a ChatGPT subscription under Accounts first.');
+      label('请先在「供应商」中授权 ChatGPT 订阅。','Authorize a ChatGPT subscription under Providers first.');
     syncChoice();
   }
 
@@ -343,9 +343,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('modelEnable').textContent = needsUpdate() ? label('重新应用','Reapply') : label('为此安装启用','Enable on this installation');
     hide(el('modelLaunch'), !enabled || !state?.offline);
     el('gateMessage').textContent = !st ? label('未检测到 Antigravity 安装位置','Antigravity installation not found')
-      : !enabled ? (supported ? label('启用后即可在这里管理账号。','Enable to manage accounts here.') :
+      : !enabled ? (supported ? label('启用后即可在这里管理供应商和模型。','Enable to manage providers and models here.') :
         label('此功能支持 Windows x64 Antigravity 2.36.0。','This feature supports Antigravity 2.36.0 for Windows x64.'))
-      : needsUpdate() ? label('重新应用设置以更新账号与模型功能。','Reapply settings to update accounts and models.')
+      : needsUpdate() ? label('重新应用设置以更新供应商和模型功能。','Reapply settings to update providers and models.')
       : state?.offline ? label('打开所选安装的 Antigravity 后即可管理账号。','Open the selected Antigravity installation to manage accounts.')
       : label('正在连接 Antigravity…','Connecting to Antigravity…');
     for (const id of ['modelEnable','modelDisable','modelRefresh','modelLaunch','closeModels','btnChangePath']) el(id).disabled = busy;
