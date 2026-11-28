@@ -122,8 +122,11 @@ const ready = app.whenReady().then(async () => {
       }
       executor = config.executor === true;
     }
-    if (subscriptionEnabled() && active.length && accounts.list().some(row => row.active && row.sharing)) void refreshCatalogue();
   } catch { active = []; warn('无法载入订阅配置。请在 Regravity 中检查账号并重新选择模型。'); }
+  if (subscriptionEnabled() && active.length) {
+    try { if (accounts.current().getStatus().sharing) void refreshCatalogue(); }
+    catch { /* The account panel reports unavailable logins independently. */ }
+  }
   try {
     fs.mkdirSync(directory, {recursive:true});
     await startControl(directory, manage);
@@ -197,7 +200,7 @@ async function manage(action, value, signal) {
       const result = await accounts.remove(value);
       clearCatalogue();
       if (!result.accounts.length) saveModels([]);
-      else if (subscriptionEnabled() && accounts.current().getStatus().sharing) await refreshCatalogue();
+      else if (subscriptionEnabled() && result.accounts.some(row => row.active && row.sharing)) await refreshCatalogue();
       if (result.warning) throw new Error(result.warning);
     } else if (action === 'restart' && active.length) {
       return restart();
@@ -231,7 +234,9 @@ async function readGoogleIdentity() {
   } catch { return undefined; }
 }
 async function view(withGoogle = true) {
-  const saved = accounts.list();
+  let saved = [], chatAccountsUnavailable = false;
+  try { saved = accounts.list(); }
+  catch { chatAccountsUnavailable = true; }
   const status = saved.find(row => row.active) || {};
   const observed = withGoogle ? await readGoogleIdentity() : undefined;
   if (observed && googleMode) { googleMode = undefined; googleDelivery = ''; onboarding = false; }
@@ -247,7 +252,7 @@ async function view(withGoogle = true) {
   const loadedContext = new Map(custom.map(row => [row.id,row.contextTokens]));
   const contextChanged = customServices.some(service => service.models.some(model =>
     loadedContext.has(model.id) && loadedContext.get(model.id) !== model.contextTokens));
-  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, catalogueError,
+  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, catalogueError, chatAccountsUnavailable,
     customServices, customError, contextChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),

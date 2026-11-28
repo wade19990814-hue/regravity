@@ -44,7 +44,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     return account.account?.email || account.account?.name || 'ChatGPT';
   }
   function chatName(account) {
-    return privacy.checked ? 'ChatGPT · ' + (state.accounts.indexOf(account) + 1) : accountName(account);
+    return privacy.checked || account.status === 'unreadable' ? 'ChatGPT · ' + (state.accounts.indexOf(account) + 1) : accountName(account);
   }
   function serviceName(service) {
     return privacy.checked ? label('服务','Service') + ' ' + (state.customServices.indexOf(service) + 1) : service.name;
@@ -64,6 +64,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       'Continuing a conversation sends its history, code and tool results to OpenAI using this account.') + ' ' + name;
   }
   function authText(account) {
+    if (account.status === 'unreadable') return label('登录记录损坏，请移除后重新添加。','Login record unreadable. Remove and add the account again.');
     if (account.sharing) return label('已登录 ChatGPT · 订阅已授权','Signed in to ChatGPT · Subscription authorized');
     if (account.status === 'connected') return label('已登录 ChatGPT · 请重新授权以使用订阅模型。','Signed in to ChatGPT · Reauthorize to use subscription models.');
     return label('登录已失效，请重新授权。','Sign-in expired. Reauthorize this account.');
@@ -91,7 +92,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     line.append(avatar, who);
     const actions = element('div', 'account-actions');
     if (account.active) actions.append(element('span', 'current-mark', label('当前使用','In use')));
-    else actions.append(actionButton(google ? label('切换并重启','Switch and restart') : label('切换','Switch'),
+    else if (account.status !== 'unreadable') actions.append(actionButton(google ? label('切换并重启','Switch and restart') : label('切换','Switch'),
       () => google ? run('google-switch', account.id) : confirmAccount('switch', account.id,
         label('切换 ChatGPT 账号','Switch ChatGPT account'), switchNotice(name), label('切换','Switch'))));
     if (google && !account.active && account.id !== 'desktop') {
@@ -100,11 +101,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           'Remove this local profile entry? To clear its sign-in credentials, first switch to it and sign out of Google in Antigravity.'), label('移除','Remove'))));
     }
     if (!google) {
-      if (account.active) actions.append(actionButton(label('重新授权','Reauthorize'), () => chooseLogin('login')));
+      if (account.active && account.status !== 'unreadable') actions.append(actionButton(label('重新授权','Reauthorize'), () => chooseLogin('login')));
       const remove = actionButton(label('移除','Remove'), () => {
         const next = account.active && state.accounts.find(row => row.id !== account.id);
         confirmAccount('logout', account.id, label('移除 ChatGPT 账号','Remove ChatGPT account'),
-          name + ' · ' + label('移除账号并撤销订阅授权？','Remove this account and revoke its authorization?') +
+          name + ' · ' + (account.status === 'unreadable' ? label('移除本地登录记录？远端授权可在 ChatGPT 设置中撤销。','Remove the local login? You can revoke access in ChatGPT settings.') : label('移除账号并撤销订阅授权？','Remove this account and revoke its authorization?')) +
           (next ? ' ' + switchNotice(chatName(next)) : ''), label('移除','Remove'));
       });
       remove.classList.add('danger-action');
@@ -191,7 +192,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('addService').disabled = !!state.customError;
     el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',state.customError ? (privacy.checked ? hiddenDetails() : state.customError) : label('尚未添加服务。','No services added.'))]));
     const rows = state.accounts.map(account => accountRow(account, false));
-    el('chatAccounts').replaceChildren(...(rows.length ? rows : [element('li', 'empty-row', label('尚未登录 ChatGPT。','Signed out of ChatGPT.'))]));
+    el('chatAdd').disabled = !!state.chatAccountsUnavailable;
+    const empty = state.chatAccountsUnavailable ? label('无法读取 ChatGPT 账号列表。','Cannot read the ChatGPT account list.') : label('尚未登录 ChatGPT。','Signed out of ChatGPT.');
+    el('chatAccounts').replaceChildren(...(rows.length ? rows : [element('li', 'empty-row', empty)]));
   }
 
   function syncChoice() {

@@ -12,13 +12,24 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
     if (!instances.has(id)) instances.set(id, createAuth({ storageFile: accountFile(id), encryption }));
     return instances.get(id);
   }
+  function statusOf(id) {
+    try { return auth(id).getStatus(); }
+    catch (error) {
+      if (error.code !== 'unreadable_login') throw error;
+      return {status:'unreadable', sharing:false};
+    }
+  }
+  function subjectOf(id) {
+    try { return auth(id).getSubject(); }
+    catch (error) { if (error.code !== 'unreadable_login') throw error; }
+  }
   function readIndex() {
     let contents;
     try {
       contents = fs.readFileSync(indexFile, 'utf8');
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      if (fs.existsSync(accountFile('default')) && auth('default').getStatus().status !== 'disconnected') {
+      if (fs.existsSync(accountFile('default')) && statusOf('default').status !== 'disconnected') {
         return { version: 1, active: 'default', ids: ['default'] };
       }
       return { version: 1, active: null, ids: [] };
@@ -49,7 +60,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
   }
   function list() {
     const index = readIndex();
-    return index.ids.map(id => ({ id, active: index.active === id, ...auth(id).getStatus() }));
+    return index.ids.map(id => ({ id, active: index.active === id, ...statusOf(id) }));
   }
   function discard(id) {
     fs.rmSync(accountFile(id), { force: true });
@@ -62,7 +73,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
     async function registerAccount() {
       const index = readIndex();
       const subject = current.getSubject();
-      if (index.ids.some(existing => auth(existing).getSubject() === subject)) {
+      if (index.ids.some(existing => subjectOf(existing) === subject)) {
         await current.signOut();
         throw Object.assign(new Error('该 ChatGPT 账号已添加。要添加另一个账号，请在浏览器中选择其他账号。'), {code: 'account_exists'});
       }
@@ -84,7 +95,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
   }
   function setActive(id) {
     const index = readIndex();
-    requireAccount(index, id);
+    requireAccount(index, id).getStatus();
     index.active = id;
     writeIndex(index);
     return list();
@@ -92,7 +103,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
   async function remove(id) {
     const initial = readIndex();
     const current = requireAccount(initial, id);
-    const result = await current.signOut();
+    const result = statusOf(id).status === 'unreadable' ? {remoteRevoked:false} : await current.signOut();
     const index = fs.existsSync(indexFile) ? readIndex() : initial;
     requireAccount(index, id);
     index.ids = index.ids.filter(existing => existing !== id);
@@ -111,9 +122,9 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
     return requireAccount(index, index.active);
   }
   function forSubject(subject) {
-    const match = readIndex().ids.map(auth).find(account => account.getSubject() === subject);
+    const match = readIndex().ids.find(id => subjectOf(id) === subject);
     if (!match) throw Error('工具调用所属的 ChatGPT 账号已移除，请重新发送这轮消息。');
-    return match;
+    return auth(match);
   }
   return { list, add, signIn, setActive, remove, current, forSubject, getAccessToken };
 }

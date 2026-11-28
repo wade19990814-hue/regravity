@@ -59,15 +59,17 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
   }
   function read() {
     storageReady();
+    let contents;
+    try { contents = fs.readFileSync(storageFile, 'utf8'); }
+    catch (error) { if (error.code === 'ENOENT') return { ...empty }; throw error; }
     try {
-      const value = JSON.parse(fs.readFileSync(storageFile, 'utf8'));
+      const value = JSON.parse(contents);
       if (value.version !== 1 || typeof value.encrypted !== 'string') throw new Error();
       const data = JSON.parse(encryption.decrypt(Buffer.from(value.encrypted, 'base64')));
       if (!['connected', 'disconnected', 'reauth_required'].includes(data.status) || !Array.isArray(data.scopes)) throw new Error();
       return data;
-    } catch (error) {
-      if (error.code === 'ENOENT') return { ...empty };
-      throw new Error('无法读取已保存的 ChatGPT 登录，原文件未更改。');
+    } catch {
+      throw Object.assign(new Error('无法读取已保存的 ChatGPT 登录，原文件未更改。'), {code:'unreadable_login'});
     }
   }
   function write(value) {

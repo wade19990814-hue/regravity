@@ -20,6 +20,7 @@ function setup(t, {primary = true, controlError = false, consent = false, startB
   const copied = [], opened = [], prompts = [];
   const ready = Promise.withResolvers();
   const electron = {
+    safeStorage:{isEncryptionAvailable:() => true,decryptString:bytes => bytes.toString()},
     app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, relaunch() {}, quit() {}},
     ipcMain:{handle() {}}, BrowserWindow:{getAllWindows:() => []},
     clipboard:{writeText:url => copied.push(url)}, shell:{openExternal:async url => opened.push(url)},
@@ -73,6 +74,24 @@ test('damaged service configuration leaves the account panel and stored selectio
   assert.deepEqual(status.accounts,[]);
   await assert.rejects(env.action('service-save',JSON.stringify({name:'New',baseUrl:'https://example.test'})));
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
+});
+test('a damaged ChatGPT login can be removed while custom services and Google remain available', async t => {
+  const env = setup(t);
+  const credentials = path.join(env.directory,'chatgpt-account.json');
+  fs.writeFileSync(credentials,'unreadable');
+  env.start(); await env.host.endpoint(official,false);
+  const state = await env.action('service-save',JSON.stringify({name:'Local',baseUrl:'http://localhost/v1'}));
+  assert.equal(state.google[0].id,'desktop');
+  assert.equal(state.customServices[0].name,'Local');
+  assert.deepEqual(state.accounts,[{id:'default',active:true,sharing:false,status:'unreadable'}]);
+  assert.equal(fs.readFileSync(credentials,'utf8'),'unreadable');
+  const after = await env.action('logout','default');
+  assert.deepEqual(after.accounts,[]);
+  assert.equal(fs.existsSync(credentials),false);
+  fs.writeFileSync(path.join(env.directory,'chatgpt-accounts.json'),'broken index');
+  const updated = await env.action('service-model',JSON.stringify({id:state.customServices[0].id,model:'example'}));
+  assert.equal(updated.chatAccountsUnavailable,true);
+  assert.equal(updated.customServices[0].models[0].model,'example');
 });
 test('an unavailable saved custom model does not displace working models or prevent cleanup', async t => {
   const env = setup(t, {startBridge:async ({connections,onCatalogue}) => {
