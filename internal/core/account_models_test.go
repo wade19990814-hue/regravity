@@ -20,6 +20,23 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 	}
 	copyFixture(t, ls, filepath.Join(b, "language_server.exe"))
 	svc := newTestService(t)
+	// Enabling providers from their settings page preserves the original
+	// English UI and leaves metrics and the slider off on a fresh install.
+	providersOnly := Options{AppDir: p.AppDir, PreserveLanguage: true, AccountModels: new(true)}
+	if _, err := svc.ApplyLocale(providersOnly); err != nil {
+		t.Fatal(err)
+	}
+	status, err := svc.GetStatus(p.AppDir)
+	if err != nil || status.CurrentLanguage != EnglishLocale || !status.AccountModels || status.SessionMetrics || status.EffortSlider {
+		t.Fatalf("incorrect providers-only status: %+v, %v", status, err)
+	}
+	providersOnly.AccountModels = new(false)
+	if _, err := svc.ApplyLocale(providersOnly); err != nil {
+		t.Fatal(err)
+	}
+	if fileHash(t, p.AsarPath) != models.OfficialArchive {
+		t.Fatal("disabling the only feature did not restore the original archive")
+	}
 	opts := Options{AppDir: p.AppDir, Locale: DefaultLocale, SessionMetrics: new(true), EffortSlider: new(true), AccountModels: new(true)}
 	for i := 0; i < 3; i++ {
 		if i == 1 {

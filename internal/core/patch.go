@@ -5,12 +5,11 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"regravity/internal/models"
 	"strings"
 )
 
-// PATCH_MARKERS are strings that appear in the archive only after a patch has
-// been applied. A scan of the whole archive for any of them is how the tool
-// decides whether the install is localised.
+// patchMarkers identify a translated installation or any standalone feature.
 var patchMarkers = []string{
 	"installLocaleDialogs",
 	"installLocalePatch",
@@ -20,6 +19,7 @@ var patchMarkers = []string{
 	sessionMetricsMarker,
 	legacySessionMetricsMarker,
 	effortSliderMarker,
+	models.Marker,
 }
 
 // blockSentinels wrap every injected block. Fragments carry them, so a re-run
