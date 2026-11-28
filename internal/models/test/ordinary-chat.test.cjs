@@ -103,3 +103,22 @@ test('Windows bridge accepts the designated child connection', {skip:process.pla
   assert.equal(code, 0);
   assert.equal((await fetch(url,{method:'POST'})).status, 404);
 });
+
+test('catalogue confirmation reflects registration and slot exhaustion can recover on retry', async t => {
+  const rows = Array.from({length:452},(_,i) => ({id:i.toString(16).padStart(12,'0'),model:'m'+i,authType:'custom',reasoningEfforts:[]}));
+  const original = {models:{},agentModelSorts:[{groups:[{modelIds:[]}]}]};
+  let result;
+  const bridge = await startBridge({official:'https://example.test',authorize:async () => true,
+    connections:() => rows,slots:new SlotTable(),send:async () => Response.json(original),record() {},
+    onCatalogue:(registered,error) => { result = {registered,error}; }});
+  t.after(() => bridge.close());
+  const catalog = async () => (await fetch(bridge.endpoint+'/v1internal:fetchAvailableModels',{method:'POST'})).json();
+  assert.equal(result,undefined);
+  assert.deepEqual(await catalog(),original);
+  assert.deepEqual(result.registered,[]);
+  assert.match(result.error,/编号/);
+  rows.splice(0,451);
+  const retried = await catalog();
+  assert.equal(retried.agentModelSorts[0].groups[0].modelIds.length,1);
+  assert.deepEqual(result,{registered:rows,error:''});
+});

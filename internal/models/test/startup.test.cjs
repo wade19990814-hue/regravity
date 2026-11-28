@@ -59,6 +59,20 @@ test('a corrupt Google profile requires an explicit choice before using the defa
   assert.equal(env.prompts.length,1);
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
 });
+test('damaged service configuration leaves the account panel and stored selection available', async t => {
+  const env = setup(t), file = path.join(env.directory,'custom-services.json');
+  fs.writeFileSync(file,'unfinished');
+  fs.writeFileSync(path.join(env.directory,'model.json'),JSON.stringify({models:[],custom:['saved']}));
+  env.start();
+  assert.equal(await env.host.endpoint(official,false),official);
+  const status = await env.action('status','delivery');
+  assert.match(status.customError,/自定义服务/);
+  assert.deepEqual(status.selectedCustom,['saved']);
+  assert.equal(status.google[0].id,'desktop');
+  assert.deepEqual(status.accounts,[]);
+  await assert.rejects(env.action('service-save',JSON.stringify({name:'New',baseUrl:'https://example.test'})));
+  assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
+});
 test('WSL rejects private account selection before it is saved', async t => {
   const env = setup(t);
   env.start();

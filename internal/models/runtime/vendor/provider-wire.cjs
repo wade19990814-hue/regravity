@@ -69,6 +69,12 @@ function messagesFor(request) {
     if (result.parts?.length) pendingUserParts.push(...contentParts(result.parts));
   }
 
+  function flushUserParts() {
+    if (!pendingCalls.length && pendingUserParts.length) {
+      messages.push({ role: 'user', content: compactContent(pendingUserParts.splice(0)) });
+    }
+  }
+
   for (const item of request.contents || []) {
     if (item.role && item.role !== 'user' && item.role !== 'model') {
       throw new Error(`Unsupported message role: ${item.role}`);
@@ -81,6 +87,7 @@ function messagesFor(request) {
       else parts.push(part);
     }
     if (item.role === 'model') {
+      flushUserParts();
       if (!parts.length) continue;
       if (pendingCalls.length) throw new Error('The conversation has unfinished tool results');
       const calls = [];
@@ -107,10 +114,7 @@ function messagesFor(request) {
       continue;
     }
     for (const part of parts) pendingUserParts.push(...contentParts([part]));
-    if (!pendingCalls.length && pendingUserParts.length) {
-      messages.push({ role: 'user', content: compactContent(pendingUserParts) });
-      pendingUserParts.length = 0;
-    }
+    flushUserParts();
   }
   if (pendingCalls.length) throw new Error('The conversation has unfinished tool results');
   return messages;

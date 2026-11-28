@@ -108,7 +108,8 @@ async function generateChat({ connection, request, signal, onChunk, reasoningEff
         if (choice.finish_reason === 'tool_calls' && !calls.size) {
           throw new Error('The model reported tool calls without returning any');
         }
-        await onChunk(responseChunk(toolParts(calls), finishReasonFor(choice.finish_reason)));
+        const parts = choice.finish_reason === 'tool_calls' ? toolParts(calls) : [];
+        await onChunk(responseChunk(parts, finishReasonFor(choice.finish_reason)));
         finished = true;
       }
     }

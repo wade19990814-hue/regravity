@@ -23,8 +23,9 @@ const directory = path.join(process.env.LOCALAPPDATA, 'Regravity', 'models', ins
 const modelsFile = path.join(directory, 'model.json');
 const services = customServices(directory, safeStorage, send);
 let custom = [];
-const customIds = () => custom.map(row => row.id);
-const selectionKeys = () => [...active.map(row => row.model), ...custom.map(row => 'custom:' + row.id)];
+let savedCustomIds = [];
+const selectionKey = row => row.authType === 'custom' ? 'custom:' + row.id : row.model;
+const selectionKeys = () => connections().map(selectionKey);
 function connections() {
   const rows = [...active,...custom];
   return rows.map(row => row.authType === 'custom' && rows.some(other => other.id !== row.id &&
@@ -34,6 +35,7 @@ function connections() {
 const instanceId = randomUUID();
 let google, googleMode, googleDeadline, onboarding = false, googleDelivery = '';
 let executor = false, runningExecutor = false, runningModels = [], runningGoogle, isWsl, warning = '';
+let catalogueError = '', bridgeReady = false;
 function warn(message) { warning = message; console.warn('Regravity:', message); }
 let chatLogin, chatDelivery = '';
 let accounts, bridge, available = [], active = [], busy = false;
@@ -109,8 +111,9 @@ const ready = app.whenReady().then(async () => {
       const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
       active = readSelection(Array.isArray(config) ? config : config.models);
       if (config.custom?.length) {
+        savedCustomIds = config.custom;
         try { custom = services.resolve(config.custom); }
-        catch { warn('无法载入自定义模型，请检查自定义服务设置。'); }
+        catch { record('custom-selection-unavailable'); }
       }
       executor = config.executor === true;
     }
@@ -134,9 +137,9 @@ async function manage(action, value, signal) {
       const deadline = AbortSignal.timeout(120000);
       const requestSignal = signal ? AbortSignal.any([signal,deadline]) : deadline;
       if (action === 'service-save') services.configure(input);
-      else if (action === 'service-remove') services.remove(input.id,customIds());
-      else if (action === 'service-list') await services.fetchModels(input.id,customIds(),requestSignal);
-      else if (action === 'service-model') services.addModel(input.id,input.model);
+      else if (action === 'service-remove') services.remove(input.id,savedCustomIds);
+      else if (action === 'service-list') await services.fetchModels(input.id,savedCustomIds,requestSignal);
+      else if (action === 'service-model') services.addModel(input.id,input.model,input.contextTokens);
       else if (action === 'service-test') {
         const tested = await testModel(services,input.id,requestSignal);
         return {...await view(false),tested};
@@ -179,7 +182,7 @@ async function manage(action, value, signal) {
     else if (action === 'select-models') {
       const selection = JSON.parse(value);
       const chosen = selectModels(Array.isArray(selection) ? selection : selection.models, available, active);
-      const chosenCustom = selection.custom === undefined ? custom : services.resolve(selection.custom);
+      const chosenCustom = selection.custom === undefined ? undefined : services.resolve(selection.custom);
       saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true), chosenCustom);
       return restart();
     } else if (action === 'select') {
@@ -234,18 +237,26 @@ async function view(withGoogle = true) {
   // the live session, even if the host cannot confirm it during startup.
   const current = profiles.find(p => p.active);
   if (withGoogle && current) current.identity = observed ?? null;
-  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning,
-    customServices: services.list(), selectedCustom:customIds(),
+  let customServices = [], customError = '';
+  try { customServices = services.list(); }
+  catch (error) { customError = error.message; }
+  const loadedContext = new Map(custom.map(row => [row.id,row.contextTokens]));
+  const contextChanged = customServices.some(service => service.models.some(model =>
+    loadedContext.has(model.id) && loadedContext.get(model.id) !== model.contextTokens));
+  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, catalogueError,
+    customServices, customError, contextChanged, selectedCustom:savedCustomIds,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
 }
-function saveModels(rows, enableExecutor = executor && rows.length > 0, chosenCustom = custom) {
-  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:chosenCustom.map(row => row.id)}));
+function saveModels(rows, enableExecutor = executor && rows.length > 0, chosenCustom) {
+  const ids = chosenCustom ? chosenCustom.map(row => row.id) : savedCustomIds;
+  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:ids}));
   fs.renameSync(modelsFile + '.tmp', modelsFile);
   executor = enableExecutor;
   active = rows;
-  custom = chosenCustom;
+  if (chosenCustom) custom = chosenCustom;
+  savedCustomIds = ids;
   record('selection', rows.length);
 }
 async function discover(timeout = 30000) {
@@ -309,12 +320,18 @@ async function endpoint(official, wsl) {
   if (official !== 'https://daily-cloudcode-pa.googleapis.com') throw new Error('Unexpected Cloud Code endpoint');
   await ready;
   runningModels = [];
+  bridgeReady = false;
+  catalogueError = '';
   if (wsl || (!active.length && !custom.length)) return official;
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
-      slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record }).catch(error => {bridge = undefined; throw error;});
+      slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record,
+      onCatalogue(rows,error) {
+        runningModels = rows.map(selectionKey);
+        catalogueError = error;
+      } }).catch(error => {bridge = undefined; throw error;});
     const result = (await bridge).endpoint;
-    runningModels = selectionKeys();
+    bridgeReady = true;
     return result;
   } catch { warn('订阅模型桥接启动失败。原生聊天仍可使用。'); return official; }
 }
@@ -322,7 +339,7 @@ function launch(original, wsl) {
   try {
     if (!google || (wsl && google.running !== 'desktop')) throw Error('当前工作区无法载入所选 Google 账号。');
     runningGoogle = google.running;
-    runningExecutor = !wsl && executor && !!runningModels.length;
+    runningExecutor = !wsl && executor && bridgeReady;
     if (wsl) return original;
     return prepareServer(original, directory, runningGoogle, runningExecutor);
   } catch (error) {

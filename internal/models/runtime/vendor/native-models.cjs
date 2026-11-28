@@ -16,7 +16,8 @@ const SLOT_LAST = 1650;
 // The host compacts at maxTokens - max(maxOutputTokens, HOST_OUTPUT_RESERVE), so the catalogue
 // declares that much more. The macOS build lifts the host's 256K cap (scripts/bundle_context.py).
 const DEFAULT_CONTEXT_TOKENS = 512000;
-const MIN_CONTEXT_TOKENS = 8000;
+const CUSTOM_CONTEXT_TOKENS = 8192;
+const MIN_CONTEXT_TOKENS = 2;
 const MAX_CONTEXT_TOKENS = 10000000;
 const OUTPUT_TOKENS = 32768;
 const HOST_OUTPUT_RESERVE = 40000;
@@ -45,8 +46,12 @@ function variantsFor(connection) {
   // from two providers apart.
   const label = connection.displayName || connection.model;
   const efforts = reasoningVariants(connection).slice(1).map(option => option.effort);
-  const contextTokens = connection.contextTokens || DEFAULT_CONTEXT_TOKENS;
-  const base = { connectionId: connection.id, contextTokens, outputTokens: outputTokensFor(connection, contextTokens) };
+  const custom = connection.authType === 'custom';
+  const window = connection.contextTokens || (custom ? CUSTOM_CONTEXT_TOKENS : DEFAULT_CONTEXT_TOKENS);
+  const outputTokens = outputTokensFor(connection, window);
+  // A service reports its total window. Leave room for the reply when computing
+  // the host's history-compaction threshold.
+  const base = { connectionId: connection.id, contextTokens: custom ? window - outputTokens : window, outputTokens };
   if (!efforts.length) return { group, label, efforts, variants: [{ id: group, label, ...base }] };
   return {
     group, label, efforts, defaultEffort: efforts.includes(connection.defaultEffort) ? connection.defaultEffort
@@ -67,17 +72,18 @@ class SlotTable {
   // the official catalogue starts using a number.
   assign(ids, reserved, migrations = []) {
     const taken = new Set(reserved);
+    const slots = {...this.slots};
     let changed = false;
     // Keep the saved chat/executor selection when an ungrouped model gains effort levels.
     for (const [oldId, defaultId] of migrations) {
-      if (this.slots[oldId] !== undefined && this.slots[defaultId] === undefined) {
-        this.slots[defaultId] = this.slots[oldId];
-        delete this.slots[oldId];
+      if (slots[oldId] !== undefined && slots[defaultId] === undefined) {
+        slots[defaultId] = slots[oldId];
+        delete slots[oldId];
         changed = true;
       }
     }
     for (const id of ids) {
-      const slot = this.slots[id];
+      const slot = slots[id];
       if (slot !== undefined && !taken.has(slot)) {
         taken.add(slot);
         continue;
@@ -85,18 +91,19 @@ class SlotTable {
       if (slot !== undefined) console.error(`外部模型 ${id} 的编号 M${slot} 已被官方目录占用，改用新编号。`);
       const free = [];
       for (let number = SLOT_FIRST; number <= SLOT_LAST && !free.length; number++) {
-        if (!taken.has(number) && !Object.values(this.slots).includes(number)) free.push(number);
+        if (!taken.has(number) && !Object.values(slots).includes(number)) free.push(number);
       }
       if (!free.length) throw new Error('外部模型编号已用完。');
-      this.slots[id] = free[0];
+      slots[id] = free[0];
       taken.add(free[0]);
       changed = true;
     }
     if (changed && this.file) {
-      fs.writeFileSync(this.file + '.tmp', JSON.stringify(this.slots), { mode: 0o600 });
+      fs.writeFileSync(this.file + '.tmp', JSON.stringify(slots), { mode: 0o600 });
       fs.renameSync(this.file + '.tmp', this.file);
     }
-    return Object.fromEntries(ids.map(id => [id, this.slots[id]]));
+    this.slots = slots;
+    return Object.fromEntries(ids.map(id => [id, slots[id]]));
   }
 }
 
@@ -174,5 +181,5 @@ function contextTokensOf(value) {
 }
 
 module.exports = {
-  DEFAULT_CONTEXT_TOKENS, MODEL_PREFIX, externalModel, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor,
+  DEFAULT_CONTEXT_TOKENS, CUSTOM_CONTEXT_TOKENS, MODEL_PREFIX, externalModel, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor,
 };

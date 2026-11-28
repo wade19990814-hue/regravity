@@ -49,7 +49,7 @@ function languagePeer(languageProcess) {
     return true;
   };
 }
-async function startBridge({ official, connections, slots, generate, send, record, languageProcess, authorize = languagePeer(languageProcess) }) {
+async function startBridge({ official, connections, slots, generate, send, record, onCatalogue = () => {}, languageProcess, authorize = languagePeer(languageProcess) }) {
   const prefix = '/regravity';
   const server = http.createServer(async (req, res) => {
     const controller = new AbortController();
@@ -98,13 +98,19 @@ async function startBridge({ official, connections, slots, generate, send, recor
       if (nativeModel) record('native-generation', response.status, nativeModel);
       // fetch delivers decompressed bytes and recalculates body framing.
       const outgoing = Object.fromEntries([...response.headers].filter(([key]) => !drop.has(key) && key !== 'content-encoding'));
-      if (pathname === catalog && response.ok && connections().length) {
+      if (pathname === catalog && !response.ok) onCatalogue([], '获取模型目录失败（HTTP ' + response.status + '）。');
+      if (pathname === catalog && response.ok) {
         const raw = await response.text();
         try {
-          const merged = injectCatalogue(JSON.parse(raw), connections(), slots);
+          const rows = connections();
+          const merged = injectCatalogue(JSON.parse(raw), rows, slots);
+          const visible = new Set(merged.catalogue.agentModelSorts?.flatMap(sort => sort.groups?.[0]?.modelIds || []));
+          const registered = new Set([...merged.variants].filter(([id]) => visible.has(id)).map(([, variant]) => variant.connectionId));
           res.writeHead(response.status, outgoing).end(JSON.stringify(merged.catalogue));
+          onCatalogue(rows.filter(row => registered.has(row.id)), registered.size < rows.length ? '部分所选模型未进入聊天菜单。' : '');
           record('catalogue', merged.variants.size);
-        } catch {
+        } catch (error) {
+          onCatalogue([], '无法注册所选模型：' + error.message);
           res.writeHead(response.status, outgoing).end(raw);
         }
         return;

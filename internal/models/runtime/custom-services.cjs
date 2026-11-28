@@ -5,14 +5,26 @@ const {randomUUID, createHash, randomBytes} = require('node:crypto');
 const {normalizeBaseUrl, httpError} = require('./vendor/provider-wire.cjs');
 const {generateChat} = require('./vendor/chat-completions.cjs');
 const {generateResponses} = require('./vendor/responses.cjs');
+const {contextTokensOf, CUSTOM_CONTEXT_TOKENS} = require('./vendor/native-models.cjs');
 
 const validModel = id => typeof id === 'string' && id.length > 0 && id.length <= 256 && !/[\s\x00-\x1f]/u.test(id);
 const modelId = (service, model) => createHash('sha256').update(JSON.stringify([service,model])).digest('hex');
 
 function customServices(directory, encryption, send) {
   const file = path.join(directory, 'custom-services.json');
+  function sendRequest(url, options) {
+    return send(url, {...options, headers:{...options.headers, 'user-agent':'Regravity'}});
+  }
   function read() {
-    try { return JSON.parse(fs.readFileSync(file,'utf8')); }
+    try {
+      const rows = JSON.parse(fs.readFileSync(file,'utf8'));
+      if (!Array.isArray(rows) || !rows.every(s => s && typeof s.id === 'string' &&
+          typeof s.name === 'string' && typeof s.baseUrl === 'string' && ['chat','responses'].includes(s.protocol) &&
+          Array.isArray(s.catalogue) && s.catalogue.every(validModel) && Array.isArray(s.manual) && s.manual.every(validModel))) {
+        throw Error('Invalid service data');
+      }
+      return rows;
+    }
     catch (e) { if (e.code === 'ENOENT') return []; throw Error('自定义服务配置无法读取，原文件已保留。'); }
   }
   function save(rows) {
@@ -28,12 +40,15 @@ function customServices(directory, encryption, send) {
   function models(service) {
     return [...new Set([...service.catalogue,...service.manual])].map(model => ({
       id:modelId(service.id,model), model, serviceId:service.id, serviceName:service.name,
-      authType:'custom', reasoningEfforts:[]
+      authType:'custom', reasoningEfforts:[],
+      contextTokens: contextTokensOf(service.overrides?.[model]) || contextTokensOf(service.windows?.[model]) || CUSTOM_CONTEXT_TOKENS
     }));
   }
   function list() {
     return read().map(s => ({id:s.id, name:s.name, baseUrl:s.baseUrl, protocol:s.protocol, hasKey:!!s.secret,
-      models:models(s).map(({id,model}) => ({id,model}))}));
+      models:models(s).map(({id,model,contextTokens}) => ({id,model,contextTokens,
+        automaticContext: contextTokensOf(s.windows?.[model]) || CUSTOM_CONTEXT_TOKENS,
+        overrideContext: contextTokensOf(s.overrides?.[model])}))}));
   }
   function resolve(ids) {
     if (!Array.isArray(ids) || new Set(ids).size !== ids.length) throw Error('自定义模型选择无效。');
@@ -68,20 +83,36 @@ function customServices(directory, encryption, send) {
   }
   async function fetchModels(id, selected, signal) {
     const rows = read(), service = find(rows,id), {baseUrl,apiKey} = connection(service);
-    const response = await send(baseUrl + '/models', {headers:apiKey ? {authorization:'Bearer '+apiKey} : {},
+    const response = await sendRequest(baseUrl + '/models', {headers:apiKey ? {authorization:'Bearer '+apiKey} : {},
       redirect:'error', signal});
     if (!response.ok) throw await httpError(response);
     const {data} = await response.json();
     if (!Array.isArray(data)) throw Error('服务未返回模型列表，可手动添加模型 ID。');
     const retained = service.catalogue.filter(model => selected.includes(modelId(id,model)));
     service.catalogue = [...new Set([...data.map(m => m?.id).filter(validModel),...retained])];
+    const windows = new Map(Object.entries(service.windows || {}));
+    for (const m of data) {
+      if (!validModel(m?.id)) continue;
+      const tokens = contextTokensOf(m.context_window) || contextTokensOf(m.context_length) || contextTokensOf(m.max_model_len);
+      if (tokens) windows.set(m.id,tokens);
+    }
+    service.windows = Object.fromEntries(service.catalogue.filter(model => windows.has(model)).map(model => [model,windows.get(model)]));
     save(rows);
   }
-  function addModel(id, value) {
+  function addModel(id, value, context) {
     const model = value?.trim();
     if (!validModel(model)) throw Error('请输入有效的模型 ID。');
     const rows = read(), service = find(rows,id);
-    service.manual = [...new Set([...service.manual,model])];
+    if (context !== undefined) {
+      if (context === null) {
+        if (service.overrides) delete service.overrides[model];
+      } else {
+        const tokens = contextTokensOf(context);
+        if (!tokens) throw Error('上下文长度必须是 2 到 10000000 之间的整数。');
+        service.overrides = {...service.overrides, [model]:tokens};
+      }
+    }
+    if (!service.catalogue.includes(model) && !service.manual.includes(model)) service.manual.push(model);
     save(rows);
   }
   function remove(id, selected) {
@@ -93,7 +124,7 @@ function customServices(directory, encryption, send) {
     const service = find(read(),row.serviceId);
     const adapter = service.protocol === 'chat' ? generateChat : service.protocol === 'responses' ? generateResponses : null;
     if (!adapter) throw Error('自定义服务协议无效。');
-    return adapter({connection:{...connection(service),model:row.model}, request, signal, onChunk, send});
+    return adapter({connection:{...connection(service),model:row.model}, request, signal, onChunk, send:sendRequest});
   }
   return {list, resolve, configure, fetchModels, addModel, remove, generate};
 }
