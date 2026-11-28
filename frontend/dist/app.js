@@ -242,7 +242,7 @@
     if (currentStatus) renderStatus(currentStatus);
     else refreshStatus();
     renderChips();
-    if (operationLogs.length) elLogContent.textContent = operationLogs.join('\n');
+    renderLogs();
   });
 
   function backend() {
@@ -259,9 +259,15 @@
     return translateDiagnostic(typeof err === 'string' ? err : err.message || String(err));
   }
 
-  function appendLog(line) {
-    operationLogs.push(line);
-    elLogContent.textContent = operationLogs.join('\n');
+  const logPrivacy = document.getElementById('accountPrivacy');
+  logPrivacy.addEventListener('change', renderLogs);
+  function renderLogs() {
+    const hidden = setupLanguage === 'zh-CN' ? '详情已打码' : fromEnglish('Details hidden');
+    elLogContent.textContent = operationLogs.map(entry => logPrivacy.checked ? entry.summary || hidden : entry.line).join('\n');
+  }
+  function appendLog(line, summary) {
+    operationLogs.push({line, summary});
+    renderLogs();
     elLogContent.scrollTop = elLogContent.scrollHeight;
   }
 
@@ -465,11 +471,11 @@
     var msg = errorText(err);
     var runningPrefix = 'antigravity_running: ';
     if (retry && msg.startsWith(runningPrefix)) {
-      appendLog(t('[提示] ') + msg.slice(runningPrefix.length));
+      appendLog(t('[提示] ') + msg.slice(runningPrefix.length), t('Antigravity 正在运行'));
       showMessage(t('Antigravity 正在运行'), t('请先手动退出 Antigravity 再试。强制退出会中断正在进行的会话，未保存的编辑可能丢失。'), true, retry);
       return;
     }
-    appendLog(t('[错误] ') + msg);
+    appendLog(t('[错误] ') + msg, title);
     showMessage(title, maskedDetail ?? msg, true);
   }
 
@@ -616,7 +622,7 @@
     elLogModal.close();
   });
   elBtnCopyLogs.addEventListener('click', function () {
-    var text = operationLogs.join('\n');
+    var text = elLogContent.textContent;
     // navigator.clipboard is only exposed in a secure context and can be
     // absent in older WebView2 builds. Wails ships its own clipboard call, so
     // fall back to it instead of leaving the button doing nothing.
