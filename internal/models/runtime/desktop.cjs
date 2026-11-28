@@ -24,10 +24,12 @@ const modelsFile = path.join(directory, 'model.json');
 const services = customServices(directory, safeStorage, send);
 let custom = [];
 let savedCustomIds = [];
+let disabledProviders = new Set();
+const subscriptionEnabled = () => !disabledProviders.has('chatgpt');
 const selectionKey = row => row.authType === 'custom' ? 'custom:' + row.id : row.model;
 const selectionKeys = () => connections().map(selectionKey);
 function connections() {
-  const rows = [...active,...custom];
+  const rows = [...(subscriptionEnabled() ? active : []), ...custom.filter(row => !disabledProviders.has(row.serviceId))];
   return rows.map(row => row.authType === 'custom' && rows.some(other => other.id !== row.id &&
     (other.model === row.model || (other.displayName || other.model) === row.model))
     ? {...row, displayName:row.model + ' · ' + row.serviceName} : row);
@@ -47,6 +49,7 @@ function chatFrame(frame) {
   return !!base && new URL(frame.url).origin === new URL(base).origin;
 }
 function speedOptions() {
+  if (!subscriptionEnabled()) return {};
   const selected = new Set(active.map(r => r.id));
   return Object.fromEntries(available.filter(r => r.supportsFast && selected.has(r.id)).map(r =>
     [groupId(r), {enabled: fastModels.has(r.model), multiplier: r.speedMultiplier}]));
@@ -109,6 +112,7 @@ const ready = app.whenReady().then(async () => {
   try {
     if (fs.existsSync(modelsFile)) {
       const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
+      disabledProviders = new Set(config.disabledProviders ?? []);
       active = readSelection(Array.isArray(config) ? config : config.models);
       if (Array.isArray(config.custom) && config.custom.every(id => typeof id === 'string') && config.custom.length) {
         savedCustomIds = config.custom;
@@ -117,7 +121,7 @@ const ready = app.whenReady().then(async () => {
       }
       executor = config.executor === true;
     }
-    if (active.length && accounts.list().some(row => row.active && row.sharing)) void refreshCatalogue();
+    if (subscriptionEnabled() && active.length && accounts.list().some(row => row.active && row.sharing)) void refreshCatalogue();
   } catch { active = []; warn('无法载入订阅配置。请在 Regravity 中检查账号并重新选择模型。'); }
   try {
     fs.mkdirSync(directory, {recursive:true});
@@ -172,17 +176,17 @@ async function manage(action, value, signal) {
       finally { chatLogin = undefined; chatDelivery = ''; }
       const authorized = rows.find(row => adding ? !before.has(row.id) : row.id === current.id);
       clearCatalogue();
-      if (rows.some(row => row.active && row.sharing)) await refreshCatalogue();
+      if (subscriptionEnabled() && rows.some(row => row.active && row.sharing)) await refreshCatalogue();
       return { ...await view(), authorized };
     } else if (action === 'switch') {
       accounts.setActive(value);
       clearCatalogue();
-      if (accounts.current().getStatus().sharing) await discover();
+      if (subscriptionEnabled() && accounts.current().getStatus().sharing) await discover();
     } else if (action === 'list') await discover();
     else if (action === 'select-models') {
       const selection = JSON.parse(value);
       const chosen = selectModels(Array.isArray(selection) ? selection : selection.models, available, active);
-      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true), selection.custom);
+      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true), selection.custom, selection.providerChanges);
       return restart();
     } else if (action === 'select') {
       const model = available.find(row => row.model === value);
@@ -192,7 +196,7 @@ async function manage(action, value, signal) {
       const result = await accounts.remove(value);
       clearCatalogue();
       if (!result.accounts.length) saveModels([]);
-      else if (accounts.current().getStatus().sharing) await refreshCatalogue();
+      else if (subscriptionEnabled() && accounts.current().getStatus().sharing) await refreshCatalogue();
       if (result.warning) throw new Error(result.warning);
     } else if (action === 'restart' && active.length) {
       return restart();
@@ -201,7 +205,7 @@ async function manage(action, value, signal) {
   } finally { busy = false; }
 }
 async function restart() {
-  const target = {google: google?.selected(), models: selectionKeys(), executor};
+  const target = {google: google?.selected(), models: selectionKeys(), executor: executor && subscriptionEnabled()};
   const status = await view(false);
   setTimeout(() => { app.relaunch(); app.quit(); }, 250);
   return {...status, target};
@@ -243,20 +247,28 @@ async function view(withGoogle = true) {
   const contextChanged = customServices.some(service => service.models.some(model =>
     loadedContext.has(model.id) && loadedContext.get(model.id) !== model.contextTokens));
   return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, catalogueError,
-    customServices, customError, contextChanged, selectedCustom:savedCustomIds,
+    customServices, customError, contextChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders],
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
 }
-function saveModels(rows, enableExecutor = executor && rows.length > 0, selectedCustom) {
+function saveModels(rows, enableExecutor = executor && rows.length > 0, selectedCustom, providerChanges = {}) {
   const chosenCustom = selectedCustom === undefined ? custom : services.resolve(selectedCustom, savedCustomIds);
   const ids = selectedCustom === undefined ? savedCustomIds : selectedCustom;
-  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:ids}));
+  const disabled = new Set(disabledProviders);
+  const changes = Object.entries(providerChanges);
+  const serviceIds = changes.some(([id]) => id !== 'chatgpt') ? new Set(services.list().map(service => service.id)) : new Set();
+  for (const [id, enabled] of changes) {
+    if (typeof enabled !== 'boolean' || (id !== 'chatgpt' && !serviceIds.has(id))) throw Error('服务已变更，请刷新。');
+    if (enabled) disabled.delete(id); else disabled.add(id);
+  }
+  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:ids, disabledProviders:[...disabled]}));
   fs.renameSync(modelsFile + '.tmp', modelsFile);
   executor = enableExecutor;
   active = rows;
   custom = chosenCustom;
   savedCustomIds = ids;
+  disabledProviders = disabled;
   record('selection', rows.length);
 }
 async function discover(timeout = 30000) {
@@ -322,7 +334,7 @@ async function endpoint(official, wsl) {
   runningModels = [];
   bridgeReady = false;
   catalogueError = '';
-  if (wsl || (!active.length && !custom.length)) return official;
+  if (wsl || !connections().length) return official;
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
       slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record,
@@ -339,7 +351,7 @@ function launch(original, wsl) {
   try {
     if (!google || (wsl && google.running !== 'desktop')) throw Error('当前工作区无法载入所选 Google 账号。');
     runningGoogle = google.running;
-    runningExecutor = !wsl && executor && bridgeReady;
+    runningExecutor = !wsl && executor && subscriptionEnabled() && bridgeReady;
     if (wsl) return original;
     return prepareServer(original, directory, runningGoogle, runningExecutor);
   } catch (error) {

@@ -6,9 +6,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   let installation, state, busy = false, epoch = 0;
   let tab = 'accounts', draft = null, confirmAction, loginAction;
   let customDraft = null, executorDraft = null, editingService;
+  const providerChanges = new Map();
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
-  const needsUpdate = () => state && !state.offline && (!state.instanceId || typeof state.catalogueError !== 'string');
+  const needsUpdate = () => state && !state.offline && (!state.instanceId || !Array.isArray(state.disabledProviders) || typeof state.catalogueError !== 'string');
   const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -96,14 +97,37 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function drawGoogleAccounts() {
     el('googleAccounts').replaceChildren(...state.google.map(account => accountRow(account, true)));
   }
+  function providerEnabled(id) {
+    return providerChanges.get(id) ?? !state?.disabledProviders?.includes(id);
+  }
+  function providerSuffix(id) {
+    if (providerChanges.has(id)) return providerEnabled(id) ? label(' · 待启用',' · Pending enable') : label(' · 待停用',' · Pending disable');
+    return providerEnabled(id) ? '' : label(' · 已停用',' · Off');
+  }
+  function providerSwitch(id, name) {
+    const input = element('input','setting-switch');
+    input.type = 'checkbox';
+    input.setAttribute('role','switch');
+    input.title = label('在聊天中启用','Enable in chat') + ' · ' + name;
+    input.setAttribute('aria-label',input.title);
+    input.checked = providerEnabled(id);
+    input.onchange = () => {
+      if (input.checked === !state.disabledProviders.includes(id)) providerChanges.delete(id);
+      else providerChanges.set(id,input.checked);
+      drawModels();
+    };
+    return input;
+  }
   function drawAccounts() {
     drawGoogleAccounts();
+    el('subscriptionSwitch').replaceChildren(providerSwitch('chatgpt',label('ChatGPT 订阅','ChatGPT subscription')));
     const services = state.customServices.map(s => {
       const item = element('li','account-row'), line = element('div','account-line'), who = element('div','account-identity');
       who.append(element('bdi','account-name',s.name),element('span','account-detail',s.baseUrl + ' · ' + (s.protocol === 'chat' ? 'Chat Completions' : 'Responses')));
       const actions = element('div','account-actions');
       actions.append(actionButton(label('编辑','Edit'),() => editService(s)),actionButton(label('移除','Remove'),() =>
         confirmAccount('service-remove',JSON.stringify({id:s.id}),s.name,label('移除服务及其本地密钥？','Remove the service and its local key?'),label('移除','Remove'))));
+      actions.append(providerSwitch(s.id,s.name));
       line.append(who,actions); item.append(line); return item;
     });
     el('addService').disabled = !!state.customError;
@@ -116,14 +140,17 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const installed = state?.selectedModels || [];
     const chosen = draft || new Set(installed);
     const executor = el('executor');
-    executor.disabled = busy || !chosen.size;
+    executor.disabled = busy || !chosen.size || !providerEnabled('chatgpt');
     executor.checked = chosen.size > 0 && (executorDraft ?? !!state?.executor);
     const installedCustom = state?.selectedCustom || [];
     const selected = customDraft || new Set(installedCustom);
-    const pending = chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
-      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id)) || state?.contextChanged;
+    const draftChanged = providerChanges.size > 0 || chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
+      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
+    const pending = draftChanged || state?.contextChanged;
     hide(el('modelApply'), !pending);
-    el('pendingModel').textContent = pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
+    el('pendingModel').textContent = providerChanges.size ? label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size :
+      pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
+    el('modelDiscard').disabled = busy || !draftChanged;
     el('modelSave').disabled = !pending || busy;
   }
   function modelChip(id, name, custom, disabled = false) {
@@ -156,6 +183,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function drawModels() {
     drawServiceModels();
+    el('modelHeading').textContent = label('订阅模型','Subscription models') + providerSuffix('chatgpt');
     const installed = state.selectedModels;
     const ids = [...new Set([...installed, ...state.available])];
     const filter = el('modelFilter');
@@ -181,7 +209,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function drawServiceModels() {
     const sections = state.customServices.map(s => {
       const section = element('section','service-models'), head = element('div','group-head');
-      head.append(element('h3','',s.name),actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
+      head.append(element('h3','',s.name + providerSuffix(s.id)),actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
       const list = element('div','model-chips');
       list.setAttribute('role','group'); list.setAttribute('aria-label',s.name);
       list.append(...s.models.map(m => modelChip(m.id,m.model,true)));
@@ -276,6 +304,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     syncChoice();
   }
   function render(value) {
+    if (!value) providerChanges.clear();
+    else if (!value.offline && !value.customError && Array.isArray(value.disabledProviders)) {
+      const providers = new Set(['chatgpt',...value.customServices.map(service => service.id)]);
+      for (const [id,enabled] of providerChanges) {
+        if (!providers.has(id) || enabled === !value.disabledProviders.includes(id)) providerChanges.delete(id);
+      }
+    }
     if (!value || state?.accounts?.find(a => a.active)?.id !== value?.accounts?.find(a => a.active)?.id) {
       draft = null; executorDraft = null;
     }
@@ -293,7 +328,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       hide(el(name + 'View'), !selected);
     }
     if (fetchOnEntry && tab === 'accounts') refreshGoogleAccount();
-    if (fetchOnEntry && tab === 'models' && online() && state.sharing && !state.available.length) run('list');
+    if (fetchOnEntry && tab === 'models' && online() && providerEnabled('chatgpt') && state.sharing && !state.available.length) run('list');
   }
 
   // A user can sign in or out in Antigravity while this page is open.
@@ -368,7 +403,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         render(result);
         const account = result.authorized;
         message = accountName(account) + ' · ' + label('登录成功','Signed in successfully');
-        if (account.active && account.sharing) {
+        if (account.active && account.sharing && !result.disabledProviders.includes('chatgpt')) {
           notice(label('登录成功，正在获取订阅模型…','Signed in. Fetching subscription models…'));
           stage = 'list';
           result = await call('list');
@@ -396,9 +431,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (!valid()) return;
       if (['switch','logout','select-models'].includes(action)) {
         draft = null; el('modelFilter').value = '';
-        if (applying) { customDraft = null; executorDraft = null; }
+        if (applying) { customDraft = null; executorDraft = null; providerChanges.clear(); }
       }
-      if (applying && result.sharing && !result.available.length) {
+      if (applying && tab === 'models' && result.sharing && !result.disabledProviders.includes('chatgpt') && !result.available.length) {
         render(result);
         stage = 'list';
         result = await call('list');
@@ -428,6 +463,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('accountsDetail').textContent = st ? (st.AccountModels ? label('已启用','On') : label('未启用','Off')) : '';
   }
   function toggle(open) {
+    providerChanges.clear();
     customDraft = null; executorDraft = null;
     epoch++; busy = false; state = null; draft = null;
     el('modelFilter').value = '';
@@ -487,13 +523,18 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     }
   };
   el('executor').onchange = () => { executorDraft = el('executor').checked; syncChoice(); };
-  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked}));
+  el('modelDiscard').onclick = () => {
+    draft = null; customDraft = null; executorDraft = null; providerChanges.clear();
+    render(state); notice();
+  };
+  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked, providerChanges:Object.fromEntries(providerChanges)}));
   return {
     statusChanged(st) {
       const changed = installation !== st.AppDir;
       installation = st.AppDir;
       installationDetail();
       if (visible() && changed) {
+        providerChanges.clear();
         customDraft = null;
         epoch++; busy = false; draft = null; el('modelFilter').value = '';
         render(null); run('status');

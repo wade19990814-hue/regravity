@@ -5,7 +5,7 @@ const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN
 const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
-const state = {customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
+const state = {disabledProviders:[],customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
   sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
 const actions = [];
 let firstList = true;
@@ -43,11 +43,16 @@ window.go = {main: {App: {
     if (action === 'select-models' || action === 'google-add-copy') {
       const selection = action === 'select-models' ? JSON.parse(value) : {models:state.selectedModels, executor:false};
       const custom = selection.custom || state.selectedCustom;
-      const target = {google:action === 'google-add-copy' ? 'school' : 'desktop', ...selection,models:[...selection.models,...custom.map(id => 'custom:'+id)]};
+      const disabled = new Set(state.disabledProviders);
+      for (const [id,enabled] of Object.entries(selection.providerChanges || {})) {
+        if (enabled) disabled.delete(id); else disabled.add(id);
+      }
+      const target = {google:action === 'google-add-copy' ? 'school' : 'desktop', executor:selection.executor && !disabled.has('chatgpt'),
+        models:[...(disabled.has('chatgpt') ? [] : selection.models),...(disabled.has('local') ? [] : custom.map(id => 'custom:'+id))]};
       if (action === 'google-add-copy') check('Google copy choice keeps account label', value, 'School');
       const onboarding = action === 'google-add-copy';
-      setTimeout(() => Object.assign(state, {instanceId:action, runningGoogle:target.google, runningModels:onboarding ? [] : target.models,
-        runningExecutor:target.executor, executor:target.executor, selectedModels:selection.models, selectedCustom:custom, available:[],
+      setTimeout(() => Object.assign(state, {instanceId:action + actions.length, runningGoogle:target.google, runningModels:onboarding ? [] : target.models,
+        disabledProviders:[...disabled], runningExecutor:target.executor, executor:selection.executor, selectedModels:selection.models, selectedCustom:custom, available:[],
         catalogueError:onboarding ? 'HTTP 401' : '', serviceReady:!onboarding, googleDelivery:onboarding ? 'copied' : ''}), 650);
       return structuredClone({...state, target});
     }
@@ -72,6 +77,16 @@ verify(async () => {
   el('serviceName').value = 'Local'; el('serviceUrl').value = 'http://127.0.0.1:3425/v1';
   await click(el('serviceForm').querySelector('[type="submit"]'));
   check('custom service appears on the accounts page',el('serviceAccounts').textContent.includes('Local'),true);
+  const subscriptionSwitch = () => el('subscriptionSwitch').querySelector('[role=switch]');
+  const localSwitch = () => el('serviceAccounts').querySelector('[role=switch]');
+  check('existing providers start enabled',subscriptionSwitch().checked && localSwitch().checked,true);
+  await click(subscriptionSwitch());
+  await click(localSwitch());
+  check('switches are staged on the accounts tab',el('modelSave').getClientRects().length > 0 && !actions.includes('select-models'),true);
+  await click('modelRefresh');
+  check('refresh retains both switch drafts',!subscriptionSwitch().checked && !localSwitch().checked,true);
+  await click('modelDiscard');
+  check('cancel restores both switches without applying',subscriptionSwitch().checked && localSwitch().checked && hidden('modelApply'),true);
   check('accounts tab is the default', hidden('accountsView'), false);
   const googleRow = () => el('googleAccounts').querySelector('.account-row');
   check('current Google identity is the native email', googleRow().querySelector('.account-name').textContent, googleAccount.identity.email);
@@ -141,6 +156,9 @@ verify(async () => {
   await click('executor');
   await click('modelList');
   check('refresh preserves the pending executor choice', el('executor').checked, true);
+  await click('accountsTab');
+  await click(localSwitch());
+  await click('modelsTab');
   await click('modelSave');
   check('old process cannot confirm applied models', el('modelStatus').textContent.includes('已应用模型'), false);
   await settle(2000);
@@ -148,12 +166,21 @@ verify(async () => {
   check('manual custom model shares the same apply operation',state.selectedCustom.join(','),'custom-id');
   check('batch apply sends one restart-capable operation', actions.filter(a => a === 'select-models' || a === 'restart').length, 1);
   check('the refreshed executor choice was applied', state.executor, true);
+  check('turning off a custom service preserves its model selection and keeps subscription models running',
+    JSON.stringify([state.disabledProviders,state.runningModels]), JSON.stringify([['local'],['test-model-1','test-model-6']]));
   check('catalog restored after restart', el('modelChoices').children.length, 8);
   check('both applied models stay checked', el('modelChoices').querySelectorAll(':checked').length, 2);
   check('no redundant apply action for the current model', hidden('modelApply'), true);
   filter.value = 'xyz'; filter.dispatchEvent(new Event('input'));
   check('empty search explains itself', hidden('modelEmpty'), false);
   await click('accountsTab');
+  await click(localSwitch());
+  await click(subscriptionSwitch());
+  await click('modelSave');
+  await settle(2000);
+  check('disabling the subscription keeps the account, executor preference and models',
+    subscriptionSwitch().checked === false && state.accounts.length === 2 && state.executor && !state.runningExecutor && state.selectedModels.length === 2,true);
+  check('custom model is restored independently',state.runningModels.join(','),'custom:custom-id');
   await click('googleCreate');
   el('googleAlias').value = 'School';
   await click('copyLoginLink');

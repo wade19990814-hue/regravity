@@ -100,6 +100,47 @@ test('an unavailable saved custom model does not displace working models or prev
   await apply([]);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)).custom,[]);
 });
+test('subscription and custom provider toggles survive restart and retain selected models', async t => {
+  const startBridge = async ({connections,onCatalogue}) => {
+    onCatalogue(connections(),'');
+    return {endpoint:'http://fixture.test'};
+  };
+  const env = setup(t,{startBridge});
+  const services = require('../runtime/custom-services.cjs').customServices(env.directory);
+  for (const name of ['First','Second']) {
+    services.configure({name,baseUrl:'http://localhost/v1'});
+    services.addModel(services.list().find(service => service.name === name).id,'local');
+  }
+  const [first,second] = services.list();
+  const custom = [first,second].map(service => service.models[0].id);
+  const localKeys = custom.map(id => 'custom:' + id);
+  const model = require('../runtime/model-selection.cjs').subscriptionModel({slug:'subscription'});
+  const selection = {models:[model.model],custom,executor:true};
+  fs.writeFileSync(path.join(env.directory,'model.json'),JSON.stringify({...selection,models:[model]}));
+  env.start();
+  await env.host.endpoint(official,false);
+  const apply = (instance,providerChanges) => instance.action('select-models',JSON.stringify({...selection,providerChanges}));
+  const before = await env.action('status','delivery');
+  assert.deepEqual(before.disabledProviders,[]);
+  assert.deepEqual(before.runningModels,[model.model,...localKeys]);
+  const paused = await apply(env,{chatgpt:false,[first.id]:false});
+  assert.deepEqual(paused.target.models,[localKeys[1]]);
+  assert.equal(paused.target.executor,false);
+  const next = setup(t,{startBridge});
+  for (const file of ['model.json','custom-services.json']) fs.copyFileSync(path.join(env.directory,file),path.join(next.directory,file));
+  next.start();
+  await next.host.endpoint(official,false);
+  const after = await next.action('status','delivery');
+  assert.deepEqual(after.runningModels,[localKeys[1]]);
+  assert.deepEqual(after.selectedCustom,custom);
+  assert.deepEqual(after.selectedModels,[model.model]);
+  assert.equal(after.executor,true);
+  assert.deepEqual((await apply(next,{[second.id]:false})).target.models,[]);
+  assert.equal(await next.host.endpoint(official,false),official);
+  const resumed = await apply(next,{chatgpt:true,[first.id]:true});
+  assert.deepEqual(resumed.target.models,[model.model,localKeys[0]]);
+  assert.equal(resumed.target.executor,true);
+});
 test('WSL rejects private account selection before it is saved', async t => {
   const env = setup(t);
   env.start();

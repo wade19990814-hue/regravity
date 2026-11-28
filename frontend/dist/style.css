@@ -344,6 +344,8 @@ dialog::backdrop { background: rgb(30 30 35 / 24%); backdrop-filter: blur(4px); 
 .current-mark::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #329566; }
 .account-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 3px; margin-inline-start: auto; }
 .account-actions .current-mark:not(:last-child) { margin-inline-end: 8px; }
+#subscriptionSwitch { display: flex; }
+.account-actions .setting-switch { margin-inline: 6px 2px; }
 .danger-action { color: var(--danger); }
 .list-count { color: var(--secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .model-filter { display: flex; align-items: center; gap: 10px; padding: 3px 10px; max-width: 26em; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }

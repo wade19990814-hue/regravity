@@ -60,7 +60,7 @@ Magpie 源码还提供 Gemini 格式的流式生成入口，解析函数调用�
 - **ChatGPT 订阅**点 **添加 ChatGPT 账号**，选择在默认浏览器登录或复制链接，再在浏览器里完成授权。账号保存成功后，浏览器会显示登录结果，Regravity 在账号下方显示 **已登录 ChatGPT · 订阅已授权**，并自动获取可用模型。在当前账号行点 **重新授权**，在其他账号行点 **切换**。每行都可以直接点 **移除** 并确认账号。
 - **普通聊天**打开 **模型** 标签页，勾选希望出现在聊天菜单中的所有型号。可用搜索筛选列表，或点 **获取模型** 刷新目录。点一次 **应用所选模型并重启**，之后可在 Antigravity 会话底部的模型菜单直接切换。取消所有勾选并应用可移除聊天菜单中的订阅模型。使用订阅模型时，任务消息、代码和工具结果会发送到 OpenAI。
 - **思考强度**使用订阅目录为各个型号提供的档位与默认值。打开聊天模型菜单，选择例如 **GPT-6.2 Sol** 后即可用菜单底部的思考强度滑块切换档位。滑块开关位于 Regravity 主窗口。
-- **Orchestrator** 需要当前 Google 账号具有对应权限。在 Regravity 的 **模型** 中勾选 **允许 Orchestrator 使用 GPT 执行（实验性）**，随订阅模型一起应用。在 Antigravity 的 **Settings → Models → Orchestrator Settings** 中，将 Orchestrator Model 设为 Neon，Executor Model 设为所选订阅模型，再在会话模型菜单选择 Orchestrator。
+- **Orchestrator** 需要当前 Google 账号具有对应权限。在 Regravity 的 **模型** 中勾选 **允许 Orchestrator 使用 ChatGPT 订阅模型执行任务**，随订阅模型一起应用。在 Antigravity 的 **Settings → Models → Orchestrator Settings** 中，将 Orchestrator Model 设为 Neon，Executor Model 设为所选订阅模型，再在会话模型菜单选择 Orchestrator。
 - **撤销更改**可在此页右上角的 **⋯** 菜单中点 **关闭账号与模型**，保留当前语言、会话指标和思考强度设置。主窗口菜单中的 **还原官方版本** 会从干净备份恢复整个官方归档。
 
 命令行通过现有的 apply 操作启用或关闭该功能。例如，在简体中文安装上运行：
