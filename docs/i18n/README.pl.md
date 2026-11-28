@@ -54,32 +54,30 @@ Otwórz **Dostawcy i modele** w Regravity i włącz tę funkcję dla Antigravity
 - **Przesyłanie danych, zmiana konta i czyszczenie** — Używanie modeli subskrypcyjnych lub własnych usług wysyła historię, odpowiedni kod i wyniki narzędzi do OpenAI lub wybranego punktu końcowego z przypisanym kontem/kluczem. Zmiana konta ChatGPT wymaga potwierdzenia i działa bez ponownego uruchamiania (trwające wywołania narzędzi wracają do konta, które je zleciło), natomiast zmiana konta Google korzysta z przycisku **Przełącz i uruchom ponownie**. Wyłączenie lub przywrócenie zachowuje lokalne wpisy: usuń ChatGPT w Regravity; domyślnego konta Google nie można usunąć — usunąć w Regravity można tylko nieaktywne dodatkowe profile Google po wylogowaniu w Antigravity i przełączeniu profilu.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Przełączniki dostawców z ukrytymi danymi kont"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Wybór wielu modeli do czatu"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Przełączniki dostawców z ukrytymi danymi kont"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Wybór wielu modeli do czatu"></a>
 </p>
 
-<details>
-<summary>Wybór modelu, tryb szybki i ustawienia Orchestratora w Antigravity</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Menu modeli czatu i suwak poziomu rozumowania"></a>
-  <br>
-  <sub>Menu modeli czatu i suwak poziomu rozumowania</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Podpowiedź trybu szybkiego GPT-6.2 Sol wskazuje dwukrotną prędkość i większe zużycie limitu"></a>
-  <br>
-  <sub>Podpowiedź trybu szybkiego GPT-6.2 Sol wskazuje dwukrotną prędkość i większe zużycie limitu</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Ustawienia Orchestratora: Gemini 4 Neon planuje, a GPT-6.2 Sol wykonuje zadania"></a>
-  <br>
-  <sub>Ustawienia Orchestratora: Gemini 4 Neon planuje, a GPT-6.2 Sol wykonuje zadania</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Menu modeli czatu i suwak poziomu rozumowania"></a><br>
+        <sub>Menu modeli czatu i suwak poziomu rozumowania</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Podpowiedź trybu szybkiego GPT-6.2 Sol wskazuje dwukrotną prędkość i większe zużycie limitu"></a><br>
+        <sub>Podpowiedź trybu szybkiego GPT-6.2 Sol wskazuje dwukrotną prędkość i większe zużycie limitu</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Ustawienia Orchestratora: Gemini 4 Neon planuje, a GPT-6.2 Sol wykonuje zadania"></a><br>
+        <sub>Ustawienia Orchestratora: Gemini 4 Neon planuje, a GPT-6.2 Sol wykonuje zadania</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## PowerShell
 

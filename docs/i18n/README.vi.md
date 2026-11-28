@@ -64,32 +64,30 @@ Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho
 - **Định tuyến dữ liệu, chuyển tài khoản và dọn dẹp** — Khi dùng mô hình thuê bao hoặc dịch vụ tùy chỉnh, lịch sử trò chuyện, mã liên quan và kết quả công cụ được gửi tới OpenAI hoặc dịch vụ đã chọn bằng tài khoản/khóa tương ứng. Chuyển tài khoản ChatGPT sẽ hỏi xác nhận và áp dụng ngay không cần khởi động lại (kết quả công cụ đang chạy vẫn trả về tài khoản đã yêu cầu), trong khi chuyển tài khoản Google dùng **Chuyển và khởi động lại**. Tắt tính năng hoặc khôi phục bản gốc vẫn giữ mục cục bộ: xóa ChatGPT trong Regravity để ngắt kết nối; tài khoản Google mặc định không thể xóa, chỉ hồ sơ Google bổ sung không hoạt động mới có thể xóa trong Regravity sau khi đăng xuất trong Antigravity và chuyển sang hồ sơ khác.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Công tắc nhà cung cấp khi đã ẩn thông tin tài khoản"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Chọn nhiều mô hình để trò chuyện"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Công tắc nhà cung cấp khi đã ẩn thông tin tài khoản"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Chọn nhiều mô hình để trò chuyện"></a>
 </p>
 
-<details>
-<summary>Xem menu mô hình, chế độ nhanh và cài đặt Orchestrator trong Antigravity</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Menu chọn mô hình trò chuyện và thanh điều chỉnh mức suy luận"></a>
-  <br>
-  <sub>Menu chọn mô hình trò chuyện và thanh điều chỉnh mức suy luận</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Chú giải chế độ nhanh của GPT-6.2 Sol hiển thị tốc độ gấp đôi và mức sử dụng hạn mức cao hơn"></a>
-  <br>
-  <sub>Chú giải chế độ nhanh của GPT-6.2 Sol hiển thị tốc độ gấp đôi và mức sử dụng hạn mức cao hơn</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch, GPT-6.2 Sol thực thi"></a>
-  <br>
-  <sub>Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch, GPT-6.2 Sol thực thi</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Menu chọn mô hình trò chuyện và thanh điều chỉnh mức suy luận"></a><br>
+        <sub>Menu chọn mô hình trò chuyện và thanh điều chỉnh mức suy luận</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Chú giải chế độ nhanh của GPT-6.2 Sol hiển thị tốc độ gấp đôi và mức sử dụng hạn mức cao hơn"></a><br>
+        <sub>Chú giải chế độ nhanh của GPT-6.2 Sol hiển thị tốc độ gấp đôi và mức sử dụng hạn mức cao hơn</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch, GPT-6.2 Sol thực thi"></a><br>
+        <sub>Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch, GPT-6.2 Sol thực thi</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## PowerShell
 

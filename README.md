@@ -101,32 +101,30 @@ Open **Providers and models** in Regravity and enable it for Antigravity 2.36.0 
 - **Data routing, account switching & cleanup** — Using a subscription model or custom service sends conversation history, relevant code, and tool results to OpenAI or the selected endpoint under its own account/key. Switching a ChatGPT account prompts for confirmation and takes effect without restarting (pending tool results return to the requesting account), whereas switching a Google account uses **Switch and restart**. Disabling the feature or restoring Antigravity preserves local entries and authorizations: remove ChatGPT in Regravity to disconnect it; for additional non-active Google profiles (the default Google account cannot be removed), sign out in Antigravity, switch to another profile, then remove the entry in Regravity.
 
 <p align="center">
-  <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="340" alt="Provider switches with account details hidden"></a>
-  <a href="./docs/images/model-selection.webp"><img src="./docs/images/model-selection.webp" width="340" alt="Selecting multiple models for chat"></a>
+  <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="49%" alt="Provider switches with account details hidden"></a>
+  <a href="./docs/images/model-selection.webp"><img src="./docs/images/model-selection-preview.webp" width="49%" alt="Selecting multiple models for chat"></a>
 </p>
 
-<details>
-<summary>Antigravity screenshots: model picker, Fast mode and Orchestrator</summary>
-
-<p align="center">
-  <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="280" alt="Chat model picker and thinking-effort slider"></a>
-  <br>
-  <sub>Chat model picker and thinking-effort slider</sub>
-</p>
-
-<p align="center">
-  <a href="./docs/images/chat-fast-mode.webp"><img src="./docs/images/chat-fast-mode.webp" width="300" alt="Fast mode tooltip for GPT-6.2 Sol: 2× speed and higher usage"></a>
-  <br>
-  <sub>Fast mode tooltip for GPT-6.2 Sol: 2× speed and higher usage</sub>
-</p>
-
-<p align="center">
-  <a href="./docs/images/orchestrator-models.webp"><img src="./docs/images/orchestrator-models.webp" width="570" alt="Orchestrator settings: Gemini 4 Neon plans and GPT-6.2 Sol executes"></a>
-  <br>
-  <sub>Orchestrator settings: Gemini 4 Neon plans and GPT-6.2 Sol executes</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="305" alt="Chat model picker and thinking-effort slider"></a><br>
+        <sub>Chat model picker and thinking-effort slider</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="./docs/images/chat-fast-mode.webp"><img src="./docs/images/chat-fast-mode.webp" width="360" alt="Fast mode tooltip for GPT-6.2 Sol: 2× speed and higher usage"></a><br>
+        <sub>Fast mode tooltip for GPT-6.2 Sol: 2× speed and higher usage</sub>
+      </p>
+      <p align="center">
+        <a href="./docs/images/orchestrator-models.webp"><img src="./docs/images/orchestrator-models.webp" width="570" alt="Orchestrator settings: Gemini 4 Neon plans and GPT-6.2 Sol executes"></a><br>
+        <sub>Orchestrator settings: Gemini 4 Neon plans and GPT-6.2 Sol executes</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## Updates & CLI
 

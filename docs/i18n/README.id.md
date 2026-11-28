@@ -54,32 +54,30 @@ Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.36.0 d
 - **Pengiriman data, pergantian akun & pembersihan** — Saat memakai model langganan atau layanan khusus, riwayat obrolan, kode terkait, dan hasil alat dikirim ke OpenAI atau endpoint pilihan memakai akun/kunci masing-masing. Mengganti akun ChatGPT meminta konfirmasi dan berlaku tanpa memulai ulang (hasil alat yang sedang berjalan tetap kembali ke akun peminta), sedangkan mengganti akun Google menggunakan **Beralih dan mulai ulang**. Menonaktifkan atau memulihkan tetap menyimpan entri lokal: hapus ChatGPT di Regravity untuk memutus; akun Google bawaan tidak dapat dihapus — hanya profil Google tambahan yang tidak aktif yang dapat dihapus di Regravity setelah keluar di Antigravity dan berpindah ke profil lain.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Sakelar penyedia dengan detail akun disembunyikan"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Memilih beberapa model untuk obrolan"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Sakelar penyedia dengan detail akun disembunyikan"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Memilih beberapa model untuk obrolan"></a>
 </p>
 
-<details>
-<summary>Lihat pemilih model, mode cepat, dan pengaturan Orchestrator di Antigravity</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Pemilih model obrolan dan penggeser tingkat penalaran"></a>
-  <br>
-  <sub>Pemilih model obrolan dan penggeser tingkat penalaran</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Keterangan mode cepat GPT-6.2 Sol menunjukkan kecepatan 2× dan pemakaian kuota lebih tinggi"></a>
-  <br>
-  <sub>Keterangan mode cepat GPT-6.2 Sol menunjukkan kecepatan 2× dan pemakaian kuota lebih tinggi</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Pengaturan Orchestrator: Gemini 4 Neon merencanakan, GPT-6.2 Sol menjalankan tugas"></a>
-  <br>
-  <sub>Pengaturan Orchestrator: Gemini 4 Neon merencanakan, GPT-6.2 Sol menjalankan tugas</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Pemilih model obrolan dan penggeser tingkat penalaran"></a><br>
+        <sub>Pemilih model obrolan dan penggeser tingkat penalaran</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Keterangan mode cepat GPT-6.2 Sol menunjukkan kecepatan 2× dan pemakaian kuota lebih tinggi"></a><br>
+        <sub>Keterangan mode cepat GPT-6.2 Sol menunjukkan kecepatan 2× dan pemakaian kuota lebih tinggi</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Pengaturan Orchestrator: Gemini 4 Neon merencanakan, GPT-6.2 Sol menjalankan tugas"></a><br>
+        <sub>Pengaturan Orchestrator: Gemini 4 Neon merencanakan, GPT-6.2 Sol menjalankan tugas</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## PowerShell
 

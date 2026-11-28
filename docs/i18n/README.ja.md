@@ -101,32 +101,30 @@ Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Ant
 - **データ送信・切替・アカウント削除** — サブスクリプションモデルやカスタムサービス利用時は、会話履歴・関連コード・ツール結果が対応するアカウントまたはキーで OpenAI や指定先へ送信されます。ChatGPT アカウントの切替は確認後に再起動なしで反映され（実行中のツール結果は要求元アカウントへ返送）、Google アカウントの切替は **切り替えて再起動** を使用します。機能無効化や復元時もローカル登録は残ります。ChatGPT の解除は Regravity から削除してください。既定の Google アカウントは削除できないため、使用中でない追加 Google アカウントのみ Antigravity でログアウト・別アカウントへ切替後に Regravity から削除できます。
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="アカウント情報を隠した状態のプロバイダー切り替え画面"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="チャットで使う複数のモデルを選択する画面"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="アカウント情報を隠した状態のプロバイダー切り替え画面"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="チャットで使う複数のモデルを選択する画面"></a>
 </p>
 
-<details>
-<summary>Antigravity のモデル選択・高速モード・Orchestrator 設定を見る</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="チャットのモデル選択メニューと推論強度スライダー"></a>
-  <br>
-  <sub>チャットのモデル選択メニューと推論強度スライダー</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol の高速モードのツールチップには、速度が2倍になり利用枠の消費が増えると表示されます"></a>
-  <br>
-  <sub>GPT-6.2 Sol の高速モードのツールチップには、速度が2倍になり利用枠の消費が増えると表示されます</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行"></a>
-  <br>
-  <sub>Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="チャットのモデル選択メニューと推論強度スライダー"></a><br>
+        <sub>チャットのモデル選択メニューと推論強度スライダー</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol の高速モードのツールチップには、速度が2倍になり利用枠の消費が増えると表示されます"></a><br>
+        <sub>GPT-6.2 Sol の高速モードのツールチップには、速度が2倍になり利用枠の消費が増えると表示されます</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行"></a><br>
+        <sub>Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## アップデートと CLI
 

@@ -101,32 +101,30 @@ Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour A
 - **Données, changement de compte et nettoyage** — L’utilisation de modèles d’abonnement ou de services personnalisés envoie l’historique, le code pertinent et les résultats d’outils à OpenAI ou au point de terminaison choisi avec son propre compte/clé. Changer de compte ChatGPT demande confirmation et s’applique sans redémarrer (les résultats d’outils en cours retournent au compte demandeur), tandis que changer de compte Google passe par **Changer et redémarrer**. La désactivation ou la restauration conserve les entrées locales : supprimez ChatGPT dans Regravity pour le déconnecter ; le compte Google par défaut ne peut pas être supprimé — seuls les profils supplémentaires inactifs peuvent être retirés dans Regravity après déconnexion dans Antigravity et changement de profil.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Interrupteurs des fournisseurs avec les informations des comptes masquées"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Sélection de plusieurs modèles pour le chat"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interrupteurs des fournisseurs avec les informations des comptes masquées"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Sélection de plusieurs modèles pour le chat"></a>
 </p>
 
-<details>
-<summary>Voir le sélecteur de modèles, le mode rapide et Orchestrator dans Antigravity</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Sélection du modèle de chat et réglage de l’effort de raisonnement"></a>
-  <br>
-  <sub>Sélection du modèle de chat et réglage de l’effort de raisonnement</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="L’infobulle du mode rapide de GPT-6.2 Sol indique une vitesse doublée et une consommation accrue"></a>
-  <br>
-  <sub>L’infobulle du mode rapide de GPT-6.2 Sol indique une vitesse doublée et une consommation accrue</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator : Gemini 4 Neon planifie, GPT-6.2 Sol exécute"></a>
-  <br>
-  <sub>Orchestrator : Gemini 4 Neon planifie, GPT-6.2 Sol exécute</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Sélection du modèle de chat et réglage de l’effort de raisonnement"></a><br>
+        <sub>Sélection du modèle de chat et réglage de l’effort de raisonnement</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="L’infobulle du mode rapide de GPT-6.2 Sol indique une vitesse doublée et une consommation accrue"></a><br>
+        <sub>L’infobulle du mode rapide de GPT-6.2 Sol indique une vitesse doublée et une consommation accrue</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator : Gemini 4 Neon planifie, GPT-6.2 Sol exécute"></a><br>
+        <sub>Orchestrator : Gemini 4 Neon planifie, GPT-6.2 Sol exécute</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## Mises à jour et CLI
 

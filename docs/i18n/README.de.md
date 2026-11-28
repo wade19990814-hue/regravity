@@ -101,32 +101,30 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
 - **Datenfluss, Kontowechsel & Bereinigung** — Bei Nutzung von Abo-Modellen oder eigenen Diensten gehen Verlauf, relevanter Code und Tool-Ergebnisse mit dem jeweiligen Konto/Schlüssel an OpenAI oder den gewählten Endpunkt. Ein ChatGPT-Kontowechsel fragt zur Bestätigung nach und wirkt ohne Neustart (laufende Tool-Ergebnisse gehen an das anfragende Konto zurück), während Google-Konten über **Wechseln und neu starten** gewechselt werden. Deaktivieren oder Wiederherstellen behält lokale Einträge: ChatGPT in Regravity entfernen; das Standard-Google-Konto hat keine Entfernen-Schaltfläche, nur zusätzliche nicht aktive Google-Profile lassen sich nach Abmeldung in Antigravity und Profilwechsel in Regravity entfernen.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Anbieterschalter mit ausgeblendeten Kontodaten"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Mehrere Modelle für den Chat auswählen"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Anbieterschalter mit ausgeblendeten Kontodaten"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Mehrere Modelle für den Chat auswählen"></a>
 </p>
 
-<details>
-<summary>Antigravity: Modellauswahl, Fast-Modus und Orchestrator</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Modellauswahl im Chat mit Regler für den Denkaufwand"></a>
-  <br>
-  <sub>Modellauswahl im Chat mit Regler für den Denkaufwand</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Hinweis zum Fast-Modus von GPT-6.2 Sol: doppelte Geschwindigkeit, höherer Verbrauch"></a>
-  <br>
-  <sub>Hinweis zum Fast-Modus von GPT-6.2 Sol: doppelte Geschwindigkeit, höherer Verbrauch</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator: Gemini 4 Neon plant, GPT-6.2 Sol führt aus"></a>
-  <br>
-  <sub>Orchestrator: Gemini 4 Neon plant, GPT-6.2 Sol führt aus</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Modellauswahl im Chat mit Regler für den Denkaufwand"></a><br>
+        <sub>Modellauswahl im Chat mit Regler für den Denkaufwand</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Hinweis zum Fast-Modus von GPT-6.2 Sol: doppelte Geschwindigkeit, höherer Verbrauch"></a><br>
+        <sub>Hinweis zum Fast-Modus von GPT-6.2 Sol: doppelte Geschwindigkeit, höherer Verbrauch</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator: Gemini 4 Neon plant, GPT-6.2 Sol führt aus"></a><br>
+        <sub>Orchestrator: Gemini 4 Neon plant, GPT-6.2 Sol führt aus</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## Updates & CLI
 

@@ -101,32 +101,30 @@ Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.
 - **데이터 라우팅, 계정 전환 및 정리** — 구독 모델이나 사용자 지정 서비스를 사용하면 대화 기록, 관련 코드, 도구 결과가 해당 계정 또는 키로 OpenAI나 지정 엔드포인트에 전송됩니다. ChatGPT 계정 전환은 확인 후 재시작 없이 적용되며(진행 중인 도구 결과는 요청한 계정으로 반환), Google 계정 전환은 **전환 후 다시 시작**을 사용합니다. 기능 해제나 복원 시 로컬 항목과 인증은 유지됩니다. ChatGPT 연결 해제는 Regravity에서 삭제하고, 기본 Google 계정은 제거 버튼이 없으므로 현재 사용 중이 아닌 추가 Google 프로필만 Antigravity에서 로그아웃 후 다른 프로필로 전환한 뒤 Regravity에서 제거할 수 있습니다.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="계정 정보를 숨긴 공급자 설정 화면"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="채팅에 사용할 모델 여러 개 선택"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="계정 정보를 숨긴 공급자 설정 화면"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="채팅에 사용할 모델 여러 개 선택"></a>
 </p>
 
-<details>
-<summary>Antigravity 모델 메뉴, 고속 모드, Orchestrator 설정 보기</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a>
-  <br>
-  <sub>채팅 모델 선택 메뉴와 추론 강도 슬라이더</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol 고속 모드 도움말에 표시된 속도 2배 및 사용량 증가 안내"></a>
-  <br>
-  <sub>GPT-6.2 Sol 고속 모드 도움말에 표시된 속도 2배 및 사용량 증가 안내</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행"></a>
-  <br>
-  <sub>Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a><br>
+        <sub>채팅 모델 선택 메뉴와 추론 강도 슬라이더</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol 고속 모드 도움말에 표시된 속도 2배 및 사용량 증가 안내"></a><br>
+        <sub>GPT-6.2 Sol 고속 모드 도움말에 표시된 속도 2배 및 사용량 증가 안내</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행"></a><br>
+        <sub>Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## 업데이트 및 CLI
 

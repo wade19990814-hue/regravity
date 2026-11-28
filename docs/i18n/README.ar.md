@@ -57,32 +57,30 @@
 - **توجيه البيانات، تبديل الحسابات والتنظيف** — عند استخدام نماذج الاشتراك أو الخدمات المخصصة، يُرسل سجل المحادثة والكود ذو الصلة ونتائج الأدوات إلى OpenAI أو الخدمة المختارة بحسابها/مفتاحها. يطلب تبديل حساب ChatGPT تأكيدًا ويُطبَّق دون إعادة تشغيل (وتعود نتائج الأدوات الجارية إلى الحساب الذي طلبها)، بينما يستخدم تبديل حساب Google زر **التبديل وإعادة التشغيل**. يحتفظ التعطيل أو الاستعادة بالمدخلات المحلية: أزل ChatGPT من Regravity لفصله؛ ولا يمكن إزالة حساب Google الافتراضي، وإنما تُزال حسابات Google الإضافية غير النشطة فقط من Regravity بعد تسجيل الخروج في Antigravity والانتقال لحساب آخر.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="مفاتيح المزوّدين مع إخفاء بيانات الحسابات"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="اختيار عدة نماذج للمحادثة"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="مفاتيح المزوّدين مع إخفاء بيانات الحسابات"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="اختيار عدة نماذج للمحادثة"></a>
 </p>
 
-<details>
-<summary>عرض قائمة النماذج والوضع السريع وإعدادات Orchestrator في Antigravity</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="قائمة نماذج المحادثة وشريط ضبط مستوى الاستدلال"></a>
-  <br>
-  <sub>قائمة نماذج المحادثة وشريط ضبط مستوى الاستدلال</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="يوضح تلميح الوضع السريع لنموذج GPT-6.2 Sol أن السرعة مضاعفة واستهلاك الحصة أعلى"></a>
-  <br>
-  <sub>يوضح تلميح الوضع السريع لنموذج GPT-6.2 Sol أن السرعة مضاعفة واستهلاك الحصة أعلى</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ"></a>
-  <br>
-  <sub>إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="قائمة نماذج المحادثة وشريط ضبط مستوى الاستدلال"></a><br>
+        <sub>قائمة نماذج المحادثة وشريط ضبط مستوى الاستدلال</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="يوضح تلميح الوضع السريع لنموذج GPT-6.2 Sol أن السرعة مضاعفة واستهلاك الحصة أعلى"></a><br>
+        <sub>يوضح تلميح الوضع السريع لنموذج GPT-6.2 Sol أن السرعة مضاعفة واستهلاك الحصة أعلى</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ"></a><br>
+        <sub>إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## PowerShell
 

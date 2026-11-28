@@ -54,32 +54,30 @@ Nyissa meg a **Szolgáltatók és modellek** részt a Regravityben, és engedél
 - **Adatirányítás, fiókváltás és törlés** — Előfizetéses vagy egyéni modellek használatakor az előzmények, releváns kód és eszközeredmények az adott fiókkal/kulccsal kerülnek az OpenAI-hoz vagy a megadott végponthoz. A ChatGPT-fiókváltás megerősítést kér és újraindítás nélkül lép életbe (a folyamatban lévő eszközeredmények a kérő fiókhoz térnek vissza), míg a Google-fiókváltás a **Váltás és újraindítás** gombbal történik. Kikapcsoláskor vagy visszaállításkor a helyi adatok megmaradnak: a ChatGPT leválasztásához távolítsa el a Regravityben; az alapértelmezett Google-fiók nem távolítható el, csak az inaktív további Google-profilok törölhetők a Regravityben, miután kijelentkezett az Antigravityben és másik profilra váltott.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Szolgáltatók kapcsolói elrejtett fiókadatokkal"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Több modell kiválasztása a csevegéshez"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Szolgáltatók kapcsolói elrejtett fiókadatokkal"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Több modell kiválasztása a csevegéshez"></a>
 </p>
 
-<details>
-<summary>Modellválasztó, gyors mód és az Orchestrator beállításai az Antigravityben</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Modellválasztó és a gondolkodási szint csúszkája a csevegésben"></a>
-  <br>
-  <sub>Modellválasztó és a gondolkodási szint csúszkája a csevegésben</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="A GPT-6.2 Sol gyors módjának súgója kétszeres sebességet és nagyobb keretfelhasználást jelez"></a>
-  <br>
-  <sub>A GPT-6.2 Sol gyors módjának súgója kétszeres sebességet és nagyobb keretfelhasználást jelez</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Az Orchestrator beállításai: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajtja a feladatokat"></a>
-  <br>
-  <sub>Az Orchestrator beállításai: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajtja a feladatokat</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Modellválasztó és a gondolkodási szint csúszkája a csevegésben"></a><br>
+        <sub>Modellválasztó és a gondolkodási szint csúszkája a csevegésben</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="A GPT-6.2 Sol gyors módjának súgója kétszeres sebességet és nagyobb keretfelhasználást jelez"></a><br>
+        <sub>A GPT-6.2 Sol gyors módjának súgója kétszeres sebességet és nagyobb keretfelhasználást jelez</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Az Orchestrator beállításai: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajtja a feladatokat"></a><br>
+        <sub>Az Orchestrator beállításai: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajtja a feladatokat</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## PowerShell
 

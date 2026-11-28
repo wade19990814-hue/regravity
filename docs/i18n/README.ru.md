@@ -101,32 +101,30 @@
 - **Передача данных, смена аккаунта и очистка** — При использовании моделей подписки или сторонних сервисов история, релевантный код и результаты инструментов отправляются в OpenAI или указанный сервис от его аккаунта/ключа. Смена аккаунта ChatGPT запрашивает подтверждение и действует без перезапуска (незавершённые вызовы инструментов возвращаются исходному аккаунту), тогда как смена аккаунта Google выполняется через **Переключить и перезапустить**. Отключение или восстановление сохраняет локальные записи: удалите ChatGPT в Regravity для отключения; стандартный аккаунт Google удалить нельзя — удалить в Regravity можно только неактивные дополнительные профили Google после выхода в Antigravity и переключения профиля.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Переключатели провайдеров со скрытыми данными аккаунтов"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Выбор нескольких моделей для чата"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Переключатели провайдеров со скрытыми данными аккаунтов"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Выбор нескольких моделей для чата"></a>
 </p>
 
-<details>
-<summary>Выбор модели, быстрый режим и настройки Orchestrator в Antigravity</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Меню моделей чата и ползунок уровня рассуждения"></a>
-  <br>
-  <sub>Меню моделей чата и ползунок уровня рассуждения</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Подсказка быстрого режима GPT-6.2 Sol указывает на удвоенную скорость и повышенный расход квоты"></a>
-  <br>
-  <sub>Подсказка быстрого режима GPT-6.2 Sol указывает на удвоенную скорость и повышенный расход квоты</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Настройки Orchestrator: Gemini 4 Neon планирует, GPT-6.2 Sol выполняет задачи"></a>
-  <br>
-  <sub>Настройки Orchestrator: Gemini 4 Neon планирует, GPT-6.2 Sol выполняет задачи</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Меню моделей чата и ползунок уровня рассуждения"></a><br>
+        <sub>Меню моделей чата и ползунок уровня рассуждения</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Подсказка быстрого режима GPT-6.2 Sol указывает на удвоенную скорость и повышенный расход квоты"></a><br>
+        <sub>Подсказка быстрого режима GPT-6.2 Sol указывает на удвоенную скорость и повышенный расход квоты</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Настройки Orchestrator: Gemini 4 Neon планирует, GPT-6.2 Sol выполняет задачи"></a><br>
+        <sub>Настройки Orchestrator: Gemini 4 Neon планирует, GPT-6.2 Sol выполняет задачи</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## Обновления и CLI
 

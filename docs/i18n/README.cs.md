@@ -54,32 +54,30 @@ Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigrav
 - **Směrování dat, přepínání a odstranění účtů** — Při použití předplacených modelů nebo vlastních služeb se historie, relevantní kód a výsledky nástrojů odesílají do OpenAI nebo zvolené služby pod jejím účtem/klíčem. Přepnutí účtu ChatGPT vyžádá potvrzení a projeví se bez restartu (probíhající výsledky nástrojů se vrátí původnímu účtu), zatímco přepnutí účtu Google používá **Přepnout a restartovat**. Vypnutí nebo obnovení zachovává místní záznamy: ChatGPT odpojte odebráním v Regravity; výchozí účet Google nelze odebrat — odebrat v Regravity lze pouze neaktivní další profily Google po odhlášení v Antigravity a přepnutí profilu.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Přepínače poskytovatelů se skrytými údaji o účtech"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Výběr více modelů pro chat"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Přepínače poskytovatelů se skrytými údaji o účtech"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Výběr více modelů pro chat"></a>
 </p>
 
-<details>
-<summary>Výběr modelu, rychlý režim a nastavení Orchestratoru v Antigravity</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Výběr modelu pro chat a posuvník úrovně uvažování"></a>
-  <br>
-  <sub>Výběr modelu pro chat a posuvník úrovně uvažování</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Nápověda rychlého režimu GPT-6.2 Sol uvádí dvojnásobnou rychlost a vyšší čerpání kvóty"></a>
-  <br>
-  <sub>Nápověda rychlého režimu GPT-6.2 Sol uvádí dvojnásobnou rychlost a vyšší čerpání kvóty</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí úkoly"></a>
-  <br>
-  <sub>Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí úkoly</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Výběr modelu pro chat a posuvník úrovně uvažování"></a><br>
+        <sub>Výběr modelu pro chat a posuvník úrovně uvažování</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Nápověda rychlého režimu GPT-6.2 Sol uvádí dvojnásobnou rychlost a vyšší čerpání kvóty"></a><br>
+        <sub>Nápověda rychlého režimu GPT-6.2 Sol uvádí dvojnásobnou rychlost a vyšší čerpání kvóty</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí úkoly"></a><br>
+        <sub>Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí úkoly</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## PowerShell
 

@@ -64,32 +64,30 @@ Regravity’de **Sağlayıcılar ve modeller** bölümünü açıp Windows x64 i
 - **Veri yönlendirme, hesap değiştirme ve temizleme** — Abonelik veya özel servis kullanıldığında sohbet geçmişi, kod ve araç sonuçları ilgili hesap/anahtar ile OpenAI’a veya seçilen servise gönderilir. ChatGPT hesabı değiştirmek onay ister ve yeniden başlatmadan uygulanır (bekleyen araç sonuçları isteği yapan hesaba döner); Google hesabı değiştirmek ise **Değiştir ve yeniden başlat** ile yapılır. Devre dışı bırakma veya geri yükleme yerel kayıtları korur: ChatGPT bağlantısını kesmek için Regravity’den kaldırın; varsayılan Google hesabı kaldırılamaz, yalnızca etkin olmayan ek Google profilleri Antigravity’de çıkış yapıp başka profile geçtikten sonra Regravity’den kaldırılabilir.
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Hesap ayrıntıları gizlendiğinde sağlayıcı anahtarları"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Sohbet için birden fazla model seçimi"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Hesap ayrıntıları gizlendiğinde sağlayıcı anahtarları"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Sohbet için birden fazla model seçimi"></a>
 </p>
 
-<details>
-<summary>Antigravity model menüsü, hızlı mod ve Orchestrator ayarları</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Sohbet modeli menüsü ve düşünme düzeyi kaydırıcısı"></a>
-  <br>
-  <sub>Sohbet modeli menüsü ve düşünme düzeyi kaydırıcısı</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol hızlı mod ipucunda 2 kat hız ve daha yüksek kota kullanımı gösterilir"></a>
-  <br>
-  <sub>GPT-6.2 Sol hızlı mod ipucunda 2 kat hız ve daha yüksek kota kullanımı gösterilir</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür"></a>
-  <br>
-  <sub>Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Sohbet modeli menüsü ve düşünme düzeyi kaydırıcısı"></a><br>
+        <sub>Sohbet modeli menüsü ve düşünme düzeyi kaydırıcısı</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol hızlı mod ipucunda 2 kat hız ve daha yüksek kota kullanımı gösterilir"></a><br>
+        <sub>GPT-6.2 Sol hızlı mod ipucunda 2 kat hız ve daha yüksek kota kullanımı gösterilir</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür"></a><br>
+        <sub>Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## PowerShell
 

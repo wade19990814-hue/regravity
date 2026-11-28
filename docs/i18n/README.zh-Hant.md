@@ -101,32 +101,30 @@
 - **資料路由、切換與帳號清理** — 使用訂閱模型或自訂服務時，對話歷史、相關程式碼與工具結果會透過對應帳號或金鑰傳送至 OpenAI 或指定端點。切換 ChatGPT 帳號會先彈確認且無需重啟（進行中的工具呼叫會回傳給發起帳號）；切換 Google 帳號需點選 **切換並重新啟動**。停用或還原官方版會保留本機項目與授權：中斷 ChatGPT 請在 Regravity 移除；預設 Google 帳號不提供移除按鈕，僅非目前的額外 Google 帳號可在 Antigravity 登出並切換其他帳號後於 Regravity 移除。
 
 <p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="隱藏帳號資訊後的供應商與開關"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="多選要在對話中使用的模型"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="隱藏帳號資訊後的供應商與開關"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="多選要在對話中使用的模型"></a>
 </p>
 
-<details>
-<summary>查看 Antigravity 的模型選單、快速模式與 Orchestrator 設定</summary>
-
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="對話中的模型選單與思考強度滑桿"></a>
-  <br>
-  <sub>對話中的模型選單與思考強度滑桿</sub>
-</p>
-
-<p align="center">
-  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol 快速模式的提示：2 倍速度，用量較高"></a>
-  <br>
-  <sub>GPT-6.2 Sol 快速模式的提示：2 倍速度，用量較高</sub>
-</p>
-
-<p align="center">
-  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 設定：Gemini 4 Neon 負責規劃，GPT-6.2 Sol 負責執行"></a>
-  <br>
-  <sub>Orchestrator 設定：Gemini 4 Neon 負責規劃，GPT-6.2 Sol 負責執行</sub>
-</p>
-
-</details>
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <p align="center">
+        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="對話中的模型選單與思考強度滑桿"></a><br>
+        <sub>對話中的模型選單與思考強度滑桿</sub>
+      </p>
+    </td>
+    <td width="65%" valign="middle">
+      <p align="center">
+        <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol 快速模式的提示：2 倍速度，用量較高"></a><br>
+        <sub>GPT-6.2 Sol 快速模式的提示：2 倍速度，用量較高</sub>
+      </p>
+      <p align="center">
+        <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 設定：Gemini 4 Neon 負責規劃，GPT-6.2 Sol 負責執行"></a><br>
+        <sub>Orchestrator 設定：Gemini 4 Neon 負責規劃，GPT-6.2 Sol 負責執行</sub>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## 更新與命令列
 
