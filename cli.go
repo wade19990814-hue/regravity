@@ -29,6 +29,7 @@ Options:
   --locale <code>    Language pack to install (default: zh-CN)
   --session-metrics[=false] Enable or disable the session metrics indicator on apply
   --effort-slider[=false] Enable or disable the thinking effort slider on apply
+  --account-models[=false] Enable or disable account switching and ChatGPT subscription models on apply
   --no-restart       Do not relaunch Antigravity afterwards
   --force            Force the selected Antigravity installation to close
   --timeout <ms>     Milliseconds to wait for it to exit before aborting (default: 30000)
@@ -139,6 +140,16 @@ func parseArgs(args []string) (*parsedArgs, error) {
 			out.opts.Locale = rest[i]
 		case arg == "--no-restart":
 			out.opts.Restart = false
+		case arg == "--account-models" || strings.HasPrefix(arg, "--account-models="):
+			enabled := true
+			if arg != "--account-models" {
+				var err error
+				enabled, err = strconv.ParseBool(strings.TrimPrefix(arg, "--account-models="))
+				if err != nil {
+					return nil, errors.New("--account-models expects true or false")
+				}
+			}
+			out.opts.AccountModels = &enabled
 		case arg == "--session-metrics":
 			enabled := true
 			out.opts.SessionMetrics = &enabled
@@ -202,6 +213,9 @@ func parseArgs(args []string) (*parsedArgs, error) {
 	if out.opts.EffortSlider != nil && cmd != "apply" {
 		return nil, errors.New("--effort-slider requires the apply command")
 	}
+	if out.opts.AccountModels != nil && cmd != "apply" {
+		return nil, errors.New("--account-models requires apply")
+	}
 	out.cmd = cmd
 	return out, nil
 }
@@ -237,7 +251,7 @@ func runCLI(svc *core.Service, args []string) int {
 
 	switch cmd {
 	case "apply":
-		if sameLocale(opts.Locale, core.EnglishLocale) && opts.SessionMetrics == nil && opts.EffortSlider == nil {
+		if sameLocale(opts.Locale, core.EnglishLocale) && opts.SessionMetrics == nil && opts.EffortSlider == nil && opts.AccountModels == nil {
 			return cliRestore(svc, opts, confirm)
 		}
 		return cliApply(svc, opts, confirm)
@@ -330,6 +344,7 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 	} else {
 		fmt.Println("Session metrics: disabled")
 	}
+	fmt.Printf("Accounts/models: %t\n", status.AccountModels)
 	if status.EffortSlider {
 		fmt.Println("Effort slider  : enabled")
 	} else {

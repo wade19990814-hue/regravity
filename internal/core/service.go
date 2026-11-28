@@ -10,6 +10,7 @@ var ErrGracefulShutdownTimeout = errors.New("Antigravity did not exit before the
 
 // Options controls an apply or restore run.
 type Options struct {
+	AccountModels  *bool // nil retains the installed setting
 	AppDir         string
 	Locale         string
 	Restart        bool

@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"regravity/internal/models"
 )
 
 // ApplyLocale installs the selected language and optional features.
@@ -29,7 +31,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	installed, err := readArchiveState(p.AsarPath, opts.SessionMetrics == nil || opts.EffortSlider == nil)
+	installed, err := readArchiveState(p.AsarPath, true)
 	if err != nil {
 		return nil, err
 	}
@@ -39,6 +41,9 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 	if opts.EffortSlider != nil {
 		features.effortSlider = *opts.EffortSlider
+	}
+	if opts.AccountModels != nil {
+		features.accountModels = *opts.AccountModels
 	}
 	english := CanonicalLocale(localeCode) == EnglishLocale
 	var locale *Locale
@@ -75,6 +80,23 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 			return nil, err
 		}
 	}
+	if features.accountModels {
+		clean := initialHash
+		if installed.patched {
+			clean, err = hashArchive(p.CleanBackupPath)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if clean != models.OfficialArchive {
+			return nil, fmt.Errorf("Accounts and models require Antigravity Windows x64 2.36.0")
+		}
+		if err := assertArchiveUnchanged(filepath.Join(p.ResourcesDir, "bin", "language_server.exe"), models.OfficialServer); err != nil {
+			return nil, err
+		}
+		patch.accountModels = true
+		patch.preload += "\n" + models.Marker + "\n" + models.OnboardingPreload(locale.Text["Continue with Google"])
+	}
 	s.progress("正在校验补丁", locale.Name)
 	// Check the generated fragments before closing the app or touching its files.
 	for _, f := range []struct{ name, src string }{
@@ -101,7 +123,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	s.progress("正在准备干净备份", p.CleanBackupPath)
 
 	source := p.AsarPath
-	if english {
+	if english || features.accountModels || installed.features.accountModels {
 		// Start with the verified original to remove previous locale changes,
 		// including the native menus and secondary windows.
 		source = p.CleanBackupPath
@@ -203,6 +225,7 @@ func verifyPatchedArchive(path string, identity *Identity, language string, feat
 }
 
 type patchFragments struct {
+	accountModels bool
 	main          string
 	menu          string
 	preload       string
@@ -265,6 +288,22 @@ func (s *LocaleStore) buildPatchedArchive(srcPath, stageDir string, locale *Loca
 		patches = append(patches, extra...)
 	}
 
+	if patch.accountModels {
+		for _, rel := range []string{"dist/lsDefaults.js", "dist/languageServer.js", "dist/utils.js"} {
+			source, err := arc.readFile(file, rel, arc.payloadSize)
+			if err != nil {
+				return "", err
+			}
+			updated, err := models.HostModule(rel, string(source))
+			if err != nil {
+				return "", err
+			}
+			if err := checkJavaScriptSyntax(rel, updated); err != nil {
+				return "", err
+			}
+			patches = append(patches, Patch{Path: rel, Data: []byte(updated)})
+		}
+	}
 	tmp, err := os.CreateTemp(stageDir, ".regravity-stage-*.asar")
 	if err != nil {
 		return "", err

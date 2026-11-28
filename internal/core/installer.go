@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"regravity/internal/models"
 	"sort"
 	"strings"
 	"time"
@@ -66,6 +67,7 @@ func assertArchiveUnchanged(path, expected string) error {
 var archiveLocaleRe = regexp.MustCompile(`(?s)const AG_LOCALE = (\{.*?\});\s*const agText`)
 
 type archiveFeatures struct {
+	accountModels  bool
 	sessionMetrics bool
 	effortSlider   bool
 }
@@ -106,12 +108,13 @@ func readArchiveLocale(arc *Archive, file *os.File) (code, name string, features
 	if err != nil {
 		return "", "", archiveFeatures{}
 	}
+	features.accountModels = bytes.Contains(preload, []byte(models.Marker))
 	features.sessionMetrics = bytes.Contains(preload, []byte(sessionMetricsMarker)) ||
 		bytes.Contains(preload, []byte(legacySessionMetricsMarker))
 	features.effortSlider = bytes.Contains(preload, []byte(effortSliderMarker))
 	m := archiveLocaleRe.FindSubmatch(preload)
 	if m == nil {
-		if features.sessionMetrics || features.effortSlider {
+		if features != (archiveFeatures{}) {
 			return EnglishLocale, "English", features
 		}
 		return "", "", archiveFeatures{}
@@ -175,6 +178,7 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 		AppVersion:        installed.identity.Version,
 		CurrentLanguage:   currentLanguage,
 		LocaleName:        installed.localeName,
+		AccountModels:     installed.features.accountModels,
 		SessionMetrics:    installed.features.sessionMetrics,
 		EffortSlider:      installed.features.effortSlider,
 		HasCleanBackup:    backupState == cleanBackupValid,

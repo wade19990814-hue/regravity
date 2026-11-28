@@ -31,6 +31,7 @@ type Status struct {
 	// authoritative answer rather than a recorded one.
 	CurrentLanguage   string
 	LocaleName        string
+	AccountModels     bool
 	SessionMetrics    bool
 	EffortSlider      bool
 	HasCleanBackup    bool
