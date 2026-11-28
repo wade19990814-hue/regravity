@@ -231,6 +231,7 @@
     staticLabels.forEach(function (label) {
       label.element[label.attribute] = setupLanguage === 'zh-CN' ? label.chinese : fromEnglish(label.english);
     });
+    accountsPanel.languageChanged();
     renderUpdateNotice();
   }
 
@@ -238,7 +239,6 @@
     setupLanguage = languageSelect.value;
     try { localStorage.setItem('setupLanguage', setupLanguage); } catch (err) { /* Session only. */ }
     renderSetupLanguage();
-    accountsPanel.languageChanged();
     if (currentStatus) renderStatus(currentStatus);
     else refreshStatus();
     renderChips();

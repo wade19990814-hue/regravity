@@ -20,6 +20,10 @@ verify(async () => {
   }
   await settle(220);
   const byId = id => document.getElementById(id);
+  const providerKeys = new Set([...createAccountsPanel.toString().matchAll(/\blabel\(\s*'[^']*',\s*'([^']+)'\s*\)/g)].map(match => match[1]));
+  for (const id of ['modelsPanel','modelSettings','serviceDialog','loginDialog','removeDialog']) {
+    for (const node of byId(id).querySelectorAll('[data-en],[data-en-title]')) providerKeys.add(node.dataset.en || node.dataset.enTitle);
+  }
   byId('localeChips').querySelectorAll('button')[1].click();
   byId('sessionMetrics').click();
   byId('effortSlider').click();
@@ -42,6 +46,9 @@ verify(async () => {
     check('saved language', localStorage.getItem('setupLanguage'), option.value);
     check('pending selection survives', byId('pendingLanguage').textContent.includes('Tiếng Việt'), true);
     if (option.value !== 'zh-CN' && option.value !== 'en') {
+      const dictionary = setupMessages[option.value];
+      check('provider strings missing in ' + option.value,[...providerKeys].filter(key => !dictionary[key]?.trim()).join(', '),'');
+      check('localized service form',byId('serviceForm').querySelector('[data-en="API key"]').textContent,dictionary['API key']);
       for (const [id, key] of [['sessionMetrics', 'Session metrics'], ['effortSlider', 'Thinking effort slider']]) {
         const control = byId(id);
         check('localized switch ' + key, control.labels[0].querySelector('[data-en]').textContent, setupMessages[option.value][key]);
