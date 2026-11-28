@@ -16,9 +16,9 @@ type UpdateCheckResult struct {
 	RetryAt int64               `json:"retryAt,omitempty"`
 }
 
-func (a *App) CheckForUpdate() UpdateCheckResult {
+func (a *App) CheckForUpdate(publicOnly bool) UpdateCheckResult {
 	// Checking is read-only. Apply and Restore must stay available during network I/O.
-	release, err := selfupdate.Check(a.ctx, core.Version)
+	release, err := selfupdate.Check(a.ctx, core.Version, publicOnly)
 	if err != nil {
 		result := UpdateCheckResult{Error: err.Error()}
 		var limited *selfupdate.RateLimitError

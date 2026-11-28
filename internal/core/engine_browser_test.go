@@ -204,7 +204,7 @@ func TestFastModeInComposer(t *testing.T) {
 }
 
 func TestAutoUpdateInBrowser(t *testing.T) {
-	for _, scenario := range []string{"available", "installing", "cached", "disabled", "offline", "limited", "upgraded"} {
+	for _, scenario := range []string{"available", "installing", "cached", "disabled", "offline", "limited", "api-cooldown", "upgraded"} {
 		t.Run(scenario, func(t *testing.T) {
 			runSetupBrowserChecks(t, "testdata/auto-update.js", "const scenario = '"+scenario+"';")
 		})

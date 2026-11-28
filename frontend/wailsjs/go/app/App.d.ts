@@ -9,7 +9,7 @@ export function ApplyLocale(arg1:string,arg2:boolean,arg3:boolean):Promise<core.
 
 export function CancelUpdate():Promise<void>;
 
-export function CheckForUpdate():Promise<app.UpdateCheckResult>;
+export function CheckForUpdate(arg1:boolean):Promise<app.UpdateCheckResult>;
 
 export function GetLocales():Promise<Array<core.LocaleInfo>>;
 

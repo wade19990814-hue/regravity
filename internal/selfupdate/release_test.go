@@ -61,19 +61,22 @@ func TestCheckPublicRelease(t *testing.T) {
 	saved := client
 	t.Cleanup(func() { client = saved })
 	for _, tc := range []struct {
-		current, location                   string
-		available, limited, badSum, wantErr bool
+		current, location                               string
+		secondaryLimit                                  bool
+		available, limited, publicOnly, badSum, wantErr bool
 	}{
 		{current: "4.0.10", location: tagURL},
 		{current: "4.1.0", location: tagURL},
 		{current: "4.0.9", location: tagURL, available: true},
 		{current: "4.0.9", location: "/wadewu-ml/regravity/releases/tag/" + tag, available: true},
 		{current: "4.0.9", location: tagURL, available: true, limited: true},
-		{current: "4.0.9", location: tagURL, limited: true, badSum: true, wantErr: true},
+		{current: "4.0.9", location: tagURL, available: true, limited: true, secondaryLimit: true},
+		{current: "4.0.9", location: tagURL, publicOnly: true, available: true},
+		{current: "4.0.9", location: tagURL, limited: true, badSum: true, available: true},
 		{current: "4.0.9", location: tagURL + "-beta.1", wantErr: true},
 		{current: "4.0.9", location: "https://github.com/other/repo/releases/tag/" + tag, wantErr: true},
 	} {
-		apiCalls := 0
+		apiCalls, assetCalls := 0, 0
 		client = &http.Client{Transport: transportFunc(func(req *http.Request) (*http.Response, error) {
 			res := &http.Response{StatusCode: 200, Request: req, Header: make(http.Header), Body: http.NoBody}
 			switch req.Method + " " + req.URL.String() {
@@ -87,29 +90,37 @@ func TestCheckPublicRelease(t *testing.T) {
 				apiCalls++
 				if tc.limited {
 					res.StatusCode = 403
-					res.Header.Set("X-RateLimit-Remaining", "0")
+					if tc.secondaryLimit {
+						res.Body = io.NopCloser(strings.NewReader(`{"message":"You have exceeded a secondary rate limit."}`))
+					} else {
+						res.Header.Set("X-RateLimit-Remaining", "0")
+					}
 				} else {
 					res.Body = io.NopCloser(strings.NewReader(fmt.Sprintf(`{"tag_name":"%s","body":"Notes","assets":[{"name":"%s","digest":"sha256:%s","size":%d}]}`, tag, exeAsset, hash, len(payload))))
 				}
 			case "GET " + Repository + "/releases/download/" + tag + "/" + sumsAsset:
+				assetCalls++
 				if tc.badSum {
 					res.Body = io.NopCloser(strings.NewReader("invalid checksum"))
 				} else {
 					res.Body = io.NopCloser(strings.NewReader(hash + "  " + exeAsset))
 				}
-			case "HEAD " + Repository + "/releases/download/" + tag + "/" + exeAsset:
-				res.ContentLength = int64(len(payload))
 			case "GET " + Repository + "/releases/download/" + tag + "/" + exeAsset:
+				assetCalls++
 				res.StatusCode = http.StatusFound
 				res.Header.Set("Location", "https://release-assets.githubusercontent.com/test-package")
 			case "GET https://release-assets.githubusercontent.com/test-package":
 				res.Body = io.NopCloser(strings.NewReader(payload))
+				res.ContentLength = -1
 			default:
 				t.Fatalf("unexpected update request: %s %s", req.Method, req.URL)
 			}
 			return res, nil
 		})}
-		r, err := Check(context.Background(), tc.current)
+		r, err := Check(context.Background(), tc.current, tc.publicOnly)
+		if assetCalls != 0 {
+			t.Fatal("version discovery requested download assets")
+		}
 		if tc.wantErr {
 			if err == nil {
 				t.Fatalf("%+v: accepted invalid release", tc)
@@ -119,15 +130,19 @@ func TestCheckPublicRelease(t *testing.T) {
 		if err != nil || r.Available != tc.available || r.Version != tag {
 			t.Fatalf("%+v: got %+v, %v", tc, r, err)
 		}
-		if !tc.available && apiCalls != 0 {
+		if (!tc.available || tc.publicOnly) && apiCalls != 0 {
 			t.Fatal("unnecessary API call")
 		}
 		if tc.available {
-			if !tc.limited && r.Notes != "Notes" {
+			if !tc.limited && !tc.publicOnly && r.Notes != "Notes" {
 				t.Fatal("missing release notes")
 			}
-			if err := r.download(context.Background(), filepath.Join(t.TempDir(), exeAsset), func(string, string) {}); err != nil {
-				t.Fatal(err)
+			if tc.limited && r.RetryAt <= time.Now().UnixMilli() {
+				t.Fatal("missing API cooldown")
+			}
+			err := r.download(context.Background(), filepath.Join(t.TempDir(), exeAsset), func(string, string) {})
+			if (err != nil) != tc.badSum {
+				t.Fatalf("download with badSum=%v: %v", tc.badSum, err)
 			}
 		}
 	}

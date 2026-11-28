@@ -685,18 +685,20 @@
 
   function queryUpdate() {
     if (checkInFlight) return checkInFlight;
-    if (Date.now() < updateCache.retryAt) {
+    if (Date.now() < updateCache.pageRetryAt) {
       return Promise.reject(new Error(t('GitHub 暂时限制了更新请求，请在 ') +
-        new Date(updateCache.retryAt).toLocaleTimeString() + t(' 后重试。')));
+        new Date(updateCache.pageRetryAt).toLocaleTimeString() + t(' 后重试。')));
     }
     // Retain the last known version if the window closes or the network drops.
     updateCache.nextCheck = Date.now() + hour;
     saveUpdateCache();
     checkInFlight = Promise.resolve().then(function () {
-      return backend().CheckForUpdate();
+      // The old cache used retryAt for both endpoints. Try the public page
+      // immediately while continuing to respect the API cooldown.
+      return backend().CheckForUpdate(Date.now() < updateCache.retryAt);
     }).then(function (result) {
       if (result.error) {
-        updateCache.retryAt = result.retryAt || 0;
+        updateCache.pageRetryAt = result.retryAt || 0;
         throw new Error(result.error);
       }
       latestRelease = result.release;
@@ -704,11 +706,11 @@
         current: toolVersion,
         available: latestRelease.available ? latestRelease.version : '',
         nextCheck: Date.now() + 24 * hour,
-        retryAt: latestRelease.retryAt || 0
+        retryAt: latestRelease.retryAt || (Date.now() < updateCache.retryAt ? updateCache.retryAt : 0)
       };
       return latestRelease;
     }).catch(function (err) {
-      updateCache.nextCheck = Math.max(updateCache.retryAt || 0, Date.now() + hour);
+      updateCache.nextCheck = Math.max(updateCache.pageRetryAt || 0, Date.now() + hour);
       throw err;
     }).finally(function () {
       checkInFlight = null;
@@ -720,7 +722,7 @@
 
   function checkOnStartup() {
     renderUpdateNotice();
-    if (!toolVersion || !elAutoCheck.checked || Date.now() < updateCache.retryAt ||
+    if (!toolVersion || !elAutoCheck.checked || Date.now() < updateCache.pageRetryAt ||
         Date.now() < updateCache.nextCheck) return;
     queryUpdate().catch(function (err) {
       appendLog(t('[更新] ') + errorText(err));

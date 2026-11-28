@@ -94,8 +94,17 @@ func request(ctx context.Context, method, url string) (*http.Response, error) {
 		return nil, err
 	}
 	if res.StatusCode != http.StatusOK {
-		res.Body.Close()
-		return nil, responseError(res)
+		defer res.Body.Close()
+		statusErr := responseError(res)
+		// Secondary API limits may return 403 with quota remaining and no
+		// Retry-After header. GitHub identifies them in the JSON message.
+		if res.StatusCode == http.StatusForbidden && strings.HasPrefix(url, tagAPI) && !errors.Is(statusErr, errRateLimited) {
+			var info struct{ Message string }
+			if json.NewDecoder(io.LimitReader(res.Body, 8192)).Decode(&info) == nil && strings.Contains(strings.ToLower(info.Message), "rate limit") {
+				return nil, &RateLimitError{RetryAt: rateLimitDeadline(res.Header, time.Now())}
+			}
+		}
+		return nil, statusErr
 	}
 	return res, nil
 }
@@ -134,7 +143,7 @@ func latestReleaseTag(ctx context.Context) (string, error) {
 	return tag, nil
 }
 
-func Check(ctx context.Context, current string) (*Release, error) {
+func Check(ctx context.Context, current string, publicOnly bool) (*Release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	tag, err := latestReleaseTag(ctx)
@@ -147,25 +156,17 @@ func Check(ctx context.Context, current string) (*Release, error) {
 	if semver.Compare(tag, versionTag(current)) <= 0 {
 		return &Release{Version: tag}, nil
 	}
+	// The stable tag identifies both public attachments. Their availability and
+	// checksum are verified when downloading, even if the API is unavailable.
+	public := &Release{Version: tag, Available: true, hasSums: true, Notes: "完整更新说明可在 GitHub 发布页查看。"}
+	if publicOnly {
+		return public, nil
+	}
 	body, err := get(ctx, tagAPI+tag)
 	var limited *RateLimitError
 	if errors.As(err, &limited) {
-		// Official releases publish a checksum alongside the executable.
-		r := &Release{Version: tag, Available: true, RetryAt: limited.RetryAt.UnixMilli(), Notes: "完整更新说明可在 GitHub 发布页查看。"}
-		hash, err := r.checksum(ctx)
-		if err != nil {
-			return nil, errors.Join(err, limited)
-		}
-		asset, err := request(ctx, http.MethodHead, r.assetURL(exeAsset))
-		if err != nil {
-			return nil, errors.Join(err, limited)
-		}
-		asset.Body.Close()
-		if asset.ContentLength <= 0 {
-			return nil, errors.Join(errors.New("无法确认更新程序的文件大小。"), limited)
-		}
-		r.size, r.digest = asset.ContentLength, "sha256:"+hash
-		return r, nil
+		public.RetryAt = limited.RetryAt.UnixMilli()
+		return public, nil
 	}
 	if err != nil {
 		return nil, err
@@ -251,7 +252,11 @@ type progressWriter struct {
 func (p *progressWriter) Write(b []byte) (int, error) {
 	p.received += int64(len(b))
 	if time.Since(p.last) >= 200*time.Millisecond || p.received == p.size {
-		p.report("正在下载更新", fmt.Sprintf("%.1f / %.1f MB (%.0f%%)", float64(p.received)/1e6, float64(p.size)/1e6, 100*float64(p.received)/float64(p.size)))
+		detail := fmt.Sprintf("%.1f MB", float64(p.received)/1e6)
+		if p.size > 0 {
+			detail = fmt.Sprintf("%.1f / %.1f MB (%.0f%%)", float64(p.received)/1e6, float64(p.size)/1e6, 100*float64(p.received)/float64(p.size))
+		}
+		p.report("正在下载更新", detail)
 		p.last = time.Now()
 	}
 	return len(b), nil
@@ -267,17 +272,26 @@ func (r *Release) download(ctx context.Context, path string, report func(string,
 	if err != nil {
 		return err
 	}
-	body, err := get(ctx, r.assetURL(exeAsset))
+	res, err := request(ctx, http.MethodGet, r.assetURL(exeAsset))
 	if err != nil {
 		return err
 	}
-	defer body.Close()
+	defer res.Body.Close()
+	size := r.size
+	if size <= 0 {
+		size = res.ContentLength
+	}
+	limit := size
+	if limit <= 0 {
+		// A public download can be chunked and have no declared length.
+		limit = 256 << 20
+	}
 	hash := sha256.New()
-	n, err := io.Copy(io.MultiWriter(file, hash, &progressWriter{size: r.size, report: report}), io.LimitReader(body, r.size+1))
+	n, err := io.Copy(io.MultiWriter(file, hash, &progressWriter{size: size, report: report}), io.LimitReader(res.Body, limit+1))
 	if err != nil {
 		return err
 	}
-	if n != r.size || hex.EncodeToString(hash.Sum(nil)) != expected {
+	if n == 0 || n > limit || (size > 0 && n != size) || hex.EncodeToString(hash.Sum(nil)) != expected {
 		return errors.New("下载的文件与发布版本的大小或 SHA-256 不符，请重新下载。")
 	}
 	if err := file.Sync(); err != nil {

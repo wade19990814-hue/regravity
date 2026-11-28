@@ -14,8 +14,8 @@ export function CancelUpdate() {
   return window['go']['app']['App']['CancelUpdate']();
 }
 
-export function CheckForUpdate() {
-  return window['go']['app']['App']['CheckForUpdate']();
+export function CheckForUpdate(arg1) {
+  return window['go']['app']['App']['CheckForUpdate'](arg1);
 }
 
 export function GetLocales() {

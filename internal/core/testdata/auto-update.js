@@ -2,9 +2,11 @@ const hour = 3600000;
 const start = Date.now();
 const cached = { current: '4.2.1', available: 'v4.2.2', nextCheck: start + 24 * hour };
 let calls = 0, installs = 0, finish, cancelInstall, onProgress;
+let publicOnly;
 window.runtime = { EventsOn(event, handler) { if (event === 'progress') onProgress = handler; } };
 if (scenario === 'cached' || scenario === 'upgraded') localStorage.setItem('updateCheck', JSON.stringify(cached));
 if (scenario === 'disabled') localStorage.setItem('autoCheckUpdates', 'off');
+if (scenario === 'api-cooldown') localStorage.setItem('updateCheck', JSON.stringify({...cached, retryAt:start + hour}));
 window.go = { app: { App: {
   GetVersion: async () => scenario === 'upgraded' ? '4.2.2' : '4.2.1',
   UpdateWindowReady() {},
@@ -14,7 +16,7 @@ window.go = { app: { App: {
   GetLocales: async () => scenario === 'installing'
     ? Array.from(document.querySelectorAll('#setupLanguage option'), option => ({code:option.value, name:option.textContent, coverage:100}))
     : [{code:'en', name:'English', coverage:100}],
-  CheckForUpdate: () => { calls++; return new Promise(resolve => { finish = resolve; }); },
+  CheckForUpdate: (skipAPI) => { publicOnly = skipAPI; calls++; return new Promise(resolve => { finish = resolve; }); },
   InstallUpdate: async () => {
     installs++;
     if (scenario === 'installing') await new Promise((_, reject) => { cancelInstall = () => reject('已取消更新。'); });
@@ -30,6 +32,19 @@ verify(async () => {
   const toggle = () => byId('autoCheckUpdates').click();
   await settle(170);
 
+  if (scenario === 'api-cooldown') {
+    manual();
+    await settle();
+    check('manual check consults the release page during a cached API cooldown', publicOnly, true);
+    finish({release:{available:true, version:'v4.2.2', notes:'Release page'}});
+    await settle();
+    check('update can be installed immediately', byId('updateModal').open, true);
+    check('API cooldown survives a public check', snapshot().retryAt, start + hour);
+    byId('btnInstallUpdate').click();
+    await settle();
+    check('download started', installs, 1);
+    return;
+  }
   if (scenario === 'installing') {
     const root = document.documentElement;
     const overflow = () => root.scrollHeight - root.clientHeight;
