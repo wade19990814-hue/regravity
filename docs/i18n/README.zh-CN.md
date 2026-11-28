@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Regravity 设置窗口，显示 Antigravity v2.35.2、已选简体中文，并同时开启会话指标与思考强度滑块">
+    <img src="../images/language-settings.webp" width="580" alt="Regravity 设置窗口，显示 Antigravity v2.36.0、已选简体中文，并同时开启会话指标与思考强度滑块">
   </a>
   <br>
-  <sub>Regravity 设置窗口，图中客户端为 Antigravity 2.35.2。</sub>
+  <sub>Regravity 设置窗口，图中客户端为 Antigravity 2.36.0。</sub>
 </p>
 
 ## 核心能力
@@ -96,6 +96,11 @@
 - **自定义 OpenAI 兼容服务** — 在 **供应商 → 自定义服务** 填写名称和 API 地址，服务要求鉴权时再填写密钥（免鉴权服务可留空），协议默认 **Chat Completions**，也可选 **Responses**（本机网关支持回环地址，如 Magpie 的 `http://127.0.0.1:3425/v1`）。在 **模型** 页获取列表或手动添加模型 ID，跨服务多选标签并一次应用即可在聊天切换；在 **模型设置** 中可测试文本与工具回传，或自定义上下文长度（留空采用服务报告值，未报告时默认 8,192 tokens）。
 - **独立开关、快速模式与隐私打码** — ChatGPT 订阅与每个自定义服务各有独立开关；新增服务默认关闭，首次勾选模型后标记为「待启用」，点击 **应用并重启** 生效，点击 **取消更改** 则丢弃待应用的改动。停用仅隐藏聊天中的模型，保留账号、密钥、勾选及先前的 GPT Executor 设置。支持加速的 ChatGPT 模型可点输入框模型名旁的闪电切换 **快速模式**（空心关、实心开，会消耗更多订阅额度，悬停可看倍率与用量提示，按账号和模型记忆，独立于思考强度）。顶部还提供 **隐私打码** 开关方便隐藏账号信息。
 - **数据去向、切换与账号清理** — 使用订阅模型或自定义服务时，对话历史、相关代码与工具结果会通过对应账号或密钥发送至 OpenAI 或所选地址。切换 ChatGPT 账号会先弹确认且无需重启（进行中的工具调用仍向发起账号回传）；切换 Google 账号需点击 **切换并重启**。关闭功能或还原官方版会保留本地条目与授权：断开 ChatGPT 请在 Regravity 中移除；默认 Google 账号不提供移除按钮，仅非当前的额外 Google 账号可在 Antigravity 退出并切到其他账号后于 Regravity 中移除。
+
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="隐私打码后的供应商账号与开关"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="多选要在聊天中使用的模型"></a>
+</p>
 
 ## 更新与命令行
 

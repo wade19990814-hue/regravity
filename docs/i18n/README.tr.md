@@ -27,7 +27,7 @@ Ayar penceresinin dilini sağ üstteki listeden seçin.
 > **Force quit and retry** açık oturumları keser. Kaydedilmemiş değişiklikleri korumak için önce Antigravity’den normal şekilde çıkın.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Çince ayar penceresi, Antigravity 2.35.2"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Çince ayar penceresi, Antigravity 2.36.0"></a>
 </p>
 
 ## Oturum ölçümleri ve düşünme düzeyi
@@ -62,6 +62,11 @@ Regravity’de **Sağlayıcılar ve modeller** bölümünü açıp Windows x64 i
 - **Özel OpenAI uyumlu servisler** — **Sağlayıcılar → Özel hizmetler** altında ad ve API taban URL’si girin, servis kimlik doğrulama gerektiriyorsa anahtar ekleyin (kimlik doğrulamasız servisler için boş bırakılabilir); **Chat Completions** (varsayılan) veya **Responses** seçin (Magpie gibi yerel ağ geçitleri `http://127.0.0.1:3425/v1` kullanabilir). Model listesini çekin veya ID ekleyin; **Model ayarları** ile metin/araç testi yapın veya bağlam penceresini ayarlayın (varsayılan 8.192 token).
 - **Bağımsız anahtarlar, Hızlı mod ve gizlilik** — ChatGPT ve her özel servis ayrı anahtara sahiptir. Yeni eklenen servis kapalı başlar ve ilk modeli seçildiğinde beklemede görünür; etkinleştirmek için **Uygula ve yeniden başlat**a tıklayın, bekleyen değişiklikleri atmak için **Değişiklikleri iptal et**i seçin. Kapatmak hesapları, anahtarları ve seçimleri koruyarak modelleri gizler. Desteklenen ChatGPT modellerinde adın yanındaki şimşek simgesi **Hızlı mod**u değiştirir (daha fazla abonelik kotası harcar; hesap ve modele göre kaydedilir). Üst çubuktan hesap bilgilerini gizleyebilirsiniz.
 - **Veri yönlendirme, hesap değiştirme ve temizleme** — Abonelik veya özel servis kullanıldığında sohbet geçmişi, kod ve araç sonuçları ilgili hesap/anahtar ile OpenAI’a veya seçilen servise gönderilir. ChatGPT hesabı değiştirmek onay ister ve yeniden başlatmadan uygulanır (bekleyen araç sonuçları isteği yapan hesaba döner); Google hesabı değiştirmek ise **Değiştir ve yeniden başlat** ile yapılır. Devre dışı bırakma veya geri yükleme yerel kayıtları korur: ChatGPT bağlantısını kesmek için Regravity’den kaldırın; varsayılan Google hesabı kaldırılamaz, yalnızca etkin olmayan ek Google profilleri Antigravity’de çıkış yapıp başka profile geçtikten sonra Regravity’den kaldırılabilir.
+
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Hesap ayrıntıları gizlendiğinde sağlayıcı anahtarları"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Sohbet için birden fazla model seçimi"></a>
+</p>
 
 ## PowerShell
 

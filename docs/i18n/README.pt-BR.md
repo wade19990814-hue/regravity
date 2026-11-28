@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Janela de configurações com Antigravity v2.35.2, chinês simplificado selecionado e métricas da sessão e controle deslizante ativados">
+    <img src="../images/language-settings.webp" width="580" alt="Janela de configurações com Antigravity v2.36.0, chinês simplificado selecionado e métricas da sessão e controle deslizante ativados">
   </a>
   <br>
-  <sub>Janela de configuração do Regravity com o Antigravity 2.35.2.</sub>
+  <sub>Janela de configuração do Regravity com o Antigravity 2.36.0.</sub>
 </p>
 
 ## O que está incluído
@@ -99,6 +99,11 @@ Abra **Provedores e modelos** no Regravity e habilite o recurso para o Antigravi
 - **Serviços personalizados compatíveis com OpenAI** — Em **Provedores → Serviços personalizados**, informe nome e URL base da API, além de uma chave API se o serviço exigir autenticação (deixe em branco para serviços sem autenticação), escolhendo **Chat Completions** (padrão) ou **Responses** (gateways locais como Magpie aceitam URLs loopback como `http://127.0.0.1:3425/v1`). Em **Modelos**, busque a lista ou adicione um ID exato; em **Configurações do modelo**, teste texto/ferramentas ou defina a janela de contexto (vazio usa o valor do provedor; padrão de 8.192 tokens).
 - **Interruptores independentes, modo rápido e privacidade** — ChatGPT e cada serviço personalizado têm interruptores próprios; novos serviços começam desativados e ficam pendentes ao selecionar o primeiro modelo: clique em **Aplicar e reiniciar** para ativar ou em **Descartar alterações** para descartar. Desativar oculta os modelos mantendo contas, chaves, seleções e o ajuste de executor GPT. Em modelos ChatGPT compatíveis, clique no raio ao lado do nome para alternar o **modo rápido** (contorno = desligado, sólido = ligado; consome mais cota da assinatura; salvo por conta e modelo, independente do esforço de raciocínio). O cabeçalho também permite ocultar detalhes das contas.
 - **Envio de dados, troca de conta e limpeza** — Usar modelos de assinatura ou serviços personalizados envia histórico, código relevante e resultados de ferramentas à OpenAI ou ao endpoint escolhido com a respectiva conta/chave. Trocar de conta ChatGPT pede confirmação e entra em vigor sem reiniciar (chamadas em andamento retornam à conta solicitante), enquanto trocar de conta Google usa **Trocar e reiniciar**. Desativar ou restaurar mantém as entradas locais: remova o ChatGPT no Regravity para desconectar; a conta Google padrão não pode ser removida — apenas perfis adicionais inativos podem ser removidos no Regravity após sair no Antigravity e trocar de perfil.
+
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Controles dos provedores com os dados das contas ocultos"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Seleção de vários modelos para o chat"></a>
+</p>
 
 ## Atualizações e CLI
 

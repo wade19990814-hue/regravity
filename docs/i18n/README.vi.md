@@ -27,7 +27,7 @@ Chọn ngôn ngữ cho cửa sổ cài đặt trong danh sách ở góc trên b�
 > **Force quit and retry** sẽ ngắt các phiên đang chạy. Hãy thoát Antigravity theo cách thông thường để tránh mất thay đổi chưa lưu.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Cửa sổ cài đặt bằng tiếng Trung, Antigravity 2.35.2"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Cửa sổ cài đặt bằng tiếng Trung, Antigravity 2.36.0"></a>
 </p>
 
 ## Chỉ số phiên và mức suy luận
@@ -62,6 +62,11 @@ Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho
 - **Dịch vụ tùy chỉnh tương thích OpenAI** — Trong **Nhà cung cấp → Dịch vụ tùy chỉnh**, nhập tên và URL gốc API, chỉ nhập khóa API nếu dịch vụ yêu cầu xác thực (có thể để trống nếu không cần xác thực), chọn **Chat Completions** (mặc định) hoặc **Responses** (cổng cục bộ như Magpie hỗ trợ `http://127.0.0.1:3425/v1`). Lấy danh sách hoặc thêm ID mô hình thủ công; trong **Cài đặt mô hình** có thể kiểm tra văn bản/công cụ hoặc đặt cửa sổ ngữ cảnh (mặc định 8.192 token nếu không khai báo).
 - **Công tắc độc lập, Chế độ nhanh và ẩn thông tin** — ChatGPT và từng dịch vụ tùy chỉnh có công tắc riêng. Dịch vụ mới mặc định tắt và chuyển sang trạng thái chờ sau khi chọn mô hình đầu tiên; nhấn **Áp dụng và khởi động lại** để kích hoạt, hoặc **Hủy thay đổi** để bỏ các thay đổi đang chờ. Tắt đi sẽ ẩn mô hình nhưng giữ lại tài khoản, khóa và lựa chọn. Với mô hình ChatGPT hỗ trợ, nhấn biểu tượng tia sét cạnh tên để bật/tắt **Chế độ nhanh** (tiêu tốn nhiều hạn mức gói đăng ký hơn; lưu theo tài khoản và mô hình, độc lập với mức suy luận). Có nút ẩn chi tiết tài khoản trên thanh tiêu đề.
 - **Định tuyến dữ liệu, chuyển tài khoản và dọn dẹp** — Khi dùng mô hình thuê bao hoặc dịch vụ tùy chỉnh, lịch sử trò chuyện, mã liên quan và kết quả công cụ được gửi tới OpenAI hoặc dịch vụ đã chọn bằng tài khoản/khóa tương ứng. Chuyển tài khoản ChatGPT sẽ hỏi xác nhận và áp dụng ngay không cần khởi động lại (kết quả công cụ đang chạy vẫn trả về tài khoản đã yêu cầu), trong khi chuyển tài khoản Google dùng **Chuyển và khởi động lại**. Tắt tính năng hoặc khôi phục bản gốc vẫn giữ mục cục bộ: xóa ChatGPT trong Regravity để ngắt kết nối; tài khoản Google mặc định không thể xóa, chỉ hồ sơ Google bổ sung không hoạt động mới có thể xóa trong Regravity sau khi đăng xuất trong Antigravity và chuyển sang hồ sơ khác.
+
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Công tắc nhà cung cấp khi đã ẩn thông tin tài khoản"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Chọn nhiều mô hình để trò chuyện"></a>
+</p>
 
 ## PowerShell
 

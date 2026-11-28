@@ -56,6 +56,11 @@ Apri **Fornitori e modelli** in Regravity e attiva la funzione per Antigravity 2
 - **Interruttori indipendenti, modalità rapida e privacy** — ChatGPT e ogni servizio personalizzato hanno interruttori separati. Un nuovo servizio parte disattivato e passa in sospeso alla scelta del primo modello: premi **Applica e riavvia** per attivarlo oppure **Annulla modifiche** per scartare le modifiche in sospeso. Disattivarlo nasconde i modelli conservando account, chiavi, selezioni e impostazione GPT Executor. Sui modelli ChatGPT supportati, fai clic sul fulmine accanto al nome per attivare la **modalità rapida** (consuma più quota dell’abbonamento; salvata per account e modello, indipendente dal livello di ragionamento). È disponibile il mascheramento dei dati account nell’intestazione.
 - **Invio dati, cambio account e pulizia** — Usando modelli in abbonamento o servizi personalizzati, cronologia, codice rilevante e risultati degli strumenti vengono inviati a OpenAI o all’endpoint scelto con il rispettivo account/chiave. Il cambio di account ChatGPT chiede conferma e si applica senza riavviare (i risultati degli strumenti in corso tornano all’account richiedente), mentre il cambio di account Google usa **Cambia e riavvia**. Disattivazione o ripristino mantengono le voci locali: rimuovi ChatGPT in Regravity per scollegarlo; l’account Google predefinito non può essere rimosso, solo i profili Google aggiuntivi non attivi possono essere rimossi in Regravity dopo aver effettuato il logout in Antigravity e cambiato profilo.
 
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Interruttori dei fornitori con i dati degli account nascosti"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Selezione di più modelli per la chat"></a>
+</p>
+
 ## PowerShell
 
 Esegui i comandi dalla cartella di `regravity.exe`.

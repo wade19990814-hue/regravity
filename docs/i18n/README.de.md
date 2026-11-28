@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Einstellungsfenster mit Antigravity v2.35.2, vereinfachtem Chinesisch sowie aktivierten Sitzungsmetriken und Denkaufwand-Regler">
+    <img src="../images/language-settings.webp" width="580" alt="Einstellungsfenster mit Antigravity v2.36.0, vereinfachtem Chinesisch sowie aktivierten Sitzungsmetriken und Denkaufwand-Regler">
   </a>
   <br>
-  <sub>Regravity-Einstellungsfenster mit Antigravity 2.35.2.</sub>
+  <sub>Regravity-Einstellungsfenster mit Antigravity 2.36.0.</sub>
 </p>
 
 ## Funktionsumfang
@@ -99,6 +99,11 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
 - **Eigene OpenAI-kompatible Dienste** — Geben Sie unter **Anbieter → Eigene Dienste** Name und API-Basis-URL ein sowie einen API-Schlüssel, falls der Dienst eine Authentifizierung verlangt (für Dienste ohne Authentifizierung leer lassen), und wählen Sie **Chat Completions** (Standard) oder **Responses** (lokale Gateways wie Magpie funktionieren über Loopback-URLs wie `http://127.0.0.1:3425/v1`). Rufen Sie unter **Modelle** die Liste ab oder fügen Sie eine Modell-ID hinzu; unter **Modelleinstellungen** lassen sich Text-/Tool-Roundtrips testen und das Kontextfenster festlegen (leer = Anbieterwert, Standard 8.192 Token).
 - **Separate Schalter, Fast-Modus & Datenschutz** — ChatGPT und jeder eigene Dienst haben eigene Schalter. Neue Dienste starten aus und werden bei der ersten Modellauswahl als ausstehend markiert: **Übernehmen und neu starten** aktiviert die Änderungen, **Änderungen verwerfen** verwirft sie. Beim Deaktivieren bleiben Konten, Schlüssel, Auswahlen und die GPT-Executor-Einstellung erhalten. Bei unterstützten ChatGPT-Modellen schaltet das Blitzsymbol neben dem Modellnamen den **Fast-Modus** um (Umriss = aus, ausgefüllt = an; verbraucht mehr Abo-Kontingent; pro Konto und Modell gespeichert, unabhängig vom Denkaufwand). Mit **Kontodaten ausblenden** im Kopf lassen sich Kontodaten maskieren.
 - **Datenfluss, Kontowechsel & Bereinigung** — Bei Nutzung von Abo-Modellen oder eigenen Diensten gehen Verlauf, relevanter Code und Tool-Ergebnisse mit dem jeweiligen Konto/Schlüssel an OpenAI oder den gewählten Endpunkt. Ein ChatGPT-Kontowechsel fragt zur Bestätigung nach und wirkt ohne Neustart (laufende Tool-Ergebnisse gehen an das anfragende Konto zurück), während Google-Konten über **Wechseln und neu starten** gewechselt werden. Deaktivieren oder Wiederherstellen behält lokale Einträge: ChatGPT in Regravity entfernen; das Standard-Google-Konto hat keine Entfernen-Schaltfläche, nur zusätzliche nicht aktive Google-Profile lassen sich nach Abmeldung in Antigravity und Profilwechsel in Regravity entfernen.
+
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Anbieterschalter mit ausgeblendeten Kontodaten"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Mehrere Modelle für den Chat auswählen"></a>
+</p>
 
 ## Updates & CLI
 

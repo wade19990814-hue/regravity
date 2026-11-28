@@ -53,6 +53,11 @@ Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.36.0 d
 - **Sakelar terpisah, mode Cepat & privasi** — ChatGPT dan tiap layanan khusus memiliki sakelar terpisah. Layanan baru dimulai dalam keadaan nonaktif dan ditandai tertunda setelah model pertamanya dipilih; klik **Terapkan dan mulai ulang** untuk mengaktifkan, atau **Batalkan perubahan** untuk membuang perubahan tertunda. Menonaktifkannya menyembunyikan model sambil menyimpan akun, kunci, dan pilihan. Untuk model ChatGPT yang mendukung, klik ikon petir di samping nama untuk beralih **mode Cepat** (memakai lebih banyak kuota langganan; disimpan per akun dan model, terpisah dari tingkat penalaran). Opsi sembunyikan detail akun tersedia di bagian atas.
 - **Pengiriman data, pergantian akun & pembersihan** — Saat memakai model langganan atau layanan khusus, riwayat obrolan, kode terkait, dan hasil alat dikirim ke OpenAI atau endpoint pilihan memakai akun/kunci masing-masing. Mengganti akun ChatGPT meminta konfirmasi dan berlaku tanpa memulai ulang (hasil alat yang sedang berjalan tetap kembali ke akun peminta), sedangkan mengganti akun Google menggunakan **Beralih dan mulai ulang**. Menonaktifkan atau memulihkan tetap menyimpan entri lokal: hapus ChatGPT di Regravity untuk memutus; akun Google bawaan tidak dapat dihapus — hanya profil Google tambahan yang tidak aktif yang dapat dihapus di Regravity setelah keluar di Antigravity dan berpindah ke profil lain.
 
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Sakelar penyedia dengan detail akun disembunyikan"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Memilih beberapa model untuk obrolan"></a>
+</p>
+
 ## PowerShell
 
 Jalankan perintah berikut dari folder `regravity.exe`.

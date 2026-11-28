@@ -53,6 +53,11 @@ Nyissa meg a **Szolgáltatók és modellek** részt a Regravityben, és engedél
 - **Külön kapcsolók, Gyors mód és adatvédelem** — A ChatGPT és minden egyéni szolgáltatás külön kapcsolóval rendelkezik. Az újonnan hozzáadott szolgáltatás alapértelmezésben ki van kapcsolva, és az első modell kiválasztásakor függőben lévőként jelenik meg: az **Alkalmazás és újraindítás** gombbal aktiválhatja, a **Módosítások elvetése** gombbal pedig elvetheti a függőben lévő módosításokat. Kikapcsoláskor a modellek elrejtésre kerülnek, a fiókok, kulcsok és kijelölések megmaradnak. Támogatott ChatGPT-modelleknél a név melletti villám ikon kapcsolja a **Gyors módot** (több előfizetési keretet használ; fiókonként és modellenként mentve, a gondolkodási szinttől függetlenül). A fejlécben elrejthetők a fiókadatok.
 - **Adatirányítás, fiókváltás és törlés** — Előfizetéses vagy egyéni modellek használatakor az előzmények, releváns kód és eszközeredmények az adott fiókkal/kulccsal kerülnek az OpenAI-hoz vagy a megadott végponthoz. A ChatGPT-fiókváltás megerősítést kér és újraindítás nélkül lép életbe (a folyamatban lévő eszközeredmények a kérő fiókhoz térnek vissza), míg a Google-fiókváltás a **Váltás és újraindítás** gombbal történik. Kikapcsoláskor vagy visszaállításkor a helyi adatok megmaradnak: a ChatGPT leválasztásához távolítsa el a Regravityben; az alapértelmezett Google-fiók nem távolítható el, csak az inaktív további Google-profilok törölhetők a Regravityben, miután kijelentkezett az Antigravityben és másik profilra váltott.
 
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Szolgáltatók kapcsolói elrejtett fiókadatokkal"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Több modell kiválasztása a csevegéshez"></a>
+</p>
+
 ## PowerShell
 
 A parancsokat a `regravity.exe` fájlt tartalmazó mappában futtassa.

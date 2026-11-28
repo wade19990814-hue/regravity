@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Antigravity v2.35.2, 중국어 간체 선택, 세션 지표와 추론 강도 슬라이더가 모두 켜진 설정 화면">
+    <img src="../images/language-settings.webp" width="580" alt="Antigravity v2.36.0, 중국어 간체 선택, 세션 지표와 추론 강도 슬라이더가 모두 켜진 설정 화면">
   </a>
   <br>
-  <sub>Antigravity 2.35.2를 사용한 Regravity 설정 화면입니다.</sub>
+  <sub>Antigravity 2.36.0를 사용한 Regravity 설정 화면입니다.</sub>
 </p>
 
 ## 주요 기능
@@ -99,6 +99,11 @@ Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.
 - **사용자 지정 OpenAI 호환 서비스** — **공급자 → 사용자 지정 서비스**에 이름과 API 기본 URL을 입력하고, 인증이 필요한 서비스만 API 키를 입력합니다(인증이 필요 없는 서비스는 비워 둘 수 있음). **Chat Completions**(기본) 또는 **Responses**를 선택합니다(Magpie 등 로컬 게이트웨이는 `http://127.0.0.1:3425/v1` 같은 루프백 URL 지원). **모델**에서 목록을 가져오거나 모델 ID를 직접 추가해 다중 선택 후 적용할 수 있으며, **모델 설정**에서 텍스트·도구 왕복 테스트와 컨텍스트 길이 지정(비워 두면 서비스 보고값, 미지정 시 기본 8,192 토큰)이 가능합니다.
 - **개별 스위치, 고속 모드 및 개인정보 가리기** — ChatGPT와 각 사용자 지정 서비스는 개별 스위치를 제공하며, 새 서비스는 기본적으로 꺼져 있고 첫 모델을 고르면 대기 상태로 표시됩니다. **적용 후 다시 시작**을 누르면 변경 사항이 활성화되고, **변경 취소**를 누르면 대기 중인 변경 사항이 폐기됩니다. 비활성화해도 계정·키·모델 선택 및 이전 GPT Executor 설정은 유지됩니다. 지원 ChatGPT 모델은 모델명 옆 번개 아이콘으로 **고속 모드**를 전환할 수 있으며(외곽선=꺼짐, 채움=켜짐, 구독 한도를 더 많이 사용, 계정·모델별 저장, 추론 강도와 독립), 상단에서 계정 정보 가리기도 켤 수 있습니다.
 - **데이터 라우팅, 계정 전환 및 정리** — 구독 모델이나 사용자 지정 서비스를 사용하면 대화 기록, 관련 코드, 도구 결과가 해당 계정 또는 키로 OpenAI나 지정 엔드포인트에 전송됩니다. ChatGPT 계정 전환은 확인 후 재시작 없이 적용되며(진행 중인 도구 결과는 요청한 계정으로 반환), Google 계정 전환은 **전환 후 다시 시작**을 사용합니다. 기능 해제나 복원 시 로컬 항목과 인증은 유지됩니다. ChatGPT 연결 해제는 Regravity에서 삭제하고, 기본 Google 계정은 제거 버튼이 없으므로 현재 사용 중이 아닌 추가 Google 프로필만 Antigravity에서 로그아웃 후 다른 프로필로 전환한 뒤 Regravity에서 제거할 수 있습니다.
+
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="계정 정보를 숨긴 공급자 설정 화면"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="채팅에 사용할 모델 여러 개 선택"></a>
+</p>
 
 ## 업데이트 및 CLI
 

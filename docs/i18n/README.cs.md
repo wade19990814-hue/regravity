@@ -53,6 +53,11 @@ Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigrav
 - **Nezávislé přepínače, rychlý režim a soukromí** — ChatGPT i každá vlastní služba mají samostatný přepínač. Nově přidaná služba je výchozí vypnutá a po výběru prvního modelu se označí jako čekající: kliknutím na **Použít a restartovat** změny aktivujete, kliknutím na **Zrušit změny** je zahodíte. Vypnutí skryje modely a zachová účty, klíče i výběry. U podporovaných modelů ChatGPT kliknutí na blesk vedle názvu přepíná **rychlý režim** (spotřebovává více kvóty předplatného; ukládá se podle účtu a modelu nezávisle na úrovni uvažování). V záhlaví lze skrýt údaje účtů.
 - **Směrování dat, přepínání a odstranění účtů** — Při použití předplacených modelů nebo vlastních služeb se historie, relevantní kód a výsledky nástrojů odesílají do OpenAI nebo zvolené služby pod jejím účtem/klíčem. Přepnutí účtu ChatGPT vyžádá potvrzení a projeví se bez restartu (probíhající výsledky nástrojů se vrátí původnímu účtu), zatímco přepnutí účtu Google používá **Přepnout a restartovat**. Vypnutí nebo obnovení zachovává místní záznamy: ChatGPT odpojte odebráním v Regravity; výchozí účet Google nelze odebrat — odebrat v Regravity lze pouze neaktivní další profily Google po odhlášení v Antigravity a přepnutí profilu.
 
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Přepínače poskytovatelů se skrytými údaji o účtech"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Výběr více modelů pro chat"></a>
+</p>
+
 ## PowerShell
 
 Příkazy spusťte ve složce s `regravity.exe`.

@@ -53,6 +53,11 @@ Otwórz **Dostawcy i modele** w Regravity i włącz tę funkcję dla Antigravity
 - **Niezależne przełączniki, tryb szybki i prywatność** — ChatGPT i każda własna usługa mają osobne przełączniki. Nowa usługa jest domyślnie wyłączona i po wybraniu pierwszego modelu przechodzi w stan oczekiwania: kliknij **Zastosuj i uruchom ponownie**, aby ją włączyć, lub **Odrzuć zmiany**, aby odrzucić oczekujące zmiany. Wyłączenie ukrywa modele z zachowaniem kont, kluczy i wyborów. W obsługiwanych modelach ChatGPT ikona błyskawicy obok nazwy przełącza **tryb szybki** (zużywa więcej limitu subskrypcji; zapisywany osobno dla konta i modelu, niezależnie od poziomu rozumowania). W nagłówku można ukryć dane kont.
 - **Przesyłanie danych, zmiana konta i czyszczenie** — Używanie modeli subskrypcyjnych lub własnych usług wysyła historię, odpowiedni kod i wyniki narzędzi do OpenAI lub wybranego punktu końcowego z przypisanym kontem/kluczem. Zmiana konta ChatGPT wymaga potwierdzenia i działa bez ponownego uruchamiania (trwające wywołania narzędzi wracają do konta, które je zleciło), natomiast zmiana konta Google korzysta z przycisku **Przełącz i uruchom ponownie**. Wyłączenie lub przywrócenie zachowuje lokalne wpisy: usuń ChatGPT w Regravity; domyślnego konta Google nie można usunąć — usunąć w Regravity można tylko nieaktywne dodatkowe profile Google po wylogowaniu w Antigravity i przełączeniu profilu.
 
+<p align="center">
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="340" alt="Przełączniki dostawców z ukrytymi danymi kont"></a>
+  <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Wybór wielu modeli do czatu"></a>
+</p>
+
 ## PowerShell
 
 Uruchom polecenia z folderu zawierającego `regravity.exe`.

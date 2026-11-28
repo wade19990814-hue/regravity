@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="./docs/images/language-settings.webp">
-    <img src="./docs/images/language-settings.webp" width="580" alt="Regravity setup window showing Antigravity v2.35.2, Simplified Chinese selected, and both Session metrics and Thinking-effort slider enabled">
+    <img src="./docs/images/language-settings.webp" width="580" alt="Regravity setup window showing Antigravity v2.36.0, Simplified Chinese selected, and both Session metrics and Thinking-effort slider enabled">
   </a>
   <br>
-  <sub>Regravity setup window with Antigravity 2.35.2.</sub>
+  <sub>Regravity setup window with Antigravity 2.36.0.</sub>
 </p>
 
 ## What's inside
@@ -99,6 +99,11 @@ Open **Providers and models** in Regravity and enable it for Antigravity 2.36.0 
 - **Custom OpenAI-compatible services** — Under **Providers → Custom services**, enter a name and API base URL, plus an API key if the service requires authentication (leave the key blank for unauthenticated endpoints), then choose **Chat Completions** (default) or **Responses** (local gateways such as Magpie can use loopback URLs like `http://127.0.0.1:3425/v1`). Under **Models**, fetch the service's list or add an exact model ID, pick model chips across services, and apply once. Open **Model settings** to run a text-and-tool round-trip test or override the context window (blank uses the provider's value, defaulting to 8,192 tokens).
 - **Independent switches, Fast mode & privacy** — ChatGPT and each custom service have separate switches. A newly added service starts off and shows as pending once its first model is selected; click **Apply and restart** to activate the changes, or **Cancel changes** to discard them. Turning a provider off hides its models while keeping accounts, keys, selections, and your prior GPT executor setting. For supported ChatGPT models, click the lightning bolt beside the model name to toggle **Fast mode** (outline = off, solid = on; hover for advertised speed; uses more subscription allowance; saved per account and model, independent of thinking effort). Use **Hide account details** in the header to mask sensitive info.
 - **Data routing, account switching & cleanup** — Using a subscription model or custom service sends conversation history, relevant code, and tool results to OpenAI or the selected endpoint under its own account/key. Switching a ChatGPT account prompts for confirmation and takes effect without restarting (pending tool results return to the requesting account), whereas switching a Google account uses **Switch and restart**. Disabling the feature or restoring Antigravity preserves local entries and authorizations: remove ChatGPT in Regravity to disconnect it; for additional non-active Google profiles (the default Google account cannot be removed), sign out in Antigravity, switch to another profile, then remove the entry in Regravity.
+
+<p align="center">
+  <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="340" alt="Provider switches with account details hidden"></a>
+  <a href="./docs/images/model-selection.webp"><img src="./docs/images/model-selection.webp" width="340" alt="Selecting multiple models for chat"></a>
+</p>
 
 ## Updates & CLI
 
