@@ -68,6 +68,29 @@ Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Chọn nhiều mô hình để trò chuyện"></a>
 </p>
 
+<details>
+<summary>Xem menu mô hình, chế độ nhanh và cài đặt Orchestrator trong Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Menu chọn mô hình trò chuyện và thanh điều chỉnh mức suy luận"></a>
+  <br>
+  <sub>Menu chọn mô hình trò chuyện và thanh điều chỉnh mức suy luận</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Chú giải chế độ nhanh của GPT-6.2 Sol hiển thị tốc độ gấp đôi và mức sử dụng hạn mức cao hơn"></a>
+  <br>
+  <sub>Chú giải chế độ nhanh của GPT-6.2 Sol hiển thị tốc độ gấp đôi và mức sử dụng hạn mức cao hơn</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch, GPT-6.2 Sol thực thi"></a>
+  <br>
+  <sub>Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch, GPT-6.2 Sol thực thi</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 Chạy các lệnh trong thư mục chứa `regravity.exe`.

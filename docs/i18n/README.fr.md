@@ -105,6 +105,29 @@ Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour A
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Sélection de plusieurs modèles pour le chat"></a>
 </p>
 
+<details>
+<summary>Voir le sélecteur de modèles, le mode rapide et Orchestrator dans Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Sélection du modèle de chat et réglage de l’effort de raisonnement"></a>
+  <br>
+  <sub>Sélection du modèle de chat et réglage de l’effort de raisonnement</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="L’infobulle du mode rapide de GPT-6.2 Sol indique une vitesse doublée et une consommation accrue"></a>
+  <br>
+  <sub>L’infobulle du mode rapide de GPT-6.2 Sol indique une vitesse doublée et une consommation accrue</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator : Gemini 4 Neon planifie, GPT-6.2 Sol exécute"></a>
+  <br>
+  <sub>Orchestrator : Gemini 4 Neon planifie, GPT-6.2 Sol exécute</sub>
+</p>
+
+</details>
+
 ## Mises à jour et CLI
 
 ### Mises à jour

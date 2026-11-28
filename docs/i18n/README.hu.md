@@ -58,6 +58,29 @@ Nyissa meg a **Szolgáltatók és modellek** részt a Regravityben, és engedél
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Több modell kiválasztása a csevegéshez"></a>
 </p>
 
+<details>
+<summary>Modellválasztó, gyors mód és az Orchestrator beállításai az Antigravityben</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Modellválasztó és a gondolkodási szint csúszkája a csevegésben"></a>
+  <br>
+  <sub>Modellválasztó és a gondolkodási szint csúszkája a csevegésben</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="A GPT-6.2 Sol gyors módjának súgója kétszeres sebességet és nagyobb keretfelhasználást jelez"></a>
+  <br>
+  <sub>A GPT-6.2 Sol gyors módjának súgója kétszeres sebességet és nagyobb keretfelhasználást jelez</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Az Orchestrator beállításai: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajtja a feladatokat"></a>
+  <br>
+  <sub>Az Orchestrator beállításai: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajtja a feladatokat</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 A parancsokat a `regravity.exe` fájlt tartalmazó mappában futtassa.

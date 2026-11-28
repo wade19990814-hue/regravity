@@ -68,6 +68,29 @@ Regravity’de **Sağlayıcılar ve modeller** bölümünü açıp Windows x64 i
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Sohbet için birden fazla model seçimi"></a>
 </p>
 
+<details>
+<summary>Antigravity model menüsü, hızlı mod ve Orchestrator ayarları</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Sohbet modeli menüsü ve düşünme düzeyi kaydırıcısı"></a>
+  <br>
+  <sub>Sohbet modeli menüsü ve düşünme düzeyi kaydırıcısı</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol hızlı mod ipucunda 2 kat hız ve daha yüksek kota kullanımı gösterilir"></a>
+  <br>
+  <sub>GPT-6.2 Sol hızlı mod ipucunda 2 kat hız ve daha yüksek kota kullanımı gösterilir</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür"></a>
+  <br>
+  <sub>Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 Komutları `regravity.exe` dosyasının bulunduğu klasörde çalıştırın.

@@ -58,6 +58,29 @@ Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.36.0 d
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Memilih beberapa model untuk obrolan"></a>
 </p>
 
+<details>
+<summary>Lihat pemilih model, mode cepat, dan pengaturan Orchestrator di Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Pemilih model obrolan dan penggeser tingkat penalaran"></a>
+  <br>
+  <sub>Pemilih model obrolan dan penggeser tingkat penalaran</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Keterangan mode cepat GPT-6.2 Sol menunjukkan kecepatan 2× dan pemakaian kuota lebih tinggi"></a>
+  <br>
+  <sub>Keterangan mode cepat GPT-6.2 Sol menunjukkan kecepatan 2× dan pemakaian kuota lebih tinggi</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Pengaturan Orchestrator: Gemini 4 Neon merencanakan, GPT-6.2 Sol menjalankan tugas"></a>
+  <br>
+  <sub>Pengaturan Orchestrator: Gemini 4 Neon merencanakan, GPT-6.2 Sol menjalankan tugas</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 Jalankan perintah berikut dari folder `regravity.exe`.

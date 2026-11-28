@@ -105,6 +105,29 @@
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="多選要在對話中使用的模型"></a>
 </p>
 
+<details>
+<summary>查看 Antigravity 的模型選單、快速模式與 Orchestrator 設定</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="對話中的模型選單與思考強度滑桿"></a>
+  <br>
+  <sub>對話中的模型選單與思考強度滑桿</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol 快速模式的提示：2 倍速度，用量較高"></a>
+  <br>
+  <sub>GPT-6.2 Sol 快速模式的提示：2 倍速度，用量較高</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 設定：Gemini 4 Neon 負責規劃，GPT-6.2 Sol 負責執行"></a>
+  <br>
+  <sub>Orchestrator 設定：Gemini 4 Neon 負責規劃，GPT-6.2 Sol 負責執行</sub>
+</p>
+
+</details>
+
 ## 更新與命令列
 
 ### 更新說明

@@ -105,6 +105,29 @@
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Выбор нескольких моделей для чата"></a>
 </p>
 
+<details>
+<summary>Выбор модели, быстрый режим и настройки Orchestrator в Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Меню моделей чата и ползунок уровня рассуждения"></a>
+  <br>
+  <sub>Меню моделей чата и ползунок уровня рассуждения</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Подсказка быстрого режима GPT-6.2 Sol указывает на удвоенную скорость и повышенный расход квоты"></a>
+  <br>
+  <sub>Подсказка быстрого режима GPT-6.2 Sol указывает на удвоенную скорость и повышенный расход квоты</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Настройки Orchestrator: Gemini 4 Neon планирует, GPT-6.2 Sol выполняет задачи"></a>
+  <br>
+  <sub>Настройки Orchestrator: Gemini 4 Neon планирует, GPT-6.2 Sol выполняет задачи</sub>
+</p>
+
+</details>
+
 ## Обновления и CLI
 
 ### Обновления

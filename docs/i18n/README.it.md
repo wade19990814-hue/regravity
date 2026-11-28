@@ -61,6 +61,29 @@ Apri **Fornitori e modelli** in Regravity e attiva la funzione per Antigravity 2
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Selezione di più modelli per la chat"></a>
 </p>
 
+<details>
+<summary>Selettore dei modelli, modalità rapida e Orchestrator in Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Selettore del modello di chat e cursore del livello di ragionamento"></a>
+  <br>
+  <sub>Selettore del modello di chat e cursore del livello di ragionamento</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Il suggerimento della modalità rapida di GPT-6.2 Sol indica velocità doppia e consumo maggiore"></a>
+  <br>
+  <sub>Il suggerimento della modalità rapida di GPT-6.2 Sol indica velocità doppia e consumo maggiore</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator: Gemini 4 Neon pianifica e GPT-6.2 Sol esegue"></a>
+  <br>
+  <sub>Orchestrator: Gemini 4 Neon pianifica e GPT-6.2 Sol esegue</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 Esegui i comandi dalla cartella di `regravity.exe`.

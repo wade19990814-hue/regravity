@@ -105,6 +105,29 @@ Abre **Proveedores y modelos** en Regravity y actívalo para Antigravity 2.36.0 
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Selección de varios modelos para el chat"></a>
 </p>
 
+<details>
+<summary>Ver el selector de modelos, el modo rápido y Orchestrator en Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Selector de modelos del chat y control del esfuerzo de razonamiento"></a>
+  <br>
+  <sub>Selector de modelos del chat y control del esfuerzo de razonamiento</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="El aviso del modo rápido de GPT-6.2 Sol indica el doble de velocidad y mayor consumo"></a>
+  <br>
+  <sub>El aviso del modo rápido de GPT-6.2 Sol indica el doble de velocidad y mayor consumo</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator: Gemini 4 Neon planifica y GPT-6.2 Sol ejecuta"></a>
+  <br>
+  <sub>Orchestrator: Gemini 4 Neon planifica y GPT-6.2 Sol ejecuta</sub>
+</p>
+
+</details>
+
 ## Actualizaciones y CLI
 
 ### Actualizaciones

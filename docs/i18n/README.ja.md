@@ -105,6 +105,29 @@ Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Ant
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="チャットで使う複数のモデルを選択する画面"></a>
 </p>
 
+<details>
+<summary>Antigravity のモデル選択・高速モード・Orchestrator 設定を見る</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="チャットのモデル選択メニューと推論強度スライダー"></a>
+  <br>
+  <sub>チャットのモデル選択メニューと推論強度スライダー</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol の高速モードのツールチップには、速度が2倍になり利用枠の消費が増えると表示されます"></a>
+  <br>
+  <sub>GPT-6.2 Sol の高速モードのツールチップには、速度が2倍になり利用枠の消費が増えると表示されます</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行"></a>
+  <br>
+  <sub>Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行</sub>
+</p>
+
+</details>
+
 ## アップデートと CLI
 
 ### アップデート

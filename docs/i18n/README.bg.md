@@ -58,6 +58,29 @@
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Избор на няколко модела за чат"></a>
 </p>
 
+<details>
+<summary>Избор на модел, бърз режим и настройки на Orchestrator в Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Меню за избор на модел в чата и плъзгач за нивото на разсъждение"></a>
+  <br>
+  <sub>Меню за избор на модел в чата и плъзгач за нивото на разсъждение</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Подсказката за бързия режим на GPT-6.2 Sol посочва двойна скорост и по-голям разход на квота"></a>
+  <br>
+  <sub>Подсказката за бързия режим на GPT-6.2 Sol посочва двойна скорост и по-голям разход на квота</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Настройки на Orchestrator: Gemini 4 Neon планира, а GPT-6.2 Sol изпълнява задачите"></a>
+  <br>
+  <sub>Настройки на Orchestrator: Gemini 4 Neon планира, а GPT-6.2 Sol изпълнява задачите</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 Изпълнете командите в папката с `regravity.exe`.

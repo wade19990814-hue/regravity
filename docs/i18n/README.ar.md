@@ -61,6 +61,29 @@
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="اختيار عدة نماذج للمحادثة"></a>
 </p>
 
+<details>
+<summary>عرض قائمة النماذج والوضع السريع وإعدادات Orchestrator في Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="قائمة نماذج المحادثة وشريط ضبط مستوى الاستدلال"></a>
+  <br>
+  <sub>قائمة نماذج المحادثة وشريط ضبط مستوى الاستدلال</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="يوضح تلميح الوضع السريع لنموذج GPT-6.2 Sol أن السرعة مضاعفة واستهلاك الحصة أعلى"></a>
+  <br>
+  <sub>يوضح تلميح الوضع السريع لنموذج GPT-6.2 Sol أن السرعة مضاعفة واستهلاك الحصة أعلى</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ"></a>
+  <br>
+  <sub>إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 نفّذ الأوامر التالية من المجلد الذي يحتوي على `regravity.exe`.

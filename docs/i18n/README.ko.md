@@ -105,6 +105,29 @@ Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="채팅에 사용할 모델 여러 개 선택"></a>
 </p>
 
+<details>
+<summary>Antigravity 모델 메뉴, 고속 모드, Orchestrator 설정 보기</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a>
+  <br>
+  <sub>채팅 모델 선택 메뉴와 추론 강도 슬라이더</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="GPT-6.2 Sol 고속 모드 도움말에 표시된 속도 2배 및 사용량 증가 안내"></a>
+  <br>
+  <sub>GPT-6.2 Sol 고속 모드 도움말에 표시된 속도 2배 및 사용량 증가 안내</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행"></a>
+  <br>
+  <sub>Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행</sub>
+</p>
+
+</details>
+
 ## 업데이트 및 CLI
 
 ### 업데이트

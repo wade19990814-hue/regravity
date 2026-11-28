@@ -58,6 +58,29 @@ Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigrav
   <a href="../images/model-selection.webp"><img src="../images/model-selection.webp" width="340" alt="Výběr více modelů pro chat"></a>
 </p>
 
+<details>
+<summary>Výběr modelu, rychlý režim a nastavení Orchestratoru v Antigravity</summary>
+
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="280" alt="Výběr modelu pro chat a posuvník úrovně uvažování"></a>
+  <br>
+  <sub>Výběr modelu pro chat a posuvník úrovně uvažování</sub>
+</p>
+
+<p align="center">
+  <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="300" alt="Nápověda rychlého režimu GPT-6.2 Sol uvádí dvojnásobnou rychlost a vyšší čerpání kvóty"></a>
+  <br>
+  <sub>Nápověda rychlého režimu GPT-6.2 Sol uvádí dvojnásobnou rychlost a vyšší čerpání kvóty</sub>
+</p>
+
+<p align="center">
+  <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí úkoly"></a>
+  <br>
+  <sub>Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí úkoly</sub>
+</p>
+
+</details>
+
 ## PowerShell
 
 Příkazy spusťte ve složce s `regravity.exe`.
