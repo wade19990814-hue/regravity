@@ -39,8 +39,8 @@ test('same model ID on two services retains separate routes, selections and cred
     await reopened.generate(row,{contents:[{role:'user',parts:[{text:'hello'}]}]},undefined,() => {});
   }
   assert.deepEqual(urls,['https://one.test/v1/models','https://one.test/v1/chat/completions','https://two.test/v1/responses']);
-  assert.throws(() => reopened.remove(one.id,ids),/取消勾选/);
-  reopened.remove(one.id,[]);
+  reopened.remove(one.id);
+  assert.deepEqual(reopened.list(),[services[1]]);
   assert.throws(() => reopened.resolve(ids),/已变更/);
 });
 

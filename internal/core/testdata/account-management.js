@@ -5,7 +5,7 @@ const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN
 const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
-const state = {disabledProviders:[],customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
+const state = {canRemoveSelectedService:true,disabledProviders:[],customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
   sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
 const actions = [];
 let firstList = true;
@@ -30,6 +30,10 @@ window.go = {main: {App: {
       const input = JSON.parse(value), models = state.customServices[0].models;
       if (!models.length) models.push({id:'custom-id',model:input.model,automaticContext:8192});
       if ('contextTokens' in input) models[0].overrideContext = input.contextTokens;
+    }
+    if (action === 'service-remove') {
+      check('one click removes the requested service',JSON.parse(value).id,'local');
+      state.customServices = []; state.selectedCustom = [];
     }
     if (action === 'add') {
       check('ChatGPT copy choice reaches runtime', value, 'copy');
@@ -181,6 +185,18 @@ verify(async () => {
   check('disabling the subscription keeps the account, executor preference and models',
     subscriptionSwitch().checked === false && state.accounts.length === 2 && state.executor && !state.runningExecutor && state.selectedModels.length === 2,true);
   check('custom model is restored independently',state.runningModels.join(','),'custom:custom-id');
+  state.customServices[0].models.push({id:'draft-only',model:'second-model'});
+  await click('modelRefresh');
+  await click('modelsTab');
+  await click(el('serviceCatalogues').querySelector('input[value="draft-only"]'));
+  await click('accountsTab');
+  await click(localSwitch());
+  const beforeRemoval = actions.length;
+  await click(el('serviceAccounts').querySelector('.danger-action'));
+  check('service removal skips the confirmation dialog',el('removeDialog').open,false);
+  check('removal does not submit other settings or restart',actions.slice(beforeRemoval).join(','),'service-remove');
+  check('both saved and draft models of the removed service disappear',
+    !localSwitch() && !el('serviceCatalogues').querySelector('input') && hidden('modelApply'),true);
   await click('googleCreate');
   el('googleAlias').value = 'School';
   await click('copyLoginLink');

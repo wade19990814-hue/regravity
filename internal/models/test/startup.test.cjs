@@ -141,6 +141,44 @@ test('subscription and custom provider toggles survive restart and retain select
   assert.deepEqual(resumed.target.models,[model.model,localKeys[0]]);
   assert.equal(resumed.target.executor,true);
 });
+test('removing a selected service clears only its references and can be retried after a write failure', async t => {
+  let connections;
+  const env = setup(t,{startBridge:async bridge => {
+    connections = bridge.connections;
+    return {endpoint:'http://fixture.test'};
+  }});
+  const services = require('../runtime/custom-services.cjs').customServices(env.directory,{encryptString:s => Buffer.from(s)});
+  for (const name of ['First','Second']) {
+    services.configure({name,baseUrl:'http://localhost/v1',key:name});
+    services.addModel(services.list().find(row => row.name === name).id,'same-model');
+  }
+  const [first,second] = services.list();
+  const ids = [first,second].map(row => row.models[0].id);
+  const model = require('../runtime/model-selection.cjs').subscriptionModel({slug:'subscription'});
+  const config = {models:[model],executor:true,custom:ids,disabledProviders:[first.id]};
+  const file = path.join(env.directory,'model.json'), registry = path.join(env.directory,'custom-services.json');
+  fs.writeFileSync(file,JSON.stringify(config));
+  const saved = JSON.parse(fs.readFileSync(file));
+  env.start(); await env.host.endpoint(official,false);
+  const remove = id => env.action('service-remove',JSON.stringify({id}));
+  const rename = fs.renameSync;
+  const failure = t.mock.method(fs,'renameSync',(from,to) => {
+    if (to === registry) throw Error('registry locked');
+    return rename(from,to);
+  });
+  await assert.rejects(remove(first.id),/registry locked/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)),saved);
+  assert.deepEqual(services.list(),[first,second]);
+  failure.mock.restore();
+  const removed = await remove(first.id);
+  assert.deepEqual(removed.customServices,[second]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)),{...saved,custom:[ids[1]],disabledProviders:[]});
+  assert.deepEqual(connections().map(row => row.id),[model.id,ids[1]]);
+  await remove(first.id);
+  await remove(second.id);
+  assert.deepEqual(connections().map(row => row.id),[model.id]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(registry)),[]);
+});
 test('WSL rejects private account selection before it is saved', async t => {
   const env = setup(t);
   env.start();

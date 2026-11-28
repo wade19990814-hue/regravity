@@ -116,10 +116,9 @@ function customServices(directory, encryption, send) {
     if (!service.catalogue.includes(model) && !service.manual.includes(model)) service.manual.push(model);
     save(rows);
   }
-  function remove(id, selected) {
-    const rows = read(), service = find(rows,id);
-    if (models(service).some(m => selected.includes(m.id))) throw Error('请先取消勾选该服务的模型并应用。');
-    save(rows.filter(s => s.id !== id));
+  function remove(id) {
+    const rows = read();
+    if (rows.some(service => service.id === id)) save(rows.filter(service => service.id !== id));
   }
   function generate(row, request, signal, onChunk) {
     const service = find(read(),row.serviceId);

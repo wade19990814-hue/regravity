@@ -141,7 +141,7 @@ async function manage(action, value, signal) {
       const deadline = AbortSignal.timeout(120000);
       const requestSignal = signal ? AbortSignal.any([signal,deadline]) : deadline;
       if (action === 'service-save') services.configure(input);
-      else if (action === 'service-remove') services.remove(input.id,savedCustomIds);
+      else if (action === 'service-remove') removeService(input.id);
       else if (action === 'service-list') await services.fetchModels(input.id,savedCustomIds,requestSignal);
       else if (action === 'service-model') services.addModel(input.id,input.model,input.contextTokens);
       else if (action === 'service-test') {
@@ -247,10 +247,35 @@ async function view(withGoogle = true) {
   const contextChanged = customServices.some(service => service.models.some(model =>
     loadedContext.has(model.id) && loadedContext.get(model.id) !== model.contextTokens));
   return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, catalogueError,
-    customServices, customError, contextChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders],
+    customServices, customError, contextChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
+}
+function writeSelection(rows, enableExecutor, ids, disabled) {
+  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:ids, disabledProviders:[...disabled]}));
+  fs.renameSync(modelsFile + '.tmp', modelsFile);
+}
+function removeService(id) {
+  const service = services.list().find(service => service.id === id);
+  if (!service) return;
+  const modelIds = new Set(service.models.map(model => model.id));
+  for (const row of custom) if (row.serviceId === id) modelIds.add(row.id);
+  const retainedIds = savedCustomIds.filter(modelId => !modelIds.has(modelId));
+  const disabled = new Set(disabledProviders);
+  const wasDisabled = disabled.delete(id);
+  if (wasDisabled || retainedIds.length !== savedCustomIds.length) {
+    // Drop references before deleting the registry entry that identifies their owner.
+    writeSelection(active, executor, retainedIds, disabled);
+    try { services.remove(id); }
+    catch (error) {
+      writeSelection(active, executor, savedCustomIds, disabledProviders);
+      throw error;
+    }
+  } else services.remove(id);
+  savedCustomIds = retainedIds;
+  disabledProviders = disabled;
+  custom = custom.filter(row => row.serviceId !== id);
 }
 function saveModels(rows, enableExecutor = executor && rows.length > 0, selectedCustom, providerChanges = {}) {
   const chosenCustom = selectedCustom === undefined ? custom : services.resolve(selectedCustom, savedCustomIds);
@@ -262,8 +287,7 @@ function saveModels(rows, enableExecutor = executor && rows.length > 0, selected
     if (typeof enabled !== 'boolean' || (id !== 'chatgpt' && !serviceIds.has(id))) throw Error('服务已变更，请刷新。');
     if (enabled) disabled.delete(id); else disabled.add(id);
   }
-  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:ids, disabledProviders:[...disabled]}));
-  fs.renameSync(modelsFile + '.tmp', modelsFile);
+  writeSelection(rows, enableExecutor, ids, disabled);
   executor = enableExecutor;
   active = rows;
   custom = chosenCustom;

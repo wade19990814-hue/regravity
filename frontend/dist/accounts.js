@@ -9,7 +9,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   const providerChanges = new Map();
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
-  const needsUpdate = () => state && !state.offline && (!state.instanceId || !Array.isArray(state.disabledProviders) || typeof state.catalogueError !== 'string');
+  const needsUpdate = () => state && !state.offline && (!state.instanceId || !state.canRemoveSelectedService || !Array.isArray(state.disabledProviders) || typeof state.catalogueError !== 'string');
   const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -125,8 +125,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       const item = element('li','account-row'), line = element('div','account-line'), who = element('div','account-identity');
       who.append(element('bdi','account-name',s.name),element('span','account-detail',s.baseUrl + ' · ' + (s.protocol === 'chat' ? 'Chat Completions' : 'Responses')));
       const actions = element('div','account-actions');
-      actions.append(actionButton(label('编辑','Edit'),() => editService(s)),actionButton(label('移除','Remove'),() =>
-        confirmAccount('service-remove',JSON.stringify({id:s.id}),s.name,label('移除服务及其本地密钥？','Remove the service and its local key?'),label('移除','Remove'))));
+      const remove = actionButton(label('移除','Remove'),() => run('service-remove',JSON.stringify({id:s.id})));
+      remove.classList.add('danger-action');
+      actions.append(actionButton(label('编辑','Edit'),() => editService(s)),remove);
       actions.append(providerSwitch(s.id,s.name));
       line.append(who,actions); item.append(line); return item;
     });
@@ -307,6 +308,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (!value) providerChanges.clear();
     else if (!value.offline && !value.customError && Array.isArray(value.disabledProviders)) {
       const providers = new Set(['chatgpt',...value.customServices.map(service => service.id)]);
+      if (customDraft) {
+        for (const service of state?.customServices || []) {
+          if (!providers.has(service.id)) for (const model of service.models) customDraft.delete(model.id);
+        }
+      }
       for (const [id,enabled] of providerChanges) {
         if (!providers.has(id) || enabled === !value.disabledProviders.includes(id)) providerChanges.delete(id);
       }
