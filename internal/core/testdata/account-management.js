@@ -215,6 +215,12 @@ verify(async () => {
     subscriptionSwitch().checked === false && state.accounts.length === 2 && state.executor && !state.runningExecutor && state.selectedModels.length === 2,true);
   check('custom model is restored independently',state.runningModels.join(','),'custom:custom-id');
   check('the active provider no longer has a pending label',localSwitch().checked && !el('serviceAccounts').textContent.includes('待启用'),true);
+  state.runningModels = []; state.catalogueError = 'registration failed';
+  await click('closeModels'); await click('openModels');
+  check('saved but missing models show an unconfirmed switch',localSwitch().indeterminate && el('serviceAccounts').textContent.includes('尚未生效'),true);
+  check('saved selections can be retried without another edit',!hidden('modelApply') && !el('modelSave').disabled && el('modelSave').textContent === '重试并重启',true);
+  await click('modelSave'); await settle(1500);
+  check('retry registers the saved model and clears the mismatch',state.runningModels.includes('custom:custom-id') && !localSwitch().indeterminate && hidden('modelApply'),true);
   state.customServices[0].models.push({id:'draft-only',model:'second-model'});
   await click('modelRefresh');
   await click('modelsTab');

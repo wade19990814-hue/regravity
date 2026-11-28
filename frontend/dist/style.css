@@ -194,6 +194,8 @@ button:disabled, input:disabled { cursor: default; opacity: .5; }
 }
 .setting-switch:checked { background: #248455; }
 .setting-switch:checked::after { transform: translateX(14px); }
+.setting-switch:indeterminate { background: #986522; }
+.setting-switch:indeterminate::after { transform: translateX(7px); }
 
 .action-row { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); justify-content: flex-end; flex-wrap: wrap; }
 .action-row:has(> .progress-box:not(.hidden)) > :not(.progress-box) { display: none; }

@@ -129,8 +129,21 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function providerEnabled(id) {
     return providerChanges.get(id) ?? providerDefault(id, customDraft);
   }
+  function providerOutOfSync(id) {
+    if (!online() || !Array.isArray(state.runningModels)) return false;
+    const enabled = !state.disabledProviders.includes(id);
+    if (id === 'chatgpt') {
+      const expected = enabled ? state.selectedModels : [];
+      const running = state.runningModels.filter(key => !key.startsWith('custom:'));
+      return running.length !== expected.length || expected.some(key => !running.includes(key)) ||
+        (enabled && !!state.executor) !== !!state.runningExecutor;
+    }
+    const service = state.customServices.find(row => row.id === id);
+    return service.models.some(model => state.runningModels.includes('custom:' + model.id) !==
+      (enabled && state.selectedCustom.includes(model.id)));
+  }
   function pendingProviderLabel(id) {
-    if (providerEnabled(id) === providerDefault(id)) return '';
+    if (providerEnabled(id) === providerDefault(id)) return providerOutOfSync(id) ? label('尚未生效','Not yet applied') : '';
     return providerEnabled(id) ? label('待启用','Pending enable') : label('待停用','Pending disable');
   }
   function providerSuffix(id) {
@@ -147,6 +160,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     input.checked = providerEnabled(id);
     const statusText = element('span','account-detail');
     const updateStatus = () => {
+      input.indeterminate = providerEnabled(id) === providerDefault(id) && providerOutOfSync(id);
       statusText.textContent = pendingProviderLabel(id);
       hide(statusText,!statusText.textContent);
     };
@@ -190,10 +204,12 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const selected = customDraft || new Set(installedCustom);
     const draftChanged = providerChanges.size > 0 || chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
       selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
-    const pending = draftChanged || state?.contextChanged;
+    const retry = online() && (providerOutOfSync('chatgpt') || state.customServices.some(service => providerOutOfSync(service.id)));
+    const pending = draftChanged || state?.contextChanged || retry;
     hide(el('modelApply'), !pending);
     el('pendingModel').textContent = providerChanges.size ? label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size :
-      pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
+      retry && !draftChanged ? label('尚未生效','Not yet applied') : pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
+    el('modelSave').textContent = retry && !draftChanged ? label('重试并重启','Retry and restart') : label('应用并重启','Apply and restart');
     el('modelDiscard').disabled = busy || !draftChanged;
     const needsModel = state?.customServices?.some(service => providerChanges.get(service.id) === true && !hasSelectedModel(service, customDraft));
     if (needsModel) el('pendingModel').textContent = label('请在「模型」中为待启用的服务至少勾选一个模型。','Select at least one model for each provider you want to enable.');
