@@ -313,7 +313,9 @@ dialog::backdrop { background: rgb(30 30 35 / 24%); backdrop-filter: blur(4px); 
 .back-button .chevron { transform: rotate(225deg); }
 :dir(rtl) .back-button .chevron { transform: rotate(45deg); }
 .back-button:hover { color: var(--ink); }
-.manager-menu { margin-inline-start: auto; }
+.privacy-control { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+.privacy-control .setting-switch { margin: 0; }
+body:has(#accountPrivacy:checked) :is(#googleAlias, #serviceName, #serviceUrl, .service-manual input) { -webkit-text-security: disc; }
 .manager-menu .action-list { z-index: 3; }
 .manager-body { margin: 13px 0 0; padding: 0; min-width: 0; border: none; }
 .manager-tabs { gap: 20px; border-bottom: 1px solid var(--line); }

@@ -13,10 +13,21 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-  function notice(text = '', kind = '') {
-    el('modelStatus').textContent = text;
+  const privacy = el('accountPrivacy');
+  try { privacy.checked = localStorage.getItem('hideAccountDetails') === 'on'; } catch { /* Session only. */ }
+  const hiddenDetails = () => label('详情已打码','Details hidden');
+  let lastNotice = '', maskedNotice = '';
+  function notice(text = '', kind = '', safeText = text) {
+    lastNotice = text;
+    maskedNotice = safeText;
+    el('modelStatus').textContent = privacy.checked ? safeText : text;
     el('modelStatus').dataset.state = kind;
   }
+  privacy.onchange = () => {
+    try { localStorage.setItem('hideAccountDetails', privacy.checked ? 'on' : 'off'); } catch { /* Session only. */ }
+    if (online()) { drawAccounts(); drawModels(); }
+    el('modelStatus').textContent = privacy.checked ? maskedNotice : lastNotice;
+  };
   function element(tag, className, text) {
     const node = document.createElement(tag);
     node.className = className;
@@ -31,6 +42,15 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function accountName(account) {
     return account.account?.email || account.account?.name || 'ChatGPT';
+  }
+  function chatName(account) {
+    return privacy.checked ? 'ChatGPT · ' + (state.accounts.indexOf(account) + 1) : accountName(account);
+  }
+  function serviceName(service) {
+    return privacy.checked ? label('服务','Service') + ' ' + (state.customServices.indexOf(service) + 1) : service.name;
+  }
+  function modelName(name, index) {
+    return privacy.checked ? label('模型','Model') + ' ' + (index + 1) : name;
   }
   function confirmAccount(action, id, title, message, button) {
     confirmAction = () => run(action, id);
@@ -51,7 +71,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function accountRow(account, google) {
     const profile = account.id === 'desktop' ? label('默认 Google 账号','Default Google account') : account.label;
     const identity = google ? account.identity : null;
-    const name = google ? (identity?.email || identity?.name || profile) : accountName(account);
+    const name = google ? (privacy.checked ? 'Google · ' + (state.google.indexOf(account) + 1) : identity?.email || identity?.name || profile) : chatName(account);
     const row = element('li', 'account-row');
     const line = element('div', 'account-line');
     const avatar = element('span', 'account-avatar');
@@ -59,7 +79,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const who = element('div', 'account-identity');
     const title = element('bdi', 'account-name', name);
     who.append(title);
-    if (google && (account.active || identity)) {
+    if (google && !privacy.checked && (account.active || identity)) {
       const detail = identity ? [identity.name, profile].filter(part => part && part !== name).join(' · ')
         : label('暂无登录信息','Account information unavailable');
       if (detail) who.append(element('span', 'account-detail', detail));
@@ -85,7 +105,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         const next = account.active && state.accounts.find(row => row.id !== account.id);
         confirmAccount('logout', account.id, label('移除 ChatGPT 账号','Remove ChatGPT account'),
           name + ' · ' + label('移除账号并撤销订阅授权？','Remove this account and revoke its authorization?') +
-          (next ? ' ' + switchNotice(accountName(next)) : ''), label('移除','Remove'));
+          (next ? ' ' + switchNotice(chatName(next)) : ''), label('移除','Remove'));
       });
       remove.classList.add('danger-action');
       actions.append(remove);
@@ -123,16 +143,16 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('subscriptionSwitch').replaceChildren(providerSwitch('chatgpt',label('ChatGPT 订阅','ChatGPT subscription')));
     const services = state.customServices.map(s => {
       const item = element('li','account-row'), line = element('div','account-line'), who = element('div','account-identity');
-      who.append(element('bdi','account-name',s.name),element('span','account-detail',s.baseUrl + ' · ' + (s.protocol === 'chat' ? 'Chat Completions' : 'Responses')));
+      const name = serviceName(s), protocol = s.protocol === 'chat' ? 'Chat Completions' : 'Responses';
+      who.append(element('bdi','account-name',name),element('span','account-detail',privacy.checked ? protocol : s.baseUrl + ' · ' + protocol));
       const actions = element('div','account-actions');
       const remove = actionButton(label('移除','Remove'),() => run('service-remove',JSON.stringify({id:s.id})));
       remove.classList.add('danger-action');
-      actions.append(actionButton(label('编辑','Edit'),() => editService(s)),remove);
-      actions.append(providerSwitch(s.id,s.name));
+      actions.append(actionButton(label('编辑','Edit'),() => editService(s)), remove, providerSwitch(s.id,name));
       line.append(who,actions); item.append(line); return item;
     });
     el('addService').disabled = !!state.customError;
-    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',state.customError || label('尚未添加服务。','No services added.'))]));
+    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',state.customError ? (privacy.checked ? hiddenDetails() : state.customError) : label('尚未添加服务。','No services added.'))]));
     const rows = state.accounts.map(account => accountRow(account, false));
     el('chatAccounts').replaceChildren(...(rows.length ? rows : [element('li', 'empty-row', label('尚未登录 ChatGPT。','Signed out of ChatGPT.'))]));
   }
@@ -210,10 +230,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function drawServiceModels() {
     const sections = state.customServices.map(s => {
       const section = element('section','service-models'), head = element('div','group-head');
-      head.append(element('h3','',s.name + providerSuffix(s.id)),actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
+      const name = serviceName(s);
+      head.append(element('h3','',name + providerSuffix(s.id)),actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
       const list = element('div','model-chips');
-      list.setAttribute('role','group'); list.setAttribute('aria-label',s.name);
-      list.append(...s.models.map(m => modelChip(m.id,m.model,true)));
+      list.setAttribute('role','group'); list.setAttribute('aria-label',name);
+      list.append(...s.models.map((m,i) => modelChip(m.id,modelName(m.model,i),true)));
       const bulk = element('div','model-bulk');
       bulkButtons(bulk,list);
       const form = element('form','service-manual'), input = document.createElement('input');
@@ -229,7 +250,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     });
     el('serviceCatalogues').replaceChildren(...sections);
     if (state.customError) {
-      el('serviceCatalogues').append(element('p','empty-row',state.customError));
+      el('serviceCatalogues').append(element('p','empty-row',privacy.checked ? hiddenDetails() : state.customError));
       return;
     }
     const known = new Set(state.customServices.flatMap(service => service.models.map(model => model.id)));
@@ -237,9 +258,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (missing.length) {
       const section = element('section','service-models');
       const list = element('div','model-chips');
-      for (const id of missing) {
-        const chip = modelChip(id, id.length > 12 ? id.slice(0,12) + '…' : id, true);
-        chip.title = id;
+      for (const [index,id] of missing.entries()) {
+        const chip = modelChip(id, modelName(id.length > 12 ? id.slice(0,12) + '…' : id,index), true);
+        if (!privacy.checked) chip.title = id;
         list.append(chip);
       }
       section.append(element('h3','',label('找不到的自定义模型','Unavailable custom models')),
@@ -249,7 +270,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function openModelSettings(service) {
     const dialog = el('modelSettings'), select = el('settingsModel'), input = el('contextWindow');
-    select.replaceChildren(...service.models.map(m => new Option(m.model,m.id)));
+    select.replaceChildren(...service.models.map((m,i) => new Option(modelName(m.model,i),m.id)));
     const model = () => service.models[select.selectedIndex];
     select.onchange = () => {
       input.value = model().overrideContext ?? '';
@@ -384,7 +405,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         el('cancelLogin').onclick = async () => {
           cancelled = true;
           try { await call('cancel-login'); }
-          catch (error) { cancelled = false; if (valid()) notice(errorText(error), 'error'); }
+          catch (error) { cancelled = false; if (valid()) notice(errorText(error), 'error', hiddenDetails()); }
         };
         poll = setInterval(async () => {
           if (!valid() || checking) return;
@@ -402,13 +423,16 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       hide(el('cancelLogin'), true);
       if (!valid()) return;
       if (!read && result.offline) throw Error(label('请打开 Antigravity 后重试。','Open Antigravity and try again.'));
-      let message = '';
-      if (result.tested) message = label('聊天通过','Chat passed') + ' · ' + (result.tested.tools ? label('工具调用通过','Tool round trip passed') :
-        label('工具调用失败','Tool test failed') + ' · ' + result.tested.detail);
+      let message = '', privateDetail = '';
+      if (result.tested) {
+        message = label('聊天通过','Chat passed') + ' · ' + (result.tested.tools ? label('工具调用通过','Tool round trip passed') : label('工具调用失败','Tool test failed'));
+        if (!result.tested.tools) privateDetail = result.tested.detail;
+      }
       if (result.authorized) {
         render(result);
         const account = result.authorized;
-        message = accountName(account) + ' · ' + label('登录成功','Signed in successfully');
+        message = label('登录成功','Signed in successfully');
+        privateDetail = accountName(account);
         if (account.active && account.sharing && !result.disabledProviders.includes('chatgpt')) {
           notice(label('登录成功，正在获取订阅模型…','Signed in. Fetching subscription models…'));
           stage = 'list';
@@ -450,14 +474,20 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.runningModels.length;
-      notice([message, result.warning, googleChange ? '' : result.catalogueError].filter(Boolean).join(' · '));
+      const warning = [result.warning, googleChange ? '' : result.catalogueError].filter(Boolean).join(' · ');
+      notice([message, privateDetail, warning].filter(Boolean).join(' · '), '',
+        [message, warning && hiddenDetails()].filter(Boolean).join(' · '));
     } catch (error) {
       if (!valid()) return;
-      if (changingFeature) showOperationError(label('应用失败','Could not apply settings'), error, force ? null : () => run(action, '', true));
+      if (changingFeature) showOperationError(label('应用失败','Could not apply settings'), error, force ? null : () => run(action, '', true), privacy.checked ? hiddenDetails() : undefined);
       else {
         try { const current = await call('status'); if (valid()) render(current); } catch {}
       }
-      if (valid()) notice(cancelled ? label('已取消登录。','Sign-in canceled.') : (stage === 'list' ? label('获取模型失败','Could not fetch models') + ' · ' : '') + errorText(error), cancelled ? '' : 'error');
+      if (valid() && cancelled) notice(label('已取消登录。','Sign-in canceled.'));
+      else if (valid()) {
+        const prefix = stage === 'list' ? label('获取模型失败','Could not fetch models') + ' · ' : '';
+        notice(prefix + errorText(error), 'error', prefix + hiddenDetails());
+      }
     } finally {
       clearInterval(poll); poll = null;
       if (ticket === epoch) { hide(el('cancelLogin'), true); busy = false; controls(); }

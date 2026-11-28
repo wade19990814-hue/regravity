@@ -463,7 +463,7 @@
     runApply(app, code, metrics, slider, false);
   }
 
-  function showOperationError(title, err, retry) {
+  function showOperationError(title, err, retry, maskedDetail) {
     var msg = errorText(err);
     var runningPrefix = 'antigravity_running: ';
     if (retry && msg.startsWith(runningPrefix)) {
@@ -472,7 +472,7 @@
       return;
     }
     appendLog(t('[错误] ') + msg);
-    showMessage(title, msg, true);
+    showMessage(title, maskedDetail ?? msg, true);
   }
 
   function runApply(app, code, metrics, slider, force) {

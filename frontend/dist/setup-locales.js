@@ -1,5 +1,9 @@
 const setupMessages = {
   "de": {
+    "Hide account details": "Kontodaten ausblenden",
+    "Details hidden": "Details ausgeblendet",
+    "Service": "Dienst",
+    "Model": "Modell",
     "Account information unavailable": "Keine Kontoinformationen verfügbar",
     "Apply selection and restart": "Auswahl übernehmen und neu starten",
     "Sign in with default browser": "Im Standardbrowser anmelden",
@@ -195,6 +199,10 @@ const setupMessages = {
     "Setup language": "Setup-Sprache"
   },
   "es": {
+    "Hide account details": "Ocultar datos de cuenta",
+    "Details hidden": "Detalles ocultos",
+    "Service": "Servicio",
+    "Model": "Modelo",
     "Account information unavailable": "Información de la cuenta no disponible",
     "Apply selection and restart": "Aplicar selección y reiniciar",
     "Sign in with default browser": "Iniciar sesión en el navegador predeterminado",
@@ -390,6 +398,10 @@ const setupMessages = {
     "Setup language": "Idioma de configuración"
   },
   "fr": {
+    "Hide account details": "Masquer les infos des comptes",
+    "Details hidden": "Détails masqués",
+    "Service": "Service",
+    "Model": "Modèle",
     "Account information unavailable": "Informations du compte indisponibles",
     "Apply selection and restart": "Appliquer la sélection et redémarrer",
     "Sign in with default browser": "Se connecter dans le navigateur par défaut",
@@ -585,6 +597,10 @@ const setupMessages = {
     "Setup language": "Langue de configuration"
   },
   "ja": {
+    "Hide account details": "アカウント情報を隠す",
+    "Details hidden": "詳細は非表示です",
+    "Service": "サービス",
+    "Model": "モデル",
     "Account information unavailable": "アカウント情報を取得できません",
     "Apply selection and restart": "選択を適用して再起動",
     "Sign in with default browser": "既定のブラウザーでログイン",
@@ -780,6 +796,10 @@ const setupMessages = {
     "Setup language": "言語のセットアップ"
   },
   "ko": {
+    "Hide account details": "계정 정보 숨기기",
+    "Details hidden": "세부 정보 숨김",
+    "Service": "서비스",
+    "Model": "모델",
     "Account information unavailable": "계정 정보를 확인할 수 없습니다",
     "Apply selection and restart": "선택 적용 후 재시작",
     "Sign in with default browser": "기본 브라우저에서 로그인",
@@ -975,6 +995,10 @@ const setupMessages = {
     "Setup language": "언어 설정"
   },
   "pt-BR": {
+    "Hide account details": "Ocultar dados das contas",
+    "Details hidden": "Detalhes ocultos",
+    "Service": "Serviço",
+    "Model": "Modelo",
     "Account information unavailable": "Informações da conta indisponíveis",
     "Apply selection and restart": "Aplicar seleção e reiniciar",
     "Sign in with default browser": "Entrar pelo navegador padrão",
@@ -1170,6 +1194,10 @@ const setupMessages = {
     "Setup language": "Idioma de configuração"
   },
   "ru": {
+    "Hide account details": "Скрыть данные аккаунтов",
+    "Details hidden": "Подробности скрыты",
+    "Service": "Сервис",
+    "Model": "Модель",
     "Account information unavailable": "Сведения об аккаунте недоступны",
     "Apply selection and restart": "Применить выбор и перезапустить",
     "Sign in with default browser": "Войти в браузере по умолчанию",
@@ -1365,6 +1393,10 @@ const setupMessages = {
     "Setup language": "Язык установки"
   },
   "tr": {
+    "Hide account details": "Hesap bilgilerini gizle",
+    "Details hidden": "Ayrıntılar gizlendi",
+    "Service": "Hizmet",
+    "Model": "Model",
     "Account information unavailable": "Hesap bilgileri alınamadı",
     "Apply selection and restart": "Seçimi uygula ve yeniden başlat",
     "Sign in with default browser": "Varsayılan tarayıcıda giriş yap",
@@ -1560,6 +1592,10 @@ const setupMessages = {
     "Setup language": "Kurulum dili"
   },
   "vi": {
+    "Hide account details": "Ẩn thông tin tài khoản",
+    "Details hidden": "Đã ẩn chi tiết",
+    "Service": "Dịch vụ",
+    "Model": "Mô hình",
     "Account information unavailable": "Chưa có thông tin tài khoản",
     "Apply selection and restart": "Áp dụng lựa chọn và khởi động lại",
     "Sign in with default browser": "Đăng nhập bằng trình duyệt mặc định",
@@ -1755,6 +1791,10 @@ const setupMessages = {
     "Setup language": "Ngôn ngữ cài đặt"
   },
   "zh-Hant": {
+    "Hide account details": "隱私遮罩",
+    "Details hidden": "已隱藏詳細資料",
+    "Service": "服務",
+    "Model": "模型",
     "Account information unavailable": "暫無登入資訊",
     "Apply selection and restart": "套用所選模型並重新啟動",
     "Sign in with default browser": "在預設瀏覽器登入",
@@ -1950,6 +1990,10 @@ const setupMessages = {
     "Setup language": "設定視窗語言"
   },
   "it": {
+    "Hide account details": "Nascondi dati account",
+    "Details hidden": "Dettagli nascosti",
+    "Service": "Servizio",
+    "Model": "Modello",
     "Account information unavailable": "Informazioni sull’account non disponibili",
     "Apply selection and restart": "Applica selezione e riavvia",
     "Sign in with default browser": "Accedi con il browser predefinito",
@@ -2145,6 +2189,10 @@ const setupMessages = {
     "Setup language": "Lingua di configurazione"
   },
   "ar": {
+    "Hide account details": "إخفاء بيانات الحسابات",
+    "Details hidden": "التفاصيل مخفية",
+    "Service": "خدمة",
+    "Model": "نموذج",
     "Account information unavailable": "معلومات الحساب غير متاحة",
     "Apply selection and restart": "تطبيق الاختيار وإعادة التشغيل",
     "Sign in with default browser": "تسجيل الدخول بالمتصفح الافتراضي",
@@ -2340,6 +2388,10 @@ const setupMessages = {
     "Setup language": "لغة نافذة الإعدادات"
   },
   "id": {
+    "Hide account details": "Sembunyikan detail akun",
+    "Details hidden": "Detail disembunyikan",
+    "Service": "Layanan",
+    "Model": "Model",
     "Account information unavailable": "Informasi akun tidak tersedia",
     "Apply selection and restart": "Terapkan pilihan dan mulai ulang",
     "Sign in with default browser": "Masuk dengan peramban bawaan",
@@ -2535,6 +2587,10 @@ const setupMessages = {
     "Setup language": "Bahasa pengaturan"
   },
   "pl": {
+    "Hide account details": "Ukryj dane kont",
+    "Details hidden": "Szczegóły ukryte",
+    "Service": "Usługa",
+    "Model": "Model",
     "Account information unavailable": "Brak informacji o koncie",
     "Apply selection and restart": "Zastosuj wybór i uruchom ponownie",
     "Sign in with default browser": "Zaloguj się w domyślnej przeglądarce",
@@ -2730,6 +2786,10 @@ const setupMessages = {
     "Setup language": "Język okna ustawień"
   },
   "cs": {
+    "Hide account details": "Skrýt údaje o účtech",
+    "Details hidden": "Podrobnosti jsou skryté",
+    "Service": "Služba",
+    "Model": "Model",
     "Account information unavailable": "Údaje o účtu nejsou k dispozici",
     "Apply selection and restart": "Použít výběr a restartovat",
     "Sign in with default browser": "Přihlásit se ve výchozím prohlížeči",
@@ -2925,6 +2985,10 @@ const setupMessages = {
     "Setup language": "Jazyk nastavení"
   },
   "hu": {
+    "Hide account details": "Fiókadatok elrejtése",
+    "Details hidden": "Részletek elrejtve",
+    "Service": "Szolgáltatás",
+    "Model": "Modell",
     "Account information unavailable": "A fiók adatai nem érhetők el",
     "Apply selection and restart": "Kijelölés alkalmazása és újraindítás",
     "Sign in with default browser": "Bejelentkezés az alapértelmezett böngészőben",
@@ -3120,6 +3184,10 @@ const setupMessages = {
     "Setup language": "A beállítóablak nyelve"
   },
   "bg": {
+    "Hide account details": "Скриване на данните за акаунтите",
+    "Details hidden": "Подробностите са скрити",
+    "Service": "Услуга",
+    "Model": "Модел",
     "Account information unavailable": "Информацията за акаунта не е налична",
     "Apply selection and restart": "Прилагане на избора и рестартиране",
     "Sign in with default browser": "Вход с браузъра по подразбиране",
