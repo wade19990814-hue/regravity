@@ -36,7 +36,8 @@ function knownEfforts(model) {
 function reasoningVariants(connection) {
   const model = connection.model;
   const id = model.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'external-model';
-  const efforts = connection.reasoningEfforts ?? knownEfforts(model);
+  const reported = connection.reasoningEfforts ?? knownEfforts(model);
+  const efforts = connection.authType === 'siwc' ? reported.filter(effort => effort !== 'ultra') : reported;
   return [
     { id, label: model },
     ...efforts.map(effort => ({ id: id + '-' + effort, label: model + ' · ' + effort, effort })),

@@ -53,8 +53,9 @@ function variantsFor(connection) {
   // the host's history-compaction threshold.
   const base = { connectionId: connection.id, contextTokens: isCustom ? contextWindow - outputTokens : contextWindow, outputTokens };
   if (!efforts.length) return { group, label, efforts, variants: [{ id: group, label, ...base }] };
+  const preferred = !isCustom && connection.defaultEffort === 'ultra' ? 'max' : connection.defaultEffort;
   return {
-    group, label, efforts, defaultEffort: efforts.includes(connection.defaultEffort) ? connection.defaultEffort
+    group, label, efforts, defaultEffort: efforts.includes(preferred) ? preferred
       : efforts.includes('medium') ? 'medium' : efforts[0],
     variants: efforts.map(effort => ({
       id: `${group}-${effort}`, label: `${label} (${title(effort)})`, ...base, effort,
@@ -196,7 +197,13 @@ function resolveVariant(modelId, connections) {
   if (!externalModel(modelId)) return undefined;
   for (const connection of connections) {
     const {group, defaultEffort, variants} = variantsFor(connection);
-    const id = modelId === group && defaultEffort ? group + '-' + defaultEffort : modelId;
+    // Conversations created before Ultra was removed can still request its ID.
+    const legacyUltra = connection.authType === 'siwc' && modelId === group + '-ultra';
+    if (legacyUltra) {
+      const max = variants.find(item => item.effort === 'max');
+      if (max) return max;
+    }
+    const id = modelId === group || legacyUltra ? (defaultEffort ? group + '-' + defaultEffort : group) : modelId;
     const variant = variants.find(item => item.id === id);
     if (variant) return variant;
   }

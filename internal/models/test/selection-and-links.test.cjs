@@ -39,6 +39,17 @@ test('subscription speed and reasoning effort are independent', () => {
   assert.deepEqual(requestFor({...row, fastMode:true}, request, 'low'), {...standard, service_tier:'priority'});
 });
 
+test('Ultra uses max on the subscription wire without changing custom Responses requests', () => {
+  const request = {contents:[{role:'user', parts:[{text:'hi'}]}]};
+  const row = {model:'gpt-6.2-sol', authType:'siwc'};
+  for (const fastMode of [false, true]) {
+    const payload = requestFor({...row, fastMode}, request, 'ultra');
+    assert.deepEqual(payload.reasoning, {effort:'max'});
+    assert.equal(payload.service_tier, fastMode ? 'priority' : undefined);
+  }
+  assert.deepEqual(requestFor({...row, authType:'custom'}, request, 'ultra').reasoning, {effort:'ultra'});
+});
+
 test('each checked model has a stable chat menu entry and resolves to its own route', () => {
   const a = {id: 'a', model: 'first', authType: 'siwc', reasoningEfforts: []};
   const b = {...a, id: 'b', model: 'second'};
@@ -56,7 +67,7 @@ test('each checked model has a stable chat menu entry and resolves to its own ro
 
 test('upgrade existing selection to the reported default level while preserving its saved model number', () => {
   const raw = {slug: 'gpt-6.2-sol', display_name: 'GPT-6.2-Sol', default_reasoning_level: 'low',
-    supported_reasoning_levels: [{effort:'low'}, {effort:'high'}, {effort:'ultra'}]};
+    supported_reasoning_levels: [{effort:'low'}, {effort:'high'}, {effort:'max'}, {effort:'ultra'}]};
   const upgraded = subscriptionModel(raw);
   assert.equal(upgraded.displayName, 'GPT-6.2 Sol');
   assert.equal(subscriptionModel({...raw, slug:'custom', display_name:'Example 2.0'}).displayName, 'Example 2.0');
@@ -69,10 +80,13 @@ test('upgrade existing selection to the reported default level while preserving 
   const group = after.catalogue.groupedModels[oldId];
   assert.equal(group.displayName, upgraded.displayName);
   assert.equal(group.defaultThinkingSuffix, 'low');
-  assert.deepEqual(group.supportedThinkingLevels.map(level => level.thinkingSuffix), ['low','high','ultra']);
+  assert.deepEqual(group.supportedThinkingLevels.map(level => level.thinkingSuffix), ['low','high','max']);
+  assert.equal(after.variants.has(oldId+'-ultra'), false);
   assert.equal(before.catalogue.models[oldId].model, after.catalogue.models[oldId+'-low'].model);
   assert.equal(resolveVariant(oldId, [upgraded]).effort, 'low');
-  assert.equal(resolveVariant(oldId+'-ultra', [upgraded]).effort, 'ultra');
+  assert.equal(resolveVariant(oldId+'-ultra', [upgraded]).effort, 'max');
+  assert.equal(resolveVariant(oldId+'-ultra', [{...upgraded, reasoningEfforts:['low','ultra']}]).effort, 'low');
+  assert.equal(resolveVariant(oldId+'-ultra', [legacy]).id, oldId);
 });
 
 test('copy writes only the authorization link and never launches a browser', async () => {

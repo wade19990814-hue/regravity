@@ -175,7 +175,8 @@ function subscriptionRequest(connection, input, effort, tools, cacheKey) {
   if (input[0]?.role === 'system') input[0] = { ...input[0], role: 'developer' };
   const payload = { model: connection.model, input, store: false, stream: true };
   if (connection.fastMode) payload.service_tier = 'priority';
-  if (effort) payload.reasoning = { effort };
+  // The subscription catalogue calls the top level "ultra"; Responses accepts "max".
+  if (effort) payload.reasoning = { effort: effort === 'ultra' ? 'max' : effort };
   if (cacheKey) payload.prompt_cache_key = cacheKey;
   if (tools.tools) {
     payload.parallel_tool_calls = false;
