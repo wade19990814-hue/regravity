@@ -14,12 +14,23 @@ const { generateResponses } = require('./vendor/responses.cjs');
 const toolState = require('./tool-state.cjs');
 const { requestOpenAI } = require('./openai-network.cjs');
 const { startBridge } = require('./bridge.cjs');
+const {customServices, testModel} = require('./custom-services.cjs');
 const { selectModels, subscriptionModel, readSelection } = require('./model-selection.cjs');
 const { deliverChatGPT, isGoogleLogin } = require('./login-links.cjs');
 
 const installKey = createHash('sha256').update(fs.realpathSync.native(path.dirname(process.resourcesPath)).toLowerCase()).digest('hex').slice(0, 24);
 const directory = path.join(process.env.LOCALAPPDATA, 'Regravity', 'models', installKey);
 const modelsFile = path.join(directory, 'model.json');
+const services = customServices(directory, safeStorage, send);
+let custom = [];
+const customIds = () => custom.map(row => row.id);
+const selectionKeys = () => [...active.map(row => row.model), ...custom.map(row => 'custom:' + row.id)];
+function connections() {
+  const rows = [...active,...custom];
+  return rows.map(row => row.authType === 'custom' && rows.some(other => other.id !== row.id &&
+    (other.model === row.model || (other.displayName || other.model) === row.model))
+    ? {...row, displayName:row.model + ' · ' + row.serviceName} : row);
+}
 const instanceId = randomUUID();
 let google, googleMode, googleDeadline, onboarding = false, googleDelivery = '';
 let executor = false, runningExecutor = false, runningModels = [], runningGoogle, isWsl, warning = '';
@@ -97,6 +108,10 @@ const ready = app.whenReady().then(async () => {
     if (fs.existsSync(modelsFile)) {
       const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
       active = readSelection(Array.isArray(config) ? config : config.models);
+      if (config.custom?.length) {
+        try { custom = services.resolve(config.custom); }
+        catch { warn('无法载入自定义模型，请检查自定义服务设置。'); }
+      }
       executor = config.executor === true;
     }
     if (active.length && accounts.list().some(row => row.active && row.sharing)) void refreshCatalogue();
@@ -114,7 +129,19 @@ async function manage(action, value, signal) {
   if (busy) throw new Error('请先完成当前操作');
   busy = true;
   try {
-    if (action === 'google-remove') {
+    if (action.startsWith('service-')) {
+      const input = JSON.parse(value);
+      const deadline = AbortSignal.timeout(120000);
+      const requestSignal = signal ? AbortSignal.any([signal,deadline]) : deadline;
+      if (action === 'service-save') services.configure(input);
+      else if (action === 'service-remove') services.remove(input.id,customIds());
+      else if (action === 'service-list') await services.fetchModels(input.id,customIds(),requestSignal);
+      else if (action === 'service-model') services.addModel(input.id,input.model);
+      else if (action === 'service-test') {
+        const tested = await testModel(services,input.id,requestSignal);
+        return {...await view(false),tested};
+      } else throw Error('Unknown service action');
+    } else if (action === 'google-remove') {
       google.remove(value);
     } else if (['google-add','google-add-copy','google-switch'].includes(action)) {
       if (isWsl !== false) throw Error('请先打开 Windows 本地工作区，再切换 Google 账号。');
@@ -152,7 +179,8 @@ async function manage(action, value, signal) {
     else if (action === 'select-models') {
       const selection = JSON.parse(value);
       const chosen = selectModels(Array.isArray(selection) ? selection : selection.models, available, active);
-      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true));
+      const chosenCustom = selection.custom === undefined ? custom : services.resolve(selection.custom);
+      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true), chosenCustom);
       return restart();
     } else if (action === 'select') {
       const model = available.find(row => row.model === value);
@@ -171,7 +199,7 @@ async function manage(action, value, signal) {
   } finally { busy = false; }
 }
 async function restart() {
-  const target = {google: google?.selected(), models: active.map(row => row.model), executor};
+  const target = {google: google?.selected(), models: selectionKeys(), executor};
   const status = await view(false);
   setTimeout(() => { app.relaunch(); app.quit(); }, 250);
   return {...status, target};
@@ -207,15 +235,17 @@ async function view(withGoogle = true) {
   const current = profiles.find(p => p.active);
   if (withGoogle && current) current.identity = observed ?? null;
   return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning,
+    customServices: services.list(), selectedCustom:customIds(),
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
 }
-function saveModels(rows, enableExecutor = executor && rows.length > 0) {
-  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor}));
+function saveModels(rows, enableExecutor = executor && rows.length > 0, chosenCustom = custom) {
+  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:chosenCustom.map(row => row.id)}));
   fs.renameSync(modelsFile + '.tmp', modelsFile);
   executor = enableExecutor;
   active = rows;
+  custom = chosenCustom;
   record('selection', rows.length);
 }
 async function discover(timeout = 30000) {
@@ -247,15 +277,16 @@ async function refreshCatalogue() {
 }
 async function generate(row, request, effort, signal, onChunk) {
   const subject = toolState.toolAccount(request.contents, safeStorage);
-  const auth = subject ? accounts.forSubject(subject) : accounts.current();
-  const fastMode = auth === speedAccount && fastModels.has(row.model) && available.some(r => r.id === row.id && r.supportsFast);
-  const apiKey = await auth.getAccessToken(signal);
-  const owner = JSON.stringify([auth.getSubject(), row.model]);
+  const isCustom = row.authType === 'custom';
+  const serviceSubject = 'custom:' + row.id;
+  if (subject && ((isCustom && subject !== serviceSubject) || (!isCustom && subject.startsWith('custom:'))))
+    throw Error('请切回发起工具调用的模型，再继续这一轮。');
+  const auth = isCustom ? null : subject ? accounts.forSubject(subject) : accounts.current();
+  const owner = JSON.stringify([isCustom ? serviceSubject : auth.getSubject(), row.model]);
   toolState.restore(request.contents, owner, safeStorage);
   const results = (request.contents || []).flatMap(c => c.parts || []).filter(p => p.functionResponse).length;
   if (results) record('tool-results', results);
-  await generateResponses({ connection: { authType: 'siwc', model: row.model, apiKey, fastMode }, request, signal, reasoningEffort: effort, send,
-    onChunk: async chunk => {
+  const emit = async chunk => {
       for (const candidate of chunk.candidates || []) {
         const calls = candidate.content?.parts?.filter(p => p.functionCall);
         if (calls?.length) {
@@ -264,7 +295,13 @@ async function generate(row, request, effort, signal, onChunk) {
         }
       }
       await onChunk(chunk);
-    } });
+  };
+  if (isCustom) await services.generate(row,request,signal,emit);
+  else {
+    const fastMode = auth === speedAccount && fastModels.has(row.model) && available.some(r => r.id === row.id && r.supportsFast);
+    const apiKey = await auth.getAccessToken(signal);
+    await generateResponses({connection:{authType:'siwc',model:row.model,apiKey,fastMode},request,signal,reasoningEffort:effort,send,onChunk:emit});
+  }
   record('generation-completed', undefined, row.model);
 }
 async function endpoint(official, wsl) {
@@ -272,12 +309,12 @@ async function endpoint(official, wsl) {
   if (official !== 'https://daily-cloudcode-pa.googleapis.com') throw new Error('Unexpected Cloud Code endpoint');
   await ready;
   runningModels = [];
-  if (wsl || !active.length) return official;
+  if (wsl || (!active.length && !custom.length)) return official;
   try {
-    bridge ??= startBridge({ official, connections: () => active, languageProcess: () => require('./languageServer').getLsProcess(),
+    bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
       slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record }).catch(error => {bridge = undefined; throw error;});
     const result = (await bridge).endpoint;
-    runningModels = active.map(row => row.model);
+    runningModels = selectionKeys();
     return result;
   } catch { warn('订阅模型桥接启动失败。原生聊天仍可使用。'); return official; }
 }

@@ -5,7 +5,7 @@ const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN
 const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
-const state = {instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
+const state = {customServices:[],selectedCustom:[],instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
   sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
 const actions = [];
 let firstList = true;
@@ -21,6 +21,12 @@ window.go = {main: {App: {
   ModelAccountAction: async (target, action, value) => {
     check('account action uses the selected installation', target, dir);
     actions.push(action);
+    if (action === 'service-save') {
+      const input = JSON.parse(value);
+      check('new service defaults to Chat Completions', input.protocol, 'chat');
+      state.customServices = [{id:'local',name:input.name,baseUrl:input.baseUrl,protocol:input.protocol,models:[]}];
+    }
+    if (action === 'service-model') state.customServices[0].models.push({id:'custom-id',model:JSON.parse(value).model});
     if (action === 'add') {
       check('ChatGPT copy choice reaches runtime', value, 'copy');
       state.accounts = [account, second]; state.sharing = true;
@@ -32,10 +38,11 @@ window.go = {main: {App: {
     }
     if (action === 'select-models' || action === 'google-add-copy') {
       const selection = action === 'select-models' ? JSON.parse(value) : {models:state.selectedModels, executor:false};
-      const target = {google:action === 'google-add-copy' ? 'school' : 'desktop', ...selection};
+      const custom = selection.custom || state.selectedCustom;
+      const target = {google:action === 'google-add-copy' ? 'school' : 'desktop', ...selection,models:[...selection.models,...custom.map(id => 'custom:'+id)]};
       if (action === 'google-add-copy') check('Google copy choice keeps account label', value, 'School');
       setTimeout(() => Object.assign(state, {instanceId:action, runningGoogle:target.google, runningModels:target.models,
-        runningExecutor:target.executor, selectedModels:target.models, available:[], googleDelivery:'copied'}), 650);
+        runningExecutor:target.executor, selectedModels:selection.models, selectedCustom:custom, available:[], googleDelivery:'copied'}), 650);
       return structuredClone({...state, target});
     }
     if (action === 'switch') state.accounts.forEach(row => {row.active = row.id === value;});
@@ -55,6 +62,10 @@ verify(async () => {
   check('installation overview is out of the way', hidden('statusCard'), true);
   check('integration offers enable before any account action', hidden('modelFields'), true);
   await click('modelEnable');
+  await click('addService');
+  el('serviceName').value = 'Local'; el('serviceUrl').value = 'http://127.0.0.1:3425/v1';
+  await click(el('serviceForm').querySelector('[type="submit"]'));
+  check('custom service appears on the accounts page',el('serviceAccounts').textContent.includes('Local'),true);
   check('accounts tab is the default', hidden('accountsView'), false);
   const googleRow = () => el('googleAccounts').querySelector('.account-row');
   check('current Google identity is the native email', googleRow().querySelector('.account-name').textContent, googleAccount.identity.email);
@@ -100,17 +111,22 @@ verify(async () => {
   await click('removeConfirm');
   check('switch operates on that row', chatRows()[1].querySelector('.current-mark') !== null, true);
   await click('modelsTab');
+  const manual = el('serviceCatalogues').querySelector('form');
+  manual.querySelector('input').value = 'manual-model';
+  await click(manual.querySelector('button'));
+  await click(el('serviceCatalogues').querySelector('[type="checkbox"]'));
   check('switching to models loads the catalog', el('modelChoices').children.length, 8);
   const filter = el('modelFilter');
   filter.value = 'MODEL-6'; filter.dispatchEvent(new Event('input'));
   check('search filters the individual model rows', el('modelChoices').children.length, 1);
   await click(el('modelChoices').querySelector('input'));
-  check('selection keeps earlier model hidden by filter', el('pendingModel').textContent.includes('2'), true);
+  check('selection keeps earlier model hidden by filter and selected custom model', el('pendingModel').textContent.includes('3'), true);
   check('choosing alone does not apply', actions.includes('select-models'), false);
   await click('modelSave');
   check('old process cannot confirm applied models', el('modelStatus').textContent.includes('已应用模型'), false);
   await settle(2000);
   check('both models persisted in one operation', state.selectedModels.join(','), 'test-model-1,test-model-6');
+  check('manual custom model shares the same apply operation',state.selectedCustom.join(','),'custom-id');
   check('batch apply sends one restart-capable operation', actions.filter(a => a === 'select-models' || a === 'restart').length, 1);
   check('catalog restored after restart', el('modelChoices').children.length, 8);
   check('both applied models stay checked', el('modelChoices').querySelectorAll(':checked').length, 2);

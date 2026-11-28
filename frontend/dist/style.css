@@ -367,4 +367,13 @@ dialog::backdrop { background: rgb(30 30 35 / 24%); backdrop-filter: blur(4px); 
 .manager-gate { margin-top: 14px; padding: 16px; }
 .manager-gate button { margin-top: 10px; }
 .alias-field { display: grid; gap: 5px; margin-top: 16px; }
-.alias-field input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; width: 100%; }
+.alias-field input, .alias-field select, .service-manual input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; width: 100%; }
+#serviceCatalogues { display: grid; gap: 20px; }
+#serviceCatalogues:empty { display: none; }
+.service-models .managed-list { max-height: clamp(155px, 40vh, 340px); overflow: auto; }
+.service-model-line, .service-manual { display: flex; align-items: center; gap: 8px; }
+.service-model-line + .service-model-line { border-top: 1px solid var(--line); }
+.service-model-line .catalog-row, .service-manual input { flex: 1; min-width: 0; }
+.service-model-line button { margin-inline-end: 8px; }
+.service-models .group-head button { margin-inline-start: auto; }
+.service-manual { margin-top: 7px; }

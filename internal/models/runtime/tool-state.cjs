@@ -7,7 +7,7 @@ const prefix = Buffer.from('regravity-chatgpt-v1:');
 const foreignCall = Buffer.from('skip_thought_signature_validator').toString('base64');
 function protect(parts, owner, encryption) {
   for (const part of parts) {
-    if (part.functionCall && part.thoughtSignature) {
+    if (part.functionCall) {
       const state = JSON.stringify({ owner, signature: part.thoughtSignature });
       part.thoughtSignature = Buffer.concat([prefix, encryption.encryptString(state)]).toString('base64');
     }

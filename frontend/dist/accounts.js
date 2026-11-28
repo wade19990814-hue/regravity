@@ -5,9 +5,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
   let tab = 'accounts', draft = null, confirmAction, loginAction;
+  let customDraft = null, editingService;
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
-  const needsUpdate = () => state && !state.offline && (!state.instanceId || state.sharedWorkspace !== true);
+  const needsUpdate = () => state && !state.offline && (!state.instanceId || !Array.isArray(state.customServices));
   const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -97,6 +98,15 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function drawAccounts() {
     drawGoogleAccounts();
+    const services = state.customServices.map(s => {
+      const item = element('li','account-row'), line = element('div','account-line'), who = element('div','account-identity');
+      who.append(element('bdi','account-name',s.name),element('span','account-detail',s.baseUrl + ' · ' + (s.protocol === 'chat' ? 'Chat Completions' : 'Responses')));
+      const actions = element('div','account-actions');
+      actions.append(actionButton(label('编辑','Edit'),() => editService(s)),actionButton(label('移除','Remove'),() =>
+        confirmAccount('service-remove',JSON.stringify({id:s.id}),s.name,label('移除服务及其本地密钥？','Remove the service and its local key?'),label('移除','Remove'))));
+      line.append(who,actions); item.append(line); return item;
+    });
+    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',label('尚未添加服务。','No services added.'))]));
     const rows = state.accounts.map(account => accountRow(account, false));
     el('chatAccounts').replaceChildren(...(rows.length ? rows : [element('li', 'empty-row', label('尚未登录 ChatGPT。','Signed out of ChatGPT.'))]));
   }
@@ -107,12 +117,16 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const executor = el('executor');
     executor.disabled = busy || !chosen.size;
     if (!chosen.size) executor.checked = false;
-    const pending = chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor;
+    const installedCustom = state?.selectedCustom || [];
+    const selected = customDraft || new Set(installedCustom);
+    const pending = chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
+      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
     hide(el('modelApply'), !pending);
-    el('pendingModel').textContent = pending ? label('已勾选','Selected') + ' · ' + chosen.size : '';
+    el('pendingModel').textContent = pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
     el('modelSave').disabled = !pending || busy;
   }
   function drawModels() {
+    drawServiceModels();
     const installed = state.selectedModels;
     const ids = [...new Set([...installed, ...state.available])];
     const filter = el('modelFilter');
@@ -149,6 +163,53 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       label('请先在「账号」中授权 ChatGPT 订阅。','Authorize a ChatGPT subscription under Accounts first.');
     syncChoice();
   }
+
+  function drawServiceModels() {
+    const sections = state.customServices.map(s => {
+      const section = element('section','service-models'), head = element('div','group-head');
+      head.append(element('h3','',s.name),actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
+      const list = element('div','model-catalog managed-list');
+      for (const m of s.models) {
+        const line = element('div','service-model-line'), row = element('label','catalog-row'), box = document.createElement('input');
+        box.type = 'checkbox'; box.checked = customDraft ? customDraft.has(m.id) : state.selectedCustom.includes(m.id);
+        box.onchange = () => {
+          customDraft ??= new Set(state.selectedCustom);
+          if (box.checked) customDraft.add(m.id); else customDraft.delete(m.id);
+          syncChoice();
+        };
+        row.append(box,element('bdi','catalog-name',m.model));
+        const test = actionButton(label('测试模型','Test model'),() => run('service-test',JSON.stringify({id:m.id})));
+        test.setAttribute('aria-label',test.textContent + ' ' + m.model);
+        line.append(row,test); list.append(line);
+      }
+      const form = element('form','service-manual'), input = document.createElement('input');
+      input.placeholder = label('模型 ID','Model ID'); input.setAttribute('aria-label',input.placeholder); input.required = true;
+      const add = element('button','row-action',label('手动添加','Add manually')); add.type = 'submit';
+      form.append(input,add); form.onsubmit = e => {e.preventDefault(); run('service-model',JSON.stringify({id:s.id,model:input.value}));};
+      section.append(head); if (s.models.length) section.append(list);
+      section.append(form); return section;
+    });
+    el('serviceCatalogues').replaceChildren(...sections);
+  }
+  function editService(service) {
+    editingService = service;
+    el('serviceTitle').textContent = service ? label('编辑服务','Edit service') : label('添加服务','Add service');
+    el('serviceName').value = service?.name || '';
+    el('serviceUrl').value = service?.baseUrl || ''; el('serviceUrl').disabled = !!service;
+    el('serviceProtocol').value = service?.protocol || 'chat'; el('serviceProtocol').disabled = !!service;
+    el('serviceKey').value = '';
+    el('serviceKey').placeholder = service?.hasKey ? label('留空保留已有密钥','Leave blank to keep the key') : label('免鉴权服务可留空','Optional for services without authentication');
+    el('serviceDialog').showModal(); el('serviceName').focus();
+  }
+  el('addService').onclick = () => editService();
+  el('serviceCancel').onclick = () => el('serviceDialog').close();
+  el('serviceDialog').onclose = () => {el('serviceKey').value = '';};
+  el('serviceForm').onsubmit = e => {
+    e.preventDefault();
+    const key = el('serviceKey').value, id = editingService?.id;
+    const input = {id,name:el('serviceName').value,baseUrl:el('serviceUrl').value,protocol:el('serviceProtocol').value,key:key || (id ? undefined : '')};
+    el('serviceDialog').close(); run('service-save',JSON.stringify(input));
+  };
 
   function controls() {
     const st = status(), enabled = !!st?.AccountModels, supported = st?.AppVersion === '2.36.0';
@@ -255,6 +316,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (!valid()) return;
       if (!read && result.offline) throw Error(label('请打开 Antigravity 后重试。','Open Antigravity and try again.'));
       let message = '';
+      if (result.tested) message = label('聊天通过','Chat passed') + ' · ' + (result.tested.tools ? label('工具调用通过','Tool round trip passed') :
+        label('工具调用失败','Tool test failed') + ' · ' + result.tested.detail);
       if (result.authorized) {
         render(result);
         const account = result.authorized;
@@ -286,6 +349,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (!valid()) return;
       if (['switch','logout','select-models'].includes(action)) {
         draft = null; el('modelFilter').value = '';
+        if (applying) customDraft = null;
       }
       if (applying && result.sharing && !result.available.length) {
         render(result);
@@ -297,7 +361,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (!result.offline && googleAdd) message = label('请在 Antigravity 主窗口登录这个 Google 账号。','Sign in to this Google account in Antigravity.');
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
-      if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.selectedModels.length;
+      if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + (result.selectedModels.length + result.selectedCustom.length);
       notice([message, result.warning].filter(Boolean).join(' · '));
     } catch (error) {
       if (!valid()) return;
@@ -317,6 +381,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('accountsDetail').textContent = st ? (st.AccountModels ? label('已启用','On') : label('未启用','Off')) : '';
   }
   function toggle(open) {
+    customDraft = null;
     epoch++; busy = false; state = null; draft = null;
     el('modelFilter').value = '';
     el('managerMenu').open = false;
@@ -375,13 +440,14 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     }
   };
   el('executor').onchange = syncChoice;
-  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], executor:el('executor').checked}));
+  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:[...(customDraft || state.selectedCustom)], executor:el('executor').checked}));
   return {
     statusChanged(st) {
       const changed = installation !== st.AppDir;
       installation = st.AppDir;
       installationDetail();
       if (visible() && changed) {
+        customDraft = null;
         epoch++; busy = false; draft = null; el('modelFilter').value = '';
         render(null); run('status');
       }

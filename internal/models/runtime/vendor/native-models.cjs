@@ -8,6 +8,8 @@ const fs = require('node:fs');
 const { reasoningVariants } = require('./reasoning.cjs');
 
 const MODEL_PREFIX = 'regravity-chatgpt-';
+const CUSTOM_PREFIX = 'regravity-custom-';
+const externalModel = id => typeof id === 'string' && (id.startsWith(MODEL_PREFIX) || id.startsWith(CUSTOM_PREFIX));
 const SLOT_FIRST = 1200;
 const SLOT_LAST = 1650;
 // A connection's context size is the point where the language server compacts the history.
@@ -27,7 +29,7 @@ function outputTokensFor(connection, contextTokens) {
 }
 
 function groupId(connection) {
-  return MODEL_PREFIX + connection.id.replace(/-/g, '').slice(0, 12);
+  return (connection.authType === 'custom' ? CUSTOM_PREFIX : MODEL_PREFIX) + connection.id.replace(/-/g, '').slice(0, 12);
 }
 
 function title(text) {
@@ -41,8 +43,7 @@ function variantsFor(connection) {
   const group = groupId(connection);
   // The picker groups models into families by display name; the host keeps the same model
   // from two providers apart.
-  const label = connection.authType === 'siwc' ? (connection.displayName || connection.model)
-    : `${connection.model} · ${new URL(connection.baseUrl).host}`;
+  const label = connection.displayName || connection.model;
   const efforts = reasoningVariants(connection).slice(1).map(option => option.effort);
   const contextTokens = connection.contextTokens || DEFAULT_CONTEXT_TOKENS;
   const base = { connectionId: connection.id, contextTokens, outputTokens: outputTokensFor(connection, contextTokens) };
@@ -156,7 +157,7 @@ function injectCatalogue(catalogue, connections, slotTable) {
 }
 
 function resolveVariant(modelId, connections) {
-  if (!modelId?.startsWith(MODEL_PREFIX)) return undefined;
+  if (!externalModel(modelId)) return undefined;
   for (const connection of connections) {
     const {group, defaultEffort, variants} = variantsFor(connection);
     const id = modelId === group && defaultEffort ? group + '-' + defaultEffort : modelId;
@@ -173,5 +174,5 @@ function contextTokensOf(value) {
 }
 
 module.exports = {
-  DEFAULT_CONTEXT_TOKENS, MODEL_PREFIX, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor,
+  DEFAULT_CONTEXT_TOKENS, MODEL_PREFIX, externalModel, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor,
 };

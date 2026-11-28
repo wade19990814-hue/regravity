@@ -7,7 +7,7 @@ const path = require('node:path');
 const { once } = require('node:events');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
-const { injectCatalogue, resolveVariant, MODEL_PREFIX } = require('./vendor/native-models.cjs');
+const { injectCatalogue, resolveVariant, externalModel } = require('./vendor/native-models.cjs');
 
 const toolState = require('./tool-state.cjs');
 
@@ -70,10 +70,10 @@ async function startBridge({ official, connections, slots, generate, send, recor
       if (pathname === generation) {
         const envelope = JSON.parse(body);
         const model = envelope.model ?? envelope.request?.model;
-        if (typeof model === 'string' && model.startsWith(MODEL_PREFIX)) {
+        if (externalModel(model)) {
           const rows = connections();
           const variant = resolveVariant(model, rows);
-          if (!variant) throw new Error('This ChatGPT model is no longer selected');
+          if (!variant) throw new Error('This external model is no longer selected');
           const connection = rows.find(row => row.id === variant.connectionId);
           await generate(connection, envelope.request, variant.effort, controller.signal, async chunk => {
             if (!res.headersSent) res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });

@@ -124,6 +124,10 @@
             <div class="group-head"><h3 id="chatHeading">ChatGPT</h3><button class="group-action" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button></div>
             <ul id="chatAccounts" class="managed-list account-list"></ul>
           </section>
+          <section>
+            <div class="group-head"><h3 data-en="Custom services">自定义服务</h3><button class="group-action" id="addService" data-en="Add service">添加服务</button></div>
+            <ul id="serviceAccounts" class="managed-list account-list"></ul>
+          </section>
         </div>
         <div id="modelsView" class="manager-view hidden" role="tabpanel" aria-labelledby="modelsTab">
           <section aria-labelledby="modelHeading">
@@ -135,9 +139,12 @@
               <p class="empty-row hidden" id="modelEmpty"></p>
             </div>
             <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Use GPT as Orchestrator executor (experimental)">允许 Orchestrator 使用 GPT 执行（实验性）</span></label>
+          </section>
+          <div id="serviceCatalogues"></div>
+          <section>
             <div class="model-apply hidden" id="modelApply"><span id="pendingModel"></span><button class="btn btn-primary" id="modelSave" data-en="Apply selection and restart">应用所选模型并重启</button></div>
           </section>
-          <p class="manager-note" data-en="The selected ChatGPT model sends task messages, code and tool results to OpenAI. Google models use your Antigravity account.">选用 ChatGPT 模型时，任务消息、代码和工具结果会发送至 OpenAI。Google 模型使用你的 Antigravity 账号。</p>
+          <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
         </div>
       </fieldset>
       <p id="modelStatus" class="manager-notice" role="status"></p>
@@ -162,6 +169,16 @@
 
   </div>
 
+  <dialog class="modal-box" id="serviceDialog" aria-labelledby="serviceTitle">
+    <form id="serviceForm">
+      <h3 id="serviceTitle"></h3>
+      <label class="alias-field"><span data-en="Service name">服务名称</span><input id="serviceName" required maxlength="80"></label>
+      <label class="alias-field"><span data-en="API base URL">API 地址</span><input id="serviceUrl" required type="url" placeholder="https://api.example.com/v1"></label>
+      <label class="alias-field"><span data-en="Protocol">协议</span><select id="serviceProtocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>
+      <label class="alias-field"><span>API Key</span><input id="serviceKey" type="password" autocomplete="new-password"></label>
+      <div class="modal-actions"><button class="btn btn-ghost" id="serviceCancel" type="button" data-en="Cancel">取消</button><button class="btn btn-primary" type="submit" data-en="Save">保存</button></div>
+    </form>
+  </dialog>
   <dialog class="modal-box" id="loginDialog" aria-labelledby="loginTitle">
     <form id="loginForm">
       <h3 id="loginTitle"></h3>
