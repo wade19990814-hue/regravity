@@ -42,6 +42,10 @@ export function LaunchAntigravity() {
   return window['go']['main']['App']['LaunchAntigravity']();
 }
 
+export function ModelAccountAction(arg1, arg2, arg3) {
+  return window['go']['main']['App']['ModelAccountAction'](arg1, arg2, arg3);
+}
+
 export function OpenReleases() {
   return window['go']['main']['App']['OpenReleases']();
 }
@@ -52,6 +56,10 @@ export function RestoreLocale(arg1, arg2) {
 
 export function SelectAppDir(arg1) {
   return window['go']['main']['App']['SelectAppDir'](arg1);
+}
+
+export function SetAccountModels(arg1, arg2, arg3) {
+  return window['go']['main']['App']['SetAccountModels'](arg1, arg2, arg3);
 }
 
 export function SetAppDir(arg1) {

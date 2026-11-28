@@ -1,0 +1,120 @@
+localStorage.setItem('autoCheckUpdates', 'off');
+localStorage.setItem('setupLanguage', 'zh-CN');
+const dir = 'C:/Installed/Antigravity';
+const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN', AccountModels: false};
+const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
+const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
+const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
+const state = {sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
+const actions = [];
+let firstList = true;
+window.go = {main: {App: {
+  GetVersion: async () => 'test',
+  UpdateWindowReady: () => {},
+  GetLocales: async () => [],
+  GetStatus: async () => ({...installation}),
+  SetAccountModels: async (target, value) => {
+    check('enable uses the selected installation', target, dir);
+    installation.AccountModels = value;
+  },
+  ModelAccountAction: async (target, action, value) => {
+    check('account action uses the selected installation', target, dir);
+    actions.push(action);
+    if (action === 'add') {
+      check('ChatGPT copy choice reaches runtime', value, 'copy');
+      state.accounts = [account, second]; state.sharing = true;
+      return structuredClone({...state, authorized: account});
+    }
+    if (action === 'list') {
+      if (firstList) { firstList = false; throw Error('Model list unavailable'); }
+      state.available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
+    }
+    if (action === 'select-models') { state.selectedModels = JSON.parse(value); state.available = []; }
+    if (action === 'google-add-copy') { state.googleDelivery = 'copied'; check('Google copy choice keeps account label', value, 'School'); }
+    if (action === 'switch') state.accounts.forEach(row => {row.active = row.id === value;});
+    return structuredClone(state);
+  }
+}}};
+
+verify(async () => {
+  const el = id => document.getElementById(id);
+  const click = async node => { (typeof node === 'string' ? el(node) : node).click(); await settle(); };
+  const hidden = id => getComputedStyle(el(id)).display === 'none';
+  await settle(200);
+  check('entry follows the thinking effort setting', el('openModels').previousElementSibling.contains(el('effortSlider')), true);
+  check('entry belongs to the feature group', el('openModels').parentElement.className, 'features');
+  await click('openModels');
+  check('account panel opens in the same window', hidden('modelsPanel'), false);
+  check('installation overview is out of the way', hidden('statusCard'), true);
+  check('integration offers enable before any account action', hidden('modelFields'), true);
+  await click('modelEnable');
+  check('accounts tab is the default', hidden('accountsView'), false);
+  const googleRow = () => el('googleAccounts').querySelector('.account-row');
+  check('current Google identity is the native email', googleRow().querySelector('.account-name').textContent, googleAccount.identity.email);
+  check('Google name appears with its profile label', googleRow().querySelector('.account-detail').textContent, 'Personal · 默认 Google 账号');
+  googleAccount.active = false;
+  Object.assign(state.google[1], {active:true, identity:{name:'Work',email:'work@example.test'}});
+  window.dispatchEvent(new Event('focus'));
+  await settle();
+  check('switching keeps the email on the default row', googleRow().querySelector('.account-name').textContent, 'personal@example.test');
+  check('inactive row keeps its display name and profile label', googleRow().querySelector('.account-detail').textContent, 'Personal · 默认 Google 账号');
+  check('only the new account is marked current', el('googleAccounts').querySelector('.current-mark').closest('li').querySelector('.account-name').textContent, 'work@example.test');
+  googleAccount.active = true;
+  state.google[1].active = false;
+  googleAccount.identity = null;
+  window.dispatchEvent(new Event('focus'));
+  await settle();
+  check('signed out account no longer shows the old email', googleRow().querySelector('.account-name').textContent, '默认 Google 账号');
+  check('models are on their own tab', hidden('modelsView'), true);
+  await click('googleCreate');
+  check('Google offers both launch methods', el('loginDialog').open && !hidden('openLoginBrowser') && !hidden('copyLoginLink'), true);
+  await click('loginCancel');
+  check('cancel keeps the Google accounts', el('googleAccounts').children.length, 2);
+  await click('chatAdd');
+  check('ChatGPT has no Google profile field', hidden('aliasField'), true);
+  await click('copyLoginLink');
+  const chatRows = () => [...el('chatAccounts').querySelectorAll('.account-row')];
+  check('both ChatGPT accounts have rows', chatRows().length, 2);
+  check('first row names the account', chatRows()[0].querySelector('.account-name').textContent, account.account.email);
+  check('failed discovery preserves authorization feedback', chatRows()[0].querySelector('.account-auth').dataset.state, 'connected');
+  check('model discovery error is visible', el('modelStatus').textContent.includes('Model list unavailable'), true);
+  const reauthorize = chatRows()[0].querySelector('.account-actions button');
+  check('reauthorization is directly visible on the current account', reauthorize.textContent === '重新授权' && reauthorize.getClientRects().length > 0, true);
+  await click(reauthorize);
+  check('reauthorization still opens the sign-in choices', el('loginDialog').open, true);
+  await click('loginCancel');
+  check('remove is directly visible on the other account', chatRows()[1].querySelector('.danger-action').getClientRects().length > 0, true);
+  await click(chatRows()[1].querySelector('.danger-action'));
+  check('removal names the exact account', el('removeMessage').textContent.includes(second.account.email), true);
+  await click('removeCancel');
+  check('cancel does not revoke the account', actions.includes('logout'), false);
+  await click(chatRows()[1].querySelector('.account-line .row-action'));
+  check('switch operates on that row', chatRows()[1].querySelector('.current-mark') !== null, true);
+  await click('modelsTab');
+  check('switching to models loads the catalog', el('modelChoices').children.length, 8);
+  const filter = el('modelFilter');
+  filter.value = 'MODEL-6'; filter.dispatchEvent(new Event('input'));
+  check('search filters the individual model rows', el('modelChoices').children.length, 1);
+  await click(el('modelChoices').querySelector('input'));
+  check('selection keeps earlier model hidden by filter', el('pendingModel').textContent.includes('2'), true);
+  check('choosing alone does not apply', actions.includes('select-models'), false);
+  await click('modelSave');
+  await settle(2000);
+  check('both models persisted in one operation', state.selectedModels.join(','), 'test-model-1,test-model-6');
+  check('batch apply sends one restart-capable operation', actions.filter(a => a === 'select-models' || a === 'restart').length, 1);
+  check('catalog restored after restart', el('modelChoices').children.length, 8);
+  check('both applied models stay checked', el('modelChoices').querySelectorAll(':checked').length, 2);
+  check('no redundant apply action for the current model', hidden('modelApply'), true);
+  filter.value = 'xyz'; filter.dispatchEvent(new Event('input'));
+  check('empty search explains itself', hidden('modelEmpty'), false);
+  await click('accountsTab');
+  await click('googleCreate');
+  el('googleAlias').value = 'School';
+  await click('copyLoginLink');
+  await settle(2000);
+  check('copy is confirmed after native delivery', el('modelStatus').textContent.includes('已复制'), true);
+  await click('modelDisable');
+  check('disabling hides management controls', hidden('modelFields'), true);
+  await click('closeModels');
+  check('back returns to setup', el('openModels').getAttribute('aria-expanded'), 'false');
+});

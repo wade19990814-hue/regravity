@@ -1,0 +1,108 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"regravity/internal/core"
+)
+
+// SetAccountModels applies just the provider setting to the selected installation.
+func (a *App) SetAccountModels(expected string, enabled, force bool) (*core.ApplyResult, error) {
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
+	opts := a.operationOptions(force)
+	if opts.AppDir == "" || !strings.EqualFold(filepath.Clean(expected), filepath.Clean(opts.AppDir)) {
+		return nil, errors.New("所选安装目录已更改。")
+	}
+	st, err := a.svc.GetStatus(opts.AppDir)
+	if err != nil {
+		return nil, err
+	}
+	opts.Locale = st.CurrentLanguage
+	opts.AccountModels = &enabled
+	return a.svc.ApplyLocale(opts)
+}
+
+func (a *App) ModelAccountAction(expected, action, value string) (map[string]any, error) {
+	dir := a.currentDir()
+	if dir == "" || !strings.EqualFold(filepath.Clean(dir), filepath.Clean(expected)) {
+		return nil, errors.New("所选安装目录已更改。")
+	}
+	return modelAccountAction(a.ctx, dir, action, value)
+}
+
+func modelAccountAction(ctx context.Context, dir, action, value string) (map[string]any, error) {
+	switch action {
+	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-add", "google-add-copy", "google-switch", "restart":
+	default:
+		return nil, errors.New("未知的账号操作。")
+	}
+	hash := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(dir))))
+	root, err := os.UserCacheDir()
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(filepath.Join(root, "Regravity", "models", hex.EncodeToString(hash[:12]), "control.json"))
+	offline := map[string]any{"offline": true}
+	if os.IsNotExist(err) {
+		return offline, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var control struct {
+		Port int
+		Key  string
+	}
+	if err = json.Unmarshal(data, &control); err != nil {
+		return nil, err
+	}
+	key, err := hex.DecodeString(control.Key)
+	if err != nil || len(key) != 32 || control.Port < 1 || control.Port > 65535 {
+		return nil, errors.New("账号管理连接无效，请重新打开 Antigravity。")
+	}
+	payload, err := json.Marshal(map[string]string{"action": action, "value": value})
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, "POST", fmt.Sprintf("http://127.0.0.1:%d/accounts", control.Port), bytes.NewReader(payload))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+control.Key)
+	req.Header.Set("Content-Type", "application/json")
+	client := http.Client{Transport: &http.Transport{DisableKeepAlives: true}, Timeout: 11 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Do(req)
+	if err != nil {
+		if action == "status" {
+			return offline, nil
+		}
+		return nil, errors.New("无法联系 Antigravity，请检查它是否正在运行。")
+	}
+	defer resp.Body.Close()
+	var result map[string]any
+	if err = json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(&result); err != nil {
+		return nil, fmt.Errorf("读取 Antigravity 状态失败：%w", err)
+	}
+	if resp.StatusCode != 200 {
+		if msg, ok := result["error"].(string); ok {
+			return nil, errors.New(msg)
+		}
+		return nil, fmt.Errorf("Antigravity 返回 HTTP %d", resp.StatusCode)
+	}
+	return result, nil
+}

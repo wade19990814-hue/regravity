@@ -263,7 +263,108 @@ dialog::backdrop { background: rgb(30 30 35 / 24%); backdrop-filter: blur(4px); 
 @media (max-height: 600px) {
   .window-container { gap: 12px; padding-block: 14px; }
 }
+@media (max-height: 560px) {
+  .window-container:not(.managing-models) { gap: 8px; padding-block: 10px; }
+  .features { margin-top: 10px; }
+  .features .feature-setting { min-height: 40px; }
+  .chips { row-gap: 1px; }
+  .chip { min-height: 29px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .setting-switch, .setting-switch::after { transition: none; }
   .spinner { animation: none; }
 }
+
+.feature-link {
+  width: 100%; padding: 0; border: 0; background: transparent;
+  color: var(--ink); text-align: start; font: inherit; font-weight: 550;
+}
+.feature-link:hover .chevron { color: var(--accent); }
+.account-symbol, .account-avatar { color: #39718a; background: #e6f1f5; }
+.account-symbol::before, .account-avatar::before {
+  content: ""; width: 6px; height: 6px; border: 1.6px solid currentColor;
+  border-radius: 50%; position: absolute; top: calc(50% - 8px);
+}
+.account-symbol::after, .account-avatar::after {
+  content: ""; width: 13px; height: 6px; border: 1.6px solid currentColor;
+  border-radius: 8px 8px 3px 3px; position: absolute; top: calc(50% + 1px);
+}
+.chevron {
+  display: inline-block; width: 8px; height: 8px; margin-inline: 3px;
+  border: solid currentColor; border-width: 1.6px 1.6px 0 0;
+  color: var(--secondary); transform: rotate(45deg);
+}
+:dir(rtl) .chevron { transform: rotate(225deg); }
+.window-container.managing-models > :is(.app-header,.status-overview-card,.locale-card,.action-row) { display: none; }
+.models-panel { min-width: 0; }
+.manager-heading, .group-head, .account-line, .model-apply, .manager-tabs, .catalog-row {
+  display: flex; align-items: center;
+}
+.manager-heading { gap: 12px; min-height: 36px; }
+.manager-heading h2 { font-size: 21px; line-height: 1.25; letter-spacing: -.45px; }
+.manager-heading h2:focus { outline: none; }
+.back-button, .group-action, .row-action, .manager-tabs button {
+  border: 0; background: transparent; color: var(--secondary);
+}
+.back-button {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 5px 0;
+  border-inline-end: 1px solid var(--line); font-size: 13px;
+}
+.back-button .chevron { transform: rotate(225deg); }
+:dir(rtl) .back-button .chevron { transform: rotate(45deg); }
+.back-button:hover { color: var(--ink); }
+.manager-menu { margin-inline-start: auto; }
+.manager-menu .action-list { z-index: 3; }
+.manager-body { margin: 13px 0 0; padding: 0; min-width: 0; border: none; }
+.manager-tabs { gap: 20px; border-bottom: 1px solid var(--line); }
+.manager-tabs button {
+  padding: 5px 3px 9px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-weight: 550;
+}
+.manager-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.manager-view { display: grid; gap: 20px; padding: 16px 0 0; }
+.group-head { gap: 9px; margin: 0 2px 7px; min-height: 25px; }
+.group-head h3 { font-size: 14px; font-weight: 650; }
+.group-action, .row-action { padding: 4px 7px; border-radius: 5px; color: var(--accent); font-size: 13px; }
+.group-action { margin-inline-start: auto; }
+.group-action:hover:enabled, .row-action:hover:enabled { background: #eaf1f7; }
+.managed-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.account-row + .account-row, .catalog-row + .catalog-row { border-top: 1px solid #e9e9ed; }
+.account-line { gap: 6px 10px; flex-wrap: wrap; min-height: 48px; padding: 8px 12px; }
+.account-avatar {
+  flex: none; position: relative; display: grid; place-items: center;
+  width: 30px; height: 30px; border-radius: 8px;
+}
+#chatAccounts .account-avatar { color: #39765d; background: #e6f3ec; }
+.account-identity { display: grid; flex: 1 1 13em; gap: 2px; min-width: 0; }
+.account-name { overflow-wrap: anywhere; font-weight: 550; }
+.account-auth, .account-detail { font-size: 12px; color: var(--secondary); overflow-wrap: anywhere; }
+.account-auth[data-state="connected"] { color: #236344; }
+.account-auth[data-state="warning"] { color: #83530d; }
+.current-mark { display: inline-flex; align-items: center; gap: 5px; color: #286548; font-size: 12px; white-space: nowrap; }
+.current-mark::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #329566; }
+.account-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 3px; margin-inline-start: auto; }
+.account-actions .current-mark:not(:last-child) { margin-inline-end: 8px; }
+.danger-action { color: var(--danger); }
+.list-count { color: var(--secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.model-filter { display: flex; align-items: center; gap: 10px; padding: 7px 13px; border-bottom: 1px solid var(--line); }
+.model-filter input { width: 100%; background: transparent; border: none; padding: 3px; color: var(--ink); }
+.search-icon { position:relative; width:12px; height:12px; flex:none; border:1.5px solid var(--secondary); border-radius:50%; }
+.search-icon::after { content:""; position:absolute; width:6px; height:1.5px; background:var(--secondary); bottom:-2px; right:-4px; transform:rotate(45deg); }
+#modelChoices { max-height: clamp(155px, 46vh, 400px); overflow: auto; border-radius: inherit; }
+.catalog-row { gap: 9px; min-height: 36px; padding: 6px 12px; cursor: pointer; }
+.catalog-row:hover { background: var(--canvas); }
+.catalog-row:has(input:checked) { background: #edf5fc; }
+.catalog-row input { margin: 0; accent-color: var(--accent); flex: none; }
+.catalog-name { overflow-wrap: anywhere; }
+.catalog-row .current-mark { margin-inline-start: auto; }
+.model-apply { justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+#pendingModel { margin-inline-end: auto; color: var(--secondary); font-size: 13px; }
+.manager-note, .manager-notice, .empty-row { font-size: 13px; color: var(--secondary); line-height: 1.55; }
+.manager-note { margin: -7px 2px 0; }
+.empty-row { padding: 12px; }
+.manager-notice { margin-top: 13px; }
+.manager-notice[data-state="error"] { color: var(--danger); }
+.manager-gate { margin-top: 14px; padding: 16px; }
+.manager-gate button { margin-top: 10px; }
+.alias-field { display: grid; gap: 5px; margin-top: 16px; }
+.alias-field input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; width: 100%; }

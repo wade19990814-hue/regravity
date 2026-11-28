@@ -23,11 +23,15 @@ export function InstallUpdate(arg1:string):Promise<void>;
 
 export function LaunchAntigravity():Promise<void>;
 
+export function ModelAccountAction(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
+
 export function OpenReleases():Promise<void>;
 
 export function RestoreLocale(arg1:boolean,arg2:boolean):Promise<core.RestoreResult>;
 
 export function SelectAppDir(arg1:string):Promise<string>;
+
+export function SetAccountModels(arg1:string,arg2:boolean,arg3:boolean):Promise<core.ApplyResult>;
 
 export function SetAppDir(arg1:string):Promise<core.Status>;
 

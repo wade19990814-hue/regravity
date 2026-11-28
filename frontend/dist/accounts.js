@@ -1,0 +1,361 @@
+'use strict';
+
+function createAccountsPanel({backend, status, refresh, label, errorText, showOperationError}) {
+  const el = id => document.getElementById(id);
+  const panel = el('modelsPanel');
+  let installation, state, busy = false, epoch = 0;
+  let tab = 'accounts', draft = null, removal, loginAction;
+  const visible = () => !panel.classList.contains('hidden');
+  const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
+  const needsUpdate = () => state && !state.offline && state.sharedWorkspace !== true;
+  const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function notice(text = '', kind = '') {
+    el('modelStatus').textContent = text;
+    el('modelStatus').dataset.state = kind;
+  }
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function actionButton(text, action) {
+    const node = element('button', 'row-action', text);
+    node.type = 'button';
+    node.onclick = action;
+    return node;
+  }
+  function accountName(account) {
+    return account.account?.email || account.account?.name || 'ChatGPT';
+  }
+  function authText(account) {
+    if (account.sharing) return label('已登录 ChatGPT · 订阅已授权','Signed in to ChatGPT · Subscription authorized');
+    if (account.status === 'connected') return label('已登录 ChatGPT · 请重新授权以使用订阅模型。','Signed in to ChatGPT · Reauthorize to use subscription models.');
+    return label('登录已失效，请重新授权。','Sign-in expired. Reauthorize this account.');
+  }
+  function accountRow(account, google) {
+    const profile = account.id === 'desktop' ? label('默认 Google 账号','Default Google account') : account.label;
+    const identity = google ? account.identity : null;
+    const name = google ? (identity?.email || identity?.name || profile) : accountName(account);
+    const row = element('li', 'account-row');
+    const line = element('div', 'account-line');
+    const avatar = element('span', 'account-avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const who = element('div', 'account-identity');
+    const title = element('bdi', 'account-name', name);
+    who.append(title);
+    if (google && (account.active || identity)) {
+      const detail = identity ? [identity.name, profile].filter(part => part && part !== name).join(' · ')
+        : label('暂无登录信息','Account information unavailable');
+      if (detail) who.append(element('span', 'account-detail', detail));
+    } else if (!google) {
+      const auth = element('span', 'account-auth', authText(account));
+      auth.dataset.state = account.sharing ? 'connected' : 'warning';
+      who.append(auth);
+    }
+    line.append(avatar, who);
+    const actions = element('div', 'account-actions');
+    if (account.active) actions.append(element('span', 'current-mark', label('当前使用','In use')));
+    else actions.append(actionButton(google ? label('切换并重启','Switch and restart') : label('切换','Switch'),
+      () => run(google ? 'google-switch' : 'switch', account.id)));
+    if (!google) {
+      if (account.active) actions.append(actionButton(label('重新授权','Reauthorize'), () => chooseLogin('login')));
+      const remove = actionButton(label('移除','Remove'), () => {
+        removal = account.id;
+        el('removeMessage').textContent = name + ' · ' + label('移除账号并撤销订阅授权？','Remove this account and revoke its authorization?');
+        el('removeDialog').showModal();
+      });
+      remove.classList.add('danger-action');
+      actions.append(remove);
+    }
+    line.append(actions);
+    row.append(line);
+    return row;
+  }
+  function drawGoogleAccounts() {
+    el('googleAccounts').replaceChildren(...state.google.map(account => accountRow(account, true)));
+  }
+  function drawAccounts() {
+    drawGoogleAccounts();
+    const rows = state.accounts.map(account => accountRow(account, false));
+    el('chatAccounts').replaceChildren(...(rows.length ? rows : [element('li', 'empty-row', label('尚未登录 ChatGPT。','Signed out of ChatGPT.'))]));
+  }
+
+  function syncChoice() {
+    const installed = state?.selectedModels || [];
+    const pending = draft && (draft.size !== installed.length || installed.some(id => !draft.has(id)));
+    hide(el('modelApply'), !pending);
+    el('pendingModel').textContent = pending ? label('已勾选','Selected') + ' · ' + draft.size : '';
+    el('modelSave').disabled = !pending || busy;
+  }
+  function drawModels() {
+    const installed = state.selectedModels;
+    const ids = [...new Set([...installed, ...state.available])];
+    const filter = el('modelFilter');
+    const searchable = ids.length > 5;
+    if (!searchable) filter.value = '';
+    filter.placeholder = label('搜索模型','Search models');
+    filter.setAttribute('aria-label', filter.placeholder);
+    hide(el('filterBox'), !searchable);
+    const terms = filter.value.trim().toLowerCase().split(/\s+/);
+    const names = state.modelNames || {};
+    const matches = ids.filter(id => terms.every(word => (id + ' ' + (names[id] || '')).toLowerCase().includes(word)));
+    el('modelCount').textContent = filter.value.trim() ? matches.length + ' / ' + ids.length : ids.length ? String(ids.length) : '';
+    const rows = matches.map(id => {
+      const row = element('label', 'catalog-row');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox'; checkbox.value = id;
+      checkbox.checked = draft ? draft.has(id) : installed.includes(id);
+      checkbox.disabled = !installed.includes(id) && !state.sharing;
+      checkbox.onchange = () => {
+        draft ??= new Set(installed);
+        if (checkbox.checked) draft.add(id); else draft.delete(id);
+        syncChoice();
+      };
+      const name = element('bdi', 'catalog-name', names[id] || id);
+      name.dir = 'ltr';
+      row.append(checkbox, name);
+      if (installed.includes(id)) row.append(element('span', 'current-mark', label('已添加到聊天','In chat menu')));
+      return row;
+    });
+    el('modelChoices').replaceChildren(...rows);
+    hide(el('modelEmpty'), !!rows.length);
+    if (!rows.length) el('modelEmpty').textContent = ids.length ? label('没有匹配的模型。','No matching models.') :
+      state.sharing ? label('暂无模型，请获取模型列表。','Fetch models to load the list.') :
+      label('请先在「账号」中授权 ChatGPT 订阅。','Authorize a ChatGPT subscription under Accounts first.');
+    syncChoice();
+  }
+
+  function controls() {
+    const st = status(), enabled = !!st?.AccountModels, supported = st?.AppVersion === '2.36.0';
+    const fields = el('modelFields');
+    hide(fields, !online());
+    fields.disabled = busy || !online();
+    hide(el('modelGate'), !!online());
+    hide(el('managerMenu'), !enabled);
+    hide(el('modelEnable'), (enabled && !needsUpdate()) || !supported);
+    el('modelEnable').textContent = needsUpdate() ? label('重新应用','Reapply') : label('为此安装启用','Enable on this installation');
+    hide(el('modelLaunch'), !enabled || !state?.offline);
+    el('gateMessage').textContent = !st ? label('未检测到 Antigravity 安装位置','Antigravity installation not found')
+      : !enabled ? (supported ? label('启用后即可在这里管理账号。','Enable to manage accounts here.') :
+        label('此功能支持 Windows x64 Antigravity 2.36.0。','This feature supports Antigravity 2.36.0 for Windows x64.'))
+      : needsUpdate() ? label('重新应用设置以更新账号与模型功能。','Reapply settings to update accounts and models.')
+      : state?.offline ? label('打开所选安装的 Antigravity 后即可管理账号。','Open the selected Antigravity installation to manage accounts.')
+      : label('正在连接 Antigravity…','Connecting to Antigravity…');
+    for (const id of ['modelEnable','modelDisable','modelRefresh','modelLaunch','closeModels','btnChangePath']) el(id).disabled = busy;
+    el('modelList').disabled = busy || !state?.sharing;
+    syncChoice();
+  }
+  function render(value) {
+    if (state?.accounts?.find(a => a.active)?.id !== value?.accounts?.find(a => a.active)?.id) draft = null;
+    state = value;
+    if (online()) { drawAccounts(); drawModels(); }
+    controls();
+  }
+  function view(next, fetchOnEntry = false) {
+    tab = next;
+    for (const name of ['accounts','models']) {
+      const selected = name === next;
+      const button = el(name + 'Tab');
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      hide(el(name + 'View'), !selected);
+    }
+    if (fetchOnEntry && tab === 'accounts') refreshGoogleAccount();
+    if (fetchOnEntry && tab === 'models' && online() && state.sharing && !state.available.length) run('list');
+  }
+
+  // A user can sign in or out in Antigravity while this page is open.
+  let googleRead = 0;
+  async function refreshGoogleAccount() {
+    if (busy || !visible() || !online() || tab !== 'accounts') return;
+    const read = ++googleRead, ticket = epoch, dir = status().AppDir;
+    try {
+      const latest = await backend().ModelAccountAction(dir, 'status', '');
+      if (ticket !== epoch || read !== googleRead || !online() || !latest.google || tab !== 'accounts') return;
+      state.google = latest.google;
+      drawGoogleAccounts();
+    } catch { /* Full status and connection errors are handled by run(). */ }
+  }
+  window.addEventListener('focus', refreshGoogleAccount);
+
+  async function run(action, value = '', force = false) {
+    if (busy || !status() || !visible()) return;
+    const dir = status().AppDir, ticket = ++epoch;
+    const valid = () => ticket === epoch && visible() && status()?.AppDir === dir;
+    const call = (name, arg = '') => backend().ModelAccountAction(dir, name, arg);
+    let stage = action;
+    const changingFeature = action === 'enable' || action === 'disable';
+    const chatAuth = ['add','login'].includes(action);
+    const googleAdd = ['google-add','google-add-copy'].includes(action);
+    const applying = action === 'select-models';
+    const copied = label('登录链接已复制。请粘贴到本机要使用的浏览器中完成登录。','Link copied. Paste it into your preferred browser on this computer to sign in.');
+    let poll, checking = false, cancelled = false;
+    busy = true;
+    el('managerMenu').open = false;
+    controls();
+    if (action === 'list') notice(label('正在获取订阅模型…','Fetching subscription models…'));
+    else if (chatAuth) notice(label('正在准备登录链接…','Preparing sign-in link…'));
+    else if (action !== 'status') notice(label('正在应用设置…','Applying settings…'));
+    else notice();
+    try {
+      if (changingFeature) {
+        await backend().SetAccountModels(dir, action === 'enable', force);
+        await refresh();
+      }
+      if (!valid()) return;
+      if (!status().AccountModels) { render(null); notice(); return; }
+      if (action === 'launch') await backend().LaunchAntigravity();
+      if (chatAuth) {
+        hide(el('cancelLogin'), false);
+        el('cancelLogin').onclick = async () => {
+          cancelled = true;
+          try { await call('cancel-login'); }
+          catch (error) { cancelled = false; if (valid()) notice(errorText(error), 'error'); }
+        };
+        poll = setInterval(async () => {
+          if (!valid() || checking) return;
+          checking = true;
+          try {
+            const {chatDelivery} = await call('status', 'delivery');
+            if (valid() && poll && chatDelivery === 'copied') notice(copied);
+            if (valid() && poll && chatDelivery === 'opened') notice(label('请在浏览器完成 ChatGPT 授权。','Complete ChatGPT authorization in your browser.'));
+          } catch {} finally { checking = false; }
+        }, 700);
+      }
+      const read = changingFeature || action === 'launch' || action === 'status';
+      let result = await call(read ? 'status' : action, value);
+      clearInterval(poll); poll = null;
+      hide(el('cancelLogin'), true);
+      if (!valid()) return;
+      if (!read && result.offline) throw Error(label('请打开 Antigravity 后重试。','Open Antigravity and try again.'));
+      let message = '';
+      if (result.authorized) {
+        render(result);
+        const account = result.authorized;
+        message = accountName(account) + ' · ' + label('登录成功','Signed in successfully');
+        if (account.active && account.sharing) {
+          notice(label('登录成功，正在获取订阅模型…','Signed in. Fetching subscription models…'));
+          stage = 'list';
+          result = await call('list');
+        }
+      }
+      if (applying || googleAdd || ['google-switch','launch','enable'].includes(action)) {
+        if (applying || googleAdd || action === 'google-switch') await wait(1800);
+        for (let i = 0; i < (action === 'google-add-copy' ? 60 : 20) && valid(); i++) {
+          result = await call('status');
+          if (!result.offline && (action !== 'google-add-copy' || ['copied','failed'].includes(result.googleDelivery))) break;
+          await wait(500);
+        }
+      }
+      if (!valid()) return;
+      if (['switch','logout','select-models'].includes(action)) {
+        draft = null; el('modelFilter').value = '';
+      }
+      if (applying && result.sharing && !result.available.length) {
+        render(result);
+        stage = 'list';
+        result = await call('list');
+        if (!valid()) return;
+      }
+      render(result);
+      if (!result.offline && googleAdd) message = label('请在 Antigravity 主窗口登录这个 Google 账号。','Sign in to this Google account in Antigravity.');
+      if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
+      if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
+      if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.selectedModels.length;
+      notice(message);
+    } catch (error) {
+      if (!valid()) return;
+      if (changingFeature) showOperationError(label('应用失败','Could not apply settings'), error, force ? null : () => run(action, '', true));
+      else {
+        try { const current = await call('status'); if (valid()) render(current); } catch {}
+      }
+      if (valid()) notice(cancelled ? label('已取消登录。','Sign-in canceled.') : (stage === 'list' ? label('获取模型失败','Could not fetch models') + ' · ' : '') + errorText(error), cancelled ? '' : 'error');
+    } finally {
+      clearInterval(poll); poll = null;
+      if (ticket === epoch) { hide(el('cancelLogin'), true); busy = false; controls(); }
+    }
+  }
+
+  function installationDetail() {
+    const st = status();
+    el('accountsDetail').textContent = st ? (st.AccountModels ? label('已启用','On') : label('未启用','Off')) : '';
+  }
+  function toggle(open) {
+    epoch++; busy = false; state = null; draft = null;
+    el('modelFilter').value = '';
+    el('managerMenu').open = false;
+    hide(panel, !open);
+    panel.closest('.window-container').classList.toggle('managing-models', open);
+    el('openModels').setAttribute('aria-expanded', String(open));
+    if (open) {
+      view('accounts'); notice(); controls(); el('modelsTitle').focus();
+      refresh().then(() => { if (visible() && !busy && status()) run('status'); });
+    } else {
+      el('btnChangePath').disabled = false; el('openModels').focus();
+    }
+  }
+
+  el('openModels').onclick = () => toggle(true);
+  el('closeModels').onclick = () => toggle(false);
+  for (const [id, action] of [['modelEnable','enable'], ['modelDisable','disable'], ['modelLaunch','launch'],
+    ['modelRefresh','status'], ['modelList','list']]) el(id).onclick = () => run(action);
+  for (const name of ['accounts','models']) {
+    const button = el(name + 'Tab');
+    button.onclick = () => view(name, true);
+    button.onkeydown = event => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 'accounts' : event.key === 'End' ? 'models' : tab === 'models' ? 'accounts' : 'models';
+      el(next + 'Tab').focus(); view(next, true);
+    };
+  }
+  function chooseLogin(action) {
+    loginAction = action;
+    const google = action === 'google-add';
+    el('loginTitle').textContent = google ? label('添加 Google 账号','Add Google account') :
+      action === 'login' ? label('重新授权','Reauthorize') : label('添加 ChatGPT 账号','Add ChatGPT account');
+    hide(el('aliasField'), !google); hide(el('googleRestartNote'), !google);
+    el('googleAlias').value = ''; el('googleAlias').required = google;
+    el('loginDialog').showModal();
+    (google ? el('googleAlias') : el('openLoginBrowser')).focus();
+  }
+  el('googleCreate').onclick = () => chooseLogin('google-add');
+  el('chatAdd').onclick = () => chooseLogin('add');
+  el('loginForm').onsubmit = event => {
+    event.preventDefault();
+    const mode = event.submitter?.value || 'browser';
+    if (loginAction === 'google-add' && !el('googleAlias').value.trim()) { el('googleAlias').focus(); return; }
+    el('loginDialog').close();
+    if (loginAction === 'google-add') run(mode === 'copy' ? 'google-add-copy' : 'google-add', el('googleAlias').value.trim());
+    else run(loginAction, mode);
+  };
+  el('loginCancel').onclick = () => el('loginDialog').close();
+  el('removeConfirm').onclick = () => { el('removeDialog').close(); run('logout', removal); };
+  el('removeCancel').onclick = () => el('removeDialog').close();
+  el('modelFilter').oninput = drawModels;
+  el('modelFilter').onkeydown = event => {
+    if (event.key === 'Escape' && el('modelFilter').value) {
+      event.preventDefault(); el('modelFilter').value = ''; drawModels();
+    }
+  };
+  el('modelSave').onclick = () => { if (draft) run('select-models', JSON.stringify([...draft])); };
+  return {
+    statusChanged(st) {
+      const changed = installation !== st.AppDir;
+      installation = st.AppDir;
+      installationDetail();
+      if (visible() && changed) {
+        epoch++; busy = false; draft = null; el('modelFilter').value = '';
+        render(null); run('status');
+      }
+    },
+    languageChanged() {
+      installationDetail();
+      el('managerMenu').querySelector('summary').setAttribute('aria-label', label('更多操作','More actions'));
+      if (visible()) render(state);
+    }
+  };
+}

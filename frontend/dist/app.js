@@ -238,6 +238,7 @@
     setupLanguage = languageSelect.value;
     try { localStorage.setItem('setupLanguage', setupLanguage); } catch (err) { /* Session only. */ }
     renderSetupLanguage();
+    accountsPanel.languageChanged();
     if (currentStatus) renderStatus(currentStatus);
     else refreshStatus();
     renderChips();
@@ -248,6 +249,11 @@
     return window.go && window.go.main && window.go.main.App ? window.go.main.App : null;
   }
 
+  const accountsPanel = createAccountsPanel({
+    backend, status: () => currentStatus, refresh: refreshStatus,
+    label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
+    errorText, showOperationError
+  });
   function errorText(err) {
     if (!err) return t('未知错误');
     return translateDiagnostic(typeof err === 'string' ? err : err.message || String(err));
@@ -282,6 +288,7 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
+    document.getElementById("openModels").disabled = operating;
     if (operating) {
       elProgressBox.classList.remove('hidden');
       elProgressStage.textContent = stage || t('正在处理...');
@@ -299,11 +306,12 @@
   }
 
   function isCustomized(st) {
-    return !!(st && (st.SessionMetrics || st.EffortSlider || st.CurrentLanguage && st.CurrentLanguage !== 'en'));
+    return !!(st && (st.AccountModels || st.SessionMetrics || st.EffortSlider || st.CurrentLanguage && st.CurrentLanguage !== 'en'));
   }
 
   function setStatus(st, selectInstalled) {
     currentStatus = st;
+    accountsPanel.statusChanged(st);
     if (selectInstalled || !selectedLocale) {
       selectedLocale = st.CurrentLanguage;
       elSessionMetrics.checked = Boolean(st.SessionMetrics);
@@ -448,7 +456,7 @@
 
     var metrics = elSessionMetrics.checked;
     var slider = elEffortSlider.checked;
-    if (code === 'en' && !metrics && !slider) {
+    if (code === 'en' && !metrics && !slider && !currentStatus.AccountModels) {
       doRestore(false);
       return;
     }

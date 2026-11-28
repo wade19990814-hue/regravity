@@ -86,7 +86,61 @@
           <input class="setting-switch" type="checkbox" role="switch" id="effortSlider"
             aria-describedby="effortSliderDetail" disabled>
         </label>
+        <button class="feature-setting feature-link" id="openModels" aria-controls="modelsPanel" aria-expanded="false">
+          <span class="feature-symbol account-symbol" aria-hidden="true"></span>
+          <span data-en="Accounts and models">账号与模型</span><span class="setting-detail" id="accountsDetail"></span><span class="chevron" aria-hidden="true"></span>
+        </button>
       </div>
+    </section>
+
+    <section class="models-panel hidden" id="modelsPanel" aria-labelledby="modelsTitle">
+      <div class="manager-heading">
+        <button class="back-button" id="closeModels"><span class="chevron" aria-hidden="true"></span><span data-en="Back">返回</span></button>
+        <h2 id="modelsTitle" data-en="Accounts and models" tabindex="-1">账号与模型</h2>
+        <details class="more-actions manager-menu hidden" id="managerMenu">
+          <summary aria-label="更多操作" title="更多操作" data-en-title="More actions"><span aria-hidden="true"></span></summary>
+          <div class="action-list">
+            <button id="modelRefresh" data-en="Refresh">刷新状态</button>
+            <button id="modelDisable" data-en="Disable accounts and models">关闭账号与模型</button>
+          </div>
+        </details>
+      </div>
+      <div class="manager-gate card hidden" id="modelGate">
+        <p id="gateMessage"></p>
+        <button class="btn btn-primary" id="modelEnable" data-en="Enable on this installation">为此安装启用</button>
+        <button class="btn btn-primary hidden" id="modelLaunch" data-en="Open Antigravity">打开 Antigravity</button>
+      </div>
+      <fieldset class="manager-body hidden" id="modelFields">
+        <div class="manager-tabs" role="tablist" aria-labelledby="modelsTitle">
+          <button id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Accounts">账号</button>
+          <button id="modelsTab" role="tab" aria-selected="false" aria-controls="modelsView" tabindex="-1" data-en="Models">模型</button>
+        </div>
+        <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">
+          <section aria-labelledby="googleHeading">
+            <div class="group-head"><h3 id="googleHeading">Google</h3><button class="group-action" id="googleCreate" data-en="Add Google account">添加 Google 账号</button></div>
+            <ul id="googleAccounts" class="managed-list account-list"></ul>
+          </section>
+          <section aria-labelledby="chatHeading">
+            <div class="group-head"><h3 id="chatHeading">ChatGPT</h3><button class="group-action" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button></div>
+            <ul id="chatAccounts" class="managed-list account-list"></ul>
+          </section>
+        </div>
+        <div id="modelsView" class="manager-view hidden" role="tabpanel" aria-labelledby="modelsTab">
+          <section aria-labelledby="modelHeading">
+            <div class="group-head"><h3 id="modelHeading" data-en="Subscription model">订阅模型</h3><span class="list-count" id="modelCount"></span>
+              <button class="group-action" id="modelList" data-en="Fetch models">获取模型</button></div>
+            <div class="model-catalog managed-list">
+              <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
+              <div id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
+              <p class="empty-row hidden" id="modelEmpty"></p>
+            </div>
+            <div class="model-apply hidden" id="modelApply"><span id="pendingModel"></span><button class="btn btn-primary" id="modelSave" data-en="Apply selection and restart">应用所选模型并重启</button></div>
+          </section>
+          <p class="manager-note" data-en="The selected ChatGPT model sends task messages, code and tool results to OpenAI. Google models use your Antigravity account.">选用 ChatGPT 模型时，任务消息、代码和工具结果会发送至 OpenAI。Google 模型使用你的 Antigravity 账号。</p>
+        </div>
+      </fieldset>
+      <p id="modelStatus" class="manager-notice" role="status"></p>
+      <button class="btn-sm btn-ghost hidden" id="cancelLogin" data-en="Cancel">取消</button>
     </section>
 
     <div class="action-row" id="actionRow">
@@ -106,6 +160,21 @@
     </div>
 
   </div>
+
+  <dialog class="modal-box" id="loginDialog" aria-labelledby="loginTitle">
+    <form id="loginForm">
+      <h3 id="loginTitle"></h3>
+      <p class="modal-desc hidden" id="googleRestartNote" data-en="Antigravity will restart to sign in. All Google accounts use the same local projects and conversation history.">Antigravity 将重启以登录 Google。所有 Google 账号共用本机原有的项目和对话记录。</p>
+      <label class="alias-field hidden" id="aliasField"><span data-en="Account label">账号备注</span><input id="googleAlias" maxlength="64"></label>
+      <div class="modal-actions"><button class="btn btn-ghost" id="loginCancel" type="button" data-en="Cancel">取消</button><button class="btn btn-ghost" id="copyLoginLink" type="submit" value="copy" data-en="Copy sign-in link">复制登录链接</button><button class="btn btn-primary" id="openLoginBrowser" type="submit" value="browser" data-en="Sign in with default browser">在默认浏览器登录</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal-box" id="removeDialog" aria-labelledby="removeTitle">
+    <h3 id="removeTitle" data-en="Remove ChatGPT account">移除 ChatGPT 账号</h3>
+    <p class="modal-desc" id="removeMessage"></p>
+    <div class="modal-actions"><button class="btn btn-ghost" id="removeCancel" data-en="Cancel" autofocus>取消</button><button class="btn btn-danger" id="removeConfirm" data-en="Remove">移除</button></div>
+  </dialog>
 
   <dialog class="modal-box" id="aboutModal" aria-labelledby="aboutTitle">
     <h3 id="aboutTitle">Regravity <span class="version-tag" id="appVersionBadge"></span></h3>
@@ -172,6 +241,7 @@
   </dialog>
 
   <script src="setup-locales.js"></script>
+  <script src="accounts.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -193,6 +193,10 @@ func TestStatusSelectionInBrowser(t *testing.T) {
 	runSetupBrowserChecks(t, "testdata/status-selection.js")
 }
 
+func TestAccountManagementInSetupWindow(t *testing.T) {
+	runSetupBrowserChecks(t, "testdata/account-management.js")
+}
+
 func TestAutoUpdateInBrowser(t *testing.T) {
 	for _, scenario := range []string{"available", "installing", "cached", "disabled", "offline", "limited", "upgraded"} {
 		t.Run(scenario, func(t *testing.T) {
@@ -208,6 +212,7 @@ func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	html = strings.Replace(html, `<link rel="stylesheet" href="style.css">`, "<style>"+style+"</style>", 1)
 	localeData := readTestFile(t, "../../frontend/dist/setup-locales.js")
 	html = strings.Replace(html, `<script src="setup-locales.js"></script>`, "<script>"+localeData+"</script>", 1)
+	html = strings.Replace(html, `<script src="accounts.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/accounts.js")+"</script>", 1)
 	app := readTestFile(t, "../../frontend/dist/app.js")
 	checks := strings.Join(setup, "\n") + "\n" + readTestFile(t, script)
 	scripts := "<script>" + checks + "</script><script>" + app + "</script>"
