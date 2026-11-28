@@ -233,14 +233,19 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
       if (login === controller) login = undefined;
     }
   }
-  async function refresh(saved, id) {
+  async function refresh(saved, task) {
+    const {id} = task;
     try {
       let pending = saved.pendingRefresh;
       let next;
-      if (pending) next = pending.fields;
+      if (pending) {
+        next = pending.fields;
+        task.revocationToken = next.credentials.refreshToken;
+      }
       else {
         if (!saved.credentials.refreshToken) throw formatSiwcError({ error: 'invalid_grant' });
         const data = await tokens({ grant_type: 'refresh_token', client_id: saved.clientId, refresh_token: saved.credentials.refreshToken }, AbortSignal.timeout(60000));
+        if (typeof data.refresh_token === 'string') task.revocationToken = data.refresh_token;
         current(id);
         next = fields(data, saved.scopes, true);
         if (data.id_token !== undefined) {
@@ -280,7 +285,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
       if (rotation?.id !== id) {
         const task = { id };
         rotation = task;
-        task.promise = refresh(saved, id).finally(() => { if (rotation === task) rotation = undefined; });
+        task.promise = refresh(saved, task).finally(() => { if (rotation === task) rotation = undefined; });
       }
       saved = await wait(rotation.promise, signal);
     }
@@ -293,8 +298,10 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
     ++epoch;
     login?.abort();
     const saved = read();
-    const token = saved.pendingRefresh?.fields.credentials.refreshToken ?? saved.credentials?.refreshToken;
+    const inFlight = rotation;
     write({ ...empty, hostId: saved.hostId });
+    if (inFlight) await inFlight.promise.catch(() => {});
+    const token = inFlight?.revocationToken || saved.pendingRefresh?.fields.credentials.refreshToken || saved.credentials?.refreshToken;
     let remoteRevoked = false;
     if (token) {
       const config = await discover().catch(() => ({}));
@@ -303,7 +310,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
           const response = await remote(config.revocation_endpoint, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
             body: new URLSearchParams({ token, token_type_hint: 'refresh_token', client_id: saved.clientId }) });
           await response.body?.cancel();
-          if (response.status === 200) remoteRevoked = true;
+          if (response.status === 200) remoteRevoked = !inFlight || !!inFlight.revocationToken;
           if (response.status < 500) break;
         } catch { /* Retry once without exposing the credential. */ }
       }

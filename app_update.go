@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
+	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 	"regravity/internal/core"
 	"regravity/internal/selfupdate"
-	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 type UpdateCheckResult struct {
@@ -97,6 +97,9 @@ func (a *App) beforeClose(context.Context) bool {
 			a.cancelDownload()
 		}
 		return true
+	}
+	if a.cancelWindow != nil {
+		a.cancelWindow()
 	}
 	return false
 }

@@ -32,4 +32,23 @@ function restore(contents, owner, encryption) {
   }
   return changed;
 }
-module.exports = { protect, restore };
+// A tool result continues the previous model request even if the active account
+// changed while the host was running the tool. A fresh user message starts a turn.
+function toolAccount(contents, encryption) {
+  let awaitingCall = false;
+  for (const message of [...(contents || [])].reverse()) {
+    const parts = message.parts || [];
+    if (parts.some(p => p.functionResponse)) { awaitingCall = true; continue; }
+    if (!awaitingCall || message.role === 'user') break;
+    for (const part of parts) {
+      if (!part.functionCall || !part.thoughtSignature) continue;
+      const bytes = Buffer.from(part.thoughtSignature, 'base64');
+      if (bytes.subarray(0, prefix.length).equals(prefix)) {
+        const state = JSON.parse(encryption.decryptString(bytes.subarray(prefix.length)));
+        return JSON.parse(state.owner)[0];
+      }
+    }
+    if (parts.some(p => p.functionCall)) break;
+  }
+}
+module.exports = { protect, restore, toolAccount };

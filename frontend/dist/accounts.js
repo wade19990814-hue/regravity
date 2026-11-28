@@ -4,10 +4,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   const el = id => document.getElementById(id);
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
-  let tab = 'accounts', draft = null, removal, loginAction;
+  let tab = 'accounts', draft = null, confirmAction, loginAction;
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
-  const needsUpdate = () => state && !state.offline && state.sharedWorkspace !== true;
+  const needsUpdate = () => state && !state.offline && (!state.instanceId || state.sharedWorkspace !== true);
   const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -29,6 +29,17 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function accountName(account) {
     return account.account?.email || account.account?.name || 'ChatGPT';
+  }
+  function confirmAccount(action, id, title, message, button) {
+    confirmAction = () => run(action, id);
+    el('removeTitle').textContent = title;
+    el('removeMessage').textContent = message;
+    el('removeConfirm').textContent = button;
+    el('removeDialog').showModal();
+  }
+  function switchNotice(name) {
+    return label('继续原对话时，历史消息、代码和工具结果将通过此账号发送至 OpenAI。',
+      'Continuing a conversation sends its history, code and tool results to OpenAI using this account.') + ' ' + name;
   }
   function authText(account) {
     if (account.sharing) return label('已登录 ChatGPT · 订阅已授权','Signed in to ChatGPT · Subscription authorized');
@@ -59,13 +70,20 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const actions = element('div', 'account-actions');
     if (account.active) actions.append(element('span', 'current-mark', label('当前使用','In use')));
     else actions.append(actionButton(google ? label('切换并重启','Switch and restart') : label('切换','Switch'),
-      () => run(google ? 'google-switch' : 'switch', account.id)));
+      () => google ? run('google-switch', account.id) : confirmAccount('switch', account.id,
+        label('切换 ChatGPT 账号','Switch ChatGPT account'), switchNotice(name), label('切换','Switch'))));
+    if (google && !account.active && account.id !== 'desktop') {
+      actions.append(actionButton(label('移除','Remove'), () => confirmAccount('google-remove', account.id, name,
+        label('移除这个本地账号条目？如需清除登录凭据，请先切回该账号并在 Antigravity 中退出 Google。',
+          'Remove this local profile entry? To clear its sign-in credentials, first switch to it and sign out of Google in Antigravity.'), label('移除','Remove'))));
+    }
     if (!google) {
       if (account.active) actions.append(actionButton(label('重新授权','Reauthorize'), () => chooseLogin('login')));
       const remove = actionButton(label('移除','Remove'), () => {
-        removal = account.id;
-        el('removeMessage').textContent = name + ' · ' + label('移除账号并撤销订阅授权？','Remove this account and revoke its authorization?');
-        el('removeDialog').showModal();
+        const next = account.active && state.accounts.find(row => row.id !== account.id);
+        confirmAccount('logout', account.id, label('移除 ChatGPT 账号','Remove ChatGPT account'),
+          name + ' · ' + label('移除账号并撤销订阅授权？','Remove this account and revoke its authorization?') +
+          (next ? ' ' + switchNotice(accountName(next)) : ''), label('移除','Remove'));
       });
       remove.classList.add('danger-action');
       actions.append(remove);
@@ -85,9 +103,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
 
   function syncChoice() {
     const installed = state?.selectedModels || [];
-    const pending = draft && (draft.size !== installed.length || installed.some(id => !draft.has(id)));
+    const chosen = draft || new Set(installed);
+    const executor = el('executor');
+    executor.disabled = busy || !chosen.size;
+    if (!chosen.size) executor.checked = false;
+    const pending = chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor;
     hide(el('modelApply'), !pending);
-    el('pendingModel').textContent = pending ? label('已勾选','Selected') + ' · ' + draft.size : '';
+    el('pendingModel').textContent = pending ? label('已勾选','Selected') + ' · ' + chosen.size : '';
     el('modelSave').disabled = !pending || busy;
   }
   function drawModels() {
@@ -151,6 +173,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function render(value) {
     if (state?.accounts?.find(a => a.active)?.id !== value?.accounts?.find(a => a.active)?.id) draft = null;
     state = value;
+    el('executor').checked = !!value?.executor;
     if (online()) { drawAccounts(); drawModels(); }
     controls();
   }
@@ -243,12 +266,22 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         }
       }
       if (applying || googleAdd || ['google-switch','launch','enable'].includes(action)) {
-        if (applying || googleAdd || action === 'google-switch') await wait(1800);
+        const restarting = applying || googleAdd || action === 'google-switch';
+        const {instanceId, target} = result;
+        let confirmed = false;
         for (let i = 0; i < (action === 'google-add-copy' ? 60 : 20) && valid(); i++) {
-          result = await call('status');
-          if (!result.offline && (action !== 'google-add-copy' || ['copied','failed'].includes(result.googleDelivery))) break;
+          result = await call('status', 'delivery');
+          confirmed = !result.offline && (!restarting || (target && result.instanceId && result.instanceId !== instanceId &&
+            result.serviceReady && result.runningGoogle === target.google && result.runningExecutor === target.executor &&
+            JSON.stringify(result.runningModels) === JSON.stringify(target.models)));
+          if (confirmed && (action !== 'google-add-copy' || ['copied','failed'].includes(result.googleDelivery))) break;
           await wait(500);
         }
+        if (valid() && restarting && !confirmed) throw Error(label('设置已保存，尚未确认新进程已载入。请重启 Antigravity 后刷新状态。',
+          'Settings saved. The new instance has not confirmed them. Restart Antigravity and refresh status.'));
+        if (valid() && action === 'google-add-copy' && confirmed && result.googleDelivery === 'pending')
+          throw Error(label('已切换 Google 账号，仍在等待登录链接。请在 Antigravity 中开始登录。',
+            'Google profile switched. Start sign-in in Antigravity to copy the link.'));
       }
       if (!valid()) return;
       if (['switch','logout','select-models'].includes(action)) {
@@ -265,7 +298,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.selectedModels.length;
-      notice(message);
+      notice([message, result.warning].filter(Boolean).join(' · '));
     } catch (error) {
       if (!valid()) return;
       if (changingFeature) showOperationError(label('应用失败','Could not apply settings'), error, force ? null : () => run(action, '', true));
@@ -333,7 +366,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     else run(loginAction, mode);
   };
   el('loginCancel').onclick = () => el('loginDialog').close();
-  el('removeConfirm').onclick = () => { el('removeDialog').close(); run('logout', removal); };
+  el('removeConfirm').onclick = () => { el('removeDialog').close(); confirmAction(); };
   el('removeCancel').onclick = () => el('removeDialog').close();
   el('modelFilter').oninput = drawModels;
   el('modelFilter').onkeydown = event => {
@@ -341,7 +374,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       event.preventDefault(); el('modelFilter').value = ''; drawModels();
     }
   };
-  el('modelSave').onclick = () => { if (draft) run('select-models', JSON.stringify([...draft])); };
+  el('executor').onchange = syncChoice;
+  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], executor:el('executor').checked}));
   return {
     statusChanged(st) {
       const changed = installation !== st.AppDir;

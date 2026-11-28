@@ -27,4 +27,18 @@ function selectModels(ids, available, installed) {
     return known.get(id);
   });
 }
-module.exports = { selectModels, subscriptionModel };
+function readSelection(rows) {
+  const effort = value => typeof value === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(value);
+  if (!Array.isArray(rows) || !rows.every(row => row?.authType === 'siwc' &&
+      typeof row.model === 'string' && row.model.length > 0 && row.model.length <= 200 &&
+      row.id === createHash('sha256').update(row.model).digest('hex') &&
+      row.baseUrl === undefined && row.apiKey === undefined &&
+      (row.displayName == null || typeof row.displayName === 'string') &&
+      (row.defaultEffort == null || effort(row.defaultEffort)) &&
+      (row.contextTokens == null || Number.isSafeInteger(row.contextTokens)) &&
+      (row.reasoningEfforts == null || (Array.isArray(row.reasoningEfforts) && row.reasoningEfforts.every(effort)))) ||
+      new Set(rows.map(row => row.id)).size !== rows.length)
+    throw Error('订阅模型配置无效，请重新选择模型。');
+  return rows;
+}
+module.exports = { selectModels, subscriptionModel, readSelection };

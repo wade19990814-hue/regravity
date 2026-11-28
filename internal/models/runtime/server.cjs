@@ -11,12 +11,13 @@ const cachedHash = {
   private: '3b295da86866ee4fdce810b53afc9b991b013cc5db1d9aebf5426e45fb011caa'
 };
 const storageNames = id => Buffer.from('rg-' + id + '\0.rg-' + id + '\0rg-' + id + '.plugins\0', 'ascii');
-function validImage(image, profile) {
+function validImage(image, profile, executor) {
   if (profile === 'desktop') return digest(image) === cachedHash.desktop;
   const names = storageNames(profile);
   if (!image.subarray(0x400,0x400+names.length).equals(names)) return false;
   return createHash('sha256').update(image.subarray(0,0x400)).update(storageNames('00000000'))
-    .update(image.subarray(0x400+names.length)).digest('hex') === cachedHash.private;
+    .update(image.subarray(0x400+names.length)).digest('hex') === (executor ? cachedHash.private :
+      'e7ccf47e6876bc1750f02654f2dbab0a5ab1684722b95c56209d185fb6d62c2f');
 }
 const digest = data => createHash('sha256').update(data).digest('hex');
 
@@ -39,19 +40,20 @@ function addExecutor(image) {
   }
 }
 
-function prepareServer(original, root, profile) {
+function prepareServer(original, root, profile, executor = false) {
+  if (profile === 'desktop' && !executor) return original;
   if (profile !== 'desktop' && !/^[a-f0-9]{8}$/.test(profile)) throw Error('Invalid Google profile.');
-  const dir = path.join(root, 'runtime-2.36.0-v1', profile);
+  const dir = path.join(root, executor ? 'runtime-2.36.0-v1' : 'profiles-2.36.0-v1', profile);
   const exe = path.join(dir, 'language_server.exe');
-  if (fs.existsSync(exe) && validImage(fs.readFileSync(exe), profile)) return exe;
+  if (fs.existsSync(exe) && validImage(fs.readFileSync(exe), profile, executor)) return exe;
   const image = fs.readFileSync(original);
   if (digest(image) !== originalHash) throw Error('Unsupported Antigravity language service.');
-  addExecutor(image);
+  if (executor) addExecutor(image);
   if (profile !== 'desktop') {
     for (const [offset, value] of privateLayout) Buffer.from(value, 'hex').copy(image, offset);
     storageNames(profile).copy(image, 0x400);
   }
-  if (!validImage(image, profile)) throw Error('Antigravity model runtime checksum mismatch.');
+  if (!validImage(image, profile, executor)) throw Error('Antigravity model runtime checksum mismatch.');
   fs.mkdirSync(dir, { recursive: true });
   const temp = exe + '.' + randomUUID() + '.tmp';
   try { fs.writeFileSync(temp, image, { flag: 'wx' }); fs.renameSync(temp, exe); }

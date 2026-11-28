@@ -21,6 +21,7 @@ const confirmationRequired = "请先确认是否继续。"
 // through this type, so a window click and a CLI command perform the same work.
 type App struct {
 	ctx              context.Context
+	cancelWindow     context.CancelFunc
 	svc              *core.Service
 	appDir           string
 	mu               sync.Mutex
@@ -41,7 +42,7 @@ func NewApp(svc *core.Service, initialDir string) *App {
 
 // startup captures the context the runtime needs to emit events.
 func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
+	a.ctx, a.cancelWindow = context.WithCancel(ctx)
 	a.progress = func(stage, detail string) {
 		wailsRuntime.EventsEmit(ctx, "progress", map[string]string{
 			"stage":  stage,
@@ -75,7 +76,15 @@ func (a *App) GetVersion() string { return core.Version }
 // GetStatus reports the localization state of the selected installation.
 func (a *App) GetStatus() (*core.Status, error) {
 	if dir := a.currentDir(); dir != "" {
-		return a.svc.GetStatus(dir)
+		st, err := a.svc.GetStatus(dir)
+		if err == nil && dir != st.AppDir {
+			a.mu.Lock()
+			if a.appDir == dir {
+				a.appDir = st.AppDir
+			}
+			a.mu.Unlock()
+		}
+		return st, err
 	}
 	return a.detectInitialStatus()
 }

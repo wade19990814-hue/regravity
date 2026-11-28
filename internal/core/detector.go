@@ -102,6 +102,20 @@ func resolveAppPaths(customAppDir string) (*paths, error) {
 		return nil, fmt.Errorf("Antigravity app.asar was not found or is not a file: %s", asarPath)
 	}
 
+	canonical, err := filepath.Abs(appDir)
+	if err != nil {
+		return nil, err
+	}
+	canonical, err = filepath.EvalSymlinks(canonical)
+	if err != nil {
+		return nil, err
+	}
+	relative, err := filepath.Rel(appDir, asarPath)
+	if err != nil {
+		return nil, err
+	}
+	appDir = canonical
+	asarPath = filepath.Join(appDir, relative)
 	resourcesDir := filepath.Dir(asarPath)
 	return &paths{
 		AppDir:          appDir,
@@ -196,6 +210,9 @@ var Version = "dev"
 
 // launchAntigravity starts the app again after a patch.
 func launchAntigravity(p *paths) error {
+	if elevatedProcess() {
+		return fmt.Errorf("open Antigravity as your regular Windows user after closing the elevated setup tool")
+	}
 	exe := filepath.Join(p.AppDir, antigravityExe)
 	if !fileExists(exe) {
 		return fmt.Errorf("Antigravity.exe was not found in %s", p.AppDir)

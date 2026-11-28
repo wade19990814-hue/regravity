@@ -76,6 +76,35 @@ test('existing single ChatGPT login survives adding and switching a second accou
   assert.equal(await accounts.getAccessToken(), 'first');
   accounts.setActive(next);
   assert.equal(await accounts.getAccessToken(), 'second');
+  assert.equal(await accounts.forSubject('first').getAccessToken(), 'first');
   await accounts.remove(next);
   assert.equal(await accounts.getAccessToken(), 'first');
+  assert.throws(() => accounts.forSubject('second'), /已移除/);
+});
+
+test('sign-out revokes a late rotation before reporting success', async t => {
+  const {createSiwcAuth} = require('../runtime/vendor/siwc.cjs');
+  const storageFile = path.join(temp(t), 'login.json'), issuer = 'https://accounts.example';
+  const saved = {status:'connected', clientId:'client', subject:'first', scopes:['chatgpt.tokens.use.direct'],
+    credentials:{accessToken:'old-access', refreshToken:'old-refresh', expiresAt:0}};
+  fs.writeFileSync(storageFile, JSON.stringify({version:1, encrypted:Buffer.from(JSON.stringify(saved)).toString('base64')}));
+  const sent = Promise.withResolvers(), response = Promise.withResolvers(), revoked = [];
+  const auth = createSiwcAuth({storageFile, issuer,
+    encryption:{isAvailable:() => true, encrypt:s => Buffer.from(s), decrypt:b => b.toString()},
+    fetch:async (url, options) => {
+      if (url.endsWith('/openid-configuration')) return Response.json({issuer, authorization_endpoint:issuer+'/auth',
+        jwks_uri:issuer+'/keys', token_endpoint:issuer+'/tokens', revocation_endpoint:issuer+'/revoke'});
+      if (url.endsWith('/tokens')) { sent.resolve(); return response.promise; }
+      assert.equal(url, issuer+'/revoke');
+      revoked.push(options.body.get('token'));
+      return new Response();
+    }});
+  const access = assert.rejects(auth.getAccessToken(), /状态已更改/);
+  await sent.promise;
+  const logout = auth.signOut();
+  assert.equal(auth.getStatus().status, 'disconnected');
+  response.resolve(Response.json({refresh_token:'new-refresh', token_type:'Bearer', expires_in:3600, access_token:'new-access'}));
+  await access;
+  assert.equal((await logout).remoteRevoked, true);
+  assert.deepEqual(revoked, ['new-refresh']);
 });

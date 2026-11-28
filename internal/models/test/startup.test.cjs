@@ -1,0 +1,82 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const {createRequire} = require('node:module');
+const official = 'https://daily-cloudcode-pa.googleapis.com';
+
+// Load the shipped entry point with isolated files and the host's startup APIs.
+function setup(t, {primary = true, controlError = false, consent = false} = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-startup-'));
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}));
+  const resourcesPath = path.join(root,'resources');
+  fs.mkdirSync(resourcesPath);
+  const key = createHash('sha256').update(fs.realpathSync.native(root).toLowerCase()).digest('hex').slice(0,24);
+  const directory = path.join(root,'Regravity','models',key);
+  fs.mkdirSync(directory,{recursive:true});
+  const copied = [], opened = [], prompts = [];
+  const ready = Promise.withResolvers();
+  const electron = {
+    app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, quit() {}},
+    ipcMain:{handle() {}}, BrowserWindow:{getAllWindows:() => []},
+    clipboard:{writeText:url => copied.push(url)}, shell:{openExternal:async url => opened.push(url)},
+    dialog:{showMessageBoxSync:options => { prompts.push(options); return consent ? 1 : 0; }}
+  };
+  let manage;
+  const entry = require.resolve('../runtime/desktop.cjs');
+  const fromEntry = createRequire(entry);
+  const deps = id => {
+    if (id === 'electron') return electron;
+    if (id === './languageServer') return {getLsPort:() => 0};
+    if (id === './control.cjs') return {startControl:async (_, cb) => {
+      if (controlError) throw Error('fixture');
+      manage = cb;
+    }};
+    return fromEntry(id);
+  };
+  const mod = {exports:{}};
+  new Function('module','require','process',fs.readFileSync(entry,'utf8'))(mod, deps,
+    {env:{LOCALAPPDATA:root}, resourcesPath});
+  return {directory, copied, opened, prompts, host:mod.exports, start:ready.resolve, action:(...args) => manage(...args)};
+}
+test('malformed model selection and an unavailable controller leave native startup usable', async t => {
+  const env = setup(t,{controlError:true}), file = path.join(env.directory,'model.json');
+  fs.writeFileSync(file,'unfinished');
+  env.start();
+  assert.equal(await env.host.endpoint(official,false), official);
+  assert.equal(env.host.launch('original.exe',false), 'original.exe');
+  assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
+});
+test('a corrupt Google profile requires an explicit choice before using the default identity', async t => {
+  const env = setup(t), file = path.join(env.directory,'google-profiles.json');
+  fs.writeFileSync(file,'unfinished');
+  env.start();
+  await env.host.endpoint(official,false);
+  assert.throws(() => env.host.launch('original.exe',false));
+  assert.equal(env.prompts.length,1);
+  assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
+});
+test('WSL rejects private account selection before it is saved', async t => {
+  const env = setup(t);
+  env.start();
+  await env.host.endpoint(official,true);
+  await assert.rejects(env.action('google-add','Work'),/Windows/);
+  assert.equal(fs.existsSync(path.join(env.directory,'google-profiles.json')),false);
+});
+test('only the primary instance consumes the Google request and retries use the chosen delivery mode', async t => {
+  for (const primary of [false,true]) {
+    const env = setup(t,{primary});
+    const profiles = require('../runtime/google-profiles.cjs').googleProfiles(env.directory);
+    profiles.add('Work','copy');
+    env.start();
+    await env.host.endpoint(official,false);
+    if (!primary) { assert.equal(require('../runtime/google-profiles.cjs').googleProfiles(env.directory).takeLogin(),'copy'); continue; }
+    const urls = ['first','retry'].map(state => 'https://accounts.google.com/o/oauth2/auth?response_type=code&state='+state);
+    for (const url of urls) assert.equal(env.host.copyGoogleLaunch(url),true);
+    assert.deepEqual(env.copied,urls);
+    assert.deepEqual(env.opened,[]);
+  }
+});

@@ -10,15 +10,16 @@ var ErrGracefulShutdownTimeout = errors.New("Antigravity did not exit before the
 
 // Options controls an apply or restore run.
 type Options struct {
-	AccountModels  *bool // nil retains the installed setting
-	AppDir         string
-	Locale         string
-	Restart        bool
-	Force          bool
-	RequireClosed  bool // check for a running app before proceeding unless Force is set
-	TimeoutMs      int
-	EffortSlider   *bool // nil keeps the setting in the installed archive
-	SessionMetrics *bool // nil keeps the setting in the installed archive
+	PreserveLanguage bool  // read the installed language under the installation lock
+	AccountModels    *bool // nil retains the installed setting
+	AppDir           string
+	Locale           string
+	Restart          bool
+	Force            bool
+	RequireClosed    bool // check for a running app before proceeding unless Force is set
+	TimeoutMs        int
+	EffortSlider     *bool // nil keeps the setting in the installed archive
+	SessionMetrics   *bool // nil keeps the setting in the installed archive
 }
 
 // EnglishLocale uses Antigravity's built-in language.

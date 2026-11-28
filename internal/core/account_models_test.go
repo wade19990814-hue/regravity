@@ -23,6 +23,10 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 	opts := Options{AppDir: p.AppDir, Locale: DefaultLocale, SessionMetrics: new(true), EffortSlider: new(true), AccountModels: new(true)}
 	for i := 0; i < 3; i++ {
 		if i == 1 {
+			// Only the timestamped pristine archive survives this reapply.
+			if err := os.Remove(p.CleanBackupPath); err != nil {
+				t.Fatal(err)
+			}
 			opts.Locale = "en"
 			opts.AccountModels = nil
 		}

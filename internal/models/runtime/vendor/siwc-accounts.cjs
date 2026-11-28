@@ -110,7 +110,12 @@ function createSiwcAccounts({ directory, encryption, createAuth = createSiwcAuth
     const index = readIndex();
     return requireAccount(index, index.active);
   }
-  return { list, add, signIn, setActive, remove, current, getAccessToken };
+  function forSubject(subject) {
+    const match = readIndex().ids.map(auth).find(account => account.getSubject() === subject);
+    if (!match) throw Error('工具调用所属的 ChatGPT 账号已移除，请重新发送这轮消息。');
+    return match;
+  }
+  return { list, add, signIn, setActive, remove, current, forSubject, getAccessToken };
 }
 
 module.exports = { createSiwcAccounts };

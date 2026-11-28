@@ -35,12 +35,14 @@ test('merge the catalogue, stream a function call and return its result to the s
     ];
     return new Response(events.map(event => 'data: ' + JSON.stringify(event) + '\n\n').join(''));
   };
-  const bridge = await startBridge({ official, connections: () => [row], slots: new SlotTable(), send, record() {},
+  const bridge = await startBridge({ official, authorize: async () => true, connections: () => [row], slots: new SlotTable(), send, record() {},
     generate: (connection, request, reasoningEffort, signal, onChunk) =>
       generateResponses({ connection: { ...connection, apiKey: 'subscription-fixture' }, request, reasoningEffort, signal, onChunk, send }) });
   t.after(() => bridge.close());
   assert.equal((await fetch(new URL(bridge.endpoint).origin + '/v1internal:fetchAvailableModels')).status, 404);
   const headers = { authorization: 'Bearer google-fixture', 'content-type': 'application/json' };
+  assert.equal((await fetch(bridge.endpoint + '/v1internal:listCloudAICompanionProjects', {headers})).status, 200);
+  assert.equal((await fetch(bridge.endpoint + '/v1internal:streamGenerateContent', {headers})).status, 404);
   const catalogue = await (await fetch(bridge.endpoint + '/v1internal:fetchAvailableModels', { method: 'POST', headers, body: '{}' })).json();
   const [native, , external] = catalogue.agentModelSorts[0].groups[0].modelIds;
   assert.equal(native, 'native'); assert.ok(catalogue.models[external]);
@@ -75,4 +77,29 @@ test('host can decode the entire tool signature as protobuf bytes and replay it'
   assert.equal(native[0].parts[1].thoughtSignature, 'native-signature');
   assert.ok(restore([{ parts }], 'fixture-owner', encryption));
   assert.equal(parts[0].thoughtSignature, 'provider replay data');
+});
+
+test('a pending tool result keeps its issuing account until a new user turn', () => {
+  const {protect, toolAccount} = require('../runtime/tool-state.cjs');
+  const encryption = {encryptString:s => Buffer.from(s), decryptString:b => b.toString()};
+  const parts = [{functionCall:{name:'read_file'}, thoughtSignature:'fixture'}];
+  protect(parts, JSON.stringify(['first','model']), encryption);
+  const history = [{role:'model', parts}, {role:'user', parts:[{functionResponse:{name:'read_file'}}]}];
+  assert.equal(toolAccount(history, encryption), 'first');
+  history.push({role:'user', parts:[{text:'Continue'}]});
+  assert.equal(toolAccount(history, encryption), undefined);
+});
+
+test('Windows bridge accepts the designated child connection', {skip:process.platform !== 'win32'}, async t => {
+  const {spawn} = require('node:child_process');
+  const {once} = require('node:events');
+  let child;
+  const bridge = await startBridge({official:'https://google.example', languageProcess:() => child, connections:() => [],
+    send:async () => Response.json({}), record() {}});
+  t.after(() => bridge.close());
+  const url = bridge.endpoint + '/v1internal:fetchAvailableModels';
+  child = spawn(process.execPath, ['-e', 'fetch(process.argv[1],{method:"POST"}).then(r=>process.exit(r.status===200?0:1))', url], {windowsHide:true});
+  const [code] = await once(child,'exit');
+  assert.equal(code, 0);
+  assert.equal((await fetch(url,{method:'POST'})).status, 404);
 });

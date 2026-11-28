@@ -1,11 +1,11 @@
 'use strict';
 
-const { app, net, safeStorage, shell, clipboard, ipcMain, BrowserWindow } = require('electron');
+const { app, net, safeStorage, shell, clipboard, ipcMain, BrowserWindow, dialog } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { startControl } = require('./control.cjs');
 const { prepareServer } = require('./server.cjs');
-const { createHash } = require('node:crypto');
+const { createHash, randomUUID } = require('node:crypto');
 const { createSiwcAuth, SIWC_ISSUER, SIWC_RESOURCE_URL, formatSiwcError } = require('./vendor/siwc.cjs');
 const { createSiwcAccounts } = require('./vendor/siwc-accounts.cjs');
 const { googleProfiles } = require('./google-profiles.cjs');
@@ -14,15 +14,16 @@ const { generateResponses } = require('./vendor/responses.cjs');
 const toolState = require('./tool-state.cjs');
 const { requestOpenAI } = require('./openai-network.cjs');
 const { startBridge } = require('./bridge.cjs');
-const { selectModels, subscriptionModel } = require('./model-selection.cjs');
+const { selectModels, subscriptionModel, readSelection } = require('./model-selection.cjs');
 const { deliverChatGPT, isGoogleLogin } = require('./login-links.cjs');
 
-const installKey = createHash('sha256').update(path.dirname(process.resourcesPath).toLowerCase()).digest('hex').slice(0, 24);
+const installKey = createHash('sha256').update(fs.realpathSync.native(path.dirname(process.resourcesPath)).toLowerCase()).digest('hex').slice(0, 24);
 const directory = path.join(process.env.LOCALAPPDATA, 'Regravity', 'models', installKey);
 const modelsFile = path.join(directory, 'model.json');
-const google = googleProfiles(directory);
-const googleMode = google.takeLogin();
-let onboarding = !!googleMode, googleDelivery = googleMode ? 'pending' : '';
+const instanceId = randomUUID();
+let google, googleMode, googleDeadline, onboarding = false, googleDelivery = '';
+let executor = false, runningExecutor = false, runningModels = [], runningGoogle, isWsl, warning = '';
+function warn(message) { warning = message; console.warn('Regravity:', message); }
 let chatLogin, chatDelivery = '';
 let accounts, bridge, available = [], active = [], busy = false;
 let speedAccount, speedFile, fastModels = new Set();
@@ -64,16 +65,25 @@ ipcMain.handle('regravity:speed', (event, group, enabled) => {
   return speedOptions();
 });
 function record(event, count, model) {
-  const log = path.join(directory, 'events.jsonl');
-  if (fs.existsSync(log) && fs.statSync(log).size > 128 * 1024) fs.renameSync(log, log + '.1');
-  fs.appendFileSync(log,
-    JSON.stringify({ time: new Date().toISOString(), event, count, model }) + '\n');
+  try {
+    const log = path.join(directory, 'events.jsonl');
+    if (fs.existsSync(log) && fs.statSync(log).size > 128 * 1024) fs.renameSync(log, log + '.1');
+    fs.appendFileSync(log,
+      JSON.stringify({ time: new Date().toISOString(), event, count, model }) + '\n');
+  } catch { /* Diagnostics must not interrupt chat or sign-in. */ }
 }
 function send(url, options) {
   return net.fetch(url, { ...options, credentials: 'omit' });
 }
 const ready = app.whenReady().then(async () => {
-  fs.mkdirSync(directory, { recursive: true });
+  if (!app.hasSingleInstanceLock()) return;
+  try {
+    google = googleProfiles(directory);
+    googleMode = google.takeLogin();
+    googleDeadline = Date.now() + 600000;
+    onboarding = !!googleMode;
+    googleDelivery = onboarding ? 'pending' : '';
+  } catch { warn('无法读取 Google 账号配置。原文件保留于 ' + directory); }
   accounts = createSiwcAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
       encrypt: s => safeStorage.encryptString(s), decrypt: b => safeStorage.decryptString(b) },
@@ -83,22 +93,33 @@ const ready = app.whenReady().then(async () => {
         : options.method === 'POST' ? '提交 ChatGPT 授权请求' : '读取 OpenAI 身份验证密钥';
       return requestOpenAI(send, url, options, stage, record);
     } }) });
-  if (fs.existsSync(modelsFile)) active = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
-  if (active.length && accounts.list().some(row => row.active && row.sharing)) {
-    await refreshCatalogue();
-  }
-  await startControl(directory, manage);
+  try {
+    if (fs.existsSync(modelsFile)) {
+      const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
+      active = readSelection(Array.isArray(config) ? config : config.models);
+      executor = config.executor === true;
+    }
+    if (active.length && accounts.list().some(row => row.active && row.sharing)) void refreshCatalogue();
+  } catch { active = []; warn('无法载入订阅配置。请在 Regravity 中检查账号并重新选择模型。'); }
+  try {
+    fs.mkdirSync(directory, {recursive:true});
+    await startControl(directory, manage);
+  } catch { warn('账号管理连接不可用。请检查目录权限后重新打开 Antigravity：' + directory); }
 });
 ready.catch(error => console.error('Regravity account management:', error.message));
 app.on('will-quit', () => bridge?.then(b => b.close()).catch(() => {}));
-async function manage(action, value) {
+async function manage(action, value, signal) {
   if (action === 'status') return view(value !== 'delivery');
   if (action === 'cancel-login') { chatLogin?.abort(); return view(false); }
   if (busy) throw new Error('请先完成当前操作');
   busy = true;
   try {
-    if (['google-add','google-add-copy','google-switch'].includes(action)) {
-      google.rememberIdentity(await readGoogleIdentity());
+    if (action === 'google-remove') {
+      google.remove(value);
+    } else if (['google-add','google-add-copy','google-switch'].includes(action)) {
+      if (isWsl !== false) throw Error('请先打开 Windows 本地工作区，再切换 Google 账号。');
+      if (!google) throw Error('Google 账号配置需要修复：' + directory);
+      if (runningGoogle === google.running) google.rememberIdentity(await readGoogleIdentity());
       if (action === 'google-switch') google.select(value);
       else google.add(value, action === 'google-add-copy' ? 'copy' : 'browser');
       return restart();
@@ -111,7 +132,7 @@ async function manage(action, value) {
       if (!['copy','browser'].includes(mode)) throw Error('未知的登录方式。');
       chatLogin = new AbortController();
       chatDelivery = 'pending';
-      const options = { signal: chatLogin.signal, openBrowser: async url => {
+      const options = { signal: signal ? AbortSignal.any([signal, chatLogin.signal]) : chatLogin.signal, openBrowser: async url => {
         await deliverChatGPT(url, mode, { issuer: SIWC_ISSUER, clipboard, shell });
         chatDelivery = mode === 'copy' ? 'copied' : 'opened';
         record(mode === 'copy' ? 'authorization-link-copied' : 'authorization-browser-opened');
@@ -129,8 +150,9 @@ async function manage(action, value) {
       if (accounts.current().getStatus().sharing) await discover();
     } else if (action === 'list') await discover();
     else if (action === 'select-models') {
-      const chosen = selectModels(JSON.parse(value), available, active);
-      saveModels(chosen);
+      const selection = JSON.parse(value);
+      const chosen = selectModels(Array.isArray(selection) ? selection : selection.models, available, active);
+      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true));
       return restart();
     } else if (action === 'select') {
       const model = available.find(row => row.model === value);
@@ -148,9 +170,11 @@ async function manage(action, value) {
     return view();
   } finally { busy = false; }
 }
-function restart() {
+async function restart() {
+  const target = {google: google?.selected(), models: active.map(row => row.model), executor};
+  const status = await view(false);
   setTimeout(() => { app.relaunch(); app.quit(); }, 250);
-  return view(false);
+  return {...status, target};
 }
 async function readGoogleIdentity() {
   // Use the same local user status that supplies the Hub's account settings.
@@ -175,19 +199,22 @@ async function view(withGoogle = true) {
   const saved = accounts.list();
   const status = saved.find(row => row.active) || {};
   const observed = withGoogle ? await readGoogleIdentity() : undefined;
-  google.rememberIdentity(observed);
-  const profiles = google.list();
+  if (observed && googleMode) { googleMode = undefined; googleDelivery = ''; onboarding = false; }
+  if (runningGoogle === google?.running) google?.rememberIdentity(observed);
+  const profiles = (google?.list() || []).map(p => ({...p, active: p.id === runningGoogle}));
   // Inactive rows use their last confirmed identity. The active row describes
   // the live session, even if the host cannot confirm it during startup.
-  const current = profiles.find(p => p.id === google.running && p.active);
+  const current = profiles.find(p => p.active);
   if (withGoogle && current) current.identity = observed ?? null;
-  return { sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
+  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning,
+    serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
 }
-function saveModels(rows) {
-  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify(rows));
+function saveModels(rows, enableExecutor = executor && rows.length > 0) {
+  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor}));
   fs.renameSync(modelsFile + '.tmp', modelsFile);
+  executor = enableExecutor;
   active = rows;
   record('selection', rows.length);
 }
@@ -219,14 +246,15 @@ async function refreshCatalogue() {
   try { await discover(10000); } catch { record('catalogue-upgrade-deferred'); }
 }
 async function generate(row, request, effort, signal, onChunk) {
-  const auth = accounts.current();
+  const subject = toolState.toolAccount(request.contents, safeStorage);
+  const auth = subject ? accounts.forSubject(subject) : accounts.current();
   const fastMode = auth === speedAccount && fastModels.has(row.model) && available.some(r => r.id === row.id && r.supportsFast);
   const apiKey = await auth.getAccessToken(signal);
   const owner = JSON.stringify([auth.getSubject(), row.model]);
   toolState.restore(request.contents, owner, safeStorage);
   const results = (request.contents || []).flatMap(c => c.parts || []).filter(p => p.functionResponse).length;
   if (results) record('tool-results', results);
-  await generateResponses({ connection: { ...row, apiKey, fastMode }, request, signal, reasoningEffort: effort, send,
+  await generateResponses({ connection: { authType: 'siwc', model: row.model, apiKey, fastMode }, request, signal, reasoningEffort: effort, send,
     onChunk: async chunk => {
       for (const candidate of chunk.candidates || []) {
         const calls = candidate.content?.parts?.filter(p => p.functionCall);
@@ -239,18 +267,40 @@ async function generate(row, request, effort, signal, onChunk) {
     } });
   record('generation-completed', undefined, row.model);
 }
-async function endpoint(official) {
+async function endpoint(official, wsl) {
+  isWsl = !!wsl;
   if (official !== 'https://daily-cloudcode-pa.googleapis.com') throw new Error('Unexpected Cloud Code endpoint');
   await ready;
-  if (!active.length) return official;
-  bridge ??= startBridge({ official, connections: () => active,
-    slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record }).catch(error => {bridge = undefined; throw error;});
-  return (await bridge).endpoint;
+  runningModels = [];
+  if (wsl || !active.length) return official;
+  try {
+    bridge ??= startBridge({ official, connections: () => active, languageProcess: () => require('./languageServer').getLsProcess(),
+      slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record }).catch(error => {bridge = undefined; throw error;});
+    const result = (await bridge).endpoint;
+    runningModels = active.map(row => row.model);
+    return result;
+  } catch { warn('订阅模型桥接启动失败。原生聊天仍可使用。'); return official; }
 }
 function launch(original, wsl) {
-  if (wsl && google.running !== 'desktop') throw Error('独立 Google 账号当前仅支持 Windows 本地工作区。');
-  if (wsl || (google.running === 'desktop' && !active.length)) return original;
-  return prepareServer(original, directory, google.running);
+  try {
+    if (!google || (wsl && google.running !== 'desktop')) throw Error('当前工作区无法载入所选 Google 账号。');
+    runningGoogle = google.running;
+    runningExecutor = !wsl && executor && !!runningModels.length;
+    if (wsl) return original;
+    return prepareServer(original, directory, runningGoogle, runningExecutor);
+  } catch (error) {
+    warn(error.message);
+    runningExecutor = false;
+    if (google?.running !== 'desktop') {
+      const choice = dialog.showMessageBoxSync({type:'warning', title:'Regravity', message:warning,
+        detail:'本次可以使用 Antigravity 默认 Google 账号打开原工作区。账号配置保留在 ' + directory,
+        buttons:['退出','本次使用默认账号'], defaultId:0, cancelId:0});
+      if (choice !== 1) { app.quit(); throw error; }
+      googleMode = undefined; onboarding = false; googleDelivery = '';
+    }
+    runningGoogle = 'desktop';
+    return original;
+  }
 }
 function googleWindowArgs(url) {
   if (!onboarding || !/^https:\/\/127\.0\.0\.1:\d+\/$/.test(url)) return [];
@@ -258,10 +308,12 @@ function googleWindowArgs(url) {
   return ['--regravity-google-onboarding=' + new URL(url).origin];
 }
 function copyGoogleLaunch(raw) {
-  if (googleMode !== 'copy' || googleDelivery !== 'pending' || !isGoogleLogin(raw)) return false;
-  try { clipboard.writeText(raw); googleDelivery = 'copied'; }
-  catch { googleDelivery = 'failed'; }
+  if (!isGoogleLogin(raw)) return false;
+  if (googleMode === 'copy' && Date.now() < googleDeadline) {
+    try { clipboard.writeText(raw); googleDelivery = 'copied'; }
+    catch { googleDelivery = 'failed'; }
+  } else void shell.openExternal(raw).catch(() => { googleDelivery = 'failed'; });
   record('google-login-link-' + googleDelivery);
   return true;
 }
-module.exports = { endpoint, launch, googleWindowArgs, copyGoogleLaunch, googleCopyMode: googleMode === 'copy' };
+module.exports = { endpoint, launch, googleWindowArgs, copyGoogleLaunch, get googleCopyMode() { return googleMode === 'copy'; } };

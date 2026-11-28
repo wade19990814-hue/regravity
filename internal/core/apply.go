@@ -36,6 +36,14 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		return nil, err
 	}
 	features := installed.features
+	if opts.PreserveLanguage {
+		localeCode = installed.language
+		if !installed.patched {
+			localeCode = EnglishLocale
+		} else if localeCode == "" {
+			localeCode = DefaultLocale
+		}
+	}
 	if opts.SessionMetrics != nil {
 		features.sessionMetrics = *opts.SessionMetrics
 	}
@@ -81,14 +89,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		}
 	}
 	if features.accountModels {
-		clean := initialHash
-		if installed.patched {
-			clean, err = hashArchive(p.CleanBackupPath)
-			if err != nil {
-				return nil, err
-			}
-		}
-		if clean != models.OfficialArchive {
+		if !installed.patched && initialHash != models.OfficialArchive {
 			return nil, fmt.Errorf("Accounts and models require Antigravity Windows x64 2.36.0")
 		}
 		if err := assertArchiveUnchanged(filepath.Join(p.ResourcesDir, "bin", "language_server.exe"), models.OfficialServer); err != nil {
@@ -118,7 +119,11 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 
 	txn := &fileTxn{}
-	if err := s.ensureCleanBackup(p, installed.patched, installed.identity, initialHash, txn); err != nil {
+	requiredHash := ""
+	if features.accountModels {
+		requiredHash = models.OfficialArchive
+	}
+	if err := s.ensureCleanBackup(p, installed.patched, installed.identity, initialHash, txn, requiredHash); err != nil {
 		return nil, txn.failWithRollback("preparing the clean backup", err)
 	}
 	s.progress("正在准备干净备份", p.CleanBackupPath)
@@ -426,7 +431,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 		s.progress("正在定位干净备份", p.CleanBackupPath)
 	}
 	txn := &fileTxn{}
-	if err := s.ensureCleanBackup(p, currentPatched, expectedIdentity, initialHash, txn); err != nil {
+	if err := s.ensureCleanBackup(p, currentPatched, expectedIdentity, initialHash, txn, ""); err != nil {
 		return nil, txn.failWithRollback("locating a clean English archive", err)
 	}
 	if !currentPatched {
@@ -500,15 +505,15 @@ func (s *Service) relaunch(p *paths) bool {
 
 // An unpatched installation supplies the exact archive to restore, even if a
 // different clean build declares the same version.
-func (s *Service) ensureCleanBackup(p *paths, patched bool, identity *Identity, initialHash string, txn *fileTxn) error {
+func (s *Service) ensureCleanBackup(p *paths, patched bool, identity *Identity, initialHash string, txn *fileTxn, requiredHash string) error {
 	state := inspectCleanBackup(p.CleanBackupPath, identity)
 	source := p.AsarPath
 	if patched {
-		if state == cleanBackupValid {
+		if state == cleanBackupValid && (requiredHash == "" || assertArchiveUnchanged(p.CleanBackupPath, requiredHash) == nil) {
 			return nil
 		}
 		var err error
-		source, err = findPristineArchive(p.ResourcesDir, identity)
+		source, err = findPristineArchive(p.ResourcesDir, identity, requiredHash)
 		if err != nil {
 			return err
 		}
@@ -522,6 +527,9 @@ func (s *Service) ensureCleanBackup(p *paths, patched bool, identity *Identity, 
 	}
 
 	if err := txn.replace(source, p.CleanBackupPath, func(staged string) error {
+		if requiredHash != "" {
+			return assertArchiveUnchanged(staged, requiredHash)
+		}
 		if !patched {
 			if err := assertArchiveUnchanged(staged, initialHash); err != nil {
 				return err

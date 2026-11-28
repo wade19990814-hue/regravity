@@ -20,7 +20,8 @@ func TestInitialDetectionKeepsChosenInstallation(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	t.Setenv("ANTIGRAVITY_APP_DIR", detected)
+	t.Chdir(filepath.Dir(detected))
+	t.Setenv("ANTIGRAVITY_APP_DIR", filepath.Base(detected))
 	app := NewApp(core.NewService(nil), "")
 	if _, err := app.GetStatus(); err != nil || app.currentDir() != detected {
 		t.Fatalf("initial detection selected %q: %v", app.currentDir(), err)

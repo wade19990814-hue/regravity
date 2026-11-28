@@ -90,7 +90,7 @@ func HostModule(file, source string) (string, error) {
 		changes = [][2]string{{"const additionalArguments = [", "const additionalArguments = [\n        ...(!isSshWindow && !wslBadge ? require('./lsDefaults').regravityModels.googleWindowArgs(url) : []),"}}
 	case "dist/languageServer.js":
 		changes = [][2]string{
-			{"const loginShellEnv = await shellEnvReads.take();", "const loginShellEnv = await shellEnvReads.take();\n    const models = lsDefaults_1.regravityModels;\n    const endpoint = wsl ? undefined : await models.endpoint(lsDefaults_1.LS_CLOUD_CODE_ENDPOINT);"},
+			{"const loginShellEnv = await shellEnvReads.take();", "const loginShellEnv = await shellEnvReads.take();\n    const models = lsDefaults_1.regravityModels;\n    const endpoint = await models.endpoint(lsDefaults_1.LS_CLOUD_CODE_ENDPOINT, wsl);"},
 			{"let spawnCmd = exports.LS_BINARY;", `if (!wsl) {
             const index = args.indexOf('--cloud_code_endpoint');
             if (index < 0) throw Error('Missing Cloud Code endpoint');
@@ -100,7 +100,8 @@ func HostModule(file, source string) (string, error) {
 			{"redactSensitiveArgsForLog)(spawnArgs)", "redactSensitiveArgsForLog)(spawnArgs.map(a => a.startsWith('http://127.0.0.1:') ? '[local endpoint]' : a))"}}
 		changes = append(changes,
 			[2]string{"const env = { ...process.env, ...loginShellEnv };", "const env = { ...process.env, ...loginShellEnv };\n        if (!wsl && models.googleCopyMode) env.ANTIGRAVITY_VSCODE_HOST = '1';"},
-			[2]string{"rl.on('line', (line) => {", "rl.on('line', (line) => {\n            if (!wsl && models.googleCopyMode && models.copyGoogleLaunch(extractOpenUrl(line))) return;"})
+			[2]string{"_lsProcess.stderr.on('data', (data) => {\n            const str = data.toString();", "require('node:readline').createInterface({input:_lsProcess.stderr}).on('line', line => {\n            const str = line.includes('accounts.google.com/o/oauth2/') ? '[Google authorization]\\n' : line + '\\n';"},
+			[2]string{"rl.on('line', (line) => {", "rl.on('line', (line) => {\n            if (models.copyGoogleLaunch(extractOpenUrl(line))) return;\n            if (/https:\\/\\/accounts\\.google\\.com\\/o\\/oauth2\\//i.test(line)) return;"})
 	default:
 		return "", fmt.Errorf("unexpected model integration file %s", file)
 	}

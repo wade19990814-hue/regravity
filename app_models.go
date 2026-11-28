@@ -28,11 +28,7 @@ func (a *App) SetAccountModels(expected string, enabled, force bool) (*core.Appl
 	if opts.AppDir == "" || !strings.EqualFold(filepath.Clean(expected), filepath.Clean(opts.AppDir)) {
 		return nil, errors.New("所选安装目录已更改。")
 	}
-	st, err := a.svc.GetStatus(opts.AppDir)
-	if err != nil {
-		return nil, err
-	}
-	opts.Locale = st.CurrentLanguage
+	opts.PreserveLanguage = true
 	opts.AccountModels = &enabled
 	return a.svc.ApplyLocale(opts)
 }
@@ -47,7 +43,7 @@ func (a *App) ModelAccountAction(expected, action, value string) (map[string]any
 
 func modelAccountAction(ctx context.Context, dir, action, value string) (map[string]any, error) {
 	switch action {
-	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-add", "google-add-copy", "google-switch", "restart":
+	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-add", "google-add-copy", "google-switch", "google-remove", "restart":
 	default:
 		return nil, errors.New("未知的账号操作。")
 	}

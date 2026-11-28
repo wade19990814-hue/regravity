@@ -66,6 +66,14 @@ function googleProfiles(directory) {
     if (running !== shared.id && request.profile === running && request.expires > Date.now() &&
         ['copy','browser'].includes(request.mode)) return request.mode;
   }
-  return { list, rememberIdentity, add, select, running, takeLogin };
+  function remove(id) {
+    const data = read();
+    if (id === shared.id || id === running || id === data.active || !data.entries.some(p => p.id === id))
+      throw Error('只能移除未使用的独立 Google 账号。');
+    data.entries = data.entries.filter(p => p.id !== id);
+    if (data.identities) delete data.identities[id];
+    save(data);
+  }
+  return { list, rememberIdentity, add, select, remove, selected: () => read().active, running, takeLogin };
 }
 module.exports = { googleProfiles };

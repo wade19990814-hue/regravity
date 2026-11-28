@@ -7,6 +7,14 @@ const {deliverChatGPT, isGoogleLogin} = require('../runtime/login-links.cjs');
 const {SlotTable, injectCatalogue, resolveVariant} = require('../runtime/vendor/native-models.cjs');
 const {requestFor} = require('../runtime/vendor/responses.cjs');
 
+test('persisted selection accepts legacy subscription rows and rejects alternate destinations', () => {
+  const {readSelection} = require('../runtime/model-selection.cjs');
+  const row = subscriptionModel({slug:'test'});
+  assert.deepEqual(readSelection([row]), [row]);
+  for (const changes of [{authType:'custom'}, {baseUrl:'https://example.org'}, {id:'other'}, {reasoningEfforts:[{}]}])
+    assert.throws(() => readSelection([{...row,...changes}]));
+});
+
 test('subscription speed and reasoning effort are independent', () => {
   const entry = {slug:'gpt-6.2-sol', supported_reasoning_levels:[{effort:'low'}]};
   assert.equal(subscriptionModel(entry).supportsFast, false);

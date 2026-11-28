@@ -282,7 +282,7 @@ func backupStamp(name string) string {
 // deleted, can still hold a pristine copy in app.asar.bak-*. Each candidate is
 // verified rather than trusted by name, since some backups were themselves taken
 // after patching.
-func findPristineArchive(resourcesDir string, expectedIdentity *Identity) (string, error) {
+func findPristineArchive(resourcesDir string, expectedIdentity *Identity, requiredHash string) (string, error) {
 	entries, err := os.ReadDir(resourcesDir)
 	if err != nil {
 		return "", err
@@ -308,7 +308,7 @@ func findPristineArchive(resourcesDir string, expectedIdentity *Identity) (strin
 
 	for _, name := range names {
 		candidate := filepath.Join(resourcesDir, name)
-		if inspectCleanBackup(candidate, expectedIdentity) == cleanBackupValid {
+		if inspectCleanBackup(candidate, expectedIdentity) == cleanBackupValid && (requiredHash == "" || assertArchiveUnchanged(candidate, requiredHash) == nil) {
 			return candidate, nil
 		}
 	}

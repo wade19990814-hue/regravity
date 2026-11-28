@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 )
 
+func elevatedProcess() bool { return false }
+
 // hideWindow is a no-op outside Windows.
 func hideWindow(cmd *exec.Cmd) {}
 

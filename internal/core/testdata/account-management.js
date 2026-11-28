@@ -5,7 +5,8 @@ const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN
 const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
-const state = {sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
+const state = {instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
+  sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
 const actions = [];
 let firstList = true;
 window.go = {main: {App: {
@@ -29,8 +30,14 @@ window.go = {main: {App: {
       if (firstList) { firstList = false; throw Error('Model list unavailable'); }
       state.available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
     }
-    if (action === 'select-models') { state.selectedModels = JSON.parse(value); state.available = []; }
-    if (action === 'google-add-copy') { state.googleDelivery = 'copied'; check('Google copy choice keeps account label', value, 'School'); }
+    if (action === 'select-models' || action === 'google-add-copy') {
+      const selection = action === 'select-models' ? JSON.parse(value) : {models:state.selectedModels, executor:false};
+      const target = {google:action === 'google-add-copy' ? 'school' : 'desktop', ...selection};
+      if (action === 'google-add-copy') check('Google copy choice keeps account label', value, 'School');
+      setTimeout(() => Object.assign(state, {instanceId:action, runningGoogle:target.google, runningModels:target.models,
+        runningExecutor:target.executor, selectedModels:target.models, available:[], googleDelivery:'copied'}), 650);
+      return structuredClone({...state, target});
+    }
     if (action === 'switch') state.accounts.forEach(row => {row.active = row.id === value;});
     return structuredClone(state);
   }
@@ -89,6 +96,8 @@ verify(async () => {
   await click('removeCancel');
   check('cancel does not revoke the account', actions.includes('logout'), false);
   await click(chatRows()[1].querySelector('.account-line .row-action'));
+  check('switch identifies the account receiving history', el('removeMessage').textContent.includes(second.account.email), true);
+  await click('removeConfirm');
   check('switch operates on that row', chatRows()[1].querySelector('.current-mark') !== null, true);
   await click('modelsTab');
   check('switching to models loads the catalog', el('modelChoices').children.length, 8);
@@ -99,6 +108,7 @@ verify(async () => {
   check('selection keeps earlier model hidden by filter', el('pendingModel').textContent.includes('2'), true);
   check('choosing alone does not apply', actions.includes('select-models'), false);
   await click('modelSave');
+  check('old process cannot confirm applied models', el('modelStatus').textContent.includes('已应用模型'), false);
   await settle(2000);
   check('both models persisted in one operation', state.selectedModels.join(','), 'test-model-1,test-model-6');
   check('batch apply sends one restart-capable operation', actions.filter(a => a === 'select-models' || a === 'restart').length, 1);

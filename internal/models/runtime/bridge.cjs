@@ -1,7 +1,9 @@
 'use strict';
 
 const http = require('node:http');
-const { randomBytes } = require('node:crypto');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const path = require('node:path');
 const { once } = require('node:events');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
@@ -11,6 +13,8 @@ const toolState = require('./tool-state.cjs');
 
 const catalog = '/v1internal:fetchAvailableModels';
 const generation = '/v1internal:streamGenerateContent';
+// Read-only Cloud Code routes also serve the native project and plugin menus.
+const nativeGet = /^\/v1internal(?:\/(?:agentPlugins(?:\/[\w-]+)?|buildWithGooglePlugins|cascadeNuxes|webDocsOptions|health)|:(?:getCodeAssistGlobalUserSetting|listAgents|listCloudAICompanionProjects|listInstances|listRemoteRepositories|marketplaces))$/;
 const drop = new Set(['host', 'connection', 'transfer-encoding', 'content-length',
   'accept-encoding', 'proxy-authorization', 'proxy-connection', 'keep-alive', 'upgrade', 'te', 'trailer']);
 
@@ -25,21 +29,42 @@ async function bodyBytes(request) {
   return Buffer.concat(chunks);
 }
 
-// A per-launch path binds the listener to the language service started by this copy.
-// No discovery, sign-in or configuration operation is exposed on this listener.
-async function startBridge({ official, connections, slots, generate, send, record }) {
-  const prefix = '/' + randomBytes(32).toString('hex');
+// Match the client end of this accepted connection against the Windows TCP
+// owner table. Keep the decision only for that socket and that child process.
+function languagePeer(languageProcess) {
+  const verified = new WeakMap();
+  const netstat = path.join(process.env.SystemRoot, 'System32', 'netstat.exe');
+  return async socket => {
+    const child = languageProcess();
+    if (!child?.pid || child.exitCode !== null || child.killed) return false;
+    if (verified.get(socket) === child) return true;
+    const remote = '127.0.0.1:' + socket.remotePort, local = '127.0.0.1:' + socket.localPort;
+    const {stdout} = await promisify(execFile)(netstat, ['-ano','-p','tcp'], {windowsHide:true, timeout:4000, maxBuffer:4<<20});
+    const matched = stdout.split(/\r?\n/).some(line => {
+      const [proto, from, to, , pid] = line.trim().split(/\s+/);
+      return proto === 'TCP' && from === remote && to === local && Number(pid) === child.pid;
+    });
+    if (!matched || socket.destroyed || languageProcess() !== child || child.exitCode !== null || child.killed) return false;
+    verified.set(socket, child);
+    return true;
+  };
+}
+async function startBridge({ official, connections, slots, generate, send, record, languageProcess, authorize = languagePeer(languageProcess) }) {
+  const prefix = '/regravity';
   const server = http.createServer(async (req, res) => {
     const controller = new AbortController();
     res.on('close', () => { if (!res.writableFinished) controller.abort(); });
     try {
+      const path = req.url.slice(prefix.length);
+      const pathname = path.split('?')[0];
+      const allowed = req.method === 'POST' ? /^\/v1internal:[A-Za-z][A-Za-z0-9]*$/.test(pathname) :
+        req.method === 'GET' && nativeGet.test(pathname);
       if (req.headers.host !== '127.0.0.1:' + server.address().port ||
-          req.headers.origin || !req.url.startsWith(prefix + '/')) {
+          req.headers.origin || !req.url.startsWith(prefix + '/') || !allowed ||
+          !await authorize(req.socket)) {
         res.writeHead(404).end();
         return;
       }
-      const path = req.url.slice(prefix.length);
-      const pathname = path.split('?')[0];
       let nativeModel;
       let body = await bodyBytes(req);
       if (pathname === generation) {

@@ -25,7 +25,10 @@ async function startControl(directory, manage) {
         if (length > 128 * 1024) throw Error('Invalid account request.');
       }
       const { action, value } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      res.end(JSON.stringify(await manage(action, value)));
+      const cancel = new AbortController();
+      res.once('close', () => { if (!res.writableFinished) cancel.abort(); });
+      if (res.destroyed) cancel.abort();
+      res.end(JSON.stringify(await manage(action, value, cancel.signal)));
     } catch (error) {
       res.writeHead(400).end(JSON.stringify({error: error.message}));
     }

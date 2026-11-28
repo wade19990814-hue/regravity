@@ -89,7 +89,9 @@
 
 ### 账号与模型
 
-在本分支构建的 Regravity 中，打开 **账号与模型**，为 Windows x64 的 Antigravity 2.36.0 启用该功能。添加 Google 或 ChatGPT 账号时，可在默认浏览器登录，也可复制链接到本机其他浏览器。在 **模型** 中勾选多个订阅模型，一次应用并重启后，即可在 Antigravity 聊天的模型菜单中随时切换。Google 账号有 Orchestrator 权限时，可在 Antigravity 的模型设置中选 Neon 规划、GPT 执行。所有 Google 账号共用本机原有的项目和对话记录。
+在本分支构建的 Regravity 中，打开 **账号与模型**，为 Windows x64 的 Antigravity 2.36.0 启用该功能。添加 Google 或 ChatGPT 账号时，可在默认浏览器登录，也可复制链接到本机其他浏览器。在 **模型** 中勾选多个订阅模型，一次应用并重启后，即可在 Antigravity 聊天的模型菜单中随时切换。要用 Neon 规划、GPT 执行，请先勾选 **允许 Orchestrator 使用 GPT 执行（实验性）**，随模型一起应用。当前 Google 账号需要有 Orchestrator 权限。所有 Google 账号共用本机原有的项目和对话记录。
+
+使用订阅模型时，对话历史、相关代码和工具结果会通过所选 ChatGPT 账号发送至 OpenAI。切换账号需要确认。正在进行的工具调用仍向发起它的账号回传结果。关闭功能或还原官方版本会保留本地账号条目和授权。要断开 ChatGPT 授权，请在 Regravity 中移除该账号。要清理 Google 账号，请先在 Antigravity 退出该账号，再切到其他账号并在 Regravity 中移除原条目。
 
 对支持加速的 ChatGPT 模型，点击聊天输入框模型名旁的闪电可切换快速模式，下一次请求即生效。空心表示关闭，实心表示开启。悬停可查看用量提示，以及模型提供的速度倍率。开关按账号和模型记忆，可以单独调节思考强度。
 
