@@ -8,7 +8,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   let customDraft = null, editingService;
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
-  const needsUpdate = () => state && !state.offline && (!state.instanceId || !Array.isArray(state.customServices));
+  const needsUpdate = () => state && !state.offline && (!state.instanceId || typeof state.catalogueError !== 'string');
   const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -106,7 +106,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         confirmAccount('service-remove',JSON.stringify({id:s.id}),s.name,label('移除服务及其本地密钥？','Remove the service and its local key?'),label('移除','Remove'))));
       line.append(who,actions); item.append(line); return item;
     });
-    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',label('尚未添加服务。','No services added.'))]));
+    el('addService').disabled = !!state.customError;
+    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',state.customError || label('尚未添加服务。','No services added.'))]));
     const rows = state.accounts.map(account => accountRow(account, false));
     el('chatAccounts').replaceChildren(...(rows.length ? rows : [element('li', 'empty-row', label('尚未登录 ChatGPT。','Signed out of ChatGPT.'))]));
   }
@@ -120,10 +121,38 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const installedCustom = state?.selectedCustom || [];
     const selected = customDraft || new Set(installedCustom);
     const pending = chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
-      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
+      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id)) || state?.contextChanged;
     hide(el('modelApply'), !pending);
     el('pendingModel').textContent = pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
     el('modelSave').disabled = !pending || busy;
+  }
+  function modelChip(id, name, custom, disabled = false) {
+    const chip = element('label','model-chip');
+    const box = document.createElement('input');
+    box.type = 'checkbox'; box.value = id; box.disabled = disabled;
+    const installed = custom ? state.selectedCustom : state.selectedModels;
+    box.checked = (custom ? customDraft : draft)?.has(id) ?? installed.includes(id);
+    box.onchange = () => {
+      const chosen = custom ? (customDraft ??= new Set(installed)) : (draft ??= new Set(installed));
+      if (box.checked) chosen.add(id); else chosen.delete(id);
+      syncChoice();
+    };
+    const mark = element('span','chip-mark','✓');
+    mark.setAttribute('aria-hidden','true');
+    chip.append(box,mark,element('bdi','catalog-name',name));
+    return chip;
+  }
+  function bulkButtons(container, list) {
+    container.replaceChildren();
+    for (const checked of [true,false]) {
+      const button = actionButton(checked ? label('全选','Select all') : label('全不选','Deselect all'), () => {
+        for (const box of list.querySelectorAll('input:enabled')) {
+          if (box.checked !== checked) { box.checked = checked; box.onchange(); }
+        }
+      });
+      container.append(button);
+    }
+    hide(container, !list.children.length);
   }
   function drawModels() {
     drawServiceModels();
@@ -139,24 +168,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const names = state.modelNames || {};
     const matches = ids.filter(id => terms.every(word => (id + ' ' + (names[id] || '')).toLowerCase().includes(word)));
     el('modelCount').textContent = filter.value.trim() ? matches.length + ' / ' + ids.length : ids.length ? String(ids.length) : '';
-    const rows = matches.map(id => {
-      const row = element('label', 'catalog-row');
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox'; checkbox.value = id;
-      checkbox.checked = draft ? draft.has(id) : installed.includes(id);
-      checkbox.disabled = !installed.includes(id) && !state.sharing;
-      checkbox.onchange = () => {
-        draft ??= new Set(installed);
-        if (checkbox.checked) draft.add(id); else draft.delete(id);
-        syncChoice();
-      };
-      const name = element('bdi', 'catalog-name', names[id] || id);
-      name.dir = 'ltr';
-      row.append(checkbox, name);
-      if (installed.includes(id)) row.append(element('span', 'current-mark', label('已添加到聊天','In chat menu')));
-      return row;
-    });
+    const rows = matches.map(id => modelChip(id, names[id] || id, false, !installed.includes(id) && !state.sharing));
     el('modelChoices').replaceChildren(...rows);
+    bulkButtons(el('subscriptionBulk'),el('modelChoices'));
     hide(el('modelEmpty'), !!rows.length);
     if (!rows.length) el('modelEmpty').textContent = ids.length ? label('没有匹配的模型。','No matching models.') :
       state.sharing ? label('暂无模型，请获取模型列表。','Fetch models to load the list.') :
@@ -168,29 +182,42 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const sections = state.customServices.map(s => {
       const section = element('section','service-models'), head = element('div','group-head');
       head.append(element('h3','',s.name),actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
-      const list = element('div','model-catalog managed-list');
-      for (const m of s.models) {
-        const line = element('div','service-model-line'), row = element('label','catalog-row'), box = document.createElement('input');
-        box.type = 'checkbox'; box.checked = customDraft ? customDraft.has(m.id) : state.selectedCustom.includes(m.id);
-        box.onchange = () => {
-          customDraft ??= new Set(state.selectedCustom);
-          if (box.checked) customDraft.add(m.id); else customDraft.delete(m.id);
-          syncChoice();
-        };
-        row.append(box,element('bdi','catalog-name',m.model));
-        const test = actionButton(label('测试模型','Test model'),() => run('service-test',JSON.stringify({id:m.id})));
-        test.setAttribute('aria-label',test.textContent + ' ' + m.model);
-        line.append(row,test); list.append(line);
-      }
+      const list = element('div','model-chips');
+      list.setAttribute('role','group'); list.setAttribute('aria-label',s.name);
+      list.append(...s.models.map(m => modelChip(m.id,m.model,true)));
+      const bulk = element('div','model-bulk');
+      bulkButtons(bulk,list);
       const form = element('form','service-manual'), input = document.createElement('input');
       input.placeholder = label('模型 ID','Model ID'); input.setAttribute('aria-label',input.placeholder); input.required = true;
       const add = element('button','row-action',label('手动添加','Add manually')); add.type = 'submit';
       form.append(input,add); form.onsubmit = e => {e.preventDefault(); run('service-model',JSON.stringify({id:s.id,model:input.value}));};
-      section.append(head); if (s.models.length) section.append(list);
+      section.append(head);
+      if (s.models.length) {
+        section.append(bulk,list);
+        form.append(actionButton(label('模型设置','Model settings'),() => openModelSettings(s)));
+      }
       section.append(form); return section;
     });
     el('serviceCatalogues').replaceChildren(...sections);
+    if (state.customError) el('serviceCatalogues').append(element('p','empty-row',state.customError));
   }
+  function openModelSettings(service) {
+    const dialog = el('modelSettings'), select = el('settingsModel'), input = el('contextWindow');
+    select.replaceChildren(...service.models.map(m => new Option(m.model,m.id)));
+    const model = () => service.models[select.selectedIndex];
+    select.onchange = () => {
+      input.value = model().overrideContext ?? '';
+      input.placeholder = label('自动','Automatic') + ' · ' + model().automaticContext;
+    };
+    select.onchange();
+    el('settingsTest').onclick = () => { dialog.close(); run('service-test',JSON.stringify({id:model().id})); };
+    el('modelSettingsForm').onsubmit = event => {
+      event.preventDefault(); dialog.close();
+      run('service-model',JSON.stringify({id:service.id,model:model().model,contextTokens:input.value ? input.valueAsNumber : null}));
+    };
+    dialog.showModal(); select.focus();
+  }
+  el('settingsCancel').onclick = () => el('modelSettings').close();
   function editService(service) {
     editingService = service;
     el('serviceTitle').textContent = service ? label('编辑服务','Edit service') : label('添加服务','Add service');
@@ -334,6 +361,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         let confirmed = false;
         for (let i = 0; i < (action === 'google-add-copy' ? 60 : 20) && valid(); i++) {
           result = await call('status', 'delivery');
+          if (restarting && result.instanceId && result.instanceId !== instanceId && result.catalogueError) throw Error(result.catalogueError);
           confirmed = !result.offline && (!restarting || (target && result.instanceId && result.instanceId !== instanceId &&
             result.serviceReady && result.runningGoogle === target.google && result.runningExecutor === target.executor &&
             JSON.stringify(result.runningModels) === JSON.stringify(target.models)));
@@ -362,7 +390,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + (result.selectedModels.length + result.selectedCustom.length);
-      notice([message, result.warning].filter(Boolean).join(' · '));
+      notice([message, result.warning, result.catalogueError].filter(Boolean).join(' · '));
     } catch (error) {
       if (!valid()) return;
       if (changingFeature) showOperationError(label('应用失败','Could not apply settings'), error, force ? null : () => run(action, '', true));
@@ -440,7 +468,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     }
   };
   el('executor').onchange = syncChoice;
-  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:[...(customDraft || state.selectedCustom)], executor:el('executor').checked}));
+  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked}));
   return {
     statusChanged(st) {
       const changed = installation !== st.AppDir;

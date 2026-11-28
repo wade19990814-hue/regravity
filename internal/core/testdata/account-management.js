@@ -5,7 +5,7 @@ const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN
 const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
-const state = {customServices:[],selectedCustom:[],instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
+const state = {customServices:[],selectedCustom:[],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
   sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
 const actions = [];
 let firstList = true;
@@ -26,7 +26,11 @@ window.go = {main: {App: {
       check('new service defaults to Chat Completions', input.protocol, 'chat');
       state.customServices = [{id:'local',name:input.name,baseUrl:input.baseUrl,protocol:input.protocol,models:[]}];
     }
-    if (action === 'service-model') state.customServices[0].models.push({id:'custom-id',model:JSON.parse(value).model});
+    if (action === 'service-model') {
+      const input = JSON.parse(value), models = state.customServices[0].models;
+      if (!models.length) models.push({id:'custom-id',model:input.model,automaticContext:8192});
+      if ('contextTokens' in input) models[0].overrideContext = input.contextTokens;
+    }
     if (action === 'add') {
       check('ChatGPT copy choice reaches runtime', value, 'copy');
       state.accounts = [account, second]; state.sharing = true;
@@ -114,12 +118,19 @@ verify(async () => {
   const manual = el('serviceCatalogues').querySelector('form');
   manual.querySelector('input').value = 'manual-model';
   await click(manual.querySelector('button'));
+  await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
+  check('per-model editor shows automatic window',el('contextWindow').placeholder.includes('8192'),true);
+  el('contextWindow').value = '4096';
+  await click(el('modelSettingsForm').querySelector('[type=submit]'));
+  check('manual window saved for the chosen model',state.customServices[0].models[0].overrideContext,4096);
   await click(el('serviceCatalogues').querySelector('[type="checkbox"]'));
   check('switching to models loads the catalog', el('modelChoices').children.length, 8);
+  check('model choices wrap without their own scroll area', getComputedStyle(el('modelChoices')).flexWrap + '/' + getComputedStyle(el('modelChoices')).overflowY,'wrap/visible');
+  check('custom model choices share the wrapping layout',getComputedStyle(el('serviceCatalogues').querySelector('.model-chips')).flexWrap,'wrap');
   const filter = el('modelFilter');
   filter.value = 'MODEL-6'; filter.dispatchEvent(new Event('input'));
   check('search filters the individual model rows', el('modelChoices').children.length, 1);
-  await click(el('modelChoices').querySelector('input'));
+  await click(el('subscriptionBulk').querySelector('button'));
   check('selection keeps earlier model hidden by filter and selected custom model', el('pendingModel').textContent.includes('3'), true);
   check('choosing alone does not apply', actions.includes('select-models'), false);
   await click('modelSave');

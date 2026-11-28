@@ -133,9 +133,10 @@
           <section aria-labelledby="modelHeading">
             <div class="group-head"><h3 id="modelHeading" data-en="Subscription model">订阅模型</h3><span class="list-count" id="modelCount"></span>
               <button class="group-action" id="modelList" data-en="Fetch models">获取模型</button></div>
-            <div class="model-catalog managed-list">
+            <div class="model-catalog">
               <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
-              <div id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
+              <div id="subscriptionBulk" class="model-bulk"></div>
+              <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
               <p class="empty-row hidden" id="modelEmpty"></p>
             </div>
             <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Use GPT as Orchestrator executor (experimental)">允许 Orchestrator 使用 GPT 执行（实验性）</span></label>
@@ -169,6 +170,14 @@
 
   </div>
 
+  <dialog class="modal-box" id="modelSettings" aria-labelledby="modelSettingsTitle">
+    <form id="modelSettingsForm">
+      <h3 id="modelSettingsTitle" data-en="Model settings">模型设置</h3>
+      <label class="alias-field"><span data-en="Model">模型</span><select id="settingsModel"></select></label>
+      <label class="alias-field"><span data-en="Context window (tokens)">上下文长度（tokens）</span><input type="number" min="2" max="10000000" step="1" id="contextWindow"></label>
+      <div class="modal-actions"><button type="button" class="row-action" id="settingsTest" data-en="Test model">测试模型</button><button type="button" class="btn btn-ghost" id="settingsCancel" data-en="Cancel">取消</button><button type="submit" class="btn btn-primary" data-en="Save">保存</button></div>
+    </form>
+  </dialog>
   <dialog class="modal-box" id="serviceDialog" aria-labelledby="serviceTitle">
     <form id="serviceForm">
       <h3 id="serviceTitle"></h3>
