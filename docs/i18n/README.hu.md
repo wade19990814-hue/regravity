@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="A Regravity ikonja">
   <h1>Regravity</h1>
-  <p>Hordozható Windows-eszköz a Google Antigravity felületének lefordításához. A Regravity 18 fordítási csomagot kínál, a Regravity beállítóablakában pedig 19 nyelv érhető el, köztük a magyar.</p>
+  <p>Hordozható Windows-eszköz a <strong>Google Antigravity</strong> alkalmazáshoz: 18 fordítási csomag, munkamenet-mutatók és keretek, gondolkodási szint csúszkája, Google-fiókváltás, valamint ChatGPT és OpenAI-kompatibilis modellek. A beállítóablak 19 nyelven érhető el.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="A stabil kiadás letöltése Windows x64 rendszerre"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Kiadások a GitHubon"></a>
@@ -40,13 +40,18 @@ Ha a modell több gondolkodási szintet támogat, a modell menüjében megjeleni
 
 - A Regravity frissítése után kattintson az **Ismételt alkalmazás** gombra. Ha az Antigravity frissítése felülírja a fordítást, ellenőrizze a kompatibilitást, majd alkalmazza újra a beállításokat.
 - A **···** menü melletti kék pont elérhető frissítést jelez. Itt kézzel is kereshet frissítést, a **Névjegy** ablakban pedig kikapcsolhatja az automatikus ellenőrzést. A v4.2.3-as és korábbi verziókról kézzel töltse le az új `regravity.exe` fájlt.
-- Az angol felület visszaállításához és a két kiegészítő kikapcsolásához zárja be az Antigravityt, majd válassza a **··· → Eredeti verzió visszaállítása** lehetőséget.
+- Az eredeti hivatalos verzió visszaállításához zárja be az Antigravityt, majd válassza a **··· → Eredeti verzió visszaállítása** lehetőséget.
 
 > Őrizze meg az első alkalmazáskor létrejövő `resources/app.asar.clean-backup` fájlt. A Regravity ebből állítja vissza az eredeti alkalmazást.
 
 ### Szolgáltatók és modellek
 
-A Regravity ebből az ágból fordított változatában nyissa meg a **Szolgáltatók és modellek** részt, és engedélyezze a funkciót az Antigravity 2.36.0 Windows x64-es verziójához. Google- vagy ChatGPT-fiók hozzáadásakor megnyithatja az alapértelmezett böngészőt, vagy bemásolhatja a bejelentkezési hivatkozást egy másik böngészőbe ezen a gépen. Jelölje be a kívánt modelleket, és alkalmazza a választást. Az újraindítás után az Antigravity csevegőmenüjében válthat közöttük. Ha a Google-fiókja hozzáfér az Orchestratorhoz, a tervezést a Neonra, a végrehajtást pedig a GPT-re bízhatja. Minden Google-fiók ugyanazokat a helyi projekteket és beszélgetési előzményeket használja.
+Nyissa meg a **Szolgáltatók és modellek** részt a Regravityben, és engedélyezze az Antigravity 2.36.0 Windows x64-es verziójához:
+
+- **Google-fiókok és ChatGPT-előfizetés** — Jelentkezzen be az alapértelmezett böngészőben, vagy másolja át a hivatkozást egy másik böngészőbe; minden Google-fiók ugyanazokat a helyi projekteket és előzményeket használja. A **Modellek** alatt válassza ki a ChatGPT-modelleket és alkalmazza egyszer. Orchestrator-hozzáféréssel engedélyezheti a GPT-végrehajtást (Neon tervezés + GPT végrehajtás).
+- **Egyéni OpenAI-kompatibilis szolgáltatások** — A **Szolgáltatók → Egyéni szolgáltatások** részben adja meg a nevet és az API-alapcímet, API-kulcsot pedig csak akkor, ha a szolgáltatás hitelesítést igényel (hitelesítés nélküli szolgáltatásoknál üresen hagyható), majd válassza a **Chat Completions** (alapértelmezett) vagy a **Responses** protokollt (helyi átjárók, pl. Magpie: `http://127.0.0.1:3425/v1`). Töltse le a listát vagy adjon meg modellazonosítót; a **Modellbeállítások** alatt tesztelheti a szöveg/eszköz visszajelzést és megadhatja a kontextusablakot (alapértelmezés: 8 192 token).
+- **Külön kapcsolók, Gyors mód és adatvédelem** — A ChatGPT és minden egyéni szolgáltatás külön kapcsolóval rendelkezik. Az újonnan hozzáadott szolgáltatás alapértelmezésben ki van kapcsolva, és az első modell kiválasztásakor függőben lévőként jelenik meg: az **Alkalmazás és újraindítás** gombbal aktiválhatja, a **Módosítások elvetése** gombbal pedig elvetheti a függőben lévő módosításokat. Kikapcsoláskor a modellek elrejtésre kerülnek, a fiókok, kulcsok és kijelölések megmaradnak. Támogatott ChatGPT-modelleknél a név melletti villám ikon kapcsolja a **Gyors módot** (több előfizetési keretet használ; fiókonként és modellenként mentve, a gondolkodási szinttől függetlenül). A fejlécben elrejthetők a fiókadatok.
+- **Adatirányítás, fiókváltás és törlés** — Előfizetéses vagy egyéni modellek használatakor az előzmények, releváns kód és eszközeredmények az adott fiókkal/kulccsal kerülnek az OpenAI-hoz vagy a megadott végponthoz. A ChatGPT-fiókváltás megerősítést kér és újraindítás nélkül lép életbe (a folyamatban lévő eszközeredmények a kérő fiókhoz térnek vissza), míg a Google-fiókváltás a **Váltás és újraindítás** gombbal történik. Kikapcsoláskor vagy visszaállításkor a helyi adatok megmaradnak: a ChatGPT leválasztásához távolítsa el a Regravityben; az alapértelmezett Google-fiók nem távolítható el, csak az inaktív további Google-profilok törölhetők a Regravityben, miután kijelentkezett az Antigravityben és másik profilra váltott.
 
 ## PowerShell
 

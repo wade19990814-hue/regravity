@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Ikon Regravity">
   <h1>Regravity</h1>
-  <p>Alat portabel untuk Windows yang menerjemahkan Google Antigravity serta menambahkan metrik sesi dan penggeser tingkat penalaran. Tersedia 18 paket terjemahan untuk Antigravity. Jendela pengaturan Regravity mendukung 19 bahasa.</p>
+  <p>Alat portabel untuk Windows bagi <strong>Google Antigravity</strong>: 18 paket terjemahan, metrik sesi &amp; kuota model, penggeser tingkat penalaran, pergantian akun Google, serta model ChatGPT atau layanan kompatibel OpenAI. Jendela pengaturan mendukung 19 bahasa.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Unduh rilis stabil untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Rilis di GitHub"></a>
@@ -40,13 +40,18 @@ Pada model yang mendukungnya, penggeser muncul di atas informasi penggunaan dala
 
 - Setelah memperbarui Regravity, klik **Terapkan ulang** untuk menggunakan terjemahan terbaru. Jika pembaruan Antigravity menghapus perubahan, periksa kompatibilitasnya lalu terapkan ulang.
 - Titik biru pada menu **···** menandakan ada pembaruan. Periksa pembaruan dari menu tersebut atau nonaktifkan pemeriksaan otomatis melalui **Tentang**. Untuk v4.2.3 atau lebih lama, unduh `regravity.exe` terbaru secara manual.
-- Untuk mengembalikan bahasa Inggris asli dan menghapus kedua fitur, keluar dari Antigravity lalu pilih **··· → Pulihkan versi asli**.
+- Untuk memulihkan versi resmi asli, keluar dari Antigravity lalu pilih **··· → Pulihkan versi asli**.
 
 > Simpan cadangan `resources/app.asar.clean-backup` yang dibuat saat perubahan pertama kali diterapkan. Regravity membutuhkannya untuk memulihkan aplikasi asli.
 
 ### Penyedia dan model
 
-Di Regravity yang dibangun dari cabang ini, buka **Penyedia dan model** dan aktifkan fitur ini untuk Antigravity 2.36.0 di Windows x64. Saat menambahkan akun Google atau ChatGPT, buka peramban bawaan atau salin tautan masuk ke peramban lain di komputer ini. Centang model yang diinginkan dan terapkan pilihan sekali. Setelah memulai ulang, Anda dapat berganti model melalui menu percakapan Antigravity. Jika akun Google Anda memiliki akses ke Orchestrator, Anda dapat memilih Neon untuk perencanaan dan GPT untuk pelaksanaan. Semua akun Google menggunakan proyek dan riwayat percakapan yang sama di komputer ini.
+Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.36.0 di Windows x64:
+
+- **Akun Google & langganan ChatGPT** — Masuk melalui peramban bawaan atau salin tautan ke peramban lain di komputer ini; semua akun Google berbagi proyek dan riwayat percakapan lokal. Pilih model ChatGPT di **Model** dan terapkan sekali untuk beralih di obrolan. Dengan akses Orchestrator di akun Google, aktifkan opsi eksekutor Orchestrator agar Neon merencanakan dan GPT mengeksekusi.
+- **Layanan khusus kompatibel OpenAI** — Di **Penyedia → Layanan kustom**, masukkan nama dan URL dasar API, serta kunci API jika layanan memerlukan autentikasi (biarkan kosong untuk layanan tanpa autentikasi), lalu pilih **Chat Completions** (bawaan) atau **Responses** (gateway lokal seperti Magpie dapat memakai `http://127.0.0.1:3425/v1`). Ambil daftar atau tambah ID model; di **Pengaturan model** Anda dapat menguji teks/alat atau mengatur jendela konteks (bawaan 8.192 token).
+- **Sakelar terpisah, mode Cepat & privasi** — ChatGPT dan tiap layanan khusus memiliki sakelar terpisah. Layanan baru dimulai dalam keadaan nonaktif dan ditandai tertunda setelah model pertamanya dipilih; klik **Terapkan dan mulai ulang** untuk mengaktifkan, atau **Batalkan perubahan** untuk membuang perubahan tertunda. Menonaktifkannya menyembunyikan model sambil menyimpan akun, kunci, dan pilihan. Untuk model ChatGPT yang mendukung, klik ikon petir di samping nama untuk beralih **mode Cepat** (memakai lebih banyak kuota langganan; disimpan per akun dan model, terpisah dari tingkat penalaran). Opsi sembunyikan detail akun tersedia di bagian atas.
+- **Pengiriman data, pergantian akun & pembersihan** — Saat memakai model langganan atau layanan khusus, riwayat obrolan, kode terkait, dan hasil alat dikirim ke OpenAI atau endpoint pilihan memakai akun/kunci masing-masing. Mengganti akun ChatGPT meminta konfirmasi dan berlaku tanpa memulai ulang (hasil alat yang sedang berjalan tetap kembali ke akun peminta), sedangkan mengganti akun Google menggunakan **Beralih dan mulai ulang**. Menonaktifkan atau memulihkan tetap menyimpan entri lokal: hapus ChatGPT di Regravity untuk memutus; akun Google bawaan tidak dapat dihapus — hanya profil Google tambahan yang tidak aktif yang dapat dihapus di Regravity setelah keluar di Antigravity dan berpindah ke profil lain.
 
 ## PowerShell
 

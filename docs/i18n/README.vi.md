@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Biểu tượng Regravity">
   <h1>Regravity</h1>
-  <p>Công cụ chạy trực tiếp trên Windows dành cho <strong>Google Antigravity</strong>. Dịch giao diện, xem chỉ số phiên và hạn mức mô hình, điều chỉnh mức suy luận. Antigravity có 18 gói dịch. Cửa sổ cài đặt Regravity hỗ trợ 19 ngôn ngữ.</p>
+  <p>Công cụ di động trên Windows cho <strong>Google Antigravity</strong>: 18 gói dịch giao diện, chỉ số phiên và hạn mức mô hình, thanh trượt mức suy luận, chuyển đổi tài khoản Google và mô hình ChatGPT hoặc dịch vụ tương thích OpenAI. Cửa sổ cài đặt hỗ trợ 19 ngôn ngữ.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Tải bản ổn định mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Các bản phát hành trên GitHub"></a>
@@ -49,14 +49,19 @@ Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xu�
 
 - Sau khi cập nhật Regravity, nhấn **Reapply** để dùng bản dịch mới. Nếu giao diện trở lại tiếng Anh sau khi cập nhật Antigravity, hãy kiểm tra phiên bản được hỗ trợ rồi áp dụng lại cài đặt.
 - Dấu chấm xanh trên menu **···** báo có bản cập nhật. Chọn **Check for updates** để kiểm tra thủ công, hoặc vào **About** để tắt kiểm tra tự động. Nếu đang dùng v4.2.3 trở về trước, hãy tải `regravity.exe` mới theo cách thủ công; cài đặt hiện tại được giữ lại.
-- Để quay về giao diện tiếng Anh gốc và tắt hai tính năng bổ sung, hãy thoát Antigravity, chọn **··· → Restore original** rồi xác nhận.
+- Để khôi phục bản gốc chính thức, hãy thoát Antigravity, chọn **··· → Restore original** rồi xác nhận.
 
 > [!IMPORTANT]
 > Hãy giữ tệp `resources/app.asar.clean-backup` được tạo khi áp dụng lần đầu.
 
 ### Nhà cung cấp và mô hình
 
-Trong bản Regravity được biên dịch từ nhánh này, mở **Nhà cung cấp và mô hình** rồi bật tính năng cho Antigravity 2.36.0 trên Windows x64. Khi thêm tài khoản Google hoặc ChatGPT, hãy mở trình duyệt mặc định hoặc sao chép liên kết đăng nhập sang trình duyệt khác trên máy này. Đánh dấu các mô hình muốn dùng và áp dụng một lần. Sau khi khởi động lại, bạn có thể đổi mô hình ngay trong menu trò chuyện của Antigravity. Nếu tài khoản Google có quyền dùng Orchestrator, bạn có thể giao việc lập kế hoạch cho Neon và thực hiện cho GPT. Các tài khoản Google dùng chung dự án và lịch sử trò chuyện trên máy này.
+Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho Antigravity 2.36.0 trên Windows x64:
+
+- **Tài khoản Google và gói ChatGPT** — Đăng nhập bằng trình duyệt mặc định hoặc sao chép liên kết sang trình duyệt khác trên máy; mọi tài khoản Google dùng chung dự án và lịch sử trò chuyện cục bộ. Chọn các mô hình ChatGPT trong **Mô hình** và áp dụng một lần để chuyển đổi trong khung chat. Nếu tài khoản Google có quyền Orchestrator, bật tùy chọn thực thi Orchestrator trước khi áp dụng để Neon lập kế hoạch và GPT thực thi.
+- **Dịch vụ tùy chỉnh tương thích OpenAI** — Trong **Nhà cung cấp → Dịch vụ tùy chỉnh**, nhập tên và URL gốc API, chỉ nhập khóa API nếu dịch vụ yêu cầu xác thực (có thể để trống nếu không cần xác thực), chọn **Chat Completions** (mặc định) hoặc **Responses** (cổng cục bộ như Magpie hỗ trợ `http://127.0.0.1:3425/v1`). Lấy danh sách hoặc thêm ID mô hình thủ công; trong **Cài đặt mô hình** có thể kiểm tra văn bản/công cụ hoặc đặt cửa sổ ngữ cảnh (mặc định 8.192 token nếu không khai báo).
+- **Công tắc độc lập, Chế độ nhanh và ẩn thông tin** — ChatGPT và từng dịch vụ tùy chỉnh có công tắc riêng. Dịch vụ mới mặc định tắt và chuyển sang trạng thái chờ sau khi chọn mô hình đầu tiên; nhấn **Áp dụng và khởi động lại** để kích hoạt, hoặc **Hủy thay đổi** để bỏ các thay đổi đang chờ. Tắt đi sẽ ẩn mô hình nhưng giữ lại tài khoản, khóa và lựa chọn. Với mô hình ChatGPT hỗ trợ, nhấn biểu tượng tia sét cạnh tên để bật/tắt **Chế độ nhanh** (tiêu tốn nhiều hạn mức gói đăng ký hơn; lưu theo tài khoản và mô hình, độc lập với mức suy luận). Có nút ẩn chi tiết tài khoản trên thanh tiêu đề.
+- **Định tuyến dữ liệu, chuyển tài khoản và dọn dẹp** — Khi dùng mô hình thuê bao hoặc dịch vụ tùy chỉnh, lịch sử trò chuyện, mã liên quan và kết quả công cụ được gửi tới OpenAI hoặc dịch vụ đã chọn bằng tài khoản/khóa tương ứng. Chuyển tài khoản ChatGPT sẽ hỏi xác nhận và áp dụng ngay không cần khởi động lại (kết quả công cụ đang chạy vẫn trả về tài khoản đã yêu cầu), trong khi chuyển tài khoản Google dùng **Chuyển và khởi động lại**. Tắt tính năng hoặc khôi phục bản gốc vẫn giữ mục cục bộ: xóa ChatGPT trong Regravity để ngắt kết nối; tài khoản Google mặc định không thể xóa, chỉ hồ sơ Google bổ sung không hoạt động mới có thể xóa trong Regravity sau khi đăng xuất trong Antigravity và chuyển sang hồ sơ khác.
 
 ## PowerShell
 

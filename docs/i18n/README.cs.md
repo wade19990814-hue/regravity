@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Ikona Regravity">
   <h1>Regravity</h1>
-  <p>Přenosný nástroj pro Windows překládá Google Antigravity a přidává metriky relace a posuvník úrovně uvažování. Regravity nabízí 18 překladových balíčků a 19 jazyků nastavení včetně češtiny.</p>
+  <p>Přenosný nástroj pro Windows pro <strong>Google Antigravity</strong>: 18 překladových balíčků, metriky relace a kvóty, posuvník úrovně uvažování, přepínání účtů Google a modely ChatGPT či služby kompatibilní s OpenAI. Nastavení podporuje 19 jazyků.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Stáhnout stabilní verzi pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Vydání na GitHubu"></a>
@@ -40,13 +40,18 @@ Pokud model nabízí více úrovní uvažování, objeví se v nabídce modelu p
 
 - Po aktualizaci Regravity klikněte na **Použít znovu**. Pokud aktualizace Antigravity přepíše překlad, ověřte kompatibilitu a změny znovu použijte.
 - Modrá tečka u nabídky **···** upozorňuje na aktualizaci. V nabídce ji můžete vyhledat ručně. Automatické kontroly lze vypnout v okně **O aplikaci**. U verze v4.2.3 nebo starší stáhněte nový `regravity.exe` ručně.
-- Chcete-li vrátit anglické rozhraní a odebrat obě funkce, zavřete Antigravity a vyberte **··· → Obnovit původní verzi**.
+- Chcete-li obnovit původní oficiální verzi, zavřete Antigravity a vyberte **··· → Obnovit původní verzi**.
 
 > Ponechte si soubor `resources/app.asar.clean-backup` vytvořený při prvním použití. Regravity z něj obnovuje původní aplikaci.
 
 ### Poskytovatelé a modely
 
-V sestavení Regravity z této větve otevřete **Poskytovatelé a modely** a zapněte tuto funkci pro Antigravity 2.36.0 na Windows x64. Při přidávání účtu Google nebo ChatGPT otevřete výchozí prohlížeč nebo zkopírujte přihlašovací odkaz do jiného prohlížeče na tomto počítači. Zaškrtněte požadované modely a výběr jednou potvrďte. Po restartu mezi nimi můžete přepínat v nabídce chatu Antigravity. Pokud má váš účet Google přístup k Orchestratoru, můžete plánování svěřit modelu Neon a provádění úloh modelu GPT. Všechny účty Google sdílejí místní projekty a historii konverzací.
+Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigravity 2.36.0 na Windows x64:
+
+- **Účty Google a předplatné ChatGPT** — Přihlaste se ve výchozím prohlížeči nebo zkopírujte odkaz do jiného prohlížeče v počítači; všechny účty Google sdílejí místní projekty a historii konverzací. V **Modely** vyberte modely ChatGPT a jednou je použijte pro přepínání v chatu. S přístupem k Orchestratoru na účtu Google můžete povolit provádění pomocí GPT (plánování Neon, provádění GPT).
+- **Vlastní služby kompatibilní s OpenAI** — V **Poskytovatelé → Vlastní služby** zadejte název a základní URL API a klíč přidejte jen tehdy, pokud služba vyžaduje ověření (pro služby bez ověření jej lze nechat prázdný), a zvolte **Chat Completions** (výchozí) nebo **Responses** (místní brány jako Magpie podporují např. `http://127.0.0.1:3425/v1`). Načtěte seznam nebo přidejte ID modelu; v **Nastavení modelu** lze otestovat text/nástroje a nastavit kontextové okno (výchozí 8 192 tokenů).
+- **Nezávislé přepínače, rychlý režim a soukromí** — ChatGPT i každá vlastní služba mají samostatný přepínač. Nově přidaná služba je výchozí vypnutá a po výběru prvního modelu se označí jako čekající: kliknutím na **Použít a restartovat** změny aktivujete, kliknutím na **Zrušit změny** je zahodíte. Vypnutí skryje modely a zachová účty, klíče i výběry. U podporovaných modelů ChatGPT kliknutí na blesk vedle názvu přepíná **rychlý režim** (spotřebovává více kvóty předplatného; ukládá se podle účtu a modelu nezávisle na úrovni uvažování). V záhlaví lze skrýt údaje účtů.
+- **Směrování dat, přepínání a odstranění účtů** — Při použití předplacených modelů nebo vlastních služeb se historie, relevantní kód a výsledky nástrojů odesílají do OpenAI nebo zvolené služby pod jejím účtem/klíčem. Přepnutí účtu ChatGPT vyžádá potvrzení a projeví se bez restartu (probíhající výsledky nástrojů se vrátí původnímu účtu), zatímco přepnutí účtu Google používá **Přepnout a restartovat**. Vypnutí nebo obnovení zachovává místní záznamy: ChatGPT odpojte odebráním v Regravity; výchozí účet Google nelze odebrat — odebrat v Regravity lze pouze neaktivní další profily Google po odhlášení v Antigravity a přepnutí profilu.
 
 ## PowerShell
 

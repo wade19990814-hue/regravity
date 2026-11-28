@@ -2,7 +2,7 @@
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Regravity-Symbol">
   <h1>Regravity</h1>
   <p><em>Antigravity hebt ab; Regravity holt es zurück in deine Sprache und unter deine Kontrolle.</em></p>
-  <p>Das portable Tool Regravity bietet 18 Sprachpakete für <strong>Google Antigravity</strong> unter Windows sowie Sitzungsmetriken, Modellkontingente und einen Regler für den Denkaufwand. Das Einstellungsfenster von Regravity ist in 19 Sprachen verfügbar.</p>
+  <p>Das portable Tool Regravity erweitert <strong>Google Antigravity</strong> unter Windows um 18 Sprachpakete, Sitzungsmetriken &amp; Modellkontingente, einen Denkaufwand-Regler, Google-Kontowechsel sowie ChatGPT-Abo- und OpenAI-kompatible Modelle. Das Einstellungsfenster unterstützt 19 Sprachen.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub-Versionen"></a>
@@ -31,7 +31,8 @@
 - **18 Sprachpakete, ohne Eingriff in Chats** — Übersetzt Einstellungen, Chat-Bedienelemente, Modellmenüs, native Menüs und Rückfragen beim Beenden (`zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`), ohne Ihre Eingaben oder Unterhaltungen zu verändern.
 - **Sitzungsmetriken & Modellkontingente** *(optional)* — Ergänzt neben der Modellauswahl einen Ring für verbleibende Kontingente, lokale Rücksetzzeiten, Kontextbelegung, mittlere Ausgaberate, Cache-Trefferrate und Zeit bis zum ersten Token.
 - **Regler für den Denkaufwand** *(optional)* — Integriert einen Kapselregler in die Modellauswahl für Modelle mit wählbarem Denkaufwand.
-- **Modular & bytegenau umkehrbar** — Beide Schalter funktionieren unabhängig voneinander und auch mit der englischen Originaloberfläche. Mit einer unveränderten Sicherung derselben Antigravity-Version lässt sich jederzeit das Original wiederherstellen.
+- **Anbieter und Modelle** *(optional)* — Google-Kontowechsel mit gemeinsamem lokalem Verlauf, ChatGPT-Abomodelle (inkl. Fast-Modus und Orchestrator-Ausführung) sowie eigene OpenAI-kompatible Dienste direkt im Chat.
+- **Modular & bytegenau umkehrbar** — Jede Erweiterung funktioniert unabhängig voneinander und auch mit der englischen Originaloberfläche. Mit einer unveränderten Sicherung derselben Antigravity-Version lässt sich jederzeit das Original wiederherstellen.
 
 ## Schnellstart
 
@@ -92,7 +93,12 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
 
 ### Anbieter und Modelle
 
-Öffne in einer aus diesem Branch erstellten Regravity-Version **Anbieter und Modelle** und aktiviere die Funktion für Antigravity 2.36.0 unter Windows x64. Beim Hinzufügen eines Google- oder ChatGPT-Kontos kannst du den Standardbrowser öffnen oder den Anmeldelink in einen anderen Browser auf diesem Computer kopieren. Markiere die gewünschten Modelle und übernimm die Auswahl einmal. Nach dem Neustart wechselst du direkt im Chat von Antigravity zwischen ihnen. Hat dein Google-Konto Zugriff auf Orchestrator, kann Neon die Planung und GPT die Ausführung übernehmen. Alle Google-Konten nutzen dieselben lokalen Projekte und denselben Gesprächsverlauf.
+Öffnen Sie in Regravity **Anbieter und Modelle** und aktivieren Sie die Funktion für Antigravity 2.36.0 unter Windows x64:
+
+- **Google-Konten & ChatGPT-Abo** — Melden Sie sich im Standardbrowser an oder kopieren Sie den Link in einen anderen Browser auf diesem PC. Alle Google-Konten teilen sich lokale Projekte und Gesprächsverläufe. Wählen Sie unter **Modelle** gewünschte ChatGPT-Modelle und wenden Sie die Auswahl an. Für Planung mit Neon und Ausführung mit GPT aktivieren Sie vorab die Orchestrator-Option (erfordert Orchestrator-Zugriff im Google-Konto).
+- **Eigene OpenAI-kompatible Dienste** — Geben Sie unter **Anbieter → Eigene Dienste** Name und API-Basis-URL ein sowie einen API-Schlüssel, falls der Dienst eine Authentifizierung verlangt (für Dienste ohne Authentifizierung leer lassen), und wählen Sie **Chat Completions** (Standard) oder **Responses** (lokale Gateways wie Magpie funktionieren über Loopback-URLs wie `http://127.0.0.1:3425/v1`). Rufen Sie unter **Modelle** die Liste ab oder fügen Sie eine Modell-ID hinzu; unter **Modelleinstellungen** lassen sich Text-/Tool-Roundtrips testen und das Kontextfenster festlegen (leer = Anbieterwert, Standard 8.192 Token).
+- **Separate Schalter, Fast-Modus & Datenschutz** — ChatGPT und jeder eigene Dienst haben eigene Schalter. Neue Dienste starten aus und werden bei der ersten Modellauswahl als ausstehend markiert: **Übernehmen und neu starten** aktiviert die Änderungen, **Änderungen verwerfen** verwirft sie. Beim Deaktivieren bleiben Konten, Schlüssel, Auswahlen und die GPT-Executor-Einstellung erhalten. Bei unterstützten ChatGPT-Modellen schaltet das Blitzsymbol neben dem Modellnamen den **Fast-Modus** um (Umriss = aus, ausgefüllt = an; verbraucht mehr Abo-Kontingent; pro Konto und Modell gespeichert, unabhängig vom Denkaufwand). Mit **Kontodaten ausblenden** im Kopf lassen sich Kontodaten maskieren.
+- **Datenfluss, Kontowechsel & Bereinigung** — Bei Nutzung von Abo-Modellen oder eigenen Diensten gehen Verlauf, relevanter Code und Tool-Ergebnisse mit dem jeweiligen Konto/Schlüssel an OpenAI oder den gewählten Endpunkt. Ein ChatGPT-Kontowechsel fragt zur Bestätigung nach und wirkt ohne Neustart (laufende Tool-Ergebnisse gehen an das anfragende Konto zurück), während Google-Konten über **Wechseln und neu starten** gewechselt werden. Deaktivieren oder Wiederherstellen behält lokale Einträge: ChatGPT in Regravity entfernen; das Standard-Google-Konto hat keine Entfernen-Schaltfläche, nur zusätzliche nicht aktive Google-Profile lassen sich nach Abmeldung in Antigravity und Profilwechsel in Regravity entfernen.
 
 ## Updates & CLI
 

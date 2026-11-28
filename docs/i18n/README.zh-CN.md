@@ -2,7 +2,7 @@
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Regravity 图标">
   <h1>Regravity</h1>
   <p><em>反重力起飞，Regravity 让它落地——回归你的语言与掌控。</em></p>
-  <p>便携工具 Regravity 为 Windows 版 <strong>Google Antigravity</strong> 提供 18 个翻译包，并支持会话指标、模型额度和思考强度滑块。Regravity 设置窗口支持 19 种语言。</p>
+  <p>便携工具 Regravity 为 Windows 版 <strong>Google Antigravity</strong> 提供 18 个翻译包、会话指标与模型额度、思考强度滑块，以及 Google 多账号切换、ChatGPT 订阅模型与自定义 OpenAI 兼容服务。设置窗口支持 19 种语言。</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 发布记录"></a>
@@ -31,7 +31,8 @@
 - **18 个翻译包，不碰对话内容** — 翻译设置、对话区控件、模型菜单、原生菜单与退出提示，完全不改动用户输入与聊天记录。
 - **会话指标与模型额度** *（可选）* — 在模型选择器右侧增加圆环，悬停即看各模型组剩余额度、本地重置时间、上下文已用、平均输出速度、缓存命中率与首 token 延迟。
 - **思考强度滑块** *（可选）* — 在模型选择菜单中为支持调节的模型嵌入胶囊滑块，拖动即切档位。
-- **独立组合，逐字节还原** — 两项增强开关可单独启用，也兼容官方英文界面；应用后无需常驻后台，保留与当前 Antigravity 版本匹配的干净备份即可逐字节还原。
+- **供应商和模型** *（可选）* — 支持 Google 多账号切换（共用本地项目与历史）、ChatGPT 订阅模型（含快速模式与 Orchestrator 执行器）以及自定义 OpenAI 兼容服务。
+- **独立组合，逐字节还原** — 各项增强功能均可单独启用并兼容官方英文界面；应用后无需常驻后台，保留与当前 Antigravity 版本匹配的干净备份即可逐字节还原。
 
 ## 快速上手
 
@@ -89,15 +90,12 @@
 
 ### 供应商和模型
 
-在本分支构建的 Regravity 中，打开 **供应商和模型**，为 Windows x64 的 Antigravity 2.36.0 启用该功能。添加 Google 或 ChatGPT 账号时，可在默认浏览器登录，也可复制链接到本机其他浏览器。在 **模型** 中勾选多个订阅模型，一次应用并重启后，即可在 Antigravity 聊天的模型菜单中随时切换。要用 Neon 规划、GPT 执行，请先勾选 **允许 Orchestrator 使用 ChatGPT 订阅模型执行任务**，随模型一起应用。当前 Google 账号需要有 Orchestrator 权限。所有 Google 账号共用本机原有的项目和对话记录。
+在 Regravity 中打开 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.36.0 启用该功能：
 
-使用订阅模型时，对话历史、相关代码和工具结果会通过所选 ChatGPT 账号发送至 OpenAI。切换账号需要确认。正在进行的工具调用仍向发起它的账号回传结果。关闭功能或还原官方版本会保留本地账号条目和授权。要断开 ChatGPT 授权，请在 Regravity 中移除该账号。要清理 Google 账号，请先在 Antigravity 退出该账号，再切到其他账号并在 Regravity 中移除原条目。
-
-在 **供应商 → 自定义服务** 中填写名称、API 地址和密钥，协议默认选 **Chat Completions**，也可选 **Responses**。本机网关可用回环 HTTP 地址，例如 Magpie 的 `http://127.0.0.1:3425/v1`。在 **模型** 页按服务获取列表，或手动添加模型 ID。点击模型标签可多选，应用一次即可在普通聊天里切换。打开服务下的 **模型设置**，可以测试指定模型的文本和工具回传，也可以指定其上下文长度。留空时采用服务报告的容量；服务未报告时默认 8,192 tokens。对话历史、代码和工具结果将使用该服务自己的密钥发送到所选地址。
-
-在 **供应商** 页，ChatGPT 订阅和每个自定义服务都有独立开关。新添加的服务默认关闭，首次勾选模型后显示「待启用」，应用并重启后即可在聊天中使用。可以一次调整多个开关和模型，选择 **应用并重启**，也可以选择 **取消更改**。停用后，该来源的模型从聊天选择器中隐藏，账号、密钥和模型勾选会保留。重新启用 ChatGPT 订阅也会恢复之前的 GPT Executor 设置。
-
-对支持加速的 ChatGPT 模型，点击聊天输入框模型名旁的闪电可切换快速模式，下一次请求即生效。空心表示关闭，实心表示开启。悬停可查看用量提示，以及模型提供的速度倍率。开关按账号和模型记忆，可以单独调节思考强度。
+- **Google 多账号与 ChatGPT 订阅** — 添加账号时可用默认浏览器登录，或复制链接到本机其他浏览器；所有 Google 账号共用本机原有的项目与对话记录。在 **模型** 中勾选订阅模型并应用重启后，即可在聊天菜单随时切换。如需 Neon 规划、GPT 执行，请在应用前勾选 **允许 Orchestrator 使用 ChatGPT 订阅模型执行任务**（需当前 Google 账号具备 Orchestrator 权限）。
+- **自定义 OpenAI 兼容服务** — 在 **供应商 → 自定义服务** 填写名称和 API 地址，服务要求鉴权时再填写密钥（免鉴权服务可留空），协议默认 **Chat Completions**，也可选 **Responses**（本机网关支持回环地址，如 Magpie 的 `http://127.0.0.1:3425/v1`）。在 **模型** 页获取列表或手动添加模型 ID，跨服务多选标签并一次应用即可在聊天切换；在 **模型设置** 中可测试文本与工具回传，或自定义上下文长度（留空采用服务报告值，未报告时默认 8,192 tokens）。
+- **独立开关、快速模式与隐私打码** — ChatGPT 订阅与每个自定义服务各有独立开关；新增服务默认关闭，首次勾选模型后标记为「待启用」，点击 **应用并重启** 生效，点击 **取消更改** 则丢弃待应用的改动。停用仅隐藏聊天中的模型，保留账号、密钥、勾选及先前的 GPT Executor 设置。支持加速的 ChatGPT 模型可点输入框模型名旁的闪电切换 **快速模式**（空心关、实心开，会消耗更多订阅额度，悬停可看倍率与用量提示，按账号和模型记忆，独立于思考强度）。顶部还提供 **隐私打码** 开关方便隐藏账号信息。
+- **数据去向、切换与账号清理** — 使用订阅模型或自定义服务时，对话历史、相关代码与工具结果会通过对应账号或密钥发送至 OpenAI 或所选地址。切换 ChatGPT 账号会先弹确认且无需重启（进行中的工具调用仍向发起账号回传）；切换 Google 账号需点击 **切换并重启**。关闭功能或还原官方版会保留本地条目与授权：断开 ChatGPT 请在 Regravity 中移除；默认 Google 账号不提供移除按钮，仅非当前的额外 Google 账号可在 Antigravity 退出并切到其他账号后于 Regravity 中移除。
 
 ## 更新与命令行
 

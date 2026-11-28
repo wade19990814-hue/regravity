@@ -2,7 +2,7 @@
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Regravity 아이콘">
   <h1>Regravity</h1>
   <p><em>Antigravity가 날아오를 때, Regravity가 당신의 언어와 제어권을 되찾아 줍니다.</em></p>
-  <p>휴대용 도구인 Regravity는 Windows용 <strong>Google Antigravity</strong>에 번역 팩 18개와 세션 지표, 모델 한도, 추론 강도 슬라이더를 제공합니다. Regravity 설정 창은 19개 언어를 지원합니다.</p>
+  <p>휴대용 도구 Regravity는 Windows용 <strong>Google Antigravity</strong>에 번역 팩 18개, 세션 지표 및 모델 한도, 추론 강도 슬라이더, Google 계정 전환, ChatGPT 구독 및 OpenAI 호환 모델을 제공합니다. 설정 창은 19개 언어를 지원합니다.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="최신 Windows x64용 Regravity 다운로드"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 릴리스"></a>
@@ -31,7 +31,8 @@
 - **번역 팩 18개, 대화 내용 비간섭** — 설정, 채팅 제어, 모델 메뉴, 기본 메뉴, 종료 안내를 `zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`로 번역하며 입력이나 대화 내용은 변경하지 않습니다.
 - **세션 지표 및 모델 한도** *(선택)* — 모델 선택기 옆 원형 표시기로 남은 한도, 현지 초기화 시각, 컨텍스트 사용량, 평균 출력 속도, 캐시 적중률, 첫 토큰 지연 시간을 확인합니다.
 - **추론 강도 슬라이더** *(선택)* — 추론 강도를 선택할 수 있는 모델의 선택 메뉴 안에 캡슐형 슬라이더를 추가합니다.
-- **독립 조합 및 바이트 단위 복원** — 두 스위치는 각각 켤 수 있고 기본 영어 UI와도 호환됩니다. 설치된 Antigravity와 같은 버전의 원본 백업으로 언제든 복원할 수 있습니다.
+- **공급자 및 모델** *(선택)* — 로컬 기록을 공유하는 Google 계정 전환, ChatGPT 구독 모델(고속 모드 및 Orchestrator 실행 지원), 사용자 지정 OpenAI 호환 서비스를 채팅에서 바로 사용합니다.
+- **독립 조합 및 바이트 단위 복원** — 각 확장 기능은 개별적으로 켤 수 있고 기본 영어 UI와도 호환됩니다. 설치된 Antigravity와 같은 버전의 원본 백업으로 언제든 복원할 수 있습니다.
 
 ## 빠른 시작
 
@@ -92,7 +93,12 @@
 
 ### 공급자 및 모델
 
-이 브랜치에서 빌드한 Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.36.0에 기능을 활성화하세요. Google 또는 ChatGPT 계정을 추가할 때 기본 브라우저를 열거나 로그인 링크를 복사해 이 컴퓨터의 다른 브라우저에서 열 수 있습니다. 사용할 모델을 모두 체크하고 한 번만 적용하세요. 재시작 후에는 Antigravity 채팅 메뉴에서 모델을 바꿀 수 있습니다. Google 계정에 Orchestrator 권한이 있으면 계획은 Neon, 실행은 GPT에 맡길 수 있습니다. 모든 Google 계정에서 이 컴퓨터의 기존 프로젝트와 대화 기록을 함께 사용합니다.
+Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.36.0에 기능을 활성화하세요:
+
+- **Google 계정 및 ChatGPT 구독** — 기본 브라우저로 로그인하거나 링크를 복사해 다른 브라우저에서 인증할 수 있으며, 모든 Google 계정이 로컬 프로젝트와 대화 기록을 공유합니다. **모델**에서 ChatGPT 모델을 선택해 한 번 적용하면 채팅 메뉴에서 전환할 수 있습니다. Google 계정에 Orchestrator 권한이 있으면 적용 전 Orchestrator 실행 옵션을 켜 Neon 계획 + GPT 실행 조합을 사용할 수 있습니다.
+- **사용자 지정 OpenAI 호환 서비스** — **공급자 → 사용자 지정 서비스**에 이름과 API 기본 URL을 입력하고, 인증이 필요한 서비스만 API 키를 입력합니다(인증이 필요 없는 서비스는 비워 둘 수 있음). **Chat Completions**(기본) 또는 **Responses**를 선택합니다(Magpie 등 로컬 게이트웨이는 `http://127.0.0.1:3425/v1` 같은 루프백 URL 지원). **모델**에서 목록을 가져오거나 모델 ID를 직접 추가해 다중 선택 후 적용할 수 있으며, **모델 설정**에서 텍스트·도구 왕복 테스트와 컨텍스트 길이 지정(비워 두면 서비스 보고값, 미지정 시 기본 8,192 토큰)이 가능합니다.
+- **개별 스위치, 고속 모드 및 개인정보 가리기** — ChatGPT와 각 사용자 지정 서비스는 개별 스위치를 제공하며, 새 서비스는 기본적으로 꺼져 있고 첫 모델을 고르면 대기 상태로 표시됩니다. **적용 후 다시 시작**을 누르면 변경 사항이 활성화되고, **변경 취소**를 누르면 대기 중인 변경 사항이 폐기됩니다. 비활성화해도 계정·키·모델 선택 및 이전 GPT Executor 설정은 유지됩니다. 지원 ChatGPT 모델은 모델명 옆 번개 아이콘으로 **고속 모드**를 전환할 수 있으며(외곽선=꺼짐, 채움=켜짐, 구독 한도를 더 많이 사용, 계정·모델별 저장, 추론 강도와 독립), 상단에서 계정 정보 가리기도 켤 수 있습니다.
+- **데이터 라우팅, 계정 전환 및 정리** — 구독 모델이나 사용자 지정 서비스를 사용하면 대화 기록, 관련 코드, 도구 결과가 해당 계정 또는 키로 OpenAI나 지정 엔드포인트에 전송됩니다. ChatGPT 계정 전환은 확인 후 재시작 없이 적용되며(진행 중인 도구 결과는 요청한 계정으로 반환), Google 계정 전환은 **전환 후 다시 시작**을 사용합니다. 기능 해제나 복원 시 로컬 항목과 인증은 유지됩니다. ChatGPT 연결 해제는 Regravity에서 삭제하고, 기본 Google 계정은 제거 버튼이 없으므로 현재 사용 중이 아닌 추가 Google 프로필만 Antigravity에서 로그아웃 후 다른 프로필로 전환한 뒤 Regravity에서 제거할 수 있습니다.
 
 ## 업데이트 및 CLI
 

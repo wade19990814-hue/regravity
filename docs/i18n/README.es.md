@@ -2,7 +2,7 @@
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Icono de Regravity">
   <h1>Regravity</h1>
   <p><em>Antigravity despega; Regravity lo trae de vuelta a tu idioma y bajo tu control.</em></p>
-  <p>La herramienta portátil Regravity ofrece 18 paquetes de traducción para <strong>Google Antigravity</strong> en Windows, además de métricas de sesión, cuotas de modelos y un control del nivel de razonamiento. La ventana de ajustes de Regravity está disponible en 19 idiomas.</p>
+  <p>La herramienta portátil Regravity amplía <strong>Google Antigravity</strong> en Windows con 18 paquetes de traducción, métricas de sesión y cuotas de modelos, control de nivel de razonamiento, cambio de cuentas de Google y modelos de ChatGPT o compatibles con OpenAI. La ventana de ajustes admite 19 idiomas.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Descargar la última versión de Regravity para Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versiones en GitHub"></a>
@@ -31,7 +31,8 @@
 - **18 paquetes de traducción, sin tocar tus chats** — Traduce ajustes, controles del chat, menús de modelos, menús nativos y avisos de salida (`zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`) sin alterar tus entradas ni conversaciones.
 - **Métricas de sesión y cuotas** *(opcional)* — Añade un anillo junto al selector de modelo con cuotas restantes, horarios locales de restablecimiento, contexto utilizado, velocidad media de salida, aciertos de caché y tiempo hasta el primer token.
 - **Control de nivel de razonamiento** *(opcional)* — Integra un control deslizante tipo cápsula en el selector de modelos para modelos compatibles.
-- **Modular y reversible byte a byte** — Ambos interruptores funcionan por separado y también con la interfaz oficial en inglés. Restaura la versión oficial desde una copia limpia de la misma versión de Antigravity en cualquier momento.
+- **Proveedores y modelos** *(opcional)* — Cambia entre cuentas de Google con historial local compartido, usa modelos de suscripción de ChatGPT (con modo rápido y ejecución Orchestrator) o conecta servicios compatibles con OpenAI directamente en el chat.
+- **Modular y reversible byte a byte** — Cada mejora funciona por separado y también con la interfaz oficial en inglés. Restaura la versión oficial desde una copia limpia de la misma versión de Antigravity en cualquier momento.
 
 ## Inicio rápido
 
@@ -92,7 +93,12 @@ Activa **Control de nivel de razonamiento** (`思考强度滑块`) y aplica los 
 
 ### Proveedores y modelos
 
-En una compilación de Regravity de esta rama, abre **Proveedores y modelos** y activa la función para Antigravity 2.36.0 en Windows x64. Al añadir una cuenta de Google o ChatGPT, abre el navegador predeterminado o copia el enlace de inicio de sesión en otro navegador de este equipo. Marca los modelos que quieras y aplica la selección una vez. Tras reiniciar, podrás cambiar de modelo desde el chat de Antigravity. Si tu cuenta de Google tiene acceso a Orchestrator, puedes asignar la planificación a Neon y la ejecución a GPT. Todas las cuentas de Google comparten los proyectos y el historial de conversaciones de este equipo.
+Abre **Proveedores y modelos** en Regravity y actívalo para Antigravity 2.36.0 en Windows x64:
+
+- **Cuentas de Google y suscripción de ChatGPT** — Inicia sesión en el navegador predeterminado o copia el enlace a otro navegador del equipo; todas las cuentas de Google comparten los proyectos y el historial local. En **Modelos**, selecciona los modelos de ChatGPT y aplícalos una vez para alternarlos en el chat. Para planificar con Neon y ejecutar con GPT, activa la opción de ejecutor Orchestrator antes de aplicar (requiere acceso a Orchestrator en tu cuenta de Google).
+- **Servicios personalizados compatibles con OpenAI** — En **Proveedores → Servicios personalizados**, introduce nombre y URL base API, y añade una clave API solo si el servicio requiere autenticación (déjala en blanco para servicios sin autenticación); elige **Chat Completions** (predeterminado) o **Responses** (las pasarelas locales como Magpie admiten URLs locales como `http://127.0.0.1:3425/v1`). En **Modelos** obtén la lista o añade un ID exacto y selecciona chips entre servicios; en **Ajustes del modelo** puedes probar texto y herramientas o definir la ventana de contexto (vacío usa el valor del proveedor; 8.192 tokens por defecto).
+- **Interruptores independientes, modo rápido y privacidad** — ChatGPT y cada servicio personalizado tienen interruptores separados; un servicio nuevo empieza desactivado y pasa a pendiente al elegir su primer modelo: pulsa **Aplicar y reiniciar** para activarlo o **Descartar cambios** para descartar los cambios pendientes. Al desactivarlo se ocultan sus modelos manteniendo cuentas, claves, selecciones y el ajuste de ejecutor GPT. En modelos ChatGPT compatibles, haz clic en el rayo junto al nombre para alternar el **modo rápido** (contorno = desactivado, sólido = activado; consume más cuota de suscripción; guardado por cuenta y modelo, independiente del nivel de razonamiento). También puedes ocultar datos de cuenta desde la cabecera.
+- **Envío de datos, cambio de cuenta y limpieza** — Al usar modelos de suscripción o servicios personalizados, el historial, código relevante y resultados de herramientas se envían a OpenAI o al punto de conexión elegido con su propia cuenta o clave. Cambiar de cuenta de ChatGPT pide confirmación y se aplica sin reiniciar (los resultados de herramientas en curso vuelven a la cuenta que los solicitó), mientras que cambiar de cuenta de Google usa **Cambiar y reiniciar**. Desactivar o restaurar conserva las entradas locales: elimina ChatGPT en Regravity para desconectarlo; la cuenta predeterminada de Google no se puede eliminar, solo los perfiles adicionales inactivos pueden quitarse en Regravity tras cerrar sesión en Antigravity y cambiar de perfil.
 
 ## Actualizaciones y CLI
 

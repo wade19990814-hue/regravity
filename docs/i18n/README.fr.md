@@ -2,7 +2,7 @@
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Icône Regravity">
   <h1>Regravity</h1>
   <p><em>Antigravity décolle ; Regravity le ramène dans votre langue et sous votre contrôle.</em></p>
-  <p>L’outil portable Regravity propose 18 packs de traduction pour <strong>Google Antigravity</strong> sous Windows, ainsi que des métriques de session, les quotas des modèles et un curseur d’effort de raisonnement. La fenêtre de configuration de Regravity est disponible en 19 langues.</p>
+  <p>L’outil portable Regravity enrichit <strong>Google Antigravity</strong> sous Windows avec 18 packs de traduction, métriques de session et quotas, curseur d’effort de raisonnement, changement de compte Google et modèles ChatGPT ou compatibles OpenAI. La fenêtre de configuration prend en charge 19 langues.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Télécharger la dernière version de Regravity pour Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versions sur GitHub"></a>
@@ -31,7 +31,8 @@
 - **18 packs de traduction, sans toucher à vos chats** — Traduit réglages, commandes du chat, menus de modèles, menus natifs et confirmations de fermeture (`zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`) sans modifier vos messages ni vos saisies.
 - **Métriques de session et quotas** *(facultatif)* — Ajoute un anneau près du sélecteur de modèle pour consulter quotas restants, heures locales de réinitialisation, contexte utilisé, débit moyen, taux de cache et délai avant le premier jeton.
 - **Curseur d’effort de raisonnement** *(facultatif)* — Intègre un curseur capsule dans le sélecteur de modèles pour les modèles compatibles.
-- **Modulaire et réversible à l’octet près** — Les deux interrupteurs fonctionnent indépendamment et avec l’interface anglaise d’origine. Restaurez la version officielle depuis une sauvegarde intacte de la même version d’Antigravity à tout moment.
+- **Fournisseurs et modèles** *(facultatif)* — Changement de compte Google avec historique local partagé, modèles d’abonnement ChatGPT (mode rapide et exécution Orchestrator inclus) ou services personnalisés compatibles OpenAI directement dans le chat.
+- **Modulaire et réversible à l’octet près** — Chaque option fonctionne indépendamment et avec l’interface anglaise d’origine. Restaurez la version officielle depuis une sauvegarde intacte de la même version d’Antigravity à tout moment.
 
 ## Démarrage rapide
 
@@ -92,7 +93,12 @@ Activez **Curseur d’effort de raisonnement** (`思考强度滑块`) et appliqu
 
 ### Fournisseurs et modèles
 
-Dans une version de Regravity compilée depuis cette branche, ouvrez **Fournisseurs et modèles** et activez la fonction pour Antigravity 2.36.0 sous Windows x64. Pour ajouter un compte Google ou ChatGPT, ouvrez le navigateur par défaut ou copiez le lien de connexion dans un autre navigateur de cet ordinateur. Cochez les modèles souhaités et appliquez votre sélection en une fois. Après le redémarrage, vous pourrez changer de modèle dans le menu de conversation d’Antigravity. Si votre compte Google a accès à Orchestrator, vous pouvez confier la planification à Neon et l’exécution à GPT. Tous les comptes Google partagent les projets et l’historique des conversations de cet ordinateur.
+Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour Antigravity 2.36.0 sous Windows x64 :
+
+- **Comptes Google et abonnement ChatGPT** — Connectez-vous via le navigateur par défaut ou copiez le lien vers un autre navigateur de cet ordinateur ; tous les comptes Google partagent les projets et l’historique locaux. Dans **Modèles**, cochez les modèles ChatGPT souhaités et appliquez une fois pour les choisir dans le chat. Pour planifier avec Neon et exécuter avec GPT, activez l’option d’exécuteur Orchestrator avant d’appliquer (nécessite l’accès Orchestrator sur votre compte Google).
+- **Services personnalisés compatibles OpenAI** — Dans **Fournisseurs → Services personnalisés**, saisissez le nom et l’URL de base API, ainsi qu’une clé API uniquement si le service exige une authentification (laissez vide sans authentification), puis choisissez **Chat Completions** (par défaut) ou **Responses** (les passerelles locales comme Magpie acceptent une URL locale telle que `http://127.0.0.1:3425/v1`). Dans **Modèles**, récupérez la liste ou ajoutez un ID exact ; dans **Réglages du modèle**, testez le texte et les outils ou définissez la fenêtre de contexte (vide = valeur du fournisseur, 8 192 jetons par défaut).
+- **Interrupteurs indépendants, mode rapide et confidentialité** — ChatGPT et chaque service personnalisé disposent d’interrupteurs séparés ; un nouveau service est désactivé par défaut et passe en attente dès le premier modèle sélectionné : cliquez sur **Appliquer et redémarrer** pour activer les changements ou sur **Annuler les modifications** pour les abandonner. La désactivation masque les modèles tout en conservant comptes, clés, sélections et réglage d’exécuteur GPT. Pour les modèles ChatGPT compatibles, cliquez sur l’éclair à côté du nom pour activer le **mode rapide** (contour = inactif, plein = actif ; consomme davantage de quota d’abonnement ; mémorisé par compte et modèle, indépendant de l’effort de raisonnement). Le masquage des informations de compte est disponible dans l’en-tête.
+- **Données, changement de compte et nettoyage** — L’utilisation de modèles d’abonnement ou de services personnalisés envoie l’historique, le code pertinent et les résultats d’outils à OpenAI ou au point de terminaison choisi avec son propre compte/clé. Changer de compte ChatGPT demande confirmation et s’applique sans redémarrer (les résultats d’outils en cours retournent au compte demandeur), tandis que changer de compte Google passe par **Changer et redémarrer**. La désactivation ou la restauration conserve les entrées locales : supprimez ChatGPT dans Regravity pour le déconnecter ; le compte Google par défaut ne peut pas être supprimé — seuls les profils supplémentaires inactifs peuvent être retirés dans Regravity après déconnexion dans Antigravity et changement de profil.
 
 ## Mises à jour et CLI
 

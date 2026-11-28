@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Regravity simgesi">
   <h1>Regravity</h1>
-  <p><strong>Google Antigravity</strong> için taşınabilir Windows aracı. Arayüzü çevirir, oturum ölçümlerini ve model kotalarını gösterir, düşünme düzeyini ayarlamanızı sağlar. Antigravity için 18 çeviri paketi sunar. Regravity ayar penceresi 19 dili destekler.</p>
+  <p><strong>Google Antigravity</strong> için taşınabilir Windows aracı: 18 çeviri paketi, oturum ölçümleri ve model kotaları, düşünme düzeyi kaydırıcısı, Google hesap değiştirme ve ChatGPT veya OpenAI uyumlu modeller. Ayar penceresi 19 dili destekler.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Windows x64 için son kararlı sürümü indir"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub sürümleri"></a>
@@ -49,14 +49,19 @@ Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **Vi
 
 - Regravity’yi güncelledikten sonra yeni çeviriler için **Reapply** düğmesine tıklayın. Antigravity güncellemesinden sonra çeviriler kaybolursa desteklenen sürümü kontrol edip ayarlarınızı yeniden uygulayın.
 - Üstteki **···** menüsünde mavi nokta görürseniz yeni sürüm vardır. **Check for updates** ile elle kontrol edebilir, otomatik kontrolü **About** bölümünden kapatabilirsiniz. v4.2.3 veya daha eski bir sürüm kullanıyorsanız yeni `regravity.exe` dosyasını elle indirin; ayarlarınız korunur.
-- Orijinal İngilizce arayüze dönmek ve iki ek özelliği kaldırmak için Antigravity’yi kapatıp **··· → Restore original** seçeneğini onaylayın.
+- Orijinal İngilizce sürüme dönmek için Antigravity’yi kapatıp **··· → Restore original** seçeneğini onaylayın.
 
 > [!IMPORTANT]
 > İlk uygulamada oluşturulan `resources/app.asar.clean-backup` dosyasını saklayın.
 
 ### Sağlayıcılar ve modeller
 
-Bu daldan derlenen Regravity sürümünde **Sağlayıcılar ve modeller** bölümünü açıp Windows x64 için Antigravity 2.36.0 kurulumunda özelliği etkinleştirin. Google veya ChatGPT hesabı eklerken varsayılan tarayıcıyı açabilir veya giriş bağlantısını bu bilgisayardaki başka bir tarayıcıya kopyalayabilirsiniz. Kullanmak istediğiniz modelleri işaretleyip seçiminizi bir kez uygulayın. Yeniden başlatmanın ardından Antigravity sohbet menüsünden model değiştirebilirsiniz. Google hesabınızın Orchestrator erişimi varsa planlamayı Neon’a, yürütmeyi GPT’ye verebilirsiniz. Tüm Google hesapları bu bilgisayardaki projeleri ve sohbet geçmişini paylaşır.
+Regravity’de **Sağlayıcılar ve modeller** bölümünü açıp Windows x64 için Antigravity 2.36.0 kurulumunda özelliği etkinleştirin:
+
+- **Google hesapları ve ChatGPT aboneliği** — Varsayılan tarayıcıyla giriş yapın veya bağlantıyı başka bir tarayıcıya kopyalayın; tüm Google hesapları yerel projeleri ve sohbet geçmişini paylaşır. **Modeller** altında ChatGPT modellerini seçip bir kez uygulayın; Orchestrator erişimi olan Google hesaplarıyla Neon planlama + GPT yürütme seçeneğini etkinleştirebilirsiniz.
+- **Özel OpenAI uyumlu servisler** — **Sağlayıcılar → Özel hizmetler** altında ad ve API taban URL’si girin, servis kimlik doğrulama gerektiriyorsa anahtar ekleyin (kimlik doğrulamasız servisler için boş bırakılabilir); **Chat Completions** (varsayılan) veya **Responses** seçin (Magpie gibi yerel ağ geçitleri `http://127.0.0.1:3425/v1` kullanabilir). Model listesini çekin veya ID ekleyin; **Model ayarları** ile metin/araç testi yapın veya bağlam penceresini ayarlayın (varsayılan 8.192 token).
+- **Bağımsız anahtarlar, Hızlı mod ve gizlilik** — ChatGPT ve her özel servis ayrı anahtara sahiptir. Yeni eklenen servis kapalı başlar ve ilk modeli seçildiğinde beklemede görünür; etkinleştirmek için **Uygula ve yeniden başlat**a tıklayın, bekleyen değişiklikleri atmak için **Değişiklikleri iptal et**i seçin. Kapatmak hesapları, anahtarları ve seçimleri koruyarak modelleri gizler. Desteklenen ChatGPT modellerinde adın yanındaki şimşek simgesi **Hızlı mod**u değiştirir (daha fazla abonelik kotası harcar; hesap ve modele göre kaydedilir). Üst çubuktan hesap bilgilerini gizleyebilirsiniz.
+- **Veri yönlendirme, hesap değiştirme ve temizleme** — Abonelik veya özel servis kullanıldığında sohbet geçmişi, kod ve araç sonuçları ilgili hesap/anahtar ile OpenAI’a veya seçilen servise gönderilir. ChatGPT hesabı değiştirmek onay ister ve yeniden başlatmadan uygulanır (bekleyen araç sonuçları isteği yapan hesaba döner); Google hesabı değiştirmek ise **Değiştir ve yeniden başlat** ile yapılır. Devre dışı bırakma veya geri yükleme yerel kayıtları korur: ChatGPT bağlantısını kesmek için Regravity’den kaldırın; varsayılan Google hesabı kaldırılamaz, yalnızca etkin olmayan ek Google profilleri Antigravity’de çıkış yapıp başka profile geçtikten sonra Regravity’den kaldırılabilir.
 
 ## PowerShell
 

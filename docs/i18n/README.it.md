@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Icona di Regravity">
   <h1>Regravity</h1>
-  <p>Strumento portatile per Windows che traduce Google Antigravity e aggiunge metriche della sessione, quote dei modelli e un cursore per il livello di ragionamento. Per Antigravity sono disponibili 18 pacchetti di traduzione. La finestra delle impostazioni di Regravity supporta 19 lingue.</p>
+  <p>Strumento portatile per Windows per <strong>Google Antigravity</strong>: 18 pacchetti di traduzione, metriche della sessione e quote, cursore del livello di ragionamento, cambio account Google e modelli ChatGPT o servizi compatibili con OpenAI. La finestra delle impostazioni supporta 19 lingue.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Scarica la versione stabile per Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versioni su GitHub"></a>
@@ -42,14 +42,19 @@ Nei modelli compatibili il cursore compare sopra la voce relativa all’utilizzo
 
 - Dopo un aggiornamento di Regravity, premi **Applica di nuovo** per utilizzare le nuove traduzioni. Se un aggiornamento di Antigravity rimuove le personalizzazioni, controlla la compatibilità e riapplica le impostazioni.
 - Un punto blu sul menu **···** segnala un aggiornamento. Puoi controllare manualmente dallo stesso menu o disattivare i controlli automatici in **Informazioni**. Con v4.2.3 o precedenti scarica manualmente il nuovo `regravity.exe`.
-- Per tornare all’inglese originale e rimuovere le due funzioni, esci da Antigravity e scegli **··· → Ripristina versione originale**.
+- Per ripristinare la versione originale ufficiale, esci da Antigravity e scegli **··· → Ripristina versione originale**.
 
 > [!IMPORTANT]
 > Conserva la copia `resources/app.asar.clean-backup` creata alla prima applicazione: serve per ripristinare l’originale.
 
 ### Fornitori e modelli
 
-Nella versione di Regravity compilata da questo ramo, apri **Fornitori e modelli** e attiva la funzione per Antigravity 2.36.0 su Windows x64. Per aggiungere un account Google o ChatGPT, apri il browser predefinito o copia il link di accesso in un altro browser su questo computer. Spunta i modelli che vuoi usare e applica la selezione una sola volta. Dopo il riavvio puoi cambiarli dal menu della chat di Antigravity. Se il tuo account Google ha accesso a Orchestrator, puoi affidare la pianificazione a Neon e l’esecuzione a GPT. Tutti gli account Google condividono i progetti locali e la cronologia delle conversazioni.
+Apri **Fornitori e modelli** in Regravity e attiva la funzione per Antigravity 2.36.0 su Windows x64:
+
+- **Account Google e abbonamento ChatGPT** — Accedi dal browser predefinito o copia il link in un altro browser su questo PC; tutti gli account Google condividono progetti e cronologia locali. In **Modelli**, seleziona i modelli ChatGPT e applica una volta per cambiarli in chat. Con accesso Orchestrator sul tuo account Google puoi abilitare l’esecuzione GPT (pianificazione con Neon, esecuzione con GPT).
+- **Servizi personalizzati compatibili con OpenAI** — In **Fornitori → Servizi personalizzati**, inserisci nome e URL base API, e aggiungi una chiave API solo se il servizio richiede autenticazione (lascia vuoto senza autenticazione), scegliendo **Chat Completions** (predefinito) o **Responses** (gateway locali come Magpie supportano URL come `http://127.0.0.1:3425/v1`). Recupera l’elenco o aggiungi un ID modello; in **Impostazioni modello** puoi testare testo/strumenti e impostare la finestra di contesto (predefinita 8.192 token).
+- **Interruttori indipendenti, modalità rapida e privacy** — ChatGPT e ogni servizio personalizzato hanno interruttori separati. Un nuovo servizio parte disattivato e passa in sospeso alla scelta del primo modello: premi **Applica e riavvia** per attivarlo oppure **Annulla modifiche** per scartare le modifiche in sospeso. Disattivarlo nasconde i modelli conservando account, chiavi, selezioni e impostazione GPT Executor. Sui modelli ChatGPT supportati, fai clic sul fulmine accanto al nome per attivare la **modalità rapida** (consuma più quota dell’abbonamento; salvata per account e modello, indipendente dal livello di ragionamento). È disponibile il mascheramento dei dati account nell’intestazione.
+- **Invio dati, cambio account e pulizia** — Usando modelli in abbonamento o servizi personalizzati, cronologia, codice rilevante e risultati degli strumenti vengono inviati a OpenAI o all’endpoint scelto con il rispettivo account/chiave. Il cambio di account ChatGPT chiede conferma e si applica senza riavviare (i risultati degli strumenti in corso tornano all’account richiedente), mentre il cambio di account Google usa **Cambia e riavvia**. Disattivazione o ripristino mantengono le voci locali: rimuovi ChatGPT in Regravity per scollegarlo; l’account Google predefinito non può essere rimosso, solo i profili Google aggiuntivi non attivi possono essere rimossi in Regravity dopo aver effettuato il logout in Antigravity e cambiato profilo.
 
 ## PowerShell
 

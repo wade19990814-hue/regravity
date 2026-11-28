@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Ikona Regravity">
   <h1>Regravity</h1>
-  <p>Przenośne narzędzie dla Windows do tłumaczenia Google Antigravity. Dodaje statystyki sesji i suwak poziomu rozumowania. Antigravity ma 18 pakietów tłumaczeń, a okno ustawień Regravity obsługuje 19 języków.</p>
+  <p>Przenośne narzędzie dla Windows do <strong>Google Antigravity</strong>: 18 pakietów tłumaczeń, statystyki sesji i limity modeli, suwak poziomu rozumowania, przełączanie kont Google oraz modele ChatGPT i usługi zgodne z OpenAI. Okno ustawień obsługuje 19 języków.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Pobierz wydanie stabilne dla Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Wydania na GitHubie"></a>
@@ -40,13 +40,18 @@ Jeśli model obsługuje kilka poziomów rozumowania, nad informacją o wykorzyst
 
 - Po aktualizacji Regravity kliknij **Zastosuj ponownie**, aby wczytać nowe tłumaczenia. Jeśli aktualizacja Antigravity usunie zmiany, sprawdź zgodność i zastosuj ustawienia ponownie.
 - Niebieska kropka przy menu **···** oznacza dostępną aktualizację. W tym menu można ręcznie sprawdzić aktualizacje, a w oknie **O programie** wyłączyć sprawdzanie automatyczne. W przypadku wersji v4.2.3 lub starszej pobierz nowy plik `regravity.exe` ręcznie.
-- Aby przywrócić oryginalny angielski interfejs i usunąć obie funkcje, zamknij Antigravity i wybierz **··· → Przywróć oryginał**.
+- Aby przywrócić oryginalną wersję aplikacji, zamknij Antigravity i wybierz **··· → Przywróć oryginał**.
 
 > Zachowaj kopię `resources/app.asar.clean-backup` utworzoną przy pierwszym zastosowaniu zmian. Regravity używa jej do przywrócenia oryginalnej aplikacji.
 
 ### Dostawcy i modele
 
-W wersji Regravity zbudowanej z tej gałęzi otwórz **Dostawcy i modele** i włącz tę funkcję dla Antigravity 2.36.0 w systemie Windows x64. Podczas dodawania konta Google lub ChatGPT możesz otworzyć domyślną przeglądarkę albo skopiować link do logowania do innej przeglądarki na tym komputerze. Zaznacz potrzebne modele i zatwierdź je razem. Po ponownym uruchomieniu możesz je zmieniać w menu czatu Antigravity. Jeśli Twoje konto Google ma dostęp do Orchestratora, możesz powierzyć planowanie modelowi Neon, a wykonanie modelowi GPT. Wszystkie konta Google korzystają z tych samych lokalnych projektów i historii rozmów.
+Otwórz **Dostawcy i modele** w Regravity i włącz tę funkcję dla Antigravity 2.36.0 w systemie Windows x64:
+
+- **Konta Google i subskrypcja ChatGPT** — Zaloguj się w domyślnej przeglądarce lub skopiuj link do innej przeglądarki na tym komputerze; wszystkie konta Google współdzielą lokalne projekty i historię rozmów. Wybierz modele ChatGPT w **Modele** i zastosuj raz, aby przełączać je na czacie. Przy dostępie do Orchestratora na koncie Google możesz włączyć wykonawcę GPT (planowanie w Neon, wykonanie w GPT).
+- **Własne usługi zgodne z OpenAI** — W **Dostawcy → Usługi niestandardowe** podaj nazwę i bazowy URL API, a klucz API dodaj tylko wtedy, gdy usługa wymaga uwierzytelniania (można zostawić puste dla usług bez uwierzytelniania), wybierając **Chat Completions** (domyślnie) lub **Responses** (lokalne bramy jak Magpie obsługują np. `http://127.0.0.1:3425/v1`). Pobierz listę lub dodaj ID modelu; w sekcji **Ustawienia modelu** możesz przetestować tekst/narzędzia i ustawić okno kontekstu (domyślnie 8 192 tokeny).
+- **Niezależne przełączniki, tryb szybki i prywatność** — ChatGPT i każda własna usługa mają osobne przełączniki. Nowa usługa jest domyślnie wyłączona i po wybraniu pierwszego modelu przechodzi w stan oczekiwania: kliknij **Zastosuj i uruchom ponownie**, aby ją włączyć, lub **Odrzuć zmiany**, aby odrzucić oczekujące zmiany. Wyłączenie ukrywa modele z zachowaniem kont, kluczy i wyborów. W obsługiwanych modelach ChatGPT ikona błyskawicy obok nazwy przełącza **tryb szybki** (zużywa więcej limitu subskrypcji; zapisywany osobno dla konta i modelu, niezależnie od poziomu rozumowania). W nagłówku można ukryć dane kont.
+- **Przesyłanie danych, zmiana konta i czyszczenie** — Używanie modeli subskrypcyjnych lub własnych usług wysyła historię, odpowiedni kod i wyniki narzędzi do OpenAI lub wybranego punktu końcowego z przypisanym kontem/kluczem. Zmiana konta ChatGPT wymaga potwierdzenia i działa bez ponownego uruchamiania (trwające wywołania narzędzi wracają do konta, które je zleciło), natomiast zmiana konta Google korzysta z przycisku **Przełącz i uruchom ponownie**. Wyłączenie lub przywrócenie zachowuje lokalne wpisy: usuń ChatGPT w Regravity; domyślnego konta Google nie można usunąć — usunąć w Regravity można tylko nieaktywne dodatkowe profile Google po wylogowaniu w Antigravity i przełączeniu profilu.
 
 ## PowerShell
 
