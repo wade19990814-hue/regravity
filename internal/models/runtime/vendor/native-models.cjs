@@ -163,6 +163,35 @@ function injectCatalogue(catalogue, connections, slotTable) {
   };
 }
 
+// The composer may show just the group name, or the model name with the
+// effort outside parentheses. Only use labels that identify a single group.
+function subscriptionPickerLabels(catalogue) {
+  const owners = new Map(), groups = new Map();
+  function register(label, owner) {
+    if (!label) return;
+    owners.set(label, owners.has(label) && owners.get(label) !== owner ? null : owner);
+  }
+  for (const [id,group] of Object.entries(catalogue?.groupedModels || {})) {
+    register(group.displayName,id);
+    for (const level of group.supportedThinkingLevels || []) {
+      groups.set(id + '-' + level.thinkingSuffix,id);
+      if (group.displayName && level.thinkingDisplayName) register(group.displayName + ' ' + level.thinkingDisplayName,id);
+    }
+  }
+  for (const [id,model] of Object.entries(catalogue?.models || {})) {
+    const owner = groups.get(id) || id;
+    register(model.displayName,owner);
+    register(model.displayName?.replace(/ \(([^()]+)\)$/, ' $1'),owner);
+  }
+  const labels = new Map();
+  for (const [label,owner] of owners) {
+    if (!owner?.startsWith(MODEL_PREFIX)) continue;
+    if (!labels.has(owner)) labels.set(owner,[]);
+    labels.get(owner).push(label);
+  }
+  return labels;
+}
+
 function resolveVariant(modelId, connections) {
   if (!externalModel(modelId)) return undefined;
   for (const connection of connections) {
@@ -181,5 +210,5 @@ function contextTokensOf(value) {
 }
 
 module.exports = {
-  DEFAULT_CONTEXT_TOKENS, CUSTOM_CONTEXT_TOKENS, MODEL_PREFIX, externalModel, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor,
+  DEFAULT_CONTEXT_TOKENS, CUSTOM_CONTEXT_TOKENS, MODEL_PREFIX, externalModel, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor, subscriptionPickerLabels,
 };

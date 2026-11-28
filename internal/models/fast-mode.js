@@ -31,13 +31,17 @@
   }
   function sync() {
     const triggers = [...document.querySelectorAll(selector)];
-    const ids = triggers.length && Object.keys(options).length
-      ? contextBridge.executeInMainWorld({func: selectedIds, args: [selector]}) : [];
+    let ids = [];
+    if (triggers.length && Object.keys(options).length) {
+      try { ids = contextBridge.executeInMainWorld({func: selectedIds, args: [selector]}); }
+      catch { /* The native trigger still carries its catalogue label. */ }
+    }
     for (const [trigger, button] of controls) {
       if (!triggers.includes(trigger)) { button.remove(); controls.delete(trigger); }
     }
     triggers.forEach((trigger, i) => {
-      const group = ids[i]?.match(/^regravity-chatgpt-[a-f0-9]{12}(?=-|$)/)?.[0];
+      const group = ids[i] ? ids[i].match(/^regravity-chatgpt-[a-f0-9]{12}(?=-|$)/)?.[0] :
+        Object.keys(options).find(id => options[id].labels?.includes(trigger.dataset.modelLabel));
       let button = controls.get(trigger);
       if (!Object.hasOwn(options, group)) {
         button?.remove(); controls.delete(trigger); return;
@@ -102,9 +106,12 @@
     document.head.append(style);
     const update = () => refresh().catch(() => {});
     ipcRenderer.on('regravity:speed-changed', update);
+    window.addEventListener('focus', update);
     new MutationObserver(records => {
+      if (!Object.keys(options).length && records.some(r => [...r.addedNodes].some(n =>
+        n.nodeType === 1 && (n.matches(selector) || n.querySelector(selector))))) { update(); return; }
       if (records.some(r => r.type === 'attributes' || [...r.addedNodes, ...r.removedNodes].some(n =>
-        n.nodeType === 1 && (n.matches(selector) || n.querySelector(selector))))) sync();
+        n.nodeType === 1 && (n.matches(selector + ',[data-regravity-fast]') || n.querySelector(selector))))) sync();
     }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['data-model-label']});
     update();
   }

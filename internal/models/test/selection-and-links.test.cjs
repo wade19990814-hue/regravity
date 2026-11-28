@@ -4,7 +4,16 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {selectModels, subscriptionModel} = require('../runtime/model-selection.cjs');
 const {deliverChatGPT, isGoogleLogin} = require('../runtime/login-links.cjs');
-const {SlotTable, injectCatalogue, resolveVariant} = require('../runtime/vendor/native-models.cjs');
+const {SlotTable, injectCatalogue, resolveVariant, subscriptionPickerLabels} = require('../runtime/vendor/native-models.cjs');
+
+test('label-only pickers identify subscription variants only when the served catalogue is unambiguous', () => {
+  const group = 'regravity-chatgpt-123456abcdef';
+  const catalogue = {groupedModels:{[group]:{displayName:'GPT-6.2 Sol',supportedThinkingLevels:[{thinkingSuffix:'high',thinkingDisplayName:'High'}]}},
+    models:{[group+'-high']:{displayName:'GPT-6.2 Sol (High)'}}};
+  assert.ok(subscriptionPickerLabels(catalogue).get(group).includes('GPT-6.2 Sol High'));
+  catalogue.models['regravity-custom-123456abcdef'] = {displayName:'GPT-6.2 Sol High'};
+  assert.ok(!subscriptionPickerLabels(catalogue).get(group).includes('GPT-6.2 Sol High'));
+});
 const {requestFor} = require('../runtime/vendor/responses.cjs');
 
 test('persisted selection accepts legacy subscription rows and rejects alternate destinations', () => {

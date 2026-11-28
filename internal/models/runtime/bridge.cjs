@@ -107,7 +107,7 @@ async function startBridge({ official, connections, slots, generate, send, recor
           const visible = new Set(merged.catalogue.agentModelSorts?.flatMap(sort => sort.groups?.[0]?.modelIds || []));
           const registered = new Set([...merged.variants].filter(([id]) => visible.has(id)).map(([, variant]) => variant.connectionId));
           res.writeHead(response.status, outgoing).end(JSON.stringify(merged.catalogue));
-          onCatalogue(rows.filter(row => registered.has(row.id)), registered.size < rows.length ? '部分所选模型未进入聊天菜单。' : '');
+          onCatalogue(rows.filter(row => registered.has(row.id)), registered.size < rows.length ? '部分所选模型未进入聊天菜单。' : '', merged.catalogue);
           record('catalogue', merged.variants.size);
         } catch (error) {
           onCatalogue([], '无法注册所选模型：' + error.message);

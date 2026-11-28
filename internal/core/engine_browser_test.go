@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regravity/internal/models"
 	"regexp"
 	"strings"
 	"sync"
@@ -195,6 +196,11 @@ func TestStatusSelectionInBrowser(t *testing.T) {
 
 func TestAccountManagementInSetupWindow(t *testing.T) {
 	runSetupBrowserChecks(t, "testdata/account-management.js")
+}
+
+func TestFastModeInComposer(t *testing.T) {
+	page := readTestFile(t, "testdata/fast-mode.html")
+	runBrowserChecks(t, strings.Replace(page, "/* PRELOAD */", models.FastPreload("zh-CN"), 1))
 }
 
 func TestAutoUpdateInBrowser(t *testing.T) {

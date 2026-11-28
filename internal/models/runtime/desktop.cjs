@@ -9,7 +9,7 @@ const { createHash, randomUUID } = require('node:crypto');
 const { createChatGPTAuth, CHATGPT_AUTH_ISSUER, OPENAI_API_BASE_URL, chatGPTRequestError } = require('./vendor/siwc.cjs');
 const { createChatGPTAccounts } = require('./vendor/siwc-accounts.cjs');
 const { googleProfiles } = require('./google-profiles.cjs');
-const { SlotTable, groupId } = require('./vendor/native-models.cjs');
+const { SlotTable, groupId, subscriptionPickerLabels } = require('./vendor/native-models.cjs');
 const { generateResponses } = require('./vendor/responses.cjs');
 const toolState = require('./tool-state.cjs');
 const { requestOpenAI } = require('./openai-network.cjs');
@@ -42,6 +42,7 @@ function warn(message) { warning = message; console.warn('Regravity:', message);
 let chatLogin, chatDelivery = '';
 let accounts, bridge, available = [], active = [], busy = false;
 let speedAccount, speedFile, fastModels = new Set();
+let pickerLabels = new Map();
 
 function chatFrame(frame) {
   if (!frame || frame.parent || !/^https:\/\/127\.0\.0\.1:\d+\//.test(frame.url)) return false;
@@ -52,7 +53,7 @@ function speedOptions() {
   if (!subscriptionEnabled()) return {};
   const selected = new Set(active.map(r => r.id));
   return Object.fromEntries(available.filter(r => r.supportsFast && selected.has(r.id)).map(r =>
-    [groupId(r), {enabled: fastModels.has(r.model), multiplier: r.speedMultiplier}]));
+    [groupId(r), {enabled: fastModels.has(r.model), multiplier: r.speedMultiplier, labels:pickerLabels.get(groupId(r)) || []}]));
 }
 function notifySpeed() {
   for (const win of BrowserWindow.getAllWindows()) {
@@ -362,9 +363,11 @@ async function endpoint(official, wsl) {
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
       slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record,
-      onCatalogue(rows,error) {
+      onCatalogue(rows,error,catalogue) {
         runningModels = rows.map(selectionKey);
         catalogueError = error;
+        pickerLabels = subscriptionPickerLabels(catalogue);
+        notifySpeed();
       } }).catch(error => {bridge = undefined; throw error;});
     const result = (await bridge).endpoint;
     bridgeReady = true;

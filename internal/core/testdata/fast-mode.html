@@ -1,0 +1,36 @@
+<!doctype html><html><head></head><body>
+<button data-testid="model-selector-trigger" data-model-label="GPT-6.2 Sol High">GPT-6.2 Sol 高</button>
+<script>
+const group = 'regravity-chatgpt-123456abcdef';
+const state = {enabled:false, multiplier:'2', labels:['GPT-6.2 Sol High']};
+let ready = false, selected = '', notified;
+const ipcRenderer = {
+  on(_, handler) { notified = handler; },
+  async invoke(_, id, enabled) {
+    if (id !== undefined) { check('toggle addresses the subscription group',id,group); state.enabled = enabled; }
+    return ready ? {[group]:state} : {};
+  }
+};
+const contextBridge = {executeInMainWorld:() => [selected]};
+(function(location,require) { /* PRELOAD */ })({origin:'https://127.0.0.1:1234'},() => ({ipcRenderer,contextBridge}));
+verify(async () => {
+  const trigger = document.querySelector('[data-testid]');
+  const bolt = () => document.querySelector('[data-regravity-fast]');
+  check('waits for the account catalogue',bolt(),null);
+  ready = true; await notified();
+  check('restored picker with only a label shows Fast',trigger.nextElementSibling,bolt());
+  check('available Fast starts off',bolt().getAttribute('aria-pressed'),'false');
+  bolt().click(); await settle();
+  check('click enables Fast without changing effort',bolt().getAttribute('aria-pressed'),'true');
+  check('catalogue multiplier is shown',bolt().querySelector('strong').textContent,'2 倍速度');
+  bolt().remove(); await settle();
+  check('native toolbar redraw restores the control',!!bolt(),true);
+  selected = 'regravity-custom-123456abcdef';
+  trigger.dataset.modelLabel = 'GPT-6.2 Sol High'; await settle();
+  check('a custom model with the same label has no subscription toggle',bolt(),null);
+  selected = ''; trigger.dataset.modelLabel = 'Gemini'; await settle();
+  check('a native model has no toggle',bolt(),null);
+  selected = group + '-high'; trigger.dataset.modelLabel = 'GPT-6.2 Sol 高'; await settle();
+  check('native identity works across display languages',bolt().getAttribute('aria-pressed'),'true');
+});
+</script></body></html>
