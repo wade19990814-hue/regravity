@@ -2,9 +2,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { createSiwcAuth } = require('./siwc.cjs');
+const { createChatGPTAuth } = require('./siwc.cjs');
 
-function createSiwcAccounts({ directory, encryption, createAuth = createSiwcAuth }) {
+function createChatGPTAccounts({ directory, encryption, createAuth = createChatGPTAuth }) {
   const indexFile = path.join(directory, 'chatgpt-accounts.json');
   const instances = new Map();
   const accountFile = id => path.join(directory, id === 'default' ? 'chatgpt-account.json' : `chatgpt-siwc-${id}.json`);
@@ -118,4 +118,4 @@ function createSiwcAccounts({ directory, encryption, createAuth = createSiwcAuth
   return { list, add, signIn, setActive, remove, current, forSubject, getAccessToken };
 }
 
-module.exports = { createSiwcAccounts };
+module.exports = { createChatGPTAccounts };

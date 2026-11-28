@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { googleProfiles } = require('../runtime/google-profiles.cjs');
-const { createSiwcAccounts } = require('../runtime/vendor/siwc-accounts.cjs');
+const { createChatGPTAccounts } = require('../runtime/vendor/siwc-accounts.cjs');
 
 function temp(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'regravity-account-test-'));
@@ -63,7 +63,7 @@ test('existing single ChatGPT login survives adding and switching a second accou
   const directory = temp(t);
   const legacy = path.join(directory, 'chatgpt-account.json');
   fs.writeFileSync(legacy, 'first');
-  const accounts = createSiwcAccounts({ directory, createAuth: ({ storageFile }) => ({
+  const accounts = createChatGPTAccounts({ directory, createAuth: ({ storageFile }) => ({
     getStatus: () => ({ status: 'connected', sharing: true }),
     getSubject: () => fs.readFileSync(storageFile, 'utf8'),
     signIn: async ({ onConnected }) => { fs.writeFileSync(storageFile, 'second'); await onConnected(); },
@@ -83,13 +83,13 @@ test('existing single ChatGPT login survives adding and switching a second accou
 });
 
 test('sign-out revokes a late rotation before reporting success', async t => {
-  const {createSiwcAuth} = require('../runtime/vendor/siwc.cjs');
+  const {createChatGPTAuth} = require('../runtime/vendor/siwc.cjs');
   const storageFile = path.join(temp(t), 'login.json'), issuer = 'https://accounts.example';
   const saved = {status:'connected', clientId:'client', subject:'first', scopes:['chatgpt.tokens.use.direct'],
     credentials:{accessToken:'old-access', refreshToken:'old-refresh', expiresAt:0}};
   fs.writeFileSync(storageFile, JSON.stringify({version:1, encrypted:Buffer.from(JSON.stringify(saved)).toString('base64')}));
   const sent = Promise.withResolvers(), response = Promise.withResolvers(), revoked = [];
-  const auth = createSiwcAuth({storageFile, issuer,
+  const auth = createChatGPTAuth({storageFile, issuer,
     encryption:{isAvailable:() => true, encrypt:s => Buffer.from(s), decrypt:b => b.toString()},
     fetch:async (url, options) => {
       if (url.endsWith('/openid-configuration')) return Response.json({issuer, authorization_endpoint:issuer+'/auth',

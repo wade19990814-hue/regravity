@@ -2,8 +2,9 @@
 
 const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, httpError } = require('./provider-wire.cjs');
 
-const { SIWC_RESOURCE_URL, formatSiwcError } = require('./siwc.cjs');
+const { OPENAI_API_BASE_URL, chatGPTRequestError } = require('./siwc.cjs');
 
+// Existing Antigravity conversations store this marker with their tool calls.
 const SIGNATURE_PREFIX = 'agy-openai-reasoning-v1:';
 
 function signatureFor(call, prefix) {
@@ -154,7 +155,7 @@ function requestFor(connection, request, effort, cache = {}) {
     input,
     store: false,
     stream: true,
-    // The AGY language server discards call IDs from tool results.
+    // The Antigravity language server discards call IDs from tool results.
     parallel_tool_calls: false,
     include: ['reasoning.encrypted_content'],
   };
@@ -233,17 +234,17 @@ async function emitCompleted(response, onChunk) {
 
 // Resolves with the provider's cache-write count, which has no Gemini usage field.
 async function generateResponses({ connection, request, signal, onChunk, reasoningEffort, cache, send = fetch }) {
-  const isSiwc = connection?.authType === 'siwc';
-  const url = (isSiwc ? SIWC_RESOURCE_URL : normalizeBaseUrl(connection?.baseUrl)) + '/responses';
+  const usesSubscription = connection?.authType === 'siwc';
+  const url = (usesSubscription ? OPENAI_API_BASE_URL : normalizeBaseUrl(connection?.baseUrl)) + '/responses';
   const payload = requestFor(connection, request, reasoningEffort, cache);
   const headers = { 'content-type': 'application/json', accept: 'text/event-stream' };
   if (connection.apiKey) headers.authorization = `Bearer ${connection.apiKey}`;
-  if (isSiwc && cache?.session) headers['session-id'] = cache.session;
+  if (usesSubscription && cache?.session) headers['session-id'] = cache.session;
   const response = await send(url, {
     method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error',
   });
   if (!response.ok) {
-    if (isSiwc) throw formatSiwcError(await response.json().catch(() => null), response.status);
+    if (usesSubscription) throw chatGPTRequestError(await response.json().catch(() => null), response.status);
     throw await httpError(response);
   }
   if (!response.body) throw new Error('The model provider returned an empty response');
@@ -263,7 +264,7 @@ async function generateResponses({ connection, request, signal, onChunk, reasoni
       completed = event.response;
       finished = true;
     } else if (event.type === 'response.failed' || event.type === 'error') {
-      if (isSiwc) throw formatSiwcError(event.response || event, response.status);
+      if (usesSubscription) throw chatGPTRequestError(event.response || event, response.status);
       // OpenAI has used several shapes for stream errors; fall back to the raw event.
       const error = event.error || event.response?.error || event;
       const detail = [error.code, error.message].filter(Boolean).join(': ') || JSON.stringify(event);

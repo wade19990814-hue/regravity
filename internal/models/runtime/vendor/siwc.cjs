@@ -5,9 +5,9 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const { once } = require('node:events');
 const { beginAuthFeedback } = require('../auth-feedback.cjs');
-const SIWC_ISSUER = 'https://auth.openai.com';
-const SIWC_RESOURCE_URL = 'https://api.openai.com/v1';
-const sharing = 'chatgpt.tokens.use.direct';
+const CHATGPT_AUTH_ISSUER = 'https://auth.openai.com';
+const OPENAI_API_BASE_URL = 'https://api.openai.com/v1';
+const subscriptionScope = 'chatgpt.tokens.use.direct';
 const grantErrors = new Set('invalid_grant invalid_refresh_token token_expired refresh_token_expired refresh_token_invalidated refresh_token_reused'.split(' '));
 const messages = {
   subscription_sharing_usage_limit_exceeded: 'ChatGPT 订阅共享额度已达上限，不会自动切换为 API 计费。',
@@ -23,7 +23,7 @@ const messages = {
   model_not_found: '此模型不可用，请重新获取订阅模型。',
 };
 const fail = (code, message) => Object.assign(new Error(message), { code });
-function formatSiwcError(body, status) {
+function chatGPTRequestError(body, status) {
   let value = body;
   for (let i = 0; i < 4; i++) {
     const next = value?.error ?? value?.detail;
@@ -50,7 +50,7 @@ function wait(promise, signal) {
     promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
   });
 }
-function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourceUrl = SIWC_RESOURCE_URL,
+function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSUER, resourceUrl = OPENAI_API_BASE_URL,
   redirectPort = 0, openBrowser, fetch: remote = (...args) => fetch(...args), now = Date.now, sendHostId = false }) {
   let epoch = 0, login, rotation, metadata, keys;
   const empty = { status: 'disconnected', scopes: [] };
@@ -81,7 +81,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
   }
   function getStatus() {
     const value = read();
-    return { status: value.status, sharing: value.status === 'connected' && Boolean(value.credentials) && value.scopes.includes(sharing),
+    return { status: value.status, sharing: value.status === 'connected' && Boolean(value.credentials) && value.scopes.includes(subscriptionScope),
       ...(value.identity ? { account: value.identity } : {}) };
   }
   async function json(url, init = {}, timeout = 15000) {
@@ -90,7 +90,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
     const response = await remote(url, { ...init, signal, redirect: 'error' });
     const result = await response.json().catch(() => null);
     signal.throwIfAborted();
-    if (!response.ok) throw formatSiwcError(result, response.status);
+    if (!response.ok) throw chatGPTRequestError(result, response.status);
     return result;
   }
   function discover() {
@@ -142,7 +142,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
     const scope = data?.scope ?? priorScopes?.join(' ');
     if (typeof scope !== 'string') throw bad();
     const scopes = scope.split(/\s+/).filter(Boolean);
-    if (!data.access_token && !refresh && !scopes.includes(sharing) && !scopes.includes('offline_access')) return { scopes };
+    if (!data.access_token && !refresh && !scopes.includes(subscriptionScope) && !scopes.includes('offline_access')) return { scopes };
     if (typeof data.access_token !== 'string' || !data.access_token || !/^bearer$/i.test(data.token_type) ||
         !Number.isFinite(data.expires_in) || data.expires_in <= 0 || !Number.isFinite(now() + data.expires_in * 1000) ||
         ((refresh || scopes.includes('offline_access')) && (typeof data.refresh_token !== 'string' || !data.refresh_token))) throw bad();
@@ -190,7 +190,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
         if (states.length !== 1 || received.length !== state.length || !crypto.timingSafeEqual(received, Buffer.from(state))) return res.writeHead(400).end('Invalid state');
         settled = true;
         finishPage = beginAuthFeedback(res, req.headers['accept-language']);
-        if (query.has('error')) return reject(formatSiwcError({ error: query.get('error') }));
+        if (query.has('error')) return reject(chatGPTRequestError({ error: query.get('error') }));
         const code = query.get('code'), clientId = query.get('client_id') ?? previous;
         if (!code || query.getAll('code').length !== 1 || query.getAll('client_id').length > 1 ||
             !/^[\w-]{1,200}$/.test(clientId || '') || clientId === 'dynamic_agent_client' || (previous && previous !== clientId)) {
@@ -207,7 +207,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
       const hostId = saved.hostId ?? `urn:uuid:${crypto.randomUUID()}`;
       if (sendHostId && !saved.hostId) write({ ...saved, hostId });
       url.search = new URLSearchParams({ client_id: previous || 'dynamic_agent_client', response_type: 'code', redirect_uri,
-        scope: `openid profile email offline_access resource.invoke ${sharing}`, resource: resourceUrl, state, nonce,
+        scope: `openid profile email offline_access resource.invoke ${subscriptionScope}`, resource: resourceUrl, state, nonce,
         code_challenge_method: 'S256', code_challenge: hash(verifier, 'base64url'),
         ...(!previous ? { agent_name_hint: 'Regravity' } : {}),
         ...(saved.identity?.email ? { login_hint: saved.identity.email } : {}),
@@ -243,7 +243,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
         task.revocationToken = next.credentials.refreshToken;
       }
       else {
-        if (!saved.credentials.refreshToken) throw formatSiwcError({ error: 'invalid_grant' });
+        if (!saved.credentials.refreshToken) throw chatGPTRequestError({ error: 'invalid_grant' });
         const data = await tokens({ grant_type: 'refresh_token', client_id: saved.clientId, refresh_token: saved.credentials.refreshToken }, AbortSignal.timeout(60000));
         if (typeof data.refresh_token === 'string') task.revocationToken = data.refresh_token;
         current(id);
@@ -278,7 +278,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
     current(id, signal);
     let saved = read();
     if (saved.status !== 'connected') throw new Error('请登录 ChatGPT。');
-    if (!saved.scopes.includes(sharing) || !saved.credentials) throw new Error('请重新授权并允许 ChatGPT 订阅共享。');
+    if (!saved.scopes.includes(subscriptionScope) || !saved.credentials) throw new Error('请重新授权并允许 ChatGPT 订阅共享。');
     const earliest = saved.credentials.earliestRefreshAt;
     const after = typeof earliest === 'number' ? earliest * 1000 : Date.parse(earliest);
     if (saved.pendingRefresh || (saved.credentials.expiresAt <= now() + 60000 && !(after > now()))) {
@@ -290,7 +290,7 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
       saved = await wait(rotation.promise, signal);
     }
     current(id, signal);
-    if (!saved.scopes.includes(sharing)) throw new Error('请重新授权并允许 ChatGPT 订阅共享。');
+    if (!saved.scopes.includes(subscriptionScope)) throw new Error('请重新授权并允许 ChatGPT 订阅共享。');
     if (saved.credentials.expiresAt <= now()) throw new Error('ChatGPT 授权暂无法刷新，请稍后重试。');
     return saved.credentials.accessToken;
   }
@@ -320,4 +320,4 @@ function createSiwcAuth({ storageFile, encryption, issuer = SIWC_ISSUER, resourc
   }
   return { signIn, signOut, getStatus, getSubject: () => read().subject, getAccessToken };
 }
-module.exports = { createSiwcAuth, SIWC_RESOURCE_URL, SIWC_ISSUER, formatSiwcError };
+module.exports = { createChatGPTAuth, OPENAI_API_BASE_URL, CHATGPT_AUTH_ISSUER, chatGPTRequestError };

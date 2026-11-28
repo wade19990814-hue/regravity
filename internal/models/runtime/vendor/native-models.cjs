@@ -14,7 +14,7 @@ const SLOT_FIRST = 1200;
 const SLOT_LAST = 1650;
 // A connection's context size is the point where the language server compacts the history.
 // The host compacts at maxTokens - max(maxOutputTokens, HOST_OUTPUT_RESERVE), so the catalogue
-// declares that much more. The macOS build lifts the host's 256K cap (scripts/bundle_context.py).
+// declares that much more.
 const DEFAULT_CONTEXT_TOKENS = 512000;
 const CUSTOM_CONTEXT_TOKENS = 8192;
 const MIN_CONTEXT_TOKENS = 2;
@@ -46,12 +46,12 @@ function variantsFor(connection) {
   // from two providers apart.
   const label = connection.displayName || connection.model;
   const efforts = reasoningVariants(connection).slice(1).map(option => option.effort);
-  const custom = connection.authType === 'custom';
-  const window = connection.contextTokens || (custom ? CUSTOM_CONTEXT_TOKENS : DEFAULT_CONTEXT_TOKENS);
-  const outputTokens = outputTokensFor(connection, window);
+  const isCustom = connection.authType === 'custom';
+  const contextWindow = connection.contextTokens || (isCustom ? CUSTOM_CONTEXT_TOKENS : DEFAULT_CONTEXT_TOKENS);
+  const outputTokens = outputTokensFor(connection, contextWindow);
   // A service reports its total window. Leave room for the reply when computing
   // the host's history-compaction threshold.
-  const base = { connectionId: connection.id, contextTokens: custom ? window - outputTokens : window, outputTokens };
+  const base = { connectionId: connection.id, contextTokens: isCustom ? contextWindow - outputTokens : contextWindow, outputTokens };
   if (!efforts.length) return { group, label, efforts, variants: [{ id: group, label, ...base }] };
   return {
     group, label, efforts, defaultEffort: efforts.includes(connection.defaultEffort) ? connection.defaultEffort

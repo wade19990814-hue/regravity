@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { createSiwcAuth } = require('../runtime/vendor/siwc.cjs');
-const { createSiwcAccounts } = require('../runtime/vendor/siwc-accounts.cjs');
+const { createChatGPTAuth } = require('../runtime/vendor/siwc.cjs');
+const { createChatGPTAccounts } = require('../runtime/vendor/siwc-accounts.cjs');
 
 test('browser confirms the saved account and distinguishes denial, identity-only and exchange failure', async t => {
   const issuer = 'https://issuer.example.test';
@@ -21,7 +21,7 @@ test('browser confirms the saved account and distinguishes denial, identity-only
     t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
     let nonce, page;
     const clientId = 'sample';
-    const accounts = createSiwcAccounts({directory, createAuth: options => createSiwcAuth({
+    const accounts = createChatGPTAccounts({directory, createAuth: options => createChatGPTAuth({
       ...options, issuer, encryption: {isAvailable: () => true, encrypt: Buffer.from, decrypt: data => data.toString()},
       openBrowser(target) {
         const params = new URL(target).searchParams;

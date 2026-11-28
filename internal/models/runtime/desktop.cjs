@@ -6,8 +6,8 @@ const path = require('node:path');
 const { startControl } = require('./control.cjs');
 const { prepareServer } = require('./server.cjs');
 const { createHash, randomUUID } = require('node:crypto');
-const { createSiwcAuth, SIWC_ISSUER, SIWC_RESOURCE_URL, formatSiwcError } = require('./vendor/siwc.cjs');
-const { createSiwcAccounts } = require('./vendor/siwc-accounts.cjs');
+const { createChatGPTAuth, CHATGPT_AUTH_ISSUER, OPENAI_API_BASE_URL, chatGPTRequestError } = require('./vendor/siwc.cjs');
+const { createChatGPTAccounts } = require('./vendor/siwc-accounts.cjs');
 const { googleProfiles } = require('./google-profiles.cjs');
 const { SlotTable, groupId } = require('./vendor/native-models.cjs');
 const { generateResponses } = require('./vendor/responses.cjs');
@@ -97,10 +97,10 @@ const ready = app.whenReady().then(async () => {
     onboarding = !!googleMode;
     googleDelivery = onboarding ? 'pending' : '';
   } catch { warn('无法读取 Google 账号配置。原文件保留于 ' + directory); }
-  accounts = createSiwcAccounts({ directory,
+  accounts = createChatGPTAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
       encrypt: s => safeStorage.encryptString(s), decrypt: b => safeStorage.decryptString(b) },
-    createAuth: options => createSiwcAuth({ ...options,
+    createAuth: options => createChatGPTAuth({ ...options,
     fetch: (url, options) => {
       const stage = new URL(url).pathname === '/.well-known/openid-configuration' ? '读取 OpenAI 登录配置'
         : options.method === 'POST' ? '提交 ChatGPT 授权请求' : '读取 OpenAI 身份验证密钥';
@@ -163,7 +163,7 @@ async function manage(action, value, signal) {
       chatLogin = new AbortController();
       chatDelivery = 'pending';
       const options = { signal: signal ? AbortSignal.any([signal, chatLogin.signal]) : chatLogin.signal, openBrowser: async url => {
-        await deliverChatGPT(url, mode, { issuer: SIWC_ISSUER, clipboard, shell });
+        await deliverChatGPT(url, mode, { issuer: CHATGPT_AUTH_ISSUER, clipboard, shell });
         chatDelivery = mode === 'copy' ? 'copied' : 'opened';
         record(mode === 'copy' ? 'authorization-link-copied' : 'authorization-browser-opened');
       }};
@@ -263,11 +263,11 @@ async function discover(timeout = 30000) {
   const signal = AbortSignal.timeout(timeout);
   const auth = accounts.current();
   const key = await auth.getAccessToken(signal);
-  const response = await requestOpenAI(send, SIWC_RESOURCE_URL + '/models', {
+  const response = await requestOpenAI(send, OPENAI_API_BASE_URL + '/models', {
     headers: { authorization: 'Bearer ' + key }, redirect: 'error', signal
   }, '获取 ChatGPT 模型列表', record);
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw formatSiwcError(body, response.status);
+  if (!response.ok) throw chatGPTRequestError(body, response.status);
   if (!Array.isArray(body?.models)) throw new Error('订阅服务返回了未知的模型目录格式');
   if (auth !== accounts.current()) return;
   if (auth !== speedAccount) {

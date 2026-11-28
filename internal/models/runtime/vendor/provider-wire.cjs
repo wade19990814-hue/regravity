@@ -79,7 +79,7 @@ function messagesFor(request) {
     if (item.role && item.role !== 'user' && item.role !== 'model') {
       throw new Error(`Unsupported message role: ${item.role}`);
     }
-    // The AGY language server sends tool results in model-role contents; Gemini pairs them by
+    // The Antigravity language server sends tool results in model-role contents; Gemini pairs them by
     // call, not by role, so results are matched wherever they appear.
     const parts = [];
     for (const part of item.parts || []) {
@@ -171,39 +171,6 @@ async function* sseData(body) {
   }
 }
 
-const CONNECT_RETRIES = 3;
-const CONNECT_RETRY_DELAY_MS = 1000;
-
-// The network error under undici's generic "fetch failed", e.g. "ECONNRESET: other side closed".
-function networkCause(error) {
-  const cause = error?.cause;
-  if (!cause) return '';
-  const code = cause.code || cause.name;
-  return [code, cause.message].filter(Boolean).filter((part, index, parts) => parts.indexOf(part) === index).join(': ');
-}
-
-// Sends a streaming request. A failure before any response arrives means the provider produced
-// nothing, so it is retried up to three times with doubling delays; once a response exists,
-// failures are never repeated here.
-async function postStream(url, init, { fetch: send = fetch, delay = CONNECT_RETRY_DELAY_MS } = {}) {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      return await send(url, init);
-    } catch (error) {
-      // Network failures carry a system or undici error code (ECONNRESET, ENOTFOUND,
-      // UND_ERR_SOCKET…); a refused redirect or bad URL has none and is never transient.
-      if (init.signal?.aborted || !(error instanceof TypeError) || typeof error.cause?.code !== 'string') throw error;
-      const cause = networkCause(error);
-      if (attempt > CONNECT_RETRIES) {
-        throw new Error(`${error.message}${cause ? ` (${cause})` : ''}，已自动重试 ${CONNECT_RETRIES} 次`, { cause: error });
-      }
-      console.error(`[agy-lab] Model request failed before a response${cause ? ` (${cause})` : ''}; retry ${attempt}/${CONNECT_RETRIES}.`);
-      await new Promise(resolve => setTimeout(resolve, delay * 2 ** (attempt - 1)));
-      if (init.signal?.aborted) throw error;
-    }
-  }
-}
-
 // Builds an error that keeps the provider's own explanation, which is needed to act on it.
 async function httpError(response) {
   let detail = '';
@@ -223,4 +190,4 @@ function responseChunk(parts, finishReason) {
   return { candidates: [candidate] };
 }
 
-module.exports = { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, httpError, postStream };
+module.exports = { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, httpError };
