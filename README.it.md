@@ -47,6 +47,10 @@ Nei modelli compatibili il cursore compare sopra la voce relativa all’utilizzo
 > [!IMPORTANT]
 > Conserva la copia `resources/app.asar.clean-backup` creata alla prima applicazione: serve per ripristinare l’originale.
 
+### Account e modelli
+
+Nella versione di Regravity compilata da questo ramo, apri **Account e modelli** e attiva la funzione per Antigravity 2.36.0 su Windows x64. Per aggiungere un account Google o ChatGPT, apri il browser predefinito o copia il link di accesso in un altro browser su questo computer. Spunta i modelli che vuoi usare e applica la selezione una sola volta. Dopo il riavvio puoi cambiarli dal menu della chat di Antigravity. Se il tuo account Google ha accesso a Orchestrator, puoi affidare la pianificazione a Neon e l’esecuzione a GPT. Tutti gli account Google condividono i progetti locali e la cronologia delle conversazioni.
+
 ## PowerShell
 
 Esegui i comandi dalla cartella di `regravity.exe`.

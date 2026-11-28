@@ -54,6 +54,10 @@ Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **Vi
 > [!IMPORTANT]
 > İlk uygulamada oluşturulan `resources/app.asar.clean-backup` dosyasını saklayın.
 
+### Hesaplar ve modeller
+
+Bu daldan derlenen Regravity sürümünde **Hesaplar ve modeller** bölümünü açıp Windows x64 için Antigravity 2.36.0 kurulumunda özelliği etkinleştirin. Google veya ChatGPT hesabı eklerken varsayılan tarayıcıyı açabilir veya giriş bağlantısını bu bilgisayardaki başka bir tarayıcıya kopyalayabilirsiniz. Kullanmak istediğiniz modelleri işaretleyip seçiminizi bir kez uygulayın. Yeniden başlatmanın ardından Antigravity sohbet menüsünden model değiştirebilirsiniz. Google hesabınızın Orchestrator erişimi varsa planlamayı Neon’a, yürütmeyi GPT’ye verebilirsiniz. Tüm Google hesapları bu bilgisayardaki projeleri ve sohbet geçmişini paylaşır.
+
 ## PowerShell
 
 Komutları `regravity.exe` dosyasının bulunduğu klasörde çalıştırın.

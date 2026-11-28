@@ -90,6 +90,10 @@ Ative **Controle de esforço de raciocínio** (`思考强度滑块`) e aplique a
   <sub>Nível padrão (Alto) e nível máximo em destaque diretamente no menu de modelos.</sub>
 </p>
 
+### Contas e modelos
+
+Na versão do Regravity compilada a partir desta branch, abra **Contas e modelos** e habilite o recurso para o Antigravity 2.36.0 no Windows x64. Ao adicionar uma conta do Google ou do ChatGPT, abra o navegador padrão ou copie o link de login para outro navegador neste computador. Marque os modelos desejados e aplique a seleção uma vez. Após reiniciar, alterne entre eles no menu do chat do Antigravity. Se a conta do Google tiver acesso ao Orchestrator, você pode usar o Neon para planejar e o GPT para executar. Todas as contas do Google compartilham os projetos e o histórico de conversas deste computador.
+
 ## Atualizações e CLI
 
 ### Atualizações

@@ -44,6 +44,10 @@ Jeśli model obsługuje kilka poziomów rozumowania, nad informacją o wykorzyst
 
 > Zachowaj kopię `resources/app.asar.clean-backup` utworzoną przy pierwszym zastosowaniu zmian. Regravity używa jej do przywrócenia oryginalnej aplikacji.
 
+### Konta i modele
+
+W wersji Regravity zbudowanej z tej gałęzi otwórz **Konta i modele** i włącz tę funkcję dla Antigravity 2.36.0 w systemie Windows x64. Podczas dodawania konta Google lub ChatGPT możesz otworzyć domyślną przeglądarkę albo skopiować link do logowania do innej przeglądarki na tym komputerze. Zaznacz potrzebne modele i zatwierdź je razem. Po ponownym uruchomieniu możesz je zmieniać w menu czatu Antigravity. Jeśli Twoje konto Google ma dostęp do Orchestratora, możesz powierzyć planowanie modelowi Neon, a wykonanie modelowi GPT. Wszystkie konta Google korzystają z tych samych lokalnych projektów i historii rozmów.
+
 ## PowerShell
 
 Uruchom polecenia z folderu zawierającego `regravity.exe`.

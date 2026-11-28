@@ -90,6 +90,10 @@ Activez **Curseur d’effort de raisonnement** (`思考强度滑块`) et appliqu
   <sub>Palier standard (Élevé) et niveau maximal mis en évidence directement dans le menu des modèles.</sub>
 </p>
 
+### Comptes et modèles
+
+Dans une version de Regravity compilée depuis cette branche, ouvrez **Comptes et modèles** et activez la fonction pour Antigravity 2.36.0 sous Windows x64. Pour ajouter un compte Google ou ChatGPT, ouvrez le navigateur par défaut ou copiez le lien de connexion dans un autre navigateur de cet ordinateur. Cochez les modèles souhaités et appliquez votre sélection en une fois. Après le redémarrage, vous pourrez changer de modèle dans le menu de conversation d’Antigravity. Si votre compte Google a accès à Orchestrator, vous pouvez confier la planification à Neon et l’exécution à GPT. Tous les comptes Google partagent les projets et l’historique des conversations de cet ordinateur.
+
 ## Mises à jour et CLI
 
 ### Mises à jour

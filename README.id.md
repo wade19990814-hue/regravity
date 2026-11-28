@@ -44,6 +44,10 @@ Pada model yang mendukungnya, penggeser muncul di atas informasi penggunaan dala
 
 > Simpan cadangan `resources/app.asar.clean-backup` yang dibuat saat perubahan pertama kali diterapkan. Regravity membutuhkannya untuk memulihkan aplikasi asli.
 
+### Akun dan model
+
+Di Regravity yang dibangun dari cabang ini, buka **Akun dan model** dan aktifkan fitur ini untuk Antigravity 2.36.0 di Windows x64. Saat menambahkan akun Google atau ChatGPT, buka peramban bawaan atau salin tautan masuk ke peramban lain di komputer ini. Centang model yang diinginkan dan terapkan pilihan sekali. Setelah memulai ulang, Anda dapat berganti model melalui menu percakapan Antigravity. Jika akun Google Anda memiliki akses ke Orchestrator, Anda dapat memilih Neon untuk perencanaan dan GPT untuk pelaksanaan. Semua akun Google menggunakan proyek dan riwayat percakapan yang sama di komputer ini.
+
 ## PowerShell
 
 Jalankan perintah berikut dari folder `regravity.exe`.

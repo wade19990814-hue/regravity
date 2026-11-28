@@ -90,6 +90,10 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
   <sub>Reguläre Stufe (Hoch) und hervorgehobene Maximalstufe direkt in der Modellauswahl.</sub>
 </p>
 
+### Konten und Modelle
+
+Öffne in einer aus diesem Branch erstellten Regravity-Version **Konten und Modelle** und aktiviere die Funktion für Antigravity 2.36.0 unter Windows x64. Beim Hinzufügen eines Google- oder ChatGPT-Kontos kannst du den Standardbrowser öffnen oder den Anmeldelink in einen anderen Browser auf diesem Computer kopieren. Markiere die gewünschten Modelle und übernimm die Auswahl einmal. Nach dem Neustart wechselst du direkt im Chat von Antigravity zwischen ihnen. Hat dein Google-Konto Zugriff auf Orchestrator, kann Neon die Planung und GPT die Ausführung übernehmen. Alle Google-Konten nutzen dieselben lokalen Projekte und denselben Gesprächsverlauf.
+
 ## Updates & CLI
 
 ### Updates

@@ -87,6 +87,10 @@
   <sub>常规档位（高）与高亮最高档位（极高），直接在模型菜单中拖动切换。</sub>
 </p>
 
+### 账号与模型
+
+在本分支构建的 Regravity 中，打开 **账号与模型**，为 Windows x64 的 Antigravity 2.36.0 启用该功能。添加 Google 或 ChatGPT 账号时，可在默认浏览器登录，也可复制链接到本机其他浏览器。在 **模型** 中勾选多个订阅模型，一次应用并重启后，即可在 Antigravity 聊天的模型菜单中随时切换。Google 账号有 Orchestrator 权限时，可在 Antigravity 的模型设置中选 Neon 规划、GPT 执行。所有 Google 账号共用本机原有的项目和对话记录。
+
 ## 更新与命令行
 
 ### 更新说明

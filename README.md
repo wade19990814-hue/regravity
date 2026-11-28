@@ -90,6 +90,10 @@ Enable **Thinking effort slider** (`思考强度滑块`) and apply your changes.
   <sub>Standard detent (High) and highlighted maximum level (Max) directly inside the model menu.</sub>
 </p>
 
+### Accounts and models
+
+In a build from this branch, open **Accounts and models** in Regravity and enable it for Antigravity 2.36.0 on Windows x64. When adding a Google or ChatGPT account, open the default browser or copy the sign-in link to a browser on this computer. Under **Models**, check the ChatGPT models you want and apply once. After the restart, switch between them in the Antigravity chat menu. If your Google account has Orchestrator access, you can use Neon to plan and the selected GPT model to execute. All Google accounts use the same local projects and conversation history.
+
 ## Updates & CLI
 
 ### Updates

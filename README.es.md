@@ -90,6 +90,10 @@ Activa **Control de nivel de razonamiento** (`思考强度滑块`) y aplica los 
   <sub>Nivel estándar (Alto) y nivel máximo destacado directamente en el menú de modelos.</sub>
 </p>
 
+### Cuentas y modelos
+
+En una compilación de Regravity de esta rama, abre **Cuentas y modelos** y activa la función para Antigravity 2.36.0 en Windows x64. Al añadir una cuenta de Google o ChatGPT, abre el navegador predeterminado o copia el enlace de inicio de sesión en otro navegador de este equipo. Marca los modelos que quieras y aplica la selección una vez. Tras reiniciar, podrás cambiar de modelo desde el chat de Antigravity. Si tu cuenta de Google tiene acceso a Orchestrator, puedes asignar la planificación a Neon y la ejecución a GPT. Todas las cuentas de Google comparten los proyectos y el historial de conversaciones de este equipo.
+
 ## Actualizaciones y CLI
 
 ### Actualizaciones

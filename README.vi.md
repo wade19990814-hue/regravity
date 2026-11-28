@@ -54,6 +54,10 @@ Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xu�
 > [!IMPORTANT]
 > Hãy giữ tệp `resources/app.asar.clean-backup` được tạo khi áp dụng lần đầu.
 
+### Tài khoản và mô hình
+
+Trong bản Regravity được biên dịch từ nhánh này, mở **Tài khoản và mô hình** rồi bật tính năng cho Antigravity 2.36.0 trên Windows x64. Khi thêm tài khoản Google hoặc ChatGPT, hãy mở trình duyệt mặc định hoặc sao chép liên kết đăng nhập sang trình duyệt khác trên máy này. Đánh dấu các mô hình muốn dùng và áp dụng một lần. Sau khi khởi động lại, bạn có thể đổi mô hình ngay trong menu trò chuyện của Antigravity. Nếu tài khoản Google có quyền dùng Orchestrator, bạn có thể giao việc lập kế hoạch cho Neon và thực hiện cho GPT. Các tài khoản Google dùng chung dự án và lịch sử trò chuyện trên máy này.
+
 ## PowerShell
 
 Chạy các lệnh trong thư mục chứa `regravity.exe`.
