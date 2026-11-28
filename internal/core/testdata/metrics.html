@@ -147,6 +147,21 @@
       const narrowFooter = document.querySelector('#right .agy-composer-footer');
       check('send control stays inside the narrow toolbar',
         narrowFooter.lastElementChild.getBoundingClientRect().right <= narrowFooter.getBoundingClientRect().right + 1, true);
+      const picker = narrowFooter.querySelector('[data-testid="model-selector-trigger"]');
+      const fast = document.createElement('button');
+      fast.dataset.regravityFast = '';
+      fast.style.cssText = 'width:26px;height:20px;flex:none';
+      picker.after(fast);
+      for (let i = 0; i < 2; i++) {
+        window.dispatchEvent(new Event('resize'));
+        await settle(100);
+        check('refresh leaves Fast next to its picker', picker.nextElementSibling === fast, true);
+        check('metrics follow Fast on the same row', fast.nextElementSibling === control('right'), true);
+        check('refresh keeps the narrow composer height', document.getElementById('right').offsetHeight, narrowHeight);
+      }
+      fast.remove();
+      await settle(100);
+      check('metrics follow the picker after leaving a Fast model', picker.nextElementSibling === control('right'), true);
       check('no visible metrics text in toolbar', control('left').textContent, '');
       check('closed panels do not fetch quota', quotaCalls, 0);
       control('left').dispatchEvent(new PointerEvent('pointerenter'));

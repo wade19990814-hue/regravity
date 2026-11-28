@@ -94,6 +94,8 @@ Enable **Thinking effort slider** (`思考强度滑块`) and apply your changes.
 
 In a build from this branch, open **Accounts and models** in Regravity and enable it for Antigravity 2.36.0 on Windows x64. When adding a Google or ChatGPT account, open the default browser or copy the sign-in link to a browser on this computer. Under **Models**, check the ChatGPT models you want and apply once. After the restart, switch between them in the Antigravity chat menu. If your Google account has Orchestrator access, you can use Neon to plan and the selected GPT model to execute. All Google accounts use the same local projects and conversation history.
 
+For supported ChatGPT models, click the lightning bolt beside the model name to toggle Fast mode. An outline means off and a solid bolt means on. Hover to see the advertised speed when available. Fast mode uses more subscription allowance. The switch takes effect on the next request and is saved per account and model, independently of thinking effort.
+
 ## Updates & CLI
 
 ### Updates

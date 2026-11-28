@@ -4,12 +4,13 @@
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const footerSelector = '.agy-composer-footer';
     const modelSelector = '[data-testid="model-selector-trigger"]';
+    const fastSelector = '[data-regravity-fast]';
     const mainView = '[data-testid="conversation-view"][data-cascade-id]';
     const sideView = ':is([data-testid="side-question-tab-conversation"], [data-testid="subagent-tab-conversation"])[data-cascade-id]';
     const sideContent = ':is([data-testid="side-question-tab-content"], [data-media-drop-scope="subpane"])';
     const sideScope = ':is([data-testid="side-question-tab-content"], [data-testid="side-question-tab-composer"], [data-side-panel-composer], [data-media-drop-scope="subpane"])';
     const sideTab = ':is([data-active-tab-id^="side_question__"], [data-active-tab-id^="subagent_convo__"])';
-    const scopeSelector = [footerSelector, modelSelector, mainView, sideView, sideScope, sideTab, '[data-testid="conversation-header"], nav, header, [role="toolbar"]'].join(', ');
+    const scopeSelector = [footerSelector, modelSelector, fastSelector, mainView, sideView, sideScope, sideTab, '[data-testid="conversation-header"], nav, header, [role="toolbar"]'].join(', ');
     const views = new Map();
     const anchorVisibility = new Map();
     let lastPath = '';
@@ -100,7 +101,9 @@
                 const parent = trigger.parentElement;
                 const style = getComputedStyle(parent);
                 if (['flex', 'inline-flex'].includes(style.display) && style.flexDirection.startsWith('row')) {
-                    return { parent, after: trigger };
+                    // The model picker and its optional Fast toggle stay together.
+                    const next = trigger.nextElementSibling;
+                    return { parent, after: next?.matches(fastSelector) ? next : trigger };
                 }
                 trigger = parent;
             }

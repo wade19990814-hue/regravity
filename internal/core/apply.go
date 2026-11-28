@@ -96,6 +96,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		}
 		patch.accountModels = true
 		patch.preload += "\n" + models.Marker + "\n" + models.OnboardingPreload(locale.Text["Continue with Google"])
+		patch.preload += "\n" + models.FastPreload(locale.Language)
 	}
 	s.progress("正在校验补丁", locale.Name)
 	// Check the generated fragments before closing the app or touching its files.

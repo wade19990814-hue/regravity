@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, net, safeStorage, shell, clipboard } = require('electron');
+const { app, net, safeStorage, shell, clipboard, ipcMain, BrowserWindow } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { startControl } = require('./control.cjs');
@@ -9,7 +9,7 @@ const { createHash } = require('node:crypto');
 const { createSiwcAuth, SIWC_ISSUER, SIWC_RESOURCE_URL, formatSiwcError } = require('./vendor/siwc.cjs');
 const { createSiwcAccounts } = require('./vendor/siwc-accounts.cjs');
 const { googleProfiles } = require('./google-profiles.cjs');
-const { SlotTable } = require('./vendor/native-models.cjs');
+const { SlotTable, groupId } = require('./vendor/native-models.cjs');
 const { generateResponses } = require('./vendor/responses.cjs');
 const toolState = require('./tool-state.cjs');
 const { requestOpenAI } = require('./openai-network.cjs');
@@ -25,6 +25,44 @@ const googleMode = google.takeLogin();
 let onboarding = !!googleMode, googleDelivery = googleMode ? 'pending' : '';
 let chatLogin, chatDelivery = '';
 let accounts, bridge, available = [], active = [], busy = false;
+let speedAccount, speedFile, fastModels = new Set();
+
+function chatFrame(frame) {
+  if (!frame || frame.parent || !/^https:\/\/127\.0\.0\.1:\d+\//.test(frame.url)) return false;
+  const base = require('./languageServer').getLsBaseUrl();
+  return !!base && new URL(frame.url).origin === new URL(base).origin;
+}
+function speedOptions() {
+  const selected = new Set(active.map(r => r.id));
+  return Object.fromEntries(available.filter(r => r.supportsFast && selected.has(r.id)).map(r =>
+    [groupId(r), {enabled: fastModels.has(r.model), multiplier: r.speedMultiplier}]));
+}
+function notifySpeed() {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (chatFrame(win.webContents.mainFrame)) win.webContents.send('regravity:speed-changed');
+  }
+}
+function clearCatalogue() {
+  speedAccount = undefined;
+  available = [];
+  fastModels = new Set();
+  notifySpeed();
+}
+ipcMain.handle('regravity:speed', (event, group, enabled) => {
+  if (!chatFrame(event.senderFrame)) throw Error('Unavailable outside local chat');
+  const options = speedOptions();
+  if (group === undefined) return options;
+  if (!Object.hasOwn(options, group) || typeof enabled !== 'boolean' || accounts.current() !== speedAccount)
+    throw Error('Fast mode unavailable');
+  const model = active.find(r => groupId(r) === group).model;
+  const next = new Set(fastModels);
+  if (enabled) next.add(model); else next.delete(model);
+  fs.writeFileSync(speedFile + '.tmp', JSON.stringify([...next]));
+  fs.renameSync(speedFile + '.tmp', speedFile);
+  fastModels = next;
+  notifySpeed();
+  return speedOptions();
+});
 function record(event, count, model) {
   const log = path.join(directory, 'events.jsonl');
   if (fs.existsSync(log) && fs.statSync(log).size > 128 * 1024) fs.renameSync(log, log + '.1');
@@ -46,8 +84,8 @@ const ready = app.whenReady().then(async () => {
       return requestOpenAI(send, url, options, stage, record);
     } }) });
   if (fs.existsSync(modelsFile)) active = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
-  if (active.some(row => !row.displayName) && accounts.list().some(row => row.active && row.sharing)) {
-    try { await discover(7000); } catch { record('catalogue-upgrade-deferred'); }
+  if (active.length && accounts.list().some(row => row.active && row.sharing)) {
+    await refreshCatalogue();
   }
   await startControl(directory, manage);
 });
@@ -82,10 +120,12 @@ async function manage(action, value) {
       try { rows = adding ? await accounts.add(options) : await accounts.signIn(current.id, { ...options, reconsent: true }); }
       finally { chatLogin = undefined; chatDelivery = ''; }
       const authorized = rows.find(row => adding ? !before.has(row.id) : row.id === current.id);
+      clearCatalogue();
+      if (rows.some(row => row.active && row.sharing)) await refreshCatalogue();
       return { ...await view(), authorized };
     } else if (action === 'switch') {
       accounts.setActive(value);
-      available = [];
+      clearCatalogue();
       if (accounts.current().getStatus().sharing) await discover();
     } else if (action === 'list') await discover();
     else if (action === 'select-models') {
@@ -98,8 +138,9 @@ async function manage(action, value) {
       saveModels([model]);
     } else if (action === 'logout') {
       const result = await accounts.remove(value);
-      available = [];
+      clearCatalogue();
       if (!result.accounts.length) saveModels([]);
+      else if (accounts.current().getStatus().sharing) await refreshCatalogue();
       if (result.warning) throw new Error(result.warning);
     } else if (action === 'restart' && active.length) {
       return restart();
@@ -152,27 +193,40 @@ function saveModels(rows) {
 }
 async function discover(timeout = 30000) {
   const signal = AbortSignal.timeout(timeout);
-  const key = await accounts.current().getAccessToken(signal);
+  const auth = accounts.current();
+  const key = await auth.getAccessToken(signal);
   const response = await requestOpenAI(send, SIWC_RESOURCE_URL + '/models', {
     headers: { authorization: 'Bearer ' + key }, redirect: 'error', signal
   }, '获取 ChatGPT 模型列表', record);
   const body = await response.json().catch(() => null);
   if (!response.ok) throw formatSiwcError(body, response.status);
   if (!Array.isArray(body?.models)) throw new Error('订阅服务返回了未知的模型目录格式');
+  if (auth !== accounts.current()) return;
+  if (auth !== speedAccount) {
+    const owner = createHash('sha256').update(auth.getSubject()).digest('hex');
+    speedFile = path.join(directory, 'speed-' + owner + '.json');
+    fastModels = new Set(fs.existsSync(speedFile) ? JSON.parse(fs.readFileSync(speedFile, 'utf8')) : []);
+    speedAccount = auth;
+  }
   available = body.models.filter(m => m?.visibility === 'list' && typeof m.slug === 'string' && m.slug.length > 0 && m.slug.length <= 200)
     .map(subscriptionModel);
   const refreshed = selectModels(active.map(row => row.model), available, active);
   if (JSON.stringify(refreshed) !== JSON.stringify(active)) saveModels(refreshed);
   record('models', available.length);
+  notifySpeed();
+}
+async function refreshCatalogue() {
+  try { await discover(10000); } catch { record('catalogue-upgrade-deferred'); }
 }
 async function generate(row, request, effort, signal, onChunk) {
   const auth = accounts.current();
+  const fastMode = auth === speedAccount && fastModels.has(row.model) && available.some(r => r.id === row.id && r.supportsFast);
   const apiKey = await auth.getAccessToken(signal);
   const owner = JSON.stringify([auth.getSubject(), row.model]);
   toolState.restore(request.contents, owner, safeStorage);
   const results = (request.contents || []).flatMap(c => c.parts || []).filter(p => p.functionResponse).length;
   if (results) record('tool-results', results);
-  await generateResponses({ connection: { ...row, apiKey }, request, signal, reasoningEffort: effort, send,
+  await generateResponses({ connection: { ...row, apiKey, fastMode }, request, signal, reasoningEffort: effort, send,
     onChunk: async chunk => {
       for (const candidate of chunk.candidates || []) {
         const calls = candidate.content?.parts?.filter(p => p.functionCall);

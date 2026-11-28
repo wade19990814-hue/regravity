@@ -9,7 +9,10 @@ function subscriptionModel(entry) {
     (_, version, family) => 'GPT-' + version + ' ' + family[0].toUpperCase() + family.slice(1).toLowerCase());
   const levels = (entry.supported_reasoning_levels || []).map(level => level.effort)
     .filter(effort => typeof effort === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(effort));
+  const fastTier = entry.service_tiers?.find(t => t?.id === 'priority' || t?.id === 'fast');
+  const speedMultiplier = fastTier?.description?.match(/^\s*(\d+(?:\.\d+)?)\s*[x×]\s+speed\b/i)?.[1];
   return {id: createHash('sha256').update(model).digest('hex'), model, displayName, authType: 'siwc',
+    supportsFast: !!fastTier || entry.additional_speed_tiers?.includes('fast') === true, speedMultiplier,
     reasoningEfforts: [...new Set(levels)], defaultEffort: entry.default_reasoning_level, contextTokens: entry.context_window};
 }
 

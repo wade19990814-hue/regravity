@@ -5,6 +5,22 @@ const assert = require('node:assert/strict');
 const {selectModels, subscriptionModel} = require('../runtime/model-selection.cjs');
 const {deliverChatGPT, isGoogleLogin} = require('../runtime/login-links.cjs');
 const {SlotTable, injectCatalogue, resolveVariant} = require('../runtime/vendor/native-models.cjs');
+const {requestFor} = require('../runtime/vendor/responses.cjs');
+
+test('subscription speed and reasoning effort are independent', () => {
+  const entry = {slug:'gpt-6.2-sol', supported_reasoning_levels:[{effort:'low'}]};
+  assert.equal(subscriptionModel(entry).supportsFast, false);
+  assert.equal(subscriptionModel({...entry, service_tiers:[{id:'ultrafast'}]}).supportsFast, false);
+  assert.equal(subscriptionModel({...entry, additional_speed_tiers:['fast']}).supportsFast, true);
+  const row = subscriptionModel({...entry, service_tiers:[{id:'priority', description:'1.5x speed, increased usage'}]});
+  assert.equal(row.speedMultiplier, '1.5');
+  assert.equal(subscriptionModel({...entry, additional_speed_tiers:['fast']}).speedMultiplier, undefined);
+  assert.equal(row.supportsFast, true);
+  const request = {contents:[{role:'user', parts:[{text:'Hello'}]}]};
+  const standard = requestFor(row, request, 'low');
+  assert.equal(Object.hasOwn(standard, 'service_tier'), false);
+  assert.deepEqual(requestFor({...row, fastMode:true}, request, 'low'), {...standard, service_tier:'priority'});
+});
 
 test('each checked model has a stable chat menu entry and resolves to its own route', () => {
   const a = {id: 'a', model: 'first', authType: 'siwc', reasoningEfforts: []};
