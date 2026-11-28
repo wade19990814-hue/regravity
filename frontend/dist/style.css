@@ -40,7 +40,7 @@ button:disabled, input:disabled { cursor: default; opacity: .5; }
   gap: 8px;
 }
 
-.app-header, .card-header-line, .locale-header, .progress-box {
+.app-header, .card-header-line, .progress-box {
   justify-content: space-between;
 }
 .brand { gap: 12px; min-width: 0; }
@@ -97,7 +97,6 @@ button:disabled, input:disabled { cursor: default; opacity: .5; }
 .app-version-badge { font-variant-numeric: tabular-nums; }
 .status-pill { display: inline-flex; align-items: center; gap: 6px; color: var(--secondary); font-size: 13px; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #8e8e93; }
-.success .status-dot { background: #26834c; }
 .danger .status-dot { background: var(--danger); }
 .path-display { margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text; }
 .status-desc { margin-top: 8px; color: var(--secondary); overflow-wrap: anywhere; }
@@ -107,7 +106,8 @@ button:disabled, input:disabled { cursor: default; opacity: .5; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.locale-header { margin: 0 3px 8px; }
+.locale-header { margin: 0 3px 8px; flex-wrap: wrap; }
+.locale-header .section-note { margin-inline-start: auto; }
 .section-title { font-size: 16px; font-weight: 650; }
 .section-note, .setting-detail, .pending-language { font-size: 13px; color: var(--secondary); }
 .chips {
@@ -196,7 +196,6 @@ button:disabled, input:disabled { cursor: default; opacity: .5; }
 .setting-switch:checked::after { transform: translateX(14px); }
 
 .action-row { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); justify-content: flex-end; flex-wrap: wrap; }
-.pending-language { margin-inline-end: auto; }
 .action-row:has(> .progress-box:not(.hidden)) > :not(.progress-box) { display: none; }
 .progress-box { width: 100%; min-height: calc(1.4rem + 16px); }
 .progress-box > button { flex: none; }

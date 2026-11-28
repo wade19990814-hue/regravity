@@ -351,20 +351,17 @@
     elAppPathDisplay.title = st.AppDir || '';
     elAppVersion.textContent = st.AppVersion ? 'v' + st.AppVersion : t('版本未知');
 
-    elStatusPill.className = 'status-pill';
+    elStatusPill.className = 'status-pill hidden';
     elBtnSecondaryAction.classList.add('hidden');
     elBtnRestore.classList.add('hidden');
 
-    var currentName = st.CurrentLanguage === 'en' ? t('官方英文') : (st.LocaleName || st.CurrentLanguage);
-    elStatusLabel.textContent = t('当前语言：') + currentName;
+    elStatusLabel.textContent = '';
     elStatusDesc.textContent = '';
     if (isCustomized(st)) {
-      elStatusPill.classList.add('success');
       elBtnSecondaryAction.classList.remove('hidden');
       elBtnSecondaryAction.textContent = t('打开 Antigravity');
       elBtnRestore.classList.remove('hidden');
     } else if (st.HasCleanBackup) {
-      elStatusPill.classList.add('default');
       elBtnSecondaryAction.classList.remove('hidden');
       elBtnSecondaryAction.textContent = t('打开 Antigravity');
     }
@@ -379,7 +376,8 @@
   function renderPrimaryLabel() {
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
     var pending = languageChanged && locales.find(function (loc) { return loc.code === selectedLocale; });
-    elPendingLanguage.textContent = pending ? t('将切换为 ') + pending.name : '';
+    const installed = pending && locales.find(loc => loc.code === currentStatus.CurrentLanguage);
+    elPendingLanguage.textContent = pending ? (installed?.name || currentStatus.LocaleName || currentStatus.CurrentLanguage) + ' → ' + pending.name : '';
     elEffortSlider.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {

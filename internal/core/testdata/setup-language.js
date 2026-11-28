@@ -26,7 +26,7 @@ verify(async () => {
   selectLanguage('en');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
-  check('independent pending language', byId('pendingLanguage').textContent, 'Switch to Tiếng Việt');
+  check('independent pending language', byId('pendingLanguage').textContent, 'English → Tiếng Việt');
   check('feature selection survives', byId('sessionMetrics').checked, true);
   check('English saved', localStorage.getItem('setupLanguage'), 'en');
   check('updates unaffected', localStorage.getItem('autoCheckUpdates'), 'off');
@@ -61,5 +61,5 @@ verify(async () => {
   selectLanguage('zh-CN');
   check('Chinese document', document.documentElement.lang, 'zh-CN');
   check('Chinese action', byId('btnPrimaryAction').textContent, '应用更改');
-  check('pending language retained', byId('pendingLanguage').textContent, '将切换为 Tiếng Việt');
+  check('pending language retained', byId('pendingLanguage').textContent, 'English → Tiếng Việt');
 });
