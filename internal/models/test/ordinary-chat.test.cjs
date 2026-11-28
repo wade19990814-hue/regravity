@@ -1,0 +1,78 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { startBridge } = require('../runtime/bridge.cjs');
+const { SlotTable } = require('../runtime/vendor/native-models.cjs');
+const { generateResponses } = require('../runtime/vendor/responses.cjs');
+
+test('merge the catalogue, stream a function call and return its result to the same subscription model', async t => {
+  const official = 'https://google.example';
+  const row = { id: '6738b0f92f01', authType: 'siwc', model: 'fixture-model', reasoningEfforts: ['low','high'] };
+  const requests = [];
+  const send = async (url, init) => {
+    if (url.startsWith(official + '/')) {
+      assert.equal(init.headers.authorization, 'Bearer google-fixture');
+      return Response.json({ models: { native: { displayName: 'Native' } },
+        agentModelSorts: [{ groups: [{ modelIds: ['native'] }] }] });
+    }
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    assert.equal(init.headers.authorization, 'Bearer subscription-fixture');
+    const input = JSON.parse(init.body);
+    assert.equal(input.model, row.model);
+    assert.deepEqual(input.reasoning, {effort: 'high'});
+    assert.equal(input.tools[0].name, 'read_file');
+    assert.equal(input.stream, true);
+    assert.equal(input.store, false);
+    assert.ok(!init.body.includes('google-private-project'));
+    requests.push(input);
+    const call = { type: 'function_call', name: 'read_file', call_id: 'call_demo', arguments: '{"file":"test.txt"}' };
+    const events = requests.length === 1 ? [
+      { type: 'response.completed', response: { status: 'completed', output: [call] } }
+    ] : [
+      { type: 'response.output_text.delta', delta: 'file contained BLUE-28' },
+      { type: 'response.completed', response: { status: 'completed', output: [] } }
+    ];
+    return new Response(events.map(event => 'data: ' + JSON.stringify(event) + '\n\n').join(''));
+  };
+  const bridge = await startBridge({ official, connections: () => [row], slots: new SlotTable(), send, record() {},
+    generate: (connection, request, reasoningEffort, signal, onChunk) =>
+      generateResponses({ connection: { ...connection, apiKey: 'subscription-fixture' }, request, reasoningEffort, signal, onChunk, send }) });
+  t.after(() => bridge.close());
+  assert.equal((await fetch(new URL(bridge.endpoint).origin + '/v1internal:fetchAvailableModels')).status, 404);
+  const headers = { authorization: 'Bearer google-fixture', 'content-type': 'application/json' };
+  const catalogue = await (await fetch(bridge.endpoint + '/v1internal:fetchAvailableModels', { method: 'POST', headers, body: '{}' })).json();
+  const [native, , external] = catalogue.agentModelSorts[0].groups[0].modelIds;
+  assert.equal(native, 'native'); assert.ok(catalogue.models[external]);
+  const request = { contents: [{ role: 'user', parts: [{ text: 'Read test.txt' }] }],
+    tools: [{ functionDeclarations: [{ name: 'read_file', parameters: { type: 'OBJECT' } }] }] };
+  async function generate() {
+    const response = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse',
+      { method: 'POST', headers, body: JSON.stringify({ model: external, request, project: 'google-private-project' }) });
+    assert.equal(response.status, 200);
+    return (await response.text()).trim().split(/\r?\n\r?\n/).map(line => JSON.parse(line.slice(6)).response);
+  }
+  const parts = (await generate())[0].candidates[0].content.parts;
+  assert.deepEqual(parts[0].functionCall, { id: 'call_demo', name: 'read_file', args: { file: 'test.txt' } });
+  request.contents.push({ role: 'model', parts }, { role: 'user', parts: [
+    { functionResponse: { name: 'read_file', response: { value: 'BLUE-28' } } }
+  ] });
+  assert.match((await generate())[0].candidates[0].content.parts[0].text, /BLUE-28/);
+  assert.ok(requests[1].input.some(item => item.type === 'function_call_output' && item.call_id === 'call_demo' && item.output.includes('BLUE-28')));
+});
+
+
+test('host can decode the entire tool signature as protobuf bytes and replay it', () => {
+  const { protect, restore } = require('../runtime/tool-state.cjs');
+  const encryption = { encryptString: s => Buffer.from(s), decryptString: b => b.toString() };
+  const parts = [{ functionCall: { name: 'read_file' }, thoughtSignature: 'provider replay data' }];
+  protect(parts, 'fixture-owner', encryption);
+  const encoded = parts[0].thoughtSignature;
+  assert.equal(Buffer.from(encoded, 'base64').toString('base64'), encoded);
+  const native = [{ parts: [{ ...parts[0] }, { functionCall: { name: 'native' }, thoughtSignature: 'native-signature' }] }];
+  assert.ok(restore(native));
+  assert.equal(Buffer.from(native[0].parts[0].thoughtSignature, 'base64').toString(), 'skip_thought_signature_validator');
+  assert.equal(native[0].parts[1].thoughtSignature, 'native-signature');
+  assert.ok(restore([{ parts }], 'fixture-owner', encryption));
+  assert.equal(parts[0].thoughtSignature, 'provider replay data');
+});

@@ -1,0 +1,58 @@
+'use strict';
+
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {selectModels, subscriptionModel} = require('../runtime/model-selection.cjs');
+const {deliverChatGPT, isGoogleLogin} = require('../runtime/login-links.cjs');
+const {SlotTable, injectCatalogue, resolveVariant} = require('../runtime/vendor/native-models.cjs');
+
+test('each checked model has a stable chat menu entry and resolves to its own route', () => {
+  const a = {id: 'a', model: 'first', authType: 'siwc', reasoningEfforts: []};
+  const b = {...a, id: 'b', model: 'second'};
+  const selected = selectModels(['first','second'], [b], [a]);
+  const catalogue = {models: {}, agentModelSorts: [{groups: [{modelIds: []}]}]};
+  const slots = new SlotTable();
+  const original = injectCatalogue(catalogue, selected, slots);
+  const ids = original.catalogue.agentModelSorts[0].groups[0].modelIds;
+  assert.deepEqual(ids.map(id => resolveVariant(id, selected).connectionId), ['a','b']);
+  assert.deepEqual([...injectCatalogue(catalogue, [b,a], slots).variants.keys()].sort(), [...ids].sort());
+  assert.deepEqual(selectModels([], [b], selected), []);
+  assert.throws(() => selectModels(['unknown'], [a], []));
+  assert.throws(() => selectModels(['first','first'], [a], []));
+});
+
+test('upgrade existing selection to the reported default level while preserving its saved model number', () => {
+  const raw = {slug: 'gpt-6.2-sol', display_name: 'GPT-6.2-Sol', default_reasoning_level: 'low',
+    supported_reasoning_levels: [{effort:'low'}, {effort:'high'}, {effort:'ultra'}]};
+  const upgraded = subscriptionModel(raw);
+  assert.equal(upgraded.displayName, 'GPT-6.2 Sol');
+  assert.equal(subscriptionModel({...raw, slug:'custom', display_name:'Example 2.0'}).displayName, 'Example 2.0');
+  const legacy = {...upgraded, displayName: undefined, reasoningEfforts: []};
+  const catalogue = {agentModelSorts:[{groups:[{modelIds:[]}]}]};
+  const slots = new SlotTable();
+  const before = injectCatalogue(catalogue, [legacy], slots);
+  const [oldId] = before.variants.keys();
+  const after = injectCatalogue(catalogue, [upgraded], slots);
+  const group = after.catalogue.groupedModels[oldId];
+  assert.equal(group.displayName, upgraded.displayName);
+  assert.equal(group.defaultThinkingSuffix, 'low');
+  assert.deepEqual(group.supportedThinkingLevels.map(level => level.thinkingSuffix), ['low','high','ultra']);
+  assert.equal(before.catalogue.models[oldId].model, after.catalogue.models[oldId+'-low'].model);
+  assert.equal(resolveVariant(oldId, [upgraded]).effort, 'low');
+  assert.equal(resolveVariant(oldId+'-ultra', [upgraded]).effort, 'ultra');
+});
+
+test('copy writes only the authorization link and never launches a browser', async () => {
+  const issuer = 'https://auth.openai.com', url = issuer + '/authorize?response_type=code&state=fixture';
+  const copied = [], opened = [];
+  const deps = {issuer, clipboard: {writeText: s => copied.push(s)}, shell: {openExternal: async s => opened.push(s)}};
+  await deliverChatGPT(url, 'copy', deps);
+  assert.deepEqual(copied, [url]); assert.deepEqual(opened, []);
+  await deliverChatGPT(url, 'browser', deps);
+  assert.deepEqual(opened, [url]); assert.deepEqual(copied, [url]);
+  assert.equal(isGoogleLogin('https://accounts.google.com/o/oauth2/v2/auth?response_type=code&state=example'), true);
+  for (const other of ['https://example.org/', 'http://127.0.0.1/callback?code=example', 'https://accounts.google.com/']) {
+    assert.equal(isGoogleLogin(other), false);
+    await assert.rejects(deliverChatGPT(other, 'copy', deps));
+  }
+});

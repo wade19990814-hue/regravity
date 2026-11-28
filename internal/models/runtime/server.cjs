@@ -1,0 +1,61 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash, randomUUID } = require('node:crypto');
+const zlib = require('node:zlib');
+const privateLayout = require('./profile-layout.cjs');
+
+const originalHash = 'a8895eeba5c358b02ef369ce239e334aa4627b2a4e95763497b5242e098ebdee';
+const cachedHash = {
+  desktop: 'a22290ff6122e46ae8e390ca73b881ad3f6e38fd7bcc28d89b64b69e3e199fdb',
+  private: '3b295da86866ee4fdce810b53afc9b991b013cc5db1d9aebf5426e45fb011caa'
+};
+const storageNames = id => Buffer.from('rg-' + id + '\0.rg-' + id + '\0rg-' + id + '.plugins\0', 'ascii');
+function validImage(image, profile) {
+  if (profile === 'desktop') return digest(image) === cachedHash.desktop;
+  const names = storageNames(profile);
+  if (!image.subarray(0x400,0x400+names.length).equals(names)) return false;
+  return createHash('sha256').update(image.subarray(0,0x400)).update(storageNames('00000000'))
+    .update(image.subarray(0x400+names.length)).digest('hex') === cachedHash.private;
+}
+const digest = data => createHash('sha256').update(data).digest('hex');
+
+// These ZIP offsets belong only to the exact Windows release checked below.
+function addExecutor(image) {
+  const local = 188558293, central = 194647306, start = 188558330;
+  const size = image.readUInt32LE(local + 18);
+  const source = zlib.inflateRawSync(image.subarray(start, start + size)).toString();
+  const filter = 'd.has(f.modelId.replace(i9b,""))';
+  if (source.split(filter).length !== 2) throw Error('Unsupported Orchestrator model picker.');
+  const updated = Buffer.from(source.replace(filter, '(' + filter + '||(b==="executor"&&f.modelId.startsWith("regravity-chatgpt-")))'));
+  const compressed = zlib.deflateRawSync(updated, { level: 9, memLevel: 7 });
+  if (compressed.length > size) throw Error('Updated model picker exceeds its ZIP entry.');
+  image.fill(0, start + compressed.length, start + size);
+  compressed.copy(image, start);
+  for (const offset of [local + 14, central + 16]) {
+    image.writeUInt32LE(zlib.crc32(updated), offset);
+    image.writeUInt32LE(compressed.length, offset + 4);
+    image.writeUInt32LE(updated.length, offset + 8);
+  }
+}
+
+function prepareServer(original, root, profile) {
+  if (profile !== 'desktop' && !/^[a-f0-9]{8}$/.test(profile)) throw Error('Invalid Google profile.');
+  const dir = path.join(root, 'runtime-2.36.0-v1', profile);
+  const exe = path.join(dir, 'language_server.exe');
+  if (fs.existsSync(exe) && validImage(fs.readFileSync(exe), profile)) return exe;
+  const image = fs.readFileSync(original);
+  if (digest(image) !== originalHash) throw Error('Unsupported Antigravity language service.');
+  addExecutor(image);
+  if (profile !== 'desktop') {
+    for (const [offset, value] of privateLayout) Buffer.from(value, 'hex').copy(image, offset);
+    storageNames(profile).copy(image, 0x400);
+  }
+  if (!validImage(image, profile)) throw Error('Antigravity model runtime checksum mismatch.');
+  fs.mkdirSync(dir, { recursive: true });
+  const temp = exe + '.' + randomUUID() + '.tmp';
+  try { fs.writeFileSync(temp, image, { flag: 'wx' }); fs.renameSync(temp, exe); }
+  finally { fs.rmSync(temp, { force: true }); }
+  return exe;
+}
+module.exports = { prepareServer };
