@@ -50,10 +50,11 @@ function customServices(directory, encryption, send) {
         automaticContext: contextTokensOf(s.windows?.[model]) || CUSTOM_CONTEXT_TOKENS,
         overrideContext: contextTokensOf(s.overrides?.[model])}))}));
   }
-  function resolve(ids) {
-    if (!Array.isArray(ids) || new Set(ids).size !== ids.length) throw Error('自定义模型选择无效。');
+  function resolve(ids, previouslySelected = []) {
+    if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string') || new Set(ids).size !== ids.length) throw Error('自定义模型选择无效。');
     const known = new Map(read().flatMap(models).map(row => [row.id,row]));
-    return ids.map(id => { if (!known.has(id)) throw Error('所选自定义模型已变更，请刷新。'); return known.get(id); });
+    if (ids.some(id => !known.has(id) && !previouslySelected.includes(id))) throw Error('所选自定义模型已变更，请刷新。');
+    return ids.filter(id => known.has(id)).map(id => known.get(id));
   }
   function configure(input) {
     const rows = read();

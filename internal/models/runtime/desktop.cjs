@@ -110,9 +110,9 @@ const ready = app.whenReady().then(async () => {
     if (fs.existsSync(modelsFile)) {
       const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
       active = readSelection(Array.isArray(config) ? config : config.models);
-      if (config.custom?.length) {
+      if (Array.isArray(config.custom) && config.custom.every(id => typeof id === 'string') && config.custom.length) {
         savedCustomIds = config.custom;
-        try { custom = services.resolve(config.custom); }
+        try { custom = services.resolve(savedCustomIds, savedCustomIds); }
         catch { record('custom-selection-unavailable'); }
       }
       executor = config.executor === true;
@@ -182,8 +182,7 @@ async function manage(action, value, signal) {
     else if (action === 'select-models') {
       const selection = JSON.parse(value);
       const chosen = selectModels(Array.isArray(selection) ? selection : selection.models, available, active);
-      const chosenCustom = selection.custom === undefined ? undefined : services.resolve(selection.custom);
-      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true), chosenCustom);
+      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true), selection.custom);
       return restart();
     } else if (action === 'select') {
       const model = available.find(row => row.model === value);
@@ -249,13 +248,14 @@ async function view(withGoogle = true) {
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
 }
-function saveModels(rows, enableExecutor = executor && rows.length > 0, chosenCustom) {
-  const ids = chosenCustom ? chosenCustom.map(row => row.id) : savedCustomIds;
+function saveModels(rows, enableExecutor = executor && rows.length > 0, selectedCustom) {
+  const chosenCustom = selectedCustom === undefined ? custom : services.resolve(selectedCustom, savedCustomIds);
+  const ids = selectedCustom === undefined ? savedCustomIds : selectedCustom;
   fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:ids}));
   fs.renameSync(modelsFile + '.tmp', modelsFile);
   executor = enableExecutor;
   active = rows;
-  if (chosenCustom) custom = chosenCustom;
+  custom = chosenCustom;
   savedCustomIds = ids;
   record('selection', rows.length);
 }

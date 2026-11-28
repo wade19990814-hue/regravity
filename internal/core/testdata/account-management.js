@@ -5,7 +5,7 @@ const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN
 const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
-const state = {customServices:[],selectedCustom:[],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
+const state = {customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
   sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
 const actions = [];
 let firstList = true;
@@ -117,6 +117,9 @@ verify(async () => {
   await click('removeConfirm');
   check('switch operates on that row', chatRows()[1].querySelector('.current-mark') !== null, true);
   await click('modelsTab');
+  const unavailable = el('serviceCatalogues').querySelector('input[value="old-model"]');
+  check('unavailable selection is visible for removal', unavailable.checked, true);
+  await click(unavailable);
   const manual = el('serviceCatalogues').querySelector('form');
   manual.querySelector('input').value = 'manual-model';
   await click(manual.querySelector('button'));

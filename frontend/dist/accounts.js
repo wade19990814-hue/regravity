@@ -199,7 +199,24 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       section.append(form); return section;
     });
     el('serviceCatalogues').replaceChildren(...sections);
-    if (state.customError) el('serviceCatalogues').append(element('p','empty-row',state.customError));
+    if (state.customError) {
+      el('serviceCatalogues').append(element('p','empty-row',state.customError));
+      return;
+    }
+    const known = new Set(state.customServices.flatMap(service => service.models.map(model => model.id)));
+    const missing = state.selectedCustom.filter(id => !known.has(id));
+    if (missing.length) {
+      const section = element('section','service-models');
+      const list = element('div','model-chips');
+      for (const id of missing) {
+        const chip = modelChip(id, id.length > 12 ? id.slice(0,12) + '…' : id, true);
+        chip.title = id;
+        list.append(chip);
+      }
+      section.append(element('h3','',label('找不到的自定义模型','Unavailable custom models')),
+        element('p','account-detail',label('原服务或模型已不可用。取消勾选并应用即可移除。','The service or model is unavailable. Uncheck it and apply to remove it.')),list);
+      el('serviceCatalogues').append(section);
+    }
   }
   function openModelSettings(service) {
     const dialog = el('modelSettings'), select = el('settingsModel'), input = el('contextWindow');
@@ -391,7 +408,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (!result.offline && googleAdd) message = label('请在 Antigravity 主窗口登录这个 Google 账号。','Sign in to this Google account in Antigravity.');
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
-      if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + (result.selectedModels.length + result.selectedCustom.length);
+      if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.runningModels.length;
       notice([message, result.warning, googleChange ? '' : result.catalogueError].filter(Boolean).join(' · '));
     } catch (error) {
       if (!valid()) return;

@@ -9,7 +9,7 @@ const {createRequire} = require('node:module');
 const official = 'https://daily-cloudcode-pa.googleapis.com';
 
 // Load the shipped entry point with isolated files and the host's startup APIs.
-function setup(t, {primary = true, controlError = false, consent = false} = {}) {
+function setup(t, {primary = true, controlError = false, consent = false, startBridge} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-startup-'));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const resourcesPath = path.join(root,'resources');
@@ -20,7 +20,7 @@ function setup(t, {primary = true, controlError = false, consent = false} = {}) 
   const copied = [], opened = [], prompts = [];
   const ready = Promise.withResolvers();
   const electron = {
-    app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, quit() {}},
+    app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, relaunch() {}, quit() {}},
     ipcMain:{handle() {}}, BrowserWindow:{getAllWindows:() => []},
     clipboard:{writeText:url => copied.push(url)}, shell:{openExternal:async url => opened.push(url)},
     dialog:{showMessageBoxSync:options => { prompts.push(options); return consent ? 1 : 0; }}
@@ -30,6 +30,7 @@ function setup(t, {primary = true, controlError = false, consent = false} = {}) 
   const fromEntry = createRequire(entry);
   const deps = id => {
     if (id === 'electron') return electron;
+    if (id === './bridge.cjs' && startBridge) return {startBridge};
     if (id === './languageServer') return {getLsPort:() => 0};
     if (id === './control.cjs') return {startControl:async (_, cb) => {
       if (controlError) throw Error('fixture');
@@ -72,6 +73,32 @@ test('damaged service configuration leaves the account panel and stored selectio
   assert.deepEqual(status.accounts,[]);
   await assert.rejects(env.action('service-save',JSON.stringify({name:'New',baseUrl:'https://example.test'})));
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
+});
+test('an unavailable saved custom model does not displace working models or prevent cleanup', async t => {
+  const env = setup(t, {startBridge:async ({connections,onCatalogue}) => {
+    onCatalogue(connections(),'');
+    return {endpoint:'http://fixture.test'};
+  }});
+  const services = require('../runtime/custom-services.cjs').customServices(env.directory);
+  services.configure({name:'Fixture',baseUrl:'http://localhost:3425/v1'});
+  services.addModel(services.list()[0].id,'working');
+  const working = services.list()[0].models[0].id;
+  const file = path.join(env.directory,'model.json');
+  fs.writeFileSync(file, JSON.stringify({models:[],custom:['gone',working]}));
+  env.start();
+  assert.equal(await env.host.endpoint(official,false),'http://fixture.test');
+  const status = await env.action('status','delivery');
+  assert.deepEqual(status.runningModels,['custom:' + working]);
+  assert.deepEqual(status.selectedCustom,['gone',working]);
+  const apply = custom => env.action('select-models',JSON.stringify({models:[],custom}));
+  await assert.rejects(apply(['unknown',working]),/已变更/);
+  assert.deepEqual((await apply(['gone',working])).target.models,['custom:' + working]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)).custom,['gone',working]);
+  await apply([working]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)).custom,[working]);
+  fs.unlinkSync(path.join(env.directory,'custom-services.json'));
+  await apply([]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)).custom,[]);
 });
 test('WSL rejects private account selection before it is saved', async t => {
   const env = setup(t);
