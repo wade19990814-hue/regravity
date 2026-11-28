@@ -117,11 +117,25 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function drawGoogleAccounts() {
     el('googleAccounts').replaceChildren(...state.google.map(account => accountRow(account, true)));
   }
+  function hasSelectedModel(service, selection) {
+    return service.models.some(model => selection ? selection.has(model.id) : state.selectedCustom.includes(model.id));
+  }
+  function providerDefault(id, selection) {
+    if (state?.disabledProviders?.includes(id)) return false;
+    if (id === 'chatgpt') return true;
+    const service = state.customServices.find(s => s.id === id);
+    return !!service && hasSelectedModel(service, selection);
+  }
   function providerEnabled(id) {
-    return providerChanges.get(id) ?? !state?.disabledProviders?.includes(id);
+    return providerChanges.get(id) ?? providerDefault(id, customDraft);
+  }
+  function pendingProviderLabel(id) {
+    if (providerEnabled(id) === providerDefault(id)) return '';
+    return providerEnabled(id) ? label('待启用','Pending enable') : label('待停用','Pending disable');
   }
   function providerSuffix(id) {
-    if (providerChanges.has(id)) return providerEnabled(id) ? label(' · 待启用',' · Pending enable') : label(' · 待停用',' · Pending disable');
+    const pending = pendingProviderLabel(id);
+    if (pending) return ' · ' + pending;
     return providerEnabled(id) ? '' : label(' · 已停用',' · Off');
   }
   function providerSwitch(id, name) {
@@ -131,12 +145,21 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     input.title = label('在聊天中启用','Enable in chat') + ' · ' + name;
     input.setAttribute('aria-label',input.title);
     input.checked = providerEnabled(id);
+    const statusText = element('span','account-detail');
+    const updateStatus = () => {
+      statusText.textContent = pendingProviderLabel(id);
+      hide(statusText,!statusText.textContent);
+    };
+    updateStatus();
     input.onchange = () => {
-      if (input.checked === !state.disabledProviders.includes(id)) providerChanges.delete(id);
+      if (input.checked === providerDefault(id,customDraft)) providerChanges.delete(id);
       else providerChanges.set(id,input.checked);
+      updateStatus();
       drawModels();
     };
-    return input;
+    const control = element('span','provider-control');
+    control.append(statusText,input);
+    return control;
   }
   function drawAccounts() {
     drawGoogleAccounts();
@@ -172,9 +195,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('pendingModel').textContent = providerChanges.size ? label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size :
       pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
     el('modelDiscard').disabled = busy || !draftChanged;
-    el('modelSave').disabled = !pending || busy;
+    const needsModel = state?.customServices?.some(service => providerChanges.get(service.id) === true && !hasSelectedModel(service, customDraft));
+    if (needsModel) el('pendingModel').textContent = label('请在「模型」中为待启用的服务至少勾选一个模型。','Select at least one model for each provider you want to enable.');
+    el('modelSave').disabled = !pending || busy || !!needsModel;
   }
-  function modelChip(id, name, custom, disabled = false) {
+  function modelChip(id, name, custom, disabled = false, onChange) {
     const chip = element('label','model-chip');
     const box = document.createElement('input');
     box.type = 'checkbox'; box.value = id; box.disabled = disabled;
@@ -183,6 +208,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     box.onchange = () => {
       const chosen = custom ? (customDraft ??= new Set(installed)) : (draft ??= new Set(installed));
       if (box.checked) chosen.add(id); else chosen.delete(id);
+      onChange?.();
       syncChoice();
     };
     const mark = element('span','chip-mark','✓');
@@ -231,10 +257,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const sections = state.customServices.map(s => {
       const section = element('section','service-models'), head = element('div','group-head');
       const name = serviceName(s);
-      head.append(element('h3','',name + providerSuffix(s.id)),actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
+      const heading = element('h3','',name + providerSuffix(s.id));
+      head.append(heading,actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
       const list = element('div','model-chips');
       list.setAttribute('role','group'); list.setAttribute('aria-label',name);
-      list.append(...s.models.map((m,i) => modelChip(m.id,modelName(m.model,i),true)));
+      list.append(...s.models.map((m,i) => modelChip(m.id,modelName(m.model,i),true,false,() => { heading.textContent = name + providerSuffix(s.id); })));
       const bulk = element('div','model-bulk');
       bulkButtons(bulk,list);
       const form = element('form','service-manual'), input = document.createElement('input');
@@ -334,8 +361,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           if (!providers.has(service.id)) for (const model of service.models) customDraft.delete(model.id);
         }
       }
-      for (const [id,enabled] of providerChanges) {
-        if (!providers.has(id) || enabled === !value.disabledProviders.includes(id)) providerChanges.delete(id);
+      for (const id of providerChanges.keys()) {
+        if (!providers.has(id)) providerChanges.delete(id);
       }
     }
     if (!value || state?.accounts?.find(a => a.active)?.id !== value?.accounts?.find(a => a.active)?.id) {
@@ -347,6 +374,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function view(next, fetchOnEntry = false) {
     tab = next;
+    if (tab === 'accounts' && online()) drawAccounts();
     for (const name of ['accounts','models']) {
       const selected = name === next;
       const button = el(name + 'Tab');

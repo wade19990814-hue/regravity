@@ -348,6 +348,7 @@ body:has(#accountPrivacy:checked) :is(#googleAlias, #serviceName, #serviceUrl, .
 .account-actions .current-mark:not(:last-child) { margin-inline-end: 8px; }
 #subscriptionSwitch { display: flex; }
 .account-actions .setting-switch { margin-inline: 6px 2px; }
+.provider-control { display: inline-flex; align-items: center; gap: 4px; }
 .danger-action { color: var(--danger); }
 .list-count { color: var(--secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .model-filter { display: flex; align-items: center; gap: 10px; padding: 3px 10px; max-width: 26em; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; }

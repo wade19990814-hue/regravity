@@ -83,14 +83,15 @@ verify(async () => {
   check('custom service appears on the accounts page',el('serviceAccounts').textContent.includes('Local'),true);
   const subscriptionSwitch = () => el('subscriptionSwitch').querySelector('[role=switch]');
   const localSwitch = () => el('serviceAccounts').querySelector('[role=switch]');
-  check('existing providers start enabled',subscriptionSwitch().checked && localSwitch().checked,true);
+  check('a newly saved service with no applied models is off',subscriptionSwitch().checked && !localSwitch().checked,true);
   await click(subscriptionSwitch());
   await click(localSwitch());
+  check('activation before selecting a model is visibly pending and cannot be applied',el('serviceAccounts').textContent.includes('待启用') && el('modelSave').disabled,true);
   check('switches are staged on the accounts tab',el('modelSave').getClientRects().length > 0 && !actions.includes('select-models'),true);
   await click('modelRefresh');
-  check('refresh retains both switch drafts',!subscriptionSwitch().checked && !localSwitch().checked,true);
+  check('refresh retains both switch drafts',!subscriptionSwitch().checked && localSwitch().checked,true);
   await click('modelDiscard');
-  check('cancel restores both switches without applying',subscriptionSwitch().checked && localSwitch().checked && hidden('modelApply'),true);
+  check('cancel restores both switches without applying',subscriptionSwitch().checked && !localSwitch().checked && hidden('modelApply'),true);
   check('accounts tab is the default', hidden('accountsView'), false);
   const googleRow = () => el('googleAccounts').querySelector('.account-row');
   check('current Google identity is the native email', googleRow().querySelector('.account-name').textContent, googleAccount.identity.email);
@@ -187,6 +188,7 @@ verify(async () => {
   await click('modelList');
   check('refresh preserves the pending executor choice', el('executor').checked, true);
   await click('accountsTab');
+  check('first model selected marks the new provider as pending',localSwitch().checked && el('serviceAccounts').textContent.includes('待启用'),true);
   await click(localSwitch());
   await click('modelsTab');
   await click('modelSave');
@@ -211,6 +213,7 @@ verify(async () => {
   check('disabling the subscription keeps the account, executor preference and models',
     subscriptionSwitch().checked === false && state.accounts.length === 2 && state.executor && !state.runningExecutor && state.selectedModels.length === 2,true);
   check('custom model is restored independently',state.runningModels.join(','),'custom:custom-id');
+  check('the active provider no longer has a pending label',localSwitch().checked && !el('serviceAccounts').textContent.includes('待启用'),true);
   state.customServices[0].models.push({id:'draft-only',model:'second-model'});
   await click('modelRefresh');
   await click('modelsTab');
@@ -223,6 +226,10 @@ verify(async () => {
   check('removal does not submit other settings or restart',actions.slice(beforeRemoval).join(','),'service-remove');
   check('both saved and draft models of the removed service disappear',
     !localSwitch() && !el('serviceCatalogues').querySelector('input') && hidden('modelApply'),true);
+  await click('addService');
+  el('serviceName').value = 'Local'; el('serviceUrl').value = 'http://127.0.0.1:3425/v1';
+  await click(el('serviceForm').querySelector('[type="submit"]'));
+  check('recreating the same service leaves it off without a restart or a pending change',!localSwitch().checked && hidden('modelApply') && actions.at(-1) === 'service-save',true);
   await click('googleCreate');
   el('googleAlias').value = 'School';
   await click('copyLoginLink');
