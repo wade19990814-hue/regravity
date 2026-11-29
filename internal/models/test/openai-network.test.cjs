@@ -14,7 +14,7 @@ test('retries interrupted discovery once and returns the recovered response', as
 test('reports the failed stage without replaying a POST', async () => {
   let calls = 0;
   const send = async () => { calls++; throw closed; };
-  await assert.rejects(requestOpenAI(send, 'https://example.test', { method: 'POST' }, '交换授权码', () => {}),
-    /交换授权码时网络请求失败（ERR_CONNECTION_CLOSED）/);
+  await assert.rejects(requestOpenAI(send, 'https://example.test', { method: 'POST' }, 'OAuth', () => {}),
+    error => error.code === 'network' && error.diagnostic.detail === 'OAuth: ERR_CONNECTION_CLOSED' && error.cause === closed);
   assert.equal(calls, 1);
 });

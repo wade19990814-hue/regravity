@@ -2,9 +2,11 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"regravity/internal/core"
@@ -44,6 +46,18 @@ func TestFormatAppErrorForWails(t *testing.T) {
 	if got := formatAppError(core.ErrAntigravityNotFound); got != "antigravity_not_found" {
 		t.Fatalf("missing installation must travel as tagged text, got %#v", got)
 	}
+	app := &App{appDir: "selected installation"}
+	_, err := app.ModelAccountAction("other installation", "status", "")
+	tagged, ok := formatAppError(err).(string)
+	body, okPrefix := strings.CutPrefix(tagged, "regravity:diagnostic:")
+	var payload struct {
+		Diagnostic struct{ Key string }
+		Message    string
+	}
+	if !ok || !okPrefix || json.Unmarshal([]byte(body), &payload) != nil || payload.Diagnostic.Key != "installation_changed" || payload.Message == "" {
+		t.Fatalf("lost account diagnostic crossing the Wails boundary: %q", tagged)
+	}
+
 	running := core.ErrAntigravityRunning
 	if got := formatAppError(running); got != "antigravity_running: "+running.Error() {
 		t.Fatalf("running app must travel as tagged text, got %#v", got)

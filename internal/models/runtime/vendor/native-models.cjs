@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('../diagnostics.cjs');
 
 // Registers saved external connections in the language server's model catalogue.
 // Each connection becomes one group of models (one per reasoning effort), each bound to a
@@ -94,7 +95,7 @@ class SlotTable {
       for (let number = SLOT_FIRST; number <= SLOT_LAST && !free.length; number++) {
         if (!taken.has(number) && !Object.values(slots).includes(number)) free.push(number);
       }
-      if (!free.length) throw new Error('外部模型编号已用完。');
+      if (!free.length) throw providerError('slots_full');
       slots[id] = free[0];
       taken.add(free[0]);
       changed = true;
@@ -217,5 +218,5 @@ function contextTokensOf(value) {
 }
 
 module.exports = {
-  DEFAULT_CONTEXT_TOKENS, CUSTOM_CONTEXT_TOKENS, MODEL_PREFIX, externalModel, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor, subscriptionPickerLabels,
+  DEFAULT_CONTEXT_TOKENS, CUSTOM_CONTEXT_TOKENS, MIN_CONTEXT_TOKENS, MAX_CONTEXT_TOKENS, MODEL_PREFIX, externalModel, SlotTable, contextTokensOf, groupId, injectCatalogue, resolveVariant, variantsFor, subscriptionPickerLabels,
 };

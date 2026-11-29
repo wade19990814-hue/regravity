@@ -1,11 +1,12 @@
 'use strict';
+const {providerError} = require('./diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const {randomUUID, createHash, randomBytes} = require('node:crypto');
 const {normalizeBaseUrl, httpError} = require('./vendor/provider-wire.cjs');
 const {generateChat} = require('./vendor/chat-completions.cjs');
 const {generateResponses} = require('./vendor/responses.cjs');
-const {contextTokensOf, CUSTOM_CONTEXT_TOKENS} = require('./vendor/native-models.cjs');
+const {contextTokensOf, CUSTOM_CONTEXT_TOKENS, MIN_CONTEXT_TOKENS, MAX_CONTEXT_TOKENS} = require('./vendor/native-models.cjs');
 
 const validModel = id => typeof id === 'string' && id.length > 0 && id.length <= 256 && !/[\s\x00-\x1f]/u.test(id);
 const modelId = (service, model) => createHash('sha256').update(JSON.stringify([service,model])).digest('hex');
@@ -34,7 +35,7 @@ function customServices(directory, encryption, send) {
   }
   function find(rows, id) {
     const service = rows.find(s => s.id === id);
-    if (!service) throw Error('找不到自定义服务，请刷新。');
+    if (!service) throw providerError('service_changed');
     return service;
   }
   function models(service) {
@@ -51,15 +52,15 @@ function customServices(directory, encryption, send) {
         overrideContext: contextTokensOf(s.overrides?.[model])}))}));
   }
   function resolve(ids, previouslySelected = []) {
-    if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string') || new Set(ids).size !== ids.length) throw Error('自定义模型选择无效。');
+    if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string') || new Set(ids).size !== ids.length) throw providerError('model_selection');
     const known = new Map(read().flatMap(models).map(row => [row.id,row]));
-    if (ids.some(id => !known.has(id) && !previouslySelected.includes(id))) throw Error('所选自定义模型已变更，请刷新。');
+    if (ids.some(id => !known.has(id) && !previouslySelected.includes(id))) throw providerError('model_selection');
     return ids.filter(id => known.has(id)).map(id => known.get(id));
   }
   function configure(input) {
     const rows = read();
     const name = input.name?.trim(), baseUrl = normalizeBaseUrl(input.baseUrl), protocol = input.protocol || 'chat';
-    if (!name || name.length > 80 || !['chat','responses'].includes(protocol)) throw Error('请检查服务名称和协议。');
+    if (!name || name.length > 80 || !['chat','responses'].includes(protocol)) throw providerError('service_settings');
     if (rows.some(s => s.name === name && s.id !== input.id)) throw Error('服务名称已存在。');
     const service = input.id ? find(rows,input.id) : {id:randomUUID(), catalogue:[], manual:[]};
     if (input.id && (baseUrl !== service.baseUrl || protocol !== service.protocol))
@@ -77,7 +78,7 @@ function customServices(directory, encryption, send) {
     let apiKey = '';
     if (service.secret) {
       const [origin,key] = JSON.parse(encryption.decryptString(Buffer.from(service.secret,'base64')));
-      if (origin !== baseUrl) throw Error('服务地址已更改，请重新配置密钥。');
+      if (origin !== baseUrl) throw providerError('service_address');
       apiKey = key;
     }
     return {authType:'custom', baseUrl, apiKey, protocol:service.protocol};
@@ -109,7 +110,7 @@ function customServices(directory, encryption, send) {
         if (service.overrides) delete service.overrides[model];
       } else {
         const tokens = contextTokensOf(context);
-        if (!tokens) throw Error('上下文长度必须是 2 到 10000000 之间的整数。');
+        if (!tokens) throw providerError('context_length', {params:{min:MIN_CONTEXT_TOKENS, max:MAX_CONTEXT_TOKENS}});
         service.overrides = {...service.overrides, [model]:tokens};
       }
     }
@@ -123,7 +124,7 @@ function customServices(directory, encryption, send) {
   function generate(row, request, signal, onChunk) {
     const service = find(read(),row.serviceId);
     const adapter = service.protocol === 'chat' ? generateChat : service.protocol === 'responses' ? generateResponses : null;
-    if (!adapter) throw Error('自定义服务协议无效。');
+    if (!adapter) throw providerError('service_settings');
     return adapter({connection:{...connection(service),model:row.model}, request, signal, onChunk, send:sendRequest});
   }
   return {list, resolve, configure, fetchModels, addModel, remove, generate};
@@ -139,16 +140,16 @@ async function testModel(services, id, signal) {
   const user = text => ({role:'user',parts:[{text}]});
   const visible = parts => parts.filter(p => !p.thought).map(p => p.text || '').join('');
   const chat = await run({contents:[user('Reply with the word READY.')]});
-  if (!visible(chat).trim()) throw Error('聊天测试没有收到文本。');
+  if (!visible(chat).trim()) throw providerError('test_empty');
   const request = {contents:[user('Call read_test_value once. Then reply with its exact returned value.')],
     tools:[{functionDeclarations:[{name:'read_test_value',description:'Read the test value.',parameters:{type:'object',properties:{}}}]}]};
   try {
     const parts = await run(request);
     const calls = parts.filter(p => p.functionCall);
-    if (calls.length !== 1 || calls[0].functionCall.name !== 'read_test_value') throw Error('模型未调用测试工具。');
+    if (calls.length !== 1 || calls[0].functionCall.name !== 'read_test_value') throw providerError('test_tool');
     const {name,id} = calls[0].functionCall, value = randomBytes(10).toString('hex');
     request.contents.push({role:'model',parts},{role:'user',parts:[{functionResponse:{name,id,response:{value}}}]});
-    if (!visible(await run(request)).includes(value)) throw Error('模型未返回工具提供的值。');
+    if (!visible(await run(request)).includes(value)) throw providerError('test_value');
     return {chat:true, tools:true};
   } catch (error) { return {chat:true,tools:false,detail:error.message}; }
 }

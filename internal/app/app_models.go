@@ -18,6 +18,19 @@ import (
 	"regravity/internal/core"
 )
 
+// accountDiagnostic crosses the Wails Error boundary as tagged JSON. The
+// original message remains available to older clients and unknown message keys.
+type accountDiagnostic struct {
+	message string
+	fields  map[string]any
+}
+
+func (e *accountDiagnostic) Error() string { return e.message }
+
+func accountError(key, message, detail string) error {
+	return &accountDiagnostic{message, map[string]any{"key": key, "detail": detail}}
+}
+
 // SetAccountModels applies just the provider setting to the selected installation.
 func (a *App) SetAccountModels(expected string, enabled, force bool) (*core.ApplyResult, error) {
 	if !a.opMu.TryLock() {
@@ -26,7 +39,7 @@ func (a *App) SetAccountModels(expected string, enabled, force bool) (*core.Appl
 	defer a.opMu.Unlock()
 	opts := a.operationOptions(force)
 	if opts.AppDir == "" || !strings.EqualFold(filepath.Clean(expected), filepath.Clean(opts.AppDir)) {
-		return nil, errors.New("所选安装目录已更改。")
+		return nil, accountError("installation_changed", "所选安装目录已更改。", "")
 	}
 	opts.PreserveLanguage = true
 	opts.AccountModels = &enabled
@@ -36,7 +49,7 @@ func (a *App) SetAccountModels(expected string, enabled, force bool) (*core.Appl
 func (a *App) ModelAccountAction(expected, action, value string) (map[string]any, error) {
 	dir := a.currentDir()
 	if dir == "" || !strings.EqualFold(filepath.Clean(dir), filepath.Clean(expected)) {
-		return nil, errors.New("所选安装目录已更改。")
+		return nil, accountError("installation_changed", "所选安装目录已更改。", "")
 	}
 	return modelAccountAction(a.ctx, dir, action, value)
 }
@@ -70,7 +83,7 @@ func modelAccountAction(ctx context.Context, dir, action, value string) (map[str
 	}
 	key, err := hex.DecodeString(control.Key)
 	if err != nil || len(key) != 32 || control.Port < 1 || control.Port > 65535 {
-		return nil, errors.New("账号管理连接无效，请重新打开 Antigravity。")
+		return nil, accountError("control_invalid", "账号管理连接无效，请重新打开 Antigravity。", "")
 	}
 	payload, err := json.Marshal(map[string]string{"action": action, "value": value})
 	if err != nil {
@@ -93,13 +106,16 @@ func modelAccountAction(ctx context.Context, dir, action, value string) (map[str
 	defer resp.Body.Close()
 	var result map[string]any
 	if err = json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(&result); err != nil {
-		return nil, fmt.Errorf("读取 Antigravity 状态失败：%w", err)
+		return nil, accountError("control_read", "读取 Antigravity 状态失败："+err.Error(), err.Error())
 	}
 	if resp.StatusCode != 200 {
 		if msg, ok := result["error"].(string); ok {
+			if diagnostic, ok := result["diagnostic"].(map[string]any); ok {
+				return nil, &accountDiagnostic{msg, diagnostic}
+			}
 			return nil, errors.New(msg)
 		}
-		return nil, fmt.Errorf("Antigravity 返回 HTTP %d", resp.StatusCode)
+		return nil, accountError("control_read", fmt.Sprintf("Antigravity 返回 HTTP %d", resp.StatusCode), fmt.Sprintf("HTTP %d", resp.StatusCode))
 	}
 	return result, nil
 }

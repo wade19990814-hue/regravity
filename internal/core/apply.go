@@ -300,7 +300,7 @@ func (s *LocaleStore) buildPatchedArchive(srcPath, stageDir string, locale *Loca
 			if err != nil {
 				return "", err
 			}
-			updated, err := models.HostModule(rel, string(source))
+			updated, err := models.HostModule(rel, string(source), locale.Language)
 			if err != nil {
 				return "", err
 			}

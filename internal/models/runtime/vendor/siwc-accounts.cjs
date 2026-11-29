@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('../diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -43,7 +44,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
           (index.ids.length ? !index.ids.includes(index.active) : index.active !== null)) throw new Error();
       return index;
     } catch {
-      throw new Error('无法读取已保存的 ChatGPT 账号列表，原文件未更改。');
+      throw providerError('login_store');
     }
   }
   function writeIndex(index) {
@@ -55,7 +56,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
     } finally { fs.rmSync(temp, { force: true }); }
   }
   function requireAccount(index, id) {
-    if (!index.ids.includes(id)) throw new Error('该 ChatGPT 账号已移除。');
+    if (!index.ids.includes(id)) throw providerError('account_removed');
     return auth(id);
   }
   function list() {
@@ -75,7 +76,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
       const subject = current.getSubject();
       if (index.ids.some(existing => subjectOf(existing) === subject)) {
         await current.signOut();
-        throw Object.assign(new Error('该 ChatGPT 账号已添加。要添加另一个账号，请在浏览器中选择其他账号。'), {code: 'account_exists'});
+        throw providerError('account_exists');
       }
       index.ids.push(id);
       if (index.active === null) index.active = id;
@@ -114,7 +115,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
   }
   async function getAccessToken(signal) {
     const { active } = readIndex();
-    if (active === null) throw new Error('请登录 ChatGPT。');
+    if (active === null) throw providerError('sign_in');
     return auth(active).getAccessToken(signal);
   }
   function current() {
@@ -123,7 +124,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
   }
   function forSubject(subject) {
     const match = readIndex().ids.find(id => subjectOf(id) === subject);
-    if (!match) throw Error('工具调用所属的 ChatGPT 账号已移除，请重新发送这轮消息。');
+    if (!match) throw providerError('tool_account');
     return auth(match);
   }
   return { list, add, signIn, setActive, remove, current, forSubject, getAccessToken };

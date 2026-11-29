@@ -493,7 +493,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         for (let i = 0; i < (action === 'google-add-copy' ? 60 : 20) && valid(); i++) {
           result = await call('status', 'delivery');
           const newProfile = target && result.instanceId && result.instanceId !== instanceId && result.runningGoogle === target.google;
-          if (applying && newProfile && result.catalogueError) throw Error(result.catalogueError);
+          if (applying && newProfile && result.catalogueError) throw Error(errorText(result.catalogueDiagnostic || result.catalogueError));
           confirmed = !result.offline && (!restarting || (newProfile && (googleChange || (result.serviceReady &&
             result.runningExecutor === target.executor && JSON.stringify(result.runningModels) === JSON.stringify(target.models)))));
           if (confirmed && (action !== 'google-add-copy' || ['copied','failed'].includes(result.googleDelivery))) break;
@@ -521,7 +521,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.runningModels.length;
-      const warning = [result.warning, googleChange ? '' : result.catalogueError].filter(Boolean).map(errorText).join(' · ');
+      const warning = [result.warningDiagnostic || result.warning, googleChange ? '' : (result.catalogueDiagnostic || result.catalogueError)].filter(Boolean).map(errorText).join(' · ');
       notice([message, privateDetail, warning].filter(Boolean).join(' · '), '',
         [message, warning && hiddenDetails()].filter(Boolean).join(' · '));
     } catch (error) {

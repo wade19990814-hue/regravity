@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('./diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
@@ -27,10 +28,10 @@ function addExecutor(image) {
   const size = image.readUInt32LE(local + 18);
   const source = zlib.inflateRawSync(image.subarray(start, start + size)).toString();
   const filter = 'd.has(f.modelId.replace(i9b,""))';
-  if (source.split(filter).length !== 2) throw Error('Unsupported Orchestrator model picker.');
+  if (source.split(filter).length !== 2) throw providerError('runtime_start', {detail:'Orchestrator: model picker'});
   const updated = Buffer.from(source.replace(filter, '(' + filter + '||(b==="executor"&&f.modelId.startsWith("regravity-chatgpt-")))'));
   const compressed = zlib.deflateRawSync(updated, { level: 9, memLevel: 7 });
-  if (compressed.length > size) throw Error('Updated model picker exceeds its ZIP entry.');
+  if (compressed.length > size) throw providerError('runtime_start', {detail:'Orchestrator: ZIP entry size'});
   image.fill(0, start + compressed.length, start + size);
   compressed.copy(image, start);
   for (const offset of [local + 14, central + 16]) {
@@ -42,18 +43,18 @@ function addExecutor(image) {
 
 function prepareServer(original, root, profile, executor = false) {
   if (profile === 'desktop' && !executor) return original;
-  if (profile !== 'desktop' && !/^[a-f0-9]{8}$/.test(profile)) throw Error('Invalid Google profile.');
+  if (profile !== 'desktop' && !/^[a-f0-9]{8}$/.test(profile)) throw providerError('google_unavailable', {detail:'profile ID'});
   const dir = path.join(root, executor ? 'runtime-2.36.0-v1' : 'profiles-2.36.0-v1', profile);
   const exe = path.join(dir, 'language_server.exe');
   if (fs.existsSync(exe) && validImage(fs.readFileSync(exe), profile, executor)) return exe;
   const image = fs.readFileSync(original);
-  if (digest(image) !== originalHash) throw Error('Unsupported Antigravity language service.');
+  if (digest(image) !== originalHash) throw providerError('runtime_start', {detail:'language_server.exe: SHA-256'});
   if (executor) addExecutor(image);
   if (profile !== 'desktop') {
     for (const [offset, value] of privateLayout) Buffer.from(value, 'hex').copy(image, offset);
     storageNames(profile).copy(image, 0x400);
   }
-  if (!validImage(image, profile, executor)) throw Error('Antigravity model runtime checksum mismatch.');
+  if (!validImage(image, profile, executor)) throw providerError('runtime_start', {detail:'runtime copy: SHA-256'});
   fs.mkdirSync(dir, { recursive: true });
   const temp = exe + '.' + randomUUID() + '.tmp';
   try { fs.writeFileSync(temp, image, { flag: 'wx' }); fs.renameSync(temp, exe); }

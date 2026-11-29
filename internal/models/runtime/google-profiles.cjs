@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('./diagnostics.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,7 +15,7 @@ function googleProfiles(directory) {
     try { data = JSON.parse(fs.readFileSync(file, 'utf8')); }
     catch (err) { if (err.code === 'ENOENT') return { active: shared.id, entries: [] }; throw err; }
     if (!Array.isArray(data.entries) || !data.entries.every(p => /^[a-f0-9]{8}$/.test(p.id) && typeof p.label === 'string')
-        || ![shared, ...data.entries].some(p => p.id === data.active)) throw Error('Google 账号列表损坏。');
+        || ![shared, ...data.entries].some(p => p.id === data.active)) throw providerError('google_unavailable', {detail:'google-profiles.json'});
     return data;
   }
   function save(data) {
@@ -39,7 +40,7 @@ function googleProfiles(directory) {
     save(data);
   }
   function add(label, loginMode) {
-    if (typeof label !== 'string' || !label.trim() || label.trim().length > 64) throw Error('请输入 1–64 字的 Google 账号备注。');
+    if (typeof label !== 'string' || !label.trim() || label.trim().length > 64) throw providerError('google_label');
     const data = read();
     if ([shared, ...data.entries].some(p => p.label === label.trim())) throw Error('此备注已存在。');
     let id;
@@ -53,7 +54,7 @@ function googleProfiles(directory) {
   }
   function select(id) {
     const data = read();
-    if (![shared, ...data.entries].some(p => p.id === id)) throw Error('找不到 Google 账号。');
+    if (![shared, ...data.entries].some(p => p.id === id)) throw providerError('google_missing');
     delete data.nextLogin;
     save({ ...data, active: id });
   }
@@ -69,7 +70,7 @@ function googleProfiles(directory) {
   function remove(id) {
     const data = read();
     if (id === shared.id || id === running || id === data.active || !data.entries.some(p => p.id === id))
-      throw Error('只能移除未使用的独立 Google 账号。');
+      throw providerError('google_remove');
     data.entries = data.entries.filter(p => p.id !== id);
     if (data.identities) delete data.identities[id];
     save(data);

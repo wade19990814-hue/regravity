@@ -1,12 +1,13 @@
 'use strict';
+const {providerError} = require('./diagnostics.cjs');
 
 async function deliverChatGPT(raw, mode, {issuer, clipboard, shell}) {
   const url = new URL(raw);
   if (url.origin !== issuer || url.username || url.password || url.searchParams.get('response_type') !== 'code')
-    throw Error('ChatGPT 登录链接无效。');
+    throw providerError('login_retry', {detail:'authorization_endpoint'});
   if (mode === 'copy') clipboard.writeText(raw);
   else if (mode === 'browser') await shell.openExternal(raw);
-  else throw Error('未知的登录方式。');
+  else throw providerError('login_retry', {detail:'login_mode'});
 }
 
 // The Windows host can delegate browser launches to Electron. Only a personal

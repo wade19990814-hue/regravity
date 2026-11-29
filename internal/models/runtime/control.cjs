@@ -30,7 +30,7 @@ async function startControl(directory, manage) {
       if (res.destroyed) cancel.abort();
       res.end(JSON.stringify(await manage(action, value, cancel.signal)));
     } catch (error) {
-      res.writeHead(400).end(JSON.stringify({error: error.message}));
+      res.writeHead(400).end(JSON.stringify({error: error.message, diagnostic: error.diagnostic}));
     }
   });
   server.listen(0, '127.0.0.1');

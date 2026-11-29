@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('../diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -9,20 +10,19 @@ const CHATGPT_AUTH_ISSUER = 'https://auth.openai.com';
 const OPENAI_API_BASE_URL = 'https://api.openai.com/v1';
 const subscriptionScope = 'chatgpt.tokens.use.direct';
 const grantErrors = new Set('invalid_grant invalid_refresh_token token_expired refresh_token_expired refresh_token_invalidated refresh_token_reused'.split(' '));
-const messages = {
-  subscription_sharing_usage_limit_exceeded: 'ChatGPT 订阅共享额度已达上限，不会自动切换为 API 计费。',
-  subscription_sharing_user_not_eligible: '当前 ChatGPT 账号或工作区不支持订阅额度共享。',
-  subscription_sharing_unsupported_capability: '当前请求包含订阅共享不支持的能力。',
-  subscription_sharing_route_not_supported: '当前接口不支持订阅共享。',
-  subscription_sharing_invalid_user: '无法验证 ChatGPT 订阅，请检查账号与授权。',
-  subscription_sharing_usage_unavailable: 'ChatGPT 订阅服务暂不可用，请稍后重试。',
-  subscription_sharing_user_unavailable: 'ChatGPT 账号暂不可用，请稍后重试。',
-  chatpass_v2_scope_not_authorized: '请重新授权并允许订阅共享。',
-  chatpass_v2_invalid_authorization_context: '请重新授权并允许订阅共享。',
-  access_denied: '未完成 ChatGPT 授权。',
-  model_not_found: '此模型不可用，请重新获取订阅模型。',
+const subscriptionErrors = {
+  subscription_sharing_usage_limit_exceeded: 'quota',
+  subscription_sharing_user_not_eligible: 'ineligible',
+  subscription_sharing_unsupported_capability: 'unsupported',
+  subscription_sharing_route_not_supported: 'unsupported',
+  subscription_sharing_invalid_user: 'identity',
+  subscription_sharing_usage_unavailable: 'unavailable',
+  subscription_sharing_user_unavailable: 'unavailable',
+  chatpass_v2_scope_not_authorized: 'reauthorize',
+  chatpass_v2_invalid_authorization_context: 'reauthorize',
+  access_denied: 'auth_denied',
+  model_not_found: 'model_unavailable',
 };
-const fail = (code, message) => Object.assign(new Error(message), { code });
 function chatGPTRequestError(body, status) {
   let value = body;
   for (let i = 0; i < 4; i++) {
@@ -32,14 +32,14 @@ function chatGPTRequestError(body, status) {
   }
   const raw = typeof value === 'string' ? value : value?.code;
   const code = typeof raw === 'string' ? raw.replace(/^subscription_sharing_v2_/, 'subscription_sharing_') : '';
-  if (grantErrors.has(code)) return fail(code, 'ChatGPT 登录已失效，请重新登录。');
-  if (Object.hasOwn(messages, code)) return fail(code, `${messages[code]} (${code})`);
-  const fallback = { 401: 'ChatGPT 未接受授权，请重新登录。', 403: 'ChatGPT 拒绝了请求，请检查授权及账号资格。', 429: 'ChatGPT 请求过多，请稍后重试。', 400: 'ChatGPT 拒绝了请求格式。', 422: 'ChatGPT 不支持此请求格式。' };
+  if (grantErrors.has(code)) return providerError('expired', {code});
+  if (Object.hasOwn(subscriptionErrors, code)) return providerError(subscriptionErrors[code], {code, detail:code});
+  const fallback = {401:'sign_in', 403:'auth_denied', 429:'rate_limit'};
   const identifiers = [value?.code, value?.param, Array.isArray(value?.[0]?.loc) ? value[0].loc.join('.') : undefined]
     .filter(item => typeof item === 'string' && /^[a-zA-Z0-9_.:[\]-]{1,100}$/.test(item));
   const diagnostics = [Number.isInteger(status) && status >= 100 && status <= 599 ? `HTTP ${status}` : '', ...identifiers].filter(Boolean);
-  const message = fallback[status] || (status >= 500 ? 'ChatGPT 服务暂不可用。' : 'ChatGPT 请求失败。');
-  return fail('siwc_request_failed', diagnostics.length ? `${message} (${diagnostics.join(', ')})` : message);
+  const key = fallback[status] || (status >= 500 ? 'unavailable' : 'request_failed');
+  return providerError(key, {code:'siwc_request_failed', detail:diagnostics.join(', ')});
 }
 function wait(promise, signal) {
   if (!signal) return promise;
@@ -55,7 +55,7 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
   let epoch = 0, login, rotation, metadata, keys;
   const empty = { status: 'disconnected', scopes: [] };
   function storageReady() {
-    if (!encryption.isAvailable()) throw new Error('系统密钥存储不可用。');
+    if (!encryption.isAvailable()) throw providerError('key_store');
   }
   function read() {
     storageReady();
@@ -69,7 +69,7 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
       if (!['connected', 'disconnected', 'reauth_required'].includes(data.status) || !Array.isArray(data.scopes)) throw new Error();
       return data;
     } catch {
-      throw Object.assign(new Error('无法读取已保存的 ChatGPT 登录，原文件未更改。'), {code:'unreadable_login'});
+      throw providerError('login_store', {code:'unreadable_login'});
     }
   }
   function write(value) {
@@ -97,18 +97,18 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
   }
   function discover() {
     metadata ??= json(`${issuer}/.well-known/openid-configuration`).then(data => {
-      if (data?.issuer !== issuer) throw new Error('无法验证 ChatGPT 登录配置。');
+      if (data?.issuer !== issuer) throw providerError('login_retry', {detail:'openid-configuration'});
       for (const key of ['authorization_endpoint', 'token_endpoint', 'jwks_uri', 'revocation_endpoint']) {
         if (key === 'revocation_endpoint' && data[key] === undefined) continue;
         const url = new URL(data[key]);
-        if (url.origin !== issuer || url.username || url.password || url.hash) throw new Error('无法验证 ChatGPT 登录配置。');
+        if (url.origin !== issuer || url.username || url.password || url.hash) throw providerError('login_retry', {detail:'openid-configuration'});
       }
       return data;
     }).catch(error => { metadata = undefined; throw error; });
     return metadata;
   }
   async function verify(token, clientId, nonce, at = now()) {
-    const invalid = () => fail('invalid_id_token', '无法验证 ChatGPT 身份，请重新登录。');
+    const invalid = () => providerError('identity', {code:'invalid_id_token'});
     if (typeof token !== 'string' || token.length > 65536) throw invalid();
     const pieces = token.split('.');
     if (pieces.length !== 3 || pieces.some(p => !/^[\w-]+$/.test(p))) throw invalid();
@@ -128,7 +128,7 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
       if (!key) key = find(keys = await json(jwks_uri));
       key = crypto.createPublicKey({ key, format: 'jwk' });
       if (key.asymmetricKeyDetails.modulusLength < 2048) throw new Error();
-    } catch { throw fail('identity_verification_unavailable', '暂时无法获取 ChatGPT 签名密钥，请稍后重试。'); }
+    } catch { throw providerError('signing_keys', {code:'identity_verification_unavailable'}); }
     if (!crypto.verify('RSA-SHA256', Buffer.from(pieces.slice(0, 2).join('.')), key, Buffer.from(pieces[2], 'base64url'))) throw invalid();
     const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (claims.iss !== issuer || !aud.includes(clientId) || aud.some(a => typeof a !== 'string') ||
@@ -140,7 +140,7 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
     return { subject: claims.sub, identity: Object.fromEntries(['name', 'email'].filter(k => typeof claims[k] === 'string').map(k => [k, claims[k]])) };
   }
   function fields(data, priorScopes, refresh = false) {
-    const bad = () => fail('invalid_token_response', 'ChatGPT 返回的授权不完整，请重新登录。');
+    const bad = () => providerError('incomplete_auth', {code:'invalid_token_response'});
     const scope = data?.scope ?? priorScopes?.join(' ');
     if (typeof scope !== 'string') throw bad();
     const scopes = scope.split(/\s+/).filter(Boolean);
@@ -157,13 +157,13 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
   }
   const random = () => crypto.randomBytes(32).toString('base64url');
   const hash = (value, encoding) => crypto.createHash('sha256').update(value).digest(encoding);
-  const mismatch = () => fail('account_mismatch', 'ChatGPT 返回的账号与已保存账号不一致。');
+  const mismatch = () => providerError('account_mismatch');
   function current(id, signal) {
     signal?.throwIfAborted();
-    if (epoch !== id) throw new Error('ChatGPT 登录状态已更改，请重试。');
+    if (epoch !== id) throw providerError('auth_changed');
   }
   async function signIn(options = {}) {
-    if (login || rotation) throw new Error('ChatGPT 正在更新授权，请稍后重试。');
+    if (login || rotation) throw providerError('busy');
     const saved = read();
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(600000), ...(options.signal ? [options.signal] : [])]);
@@ -196,13 +196,13 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
         const code = query.get('code'), clientId = query.get('client_id') ?? previous;
         if (!code || query.getAll('code').length !== 1 || query.getAll('client_id').length > 1 ||
             !/^[\w-]{1,200}$/.test(clientId || '') || clientId === 'dynamic_agent_client' || (previous && previous !== clientId)) {
-          return reject(new Error('ChatGPT 未完成应用注册，请重试。'));
+          return reject(providerError('login_retry', {detail:'client_id'}));
         }
         resolve({ code, clientId });
       });
       server.listen(redirectPort, '127.0.0.1');
       await once(server, 'listening');
-      server.on('error', () => reject(new Error('本机授权回调不可用。')));
+      server.on('error', () => reject(providerError('callback')));
       current(id, signal);
       const redirect_uri = `http://127.0.0.1:${server.address().port}/auth/callback`;
       const url = new URL(config.authorization_endpoint);
@@ -275,12 +275,12 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
     }
   }
   async function getAccessToken(signal) {
-    if (login) throw new Error('请先完成 ChatGPT 登录。');
+    if (login) throw providerError('busy');
     const id = epoch;
     current(id, signal);
     let saved = read();
-    if (saved.status !== 'connected') throw new Error('请登录 ChatGPT。');
-    if (!saved.scopes.includes(subscriptionScope) || !saved.credentials) throw new Error('请重新授权并允许 ChatGPT 订阅共享。');
+    if (saved.status !== 'connected') throw providerError('sign_in');
+    if (!saved.scopes.includes(subscriptionScope) || !saved.credentials) throw providerError('reauthorize');
     const earliest = saved.credentials.earliestRefreshAt;
     const after = typeof earliest === 'number' ? earliest * 1000 : Date.parse(earliest);
     if (saved.pendingRefresh || (saved.credentials.expiresAt <= now() + 60000 && !(after > now()))) {
@@ -292,8 +292,8 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
       saved = await wait(rotation.promise, signal);
     }
     current(id, signal);
-    if (!saved.scopes.includes(subscriptionScope)) throw new Error('请重新授权并允许 ChatGPT 订阅共享。');
-    if (saved.credentials.expiresAt <= now()) throw new Error('ChatGPT 授权暂无法刷新，请稍后重试。');
+    if (!saved.scopes.includes(subscriptionScope)) throw providerError('reauthorize');
+    if (saved.credentials.expiresAt <= now()) throw providerError('refresh_unavailable');
     return saved.credentials.accessToken;
   }
   async function signOut() {

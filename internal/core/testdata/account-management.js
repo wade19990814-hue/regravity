@@ -263,6 +263,22 @@ verify(async () => {
   await settle(2000);
   check('copy is confirmed after native delivery', el('modelStatus').textContent.includes('已复制'), true);
   check('a pending Google login is independent of model discovery', el('modelStatus').textContent.includes('401'), false);
+  installation.CurrentLanguage = 'en';
+  const language = el('setupLanguage');
+  language.value = 'ja';
+  language.dispatchEvent(new Event('change'));
+  const accountAction = window.go.app.App.ModelAccountAction;
+  window.go.app.App.ModelAccountAction = async (target, action, value) => {
+    if (action === 'list') throw Error('regravity:diagnostic:' + JSON.stringify({
+      message:'Your ChatGPT sign-in expired. Sign in again.',
+      diagnostic:{key:'expired', detail:'HTTP 401'}
+    }));
+    return accountAction(target, action, value);
+  };
+  await click('modelList');
+  check('an English runtime error is rendered in the setup language',
+    el('modelStatus').textContent.includes('ChatGPT のログイン期限が切れました。再度ログインしてください。 (HTTP 401)'), true);
+  window.go.app.App.ModelAccountAction = accountAction;
   await click('modelDisable');
   check('disabling hides management controls', hidden('modelFields'), true);
   await click('closeModels');

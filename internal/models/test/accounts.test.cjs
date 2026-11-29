@@ -79,7 +79,7 @@ test('existing single ChatGPT login survives adding and switching a second accou
   assert.equal(await accounts.forSubject('first').getAccessToken(), 'first');
   await accounts.remove(next);
   assert.equal(await accounts.getAccessToken(), 'first');
-  assert.throws(() => accounts.forSubject('second'), /已移除/);
+  assert.throws(() => accounts.forSubject('second'), {code:'tool_account'});
 });
 
 test('sign-out revokes a late rotation before reporting success', async t => {
@@ -99,7 +99,7 @@ test('sign-out revokes a late rotation before reporting success', async t => {
       revoked.push(options.body.get('token'));
       return new Response();
     }});
-  const access = assert.rejects(auth.getAccessToken(), /状态已更改/);
+  const access = assert.rejects(auth.getAccessToken(), {code:'auth_changed'});
   await sent.promise;
   const logout = auth.signOut();
   assert.equal(auth.getStatus().status, 'disconnected');

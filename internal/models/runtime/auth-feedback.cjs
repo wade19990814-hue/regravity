@@ -1,4 +1,5 @@
 'use strict';
+const diagnostics = require('../../../frontend/dist/provider-diagnostics.js');
 const { createHash } = require('node:crypto');
 
 const scrub = 'history.replaceState(null,"","/auth/complete")';
@@ -10,23 +11,38 @@ p{margin:.5rem 0;color:#404955}.success h1{color:#17633a}.warning h1{color:#784b
 main:has(#result) #pending{display:none}
 `;
 const hash = text => createHash('sha256').update(text).digest('base64');
-const messages = {
-  pending: ['正在确认 ChatGPT 登录…', 'Regravity 正在验证授权并保存账号。', 'Confirming your ChatGPT sign-in…', 'Regravity is verifying the authorization and saving your account.'],
-  success: ['ChatGPT 登录成功', '订阅已授权。你可以关闭此页，回到 Regravity 的「供应商和模型」选择模型。', 'Signed in to ChatGPT', 'Your subscription is authorized. Close this tab and choose a model in Regravity under Providers and models.'],
-  limited: ['ChatGPT 已登录，订阅尚未授权', '可以关闭此页。在 Regravity 的「供应商和模型」中点「重新授权」，允许使用订阅额度。', 'Signed in without subscription access', 'Close this tab. In Regravity, open Providers and models and choose Reauthorize to grant subscription access.'],
-  denied: ['本次 ChatGPT 授权已取消', '可以关闭此页。需要连接时，请在 Regravity 中重新发起授权。', 'ChatGPT authorization canceled', 'Close this tab. You can start authorization again in Regravity.'],
-  duplicate: ['这个 ChatGPT 账号已经添加', '可以关闭此页，在 Regravity 中选择已有账号。要添加另一个账号，请在授权时选择其他账号。', 'This ChatGPT account is already connected', 'Close this tab and select the existing account in Regravity. To add another account, select it during authorization.'],
-  failed: ['ChatGPT 登录未完成', '请返回 Regravity 的「供应商和模型」查看原因并重试。', 'ChatGPT sign-in did not finish', 'Return to Providers and models in Regravity for the error details and try again.']
+const pageKeys = {
+  pending: ['auth_pending', 'auth_pending_detail'],
+  success: ['auth_success', 'auth_success_detail'],
+  limited: ['auth_limited', 'auth_limited_detail'],
+  denied: ['auth_canceled', 'auth_return'],
+  duplicate: ['auth_duplicate', 'auth_duplicate_detail'],
+  failed: ['auth_failed', 'auth_return']
 };
 
+function browserLocale(header) {
+  const choices = header.split(',').map(part => {
+    const [tag, weight] = part.trim().split(/;\s*q=/i);
+    return {tag, weight:weight === undefined ? 1 : Number(weight)};
+  }).filter(choice => choice.weight > 0).sort((a,b) => b.weight - a.weight);
+  for (const {tag} of choices) {
+    try {
+      const locale = new Intl.Locale(tag);
+      const code = locale.language === 'zh' ? (locale.maximize().script === 'Hant' ? 'zh-Hant' : 'zh-CN')
+        : locale.language === 'pt' ? 'pt-BR' : locale.language;
+      if (Object.hasOwn(diagnostics.messages.auth_pending, code)) return code;
+    } catch { /* Skip wildcards and malformed language tags. */ }
+  }
+  return 'en';
+}
+
 function beginAuthFeedback(response, languages = '') {
-  const chinese = /^zh\b/i.test(languages);
-  const lang = chinese ? 'zh-CN' : 'en';
-  const copy = state => messages[state].slice(chinese ? 0 : 2, chinese ? 2 : 4);
+  const lang = browserLocale(languages);
+  const copy = state => pageKeys[state].map(key => diagnostics.format(lang, {key}));
   const [heading, detail] = copy('pending');
   response.setHeader('Content-Type', 'text/html; charset=utf-8');
   response.setHeader('Content-Security-Policy', `default-src 'none'; script-src 'sha256-${hash(scrub)}'; style-src 'sha256-${hash(style)}'; base-uri 'none'; frame-ancestors 'none'`);
-  response.write(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regravity · ChatGPT</title><style>${style}</style><script>${scrub}</script><main><header>Regravity</header><section id="pending"><h1>${heading}</h1><p>${detail}</p></section>`);
+  response.write(`<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regravity · ChatGPT</title><style>${style}</style><script>${scrub}</script><main><header>Regravity</header><section id="pending"><h1>${heading}</h1><p>${detail}</p></section>`);
   return state => {
     const [title, next] = copy(state);
     const tone = state === 'success' ? 'success' : state === 'failed' ? 'failure' : 'warning';

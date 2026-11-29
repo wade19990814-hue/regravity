@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -227,6 +228,13 @@ func formatAppError(err error) any {
 	if errors.Is(err, core.ErrAntigravityRunning) && !errors.As(err, &rollbackErr) {
 		// Wails passes the formatted value through the JavaScript Error constructor.
 		return "antigravity_running: " + err.Error()
+	}
+	var diagnostic *accountDiagnostic
+	if errors.As(err, &diagnostic) {
+		payload, encodeErr := json.Marshal(map[string]any{"diagnostic": diagnostic.fields, "message": diagnostic.message})
+		if encodeErr == nil {
+			return "regravity:diagnostic:" + string(payload)
+		}
 	}
 	return err.Error()
 }

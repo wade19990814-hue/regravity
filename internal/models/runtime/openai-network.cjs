@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('./diagnostics.cjs');
 
 const { setTimeout: delay } = require('node:timers/promises');
 
@@ -16,8 +17,9 @@ async function requestOpenAI(send, url, options, stage, record) {
       record(stage + '-' + code, attempt + 1);
       const interrupted = ['ERR_CONNECTION_CLOSED', 'ERR_CONNECTION_RESET', 'ERR_NETWORK_CHANGED'].includes(code);
       if (!read || attempt || !interrupted) {
-        throw new Error(stage + '时网络请求失败（' + code + '）。' +
-          (attempt ? '已重试一次。' : ''), { cause: error });
+        const failure = providerError(attempt ? 'retry_failed' : 'network', {detail:stage + ': ' + code});
+        failure.cause = error;
+        throw failure;
       }
       await delay(350, undefined, { signal: options.signal });
     }

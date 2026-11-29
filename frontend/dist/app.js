@@ -271,7 +271,17 @@
   });
   function errorText(err) {
     if (!err) return t('未知错误');
-    const message = typeof err === 'string' ? err : err.message || String(err);
+    if (err.key) return providerDiagnostics.format(setupLanguage, err) || err.detail || err.key;
+    let message = typeof err === 'string' ? err : err.message || String(err);
+    const prefix = 'regravity:diagnostic:';
+    if (message.startsWith(prefix)) {
+      try {
+        const payload = JSON.parse(message.slice(prefix.length));
+        const localized = providerDiagnostics.format(setupLanguage, payload.diagnostic);
+        if (localized) return localized;
+        message = payload.message || message;
+      } catch { /* Older runtimes can return plain error text. */ }
+    }
     return message === 'antigravity_not_found' ? t('未检测到 Antigravity 安装位置') : translateDiagnostic(message);
   }
 

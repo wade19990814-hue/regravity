@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('./diagnostics.cjs');
 
 const http = require('node:http');
 const { execFile } = require('node:child_process');
@@ -73,7 +74,7 @@ async function startBridge({ official, connections, slots, generate, send, recor
         if (externalModel(model)) {
           const rows = connections();
           const variant = resolveVariant(model, rows);
-          if (!variant) throw new Error('This external model is no longer selected');
+          if (!variant) throw providerError('model_unavailable');
           const connection = rows.find(row => row.id === variant.connectionId);
           await generate(connection, envelope.request, variant.effort, controller.signal, async chunk => {
             if (!res.headersSent) res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
@@ -98,7 +99,7 @@ async function startBridge({ official, connections, slots, generate, send, recor
       if (nativeModel) record('native-generation', response.status, nativeModel);
       // fetch delivers decompressed bytes and recalculates body framing.
       const outgoing = Object.fromEntries([...response.headers].filter(([key]) => !drop.has(key) && key !== 'content-encoding'));
-      if (pathname === catalog && !response.ok) onCatalogue([], '获取模型目录失败（HTTP ' + response.status + '）。');
+      if (pathname === catalog && !response.ok) onCatalogue([], providerError('catalogue_failed', {detail:'HTTP ' + response.status}));
       if (pathname === catalog && response.ok) {
         const raw = await response.text();
         try {
@@ -107,10 +108,10 @@ async function startBridge({ official, connections, slots, generate, send, recor
           const visible = new Set(merged.catalogue.agentModelSorts?.flatMap(sort => sort.groups?.[0]?.modelIds || []));
           const registered = new Set([...merged.variants].filter(([id]) => visible.has(id)).map(([, variant]) => variant.connectionId));
           res.writeHead(response.status, outgoing).end(JSON.stringify(merged.catalogue));
-          onCatalogue(rows.filter(row => registered.has(row.id)), registered.size < rows.length ? '部分所选模型未进入聊天菜单。' : '', merged.catalogue);
+          onCatalogue(rows.filter(row => registered.has(row.id)), registered.size < rows.length ? providerError('partial_catalogue') : '', merged.catalogue);
           record('catalogue', merged.variants.size);
         } catch (error) {
-          onCatalogue([], '无法注册所选模型：' + error.message);
+          onCatalogue([], error.diagnostic ? error : providerError('catalogue_failed', {detail:error.message}));
           res.writeHead(response.status, outgoing).end(raw);
         }
         return;

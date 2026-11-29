@@ -116,7 +116,7 @@ test('catalogue confirmation reflects registration and slot exhaustion can recov
   assert.equal(result,undefined);
   assert.deepEqual(await catalog(),original);
   assert.deepEqual(result.registered,[]);
-  assert.match(result.error,/编号/);
+  assert.equal(result.error.code,'slots_full');
   rows.splice(0,451);
   const retried = await catalog();
   assert.equal(retried.agentModelSorts[0].groups[0].modelIds.length,1);

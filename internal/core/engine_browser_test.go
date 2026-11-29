@@ -9,8 +9,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regravity/internal/models"
 	"regexp"
+	"regravity/internal/models"
 	"strings"
 	"sync"
 	"testing"
@@ -220,6 +220,7 @@ func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	html := readTestFile(t, "../../frontend/dist/index.html")
 	style := readTestFile(t, "../../frontend/dist/style.css")
 	html = strings.Replace(html, `<link rel="stylesheet" href="style.css">`, "<style>"+style+"</style>", 1)
+	html = strings.Replace(html, `<script src="provider-diagnostics.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/provider-diagnostics.js")+"</script>", 1)
 	localeData := readTestFile(t, "../../frontend/dist/setup-locales.js")
 	html = strings.Replace(html, `<script src="setup-locales.js"></script>`, "<script>"+localeData+"</script>", 1)
 	html = strings.Replace(html, `<script src="accounts.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/accounts.js")+"</script>", 1)

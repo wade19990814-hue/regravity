@@ -1,4 +1,5 @@
 'use strict';
+const {providerError, text} = require('./diagnostics.cjs');
 
 const { app, net, safeStorage, shell, clipboard, ipcMain, BrowserWindow, dialog } = require('electron');
 const fs = require('node:fs');
@@ -37,8 +38,13 @@ function connections() {
 const instanceId = randomUUID();
 let google, googleMode, googleDeadline, onboarding = false, googleDelivery = '';
 let executor = false, runningExecutor = false, runningModels = [], runningGoogle, isWsl, warning = '';
-let catalogueError = '', bridgeReady = false;
-function warn(message) { warning = message; console.warn('Regravity:', message); }
+let catalogueError = '', catalogueDiagnostic, bridgeReady = false;
+let warningDiagnostic;
+function warn(error) {
+  warning = error.message || error;
+  warningDiagnostic = error.diagnostic;
+  console.warn('Regravity:', warning);
+}
 let chatLogin, chatDelivery = '';
 let accounts, bridge, available = [], active = [], busy = false;
 let speedAccount, speedFile, fastModels = new Set();
@@ -100,14 +106,14 @@ const ready = app.whenReady().then(async () => {
     googleDeadline = Date.now() + 600000;
     onboarding = !!googleMode;
     googleDelivery = onboarding ? 'pending' : '';
-  } catch { warn('无法读取 Google 账号配置。原文件保留于 ' + directory); }
+  } catch { warn(providerError('google_config', {params:{path:directory}})); }
   accounts = createChatGPTAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
       encrypt: s => safeStorage.encryptString(s), decrypt: b => safeStorage.decryptString(b) },
     createAuth: options => createChatGPTAuth({ ...options,
     fetch: (url, options) => {
-      const stage = new URL(url).pathname === '/.well-known/openid-configuration' ? '读取 OpenAI 登录配置'
-        : options.method === 'POST' ? '提交 ChatGPT 授权请求' : '读取 OpenAI 身份验证密钥';
+      const stage = new URL(url).pathname === '/.well-known/openid-configuration' ? 'openid-configuration'
+        : options.method === 'POST' ? 'OAuth' : 'JWKS';
       return requestOpenAI(send, url, options, stage, record);
     } }) });
   try {
@@ -122,7 +128,7 @@ const ready = app.whenReady().then(async () => {
       active = readSelection(Array.isArray(config) ? config : config.models);
       executor = config.executor === true;
     }
-  } catch { active = []; warn('无法载入订阅配置。请在 Regravity 中检查账号并重新选择模型。'); }
+  } catch { active = []; warn(providerError('selection_config')); }
   if (subscriptionEnabled() && active.length) {
     try { if (accounts.current().getStatus().sharing) void refreshCatalogue(); }
     catch { /* The account panel reports unavailable logins independently. */ }
@@ -130,14 +136,14 @@ const ready = app.whenReady().then(async () => {
   try {
     fs.mkdirSync(directory, {recursive:true});
     await startControl(directory, manage);
-  } catch { warn('账号管理连接不可用。请检查目录权限后重新打开 Antigravity：' + directory); }
+  } catch { warn(providerError('control_permissions', {params:{path:directory}})); }
 });
 ready.catch(error => console.error('Regravity account management:', error.message));
 app.on('will-quit', () => bridge?.then(b => b.close()).catch(() => {}));
 async function manage(action, value, signal) {
   if (action === 'status') return view(value !== 'delivery');
   if (action === 'cancel-login') { chatLogin?.abort(); return view(false); }
-  if (busy) throw new Error('请先完成当前操作');
+  if (busy) throw providerError('busy');
   busy = true;
   try {
     if (action.startsWith('service-')) {
@@ -156,7 +162,7 @@ async function manage(action, value, signal) {
       google.remove(value);
     } else if (['google-add','google-add-copy','google-switch'].includes(action)) {
       if (isWsl !== false) throw Error('请先打开 Windows 本地工作区，再切换 Google 账号。');
-      if (!google) throw Error('Google 账号配置需要修复：' + directory);
+      if (!google) throw providerError('google_config', {params:{path:directory}});
       if (runningGoogle === google.running) google.rememberIdentity(await readGoogleIdentity());
       if (action === 'google-switch') google.select(value);
       else google.add(value, action === 'google-add-copy' ? 'copy' : 'browser');
@@ -167,7 +173,7 @@ async function manage(action, value, signal) {
       const before = new Set(previous.map(row => row.id));
       const adding = action === 'add' || !current;
       const mode = !value || value === current?.id ? 'browser' : value;
-      if (!['copy','browser'].includes(mode)) throw Error('未知的登录方式。');
+      if (!['copy','browser'].includes(mode)) throw providerError('login_retry', {detail:'login_mode'});
       chatLogin = new AbortController();
       chatDelivery = 'pending';
       const options = { signal: signal ? AbortSignal.any([signal, chatLogin.signal]) : chatLogin.signal, openBrowser: async url => {
@@ -194,7 +200,7 @@ async function manage(action, value, signal) {
       return restart();
     } else if (action === 'select') {
       const model = available.find(row => row.model === value);
-      if (!model) throw new Error('请先刷新模型列表');
+      if (!model) throw providerError('model_unavailable');
       saveModels([model]);
     } else if (action === 'logout') {
       const result = await accounts.remove(value);
@@ -252,7 +258,7 @@ async function view(withGoogle = true) {
   const loadedContext = new Map(custom.map(row => [row.id,row.contextTokens]));
   const contextChanged = customServices.some(service => service.models.some(model =>
     loadedContext.has(model.id) && loadedContext.get(model.id) !== model.contextTokens));
-  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, catalogueError, chatAccountsUnavailable,
+  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
@@ -290,7 +296,7 @@ function saveModels(rows, enableExecutor = executor && rows.length > 0, selected
   const changes = Object.entries(providerChanges);
   const serviceIds = changes.some(([id]) => id !== 'chatgpt') ? new Set(services.list().map(service => service.id)) : new Set();
   for (const [id, enabled] of changes) {
-    if (typeof enabled !== 'boolean' || (id !== 'chatgpt' && !serviceIds.has(id))) throw Error('服务已变更，请刷新。');
+    if (typeof enabled !== 'boolean' || (id !== 'chatgpt' && !serviceIds.has(id))) throw providerError('service_changed');
     if (enabled) disabled.delete(id); else disabled.add(id);
   }
   writeSelection(rows, enableExecutor, ids, disabled);
@@ -317,10 +323,10 @@ async function discover(timeout = 30000) {
   const key = await auth.getAccessToken(signal);
   const response = await requestOpenAI(send, OPENAI_API_BASE_URL + '/models', {
     headers: { authorization: 'Bearer ' + key }, redirect: 'error', signal
-  }, '获取 ChatGPT 模型列表', record);
+  }, '/v1/models', record);
   const body = await response.json().catch(() => null);
   if (!response.ok) throw chatGPTRequestError(body, response.status);
-  if (!Array.isArray(body?.models)) throw new Error('订阅服务返回了未知的模型目录格式');
+  if (!Array.isArray(body?.models)) throw providerError('catalogue_failed', {detail:'/v1/models'});
   if (auth !== accounts.current()) return;
   if (auth !== speedAccount) {
     const owner = createHash('sha256').update(auth.getSubject()).digest('hex');
@@ -344,7 +350,7 @@ async function generate(row, request, effort, signal, onChunk) {
   const isCustom = row.authType === 'custom';
   const serviceSubject = 'custom:' + row.id;
   if (subject && ((isCustom && subject !== serviceSubject) || (!isCustom && subject.startsWith('custom:'))))
-    throw Error('请切回发起工具调用的模型，再继续这一轮。');
+    throw providerError('tool_model');
   const auth = isCustom ? null : subject ? accounts.forSubject(subject) : accounts.current();
   const owner = JSON.stringify([isCustom ? serviceSubject : auth.getSubject(), row.model]);
   toolState.restore(request.contents, owner, safeStorage);
@@ -375,35 +381,37 @@ async function endpoint(official, wsl) {
   runningModels = [];
   bridgeReady = false;
   catalogueError = '';
+  catalogueDiagnostic = undefined;
   if (wsl || !connections().length) return official;
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
       slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record,
       onCatalogue(rows,error,catalogue) {
         runningModels = rows.map(selectionKey);
-        catalogueError = error;
+        catalogueError = error?.message || error;
+        catalogueDiagnostic = error?.diagnostic;
         pickerLabels = subscriptionPickerLabels(catalogue);
         notifySpeed();
       } }).catch(error => {bridge = undefined; throw error;});
     const result = (await bridge).endpoint;
     bridgeReady = true;
     return result;
-  } catch { warn('订阅模型桥接启动失败。原生聊天仍可使用。'); return official; }
+  } catch { warn(providerError('bridge_failed')); return official; }
 }
 function launch(original, wsl) {
   try {
-    if (!google || (wsl && google.running !== 'desktop')) throw Error('当前工作区无法载入所选 Google 账号。');
+    if (!google || (wsl && google.running !== 'desktop')) throw providerError('google_unavailable');
     runningGoogle = google.running;
     runningExecutor = !wsl && executor && subscriptionEnabled() && bridgeReady;
     if (wsl) return original;
     return prepareServer(original, directory, runningGoogle, runningExecutor);
   } catch (error) {
-    warn(error.message);
+    warn(error.diagnostic ? error : providerError('runtime_start', {detail:error.message}));
     runningExecutor = false;
     if (google?.running !== 'desktop') {
       const choice = dialog.showMessageBoxSync({type:'warning', title:'Regravity', message:warning,
-        detail:'本次可以使用 Antigravity 默认 Google 账号打开原工作区。账号配置保留在 ' + directory,
-        buttons:['退出','本次使用默认账号'], defaultId:0, cancelId:0});
+        detail:text('google_fallback', {path:directory}),
+        buttons:[text('quit'), text('use_default')], defaultId:0, cancelId:0});
       if (choice !== 1) { app.quit(); throw error; }
       googleMode = undefined; onboarding = false; googleDelivery = '';
     }

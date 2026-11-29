@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regravity/internal/models"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -71,6 +72,9 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 			}
 			if strings.Contains(string(content), "regravityModels") != (i != 2) {
 				t.Fatalf("stale or missing module in %s", rel)
+			}
+			if rel == "dist/lsDefaults.js" && i != 2 && !strings.Contains(string(content), "setAppLocale("+strconv.Quote(opts.Locale)+")") {
+				t.Fatalf("provider runtime did not receive the applied locale %q", opts.Locale)
 			}
 			if rel == "dist/languageServer.js" && strings.Contains(string(content), "'--gemini_dir'") {
 				t.Fatal("switching Google accounts must use the native workspace")

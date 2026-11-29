@@ -1,4 +1,5 @@
 'use strict';
+const {providerError} = require('./diagnostics.cjs');
 
 const {createHash} = require('node:crypto');
 const validEffort = value => typeof value === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(value);
@@ -28,10 +29,10 @@ function subscriptionModel(entry, saved) {
 // Keep their stored metadata when retained, and allow removing them.
 function selectModels(ids, available, installed) {
   if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string') || new Set(ids).size !== ids.length)
-    throw Error('模型选择无效，请刷新列表后重试。');
+    throw providerError('model_selection');
   const known = new Map([...installed, ...available].map(row => [row.model, row]));
   return ids.map(id => {
-    if (!known.has(id)) throw Error('模型列表已变更，请重新获取。');
+    if (!known.has(id)) throw providerError('model_selection');
     return known.get(id);
   });
 }
@@ -45,7 +46,7 @@ function readSelection(rows) {
       (row.contextTokens == null || Number.isSafeInteger(row.contextTokens)) &&
       (row.reasoningEfforts == null || (Array.isArray(row.reasoningEfforts) && row.reasoningEfforts.every(validEffort)))) ||
       new Set(rows.map(row => row.id)).size !== rows.length)
-    throw Error('订阅模型配置无效，请重新选择模型。');
+    throw providerError('model_selection');
   return rows;
 }
 module.exports = { selectModels, subscriptionModel, readSelection };

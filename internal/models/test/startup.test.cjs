@@ -60,6 +60,9 @@ test('a corrupt Google profile requires an explicit choice before using the defa
   await env.host.endpoint(official,false);
   assert.throws(() => env.host.launch('original.exe',false));
   assert.equal(env.prompts.length,1);
+  assert.deepEqual(env.prompts[0].buttons, ['Quit', 'Use default account this time']);
+  assert.ok(env.prompts[0].detail.includes(env.directory));
+  assert.match(env.prompts[0].message, /Google account/);
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
 });
 test('damaged service configuration leaves the account panel and stored selection available', async t => {
@@ -187,7 +190,7 @@ test('an unavailable saved custom model does not displace working models or prev
   assert.deepEqual(status.runningModels,['custom:' + working]);
   assert.deepEqual(status.selectedCustom,['gone',working]);
   const apply = custom => env.action('select-models',JSON.stringify({models:[],custom}));
-  await assert.rejects(apply(['unknown',working]),/已变更/);
+  await assert.rejects(apply(['unknown',working]),{code:"model_selection"});
   assert.deepEqual((await apply(['gone',working])).target.models,['custom:' + working]);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)).custom,['gone',working]);
   await apply([working]);

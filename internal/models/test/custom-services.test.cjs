@@ -41,7 +41,7 @@ test('same model ID on two services retains separate routes, selections and cred
   assert.deepEqual(urls,['https://one.test/v1/models','https://one.test/v1/chat/completions','https://two.test/v1/responses']);
   reopened.remove(one.id);
   assert.deepEqual(reopened.list(),[services[1]]);
-  assert.throws(() => reopened.resolve(ids),/已变更/);
+  assert.throws(() => reopened.resolve(ids),{code:"model_selection"});
 });
 
 test('reported and manual context windows survive refresh and legacy models use a small default', async t => {

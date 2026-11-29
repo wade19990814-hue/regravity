@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"regravity/frontend"
 )
 
 //go:embed runtime/*.cjs runtime/vendor
@@ -31,16 +33,17 @@ const OfficialArchive = "d2bc25eab00f2ff6f14395e45f13347eef605af5a63f28db7edbfd2
 const OfficialServer = "a8895eeba5c358b02ef369ce239e334aa4627b2a4e95763497b5242e098ebdee"
 const Marker = "/* regravity:accounts-and-models */"
 
-var localRequire = regexp.MustCompile(`require\(['"](\.\.?/[^'"]+\.cjs)['"]\)`)
+var localRequire = regexp.MustCompile(`require\(['"](\.\.?/[^'"]+\.(?:cjs|js))['"]\)`)
 
 // Package CommonJS dependencies into one archive entry. Electron resolves built-ins normally.
-func bundle() (string, error) {
+func bundle(locale string) (string, error) {
 	var b strings.Builder
 	license, err := runtimeFiles.ReadFile("runtime/vendor/LICENSE")
 	if err != nil {
 		return "", err
 	}
 	fmt.Fprintf(&b, "\n/*\n%s\n*/\nif (process.type === 'browser') {\nconst modules = {\n", license)
+	fmt.Fprintf(&b, "%q: function(module, load) {\n%s\n},\n", "../../../frontend/dist/provider-diagnostics.js", frontend.ProviderDiagnostics)
 	err = fs.WalkDir(runtimeFiles, "runtime", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -73,15 +76,17 @@ func bundle() (string, error) {
    }
    return cache.get(id).exports;
  }
- exports.regravityModels = load('desktop.cjs');
+`)
+	fmt.Fprintf(&b, "load('diagnostics.cjs').setAppLocale(%s);\n", strconv.Quote(locale))
+	b.WriteString(`exports.regravityModels = load('desktop.cjs');
  }
 `)
 	return b.String(), nil
 }
 
-func HostModule(file, source string) (string, error) {
+func HostModule(file, source, locale string) (string, error) {
 	if file == "dist/lsDefaults.js" {
-		s, err := bundle()
+		s, err := bundle(locale)
 		return source + s, err
 	}
 	var changes [][2]string
