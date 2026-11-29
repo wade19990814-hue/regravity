@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const diagnostics = require('../../../frontend/dist/provider-diagnostics.js');
 const {setAppLocale} = require('../runtime/diagnostics.cjs');
+const {testModel} = require('../runtime/custom-services.cjs');
 const {chatGPTRequestError} = require('../runtime/vendor/siwc.cjs');
 const {startBridge} = require('../runtime/bridge.cjs');
 const {beginAuthFeedback} = require('../runtime/auth-feedback.cjs');
@@ -47,6 +48,20 @@ test('chat uses the installed language and retains the subscription error code',
   });
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error.message, diagnostics.messages.quota.de + ' (' + code + ')');
+});
+
+test('failed custom tool tests preserve their diagnostic in the control response', async t => {
+  setAppLocale('zh-CN');
+  t.after(() => setAppLocale('en'));
+  const result = await testModel({
+    resolve: () => [{id:'fixture'}],
+    generate: async (_row, _request, _signal, onChunk) => {
+      onChunk({candidates:[{content:{parts:[{text:'READY'}]}}]});
+    }
+  }, 'fixture');
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    chat:true, tools:false, detail:diagnostics.messages.test_tool['zh-CN'], diagnostic:{key:'test_tool'},
+  });
 });
 
 test('authorization feedback follows the browser language, including traditional Chinese and RTL', () => {

@@ -473,7 +473,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       let message = '', privateDetail = '';
       if (result.tested) {
         message = label('聊天通过','Chat passed') + ' · ' + (result.tested.tools ? label('工具调用通过','Tool round trip passed') : label('工具调用失败','Tool test failed'));
-        if (!result.tested.tools) privateDetail = result.tested.detail;
+        if (!result.tested.tools) {
+          const {diagnostic, detail} = result.tested;
+          privateDetail = diagnostic ? errorText(diagnostic) : detail;
+        }
       }
       if (result.authorized) {
         render(result);

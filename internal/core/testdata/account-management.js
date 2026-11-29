@@ -10,6 +10,7 @@ const state = {canRemoveSelectedService:true,disabledProviders:[],customServices
 const available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
 const actions = [];
 let firstList = true;
+let toolTestDiagnostic = {key:'test_tool'};
 window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
@@ -31,6 +32,9 @@ window.go = {app: {App: {
       const input = JSON.parse(value), models = state.customServices[0].models;
       if (!models.length) models.push({id:'custom-id',model:input.model,automaticContext:8192});
       if ('contextTokens' in input) models[0].overrideContext = input.contextTokens;
+    }
+    if (action === 'service-test') {
+      return structuredClone({...state, tested:{chat:true, tools:false, detail:'模型未调用测试工具。', diagnostic:toolTestDiagnostic}});
     }
     if (action === 'service-remove') {
       check('one click removes the requested service',JSON.parse(value).id,'local');
@@ -195,6 +199,22 @@ verify(async () => {
   el('contextWindow').value = '4096';
   await click(el('modelSettingsForm').querySelector('[type=submit]'));
   check('manual window saved for the chosen model',state.customServices[0].models[0].overrideContext,4096);
+  const language = el('setupLanguage');
+  language.value = 'en';
+  language.dispatchEvent(new Event('change'));
+  const runToolTest = async () => {
+    el('serviceCatalogues').querySelector('.service-manual button:last-child').click();
+    el('settingsTest').click();
+    await Promise.resolve();
+    return el('modelStatus').textContent;
+  };
+  check('custom tool test details use the setup language',
+    await runToolTest(), 'Chat passed · Tool test failed · The model did not call the test tool.');
+  toolTestDiagnostic = undefined;
+  check('custom tool test details remain visible for an older runtime',
+    await runToolTest(), 'Chat passed · Tool test failed · 模型未调用测试工具。');
+  language.value = 'zh-CN';
+  language.dispatchEvent(new Event('change'));
   await click(el('serviceCatalogues').querySelector('[type="checkbox"]'));
   check('switching to models loads the catalog', el('modelChoices').children.length, 8);
   check('model choices wrap without their own scroll area', getComputedStyle(el('modelChoices')).flexWrap + '/' + getComputedStyle(el('modelChoices')).overflowY,'wrap/visible');
@@ -264,7 +284,6 @@ verify(async () => {
   check('copy is confirmed after native delivery', el('modelStatus').textContent.includes('已复制'), true);
   check('a pending Google login is independent of model discovery', el('modelStatus').textContent.includes('401'), false);
   installation.CurrentLanguage = 'en';
-  const language = el('setupLanguage');
   language.value = 'ja';
   language.dispatchEvent(new Event('change'));
   const accountAction = window.go.app.App.ModelAccountAction;

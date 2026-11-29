@@ -151,6 +151,8 @@ async function testModel(services, id, signal) {
     request.contents.push({role:'model',parts},{role:'user',parts:[{functionResponse:{name,id,response:{value}}}]});
     if (!visible(await run(request)).includes(value)) throw providerError('test_value');
     return {chat:true, tools:true};
-  } catch (error) { return {chat:true,tools:false,detail:error.message}; }
+  } catch (error) {
+    return {chat:true, tools:false, detail:error.message, diagnostic:error.diagnostic};
+  }
 }
 module.exports = {customServices, testModel};
