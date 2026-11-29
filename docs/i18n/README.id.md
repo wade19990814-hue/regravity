@@ -88,6 +88,9 @@ Jalankan perintah berikut dari folder `regravity.exe`.
 .\regravity.exe apply --locale id
 .\regravity.exe apply --locale en --session-metrics
 .\regravity.exe apply --locale en --effort-slider
+.\regravity.exe apply --locale en --account-models
+.\regravity.exe apply --locale en --account-models=false
+.\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore
 .\regravity.exe --help

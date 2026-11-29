@@ -120,7 +120,7 @@ async function startBridge({ official, connections, slots, generate, send, recor
       else res.end();
     } catch (error) {
       if (controller.signal.aborted) return;
-      record('request-failed');
+      record('request-failed', Number.isInteger(error.status) ? error.status : undefined);
       if (res.headersSent) res.destroy();
       else res.writeHead(400, { 'content-type': 'application/json' }).end(JSON.stringify({
         error: { code: 400, message: error.message, status: 'FAILED_PRECONDITION' }

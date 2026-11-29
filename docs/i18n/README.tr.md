@@ -99,6 +99,9 @@ Komutları `regravity.exe` dosyasının bulunduğu klasörde çalıştırın.
 | Türkçe uygula | `.\regravity.exe apply --locale tr` |
 | İngilizce ve oturum ölçümleri | `.\regravity.exe apply --locale en --session-metrics` |
 | İngilizce ve düşünme düzeyi kaydırıcısı | `.\regravity.exe apply --locale en --effort-slider` |
+| Sağlayıcıları ve modelleri etkinleştir | `.\regravity.exe apply --locale en --account-models` |
+| Sağlayıcıları ve modelleri devre dışı bırak | `.\regravity.exe apply --locale en --account-models=false` |
+| Anonim tanılama bilgilerini yazdır (JSON) | `.\regravity.exe doctor` |
 | Durumu göster | `.\regravity.exe status` |
 | Orijinal sürüme dön | `.\regravity.exe restore` |
 | Tüm seçenekler | `.\regravity.exe --help` |

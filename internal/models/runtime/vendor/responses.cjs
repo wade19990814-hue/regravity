@@ -239,7 +239,7 @@ async function generateResponses({ connection, request, signal, onChunk, reasoni
     method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error',
   });
   if (!response.ok) {
-    if (usesSubscription) throw chatGPTRequestError(await response.json().catch(() => null), response.status);
+    if (usesSubscription) throw Object.assign(chatGPTRequestError(await response.json().catch(() => null), response.status), {status:response.status});
     throw await httpError(response);
   }
   if (!response.body) throw new Error('The model provider returned an empty response');

@@ -145,6 +145,9 @@ Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Ant
 | 日本語を適用 | `.\regravity.exe apply --locale ja` |
 | 標準英語 + セッション指標 | `.\regravity.exe apply --locale en --session-metrics` |
 | 標準英語 + 推論強度スライダー | `.\regravity.exe apply --locale en --effort-slider` |
+| プロバイダーとモデルを有効化 | `.\regravity.exe apply --locale en --account-models` |
+| プロバイダーとモデルを無効化 | `.\regravity.exe apply --locale en --account-models=false` |
+| 個人情報を除いた診断情報を出力（JSON） | `.\regravity.exe doctor` |
 | 現在の設定を確認 | `.\regravity.exe status` |
 | 公式版に復元 | `.\regravity.exe restore` |
 | 全オプションを表示 | `.\regravity.exe --help` |

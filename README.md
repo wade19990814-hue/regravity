@@ -145,6 +145,9 @@ Run from PowerShell in the folder containing `regravity.exe`:
 | Apply Simplified Chinese | `.\regravity.exe apply --locale zh-CN` |
 | Keep English + session metrics | `.\regravity.exe apply --locale en --session-metrics` |
 | Keep English + effort slider | `.\regravity.exe apply --locale en --effort-slider` |
+| Enable providers and models | `.\regravity.exe apply --locale en --account-models` |
+| Disable providers and models | `.\regravity.exe apply --locale en --account-models=false` |
+| Print redacted diagnostics (JSON) | `.\regravity.exe doctor` |
 | Check current status | `.\regravity.exe status` |
 | Restore official version | `.\regravity.exe restore` |
 | Show all options | `.\regravity.exe --help` |

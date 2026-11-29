@@ -284,8 +284,8 @@
       ? operationLogs.map(entry => logPrivacy.checked ? entry.summary || hidden : entry.line).join('\n')
       : setupLanguage === 'zh-CN' ? '暂无操作日志。' : fromEnglish('No activity yet.');
   }
-  function appendLog(line, summary) {
-    operationLogs.push({line, summary});
+  function appendLog(event, line, summary) {
+    operationLogs.push({event, line, summary});
     renderLogs();
     elLogContent.scrollTop = elLogContent.scrollHeight;
   }
@@ -368,7 +368,7 @@
       if (request !== statusRequest) return;
       const missing = err === 'antigravity_not_found' || err?.message === 'antigravity_not_found';
       setStatusFailure(missing ? 'not-found' : 'read', err);
-      if (!missing) appendLog(t('[错误] 读取状态失败: ') + errorText(err));
+      if (!missing) appendLog('status-error', t('[错误] 读取状态失败: ') + errorText(err));
     });
   }
 
@@ -486,7 +486,7 @@
     }).catch(function (err) {
       localeNote = '读取语言列表失败';
       renderChips();
-      appendLog(t('[错误] 读取语言列表失败: ') + errorText(err));
+      appendLog('locales-error', t('[错误] 读取语言列表失败: ') + errorText(err));
     });
   }
 
@@ -509,23 +509,23 @@
     var msg = errorText(err);
     var runningPrefix = 'antigravity_running: ';
     if (retry && msg.startsWith(runningPrefix)) {
-      appendLog(t('[提示] ') + msg.slice(runningPrefix.length), t('Antigravity 正在运行'));
+      appendLog('shutdown-pending', t('[提示] ') + msg.slice(runningPrefix.length), t('Antigravity 正在运行'));
       showMessage(t('Antigravity 正在运行'), t('请先手动退出 Antigravity 再试。强制退出会中断正在进行的会话，未保存的编辑可能丢失。'), true, retry);
       return;
     }
-    appendLog(t('[错误] ') + msg, title);
+    appendLog('operation-error', t('[错误] ') + msg, title);
     showMessage(title, maskedDetail ?? msg, true);
   }
 
   async function runApply(app, code, metrics, slider, force) {
     setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
-    appendLog(t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
+    appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
       t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
 
     let result, failure;
     try {
       result = await app.ApplyCustomization(code, metrics, slider, true, force);
-      appendLog(t('[完成] 已应用 ') + (result?.LocaleName || code));
+      appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
     } catch (err) {
       failure = err;
     }
@@ -540,7 +540,7 @@
     if (!app) return;
 
     setOperatingState(true, t('正在还原官方版本'), t('正在恢复干净备份并重算校验...'));
-    appendLog(t('[操作] 还原为官方英文'));
+    appendLog('restore-start', t('[操作] 还原为官方英文'));
 
     let result, failure;
     try {
@@ -548,7 +548,7 @@
       selectedLocale = 'en';
       elSessionMetrics.checked = false;
       elEffortSlider.checked = false;
-      appendLog(t('[完成] 已还原为官方英文'));
+      appendLog('restore-complete', t('[完成] 已还原为官方英文'));
     } catch (err) {
       failure = err;
     }
@@ -561,7 +561,7 @@
     var app = backend();
     if (!app) return;
     app.LaunchAntigravity().then(function () {
-      appendLog(t('[操作] 已启动 Antigravity'));
+      appendLog('launched', t('[操作] 已启动 Antigravity'));
     }).catch(function (err) {
       showMessage(t('启动失败'), errorText(err));
     });
@@ -591,7 +591,7 @@
       });
     }).catch(function (err) {
       var msg = errorText(err);
-      appendLog(t('[错误] ') + msg);
+      appendLog('directory-error', t('[错误] ') + msg);
       showMessage(t('切换位置失败'), msg);
     }).then(function () {
       setOperatingState(false);
@@ -657,44 +657,36 @@
   elBtnCloseLogs.addEventListener('click', function () {
     elLogModal.close();
   });
-  elBtnCopyLogs.addEventListener('click', function () {
-    var text = elLogContent.textContent;
-    // navigator.clipboard is only exposed in a secure context and can be
-    // absent in older WebView2 builds. Wails ships its own clipboard call, so
-    // fall back to it instead of leaving the button doing nothing.
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        showMessage(t('已复制'), t('运行日志已复制到剪贴板。'));
-      }).catch(function () {
-        copyLogsWithRuntime(text);
-      });
-      return;
-    }
-    copyLogsWithRuntime(text);
-  });
-
-  function copyLogsWithRuntime(text) {
-    var rt = window.runtime;
-    if (rt && typeof rt.ClipboardSetText === 'function') {
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
       try {
-        var result = rt.ClipboardSetText(text);
-        if (result && typeof result.then === 'function') {
-          result.then(function (ok) {
-            showMessage(ok === false ? t('复制失败') : t('已复制'),
-              ok === false ? t('无法访问剪贴板，请手动选择日志内容。') : t('运行日志已复制到剪贴板。'));
-          }).catch(function () {
-            showMessage(t('复制失败'), t('无法访问剪贴板，请手动选择日志内容。'));
-          });
-          return;
-        }
-        showMessage(t('已复制'), t('运行日志已复制到剪贴板。'));
-        return;
-      } catch (err) {
-        // Fall through to the manual-selection hint below.
-      }
+        return !!window.runtime?.ClipboardSetText && await window.runtime.ClipboardSetText(text) !== false;
+      } catch { return false; }
     }
-    showMessage(t('复制失败'), t('无法访问剪贴板，请手动选择日志内容。'));
   }
+
+  elBtnCopyLogs.addEventListener('click', async function () {
+    if (await copyText(elLogContent.textContent)) showMessage(t('已复制'), t('运行日志已复制到剪贴板。'));
+    else showMessage(t('复制失败'), t('无法访问剪贴板，请手动选择日志内容。'));
+  });
+  const diagnosticsButton = document.getElementById('btnDiagnostics');
+  diagnosticsButton.addEventListener('click', async function () {
+    diagnosticsButton.disabled = true;
+    try {
+      const report = JSON.parse(await backend().GetDiagnostics());
+      report.activity = operationLogs.slice(-40).map(entry => entry.event);
+      const text = JSON.stringify(report, null, 2);
+      const copied = await copyText(text);
+      showMessage(copied ? t('已复制') : t('复制失败'), copied ? diagnosticsButton.textContent : text);
+    } catch {
+      showMessage(diagnosticsButton.textContent, t('无法连接'));
+    } finally {
+      diagnosticsButton.disabled = false;
+    }
+  });
 
   function showUpdateError(title, err) {
     showMessage(title, errorText(err));
@@ -715,7 +707,7 @@
     try {
       localStorage.setItem('updateCheck', JSON.stringify(updateCache));
     } catch (err) {
-      appendLog(t('[更新] 无法保存检查时间：') + errorText(err));
+      appendLog('update-settings-error', t('[更新] 无法保存检查时间：') + errorText(err));
     }
   }
 
@@ -761,7 +753,7 @@
     if (!toolVersion || !elAutoCheck.checked || Date.now() < updateCache.pageRetryAt ||
         Date.now() < updateCache.nextCheck) return;
     queryUpdate().catch(function (err) {
-      appendLog(t('[更新] ') + errorText(err));
+      appendLog('update-error', t('[更新] ') + errorText(err));
     });
   }
 
@@ -770,7 +762,7 @@
     var saved = JSON.parse(localStorage.getItem('updateCheck'));
     if (saved && typeof saved === 'object') updateCache = saved;
   } catch (err) {
-    appendLog(t('[更新] 无法读取更新设置：') + errorText(err));
+    appendLog('update-settings-error', t('[更新] 无法读取更新设置：') + errorText(err));
   }
   elAutoCheck.addEventListener('change', function () {
     try {
@@ -839,7 +831,7 @@
         if (data.stage === '正在重启工具') elCancelDownload.classList.add('hidden');
         if (data.stage) elProgressStage.textContent = t(data.stage);
         if (data.detail) setProgressDetail(data.detail);
-        appendLog(t('[进度] ') + t(data.stage || '') + (data.detail ? ': ' + data.detail : ''));
+        appendLog('progress', t('[进度] ') + t(data.stage || '') + (data.detail ? ': ' + data.detail : ''));
       });
     }
   }

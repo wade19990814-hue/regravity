@@ -11,6 +11,8 @@ export function CancelUpdate():Promise<void>;
 
 export function CheckForUpdate(arg1:boolean):Promise<app.UpdateCheckResult>;
 
+export function GetDiagnostics():Promise<string>;
+
 export function GetLocales():Promise<Array<core.LocaleInfo>>;
 
 export function GetLogs():Promise<Array<string>>;

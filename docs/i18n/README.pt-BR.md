@@ -145,6 +145,9 @@ Abra o PowerShell na pasta que contém `regravity.exe`:
 | Aplicar português do Brasil | `.\regravity.exe apply --locale pt-BR` |
 | Inglês oficial + métricas | `.\regravity.exe apply --locale en --session-metrics` |
 | Inglês oficial + controle de raciocínio | `.\regravity.exe apply --locale en --effort-slider` |
+| Ativar provedores e modelos | `.\regravity.exe apply --locale en --account-models` |
+| Desativar provedores e modelos | `.\regravity.exe apply --locale en --account-models=false` |
+| Exibir diagnóstico anonimizado (JSON) | `.\regravity.exe doctor` |
 | Ver configurações atuais | `.\regravity.exe status` |
 | Restaurar versão oficial | `.\regravity.exe restore` |
 | Ver todas as opções | `.\regravity.exe --help` |

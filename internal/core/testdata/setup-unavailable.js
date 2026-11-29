@@ -4,6 +4,7 @@ let rejectRefresh;
 const selected = 'D:/Portable/Antigravity';
 let readyCalls = 0, progressSubscriptions = 0;
 const bridge = {app: {App: {
+  GetDiagnostics: async () => JSON.stringify({runtime:"offline"}),
   GetVersion: async () => 'test',
   UpdateWindowReady: () => { readyCalls++; },
   GetStatus: async () => { throw new Error('antigravity_not_found'); },
@@ -45,10 +46,21 @@ verify(async () => {
   primary.click();
   await settle();
   check('apply remains busy until the new status is loaded', primary.disabled && byId('btnChangePath').disabled, true);
-  rejectRefresh(new Error('could not read the archive'));
+  const privateError = 'could not read D:/Users/fixture/private-project';
+  rejectRefresh(new Error(privateError));
   await settle();
   check('invalid archive offers another detection', primary.textContent, '重新检测');
-  check('the status error is visible', byId('statusDesc').textContent, 'could not read the archive');
+  check('the status error is visible', byId('statusDesc').textContent, privateError);
+  byId('accountPrivacy').checked = false;
+  let copied;
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value => { copied = value; }}});
+  byId('btnOpenLogs').click();
+  byId('btnDiagnostics').click();
+  await settle();
+  const report = JSON.parse(copied);
+  check('copy report includes safe local activity', report.activity.includes('status-error'), true);
+  check('raw private error is excluded even with masking off', copied.includes('private-project'), false);
+  check('copy report works with an offline provider runtime', report.runtime, 'offline');
   check('invalid archive hides outdated launch and restore actions',
     !visible(byId('btnSecondaryAction')) && byId('btnRestore').classList.contains('hidden'), true);
 });

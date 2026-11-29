@@ -145,6 +145,9 @@
 | Применить русский язык | `.\regravity.exe apply --locale ru` |
 | Английский + показатели сессии | `.\regravity.exe apply --locale en --session-metrics` |
 | Английский + ползунок рассуждений | `.\regravity.exe apply --locale en --effort-slider` |
+| Включить провайдеры и модели | `.\regravity.exe apply --locale en --account-models` |
+| Отключить провайдеры и модели | `.\regravity.exe apply --locale en --account-models=false` |
+| Вывести обезличенную диагностику (JSON) | `.\regravity.exe doctor` |
 | Посмотреть текущие настройки | `.\regravity.exe status` |
 | Восстановить официальную версию | `.\regravity.exe restore` |
 | Посмотреть все параметры | `.\regravity.exe --help` |
