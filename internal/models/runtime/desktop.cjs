@@ -328,8 +328,9 @@ async function discover(timeout = 30000) {
     fastModels = loadFastModels(speedFile);
     speedAccount = auth;
   }
+  const selectedByModel = new Map(active.map(row => [row.model, row]));
   available = body.models.filter(m => m?.visibility === 'list' && typeof m.slug === 'string' && m.slug.length > 0 && m.slug.length <= 200)
-    .map(subscriptionModel);
+    .map(entry => subscriptionModel(entry, selectedByModel.get(entry.slug)));
   const refreshed = selectModels(active.map(row => row.model), available, active);
   if (JSON.stringify(refreshed) !== JSON.stringify(active)) saveModels(refreshed);
   record('models', available.length);

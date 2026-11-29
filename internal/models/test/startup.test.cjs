@@ -122,6 +122,36 @@ test('unreadable Fast preferences and partial model metadata leave subscription 
   assert.equal(models[0].contextTokens,undefined);
   assert.equal(fs.readFileSync(speed,'utf8'),'broken');
 });
+test('refreshing a selected model only replaces saved reasoning levels with a complete list', async t => {
+  const entry = {visibility:'list',slug:'gpt-6.2-sol',default_reasoning_level:'high',
+    supported_reasoning_levels:[{effort:'low'},{effort:'high'},{effort:'max'}]};
+  const env = setup(t,{fetch:async () => Response.json({models:[entry]})});
+  const login = {status:'connected',subject:'fixture',scopes:['chatgpt.tokens.use.direct'],
+    credentials:{accessToken:'fixture',expiresAt:Date.now() + 3600000}};
+  fs.writeFileSync(path.join(env.directory,'chatgpt-account.json'),JSON.stringify({version:1,
+    encrypted:Buffer.from(JSON.stringify(login)).toString('base64')}));
+  const saved = () => JSON.parse(fs.readFileSync(path.join(env.directory,'model.json'))).models[0];
+  env.start(); await env.host.endpoint(official,false);
+  await env.action('list');
+  await env.action('select',entry.slug);
+  delete entry.default_reasoning_level;
+  entry.display_name = 'Updated';
+  for (const incomplete of [undefined, 'invalid', [null], [{effort:'low'},null]]) {
+    entry.supported_reasoning_levels = incomplete;
+    await env.action('list');
+    assert.deepEqual(saved().reasoningEfforts,['low','high','max']);
+    await env.action('select',entry.slug);
+    assert.deepEqual(saved().reasoningEfforts,['low','high','max']);
+    assert.equal(saved().defaultEffort,'high');
+    assert.equal(saved().displayName,'Updated');
+  }
+  for (const levels of [['low'], []]) {
+    entry.supported_reasoning_levels = levels.map(effort => ({effort}));
+    await env.action('list');
+    assert.deepEqual(saved().reasoningEfforts, levels);
+    assert.equal(saved().defaultEffort, undefined);
+  }
+});
 test('a damaged ChatGPT login can be removed while custom services and Google remain available', async t => {
   const env = setup(t);
   const credentials = path.join(env.directory,'chatgpt-account.json');

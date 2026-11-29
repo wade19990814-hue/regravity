@@ -3,21 +3,25 @@
 const {createHash} = require('node:crypto');
 const validEffort = value => typeof value === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(value);
 
-function subscriptionModel(entry) {
+function subscriptionModel(entry, saved) {
   const model = entry.slug;
   const label = (typeof entry.display_name === 'string' && entry.display_name.trim()) || model;
   const displayName = label.replace(/^gpt-(\d+(?:\.\d+)*)(?:-| )(sol|astra|terra|luna)$/i,
     (_, version, family) => 'GPT-' + version + ' ' + family[0].toUpperCase() + family.slice(1).toLowerCase());
-  const levels = Array.isArray(entry.supported_reasoning_levels)
-    ? entry.supported_reasoning_levels.map(level => level?.effort).filter(validEffort) : [];
+  const reported = entry.supported_reasoning_levels;
+  const levels = Array.isArray(reported) ? reported.map(level => level?.effort).filter(validEffort) : [];
+  // An explicit empty list removes old variants. A partial catalogue cannot do that reliably.
+  const keepSaved = saved && (!Array.isArray(reported) || levels.length !== reported.length);
+  const reasoningEfforts = keepSaved ? saved.reasoningEfforts : [...new Set(levels)];
   const fastTier = Array.isArray(entry.service_tiers) && entry.service_tiers.find(t => t?.id === 'priority' || t?.id === 'fast');
   const speedMultiplier = typeof fastTier?.description === 'string'
     ? fastTier.description.match(/^\s*(\d+(?:\.\d+)?)\s*[x×]\s+speed\b/i)?.[1] : undefined;
   const supportsFast = !!fastTier || (Array.isArray(entry.additional_speed_tiers) && entry.additional_speed_tiers.includes('fast'));
-  const defaultEffort = validEffort(entry.default_reasoning_level) ? entry.default_reasoning_level : undefined;
+  const defaultEffort = validEffort(entry.default_reasoning_level) ? entry.default_reasoning_level
+    : keepSaved ? saved.defaultEffort : undefined;
   const contextTokens = Number.isSafeInteger(entry.context_window) && entry.context_window > 1 ? entry.context_window : undefined;
   return {id: createHash('sha256').update(model).digest('hex'), model, displayName, authType: 'siwc',
-    supportsFast, speedMultiplier, reasoningEfforts: [...new Set(levels)], defaultEffort, contextTokens};
+    supportsFast, speedMultiplier, reasoningEfforts, defaultEffort, contextTokens};
 }
 
 // The installed set may include models no longer returned by discovery.
