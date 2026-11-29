@@ -35,12 +35,14 @@ verify(async () => {
   await settle(170);
 
   if (scenario === 'api-cooldown') {
+    const notes = '## 中文\n修复滑块显示。\n\n## English\nFixed slider rendering.';
     manual();
     await settle();
     check('manual check consults the release page during a cached API cooldown', publicOnly, true);
-    finish({release:{available:true, version:'v4.2.2', notes:'Release page'}});
+    finish({release:{available:true, version:'v4.2.2', notes}});
     await settle();
     check('update can be installed immediately', byId('updateModal').open, true);
+    check('public release notes appear in the modal', byId('updateNotes').textContent, notes);
     check('API cooldown survives a public check', snapshot().retryAt, start + hour);
     byId('btnInstallUpdate').click();
     await settle();

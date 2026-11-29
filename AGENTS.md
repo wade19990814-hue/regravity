@@ -16,4 +16,4 @@ This portable Windows tool localizes the Antigravity desktop interface and adds 
 - Write steps in the guide’s language. When the setup tool uses a different language, describe the control by its action or location and give the original label beside the screenshot if needed. Display compact screenshots and short command or build sections inline.
 - When shortening a guide, preserve its three disclaimer clauses on affiliation, trademark ownership, and scope of use.
 - The GitHub About description should identify the app, platform, and main uses in one short sentence.
-- For a release, check the commits since the previous tag. Write concise Chinese and English notes about user-visible changes and any upgrade steps. Publish the checksum as a separate attachment.
+- For a release, check the commits since the previous tag. Write concise Chinese and English notes about user-visible changes and any upgrade steps. Use the same UTF-8 file for the GitHub release description and the `RELEASE_NOTES.md` attachment so the updater can read it when the API is rate limited. Publish `SHA256SUMS.txt` as a separate attachment.

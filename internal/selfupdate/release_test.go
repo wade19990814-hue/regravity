@@ -57,12 +57,13 @@ func TestCheckPublicRelease(t *testing.T) {
 	const tag = "v4.0.10"
 	const tagURL = Repository + "/releases/tag/" + tag
 	const payload = "GUI package"
+	const publicNotes = "## 中文\n修复滑块显示。\n\n## English\nFixed slider rendering."
 	hash := fmt.Sprintf("%x", sha256.Sum256([]byte(payload)))
 	saved := client
 	t.Cleanup(func() { client = saved })
 	for _, tc := range []struct {
 		current, location                               string
-		secondaryLimit                                  bool
+		secondaryLimit, missingNotes                    bool
 		available, limited, publicOnly, badSum, wantErr bool
 	}{
 		{current: "4.0.10", location: tagURL},
@@ -72,11 +73,12 @@ func TestCheckPublicRelease(t *testing.T) {
 		{current: "4.0.9", location: tagURL, available: true, limited: true},
 		{current: "4.0.9", location: tagURL, available: true, limited: true, secondaryLimit: true},
 		{current: "4.0.9", location: tagURL, publicOnly: true, available: true},
+		{current: "4.0.9", location: tagURL, limited: true, missingNotes: true, available: true},
 		{current: "4.0.9", location: tagURL, limited: true, badSum: true, available: true},
 		{current: "4.0.9", location: tagURL + "-beta.1", wantErr: true},
 		{current: "4.0.9", location: "https://github.com/other/repo/releases/tag/" + tag, wantErr: true},
 	} {
-		apiCalls, assetCalls := 0, 0
+		apiCalls, assetCalls, noteCalls := 0, 0, 0
 		client = &http.Client{Transport: transportFunc(func(req *http.Request) (*http.Response, error) {
 			res := &http.Response{StatusCode: 200, Request: req, Header: make(http.Header), Body: http.NoBody}
 			switch req.Method + " " + req.URL.String() {
@@ -98,6 +100,16 @@ func TestCheckPublicRelease(t *testing.T) {
 				} else {
 					res.Body = io.NopCloser(strings.NewReader(fmt.Sprintf(`{"tag_name":"%s","body":"Notes","assets":[{"name":"%s","digest":"sha256:%s","size":%d}]}`, tag, exeAsset, hash, len(payload))))
 				}
+			case "GET " + Repository + "/releases/download/" + tag + "/" + notesAsset:
+				noteCalls++
+				if tc.missingNotes {
+					res.StatusCode = http.StatusNotFound
+				} else {
+					res.StatusCode = http.StatusFound
+					res.Header.Set("Location", "https://release-assets.githubusercontent.com/test-notes")
+				}
+			case "GET https://release-assets.githubusercontent.com/test-notes":
+				res.Body = io.NopCloser(strings.NewReader("\uFEFF" + publicNotes + "\n"))
 			case "GET " + Repository + "/releases/download/" + tag + "/" + sumsAsset:
 				assetCalls++
 				if tc.badSum {
@@ -133,9 +145,23 @@ func TestCheckPublicRelease(t *testing.T) {
 		if (!tc.available || tc.publicOnly) && apiCalls != 0 {
 			t.Fatal("unnecessary API call")
 		}
+		wantNoteCalls := 0
+		if tc.available && (tc.limited || tc.publicOnly) {
+			wantNoteCalls = 1
+		}
+		if noteCalls != wantNoteCalls {
+			t.Fatalf("%+v: got %d public notes requests, want %d", tc, noteCalls, wantNoteCalls)
+		}
 		if tc.available {
-			if !tc.limited && !tc.publicOnly && r.Notes != "Notes" {
-				t.Fatal("missing release notes")
+			wantNotes := "Notes"
+			if wantNoteCalls > 0 {
+				wantNotes = publicNotes
+				if tc.missingNotes {
+					wantNotes = publicNotesFallback
+				}
+			}
+			if r.Notes != wantNotes {
+				t.Fatalf("%+v: got notes %q, want %q", tc, r.Notes, wantNotes)
 			}
 			if tc.limited && r.RetryAt <= time.Now().UnixMilli() {
 				t.Fatal("missing API cooldown")

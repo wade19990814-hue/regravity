@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"golang.org/x/mod/semver"
 )
@@ -23,6 +24,10 @@ const (
 	tagAPI     = "https://api.github.com/repos/wadewu-ml/regravity/releases/tags/"
 	exeAsset   = "regravity.exe"
 	sumsAsset  = "SHA256SUMS.txt"
+	notesAsset = "RELEASE_NOTES.md"
+
+	publicNotesFallback = "完整更新说明可在 GitHub 发布页查看。"
+	publicNotesLimit    = 64 << 10
 )
 
 var client = &http.Client{CheckRedirect: func(req *http.Request, via []*http.Request) error {
@@ -156,23 +161,42 @@ func Check(ctx context.Context, current string, publicOnly bool) (*Release, erro
 	if semver.Compare(tag, versionTag(current)) <= 0 {
 		return &Release{Version: tag}, nil
 	}
-	// The stable tag identifies both public attachments. Their availability and
-	// checksum are verified when downloading, even if the API is unavailable.
-	public := &Release{Version: tag, Available: true, hasSums: true, Notes: "完整更新说明可在 GitHub 发布页查看。"}
-	if publicOnly {
-		return public, nil
-	}
-	body, err := get(ctx, tagAPI+tag)
-	var limited *RateLimitError
-	if errors.As(err, &limited) {
+	// The executable and checksum are verified when downloading the update.
+	public := &Release{Version: tag, Available: true, hasSums: true}
+	if !publicOnly {
+		body, err := get(ctx, tagAPI+tag)
+		if err == nil {
+			defer body.Close()
+			return readRelease(body, tag)
+		}
+		var limited *RateLimitError
+		if !errors.As(err, &limited) {
+			return nil, err
+		}
 		public.RetryAt = limited.RetryAt.UnixMilli()
-		return public, nil
 	}
+	public.Notes = publicReleaseNotes(ctx, public.assetURL(notesAsset))
+	return public, nil
+}
+
+func publicReleaseNotes(ctx context.Context, url string) string {
+	// Notes are optional, including for releases that predate the attachment.
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	body, err := get(ctx, url)
 	if err != nil {
-		return nil, err
+		return publicNotesFallback
 	}
 	defer body.Close()
-	return readRelease(body, tag)
+	data, err := io.ReadAll(io.LimitReader(body, publicNotesLimit+1))
+	if err != nil || len(data) > publicNotesLimit || !utf8.Valid(data) {
+		return publicNotesFallback
+	}
+	notes := strings.TrimSpace(strings.TrimPrefix(string(data), "\uFEFF"))
+	if notes == "" {
+		return publicNotesFallback
+	}
+	return notes
 }
 
 func readRelease(body io.Reader, tag string) (*Release, error) {
