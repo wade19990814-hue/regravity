@@ -4373,7 +4373,13 @@
     "Close search (Esc)": "Затваряне на търсенето (Esc)",
     "Next (newer) match (Enter)": "Следващо съвпадение (Enter)",
     "Previous (older) match (Shift+Enter)": "Предишно съвпадение (Shift+Enter)",
-    "Loading…": "Зареждане…"
+    "Loading…": "Зареждане…",
+    "Canceling": "Отменя се",
+    "Unread": "Непрочетено",
+    "Waiting for approval to grant administrator access": "Изчаква се одобрение за предоставяне на администраторски права",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Изпратено за сведение без известие (доставя се при следващия ход, без да активира агента)",
+    "Conversation Telemetry": "Телеметрия на разговора",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Включете телеметрията в настройките, преди да я промените за този разговор."
   },
   "patterns": [
     {

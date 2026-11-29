@@ -1302,7 +1302,7 @@
     "Files to edit:": "Pliki do edycji:",
     "Web search prioritized results from": "Wyszukiwanie w internecie nadało priorytet wynikom z",
     ". The LLM decided that this would yield the best results. If this is not desired, you can simply tell the agent to search without a domain filter.": ". Model LLM zdecydował, że przyniesie to najlepsze rezultaty. Jeśli nie jest to pożądane, możesz po prostu powiedzieć agentowi, aby szukał bez filtra domeny.",
-    "Page was short enough to be read as a single document.": "Strona była na tyle krótka, że ​​można ją było odczytać jako pojedynczy dokument.",
+    "Page was short enough to be read as a single document.": "Strona była na tyle krótka, że można ją było odczytać jako pojedynczy dokument.",
     "Long pages like this one will be broken down into outlines and read as needed. Read more at our": "Długie strony, takie jak ta, zostaną podzielone na konspekty i odczytane w razie potrzeby. Przeczytaj więcej w naszej",
     "docs": "dokumentacji",
     "View Page": "Wyświetl stronę",
@@ -3469,8 +3469,8 @@
     "Hello.": "Cześć.",
     "Welcome back.": "Witamy z powrotem.",
     "Good to see you.": "Miło cię widzieć.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Ignoruj ​​zdarzenia wyzwalane przez właściciela automatyzacji, aby uniknąć pętli samoczynnego wyzwalania.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Ignoruj ​​zdarzenia emitowane przez automatyczną recenzję lub konta robotów (groupagent-*).",
+    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Ignoruj zdarzenia wyzwalane przez właściciela automatyzacji, aby uniknąć pętli samoczynnego wyzwalania.",
+    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Ignoruj zdarzenia emitowane przez automatyczną recenzję lub konta robotów (groupagent-*).",
     "Account connection was not completed.": "Połączenie konta nie zostało zakończone.",
     "Add files": "Dodaj pliki",
     "Address bar suggestions": "Sugestie paska adresu",
@@ -4386,7 +4386,13 @@
     "Close search (Esc)": "Zamknij wyszukiwanie (Esc)",
     "Next (newer) match (Enter)": "Następne dopasowanie (Enter)",
     "Previous (older) match (Shift+Enter)": "Poprzednie dopasowanie (Shift+Enter)",
-    "Loading…": "Ładowanie…"
+    "Loading…": "Ładowanie…",
+    "Canceling": "Anulowanie",
+    "Unread": "Nieprzeczytane",
+    "Waiting for approval to grant administrator access": "Oczekiwanie na zgodę na nadanie uprawnień administratora",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Wysłano do wiadomości bez powiadomienia (dotrze w następnej turze bez aktywowania agenta)",
+    "Conversation Telemetry": "Telemetria rozmowy",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Włącz telemetrię w ustawieniach, zanim zmienisz ją dla tej rozmowy."
   },
   "patterns": [
     {

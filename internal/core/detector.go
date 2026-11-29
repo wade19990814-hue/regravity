@@ -2,6 +2,7 @@ package core
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -24,6 +25,10 @@ const (
 	gracefulTimeoutMs      = 30_000
 	gracefulPollIntervalMs = 500
 )
+
+// ErrAntigravityNotFound reports that there is no installation at the requested location.
+var ErrAntigravityNotFound = errors.New(
+	"could not locate Antigravity installation. specify the path with --app-dir <path> or set ANTIGRAVITY_APP_DIR")
 
 // paths addresses the installation the tool operates on.
 type paths struct {
@@ -82,9 +87,7 @@ func resolveAppPaths(customAppDir string) (*paths, error) {
 		}
 	}
 	if appDir == "" || !dirExists(appDir) {
-		return nil, fmt.Errorf(
-			"could not locate Antigravity installation. specify the path with --app-dir <path> " +
-				"or set ANTIGRAVITY_APP_DIR")
+		return nil, ErrAntigravityNotFound
 	}
 
 	asarPath := filepath.Join(appDir, "resources", "app.asar")

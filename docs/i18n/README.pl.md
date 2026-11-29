@@ -38,8 +38,8 @@ Jeśli model obsługuje kilka poziomów rozumowania, nad informacją o wykorzyst
 
 ## Aktualizacje i przywracanie
 
-- Po aktualizacji Regravity kliknij **Zastosuj ponownie**, aby wczytać nowe tłumaczenia. Jeśli aktualizacja Antigravity usunie zmiany, sprawdź zgodność i zastosuj ustawienia ponownie.
-- Niebieska kropka przy menu **···** oznacza dostępną aktualizację. W tym menu można ręcznie sprawdzić aktualizacje, a w oknie **O programie** wyłączyć sprawdzanie automatyczne. W przypadku wersji v4.2.3 lub starszej pobierz nowy plik `regravity.exe` ręcznie.
+- Jeśli aktualizacja Regravity zmienia tłumaczenia lub dodatkowe funkcje, kliknij **Zastosuj ponownie**, aby wczytać zmiany. Jeśli aktualizacja Antigravity usunie zmiany, sprawdź zgodność i zastosuj ustawienia ponownie.
+- Niebieska kropka przy menu **···** oznacza dostępną aktualizację. W tym menu można ręcznie sprawdzić aktualizacje, a w oknie **O programie** wyłączyć sprawdzanie automatyczne. Jeśli aktualizacja z poziomu programu jest niedostępna, pobierz [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), zamknij Regravity i zastąp stary plik wykonywalny. Ustawienia zostaną zachowane.
 - Aby przywrócić oryginalną wersję aplikacji, zamknij Antigravity i wybierz **··· → Przywróć oryginał**.
 
 > Zachowaj kopię `resources/app.asar.clean-backup` utworzoną przy pierwszym zastosowaniu zmian. Regravity używa jej do przywrócenia oryginalnej aplikacji.

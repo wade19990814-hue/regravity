@@ -17,14 +17,14 @@
 
 ## Başlarken
 
-Ayar penceresinin dilini sağ üstteki listeden seçin.
+Ayar penceresinin sağ üstündeki dil listesinden **Türkçe**’yi seçin.
 
-1. `regravity.exe` dosyasını açın. Yanlış klasör seçildiyse **Change location** ile `Antigravity.exe` dosyasının bulunduğu klasörü seçin.
-2. **Antigravity language** altında **Türkçe** seçin. İsterseniz **Session metrics** ve **Thinking effort slider** seçeneklerini açın. Bu özellikleri orijinal İngilizce arayüzle de kullanabilirsiniz.
-3. Çalışmanızı kaydedip Antigravity’yi kapatın ve **Apply changes** düğmesine tıklayın. Antigravity yeniden açılınca Regravity’yi kapatabilirsiniz.
+1. `regravity.exe` dosyasını açın. Yanlış klasör seçildiyse **Konumu değiştir** ile `Antigravity.exe` dosyasının bulunduğu klasörü seçin.
+2. **Antigravity dili** altında **Türkçe** seçin. İsterseniz **Oturum ölçümleri** ve **Düşünme düzeyi kaydırıcısı** seçeneklerini açın. Bu özellikleri orijinal İngilizce arayüzle de kullanabilirsiniz.
+3. Çalışmanızı kaydedip Antigravity’yi kapatın ve **Değişiklikleri uygula** düğmesine tıklayın. Antigravity yeniden açılınca Regravity’yi kapatabilirsiniz.
 
 > [!WARNING]
-> **Force quit and retry** açık oturumları keser. Kaydedilmemiş değişiklikleri korumak için önce Antigravity’den normal şekilde çıkın.
+> **Çıkmaya zorla ve yeniden dene** açık oturumları keser. Kaydedilmemiş değişiklikleri korumak için önce Antigravity’den normal şekilde çıkın.
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Çince ayar penceresi, Antigravity 2.36.0"></a>
@@ -38,7 +38,7 @@ Model seçicinin yanındaki halkanın üzerine gelerek kalan kotayı ve yerel s�
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="İlk iletiden önce model kotası"></a>
 </p>
 
-Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **View Usage** seçeneğinin üzerinde görünür. Yeni düzeyi seçmek için kaydırıp bırakın.
+Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **Kullanımı Görüntüle** seçeneğinin üzerinde görünür. Yeni düzeyi seçmek için kaydırıp bırakın.
 
 <p align="center">
   <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="310" alt="Model menüsünde yüksek düşünme düzeyi"></a>
@@ -47,9 +47,9 @@ Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **Vi
 
 ## Güncelleme ve geri yükleme
 
-- Regravity’yi güncelledikten sonra yeni çeviriler için **Reapply** düğmesine tıklayın. Antigravity güncellemesinden sonra çeviriler kaybolursa desteklenen sürümü kontrol edip ayarlarınızı yeniden uygulayın.
-- Üstteki **···** menüsünde mavi nokta görürseniz yeni sürüm vardır. **Check for updates** ile elle kontrol edebilir, otomatik kontrolü **About** bölümünden kapatabilirsiniz. v4.2.3 veya daha eski bir sürüm kullanıyorsanız yeni `regravity.exe` dosyasını elle indirin; ayarlarınız korunur.
-- Orijinal İngilizce sürüme dönmek için Antigravity’yi kapatıp **··· → Restore original** seçeneğini onaylayın.
+- Regravity güncellemesi çevirileri veya ek özellikleri değiştiriyorsa değişiklikleri kullanmak için **Yeniden uygula** düğmesine tıklayın. Antigravity güncellemesinden sonra çeviriler veya ek özellikler kaybolursa desteklenen sürümü kontrol edip ayarlarınızı yeniden uygulayın.
+- Üstteki **···** menüsünde mavi nokta görürseniz yeni sürüm vardır. **Güncellemeleri kontrol edin** ile elle kontrol edebilir, otomatik kontrolü **Hakkında** bölümünden kapatabilirsiniz. Uygulama içinden güncelleme yapamıyorsanız [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) dosyasını indirin, Regravity’yi kapatın ve eski dosyayı değiştirin. Ayarlarınız korunur.
+- Orijinal İngilizce sürüme dönmek için Antigravity’yi kapatıp **··· → Orijinali geri yükle** seçeneğini onaylayın.
 
 > [!IMPORTANT]
 > İlk uygulamada oluşturulan `resources/app.asar.clean-backup` dosyasını saklayın.

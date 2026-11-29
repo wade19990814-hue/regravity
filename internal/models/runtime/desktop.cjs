@@ -114,12 +114,12 @@ const ready = app.whenReady().then(async () => {
     if (fs.existsSync(modelsFile)) {
       const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
       disabledProviders = new Set(config.disabledProviders ?? []);
-      active = readSelection(Array.isArray(config) ? config : config.models);
       if (Array.isArray(config.custom) && config.custom.every(id => typeof id === 'string') && config.custom.length) {
         savedCustomIds = config.custom;
         try { custom = services.resolve(savedCustomIds, savedCustomIds); }
         catch { record('custom-selection-unavailable'); }
       }
+      active = readSelection(Array.isArray(config) ? config : config.models);
       executor = config.executor === true;
     }
   } catch { active = []; warn('无法载入订阅配置。请在 Regravity 中检查账号并重新选择模型。'); }
@@ -301,6 +301,16 @@ function saveModels(rows, enableExecutor = executor && rows.length > 0, selected
   disabledProviders = disabled;
   record('selection', rows.length);
 }
+function loadFastModels(file) {
+  try {
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (Array.isArray(saved)) return new Set(saved.filter(model => typeof model === 'string'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return new Set();
+  }
+  record('fast-preferences-unavailable');
+  return new Set();
+}
 async function discover(timeout = 30000) {
   const signal = AbortSignal.timeout(timeout);
   const auth = accounts.current();
@@ -315,7 +325,7 @@ async function discover(timeout = 30000) {
   if (auth !== speedAccount) {
     const owner = createHash('sha256').update(auth.getSubject()).digest('hex');
     speedFile = path.join(directory, 'speed-' + owner + '.json');
-    fastModels = new Set(fs.existsSync(speedFile) ? JSON.parse(fs.readFileSync(speedFile, 'utf8')) : []);
+    fastModels = loadFastModels(speedFile);
     speedAccount = auth;
   }
   available = body.models.filter(m => m?.visibility === 'list' && typeof m.slug === 'string' && m.slug.length > 0 && m.slug.length <= 200)

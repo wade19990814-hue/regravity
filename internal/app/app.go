@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"os/exec"
 	"path/filepath"
 	"sync"
 
@@ -32,6 +30,7 @@ type App struct {
 	cancelDownload   context.CancelFunc
 	installing       bool
 	closeAfterUpdate bool
+	closing          bool
 	readyOnce        sync.Once
 }
 
@@ -202,22 +201,13 @@ func (a *App) RestoreLocale(confirmed, force bool) (*core.RestoreResult, error) 
 	return result, nil
 }
 
-// LaunchAntigravity starts the application after a successful patch.
+// LaunchAntigravity opens the selected installation.
 func (a *App) LaunchAntigravity() error {
 	dir := a.currentDir()
 	if dir == "" {
 		return errors.New("no Antigravity installation selected")
 	}
-	exe := filepath.Join(dir, "Antigravity.exe")
-	if _, err := os.Stat(exe); err != nil {
-		return fmt.Errorf("Antigravity.exe was not found in %s", dir)
-	}
-	cmd := exec.Command(exe)
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	_ = cmd.Process.Release()
-	return nil
+	return a.svc.LaunchAntigravity(dir)
 }
 
 // GetLogs returns the diagnostics collected in this session.
@@ -230,6 +220,9 @@ func (a *App) GetLogs() []string {
 }
 
 func formatAppError(err error) any {
+	if err == core.ErrAntigravityNotFound {
+		return "antigravity_not_found"
+	}
 	var rollbackErr *core.RollbackError
 	if errors.Is(err, core.ErrAntigravityRunning) && !errors.As(err, &rollbackErr) {
 		// Wails passes the formatted value through the JavaScript Error constructor.

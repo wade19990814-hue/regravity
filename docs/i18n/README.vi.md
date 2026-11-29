@@ -17,14 +17,14 @@
 
 ## Bắt đầu
 
-Chọn ngôn ngữ cho cửa sổ cài đặt trong danh sách ở góc trên bên phải.
+Để dùng Regravity bằng tiếng Việt, chọn **Tiếng Việt** trong danh sách ngôn ngữ ở góc trên bên phải.
 
-1. Mở `regravity.exe`. Nếu công cụ nhận nhầm vị trí, nhấn **Change location** và chọn thư mục chứa `Antigravity.exe`.
-2. Trong **Antigravity language**, chọn **Tiếng Việt**. Bật **Session metrics** và **Thinking effort slider** nếu cần. Hai tính năng này cũng dùng được với giao diện tiếng Anh gốc.
-3. Lưu công việc, thoát Antigravity rồi nhấn **Apply changes**. Khi Antigravity mở lại, bạn có thể đóng Regravity.
+1. Mở `regravity.exe`. Nếu công cụ nhận nhầm vị trí, nhấn **Thay đổi vị trí** và chọn thư mục chứa `Antigravity.exe`.
+2. Trong **Ngôn ngữ Antigravity**, chọn **Tiếng Việt**. Bật **Chỉ số phiên** và **Thanh trượt mức suy luận** nếu cần. Hai tính năng này cũng dùng được với giao diện tiếng Anh gốc.
+3. Lưu công việc, thoát Antigravity rồi nhấn **Áp dụng thay đổi**. Khi Antigravity mở lại, bạn có thể đóng Regravity.
 
 > [!WARNING]
-> **Force quit and retry** sẽ ngắt các phiên đang chạy. Hãy thoát Antigravity theo cách thông thường để tránh mất thay đổi chưa lưu.
+> **Buộc thoát và thử lại** sẽ ngắt các phiên đang chạy. Hãy thoát Antigravity theo cách thông thường để tránh mất thay đổi chưa lưu.
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Cửa sổ cài đặt bằng tiếng Trung, Antigravity 2.36.0"></a>
@@ -38,7 +38,7 @@ Di chuột lên vòng tròn cạnh bộ chọn mô hình để xem hạn mức c
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="Hạn mức mô hình trước tin nhắn đầu tiên"></a>
 </p>
 
-Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xuất hiện ngay phía trên **View Usage** trong menu mô hình. Kéo đến mức mong muốn rồi thả để áp dụng.
+Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xuất hiện ngay phía trên **Xem mức sử dụng** trong menu mô hình. Kéo đến mức mong muốn rồi thả để áp dụng.
 
 <p align="center">
   <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="310" alt="Mức suy luận cao trong menu mô hình"></a>
@@ -47,9 +47,9 @@ Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xu�
 
 ## Cập nhật và khôi phục
 
-- Sau khi cập nhật Regravity, nhấn **Reapply** để dùng bản dịch mới. Nếu giao diện trở lại tiếng Anh sau khi cập nhật Antigravity, hãy kiểm tra phiên bản được hỗ trợ rồi áp dụng lại cài đặt.
-- Dấu chấm xanh trên menu **···** báo có bản cập nhật. Chọn **Check for updates** để kiểm tra thủ công, hoặc vào **About** để tắt kiểm tra tự động. Nếu đang dùng v4.2.3 trở về trước, hãy tải `regravity.exe` mới theo cách thủ công; cài đặt hiện tại được giữ lại.
-- Để khôi phục bản gốc chính thức, hãy thoát Antigravity, chọn **··· → Restore original** rồi xác nhận.
+- Nếu bản cập nhật Regravity thay đổi bản dịch hoặc tính năng bổ sung, nhấn **Áp dụng lại** để áp dụng các thay đổi. Nếu bản dịch hoặc tính năng bổ sung biến mất sau khi cập nhật Antigravity, hãy kiểm tra phiên bản được hỗ trợ rồi áp dụng lại cài đặt.
+- Dấu chấm xanh trên menu **···** báo có bản cập nhật. Chọn **Kiểm tra các bản cập nhật** để kiểm tra thủ công, hoặc vào **Giới thiệu** để tắt kiểm tra tự động. Nếu không thể cập nhật trong ứng dụng, hãy tải [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), thoát Regravity rồi thay tệp thực thi cũ. Cài đặt hiện tại sẽ được giữ lại.
+- Để khôi phục bản gốc chính thức, hãy thoát Antigravity, chọn **··· → Khôi phục bản gốc** rồi xác nhận.
 
 > [!IMPORTANT]
 > Hãy giữ tệp `resources/app.asar.clean-backup` được tạo khi áp dụng lần đầu.

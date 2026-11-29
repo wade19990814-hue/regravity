@@ -4387,7 +4387,13 @@
     "Close search (Esc)": "Zavřít vyhledávání (Esc)",
     "Next (newer) match (Enter)": "Další výskyt (Enter)",
     "Previous (older) match (Shift+Enter)": "Předchozí výskyt (Shift+Enter)",
-    "Loading…": "Načítání…"
+    "Loading…": "Načítání…",
+    "Canceling": "Probíhá rušení",
+    "Unread": "Nepřečteno",
+    "Waiting for approval to grant administrator access": "Čeká se na schválení udělení oprávnění správce",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Odesláno tiše na vědomí (doručí se v příštím tahu bez aktivace agenta)",
+    "Conversation Telemetry": "Telemetrie konverzace",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Než změníte telemetrii této konverzace, zapněte ji v nastavení."
   },
   "patterns": [
     {

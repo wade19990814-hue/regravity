@@ -5,6 +5,8 @@ let calls = 0, installs = 0, finish, cancelInstall, onProgress;
 let publicOnly;
 window.runtime = { EventsOn(event, handler) { if (event === 'progress') onProgress = handler; } };
 if (scenario === 'cached' || scenario === 'upgraded') localStorage.setItem('updateCheck', JSON.stringify(cached));
+if (scenario === 'cached') localStorage.setItem('setupLanguage', 'zh-Hant');
+if (scenario === 'limited') localStorage.setItem('setupLanguage', 'ja');
 if (scenario === 'disabled') localStorage.setItem('autoCheckUpdates', 'off');
 if (scenario === 'api-cooldown') localStorage.setItem('updateCheck', JSON.stringify({...cached, retryAt:start + hour}));
 window.go = { app: { App: {
@@ -83,6 +85,8 @@ verify(async () => {
       finish({release:{available:false, version:'v4.2.1'}});
       await settle();
       check('latest check clears stale badge', dot(), false);
+      check('localized latest version message ends with a period', byId('msgBody').textContent,
+        setupMessages['zh-Hant']['Current version: '] + 'v4.2.1。');
     }
     return;
   }
@@ -127,5 +131,10 @@ verify(async () => {
     manual();
     await settle();
     check('only server throttling limits manual retries', calls, limited ? 1 : 2);
+    if (limited) {
+      const retryTime = new Date(start + 2 * hour).toLocaleTimeString('ja');
+      check('localized retry time appears in its sentence', byId('msgBody').textContent,
+        'GitHub が更新リクエストを制限しています。' + retryTime + ' 以降にもう一度お試しください。');
+    }
   }
 });

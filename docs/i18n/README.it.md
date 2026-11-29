@@ -40,8 +40,8 @@ Nei modelli compatibili il cursore compare sopra la voce relativa all’utilizzo
 
 ## Aggiornamenti e ripristino
 
-- Dopo un aggiornamento di Regravity, premi **Applica di nuovo** per utilizzare le nuove traduzioni. Se un aggiornamento di Antigravity rimuove le personalizzazioni, controlla la compatibilità e riapplica le impostazioni.
-- Un punto blu sul menu **···** segnala un aggiornamento. Puoi controllare manualmente dallo stesso menu o disattivare i controlli automatici in **Informazioni**. Con v4.2.3 o precedenti scarica manualmente il nuovo `regravity.exe`.
+- Se un aggiornamento di Regravity modifica traduzioni o funzioni aggiuntive, premi **Applica di nuovo** per applicare le novità. Se un aggiornamento di Antigravity rimuove le personalizzazioni, controlla la compatibilità e riapplica le impostazioni.
+- Un punto blu sul menu **···** segnala un aggiornamento. Puoi controllare manualmente dallo stesso menu o disattivare i controlli automatici in **Informazioni**. Se non riesci ad aggiornare dall’app, scarica [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), chiudi Regravity e sostituisci il vecchio eseguibile. Le impostazioni verranno conservate.
 - Per ripristinare la versione originale ufficiale, esci da Antigravity e scegli **··· → Ripristina versione originale**.
 
 > [!IMPORTANT]

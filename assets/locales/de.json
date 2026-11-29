@@ -4431,7 +4431,13 @@
     "Close search (Esc)": "Suche schließen (Esc)",
     "Next (newer) match (Enter)": "Nächster Treffer (Enter)",
     "Previous (older) match (Shift+Enter)": "Vorheriger Treffer (Shift+Enter)",
-    "Loading…": "Laden…"
+    "Loading…": "Laden…",
+    "Canceling": "Wird abgebrochen",
+    "Unread": "Ungelesen",
+    "Waiting for approval to grant administrator access": "Wartet auf Genehmigung für Administratorrechte",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Als stille Info gesendet (wird beim nächsten Schritt zugestellt, ohne den Agenten zu aktivieren)",
+    "Conversation Telemetry": "Telemetrie der Unterhaltung",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Aktivieren Sie zuerst die Telemetrie in den Einstellungen, um sie für diese Unterhaltung zu ändern."
   },
   "patterns": [
     {

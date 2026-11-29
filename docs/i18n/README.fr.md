@@ -53,7 +53,7 @@ Choisissez la langue de l’outil en haut à droite.
 
 ### Réappliquer ou restaurer
 
-- **Réappliquer** — Après la mise à jour de l’outil, cliquez sur **Réappliquer** (`重新应用`) pour utiliser les nouvelles traductions.
+- **Réappliquer** — Si une mise à jour de Regravity modifie les traductions ou les fonctionnalités, cliquez sur **Réappliquer** (`重新应用`) pour en profiter.
 - **Restaurer la version officielle** — Quittez Antigravity, ouvrez le menu en haut à droite (`···`), cliquez sur **Restaurer la version officielle** (`还原官方版本`) puis confirmez.
 
 > [!IMPORTANT]
@@ -131,9 +131,9 @@ Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour A
 ### Mises à jour
 
 - **Après une mise à jour d’Antigravity** — Si la traduction ou les options disparaissent, vérifiez la version prise en charge en haut de cette page puis réappliquez vos réglages.
-- **Mises à jour automatiques** — Au démarrage, l’outil s’appuie sur la vérification précédente pour décider de contacter GitHub et attend au moins 24 heures après un succès. Un point bleu sur le menu en haut à droite (`···`) signale une nouvelle version. Désactivable dans **À propos** (`关于`), avec vérification manuelle (`检查更新`) toujours disponible. Après mise à jour, cliquez sur **Réappliquer** (`重新应用`).
+- **Mises à jour automatiques** — Au démarrage, l’outil s’appuie sur la vérification précédente pour décider de contacter GitHub et attend au moins 24 heures après un succès. Un point bleu sur le menu en haut à droite (`···`) signale une nouvelle version. Désactivable dans **À propos** (`关于`), avec vérification manuelle (`检查更新`) toujours disponible.
 
-Si vous utilisez la v4.2.3 ou une version antérieure, téléchargez et lancez [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) manuellement. Vos réglages seront conservés.
+Si la mise à jour intégrée est indisponible, téléchargez [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), quittez Regravity et remplacez l’ancien exécutable. Vos réglages seront conservés.
 
 ### CLI PowerShell
 

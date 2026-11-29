@@ -53,7 +53,7 @@ Die Sprache des Einrichtungstools wählen Sie oben rechts.
 
 ### Erneut anwenden oder wiederherstellen
 
-- **Erneut anwenden** — Klicken Sie nach dem Update auf **Erneut anwenden** (`重新应用`), um die neuen Übersetzungen zu verwenden.
+- **Erneut anwenden** — Wenn ein Regravity-Update Übersetzungen oder Erweiterungen verändert, übernehmen Sie diese mit **Erneut anwenden** (`重新应用`).
 - **Originalversion wiederherstellen** — Beenden Sie Antigravity, öffnen Sie oben rechts das Menü (`···`), klicken Sie auf **Originalversion wiederherstellen** (`还原官方版本`) und bestätigen Sie.
 
 > [!IMPORTANT]
@@ -131,9 +131,9 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
 ### Updates
 
 - **Nach einem Antigravity-Update** — Falls Übersetzung oder Erweiterungen verschwinden, prüfen Sie oben die getestete Version und wenden Sie Ihre Einstellungen erneut an.
-- **Automatische Tool-Updates** — Beim Start entscheidet das Tool anhand des vorherigen Ergebnisses, ob GitHub kontaktiert wird, und wartet nach einer erfolgreichen Prüfung mindestens 24 Stunden. Ein blauer Punkt am Menü oben rechts (`···`) zeigt eine neue Version an. Unter **Info** (`关于`) lässt sich die automatische Prüfung umschalten; manuelle Prüfungen (`检查更新`) bleiben verfügbar. Nach einem Update **Erneut anwenden** (`重新应用`) klicken.
+- **Automatische Tool-Updates** — Beim Start entscheidet das Tool anhand des vorherigen Ergebnisses, ob GitHub kontaktiert wird, und wartet nach einer erfolgreichen Prüfung mindestens 24 Stunden. Ein blauer Punkt am Menü oben rechts (`···`) zeigt eine neue Version an. Unter **Info** (`关于`) lässt sich die automatische Prüfung umschalten; manuelle Prüfungen (`检查更新`) bleiben verfügbar.
 
-Wenn Sie v4.2.3 oder älter verwenden, laden Sie [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) manuell herunter und starten Sie die Datei. Ihre Einstellungen bleiben erhalten.
+Falls das Update in Regravity nicht verfügbar ist, laden Sie [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) herunter. Beenden Sie Regravity und ersetzen Sie die alte Datei. Ihre Einstellungen bleiben erhalten.
 
 ### PowerShell-CLI
 

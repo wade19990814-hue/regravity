@@ -4429,7 +4429,13 @@
     "Close search (Esc)": "Fermer la recherche (Esc)",
     "Next (newer) match (Enter)": "Résultat suivant (Enter)",
     "Previous (older) match (Shift+Enter)": "Résultat précédent (Shift+Enter)",
-    "Loading…": "Chargement…"
+    "Loading…": "Chargement…",
+    "Canceling": "Annulation en cours",
+    "Unread": "Non lu",
+    "Waiting for approval to grant administrator access": "En attente d’une autorisation pour accorder les droits d’administration",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Envoyé pour information sans notification (remis au prochain tour sans activer l’agent)",
+    "Conversation Telemetry": "Télémétrie de la conversation",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Activez la télémétrie dans les paramètres avant de la modifier pour cette conversation."
   },
   "patterns": [
     {

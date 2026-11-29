@@ -63,6 +63,30 @@ verify(async () => {
     check('keyboard focus marks the handle',getComputedStyle(host.shadowRoot.querySelector('.handle')).outlineStyle,'solid');
     const aurora = host.shadowRoot.querySelector('.aurora');
     const motionEnabled = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    const rail = host.shadowRoot.querySelector('.rail');
+    const track = host.shadowRoot.querySelector('.track');
+    const fill = host.shadowRoot.querySelector('.fill');
+    const handle = host.shadowRoot.querySelector('.handle');
+    host.style.setProperty('--travel-time','0ms');
+    for (const width of ['190px','233.5px','272px']) {
+        rail.style.width = width;
+        for (const level of ['0','1','2','3']) {
+            input.value = level;
+            input.dispatchEvent(new Event('input'));
+            const fillRight = fill.getBoundingClientRect().right;
+            const handleRight = handle.getBoundingClientRect().right;
+            const trackRight = track.getBoundingClientRect().right;
+            if (level === '3') {
+                check(`maximum fill meets the track end at ${width}`, Math.abs(fillRight - trackRight) < 0.1, true);
+            } else {
+                check(`fill extends 2px past the handle at level ${level} and ${width}`,
+                    Math.abs(fillRight - handleRight - 2) < 0.1, true);
+            }
+        }
+    }
+    rail.style.removeProperty('width');
+    input.value = '1'; input.dispatchEvent(new Event('input'));
+    host.style.removeProperty('--travel-time');
     check('reads actual level count',input.max,'3');
     const marks = host.shadowRoot.querySelector('.marks');
     check('one mark per native level',marks.childElementCount,4);
@@ -70,6 +94,13 @@ verify(async () => {
     check('ordinary level covers the aurora',host.style.getPropertyValue('--reveal'),'0%');
     check('native selected level',input.value,'1');
     check('localized accessible value',input.getAttribute('aria-valuetext'),labels[1]);
+    models.get('xhigh').disabled = true;
+    input.value='3'; input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+    check('a stale disabled choice is not applied',calls.length,0);
+    check('rejected choice restores the native value',input.value,'1');
+    check('rejected choice clears the maximum effect',host.hasAttribute('data-maximum'),false);
+    models.get('xhigh').disabled = false;
     input.value='3'; input.dispatchEvent(new Event('input'));
     check('drag previews without switching',calls.length,0);
     check('preview shows extra high',input.getAttribute('aria-valuetext'),labels[2]);

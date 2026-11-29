@@ -4390,7 +4390,13 @@
     "Close search (Esc)": "Cerrar búsqueda (Esc)",
     "Next (newer) match (Enter)": "Coincidencia siguiente (Enter)",
     "Previous (older) match (Shift+Enter)": "Coincidencia anterior (Shift+Enter)",
-    "Loading…": "Cargando…"
+    "Loading…": "Cargando…",
+    "Canceling": "Cancelando",
+    "Unread": "Sin leer",
+    "Waiting for approval to grant administrator access": "A la espera de aprobación para conceder permisos de administrador",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Enviado como aviso silencioso (se entrega en el siguiente turno sin activar al agente)",
+    "Conversation Telemetry": "Telemetría de la conversación",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Activa la telemetría en Ajustes antes de cambiarla para esta conversación."
   },
   "patterns": [
     {

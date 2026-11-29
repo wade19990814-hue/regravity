@@ -9,7 +9,7 @@ const {createRequire} = require('node:module');
 const official = 'https://daily-cloudcode-pa.googleapis.com';
 
 // Load the shipped entry point with isolated files and the host's startup APIs.
-function setup(t, {primary = true, controlError = false, consent = false, startBridge} = {}) {
+function setup(t, {primary = true, controlError = false, consent = false, startBridge, fetch} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-startup-'));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const resourcesPath = path.join(root,'resources');
@@ -20,6 +20,7 @@ function setup(t, {primary = true, controlError = false, consent = false, startB
   const copied = [], opened = [], prompts = [];
   const ready = Promise.withResolvers();
   const electron = {
+    net:{fetch},
     safeStorage:{isEncryptionAvailable:() => true,decryptString:bytes => bytes.toString()},
     app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, relaunch() {}, quit() {}},
     ipcMain:{handle() {}}, BrowserWindow:{getAllWindows:() => []},
@@ -74,6 +75,52 @@ test('damaged service configuration leaves the account panel and stored selectio
   assert.deepEqual(status.accounts,[]);
   await assert.rejects(env.action('service-save',JSON.stringify({name:'New',baseUrl:'https://example.test'})));
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
+});
+test('a damaged ChatGPT model selection does not disable valid custom models', async t => {
+  const env = setup(t,{startBridge:async ({connections,onCatalogue}) => {
+    onCatalogue(connections(),'');
+    return {endpoint:'http://fixture.test'};
+  }});
+  const services = require('../runtime/custom-services.cjs').customServices(env.directory);
+  services.configure({name:'Local',baseUrl:'http://localhost/v1'});
+  services.addModel(services.list()[0].id,'working');
+  const working = services.list()[0].models[0].id;
+  const file = path.join(env.directory,'model.json');
+  const selection = JSON.stringify({models:[{model:'broken'}],custom:[working]});
+  fs.writeFileSync(file,selection);
+  env.start();
+  assert.equal(await env.host.endpoint(official,false),'http://fixture.test');
+  const status = await env.action('status','delivery');
+  assert.deepEqual(status.runningModels,['custom:' + working]);
+  assert.deepEqual(status.selectedModels,[]);
+  assert.equal(fs.readFileSync(file,'utf8'),selection);
+});
+test('unreadable Fast preferences and partial model metadata leave subscription discovery available', async t => {
+  const env = setup(t,{fetch:async url => {
+    assert.equal(url,'https://api.openai.com/v1/models');
+    return Response.json({models:[
+      {visibility:'list',slug:'partial',display_name:2,supported_reasoning_levels:[null,{effort:'high'}],
+        default_reasoning_level:{},context_window:-5,service_tiers:[{id:'priority',description:2}]},
+      {visibility:'list',slug:'working'}
+    ]});
+  }});
+  const subject = 'fixture', owner = createHash('sha256').update(subject).digest('hex');
+  const login = {status:'connected',subject,scopes:['chatgpt.tokens.use.direct'],
+    credentials:{accessToken:'fixture',expiresAt:Date.now() + 3600000}};
+  fs.writeFileSync(path.join(env.directory,'chatgpt-account.json'),JSON.stringify({version:1,
+    encrypted:Buffer.from(JSON.stringify(login)).toString('base64')}));
+  const speed = path.join(env.directory,`speed-${owner}.json`);
+  fs.writeFileSync(speed,'broken');
+  env.start(); await env.host.endpoint(official,false);
+  const state = await env.action('list');
+  assert.deepEqual(state.available,['partial','working']);
+  assert.equal(state.modelNames.partial,'partial');
+  await env.action('select','partial');
+  const {models} = JSON.parse(fs.readFileSync(path.join(env.directory,'model.json')));
+  assert.deepEqual(models[0].reasoningEfforts,['high']);
+  assert.equal(models[0].supportsFast,true);
+  assert.equal(models[0].contextTokens,undefined);
+  assert.equal(fs.readFileSync(speed,'utf8'),'broken');
 });
 test('a damaged ChatGPT login can be removed while custom services and Google remain available', async t => {
   const env = setup(t);

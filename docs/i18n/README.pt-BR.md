@@ -53,7 +53,7 @@ Escolha o idioma da ferramenta no canto superior direito.
 
 ### Reaplicar ou restaurar
 
-- **Reaplicar** — Após atualizar a ferramenta, clique em **Reaplicar** (`重新应用`) para usar as novas traduções.
+- **Reaplicar** — Se uma atualização do Regravity alterar as traduções ou os recursos adicionais, clique em **Reaplicar** (`重新应用`) para usar as mudanças.
 - **Restaurar versão oficial** — Feche o Antigravity, abra o menu no canto superior direito (`···`), clique em **Restaurar versão oficial** (`还原官方版本`) e confirme.
 
 > [!IMPORTANT]
@@ -131,9 +131,9 @@ Abra **Provedores e modelos** no Regravity e habilite o recurso para o Antigravi
 ### Atualizações
 
 - **Após atualizar o Antigravity** — Se a tradução ou os controles desaparecerem, confira a versão compatível no topo desta página e aplique novamente as configurações.
-- **Atualizações automáticas** — Ao abrir, usa o resultado da verificação anterior para decidir se consulta o GitHub e aguarda ao menos 24 horas após um sucesso. Um ponto azul no menu superior direito (`···`) indica nova versão. Pode ser desativada em **Sobre** (`关于`), mantendo a verificação manual (`检查更新`). Depois de atualizar, clique em **Reaplicar** (`重新应用`).
+- **Atualizações automáticas** — Ao abrir, usa o resultado da verificação anterior para decidir se consulta o GitHub e aguarda ao menos 24 horas após um sucesso. Um ponto azul no menu superior direito (`···`) indica nova versão. Pode ser desativada em **Sobre** (`关于`), mantendo a verificação manual (`检查更新`).
 
-Se você usa a v4.2.3 ou anterior, baixe e execute [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) manualmente. Suas configurações serão mantidas.
+Se a atualização pelo aplicativo estiver indisponível, baixe [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), feche o Regravity e substitua o executável antigo. Suas configurações serão mantidas.
 
 ### CLI do PowerShell
 

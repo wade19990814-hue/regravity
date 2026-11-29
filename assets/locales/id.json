@@ -1343,7 +1343,7 @@
     "Stop Subagent": "Hentikan Subagen",
     "question": "pertanyaan",
     "Failed target:": "Target gagal:",
-    "files": "file",
+    "files": "berkas",
     "updated": "diperbarui",
     "No build files are updated.": "Tidak ada file build yang diperbarui.",
     "Modified files:": "File yang dimodifikasi:",
@@ -3314,7 +3314,7 @@
     "Could not determine MCP config file path": "Tidak dapat menentukan jalur file konfigurasi MCP",
     "Failed to determine plugin ID": "Gagal menentukan ID plugin",
     "MCP Restart Error:": "Kesalahan Mulai Ulang MCP:",
-    "Errored": "Error",
+    "Errored": "Gagal",
     "Exploring": "Menjelajahi",
     "Event fired": "Event dipicu",
     "Going back": "Kembali",
@@ -4397,7 +4397,13 @@
     "Close search (Esc)": "Tutup pencarian (Esc)",
     "Next (newer) match (Enter)": "Kecocokan berikutnya (Enter)",
     "Previous (older) match (Shift+Enter)": "Kecocokan sebelumnya (Shift+Enter)",
-    "Loading…": "Memuat…"
+    "Loading…": "Memuat…",
+    "Canceling": "Sedang dibatalkan",
+    "Unread": "Belum dibaca",
+    "Waiting for approval to grant administrator access": "Menunggu persetujuan untuk memberikan akses administrator",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Dikirim sebagai pemberitahuan senyap (diterima pada giliran berikutnya tanpa mengaktifkan agen)",
+    "Conversation Telemetry": "Telemetri percakapan",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Aktifkan telemetri di Pengaturan sebelum mengubahnya untuk percakapan ini."
   },
   "patterns": [
     {

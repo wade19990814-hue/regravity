@@ -293,6 +293,26 @@ func TestOperationsPreserveConcurrentArchiveUpdate(t *testing.T) {
 	}
 }
 
+func TestApplyDiscardsBackupOfConcurrentArchiveUpdate(t *testing.T) {
+	p := fixtureInstall(t, syntheticAsar)
+	svc := newTestService(t)
+	updated := filepath.Join(t.TempDir(), "updated.asar")
+	writeOtherRelease(t, updated)
+	svc.Progress = func(stage, _ string) {
+		if stage == "正在校验补丁内容" {
+			copyFixture(t, updated, p.AsarPath)
+		}
+	}
+
+	_, err := svc.ApplyLocale(Options{AppDir: p.AppDir})
+	if !errors.Is(err, errArchiveChanged) || fileHash(t, p.AsarPath) != fileHash(t, updated) {
+		t.Fatalf("apply did not preserve the updated archive: %v", err)
+	}
+	if backups, err := filepath.Glob(filepath.Join(p.ResourcesDir, "app.asar.bak-*")); err != nil || len(backups) != 0 {
+		t.Fatalf("unexpected backups of the concurrent update: %v, %v", backups, err)
+	}
+}
+
 func TestApplyRejectsModifiedStagingAndRollsBack(t *testing.T) {
 	p := fixtureInstall(t, syntheticAsar)
 	liveHash := fileHash(t, p.AsarPath)

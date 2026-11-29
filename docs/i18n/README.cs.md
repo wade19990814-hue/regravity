@@ -38,8 +38,8 @@ Pokud model nabízí více úrovní uvažování, objeví se v nabídce modelu p
 
 ## Aktualizace a obnovení
 
-- Po aktualizaci Regravity klikněte na **Použít znovu**. Pokud aktualizace Antigravity přepíše překlad, ověřte kompatibilitu a změny znovu použijte.
-- Modrá tečka u nabídky **···** upozorňuje na aktualizaci. V nabídce ji můžete vyhledat ručně. Automatické kontroly lze vypnout v okně **O aplikaci**. U verze v4.2.3 nebo starší stáhněte nový `regravity.exe` ručně.
+- Pokud aktualizace Regravity mění překlady nebo doplňkové funkce, klikněte na **Použít znovu**, aby se změny projevily. Pokud aktualizace Antigravity přepíše překlad, ověřte kompatibilitu a změny znovu použijte.
+- Modrá tečka u nabídky **···** upozorňuje na aktualizaci. V nabídce ji můžete vyhledat ručně. Automatické kontroly lze vypnout v okně **O aplikaci**. Pokud aktualizace v aplikaci není dostupná, stáhněte [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), ukončete Regravity a nahraďte starý spustitelný soubor. Nastavení zůstane zachováno.
 - Chcete-li obnovit původní oficiální verzi, zavřete Antigravity a vyberte **··· → Obnovit původní verzi**.
 
 > Ponechte si soubor `resources/app.asar.clean-backup` vytvořený při prvním použití. Regravity z něj obnovuje původní aplikaci.

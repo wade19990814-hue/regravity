@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -40,6 +41,9 @@ func TestInitialDetectionKeepsChosenInstallation(t *testing.T) {
 }
 
 func TestFormatAppErrorForWails(t *testing.T) {
+	if got := formatAppError(core.ErrAntigravityNotFound); got != "antigravity_not_found" {
+		t.Fatalf("missing installation must travel as tagged text, got %#v", got)
+	}
 	running := core.ErrAntigravityRunning
 	if got := formatAppError(running); got != "antigravity_running: "+running.Error() {
 		t.Fatalf("running app must travel as tagged text, got %#v", got)
@@ -52,5 +56,22 @@ func TestFormatAppErrorForWails(t *testing.T) {
 	}
 	if got := formatAppError(rollback); got != rollback.Error() {
 		t.Fatalf("rollback errors should report their details, got %#v", got)
+	}
+}
+
+func TestWindowCloseWaitsForArchiveOperation(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	app := &App{cancelWindow: cancel}
+	app.opMu.Lock()
+	if !app.beforeClose(ctx) || ctx.Err() != nil {
+		t.Fatal("closing the window interrupted an active archive operation")
+	}
+	app.opMu.Unlock()
+	if app.beforeClose(ctx) || ctx.Err() == nil {
+		t.Fatal("the window did not close after the operation finished")
+	}
+	if app.opMu.TryLock() {
+		t.Fatal("another archive operation could start while the window was closing")
 	}
 }

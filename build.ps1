@@ -65,7 +65,7 @@ if ($Target -in @('all', 'gui')) {
 
 if ($Target -in @('all', 'cli')) {
     Write-Host '  -> CLI (go build)'
-    & $go build -tags "$buildTags,cli" -ldflags $ldflags -o 'bin\regravity.exe' .
+    & $go build -tags "$buildTags,cli" -ldflags "$ldflags -s -w" -o 'bin\regravity.exe' .
     if ($LASTEXITCODE -ne 0) { throw "go build failed with exit code $LASTEXITCODE" }
     $cli = Join-Path $PSScriptRoot 'bin\regravity.exe'
     Write-Host ("     {0}  {1:N2} MB" -f $cli, ((Get-Item -LiteralPath $cli).Length / 1MB))

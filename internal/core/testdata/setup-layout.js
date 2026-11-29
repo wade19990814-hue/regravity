@@ -19,7 +19,7 @@ window.go = {app: {App: {
 verify(async () => {
   await settle(200);
   check('all translation packs are displayed', document.querySelectorAll('.chip').length, 19);
-  check('backup status adds a visible line', document.getElementById('statusDesc').textContent.includes('missing'), true);
+  check('backup status adds a visible line', document.getElementById('statusDesc').textContent.includes('尚未创建'), true);
 
   // Measure the rendered app at client-area sizes, excluding the Windows title
   // bar and borders. The other browser checks use a larger outer test window.

@@ -3494,7 +3494,7 @@
     "Hello.": "Ciao.",
     "Welcome back.": "Bentornato.",
     "Good to see you.": "È bello vederti.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Ignora gli eventi attivati ​​dal proprietario dell'automazione per evitare cicli di autoattivazione.",
+    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Ignora gli eventi attivati dal proprietario dell'automazione per evitare cicli di autoattivazione.",
     "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Ignora gli eventi emessi dalla revisione automatizzata o dagli account robot (groupagent-*).",
     "Account connection was not completed.": "La connessione all'account non è stata completata.",
     "Add files": "Aggiungi file",
@@ -4411,7 +4411,13 @@
     "Close search (Esc)": "Chiudi ricerca (Esc)",
     "Next (newer) match (Enter)": "Corrispondenza successiva (Enter)",
     "Previous (older) match (Shift+Enter)": "Corrispondenza precedente (Shift+Enter)",
-    "Loading…": "Caricamento in corso…"
+    "Loading…": "Caricamento in corso…",
+    "Canceling": "Annullamento in corso",
+    "Unread": "Non letto",
+    "Waiting for approval to grant administrator access": "In attesa dell’approvazione per concedere i privilegi di amministratore",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Inviato per conoscenza senza notifica (consegnato al prossimo turno senza attivare l’agente)",
+    "Conversation Telemetry": "Telemetria della conversazione",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Attiva la telemetria nelle impostazioni prima di modificarla per questa conversazione."
   },
   "patterns": [
     {

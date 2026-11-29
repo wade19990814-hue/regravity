@@ -157,7 +157,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		s.progress("设置已生效，无需写回", "")
 	} else {
 		backupPath = createUniqueBackupPath(p.ResourcesDir, fmt.Sprintf("app.asar.bak-%s", formatTimestamp()))
-		if err := copyFileExclusive(p.AsarPath, backupPath); err != nil {
+		if err := writeSafetyBackup(p.AsarPath, backupPath, initialHash); err != nil {
 			return nil, txn.failWithRollback("creating a safety backup", err)
 		}
 		noteBackupAccumulation(s, p.ResourcesDir)
@@ -457,7 +457,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 
 	backupPath := createUniqueBackupPath(p.ResourcesDir,
 		fmt.Sprintf("app.asar.bak-before-restore-%s", formatTimestamp()))
-	if err := copyFileExclusive(p.AsarPath, backupPath); err != nil {
+	if err := writeSafetyBackup(p.AsarPath, backupPath, initialHash); err != nil {
 		return nil, txn.failWithRollback("creating a safety backup", err)
 	}
 	noteBackupAccumulation(s, p.ResourcesDir)

@@ -4340,7 +4340,13 @@
     "Close search (Esc)": "検索を閉じる (Esc)",
     "Next (newer) match (Enter)": "次の一致 (Enter)",
     "Previous (older) match (Shift+Enter)": "前の一致 (Shift+Enter)",
-    "Loading…": "読み込み中…"
+    "Loading…": "読み込み中…",
+    "Canceling": "キャンセル中",
+    "Unread": "未読",
+    "Waiting for approval to grant administrator access": "管理者権限の付与を承認待ち",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "通知なしの参考情報として送信済み（エージェントを起動せず、次のターンで配信）",
+    "Conversation Telemetry": "会話のテレメトリ",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "この会話のテレメトリを変更するには、先に設定でテレメトリを有効にしてください。"
   },
   "patterns": [
     {

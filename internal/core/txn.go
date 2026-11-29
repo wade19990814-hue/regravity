@@ -199,14 +199,8 @@ func commitStagedFile(stagedPath, destPath string, verify func(staged string) er
 	return os.Rename(stagedPath, destPath)
 }
 
-// copyFileExclusive copies src to dst, failing when dst already exists.
-//
-// Backups embed a timestamp accurate to the second, so two runs in the same
-// second would otherwise silently overwrite one another's safety copy.
-func copyFileExclusive(src, dst string) error {
-	if _, err := os.Stat(dst); err == nil {
-		return &os.PathError{Op: "copyfile", Path: dst, Err: os.ErrExist}
-	}
+// writeSafetyBackup keeps only a complete copy of the archive being replaced.
+func writeSafetyBackup(src, dst, expectedHash string) (err error) {
 	in, err := os.Open(src)
 	if err != nil {
 		return err
@@ -216,9 +210,20 @@ func copyFileExclusive(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer out.Close()
-	if _, err := io.Copy(out, in); err != nil {
+	defer func() {
+		if closeErr := out.Close(); err == nil {
+			err = closeErr
+		}
+		if err != nil {
+			_ = os.Remove(dst)
+		}
+	}()
+	actualHash, err := hashReader(io.TeeReader(in, out))
+	if err != nil {
 		return err
+	}
+	if actualHash != expectedHash {
+		return errArchiveChanged
 	}
 	return out.Sync()
 }

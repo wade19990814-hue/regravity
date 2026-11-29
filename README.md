@@ -53,8 +53,8 @@ Choose the setup language at the top right.
 
 ### Reapply or restore
 
-- **Reapply** — After updating the tool, click **Reapply** (`重新应用`) to use the latest translations.
-- **Restore original** — Quit Antigravity, open the top-right menu (`···`), click **Restore original** (`还原官方版本`), and confirm to return to the original English build without the ring or slider.
+- **Reapply** — If a Regravity update changes translations or enhancements, click **Reapply** (`重新应用`) to use them.
+- **Restore original** — Quit Antigravity, open the top-right menu (`···`), click **Restore original** (`还原官方版本`), and confirm. Restoring removes the translation and optional enhancements from that installation.
 
 > [!IMPORTANT]
 > On first apply, the tool saves an unmodified copy at `resources/app.asar.clean-backup` inside the Antigravity folder. Keep that file if you want to restore later.
@@ -131,9 +131,9 @@ Open **Providers and models** in Regravity and enable it for Antigravity 2.36.0 
 ### Updates
 
 - **After an Antigravity update** — If translations or controls disappear, verify the tested client version at the top of this page, reopen the tool, and apply your settings again.
-- **Tool auto-updates** — At startup, the tool uses the previous check result to decide whether to contact GitHub and waits at least 24 hours after a successful check. A blue dot on the top-right menu (`···`) indicates a new release; open it to inspect notes and update in place. Automatic checks can be toggled in **About** (`关于`), with **Check for updates** (`检查更新`) always available manually. Click **Reapply** (`重新应用`) after updating to apply new translations.
+- **Tool auto-updates** — At startup, the tool uses the previous check result to decide whether to contact GitHub and waits at least 24 hours after a successful check. A blue dot on the top-right menu (`···`) indicates a new release; open it to inspect notes and update in place. Automatic checks can be toggled in **About** (`关于`), with **Check for updates** (`检查更新`) always available manually.
 
-If you use v4.2.3 or earlier, download and run [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) manually. Your settings carry over.
+If the in-app update is unavailable, download [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), close Regravity, and replace the old executable. Your settings carry over.
 
 ### PowerShell CLI
 

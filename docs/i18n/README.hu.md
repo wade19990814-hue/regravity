@@ -38,8 +38,8 @@ Ha a modell több gondolkodási szintet támogat, a modell menüjében megjeleni
 
 ## Frissítés és visszaállítás
 
-- A Regravity frissítése után kattintson az **Ismételt alkalmazás** gombra. Ha az Antigravity frissítése felülírja a fordítást, ellenőrizze a kompatibilitást, majd alkalmazza újra a beállításokat.
-- A **···** menü melletti kék pont elérhető frissítést jelez. Itt kézzel is kereshet frissítést, a **Névjegy** ablakban pedig kikapcsolhatja az automatikus ellenőrzést. A v4.2.3-as és korábbi verziókról kézzel töltse le az új `regravity.exe` fájlt.
+- Ha a Regravity frissítése módosítja a fordítást vagy a kiegészítő funkciókat, a változások használatához kattintson az **Ismételt alkalmazás** gombra. Ha az Antigravity frissítése felülírja a fordítást, ellenőrizze a kompatibilitást, majd alkalmazza újra a beállításokat.
+- A **···** menü melletti kék pont elérhető frissítést jelez. Itt kézzel is kereshet frissítést, a **Névjegy** ablakban pedig kikapcsolhatja az automatikus ellenőrzést. Ha az alkalmazáson belüli frissítés nem érhető el, töltse le a(z) [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) fájlt, zárja be a Regravityt, és cserélje le a régi futtatható fájlt. A beállítások megmaradnak.
 - Az eredeti hivatalos verzió visszaállításához zárja be az Antigravityt, majd válassza a **··· → Eredeti verzió visszaállítása** lehetőséget.
 
 > Őrizze meg az első alkalmazáskor létrejövő `resources/app.asar.clean-backup` fájlt. A Regravity ebből állítja vissza az eredeti alkalmazást.

@@ -4376,7 +4376,13 @@
     "Close search (Esc)": "Keresés bezárása (Esc)",
     "Next (newer) match (Enter)": "Következő találat (Enter)",
     "Previous (older) match (Shift+Enter)": "Előző találat (Shift+Enter)",
-    "Loading…": "Betöltés…"
+    "Loading…": "Betöltés…",
+    "Canceling": "Megszakítás folyamatban",
+    "Unread": "Olvasatlan",
+    "Waiting for approval to grant administrator access": "Jóváhagyásra vár a rendszergazdai jogosultság megadásához",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Csendes tájékoztatásként elküldve (a következő körben érkezik meg az ügynök aktiválása nélkül)",
+    "Conversation Telemetry": "Beszélgetési telemetria",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Kapcsolja be a telemetriát a Beállításokban, mielőtt módosítja ennél a beszélgetésnél."
   },
   "patterns": [
     {

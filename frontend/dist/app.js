@@ -22,16 +22,22 @@
     "当前语言：": "Current language: ",
     "打开 Antigravity": "Open Antigravity",
     " 干净备份状态：": " Backup status: ",
+    "尚未创建": "Not created yet",
+    "校验失败": "Verification failed",
+    "已打过补丁": "Already patched",
+    "版本不匹配": "Version mismatch",
     "。": ".",
     " 状态文件与实际内容不一致，以 app.asar 的实际内容为准。": " The saved state differs from the installed archive. Showing the archive’s settings.",
     "将切换为 ": "Switch to ",
     "应用后会重启 Antigravity": "Applying changes restarts Antigravity",
     "重新检测": "Detect again",
+    "选择目录": "Choose folder",
     "重新应用": "Reapply",
     "应用更改": "Apply changes",
     "应用后开启": "Will turn on",
     "应用后关闭": "Will turn off",
     "没有可用的语言包": "No languages available",
+    "正在读取语言包...": "Loading languages…",
     "读取语言列表失败": "Could not load languages",
     "[错误] 读取语言列表失败: ": "[Error] Could not load languages: ",
     "[提示] ": "[Notice] ",
@@ -70,8 +76,7 @@
     "更多操作，": "More actions, ",
     "更多操作": "More actions",
     "[更新] 无法保存检查时间：": "[Update] Could not save the check time: ",
-    "GitHub 暂时限制了更新请求，请在 ": "GitHub has limited update requests. Try again after ",
-    " 后重试。": ".",
+    "GitHub 暂时限制了更新请求，请在 $1 后重试。": "GitHub has limited update requests. Try again after $1.",
     "[更新] ": "[Update] ",
     "[更新] 无法读取更新设置：": "[Update] Could not read update settings: ",
     "保存失败": "Could not save settings",
@@ -116,7 +121,16 @@
     "无效的 SHA-256 校验值。": "Invalid SHA-256 checksum.",
     "下载的文件与发布版本的大小或 SHA-256 不符，请重新下载。": "The downloaded file does not match the published size or checksum. Download it again.",
     "请先确认是否继续。": "Confirm the operation first.",
-    "完整更新说明可在 GitHub 发布页查看。": "See the full notes on GitHub Releases."
+    "完整更新说明可在 GitHub 发布页查看。": "See the full notes on GitHub Releases.",
+    "无法联系 Antigravity，请检查它是否正在运行。": "Could not connect to Antigravity. Check that it is running.",
+    "自定义服务配置无法读取，原文件已保留。": "Could not read the custom service settings. The original file was kept.",
+    "服务名称已存在。": "A service with this name already exists.",
+    "要使用其他地址或协议，请添加新服务。": "Add a new service to use a different address or protocol.",
+    "服务未返回模型列表，可手动添加模型 ID。": "The service did not return a model list. You can add model IDs manually.",
+    "请输入有效的模型 ID。": "Enter a valid model ID.",
+    "此备注已存在。": "This account label already exists.",
+    "请先打开 Windows 本地工作区，再切换 Google 账号。": "Open a local Windows workspace before switching Google accounts.",
+    "本机已退出；无法确认远端撤销，请在 ChatGPT 设置中断开连接。": "Signed out on this device. To revoke access, disconnect in ChatGPT settings."
   };
   var diagnosticPatterns = [
     [/^更新请求失败（HTTP (\d+)）$/, "Update request failed (HTTP $1)."],
@@ -132,8 +146,10 @@
   ];
 
   var currentStatus = null;
+  var statusFailure = null;
   var statusRequest = 0;
   var locales = [];
+  var localeNote = '正在读取语言包...';
   var selectedLocale = '';
   var isOperating = false;
   var operationLogs = [];
@@ -233,16 +249,15 @@
     });
     accountsPanel.languageChanged();
     renderUpdateNotice();
+    renderLogs();
   }
 
   languageSelect.addEventListener('change', function () {
     setupLanguage = languageSelect.value;
     try { localStorage.setItem('setupLanguage', setupLanguage); } catch (err) { /* Session only. */ }
     renderSetupLanguage();
-    if (currentStatus) renderStatus(currentStatus);
-    else refreshStatus();
+    renderStatus();
     renderChips();
-    renderLogs();
   });
 
   function backend() {
@@ -256,14 +271,18 @@
   });
   function errorText(err) {
     if (!err) return t('未知错误');
-    return translateDiagnostic(typeof err === 'string' ? err : err.message || String(err));
+    const message = typeof err === 'string' ? err : err.message || String(err);
+    return message === 'antigravity_not_found' ? t('未检测到 Antigravity 安装位置') : translateDiagnostic(message);
   }
 
   const logPrivacy = document.getElementById('accountPrivacy');
   logPrivacy.addEventListener('change', renderLogs);
   function renderLogs() {
     const hidden = setupLanguage === 'zh-CN' ? '详情已打码' : fromEnglish('Details hidden');
-    elLogContent.textContent = operationLogs.map(entry => logPrivacy.checked ? entry.summary || hidden : entry.line).join('\n');
+    elBtnCopyLogs.disabled = operationLogs.length === 0;
+    elLogContent.textContent = operationLogs.length
+      ? operationLogs.map(entry => logPrivacy.checked ? entry.summary || hidden : entry.line).join('\n')
+      : setupLanguage === 'zh-CN' ? '暂无操作日志。' : fromEnglish('No activity yet.');
   }
   function appendLog(line, summary) {
     operationLogs.push({line, summary});
@@ -306,7 +325,7 @@
       btn.disabled = operating;
     });
     Array.prototype.forEach.call(elLocaleChips.querySelectorAll('.chip'), function (chip) {
-      chip.disabled = operating;
+      chip.disabled = operating || !currentStatus;
     });
     renderPrimaryLabel();
   }
@@ -317,45 +336,53 @@
 
   function setStatus(st, selectInstalled) {
     currentStatus = st;
+    statusFailure = null;
     accountsPanel.statusChanged(st);
     if (selectInstalled || !selectedLocale) {
       selectedLocale = st.CurrentLanguage;
       elSessionMetrics.checked = Boolean(st.SessionMetrics);
       elEffortSlider.checked = Boolean(st.EffortSlider);
     }
-    renderStatus(st);
+    renderStatus();
+    renderChips();
+  }
+
+  function setStatusFailure(kind, err) {
+    currentStatus = null;
+    statusFailure = {kind, err};
+    accountsPanel.statusChanged(null);
+    renderStatus();
     renderChips();
   }
 
   function refreshStatus() {
     var app = backend();
+    var request = ++statusRequest;
     if (!app) {
-      elStatusPill.className = 'status-pill danger';
-      elStatusLabel.textContent = t('无法连接');
-      elStatusDesc.textContent = t('窗口运行库没有就绪，请重新启动本工具。');
+      setStatusFailure('disconnected');
       return Promise.resolve();
     }
-    var request = ++statusRequest;
     return app.GetStatus().then(function (st) {
       if (request === statusRequest) setStatus(st, false);
     }).catch(function (err) {
       if (request !== statusRequest) return;
-      currentStatus = null;
-      renderPrimaryLabel();
-      elStatusPill.className = 'status-pill danger';
-      elStatusLabel.textContent = t('读取失败');
-      elStatusDesc.textContent = errorText(err);
-      appendLog(t('[错误] 读取状态失败: ') + errorText(err));
+      const missing = err === 'antigravity_not_found' || err?.message === 'antigravity_not_found';
+      setStatusFailure(missing ? 'not-found' : 'read', err);
+      if (!missing) appendLog(t('[错误] 读取状态失败: ') + errorText(err));
     });
   }
 
-  function renderStatus(st) {
-    if (!st) return;
+  function renderStatus() {
+    const st = currentStatus;
+    if (!st && !statusFailure) return;
 
-    elAppPathDisplay.textContent = st.AppDir || t('未检测到 Antigravity 安装位置');
-    elAppPathDisplay.dir = st.AppDir ? 'ltr' : 'auto';
-    elAppPathDisplay.title = st.AppDir || '';
-    elAppVersion.textContent = st.AppVersion ? 'v' + st.AppVersion : t('版本未知');
+    const missing = statusFailure?.kind === 'not-found';
+    elBtnChangePath.classList.toggle('hidden', missing);
+    elAppPathDisplay.textContent = st?.AppDir || (missing ? t('未检测到 Antigravity 安装位置') : '');
+    elAppPathDisplay.classList.toggle('hidden', !elAppPathDisplay.textContent);
+    elAppPathDisplay.dir = st?.AppDir ? 'ltr' : 'auto';
+    elAppPathDisplay.title = st?.AppDir || '';
+    elAppVersion.textContent = st?.AppVersion ? 'v' + st.AppVersion : t('版本未知');
 
     elStatusPill.className = 'status-pill hidden';
     elBtnSecondaryAction.classList.add('hidden');
@@ -363,17 +390,22 @@
 
     elStatusLabel.textContent = '';
     elStatusDesc.textContent = '';
-    if (isCustomized(st)) {
-      elBtnSecondaryAction.classList.remove('hidden');
-      elBtnSecondaryAction.textContent = t('打开 Antigravity');
-      elBtnRestore.classList.remove('hidden');
-    } else if (st.HasCleanBackup) {
-      elBtnSecondaryAction.classList.remove('hidden');
-      elBtnSecondaryAction.textContent = t('打开 Antigravity');
+    if (!st) {
+      if (!missing) {
+        const disconnected = statusFailure.kind === 'disconnected';
+        elStatusPill.className = 'status-pill danger';
+        elStatusLabel.textContent = t(disconnected ? '无法连接' : '读取失败');
+        elStatusDesc.textContent = disconnected ? t('窗口运行库没有就绪，请重新启动本工具。') : errorText(statusFailure.err);
+      }
+      return;
     }
 
+    elBtnSecondaryAction.classList.remove('hidden');
+    elBtnRestore.classList.toggle('hidden', !isCustomized(st));
+
     if (st.CleanBackupStatus && st.CleanBackupStatus !== 'valid') {
-      elStatusDesc.textContent += t(' 干净备份状态：') + st.CleanBackupStatus + t('。');
+      const backup = {missing: '尚未创建', invalid: '校验失败', patched: '已打过补丁', 'version-mismatch': '版本不匹配'};
+      elStatusDesc.textContent += t(' 干净备份状态：') + t(backup[st.CleanBackupStatus] || st.CleanBackupStatus) + t('。');
     }
     if (st.StateIsStale) {
       elStatusDesc.textContent += t(' 状态文件与实际内容不一致，以 app.asar 的实际内容为准。');
@@ -387,8 +419,9 @@
     elEffortSlider.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
-      elBtnPrimaryAction.textContent = t('重新检测');
-      elBtnPrimaryAction.disabled = isOperating;
+      elEffortSliderDetail.textContent = elSessionMetricsDetail.textContent = '';
+      elBtnPrimaryAction.textContent = t(statusFailure?.kind === 'not-found' ? '选择目录' : '重新检测');
+      elBtnPrimaryAction.disabled = isOperating || statusFailure?.kind === 'disconnected';
       return;
     }
     var metricsChanged = Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked;
@@ -408,7 +441,8 @@
   function renderChips() {
     elLocaleChips.innerHTML = '';
     if (!locales.length) {
-      elLocaleNote.textContent = t('没有可用的语言包');
+      elLocaleNote.textContent = t(localeNote);
+      renderPrimaryLabel();
       return;
     }
     locales.forEach(function (loc) {
@@ -416,7 +450,7 @@
       chip.type = 'button';
       chip.className = 'chip' + (loc.coverage < 100 ? ' partial' : '');
       chip.setAttribute('aria-pressed', String(loc.code === selectedLocale));
-      chip.disabled = isOperating;
+      chip.disabled = isOperating || !currentStatus;
       chip.title = loc.englishName;
 
       var name = document.createElement('span');
@@ -432,7 +466,9 @@
 
       chip.addEventListener('click', function () {
         selectedLocale = loc.code;
-        renderChips();
+        elLocaleChips.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        chip.setAttribute('aria-pressed', 'true');
+        renderPrimaryLabel();
       });
       elLocaleChips.appendChild(chip);
     });
@@ -445,9 +481,11 @@
     if (!app) return Promise.resolve();
     return app.GetLocales().then(function (list) {
       locales = list || [];
+      localeNote = '没有可用的语言包';
       renderChips();
     }).catch(function (err) {
-      elLocaleNote.textContent = t('读取语言列表失败');
+      localeNote = '读取语言列表失败';
+      renderChips();
       appendLog(t('[错误] 读取语言列表失败: ') + errorText(err));
     });
   }
@@ -479,24 +517,24 @@
     showMessage(title, maskedDetail ?? msg, true);
   }
 
-  function runApply(app, code, metrics, slider, force) {
+  async function runApply(app, code, metrics, slider, force) {
     setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
     appendLog(t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
       t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
 
-    app.ApplyCustomization(code, metrics, slider, true, force).then(function (res) {
-      var name = res && res.LocaleName ? res.LocaleName : code;
-      appendLog(t('[完成] 已应用 ') + name);
-      if (!res || !res.Relaunched) showMessage(t('已应用'), t('请手动打开 Antigravity。'));
-    }).catch(function (err) {
-      showOperationError(t('应用失败'), err, force ? null : function () { runApply(app, code, metrics, slider, true); });
-    }).then(function () {
-      setOperatingState(false);
-      return refreshStatus();
-    });
+    let result, failure;
+    try {
+      result = await app.ApplyCustomization(code, metrics, slider, true, force);
+      appendLog(t('[完成] 已应用 ') + (result?.LocaleName || code));
+    } catch (err) {
+      failure = err;
+    }
+    await refreshStatus().finally(() => setOperatingState(false));
+    if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, true));
+    else if (!result?.Relaunched) showMessage(t('已应用'), t('请手动打开 Antigravity。'));
   }
 
-  function doRestore(force) {
+  async function doRestore(force) {
     if (isOperating) return;
     var app = backend();
     if (!app) return;
@@ -504,18 +542,19 @@
     setOperatingState(true, t('正在还原官方版本'), t('正在恢复干净备份并重算校验...'));
     appendLog(t('[操作] 还原为官方英文'));
 
-    app.RestoreLocale(true, force).then(function (res) {
+    let result, failure;
+    try {
+      result = await app.RestoreLocale(true, force);
       selectedLocale = 'en';
       elSessionMetrics.checked = false;
       elEffortSlider.checked = false;
       appendLog(t('[完成] 已还原为官方英文'));
-      if (res && !res.AlreadyEnglish && !res.Relaunched) showMessage(t('已还原'), t('请手动打开 Antigravity。'));
-    }).catch(function (err) {
-      showOperationError(t('还原失败'), err, force ? null : function () { doRestore(true); });
-    }).then(function () {
-      setOperatingState(false);
-      return refreshStatus();
-    });
+    } catch (err) {
+      failure = err;
+    }
+    await refreshStatus().finally(() => setOperatingState(false));
+    if (failure) showOperationError(t('还原失败'), failure, force ? null : () => doRestore(true));
+    else if (result && !result.AlreadyEnglish && !result.Relaunched) showMessage(t('已还原'), t('请手动打开 Antigravity。'));
   }
 
   function launchApp() {
@@ -531,11 +570,8 @@
   function handlePrimaryAction() {
     if (isOperating) return;
     if (!currentStatus) {
-      refreshStatus();
-      return;
-    }
-    if (!currentStatus.AppDir) {
-      handleChangePath();
+      if (statusFailure?.kind === 'not-found') handleChangePath();
+      else refreshStatus();
       return;
     }
     doApply();
@@ -686,8 +722,8 @@
   function queryUpdate() {
     if (checkInFlight) return checkInFlight;
     if (Date.now() < updateCache.pageRetryAt) {
-      return Promise.reject(new Error(t('GitHub 暂时限制了更新请求，请在 ') +
-        new Date(updateCache.pageRetryAt).toLocaleTimeString() + t(' 后重试。')));
+      const retryTime = new Date(updateCache.pageRetryAt).toLocaleTimeString(setupLanguage);
+      return Promise.reject(new Error(t('GitHub 暂时限制了更新请求，请在 $1 后重试。').replace('$1', () => retryTime)));
     }
     // Retain the last known version if the window closes or the network drops.
     updateCache.nextCheck = Date.now() + hour;
@@ -825,7 +861,8 @@
           }
         }).catch(function () {});
       }
-      refreshStatus().then(loadLocales);
+      refreshStatus();
+      loadLocales();
     }, 120);
   });
 })();

@@ -47,6 +47,15 @@ func NewService(store *LocaleStore) *Service {
 // Notes returns warnings accumulated by the last operation.
 func (s *Service) Notes() []string { return s.notes }
 
+// LaunchAntigravity opens the selected installation as the current user.
+func (s *Service) LaunchAntigravity(appDir string) error {
+	p, err := resolveAppPaths(appDir)
+	if err != nil {
+		return err
+	}
+	return s.launchApp(p)
+}
+
 // DescribeLocales lists the bundled language packs with their coverage.
 //
 // English is provided by Antigravity, so it has no bundled translations.

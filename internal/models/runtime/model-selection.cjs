@@ -1,19 +1,23 @@
 'use strict';
 
 const {createHash} = require('node:crypto');
+const validEffort = value => typeof value === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(value);
 
 function subscriptionModel(entry) {
   const model = entry.slug;
-  const label = entry.display_name?.trim() || model;
+  const label = (typeof entry.display_name === 'string' && entry.display_name.trim()) || model;
   const displayName = label.replace(/^gpt-(\d+(?:\.\d+)*)(?:-| )(sol|astra|terra|luna)$/i,
     (_, version, family) => 'GPT-' + version + ' ' + family[0].toUpperCase() + family.slice(1).toLowerCase());
-  const levels = (entry.supported_reasoning_levels || []).map(level => level.effort)
-    .filter(effort => typeof effort === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(effort));
-  const fastTier = entry.service_tiers?.find(t => t?.id === 'priority' || t?.id === 'fast');
-  const speedMultiplier = fastTier?.description?.match(/^\s*(\d+(?:\.\d+)?)\s*[x×]\s+speed\b/i)?.[1];
+  const levels = Array.isArray(entry.supported_reasoning_levels)
+    ? entry.supported_reasoning_levels.map(level => level?.effort).filter(validEffort) : [];
+  const fastTier = Array.isArray(entry.service_tiers) && entry.service_tiers.find(t => t?.id === 'priority' || t?.id === 'fast');
+  const speedMultiplier = typeof fastTier?.description === 'string'
+    ? fastTier.description.match(/^\s*(\d+(?:\.\d+)?)\s*[x×]\s+speed\b/i)?.[1] : undefined;
+  const supportsFast = !!fastTier || (Array.isArray(entry.additional_speed_tiers) && entry.additional_speed_tiers.includes('fast'));
+  const defaultEffort = validEffort(entry.default_reasoning_level) ? entry.default_reasoning_level : undefined;
+  const contextTokens = Number.isSafeInteger(entry.context_window) && entry.context_window > 1 ? entry.context_window : undefined;
   return {id: createHash('sha256').update(model).digest('hex'), model, displayName, authType: 'siwc',
-    supportsFast: !!fastTier || entry.additional_speed_tiers?.includes('fast') === true, speedMultiplier,
-    reasoningEfforts: [...new Set(levels)], defaultEffort: entry.default_reasoning_level, contextTokens: entry.context_window};
+    supportsFast, speedMultiplier, reasoningEfforts: [...new Set(levels)], defaultEffort, contextTokens};
 }
 
 // The installed set may include models no longer returned by discovery.
@@ -28,15 +32,14 @@ function selectModels(ids, available, installed) {
   });
 }
 function readSelection(rows) {
-  const effort = value => typeof value === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(value);
   if (!Array.isArray(rows) || !rows.every(row => row?.authType === 'siwc' &&
       typeof row.model === 'string' && row.model.length > 0 && row.model.length <= 200 &&
       row.id === createHash('sha256').update(row.model).digest('hex') &&
       row.baseUrl === undefined && row.apiKey === undefined &&
       (row.displayName == null || typeof row.displayName === 'string') &&
-      (row.defaultEffort == null || effort(row.defaultEffort)) &&
+      (row.defaultEffort == null || validEffort(row.defaultEffort)) &&
       (row.contextTokens == null || Number.isSafeInteger(row.contextTokens)) &&
-      (row.reasoningEfforts == null || (Array.isArray(row.reasoningEfforts) && row.reasoningEfforts.every(effort)))) ||
+      (row.reasoningEfforts == null || (Array.isArray(row.reasoningEfforts) && row.reasoningEfforts.every(validEffort)))) ||
       new Set(rows.map(row => row.id)).size !== rows.length)
     throw Error('订阅模型配置无效，请重新选择模型。');
   return rows;

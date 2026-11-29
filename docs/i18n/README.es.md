@@ -53,7 +53,7 @@ Puedes elegir el idioma de la herramienta arriba a la derecha.
 
 ### Volver a aplicar o restaurar
 
-- **Volver a aplicar** — Tras actualizar la herramienta, pulsa **Volver a aplicar** (`重新应用`) para usar las nuevas traducciones.
+- **Volver a aplicar** — Si una actualización de Regravity cambia las traducciones o las funciones adicionales, pulsa **Volver a aplicar** (`重新应用`) para usar los cambios.
 - **Restaurar la versión oficial** — Cierra Antigravity, abre el menú superior derecho (`···`), pulsa **Restaurar la versión oficial** (`还原官方版本`) y confirma.
 
 > [!IMPORTANT]
@@ -131,9 +131,9 @@ Abre **Proveedores y modelos** en Regravity y actívalo para Antigravity 2.36.0 
 ### Actualizaciones
 
 - **Tras actualizar Antigravity** — Si desaparecen la traducción o los controles, comprueba la versión compatible arriba y vuelve a aplicar tus ajustes.
-- **Actualizaciones automáticas** — Al abrirse, decide si consultar GitHub según el resultado anterior y espera al menos 24 horas tras una comprobación correcta. Un punto azul en el menú superior derecho (`···`) señala una nueva versión. Puedes desactivar la búsqueda automática en **Acerca de** (`关于`) o buscar manualmente (`检查更新`). Tras actualizar, pulsa **Volver a aplicar** (`重新应用`).
+- **Actualizaciones automáticas** — Al abrirse, decide si consultar GitHub según el resultado anterior y espera al menos 24 horas tras una comprobación correcta. Un punto azul en el menú superior derecho (`···`) señala una nueva versión. Puedes desactivar la búsqueda automática en **Acerca de** (`关于`) o buscar manualmente (`检查更新`).
 
-Si usas la versión v4.2.3 o anterior, descarga y ejecuta [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) manualmente. Se conservarán tus ajustes.
+Si no puedes actualizar desde Regravity, descarga [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), cierra Regravity y sustituye el ejecutable anterior. Se conservarán tus ajustes.
 
 ### CLI de PowerShell
 

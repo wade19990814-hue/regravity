@@ -4340,7 +4340,13 @@
     "Close search (Esc)": "검색 닫기 (Esc)",
     "Next (newer) match (Enter)": "다음 검색 결과 (Enter)",
     "Previous (older) match (Shift+Enter)": "이전 검색 결과 (Shift+Enter)",
-    "Loading…": "불러오는 중…"
+    "Loading…": "불러오는 중…",
+    "Canceling": "취소 중",
+    "Unread": "읽지 않음",
+    "Waiting for approval to grant administrator access": "관리자 권한 부여 승인 대기 중",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "알림 없이 참고용으로 보냄(에이전트를 깨우지 않고 다음 턴에 전달)",
+    "Conversation Telemetry": "대화 텔레메트리",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "이 대화의 텔레메트리를 변경하려면 먼저 설정에서 텔레메트리를 켜세요."
   },
   "patterns": [
     {

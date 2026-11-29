@@ -67,6 +67,7 @@ func (a *App) InstallUpdate(version string) error {
 	a.mu.Lock()
 	closeWindow := err == nil || a.closeAfterUpdate
 	a.installing, a.closeAfterUpdate, a.cancelDownload = false, false, nil
+	a.closing = closeWindow
 	a.mu.Unlock()
 	if closeWindow {
 		// Keep other operations out while Wails tears down the old window.
@@ -97,6 +98,13 @@ func (a *App) beforeClose(context.Context) bool {
 			a.cancelDownload()
 		}
 		return true
+	}
+	if !a.closing {
+		if !a.opMu.TryLock() {
+			return true
+		}
+		// Keep new archive operations out during window teardown.
+		a.closing = true
 	}
 	if a.cancelWindow != nil {
 		a.cancelWindow()

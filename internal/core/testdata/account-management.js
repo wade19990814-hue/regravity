@@ -7,6 +7,7 @@ const second = {...account, active: false, id: 'second', account: {email: 'two@e
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
 const state = {canRemoveSelectedService:true,disabledProviders:[],customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
   sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
+const available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
 const actions = [];
 let firstList = true;
 window.go = {app: {App: {
@@ -40,9 +41,13 @@ window.go = {app: {App: {
       state.accounts = [account, second]; state.sharing = true;
       return structuredClone({...state, authorized: account});
     }
+    if (action === 'login') {
+      state.available = available;
+      return structuredClone({...state, authorized: account});
+    }
     if (action === 'list') {
       if (firstList) { firstList = false; throw Error('Model list unavailable'); }
-      state.available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
+      state.available = available;
     }
     if (action === 'select-models' || action === 'google-add-copy') {
       const selection = action === 'select-models' ? JSON.parse(value) : {models:state.selectedModels, executor:false};
@@ -166,7 +171,9 @@ verify(async () => {
   check('reauthorization is directly visible on the current account', reauthorize.textContent === '重新授权' && reauthorize.getClientRects().length > 0, true);
   await click(reauthorize);
   check('reauthorization still opens the sign-in choices', el('loginDialog').open, true);
-  await click('loginCancel');
+  const listCalls = actions.filter(action => action === 'list').length;
+  await click('openLoginBrowser');
+  check('reauthorization does not fetch an already loaded catalogue again', actions.filter(action => action === 'list').length, listCalls);
   check('remove is directly visible on the other account', chatRows()[1].querySelector('.danger-action').getClientRects().length > 0, true);
   await click(chatRows()[1].querySelector('.danger-action'));
   check('removal names the exact account', el('removeMessage').textContent.includes(second.account.email), true);

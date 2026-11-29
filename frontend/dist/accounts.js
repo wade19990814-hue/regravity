@@ -190,7 +190,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       line.append(who,actions); item.append(line); return item;
     });
     el('addService').disabled = !!state.customError;
-    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',state.customError ? (privacy.checked ? hiddenDetails() : state.customError) : label('尚未添加服务。','No services added.'))]));
+    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',state.customError ? (privacy.checked ? hiddenDetails() : errorText(state.customError)) : label('尚未添加服务。','No services added.'))]));
     const rows = state.accounts.map(account => accountRow(account, false));
     el('chatAdd').disabled = !!state.chatAccountsUnavailable;
     const empty = state.chatAccountsUnavailable ? label('无法读取 ChatGPT 账号列表。','Cannot read the ChatGPT account list.') : label('尚未登录 ChatGPT。','Signed out of ChatGPT.');
@@ -296,7 +296,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     });
     el('serviceCatalogues').replaceChildren(...sections);
     if (state.customError) {
-      el('serviceCatalogues').append(element('p','empty-row',privacy.checked ? hiddenDetails() : state.customError));
+      el('serviceCatalogues').append(element('p','empty-row',privacy.checked ? hiddenDetails() : errorText(state.customError)));
       return;
     }
     const known = new Set(state.customServices.flatMap(service => service.models.map(model => model.id)));
@@ -480,7 +480,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         const account = result.authorized;
         message = label('登录成功','Signed in successfully');
         privateDetail = accountName(account);
-        if (account.active && account.sharing && !result.disabledProviders.includes('chatgpt')) {
+        if (account.active && account.sharing && !result.disabledProviders.includes('chatgpt') && !result.available.length) {
           notice(label('登录成功，正在获取订阅模型…','Signed in. Fetching subscription models…'));
           stage = 'list';
           result = await call('list');
@@ -521,7 +521,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if ((action === 'google-add-copy' || action === 'status') && result.googleDelivery === 'copied') message = copied;
       if (action === 'google-add-copy' && result.googleDelivery === 'failed') throw Error(label('复制失败，请在 Antigravity 登录页复制链接。','Copy failed. Copy the link from the Antigravity sign-in screen.'));
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.runningModels.length;
-      const warning = [result.warning, googleChange ? '' : result.catalogueError].filter(Boolean).join(' · ');
+      const warning = [result.warning, googleChange ? '' : result.catalogueError].filter(Boolean).map(errorText).join(' · ');
       notice([message, privateDetail, warning].filter(Boolean).join(' · '), '',
         [message, warning && hiddenDetails()].filter(Boolean).join(' · '));
     } catch (error) {
@@ -613,8 +613,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked, providerChanges:Object.fromEntries(providerChanges)}));
   return {
     statusChanged(st) {
-      const changed = installation !== st.AppDir;
-      installation = st.AppDir;
+      const changed = installation !== st?.AppDir;
+      installation = st?.AppDir;
       installationDetail();
       if (visible() && changed) {
         providerChanges.clear();

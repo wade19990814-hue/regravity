@@ -4366,7 +4366,13 @@
     "Close search (Esc)": "Закрыть поиск (Esc)",
     "Next (newer) match (Enter)": "Следующее совпадение (Enter)",
     "Previous (older) match (Shift+Enter)": "Предыдущее совпадение (Shift+Enter)",
-    "Loading…": "Загрузка…"
+    "Loading…": "Загрузка…",
+    "Canceling": "Отмена…",
+    "Unread": "Непрочитано",
+    "Waiting for approval to grant administrator access": "Ожидается подтверждение на предоставление прав администратора",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Отправлено для сведения без уведомления (будет доставлено на следующем ходе без запуска агента)",
+    "Conversation Telemetry": "Телеметрия беседы",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Включите телеметрию в настройках, прежде чем менять её для этой беседы."
   },
   "patterns": [
     {

@@ -5,15 +5,17 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"regexp"
-	"regravity/internal/models"
 	"sort"
 	"strings"
 	"time"
+
+	"regravity/internal/models"
 )
 
 // backupNoteThreshold is how many timestamped backups accumulate before the tool
@@ -45,18 +47,13 @@ func hashReader(r io.Reader) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
+var errArchiveChanged = errors.New("Antigravity archive changed during this operation, possibly because of an automatic update. Wait for the update to finish and re-run")
+
 // assertArchiveUnchanged fails when the archive no longer hashes to expected.
 func assertArchiveUnchanged(path, expected string) error {
 	current, err := hashArchive(path)
-	if err != nil {
-		return fmt.Errorf(
-			"Antigravity archive changed during this operation, possibly because of an automatic update. " +
-				"Wait for the update to finish and re-run")
-	}
-	if current != expected {
-		return fmt.Errorf(
-			"Antigravity archive changed during this operation, possibly because of an automatic update. " +
-				"Wait for the update to finish and re-run")
+	if err != nil || current != expected {
+		return errArchiveChanged
 	}
 	return nil
 }
@@ -314,8 +311,6 @@ func findPristineArchive(resourcesDir string, expectedIdentity *Identity, requir
 	}
 	return "", nil
 }
-
-func backupStampOf(name string) string { return backupStamp(name) }
 
 // formatTimestamp names a timestamped backup.
 func formatTimestamp() string {

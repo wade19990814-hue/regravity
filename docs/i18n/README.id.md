@@ -38,8 +38,8 @@ Pada model yang mendukungnya, penggeser muncul di atas informasi penggunaan dala
 
 ## Pembaruan dan pemulihan
 
-- Setelah memperbarui Regravity, klik **Terapkan ulang** untuk menggunakan terjemahan terbaru. Jika pembaruan Antigravity menghapus perubahan, periksa kompatibilitasnya lalu terapkan ulang.
-- Titik biru pada menu **···** menandakan ada pembaruan. Periksa pembaruan dari menu tersebut atau nonaktifkan pemeriksaan otomatis melalui **Tentang**. Untuk v4.2.3 atau lebih lama, unduh `regravity.exe` terbaru secara manual.
+- Jika pembaruan Regravity mengubah terjemahan atau fitur tambahan, klik **Terapkan ulang** untuk menggunakan perubahan tersebut. Jika pembaruan Antigravity menghapus perubahan, periksa kompatibilitasnya lalu terapkan ulang.
+- Titik biru pada menu **···** menandakan ada pembaruan. Periksa pembaruan dari menu tersebut atau nonaktifkan pemeriksaan otomatis melalui **Tentang**. Jika pembaruan dari dalam aplikasi tidak tersedia, unduh [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), tutup Regravity, lalu ganti file aplikasi yang lama. Pengaturan Anda tetap tersimpan.
 - Untuk memulihkan versi resmi asli, keluar dari Antigravity lalu pilih **··· → Pulihkan versi asli**.
 
 > Simpan cadangan `resources/app.asar.clean-backup` yang dibuat saat perubahan pertama kali diterapkan. Regravity membutuhkannya untuk memulihkan aplikasi asli.

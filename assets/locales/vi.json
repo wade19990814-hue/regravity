@@ -5559,7 +5559,13 @@
     "Close search (Esc)": "Đóng tìm kiếm (Esc)",
     "Next (newer) match (Enter)": "Kết quả khớp tiếp theo (Enter)",
     "Previous (older) match (Shift+Enter)": "Kết quả khớp trước đó (Shift+Enter)",
-    "Loading…": "Đang tải…"
+    "Loading…": "Đang tải…",
+    "Canceling": "Đang hủy",
+    "Unread": "Chưa đọc",
+    "Waiting for approval to grant administrator access": "Đang chờ phê duyệt để cấp quyền quản trị viên",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Đã gửi để tham khảo mà không thông báo (sẽ chuyển vào lượt sau mà không kích hoạt tác nhân)",
+    "Conversation Telemetry": "Dữ liệu đo từ xa của cuộc trò chuyện",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Hãy bật tính năng đo từ xa trong Cài đặt trước khi thay đổi cho cuộc trò chuyện này."
   },
   "inlineMessages": [
     {

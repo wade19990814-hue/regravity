@@ -4364,7 +4364,13 @@
     "Close search (Esc)": "إغلاق البحث (Esc)",
     "Next (newer) match (Enter)": "المطابقة التالية (Enter)",
     "Previous (older) match (Shift+Enter)": "المطابقة السابقة (Shift+Enter)",
-    "Loading…": "جارٍ التحميل…"
+    "Loading…": "جارٍ التحميل…",
+    "Canceling": "جارٍ الإلغاء",
+    "Unread": "غير مقروء",
+    "Waiting for approval to grant administrator access": "بانتظار الموافقة على منح صلاحيات المسؤول",
+    "Sent as a quiet FYI (delivered on next turn without waking agent)": "أُرسلت للإحاطة بصمت (تصل في الجولة التالية دون تنشيط الوكيل)",
+    "Conversation Telemetry": "بيانات القياس عن بُعد للمحادثة",
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "فعّل القياس عن بُعد في الإعدادات قبل تغييره لهذه المحادثة."
   },
   "patterns": [
     {

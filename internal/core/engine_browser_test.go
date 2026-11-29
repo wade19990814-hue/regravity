@@ -194,6 +194,10 @@ func TestStatusSelectionInBrowser(t *testing.T) {
 	runSetupBrowserChecks(t, "testdata/status-selection.js")
 }
 
+func TestSetupUnavailableInBrowser(t *testing.T) {
+	runSetupBrowserChecks(t, "testdata/setup-unavailable.js")
+}
+
 func TestAccountManagementInSetupWindow(t *testing.T) {
 	runSetupBrowserChecks(t, "testdata/account-management.js")
 }

@@ -178,6 +178,8 @@ function agMountEffortSliders(labels) {
                     if (option && !option.disabled) {
                         current.model.select(option);
                         slider.focus({preventScroll:true});
+                    } else {
+                        state = null; // Sync the control back to the native selection.
                     }
                 }
             } else {
@@ -195,11 +197,13 @@ function agMountEffortSliders(labels) {
               header {display:flex; align-items:baseline; justify-content:center; gap:7px; line-height:17px}
               label {font-size:12px; font-weight:550}
               output {color:color-mix(in srgb,currentColor 70%,transparent); font-size:12px; font-weight:500}
-              .rail {--handle:36px; --inset:calc(var(--handle) / 2);
+              .rail {--handle:36px; --inset:calc(var(--handle) / 2); --fill-tail:2px;
                 position:relative; width:min(100%,clamp(190px,98%,272px)); height:30px; margin:2px auto 0; direction:ltr}
               .track {--ink:light-dark(#101011,#b0b0b5); position:absolute; inset:3px 0; border-radius:99px; background:light-dark(#d9d9db,#424245)}
               .travel {position:absolute; inset:0 var(--inset); pointer-events:none}
-              .fill {position:absolute; inset:0 calc(100% - var(--position) - var(--inset)) 0 calc(-1 * var(--inset));
+              /* Keep the fill visible past the handle, except where it reaches the end of the track. */
+              .fill {position:absolute; inset:0 auto 0 calc(-1 * var(--inset));
+                right:max(calc(-1 * var(--inset)),calc(100% - var(--position) - var(--inset) - var(--fill-tail)));
                 border-radius:99px; overflow:hidden; background:var(--ink); transition:right var(--travel-time,140ms) ease-out}
               .aurora {position:absolute; inset:0;
                 background:linear-gradient(105deg,#2847bc,#704dff 38%,#af76ff 65%,#6155fb);

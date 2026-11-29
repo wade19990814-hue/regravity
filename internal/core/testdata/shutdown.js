@@ -123,7 +123,9 @@ verify(async () => {
   const pending = byId('pendingLanguage');
   check('no duplicate language in the installation header', byId('statusPill').getClientRects().length, 0);
   check('preview is next to the language heading', pending.previousElementSibling, byId('localeTitle'));
+  picker.lastElementChild.focus();
   picker.lastElementChild.click();
+  check('selecting a language preserves keyboard focus', document.activeElement, picker.lastElementChild);
   check('selection previews both languages', pending.textContent, 'English → 简体中文');
   picker.firstElementChild.click();
   check('reselecting the installed language clears the preview', pending.textContent, '');
