@@ -86,11 +86,16 @@ Apri **Fornitori e modelli** in Regravity e attiva la funzione per Antigravity 2
 
 Esegui i comandi dalla cartella di `regravity.exe`.
 
+I comandi per attivare o disattivare i fornitori impostano anche l’interfaccia di Antigravity in inglese. Per mantenere l’italiano, sostituisci `en` con `it`.
+
 ```powershell
 .\regravity.exe locales
 .\regravity.exe apply --locale it
 .\regravity.exe apply --locale en --session-metrics
 .\regravity.exe apply --locale en --effort-slider
+.\regravity.exe apply --locale en --account-models
+.\regravity.exe apply --locale en --account-models=false
+.\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore
 .\regravity.exe --help

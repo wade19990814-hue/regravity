@@ -83,11 +83,16 @@ Otwórz **Dostawcy i modele** w Regravity i włącz tę funkcję dla Antigravity
 
 Uruchom polecenia z folderu zawierającego `regravity.exe`.
 
+Polecenia włączające i wyłączające dostawców zmieniają też język interfejsu Antigravity na angielski. Aby zachować język polski, zastąp `en` kodem `pl`.
+
 ```powershell
 .\regravity.exe locales
 .\regravity.exe apply --locale pl
 .\regravity.exe apply --locale en --session-metrics
 .\regravity.exe apply --locale en --effort-slider
+.\regravity.exe apply --locale en --account-models
+.\regravity.exe apply --locale en --account-models=false
+.\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore
 .\regravity.exe --help

@@ -86,11 +86,16 @@
 
 نفّذ الأوامر التالية من المجلد الذي يحتوي على `regravity.exe`.
 
+تضبط أوامر تفعيل المزوّدين وتعطيلهم أيضًا لغة واجهة Antigravity على الإنجليزية. للإبقاء على العربية، استبدل الرمز `en` بالرمز `ar`.
+
 ```powershell
 .\regravity.exe locales
 .\regravity.exe apply --locale ar
 .\regravity.exe apply --locale en --session-metrics
 .\regravity.exe apply --locale en --effort-slider
+.\regravity.exe apply --locale en --account-models
+.\regravity.exe apply --locale en --account-models=false
+.\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore
 .\regravity.exe --help

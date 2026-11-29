@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strconv"
@@ -17,6 +18,7 @@ Usage:
 Commands:
   apply      Install a language pack into Antigravity
   restore    Restore the official English version
+  doctor     Print shareable diagnostics as JSON
   status     Report the current localization state
   locales    List the installed language packs
 ` + guiHelp + `
@@ -29,7 +31,7 @@ Options:
   --locale <code>    Language pack to install (default: zh-CN)
   --session-metrics[=false] Enable or disable the session metrics indicator on apply
   --effort-slider[=false] Enable or disable the thinking effort slider on apply
-  --account-models[=false] Enable or disable account switching and ChatGPT subscription models on apply
+  --account-models[=false] Enable or disable providers and models on apply
   --no-restart       Do not relaunch Antigravity afterwards
   --force            Force the selected Antigravity installation to close
   --timeout <ms>     Milliseconds to wait for it to exit before aborting (default: 30000)
@@ -203,7 +205,7 @@ func parseArgs(args []string) (*parsedArgs, error) {
 		if guiHelp == "" {
 			return nil, errors.New("this CLI build has no GUI; use the Windows GUI build")
 		}
-	case "apply", "restore", "status", "locales":
+	case "apply", "restore", "status", "locales", "doctor":
 	default:
 		return nil, fmt.Errorf("unknown command %q", cmd)
 	}
@@ -257,6 +259,9 @@ func RunCLI(svc *core.Service, args []string) int {
 		return cliApply(svc, opts, confirm)
 	case "restore":
 		return cliRestore(svc, opts, confirm)
+	case "doctor":
+		fmt.Println(diagnostics(context.Background(), svc, opts.AppDir))
+		return 0
 	case "status":
 		return cliStatus(svc, opts)
 	case "locales":

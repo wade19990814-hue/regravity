@@ -1,6 +1,6 @@
 {
   "en": {
-    "quota": "Model quota remaining",
+    "quota": "Model quota remaining (Google)",
     "loadingQuota": "Loading quota…",
     "quotaUnavailable": "Quota unavailable",
     "resets": "Resets",
@@ -14,7 +14,7 @@
     "firstToken": "Time to first token"
   },
   "zh-CN": {
-    "quota": "模型剩余额度",
+    "quota": "模型剩余额度 (Google)",
     "loadingQuota": "正在读取额度…",
     "quotaUnavailable": "暂无额度数据",
     "resets": "重置时间",
@@ -28,7 +28,7 @@
     "firstToken": "首 token 延迟"
   },
   "zh-Hant": {
-    "quota": "模型剩餘額度",
+    "quota": "模型剩餘額度 (Google)",
     "loadingQuota": "正在讀取額度…",
     "quotaUnavailable": "暫無額度資料",
     "resets": "重設時間",
@@ -42,7 +42,7 @@
     "firstToken": "首 token 延遲"
   },
   "ja": {
-    "quota": "モデルの残り利用枠",
+    "quota": "モデルの残り利用枠 (Google)",
     "loadingQuota": "利用枠を取得中…",
     "quotaUnavailable": "利用枠を取得できません",
     "resets": "リセット",
@@ -56,7 +56,7 @@
     "firstToken": "最初のトークンまでの時間"
   },
   "ko": {
-    "quota": "모델별 남은 한도",
+    "quota": "모델별 남은 한도 (Google)",
     "loadingQuota": "한도 불러오는 중…",
     "quotaUnavailable": "한도 정보 없음",
     "resets": "초기화",
@@ -70,7 +70,7 @@
     "firstToken": "첫 토큰 지연 시간"
   },
   "de": {
-    "quota": "Verbleibendes Modellkontingent",
+    "quota": "Verbleibendes Modellkontingent (Google)",
     "loadingQuota": "Kontingent wird geladen…",
     "quotaUnavailable": "Keine Kontingentdaten verfügbar",
     "resets": "Zurücksetzung",
@@ -84,7 +84,7 @@
     "firstToken": "Zeit bis zum ersten Token"
   },
   "es": {
-    "quota": "Cuota restante por modelo",
+    "quota": "Cuota restante por modelo (Google)",
     "loadingQuota": "Cargando cuotas…",
     "quotaUnavailable": "Cuotas no disponibles",
     "resets": "Se restablece",
@@ -98,7 +98,7 @@
     "firstToken": "Tiempo hasta el primer token"
   },
   "fr": {
-    "quota": "Quota restant par modèle",
+    "quota": "Quota restant par modèle (Google)",
     "loadingQuota": "Chargement des quotas…",
     "quotaUnavailable": "Quotas indisponibles",
     "resets": "Réinitialisation",
@@ -112,7 +112,7 @@
     "firstToken": "Délai avant le premier jeton"
   },
   "pt-BR": {
-    "quota": "Cota restante por modelo",
+    "quota": "Cota restante por modelo (Google)",
     "loadingQuota": "Carregando cotas…",
     "quotaUnavailable": "Cotas indisponíveis",
     "resets": "Redefinição",
@@ -126,7 +126,7 @@
     "firstToken": "Tempo até o primeiro token"
   },
   "ru": {
-    "quota": "Остаток квоты по моделям",
+    "quota": "Остаток квоты по моделям (Google)",
     "loadingQuota": "Загрузка квот…",
     "quotaUnavailable": "Нет данных о квотах",
     "resets": "Сброс",
@@ -140,7 +140,7 @@
     "firstToken": "Время до первого токена"
   },
   "tr": {
-    "quota": "Kalan model kotası",
+    "quota": "Kalan model kotası (Google)",
     "loadingQuota": "Kota yükleniyor…",
     "quotaUnavailable": "Kota bilgisi alınamadı",
     "resets": "Sıfırlanma",
@@ -154,7 +154,7 @@
     "firstToken": "İlk tokene kadar geçen süre"
   },
   "vi": {
-    "quota": "Hạn mức mô hình còn lại",
+    "quota": "Hạn mức mô hình còn lại (Google)",
     "loadingQuota": "Đang tải hạn mức…",
     "quotaUnavailable": "Không có dữ liệu hạn mức",
     "resets": "Đặt lại",
@@ -168,7 +168,7 @@
     "firstToken": "Thời gian đến token đầu tiên"
   },
   "it": {
-    "quota": "Quota residua del modello",
+    "quota": "Quota residua del modello (Google)",
     "loadingQuota": "Caricamento quota…",
     "quotaUnavailable": "Quota non disponibile",
     "resets": "Prossimo ripristino",
@@ -182,7 +182,7 @@
     "firstToken": "Tempo al primo token"
   },
   "ar": {
-    "quota": "حصة النموذج المتبقية",
+    "quota": "حصة النموذج المتبقية (Google)",
     "loadingQuota": "جارٍ تحميل الحصة…",
     "quotaUnavailable": "بيانات الحصة غير متاحة",
     "resets": "موعد إعادة الضبط",
@@ -196,7 +196,7 @@
     "firstToken": "زمن ظهور أول رمز"
   },
   "id": {
-    "quota": "Sisa kuota model",
+    "quota": "Sisa kuota model (Google)",
     "loadingQuota": "Memuat kuota…",
     "quotaUnavailable": "Kuota tidak tersedia",
     "resets": "Waktu reset",
@@ -210,7 +210,7 @@
     "firstToken": "Waktu hingga token pertama"
   },
   "pl": {
-    "quota": "Pozostały limit modelu",
+    "quota": "Pozostały limit modelu (Google)",
     "loadingQuota": "Wczytywanie limitu…",
     "quotaUnavailable": "Limit niedostępny",
     "resets": "Odnowienie limitu",
@@ -224,7 +224,7 @@
     "firstToken": "Czas do pierwszego tokena"
   },
   "cs": {
-    "quota": "Zbývající kvóta modelu",
+    "quota": "Zbývající kvóta modelu (Google)",
     "loadingQuota": "Načítání kvóty…",
     "quotaUnavailable": "Kvóta není dostupná",
     "resets": "Obnovení kvóty",
@@ -238,7 +238,7 @@
     "firstToken": "Čas do prvního tokenu"
   },
   "hu": {
-    "quota": "Fennmaradó modellkeret",
+    "quota": "Fennmaradó modellkeret (Google)",
     "loadingQuota": "Keret betöltése…",
     "quotaUnavailable": "A keret nem érhető el",
     "resets": "Keret megújulása",
@@ -252,7 +252,7 @@
     "firstToken": "Az első tokenig eltelt idő"
   },
   "bg": {
-    "quota": "Оставаща квота на модела",
+    "quota": "Оставаща квота на модела (Google)",
     "loadingQuota": "Зареждане на квотата…",
     "quotaUnavailable": "Квотата не е налична",
     "resets": "Подновяване на квотата",

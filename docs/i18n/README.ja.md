@@ -139,12 +139,17 @@ Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Ant
 
 `regravity.exe` のあるフォルダーで PowerShell を開いて実行します：
 
+プロバイダーを有効または無効にするコマンドは、Antigravity の表示言語も英語に設定します。日本語のまま使うには、`en` を `ja` に変更してください。
+
 | 操作 | コマンド |
 | --- | --- |
 | 言語コードを一覧表示 | `.\regravity.exe locales` |
 | 日本語を適用 | `.\regravity.exe apply --locale ja` |
 | 標準英語 + セッション指標 | `.\regravity.exe apply --locale en --session-metrics` |
 | 標準英語 + 推論強度スライダー | `.\regravity.exe apply --locale en --effort-slider` |
+| プロバイダーとモデルを有効化 | `.\regravity.exe apply --locale en --account-models` |
+| プロバイダーとモデルを無効化 | `.\regravity.exe apply --locale en --account-models=false` |
+| 個人情報を除いた診断情報を出力（JSON） | `.\regravity.exe doctor` |
 | 現在の設定を確認 | `.\regravity.exe status` |
 | 公式版に復元 | `.\regravity.exe restore` |
 | 全オプションを表示 | `.\regravity.exe --help` |

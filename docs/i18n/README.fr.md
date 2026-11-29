@@ -139,12 +139,17 @@ Si la mise à jour intégrée est indisponible, téléchargez [`regravity.exe`](
 
 Ouvrez PowerShell dans le dossier contenant `regravity.exe` :
 
+Les commandes qui activent ou désactivent les fournisseurs règlent aussi l’interface d’Antigravity sur l’anglais. Pour garder le français, remplacez `en` par `fr`.
+
 | Action | Commande |
 | --- | --- |
 | Lister les codes de langue | `.\regravity.exe locales` |
 | Appliquer le français | `.\regravity.exe apply --locale fr` |
 | Anglais officiel + métriques | `.\regravity.exe apply --locale en --session-metrics` |
 | Anglais officiel + curseur de raisonnement | `.\regravity.exe apply --locale en --effort-slider` |
+| Activer les fournisseurs et les modèles | `.\regravity.exe apply --locale en --account-models` |
+| Désactiver les fournisseurs et les modèles | `.\regravity.exe apply --locale en --account-models=false` |
+| Afficher le diagnostic anonymisé (JSON) | `.\regravity.exe doctor` |
 | Voir les réglages actuels | `.\regravity.exe status` |
 | Restaurer la version officielle | `.\regravity.exe restore` |
 | Voir toutes les options | `.\regravity.exe --help` |

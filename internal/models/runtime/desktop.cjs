@@ -258,7 +258,7 @@ async function view(withGoogle = true) {
   const loadedContext = new Map(custom.map(row => [row.id,row.contextTokens]));
   const contextChanged = customServices.some(service => service.models.some(model =>
     loadedContext.has(model.id) && loadedContext.get(model.id) !== model.contextTokens));
-  return { instanceId, runningGoogle, runningModels, runningExecutor, executor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
+  return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),

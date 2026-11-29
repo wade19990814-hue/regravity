@@ -136,12 +136,17 @@
 
 在 `regravity.exe` 所在目录打开 PowerShell：
 
+下面的供应商开关命令也会把 Antigravity 界面设为英文。要保留简体中文，请把 `en` 换成 `zh-CN`。
+
 | 操作 | 命令 |
 | --- | --- |
 | 列出语言代码 | `.\regravity.exe locales` |
 | 应用简体中文 | `.\regravity.exe apply --locale zh-CN` |
 | 官方英文 + 会话指标 | `.\regravity.exe apply --locale en --session-metrics` |
 | 官方英文 + 思考强度滑块 | `.\regravity.exe apply --locale en --effort-slider` |
+| 启用供应商和模型 | `.\regravity.exe apply --locale en --account-models` |
+| 停用供应商和模型 | `.\regravity.exe apply --locale en --account-models=false` |
+| 输出脱敏诊断信息（JSON） | `.\regravity.exe doctor` |
 | 查看当前设置 | `.\regravity.exe status` |
 | 还原官方版本 | `.\regravity.exe restore` |
 | 查看全部参数 | `.\regravity.exe --help` |

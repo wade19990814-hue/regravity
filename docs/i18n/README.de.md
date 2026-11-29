@@ -139,12 +139,17 @@ Falls das Update in Regravity nicht verfügbar ist, laden Sie [`regravity.exe`](
 
 Öffnen Sie PowerShell im Ordner mit `regravity.exe`:
 
+Die Befehle zum Aktivieren und Deaktivieren der Anbieter stellen die Antigravity-Oberfläche auch auf Englisch um. Für Deutsch ersetzen Sie `en` durch `de`.
+
 | Aufgabe | Befehl |
 | --- | --- |
 | Sprachcodes auflisten | `.\regravity.exe locales` |
 | Deutsch anwenden | `.\regravity.exe apply --locale de` |
 | Englisch + Sitzungsmetriken | `.\regravity.exe apply --locale en --session-metrics` |
 | Englisch + Denkaufwand-Regler | `.\regravity.exe apply --locale en --effort-slider` |
+| Anbieter und Modelle aktivieren | `.\regravity.exe apply --locale en --account-models` |
+| Anbieter und Modelle deaktivieren | `.\regravity.exe apply --locale en --account-models=false` |
+| Anonymisierte Diagnose ausgeben (JSON) | `.\regravity.exe doctor` |
 | Aktuelle Einstellungen prüfen | `.\regravity.exe status` |
 | Offizielle Version wiederherstellen | `.\regravity.exe restore` |
 | Alle Optionen anzeigen | `.\regravity.exe --help` |

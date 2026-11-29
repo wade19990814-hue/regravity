@@ -93,12 +93,17 @@ Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho
 
 Chạy các lệnh trong thư mục chứa `regravity.exe`.
 
+Các lệnh bật hoặc tắt nhà cung cấp cũng chuyển giao diện Antigravity sang tiếng Anh. Để giữ tiếng Việt, hãy thay `en` bằng `vi`.
+
 | Thao tác | Lệnh |
 | --- | --- |
 | Liệt kê ngôn ngữ | `.\regravity.exe locales` |
 | Áp dụng tiếng Việt | `.\regravity.exe apply --locale vi` |
 | Tiếng Anh và chỉ số phiên | `.\regravity.exe apply --locale en --session-metrics` |
 | Tiếng Anh và thanh trượt mức suy luận | `.\regravity.exe apply --locale en --effort-slider` |
+| Bật nhà cung cấp và mô hình | `.\regravity.exe apply --locale en --account-models` |
+| Tắt nhà cung cấp và mô hình | `.\regravity.exe apply --locale en --account-models=false` |
+| Xuất chẩn đoán đã ẩn thông tin cá nhân (JSON) | `.\regravity.exe doctor` |
 | Xem trạng thái | `.\regravity.exe status` |
 | Khôi phục bản gốc | `.\regravity.exe restore` |
 | Xem mọi tùy chọn | `.\regravity.exe --help` |

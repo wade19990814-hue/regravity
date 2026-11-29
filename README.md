@@ -139,12 +139,17 @@ If the in-app update is unavailable, download [`regravity.exe`](https://github.c
 
 Run from PowerShell in the folder containing `regravity.exe`:
 
+The provider examples below also set the Antigravity interface to English. Replace `en` with your preferred language code from `.\regravity.exe locales`.
+
 | Task | Command |
 | --- | --- |
 | List language codes | `.\regravity.exe locales` |
 | Apply Simplified Chinese | `.\regravity.exe apply --locale zh-CN` |
 | Keep English + session metrics | `.\regravity.exe apply --locale en --session-metrics` |
 | Keep English + effort slider | `.\regravity.exe apply --locale en --effort-slider` |
+| Enable providers and models | `.\regravity.exe apply --locale en --account-models` |
+| Disable providers and models | `.\regravity.exe apply --locale en --account-models=false` |
+| Print redacted diagnostics (JSON) | `.\regravity.exe doctor` |
 | Check current status | `.\regravity.exe status` |
 | Restore official version | `.\regravity.exe restore` |
 | Show all options | `.\regravity.exe --help` |

@@ -139,12 +139,17 @@
 
 在 `regravity.exe` 所在目錄開啟 PowerShell：
 
+下方啟用或停用供應商的指令也會將 Antigravity 介面設為英文。若要保留繁體中文，請將 `en` 改為 `zh-Hant`。
+
 | 操作 | 指令 |
 | --- | --- |
 | 列出語言代碼 | `.\regravity.exe locales` |
 | 套用繁體中文 | `.\regravity.exe apply --locale zh-Hant` |
 | 官方英文 + 會話指標 | `.\regravity.exe apply --locale en --session-metrics` |
 | 官方英文 + 思考強度滑桿 | `.\regravity.exe apply --locale en --effort-slider` |
+| 啟用供應商和模型 | `.\regravity.exe apply --locale en --account-models` |
+| 停用供應商和模型 | `.\regravity.exe apply --locale en --account-models=false` |
+| 輸出已遮蔽個資的診斷資訊（JSON） | `.\regravity.exe doctor` |
 | 查看目前設定 | `.\regravity.exe status` |
 | 還原官方版本 | `.\regravity.exe restore` |
 | 查看所有選項 | `.\regravity.exe --help` |

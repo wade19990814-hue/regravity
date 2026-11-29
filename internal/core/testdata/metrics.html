@@ -95,7 +95,7 @@
         check('session title', detail.getAttribute('aria-label'), localLabels[0]);
         check('metric names', [...detail.querySelectorAll('dt')].map(el => el.textContent).join('|'), localLabels.slice(1,5).join('|'));
         const table = detail.querySelector('table');
-        check('localized quota', table.rows[0].cells[0].textContent, localLabels[5]);
+        check('localized quota', table.rows[0].cells[0].textContent, localLabels[5] + ' (Google)');
         check('localized period', table.rows[0].cells[1].textContent, localLabels[6]);
         check('localized reset time', table.rows[1].cells[2].firstChild.title.startsWith(localLabels[7]), true);
         check('model name retained', table.rows[2].cells[0].textContent, 'Claude / GPT');
@@ -172,7 +172,7 @@
       const table = detail.querySelector('.ai18n-quota table');
       const rowText = row => [...row.cells].map(cell => cell.textContent).join('|');
       check('quota uses just a header and two group rows', table.rows.length, 3);
-      check('periods have compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度|每周|5小时');
+      check('periods have compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度(Google)|每周|5小时');
       check('quota is available while generating', rowText(table.rows[1]), 'Gemini|93.4%|100%');
       check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude / GPT|—|0%');
       check('reset time is available on the corresponding percentage', table.rows[1].cells[2].firstChild.title.startsWith('重置时间'), true);

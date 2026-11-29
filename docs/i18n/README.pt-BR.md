@@ -139,12 +139,17 @@ Se a atualização pelo aplicativo estiver indisponível, baixe [`regravity.exe`
 
 Abra o PowerShell na pasta que contém `regravity.exe`:
 
+Os comandos para ativar ou desativar provedores também mudam a interface do Antigravity para inglês. Para manter o português do Brasil, substitua `en` por `pt-BR`.
+
 | Ação | Comando |
 | --- | --- |
 | Listar códigos de idioma | `.\regravity.exe locales` |
 | Aplicar português do Brasil | `.\regravity.exe apply --locale pt-BR` |
 | Inglês oficial + métricas | `.\regravity.exe apply --locale en --session-metrics` |
 | Inglês oficial + controle de raciocínio | `.\regravity.exe apply --locale en --effort-slider` |
+| Ativar provedores e modelos | `.\regravity.exe apply --locale en --account-models` |
+| Desativar provedores e modelos | `.\regravity.exe apply --locale en --account-models=false` |
+| Exibir diagnóstico anonimizado (JSON) | `.\regravity.exe doctor` |
 | Ver configurações atuais | `.\regravity.exe status` |
 | Restaurar versão oficial | `.\regravity.exe restore` |
 | Ver todas as opções | `.\regravity.exe --help` |

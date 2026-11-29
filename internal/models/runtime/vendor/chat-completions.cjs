@@ -2,7 +2,7 @@
 
 const { randomUUID } = require('node:crypto');
 
-const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, httpError } = require('./provider-wire.cjs');
+const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError } = require('./provider-wire.cjs');
 
 function requestFor(connection, request, reasoningEffort) {
   if (!connection?.model || typeof connection.model !== 'string') throw new Error('A model name is required');
@@ -58,19 +58,46 @@ function toolParts(calls) {
   });
 }
 
+function rejectsStreamUsage(body) {
+  const error = body?.error;
+  const namesOption = /\b(?:stream_options|include_usage)\b/i;
+  const unsupported = /unsupported|not supported|unknown|unrecognized|not permitted|unexpected|not allowed/i;
+  if ((namesOption.test(error?.param) || namesOption.test(error?.message)) &&
+      (unsupported.test(error?.message) || ['unknown_parameter','unsupported_parameter'].includes(error?.code))) {
+    return true;
+  }
+  return Array.isArray(body?.detail) && body.detail.length > 0 && body.detail.every(issue => {
+    const loc = issue?.loc;
+    return issue?.type === 'extra_forbidden' && Array.isArray(loc) &&
+      loc[0] === 'body' && loc[1] === 'stream_options' &&
+      (loc.length === 2 || (loc.length === 3 && loc[2] === 'include_usage'));
+  });
+}
+
 async function generateChat({ connection, request, signal, onChunk, reasoningEffort, send = fetch }) {
   const url = normalizeBaseUrl(connection?.baseUrl) + '/chat/completions';
   const payload = requestFor(connection, request, reasoningEffort);
   const headers = { 'content-type': 'application/json', accept: 'text/event-stream' };
   if (connection.apiKey) headers.authorization = `Bearer ${connection.apiKey}`;
-  const response = await send(url, {
+  const submit = () => send(url, {
     method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error',
   });
+  payload.stream_options = {include_usage:true};
+  let response = await submit();
+  if (response.status === 400 || response.status === 422) {
+    const body = await response.clone().json().catch(() => null);
+    if (rejectsStreamUsage(body)) {
+      // Only retry an explicitly rejected option, before reading any generation data.
+      await response.body?.cancel();
+      delete payload.stream_options;
+      response = await submit();
+    }
+  }
   if (!response.ok) throw await httpError(response);
   if (!response.body) throw new Error('The model provider returned an empty response');
 
   const calls = new Map();
-  let finished = false;
+  let terminal, usage;
   for await (const data of sseData(response.body)) {
     if (data === '[DONE]') break;
     let event;
@@ -104,27 +131,20 @@ async function generateChat({ connection, request, signal, onChunk, reasoningEff
         calls.set(fragment.index, call);
       }
       if (choice.finish_reason) {
-        if (finished) throw new Error('The model returned multiple finish events');
+        if (terminal) throw new Error('The model returned multiple finish events');
         if (choice.finish_reason === 'tool_calls' && !calls.size) {
           throw new Error('The model reported tool calls without returning any');
         }
         const parts = choice.finish_reason === 'tool_calls' ? toolParts(calls) : [];
-        await onChunk(responseChunk(parts, finishReasonFor(choice.finish_reason)));
-        finished = true;
+        terminal = responseChunk(parts, finishReasonFor(choice.finish_reason));
       }
     }
-    if (event.usage) {
-      await onChunk({
-        usageMetadata: {
-          promptTokenCount: event.usage.prompt_tokens,
-          candidatesTokenCount: event.usage.completion_tokens,
-          totalTokenCount: event.usage.total_tokens,
-          cachedContentTokenCount: event.usage.prompt_tokens_details?.cached_tokens ?? 0,
-        },
-      });
-    }
+    if (event.usage) usage = event.usage;
   }
-  if (!finished) throw new Error('The model stream ended before a finish event');
+  if (!terminal) throw new Error('The model stream ended before a finish event');
+  if (usage) terminal.usageMetadata = usageMetadata(usage.prompt_tokens, usage.completion_tokens,
+    usage.total_tokens, usage.prompt_tokens_details?.cached_tokens, usage.completion_tokens_details?.reasoning_tokens);
+  await onChunk(terminal);
   return {};
 }
 

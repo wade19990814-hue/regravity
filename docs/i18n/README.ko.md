@@ -139,12 +139,17 @@ Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.
 
 `regravity.exe`가 있는 폴더에서 PowerShell을 열어 실행합니다:
 
+공급자를 켜거나 끄는 명령은 Antigravity의 표시 언어도 영어로 설정합니다. 한국어를 유지하려면 `en`을 `ko`로 바꾸세요.
+
 | 작업 | 명령 |
 | --- | --- |
 | 언어 코드 목록 보기 | `.\regravity.exe locales` |
 | 한국어 적용 | `.\regravity.exe apply --locale ko` |
 | 기본 영어 + 세션 지표 | `.\regravity.exe apply --locale en --session-metrics` |
 | 기본 영어 + 추론 강도 슬라이더 | `.\regravity.exe apply --locale en --effort-slider` |
+| 공급자 및 모델 활성화 | `.\regravity.exe apply --locale en --account-models` |
+| 공급자 및 모델 비활성화 | `.\regravity.exe apply --locale en --account-models=false` |
+| 개인 정보를 제외한 진단 정보 출력(JSON) | `.\regravity.exe doctor` |
 | 현재 설정 확인 | `.\regravity.exe status` |
 | 공식 버전 복원 | `.\regravity.exe restore` |
 | 모든 옵션 보기 | `.\regravity.exe --help` |

@@ -54,6 +54,15 @@ func (a *App) ModelAccountAction(expected, action, value string) (map[string]any
 	return modelAccountAction(a.ctx, dir, action, value)
 }
 
+func providerDirectory(dir string) (string, error) {
+	hash := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(dir))))
+	root, err := os.UserCacheDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(root, "Regravity", "models", hex.EncodeToString(hash[:12])), nil
+}
+
 func modelAccountAction(ctx context.Context, dir, action, value string) (map[string]any, error) {
 	switch action {
 	case "service-save", "service-remove", "service-list", "service-model", "service-test":
@@ -61,12 +70,11 @@ func modelAccountAction(ctx context.Context, dir, action, value string) (map[str
 	default:
 		return nil, errors.New("未知的账号操作。")
 	}
-	hash := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(dir))))
-	root, err := os.UserCacheDir()
+	directory, err := providerDirectory(dir)
 	if err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(filepath.Join(root, "Regravity", "models", hex.EncodeToString(hash[:12]), "control.json"))
+	data, err := os.ReadFile(filepath.Join(directory, "control.json"))
 	offline := map[string]any{"offline": true}
 	if os.IsNotExist(err) {
 		return offline, nil
