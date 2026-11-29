@@ -184,10 +184,24 @@ async function httpError(response) {
   return new Error(`Model provider returned HTTP ${response.status}${detail ? `: ${detail.slice(0, 500)}` : ''}`);
 }
 
+// OpenAI includes reasoning in output tokens. Gemini reports candidate and thought tokens separately.
+function usageMetadata(input, output, total, cached, reasoning) {
+  const count = n => Number.isSafeInteger(n) && n >= 0 ? n : undefined;
+  const generated = count(output);
+  const thoughts = count(reasoning);
+  return {
+    promptTokenCount: count(input), totalTokenCount: count(total),
+    candidatesTokenCount: generated !== undefined && thoughts !== undefined && thoughts <= generated
+      ? generated - thoughts : generated,
+    thoughtsTokenCount: generated === undefined || thoughts <= generated ? thoughts : undefined,
+    cachedContentTokenCount: count(cached),
+  };
+}
+
 function responseChunk(parts, finishReason) {
   const candidate = { index: 0, content: { role: 'model', parts } };
   if (finishReason) candidate.finishReason = finishReason;
   return { candidates: [candidate] };
 }
 
-module.exports = { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, httpError };
+module.exports = { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError };

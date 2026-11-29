@@ -1,6 +1,6 @@
 'use strict';
 
-const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, httpError } = require('./provider-wire.cjs');
+const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError } = require('./provider-wire.cjs');
 
 const { OPENAI_API_BASE_URL, chatGPTRequestError } = require('./siwc.cjs');
 
@@ -220,17 +220,11 @@ async function emitCompleted(response, onChunk) {
   } else {
     throw new Error(`OpenAI response did not complete: ${response.incomplete_details?.reason || response.status}`);
   }
-  await onChunk(responseChunk(parts, reason));
+  const chunk = responseChunk(parts, reason);
   const usage = response.usage;
-  if (usage) {
-    await onChunk({ usageMetadata: {
-      promptTokenCount: usage.input_tokens,
-      candidatesTokenCount: usage.output_tokens,
-      totalTokenCount: usage.total_tokens,
-      cachedContentTokenCount: usage.input_tokens_details?.cached_tokens ?? 0,
-      thoughtsTokenCount: usage.output_tokens_details?.reasoning_tokens ?? 0,
-    } });
-  }
+  if (usage) chunk.usageMetadata = usageMetadata(usage.input_tokens, usage.output_tokens, usage.total_tokens,
+    usage.input_tokens_details?.cached_tokens, usage.output_tokens_details?.reasoning_tokens);
+  await onChunk(chunk);
 }
 
 // Resolves with the provider's cache-write count, which has no Gemini usage field.

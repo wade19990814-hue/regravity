@@ -91,3 +91,45 @@ test('both protocols forward image results after all sibling tool results', () =
   assert.deepEqual(responses.at(-1).content.map(p => p.image_url),chat.at(-1).content.map(p => p.image_url.url));
   assert.equal(chat.at(-1).content.length,2);
 });
+
+test('report usage with the terminal chunk and count reasoning once across all external routes', async () => {
+  const {generateChat} = require('../runtime/vendor/chat-completions.cjs');
+  const {generateResponses} = require('../runtime/vendor/responses.cjs');
+  const usage = {input_tokens:80,output_tokens:20,total_tokens:100,input_tokens_details:{cached_tokens:24},
+    output_tokens_details:{reasoning_tokens:8}};
+  for (const route of ['chat','responses','siwc']) {
+    const chunks = [];
+    const send = async (_, {body}) => {
+      const events = route === 'chat' ? [
+        {choices:[{delta:{content:'OK'},finish_reason:'stop'}]},
+        {choices:[],usage:{prompt_tokens:80,completion_tokens:20,total_tokens:100,
+          prompt_tokens_details:{cached_tokens:24},completion_tokens_details:{reasoning_tokens:8}}}
+      ] : [{type:'response.completed',response:{output:[],status:'completed',usage}}];
+      if (route === 'chat') assert.equal(JSON.parse(body).stream_options.include_usage,true);
+      return new Response(events.map(e => 'data: '+JSON.stringify(e)+'\n\n').join('')+'data: [DONE]\n\n');
+    };
+    await (route === 'chat' ? generateChat : generateResponses)({connection:{model:'fixture',authType:route,baseUrl:'http://localhost/v1'},
+      request:{},send,onChunk:chunk => chunks.push(chunk)});
+    assert.equal(chunks.at(-1).candidates[0].finishReason,'STOP');
+    assert.deepEqual(chunks.at(-1).usageMetadata,{promptTokenCount:80,candidatesTokenCount:12,
+      totalTokenCount:100,cachedContentTokenCount:24,thoughtsTokenCount:8});
+  }
+});
+
+test('only an explicit stream_options rejection replays a chat request', async () => {
+  const {generateChat} = require('../runtime/vendor/chat-completions.cjs');
+  for (const [status,param,retry] of [[400,'stream_options',true],[422,'stream_options.include_usage',true],
+    [400,'model',false],[429,'stream_options',false]]) {
+    let requests = 0;
+    const send = async (_, {body}) => {
+      if (++requests === 1) return Response.json({error:{param,code:'unsupported_parameter'}},{status});
+      assert.equal(JSON.parse(body).stream_options,undefined);
+      return new Response('data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n');
+    };
+    const generated = generateChat({connection:{model:'fixture',baseUrl:'http://localhost/v1'},request:{},send,
+      onChunk:chunk => assert.equal(chunk.usageMetadata,undefined)});
+    if (retry) await generated;
+    else await assert.rejects(generated,/HTTP/);
+    assert.equal(requests,retry ? 2 : 1);
+  }
+});
