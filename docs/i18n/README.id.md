@@ -83,6 +83,8 @@ Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.36.0 d
 
 Jalankan perintah berikut dari folder `regravity.exe`.
 
+Perintah untuk mengaktifkan atau menonaktifkan penyedia juga mengubah bahasa antarmuka Antigravity menjadi bahasa Inggris. Untuk tetap menggunakan bahasa Indonesia, ganti `en` dengan `id`.
+
 ```powershell
 .\regravity.exe locales
 .\regravity.exe apply --locale id

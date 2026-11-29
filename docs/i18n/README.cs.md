@@ -83,6 +83,8 @@ Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigrav
 
 Příkazy spusťte ve složce s `regravity.exe`.
 
+Příkazy pro zapnutí a vypnutí poskytovatelů zároveň nastaví rozhraní Antigravity na angličtinu. Chcete-li zachovat češtinu, nahraďte `en` kódem `cs`.
+
 ```powershell
 .\regravity.exe locales
 .\regravity.exe apply --locale cs

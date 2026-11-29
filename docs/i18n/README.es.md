@@ -139,6 +139,8 @@ Si no puedes actualizar desde Regravity, descarga [`regravity.exe`](https://gith
 
 Ejecuta desde PowerShell en la carpeta que contiene `regravity.exe`:
 
+Los comandos para activar o desactivar proveedores también cambian la interfaz de Antigravity a inglés. Para mantenerla en español, sustituye `en` por `es`.
+
 | Acción | Comando |
 | --- | --- |
 | Listar códigos de idioma | `.\regravity.exe locales` |

@@ -139,6 +139,8 @@ Si la mise à jour intégrée est indisponible, téléchargez [`regravity.exe`](
 
 Ouvrez PowerShell dans le dossier contenant `regravity.exe` :
 
+Les commandes qui activent ou désactivent les fournisseurs règlent aussi l’interface d’Antigravity sur l’anglais. Pour garder le français, remplacez `en` par `fr`.
+
 | Action | Commande |
 | --- | --- |
 | Lister les codes de langue | `.\regravity.exe locales` |

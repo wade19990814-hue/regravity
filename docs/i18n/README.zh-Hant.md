@@ -139,6 +139,8 @@
 
 在 `regravity.exe` 所在目錄開啟 PowerShell：
 
+下方啟用或停用供應商的指令也會將 Antigravity 介面設為英文。若要保留繁體中文，請將 `en` 改為 `zh-Hant`。
+
 | 操作 | 指令 |
 | --- | --- |
 | 列出語言代碼 | `.\regravity.exe locales` |

@@ -93,6 +93,8 @@ Regravity’de **Sağlayıcılar ve modeller** bölümünü açıp Windows x64 i
 
 Komutları `regravity.exe` dosyasının bulunduğu klasörde çalıştırın.
 
+Sağlayıcıları etkinleştirme ve devre dışı bırakma komutları Antigravity arayüzünü de İngilizceye çevirir. Türkçeyi korumak için `en` yerine `tr` yazın.
+
 | İşlem | Komut |
 | --- | --- |
 | Dilleri listele | `.\regravity.exe locales` |

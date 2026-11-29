@@ -93,6 +93,8 @@ Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho
 
 Chạy các lệnh trong thư mục chứa `regravity.exe`.
 
+Các lệnh bật hoặc tắt nhà cung cấp cũng chuyển giao diện Antigravity sang tiếng Anh. Để giữ tiếng Việt, hãy thay `en` bằng `vi`.
+
 | Thao tác | Lệnh |
 | --- | --- |
 | Liệt kê ngôn ngữ | `.\regravity.exe locales` |

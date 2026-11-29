@@ -139,6 +139,8 @@ Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.
 
 `regravity.exe`가 있는 폴더에서 PowerShell을 열어 실행합니다:
 
+공급자를 켜거나 끄는 명령은 Antigravity의 표시 언어도 영어로 설정합니다. 한국어를 유지하려면 `en`을 `ko`로 바꾸세요.
+
 | 작업 | 명령 |
 | --- | --- |
 | 언어 코드 목록 보기 | `.\regravity.exe locales` |

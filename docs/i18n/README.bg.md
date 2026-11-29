@@ -83,6 +83,8 @@
 
 Изпълнете командите в папката с `regravity.exe`.
 
+Командите за включване и изключване на доставчиците също превключват интерфейса на Antigravity на английски. За да запазите българския език, заменете `en` с `bg`.
+
 ```powershell
 .\regravity.exe locales
 .\regravity.exe apply --locale bg

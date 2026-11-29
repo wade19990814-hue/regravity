@@ -139,6 +139,8 @@ Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Ant
 
 `regravity.exe` のあるフォルダーで PowerShell を開いて実行します：
 
+プロバイダーを有効または無効にするコマンドは、Antigravity の表示言語も英語に設定します。日本語のまま使うには、`en` を `ja` に変更してください。
+
 | 操作 | コマンド |
 | --- | --- |
 | 言語コードを一覧表示 | `.\regravity.exe locales` |

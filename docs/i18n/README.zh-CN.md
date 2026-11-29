@@ -136,6 +136,8 @@
 
 在 `regravity.exe` 所在目录打开 PowerShell：
 
+下面的供应商开关命令也会把 Antigravity 界面设为英文。要保留简体中文，请把 `en` 换成 `zh-CN`。
+
 | 操作 | 命令 |
 | --- | --- |
 | 列出语言代码 | `.\regravity.exe locales` |

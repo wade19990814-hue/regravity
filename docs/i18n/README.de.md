@@ -139,6 +139,8 @@ Falls das Update in Regravity nicht verfügbar ist, laden Sie [`regravity.exe`](
 
 Öffnen Sie PowerShell im Ordner mit `regravity.exe`:
 
+Die Befehle zum Aktivieren und Deaktivieren der Anbieter stellen die Antigravity-Oberfläche auch auf Englisch um. Für Deutsch ersetzen Sie `en` durch `de`.
+
 | Aufgabe | Befehl |
 | --- | --- |
 | Sprachcodes auflisten | `.\regravity.exe locales` |
