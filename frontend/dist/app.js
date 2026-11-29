@@ -13,7 +13,6 @@
     "正在处理...": "Working…",
     "请稍候...": "Please wait…",
     "无法连接": "Disconnected",
-    "窗口运行库没有就绪，请重新启动本工具。": "The window runtime is unavailable. Restart Regravity.",
     "读取失败": "Could not read status",
     "[错误] 读取状态失败: ": "[Error] Could not read status: ",
     "未检测到 Antigravity 安装位置": "Antigravity installation not found",
@@ -148,6 +147,7 @@
   var currentStatus = null;
   var statusFailure = null;
   var statusRequest = 0;
+  var setupInitialized = false;
   var locales = [];
   var localeNote = '正在读取语言包...';
   var selectedLocale = '';
@@ -377,7 +377,7 @@
     if (!st && !statusFailure) return;
 
     const missing = statusFailure?.kind === 'not-found';
-    elBtnChangePath.classList.toggle('hidden', missing);
+    elBtnChangePath.classList.toggle('hidden', missing || statusFailure?.kind === 'disconnected');
     elAppPathDisplay.textContent = st?.AppDir || (missing ? t('未检测到 Antigravity 安装位置') : '');
     elAppPathDisplay.classList.toggle('hidden', !elAppPathDisplay.textContent);
     elAppPathDisplay.dir = st?.AppDir ? 'ltr' : 'auto';
@@ -395,7 +395,7 @@
         const disconnected = statusFailure.kind === 'disconnected';
         elStatusPill.className = 'status-pill danger';
         elStatusLabel.textContent = t(disconnected ? '无法连接' : '读取失败');
-        elStatusDesc.textContent = disconnected ? t('窗口运行库没有就绪，请重新启动本工具。') : errorText(statusFailure.err);
+        if (!disconnected) elStatusDesc.textContent = errorText(statusFailure.err);
       }
       return;
     }
@@ -421,7 +421,7 @@
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elSessionMetricsDetail.textContent = '';
       elBtnPrimaryAction.textContent = t(statusFailure?.kind === 'not-found' ? '选择目录' : '重新检测');
-      elBtnPrimaryAction.disabled = isOperating || statusFailure?.kind === 'disconnected';
+      elBtnPrimaryAction.disabled = isOperating;
       return;
     }
     var metricsChanged = Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked;
@@ -571,7 +571,7 @@
     if (isOperating) return;
     if (!currentStatus) {
       if (statusFailure?.kind === 'not-found') handleChangePath();
-      else refreshStatus();
+      else detectInstallation();
       return;
     }
     doApply();
@@ -844,25 +844,27 @@
     }
   }
 
+  function detectInstallation() {
+    var app = backend();
+    if (app && !setupInitialized) {
+      setupInitialized = true;
+      setupWailsEvents();
+      app.GetVersion().then(function (v) {
+        if (!v) return;
+        elAppVersionBadge.textContent = 'v' + v;
+        document.getElementById('menuVersion').textContent = elAppVersionBadge.textContent;
+        toolVersion = v;
+        app.UpdateWindowReady();
+        checkOnStartup();
+      }).catch(function () {});
+      loadLocales();
+    }
+    refreshStatus();
+  }
+
   window.addEventListener('DOMContentLoaded', function () {
     renderSetupLanguage();
-    setupWailsEvents();
     // Wait briefly for the Wails IPC layer to attach window.go.
-    setTimeout(function () {
-      var app = backend();
-      if (app) {
-        app.GetVersion().then(function (v) {
-          if (v) {
-            elAppVersionBadge.textContent = 'v' + v;
-            document.getElementById('menuVersion').textContent = elAppVersionBadge.textContent;
-            toolVersion = v;
-            app.UpdateWindowReady();
-            checkOnStartup();
-          }
-        }).catch(function () {});
-      }
-      refreshStatus();
-      loadLocales();
-    }, 120);
+    setTimeout(detectInstallation, 120);
   });
 })();

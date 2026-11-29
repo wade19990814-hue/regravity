@@ -2,9 +2,10 @@ localStorage.setItem('autoCheckUpdates', 'off');
 let chooseDirectory;
 let rejectRefresh;
 const selected = 'D:/Portable/Antigravity';
-window.go = {app: {App: {
+let readyCalls = 0, progressSubscriptions = 0;
+const bridge = {app: {App: {
   GetVersion: async () => 'test',
-  UpdateWindowReady: () => {},
+  UpdateWindowReady: () => { readyCalls++; },
   GetStatus: async () => { throw new Error('antigravity_not_found'); },
   GetLocales: async () => [{code:'en', name:'English', coverage:100}],
   SelectAppDir: () => new Promise(resolve => { chooseDirectory = resolve; }),
@@ -20,6 +21,17 @@ verify(async () => {
   const primary = byId('btnPrimaryAction');
   const visible = element => element.getClientRects().length > 0;
   await settle(200);
+  check('a disconnected window offers detection', primary.textContent, '重新检测');
+  check('retry is usable without a bridge', primary.disabled, false);
+  primary.click();
+  window.go = bridge;
+  window.runtime = {EventsOn(event) { if (event === 'progress') progressSubscriptions++; }};
+  primary.click();
+  primary.click();
+  await settle();
+  check('reconnecting loads the tool version', byId('appVersionBadge').textContent, 'vtest');
+  check('reconnecting acknowledges the update window once', readyCalls, 1);
+  check('reconnecting subscribes to progress once', progressSubscriptions, 1);
   check('missing installation is reported in the setup language', byId('appPathDisplay').textContent, '未检测到 Antigravity 安装位置');
   check('language cannot be applied before selecting an installation', byId('localeChips').firstElementChild.disabled, true);
   check('primary action offers a directory picker', primary.textContent, '选择目录');
