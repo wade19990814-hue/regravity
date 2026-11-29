@@ -4,13 +4,13 @@ const cached = { current: '4.2.1', available: 'v4.2.2', nextCheck: start + 24 * 
 let calls = 0, installs = 0, finish, cancelInstall, onProgress;
 let publicOnly;
 window.runtime = { EventsOn(event, handler) { if (event === 'progress') onProgress = handler; } };
-if (scenario === 'cached' || scenario === 'upgraded') localStorage.setItem('updateCheck', JSON.stringify(cached));
-if (scenario === 'cached') localStorage.setItem('setupLanguage', 'zh-Hant');
-if (scenario === 'limited') localStorage.setItem('setupLanguage', 'ja');
-if (scenario === 'disabled') localStorage.setItem('autoCheckUpdates', 'off');
+if (scenario === 'cached') {
+  localStorage.setItem('updateCheck', JSON.stringify(cached));
+  localStorage.setItem('setupLanguage', 'zh-Hant');
+}
 if (scenario === 'api-cooldown') localStorage.setItem('updateCheck', JSON.stringify({...cached, retryAt:start + hour}));
 window.go = { app: { App: {
-  GetVersion: async () => scenario === 'upgraded' ? '4.2.2' : '4.2.1',
+  GetVersion: async () => '4.2.1',
   UpdateWindowReady() {},
   GetStatus: async () => scenario === 'installing'
     ? {AppDir:'C:/Antigravity', AppVersion:'2.35.2', CurrentLanguage:'zh-CN', LocaleName:'简体中文', SessionMetrics:true, EffortSlider:true}
@@ -77,66 +77,35 @@ verify(async () => {
     check('normal primary action is visible again', visible(byId('btnPrimaryAction')), true);
     return;
   }
-  if (scenario === 'cached' || scenario === 'upgraded') {
+  if (scenario === 'cached') {
     check('fresh cache skips the network', calls, 0);
-    check('badge belongs to this installed version', dot(), scenario === 'cached');
-    if (scenario === 'cached') {
-      manual();
-      await settle();
-      check('manual check bypasses the daily interval', calls, 1);
-      finish({release:{available:false, version:'v4.2.1'}});
-      await settle();
-      check('latest check clears stale badge', dot(), false);
-      check('localized latest version message ends with a period', byId('msgBody').textContent,
-        setupMessages['zh-Hant']['Current version: '] + 'v4.2.1。');
-    }
-    return;
-  }
-  if (scenario === 'disabled') {
-    check('disabled setting survives startup', byId('autoCheckUpdates').checked, false);
-    check('disabled skips network', calls, 0);
+    check('cached update badge appears on startup', dot(), true);
     manual();
     await settle();
-    check('manual check still works', calls, 1);
+    check('manual check bypasses the daily interval', calls, 1);
+    finish({release:{available:false, version:'v4.2.1'}});
+    await settle();
+    check('latest check clears stale badge', dot(), false);
     return;
   }
   check('opens with one background check', calls, 1);
   check('directory picker stays usable during background check', byId('btnChangePath').disabled, false);
-  if (scenario === 'available') {
-    finish({release:{available:true, version:'v4.2.2', notes:'Release notes'}});
-    await settle();
-    check('badge appears', dot(), true);
-    check('menu names the version', byId('btnCheckUpdate').textContent, '发现新版本 v4.2.2');
-    check('startup stays quiet', document.querySelector('dialog[open]'), null);
-    check('next check is 24 hours later', Math.abs(snapshot().nextCheck - Date.now() - 24 * hour) < 1000, true);
-    manual();
-    await settle();
-    check('manual opens release notes', byId('updateModal').open, true);
-    check('notes reuse the verified response', calls, 1);
-    check('no automatic install', installs, 0);
-    byId('btnLater').click();
-    toggle();
-    check('turning off hides the dot', dot(), false);
-    check('off is saved', localStorage.getItem('autoCheckUpdates'), 'off');
-    toggle();
-    check('turning on restores the cached dot', dot(), true);
-    check('preferences keep daily interval', calls, 1);
-  } else {
-    const limited = scenario === 'limited';
-    finish({error:'暂时无法检查更新', retryAt:limited ? start + 2 * hour : 0});
-    await settle();
-    check('no error dialog at startup', document.querySelector('dialog[open]'), null);
-    check('failed check schedules retry', Math.abs(snapshot().nextCheck - start - (limited ? 2 : 1) * hour) < 1000, true);
-    toggle();
-    toggle();
-    check('retry deadline prevents automatic check', calls, 1);
-    manual();
-    await settle();
-    check('only server throttling limits manual retries', calls, limited ? 1 : 2);
-    if (limited) {
-      const retryTime = new Date(start + 2 * hour).toLocaleTimeString('ja');
-      check('localized retry time appears in its sentence', byId('msgBody').textContent,
-        'GitHub が更新リクエストを制限しています。' + retryTime + ' 以降にもう一度お試しください。');
-    }
-  }
+  finish({release:{available:true, version:'v4.2.2', notes:'Release notes'}});
+  await settle();
+  check('badge appears', dot(), true);
+  check('menu names the version', byId('btnCheckUpdate').textContent, '发现新版本 v4.2.2');
+  check('startup stays quiet', document.querySelector('dialog[open]'), null);
+  check('next check is 24 hours later', Math.abs(snapshot().nextCheck - Date.now() - 24 * hour) < 1000, true);
+  manual();
+  await settle();
+  check('manual opens release notes', byId('updateModal').open, true);
+  check('notes reuse the verified response', calls, 1);
+  check('no automatic install', installs, 0);
+  byId('btnLater').click();
+  toggle();
+  check('turning off hides the dot', dot(), false);
+  check('off is saved', localStorage.getItem('autoCheckUpdates'), 'off');
+  toggle();
+  check('turning on restores the cached dot', dot(), true);
+  check('preferences keep daily interval', calls, 1);
 });

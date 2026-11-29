@@ -22,6 +22,11 @@
   <div translate="no"><button id="remote" title="Open">Run</button></div>
   <input id="input" value="Run" placeholder="Open">
   <div id="timer">Worked for 5s</div>
+  <div id="retry">Model unavailable, retrying in 17s (attempt 2/9)</div>
+  <div id="attempt">Model unavailable, retrying (attempt 3/7)</div>
+  <div id="delay">Model unavailable, retrying in 13s</div>
+  <div id="plain">Model unavailable, retrying</div>
+  <div id="credits">You need at least 107 AI Credits to send messages. To continue using Demo $&amp; now, purchase more AI Credits.</div>
   <div id="terms" class="text-sm text-muted-foreground mt-auto pt-4">By using this app, you agree to its <a href="https://antigravity.google/terms">Terms of Service</a></div>
   <div class="text-sm text-muted-foreground leading-relaxed"><span id="project">Also includes <span class="text-link">Global Permissions</span> when working in this project.</span></div>
   <div data-testid="mcp-server-browser-sign-in"><span id="provider" role="status"></span></div>
@@ -125,6 +130,13 @@
         'leaving-model': '即将下线',
         'slash-name': 'goal', 'slash-description': '持续执行，直到指定目标完全达成。'
       })) check(id, text(id), expected);
+      const credits = text('credits');
+      check('translated credit threshold', credits.includes('at least'), false);
+      check('credit amount and model preserved', credits.includes('107') && credits.includes('Demo $&'), true);
+      for (const [id, numbers] of Object.entries({retry: ['17', '2', '9'], attempt: ['3', '7'], delay: ['13'], plain: []})) {
+        check(id + ' translation', /Model unavailable|attempt|retrying|\{\d\}/.test(text(id)), false);
+        check(id + ' values', (text(id).match(/\d+/g) || []).sort().join(), numbers.sort().join());
+      }
       check('UI tooltip', byId('control').title, '运行');
       check('floating status tooltip', byId('floating-status').title, '未读消息');
       check('floating status label', byId('floating-status').getAttribute('aria-label'), '未读消息 — 恢复分栏视图');

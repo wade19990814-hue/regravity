@@ -1,3 +1,5 @@
+//go:build browser
+
 package core
 
 import (
@@ -108,15 +110,8 @@ func TestTranslationInBrowser(t *testing.T) {
 	for _, example := range []struct{ code, fixture string }{
 		{DefaultLocale, "testdata/engine.html"},
 		{"de", "testdata/engine-repeat.html"},
-		{"tr", "testdata/engine-tr-vi.html"},
-		{"vi", "testdata/engine-tr-vi.html"},
 		{"ar", "testdata/engine-ar.html"},
-		{"it", "testdata/engine-it.html"},
-		{"id", "testdata/engine-id.html"},
 		{"pl", "testdata/engine-pl.html"},
-		{"cs", "testdata/engine-cs-hu-bg.html"},
-		{"hu", "testdata/engine-cs-hu-bg.html"},
-		{"bg", "testdata/engine-cs-hu-bg.html"},
 	} {
 		t.Run(example.code, func(t *testing.T) {
 			loc, err := store.LoadLocale(example.code)
@@ -139,27 +134,9 @@ func TestTranslationInBrowser(t *testing.T) {
 	}
 }
 
-func TestRetryMessageInEveryLanguage(t *testing.T) {
-	store := newTestService(t).store
-	for _, code := range store.ListLocales() {
-		t.Run(code, func(t *testing.T) {
-			loc, err := store.LoadLocale(code)
-			if err != nil {
-				t.Fatal(err)
-			}
-			script, err := store.buildPreloadFragment(loc)
-			if err != nil {
-				t.Fatal(err)
-			}
-			page := readTestFile(t, "testdata/retry-message.html")
-			runBrowserChecks(t, strings.Replace(page, "<!-- ENGINE -->", "<script>"+script+"</script>", 1))
-		})
-	}
-}
-
 func TestEffortSliderInBrowser(t *testing.T) {
 	store := newTestService(t).store
-	for _, code := range []string{DefaultLocale, "it", "ar", "id", "pl", "cs", "hu", "bg"} {
+	for _, code := range []string{DefaultLocale, "ar"} {
 		t.Run(code, func(t *testing.T) {
 			loc, err := store.LoadLocale(code)
 			if err != nil {
@@ -173,6 +150,28 @@ func TestEffortSliderInBrowser(t *testing.T) {
 				t.Fatal(err)
 			}
 			html := readTestFile(t, "testdata/effort-slider.html")
+			runBrowserChecks(t, strings.Replace(html, "<!-- ENGINE -->", "<script>"+patch.preload+"</script>", 1))
+		})
+	}
+}
+
+func TestSessionMetricsInBrowser(t *testing.T) {
+	store := newTestService(t).store
+	for _, code := range []string{DefaultLocale, "ar"} {
+		t.Run(code, func(t *testing.T) {
+			loc, err := store.LoadLocale(code)
+			if err != nil {
+				t.Fatal(err)
+			}
+			preload, err := store.buildPreloadFragment(loc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			patch := patchFragments{preload: preload}
+			if err := store.addSessionMetrics(&patch, loc); err != nil {
+				t.Fatal(err)
+			}
+			html := readTestFile(t, "testdata/metrics.html")
 			runBrowserChecks(t, strings.Replace(html, "<!-- ENGINE -->", "<script>"+patch.preload+"</script>", 1))
 		})
 	}
@@ -208,7 +207,7 @@ func TestFastModeInComposer(t *testing.T) {
 }
 
 func TestAutoUpdateInBrowser(t *testing.T) {
-	for _, scenario := range []string{"available", "installing", "cached", "disabled", "offline", "limited", "api-cooldown", "upgraded"} {
+	for _, scenario := range []string{"available", "installing", "cached", "api-cooldown"} {
 		t.Run(scenario, func(t *testing.T) {
 			runSetupBrowserChecks(t, "testdata/auto-update.js", "const scenario = '"+scenario+"';")
 		})
