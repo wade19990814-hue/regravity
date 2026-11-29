@@ -58,6 +58,22 @@ function toolParts(calls) {
   });
 }
 
+function rejectsStreamUsage(body) {
+  const error = body?.error;
+  const namesOption = /\b(?:stream_options|include_usage)\b/i;
+  const unsupported = /unsupported|not supported|unknown|unrecognized|not permitted|unexpected|not allowed/i;
+  if ((namesOption.test(error?.param) || namesOption.test(error?.message)) &&
+      (unsupported.test(error?.message) || ['unknown_parameter','unsupported_parameter'].includes(error?.code))) {
+    return true;
+  }
+  return Array.isArray(body?.detail) && body.detail.length > 0 && body.detail.every(issue => {
+    const loc = issue?.loc;
+    return issue?.type === 'extra_forbidden' && Array.isArray(loc) &&
+      loc[0] === 'body' && loc[1] === 'stream_options' &&
+      (loc.length === 2 || (loc.length === 3 && loc[2] === 'include_usage'));
+  });
+}
+
 async function generateChat({ connection, request, signal, onChunk, reasoningEffort, send = fetch }) {
   const url = normalizeBaseUrl(connection?.baseUrl) + '/chat/completions';
   const payload = requestFor(connection, request, reasoningEffort);
@@ -70,11 +86,7 @@ async function generateChat({ connection, request, signal, onChunk, reasoningEff
   let response = await submit();
   if (response.status === 400 || response.status === 422) {
     const body = await response.clone().json().catch(() => null);
-    const error = body?.error;
-    const namesOption = /\b(?:stream_options|include_usage)\b/i;
-    const unsupported = /unsupported|not supported|unknown|unrecognized|not permitted|unexpected|not allowed/i;
-    if ((namesOption.test(error?.param) || namesOption.test(error?.message)) &&
-        (unsupported.test(error?.message) || ['unknown_parameter','unsupported_parameter'].includes(error?.code))) {
+    if (rejectsStreamUsage(body)) {
       // Only retry an explicitly rejected option, before reading any generation data.
       await response.body?.cancel();
       delete payload.stream_options;

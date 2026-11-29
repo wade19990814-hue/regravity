@@ -118,11 +118,20 @@ test('report usage with the terminal chunk and count reasoning once across all e
 
 test('only an explicit stream_options rejection replays a chat request', async () => {
   const {generateChat} = require('../runtime/vendor/chat-completions.cjs');
-  for (const [status,param,retry] of [[400,'stream_options',true],[422,'stream_options.include_usage',true],
-    [400,'model',false],[429,'stream_options',false]]) {
+  const unsupported = param => ({error:{param,code:'unsupported_parameter'}});
+  const forbidden = (...path) => ({type:'extra_forbidden',loc:['body',...path]});
+  for (const [status,errorBody,retry] of [
+    [400,unsupported('stream_options'),true], [422,unsupported('stream_options.include_usage'),true],
+    [400,unsupported('model'),false], [429,unsupported('stream_options'),false],
+    [422,{detail:[forbidden('stream_options')]},true],
+    [422,{detail:[forbidden('stream_options','include_usage')]},true],
+    [422,{detail:[forbidden('stream_options'),forbidden('model')]},false],
+    [422,{detail:[forbidden('messages',0,'stream_options')]},false],
+    [422,{detail:[{type:'missing',loc:['body','stream_options']}]},false],
+  ]) {
     let requests = 0;
     const send = async (_, {body}) => {
-      if (++requests === 1) return Response.json({error:{param,code:'unsupported_parameter'}},{status});
+      if (++requests === 1) return Response.json(errorBody,{status});
       assert.equal(JSON.parse(body).stream_options,undefined);
       return new Response('data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\n');
     };
