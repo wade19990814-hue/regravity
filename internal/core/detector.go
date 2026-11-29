@@ -69,6 +69,15 @@ func PossibleAppDirs() []string {
 	return dirs
 }
 
+// ResolveAppDir locates the installation without reading its archive contents.
+func ResolveAppDir(appDir string) (string, error) {
+	p, err := resolveAppPaths(appDir)
+	if err != nil {
+		return "", err
+	}
+	return p.AppDir, nil
+}
+
 // resolveAppPaths finds the installation, or reports why none was found.
 func resolveAppPaths(customAppDir string) (*paths, error) {
 	var appDir string

@@ -31,6 +31,8 @@ func diagnostics(ctx context.Context, svc *core.Service, dir string) string {
 		report["archive"] = map[string]any{"localized": st.CurrentLanguage != core.EnglishLocale,
 			"providers": st.AccountModels, "metrics": st.SessionMetrics, "effortSlider": st.EffortSlider,
 			"cleanBackup": st.CleanBackupStatus, "stateStale": st.StateIsStale}
+	} else if resolved, err := core.ResolveAppDir(dir); err == nil {
+		dir = resolved
 	}
 	if dir != "" {
 		if root, err := providerDirectory(dir); err == nil {

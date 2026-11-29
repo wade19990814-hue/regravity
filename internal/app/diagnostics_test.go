@@ -7,7 +7,55 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"regravity/internal/core"
 )
+
+func TestDiagnosticsFindProviderEventsWithDamagedArchive(t *testing.T) {
+	install := t.TempDir()
+	resources := filepath.Join(install, "resources")
+	if err := os.Mkdir(resources, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(resources, "app.asar"), []byte("broken archive"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ANTIGRAVITY_APP_DIR", install)
+	cache := t.TempDir()
+	t.Setenv("LOCALAPPDATA", cache)
+	t.Setenv("XDG_CACHE_HOME", cache)
+	t.Setenv("HOME", cache)
+	canonical, err := filepath.EvalSymlinks(install)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, err := providerDirectory(canonical)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(root, 0700); err != nil {
+		t.Fatal(err)
+	}
+	event := `{"time":"2026-01-01T00:00:00Z","event":"request-failed","count":429}`
+	if err := os.WriteFile(filepath.Join(root, "events.jsonl"), []byte(event), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{"", install} {
+		var report struct {
+			Archive string
+			Runtime string
+			Events  []diagnosticEvent
+		}
+		data := diagnostics(t.Context(), core.NewService(nil), dir)
+		if err := json.Unmarshal([]byte(data), &report); err != nil {
+			t.Fatal(err)
+		}
+		if report.Archive != "unavailable" || report.Runtime != "offline" || len(report.Events) != 1 ||
+			report.Events[0].HTTPStatus == nil || *report.Events[0].HTTPStatus != 429 {
+			t.Fatalf("unexpected diagnostics: %s", data)
+		}
+	}
+}
 
 func TestDiagnosticsOnlyExposeSafeRuntimeFields(t *testing.T) {
 	const private = "private.example"
