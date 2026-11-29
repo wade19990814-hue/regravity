@@ -25,20 +25,29 @@ func TestInitialDetectionKeepsChosenInstallation(t *testing.T) {
 	}
 	t.Chdir(filepath.Dir(detected))
 	t.Setenv("ANTIGRAVITY_APP_DIR", filepath.Base(detected))
+	// Windows can give TempDir an alias that resolves to a different path string.
+	wantDetected, err := filepath.EvalSymlinks(detected)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantSelected, err := filepath.EvalSymlinks(selected)
+	if err != nil {
+		t.Fatal(err)
+	}
 	app := NewApp(core.NewService(nil), "")
-	if _, err := app.GetStatus(); err != nil || app.currentDir() != detected {
-		t.Fatalf("initial detection selected %q: %v", app.currentDir(), err)
+	if _, err := app.GetStatus(); err != nil || app.currentDir() != wantDetected {
+		t.Fatalf("initial detection selected %q instead of %q: %v", app.currentDir(), wantDetected, err)
 	}
 	if _, err := app.SetAppDir(selected); err != nil {
 		t.Fatal(err)
 	}
 	// Finish an automatic detection after a manual selection has committed.
 	status, err := app.detectInitialStatus()
-	if err != nil || status.AppDir != detected {
+	if err != nil || status.AppDir != wantDetected {
 		t.Fatalf("delayed detection returned %+v: %v", status, err)
 	}
-	if got := app.operationOptions(false).AppDir; got != selected {
-		t.Fatalf("operation would target %q instead of %q", got, selected)
+	if got := app.operationOptions(false).AppDir; got != wantSelected {
+		t.Fatalf("operation would target %q instead of %q", got, wantSelected)
 	}
 }
 
