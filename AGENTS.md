@@ -2,12 +2,22 @@
 
 Regravity is a portable Windows tool for Google Antigravity. It provides interface translations, session metrics and quotas, a thinking-effort slider, Google account switching, and chat models from ChatGPT subscriptions and custom OpenAI-compatible services. Users can close Regravity after applying their settings.
 
+## How the parts fit together
+
+- `main.go` hands control to `internal/app`. With no arguments the executable opens the Wails setup window. The `apply`, `restore`, `status` and `locales` subcommands and `--version` run without a window. Builds with the `cli` tag drop the window. Both entry points call `internal/core`.
+- `internal/core` finds installations and reads `resources/app.asar`. It builds patch fragments from `assets/locales` and `assets/patches` and writes the patched archive through a staged file transaction. `status` reports the language and features found in the archive, not the values recorded at apply time.
+- `internal/models/bundle.go` packs `internal/models/runtime` into `dist/lsDefaults.js`, with `desktop.cjs` as the entry point. It also edits `dist/languageServer.js` and `dist/utils.js`. Each edit anchor must match exactly once, so a changed client fails loudly. The local bridge serves the selected ChatGPT and custom models and forwards other supported requests to Google. On Windows, the default Google account uses the original language server when the Orchestrator executor is inactive. A separate Google account or an active executor uses a prepared copy. WSL uses the original language server.
+- Provider state for each installation lives in `%LOCALAPPDATA%\Regravity\models\<install hash>`. The setup window reaches the running runtime through the loopback port and key in that folder's `control.json`. When Antigravity is closed or the file is missing, provider actions report the runtime as offline.
+- `internal/selfupdate` finds Regravity releases, verifies downloads, and replaces the executable. The Wails bindings in `internal/app/app_update.go` and the setup UI drive this flow.
+
 ## Where to make changes
 
-- The Wails GUI and the CLI live in `internal/app`. Both call `internal/core` for installation detection, status, apply, and restore. The setup window uses the static HTML, CSS, and JavaScript in `frontend/dist` directly. Edit provider controls in `accounts.js` there. The GUI build needs no npm step.
-- Antigravity translation dictionaries live in `assets/locales`, and its UI patch fragments in `assets/patches`. Regravity's own setup-window translations live in `frontend/dist`. Update the strings for the interface being changed. Add languages when requested.
-- `internal/models` bundles the provider runtime that executes inside Antigravity. Its CommonJS entry point is `internal/models/runtime/desktop.cjs`. Preserve the bundled license when changing vendored adapters.
-- `internal/selfupdate` handles Regravity release discovery, download verification, and executable replacement. The Wails bindings and setup UI drive this flow.
+- The setup window uses the static `index.html`, `app.js`, `accounts.js` (provider controls) and `style.css` in `frontend/dist`. No npm step is needed. `wails build` regenerates `frontend/wailsjs`. Commit those bindings when exported `App` methods change.
+- Setup-window labels are written in Simplified Chinese in markup and code, with English in `data-en` or the English key. Add each new label to every other setup language in `frontend/dist/setup-locales.js`, keyed by the English text. `TestSetupLanguageInBrowser` checks the provider controls.
+- Add provider errors and prompts to `frontend/dist/provider-diagnostics.js` under a stable message key. The setup window renders the message in its selected language, chat and native dialogs use the applied Antigravity language, and the sign-in callback page uses the browser language. Supply all 19 translations with matching named parameters. `internal/models/test/diagnostics.test.cjs` checks coverage and parameters.
+- Antigravity translations live in `assets/locales/<code>.json`, validated by `locale.schema.json`. Use `text` for exact strings, `patterns` for strings with runtime values, `inlineMessages` around preserved DOM nodes, and `menu` and `dialogs` for native UI. Labels for injected features live in `assets/patches/metrics-labels.json`, the slider fragment and `internal/models/fast-mode.js`. Update the strings for the interface being changed. Add languages when requested.
+- Plain `go build` and `go test` embed the JSON dictionaries directly. `build.ps1` packs them into `build/generated/locales.zip` and builds with the `packedlocales` tag.
+- Preserve `internal/models/runtime/vendor/LICENSE` when changing vendored adapters.
 
 ## Applying and restoring settings
 
@@ -23,12 +33,18 @@ Regravity is a portable Windows tool for Google Antigravity. It provides interfa
 - Custom services default to Chat Completions and can use Responses. Preserve model discovery and manual model IDs. For subscription models, an incomplete catalogue must preserve saved reasoning levels. An explicitly empty list clears them. Fast mode is separate from reasoning effort and is saved per account and model. Orchestrator execution with subscription models has its own opt-in.
 - Keep credentials in encrypted storage and out of logs. Use **Hide account details** for provider screenshots and check the visible content for personal paths, account names, and service URLs before publishing.
 
+## Self-update
+
+- The updater checks the download against `SHA256SUMS.txt`. It then runs the staged executable with `--version` and expects exactly `regravity <version>`. Next it swaps the executables, keeping a backup, and waits up to 30 seconds for the new window to signal readiness. Otherwise it restores the previous executable.
+- Keep the `--version` output format. Make sure every startup path reaches `UpdateWindowReady`, including a late backend attach.
+
 ## Build and verification
 
-- Build the portable GUI on Windows with `.\build.ps1 -Target gui`. The script reads `VERSION`, packs the dictionaries, embeds the icon and version resources, and writes `build/bin/regravity.exe`.
-- Run Go tests for the affected packages. Use `go test -count=1 ./...` for the full suite. The setup-window and injected UI regression tests in `internal/core` use Chromium. Set `ANTIGRAVITY_TEST_BROWSER` to its executable if automatic detection cannot find it.
+- Build the portable GUI on Windows with `.\build.ps1 -Target gui`. The script reads `VERSION`, syncs `productVersion` in `wails.json`, packs the dictionaries, embeds the icon and version resources, and writes `build/bin/regravity.exe`. It fails if the file version differs from `VERSION`. The default `all` target also writes the console build to `bin/regravity.exe`.
+- Run Go tests for the affected packages. Use `go test -count=1 ./...` for the full suite, which takes about a minute. The setup-window and injected UI regression tests in `internal/core` use Chrome or Edge. Set `ANTIGRAVITY_TEST_BROWSER` to a Chromium executable if automatic detection cannot find one. The metrics database test needs a Node.js version with `node:sqlite`. These tests skip when their tools are missing, so check `-v` output before reporting coverage.
 - For provider runtime changes, run `node --test internal/models/test/*.test.cjs` from the repository root. These tests cover discovery, account switching, chat, and tool calls with fixtures.
 - For an official archive round trip, set `ANTIGRAVITY_ASAR` to a clean official archive. For the provider round trip, also set `ANTIGRAVITY_TEST_SERVER` to the matching `resources/bin/language_server.exe`. Run the Go suite with those variables set. The tests work on temporary copies and skip the corresponding cases when the fixtures are absent.
+- `scripts/audit-ui.ps1` collects candidate UI strings from an installed client when adapting translations to a new version.
 
 ## Project documentation
 
@@ -36,4 +52,5 @@ Regravity is a portable Windows tool for Google Antigravity. It provides interfa
 - Write steps in the guide’s language. When the setup tool uses a different language, describe the control by its action or location and give the original label beside the screenshot if needed. Display compact screenshots and short command or build sections inline.
 - When shortening a guide, preserve its three disclaimer clauses on affiliation, trademark ownership, and scope of use.
 - The GitHub About description should identify the app, platform, and main uses in one short sentence.
+- `docs/external-models-research.zh-CN.md`, `docs/translation-audit-2.32.1.md` and `docs/translation-semantic-review-2.35.2/` are dated records of earlier investigations. Check the current code before relying on them, and do not update them for new releases.
 - For a release, update `VERSION` before building and review the commits since the previous tag. Write concise Chinese and English notes covering user-visible changes and upgrade steps. Upload `regravity.exe`, its `SHA256SUMS.txt`, and `RELEASE_NOTES.md`. Use the same UTF-8 notes file for the release description and the attachment. The updater uses the release page and its assets when the GitHub API rate-limits requests.
