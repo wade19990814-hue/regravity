@@ -322,7 +322,7 @@ verify(async () => {
   await click(localSwitch());
   await click(subscriptionSwitch());
   await click('modelSave');
-  await settle(2000);
+  await settle(1200);
   check('disabling the subscription keeps the account, executor preference and models',
     subscriptionSwitch().checked === false && state.accounts.length === 2 && state.executor && !state.runningExecutor && state.selectedModels.length === 2,true);
   check('custom model and its executor preference are restored independently',
@@ -341,7 +341,7 @@ verify(async () => {
   await click('closeModels'); await click('openModels');
   check('saved but missing models show an unconfirmed switch',localSwitch().indeterminate && el('serviceAccounts').textContent.includes('尚未生效'),true);
   check('saved selections can be retried without another edit',!hidden('modelApply') && !el('modelSave').disabled && el('modelSave').textContent === '重试并重启',true);
-  await click('modelSave'); await settle(1500);
+  await click('modelSave'); await settle(1200);
   check('retry registers the saved model and clears the mismatch',state.runningModels.includes('custom:custom-id') && !localSwitch().indeterminate && hidden('modelApply'),true);
   state.customServices[0].models.push({id:'draft-only',model:'second-model'});
   await click('modelRefresh');
@@ -354,7 +354,14 @@ verify(async () => {
   check('service removal skips the confirmation dialog',el('removeDialog').open,false);
   check('removal does not submit other settings or restart',actions.slice(beforeRemoval).join(','),'service-remove');
   check('both saved and draft models of the removed service disappear',
-    !localSwitch() && !el('serviceCatalogues').querySelector('input') && hidden('modelApply'),true);
+    !localSwitch() && !el('serviceCatalogues').querySelector('input'),true);
+  check('removing the last running custom executor keeps the retry available',
+    !state.customExecutor && state.runningCustomExecutor &&
+    !hidden('modelApply') && !el('modelSave').disabled && el('modelSave').textContent === '重试并重启',true);
+  await click('modelSave');
+  await settle(1200);
+  check('retry clears the running custom executor and its model',
+    !state.runningCustomExecutor && !state.runningModels.includes('custom:custom-id') && hidden('modelApply'),true);
   await click('addService');
   el('serviceName').value = 'Local'; el('serviceUrl').value = 'http://127.0.0.1:3425/v1';
   await click(el('serviceForm').querySelector('[type="submit"]'));

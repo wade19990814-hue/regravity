@@ -131,8 +131,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     return providerChanges.get(id) ?? providerDefault(id, customDraft);
   }
   function customExecutorOutOfSync() {
-    if (!online() || typeof state.customExecutor !== 'boolean') return false;
-    if (!state.customServices.some(service => hasSelectedModel(service))) return false;
+    if (!online() || state.customError || typeof state.customExecutor !== 'boolean') return false;
     const expected = state.customExecutor && state.customServices.some(s => !state.disabledProviders.includes(s.id) && hasSelectedModel(s));
     return expected !== !!state.runningCustomExecutor;
   }
