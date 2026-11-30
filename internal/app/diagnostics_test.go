@@ -62,10 +62,12 @@ func TestDiagnosticsOnlyExposeSafeRuntimeFields(t *testing.T) {
 	report := providerSummary(map[string]any{
 		"disabledProviders": []any{private}, "selectedModels": []any{private}, "runningModels": []any{private},
 		"warning": private, "accounts": []any{map[string]any{"subject": private}},
+		"runningExecutor": false, "runningCustomExecutor": true,
 		"customServices": []any{map[string]any{"id": private, "protocol": "responses", "baseUrl": private, "name": private}},
 	})
 	encoded, err := json.Marshal(report)
-	if err != nil || strings.Contains(string(encoded), private) || report["registeredModels"] != 1 || report["warning"] != true {
+	if err != nil || strings.Contains(string(encoded), private) || report["registeredModels"] != 1 || report["warning"] != true ||
+		report["runningExecutor"] != false || report["runningCustomExecutor"] != true {
 		t.Fatalf("unexpected diagnostic summary: %s, %v", encoded, err)
 	}
 	if _, found := report["bridgeReady"]; found {

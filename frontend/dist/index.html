@@ -144,6 +144,9 @@
             <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
           </section>
           <div id="serviceCatalogues"></div>
+          <label class="catalog-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
+          <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
+          <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
           <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
         </div>
         <div class="model-apply hidden" id="modelApply"><span id="pendingModel"></span><button class="btn btn-outline" id="modelDiscard" data-en="Cancel changes">取消更改</button><button class="btn btn-primary" id="modelSave" data-en="Apply and restart">应用并重启</button></div>

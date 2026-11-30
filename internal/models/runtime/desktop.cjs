@@ -27,10 +27,11 @@ let custom = [];
 let savedCustomIds = [];
 let disabledProviders = new Set();
 const subscriptionEnabled = () => !disabledProviders.has('chatgpt');
+const activeCustom = () => custom.filter(row => !disabledProviders.has(row.serviceId));
 const selectionKey = row => row.authType === 'custom' ? 'custom:' + row.id : row.model;
 const selectionKeys = () => connections().map(selectionKey);
 function connections() {
-  const rows = [...(subscriptionEnabled() ? active : []), ...custom.filter(row => !disabledProviders.has(row.serviceId))];
+  const rows = [...(subscriptionEnabled() ? active : []), ...activeCustom()];
   const used = new Set(rows.filter(row => row.authType !== 'custom').map(row => row.displayName || row.model));
   return rows.map(row => {
     if (row.authType !== 'custom') return row;
@@ -44,7 +45,11 @@ function connections() {
 }
 const instanceId = randomUUID();
 let google, googleMode, googleDeadline, onboarding = false, googleDelivery = '';
-let executor = false, runningExecutor = false, runningModels = [], runningGoogle, isWsl, warning = '';
+let executor = false, runningExecutor = false, customExecutor = false, runningCustomExecutor = false;
+let runningModels = [], runningGoogle, isWsl, warning = '';
+const subscriptionExecutorActive = () => executor && subscriptionEnabled() && active.length > 0;
+const customExecutorActive = () => customExecutor && activeCustom().length > 0;
+const executorMode = (sub, cust) => sub && cust ? 'all' : sub ? 'chatgpt' : cust ? 'custom' : '';
 let catalogueError = '', catalogueDiagnostic, bridgeReady = false;
 let warningDiagnostic;
 function warn(error) {
@@ -134,6 +139,7 @@ const ready = app.whenReady().then(async () => {
       }
       active = readSelection(Array.isArray(config) ? config : config.models);
       executor = config.executor === true;
+      customExecutor = config.customExecutor === true;
     }
   } catch { active = []; warn(providerError('selection_config')); }
   if (subscriptionEnabled() && active.length) {
@@ -204,7 +210,10 @@ async function manage(action, value, signal) {
     else if (action === 'select-models') {
       const selection = JSON.parse(value);
       const chosen = selectModels(Array.isArray(selection) ? selection : selection.models, available, active);
-      saveModels(chosen, chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true), selection.custom, selection.providerChanges);
+      const enableExecutor = chosen.length > 0 && (Array.isArray(selection) ? executor : selection.executor === true);
+      const enableCustomExecutor = Array.isArray(selection) || selection.customExecutor === undefined
+        ? customExecutor : selection.customExecutor === true;
+      saveModels(chosen, enableExecutor, selection.custom, selection.providerChanges, enableCustomExecutor);
       return restart();
     } else if (action === 'select') {
       const model = available.find(row => row.model === value);
@@ -223,7 +232,12 @@ async function manage(action, value, signal) {
   } finally { busy = false; }
 }
 async function restart() {
-  const target = {google: google?.selected(), models: selectionKeys(), executor: executor && subscriptionEnabled()};
+  const target = {
+    google: google?.selected(),
+    models: selectionKeys(),
+    executor: subscriptionExecutorActive(),
+    customExecutor: customExecutorActive(),
+  };
   const status = await view(false);
   setTimeout(() => { app.relaunch(); app.quit(); }, 250);
   return {...status, target};
@@ -271,15 +285,15 @@ async function view(withGoogle = true) {
   const reasoningChanged = customServices.some(service => !disabledProviders.has(service.id) && service.models.some(model =>
     loaded.has(model.id) && (loaded.get(model.id).defaultEffort !== model.defaultEffort ||
       JSON.stringify(loaded.get(model.id).reasoningEfforts) !== JSON.stringify(model.reasoningEfforts))));
-  return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
+  return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, runningCustomExecutor, customExecutor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
     canEditModelSettingsInBulk:true, reasoningChanged,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
 }
-function writeSelection(rows, enableExecutor, ids, disabled) {
-  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, custom:ids, disabledProviders:[...disabled]}));
+function writeSelection(rows, enableExecutor, ids, disabled, enableCustomExecutor = customExecutor) {
+  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]}));
   fs.renameSync(modelsFile + '.tmp', modelsFile);
 }
 function removeService(id) {
@@ -288,24 +302,28 @@ function removeService(id) {
   const modelIds = new Set(service.models.map(model => model.id));
   for (const row of custom) if (row.serviceId === id) modelIds.add(row.id);
   const retainedIds = savedCustomIds.filter(modelId => !modelIds.has(modelId));
+  const retainedCustom = custom.filter(row => row.serviceId !== id);
+  const nextCustomExecutor = customExecutor && retainedCustom.length > 0;
   const disabled = new Set(disabledProviders);
   const wasDisabled = disabled.delete(id);
-  if (wasDisabled || retainedIds.length !== savedCustomIds.length) {
+  if (wasDisabled || retainedIds.length !== savedCustomIds.length || nextCustomExecutor !== customExecutor) {
     // Drop references before deleting the registry entry that identifies their owner.
-    writeSelection(active, executor, retainedIds, disabled);
+    writeSelection(active, executor, retainedIds, disabled, nextCustomExecutor);
     try { services.remove(id); }
     catch (error) {
-      writeSelection(active, executor, savedCustomIds, disabledProviders);
+      writeSelection(active, executor, savedCustomIds, disabledProviders, customExecutor);
       throw error;
     }
   } else services.remove(id);
   savedCustomIds = retainedIds;
   disabledProviders = disabled;
-  custom = custom.filter(row => row.serviceId !== id);
+  custom = retainedCustom;
+  customExecutor = nextCustomExecutor;
 }
-function saveModels(rows, enableExecutor = executor && rows.length > 0, selectedCustom, providerChanges = {}) {
+function saveModels(rows, enableExecutor = executor && rows.length > 0, selectedCustom, providerChanges = {}, enableCustomExecutor = customExecutor) {
   const chosenCustom = selectedCustom === undefined ? custom : services.resolve(selectedCustom, savedCustomIds);
   const ids = selectedCustom === undefined ? savedCustomIds : selectedCustom;
+  const nextCustomExecutor = selectedCustom === undefined ? enableCustomExecutor : chosenCustom.length > 0 && enableCustomExecutor;
   const disabled = new Set(disabledProviders);
   const changes = Object.entries(providerChanges);
   const serviceIds = changes.some(([id]) => id !== 'chatgpt') ? new Set(services.list().map(service => service.id)) : new Set();
@@ -313,8 +331,9 @@ function saveModels(rows, enableExecutor = executor && rows.length > 0, selected
     if (typeof enabled !== 'boolean' || (id !== 'chatgpt' && !serviceIds.has(id))) throw providerError('service_changed');
     if (enabled) disabled.delete(id); else disabled.add(id);
   }
-  writeSelection(rows, enableExecutor, ids, disabled);
+  writeSelection(rows, enableExecutor, ids, disabled, nextCustomExecutor);
   executor = enableExecutor;
+  customExecutor = nextCustomExecutor;
   active = rows;
   custom = chosenCustom;
   savedCustomIds = ids;
@@ -416,12 +435,14 @@ function launch(original, wsl) {
   try {
     if (!google || (wsl && google.running !== 'desktop')) throw providerError('google_unavailable');
     runningGoogle = google.running;
-    runningExecutor = !wsl && executor && subscriptionEnabled() && bridgeReady;
+    runningExecutor = !wsl && subscriptionExecutorActive() && bridgeReady;
+    runningCustomExecutor = !wsl && customExecutorActive() && bridgeReady;
     if (wsl) return original;
-    return prepareServer(original, directory, runningGoogle, runningExecutor);
+    return prepareServer(original, directory, runningGoogle, executorMode(runningExecutor, runningCustomExecutor));
   } catch (error) {
     warn(error.diagnostic ? error : providerError('runtime_start', {detail:error.message}));
     runningExecutor = false;
+    runningCustomExecutor = false;
     if (google?.running !== 'desktop') {
       const choice = dialog.showMessageBoxSync({type:'warning', title:'Regravity', message:warning,
         detail:text('google_fallback', {path:directory}),

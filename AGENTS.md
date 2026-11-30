@@ -30,7 +30,7 @@ Regravity is a portable Windows tool for Google Antigravity. It provides interfa
 
 - Switching Google accounts restarts Antigravity and changes the credential store. Keep projects, conversations, and workspace settings shared. Switching ChatGPT accounts takes effect after confirmation without a restart. Route pending tool results back to the account that initiated the call.
 - ChatGPT and each custom service have independent switches. A new custom service starts disabled. Keep pending switch and model selections separate from the applied state so users can cancel or apply them together. Disabling a service retains its configuration and selections. Once applied, users can switch among selected models in chat.
-- Custom services default to Chat Completions and can use Responses. Preserve model discovery and manual model IDs. For subscription models, an incomplete catalogue must preserve saved reasoning levels. An explicitly empty list clears them. Fast mode is separate from reasoning effort and is saved per account and model. Orchestrator execution with subscription models has its own opt-in.
+- Custom services default to Chat Completions and can use Responses. Preserve model discovery and manual model IDs. For subscription models, an incomplete catalogue must preserve saved reasoning levels. An explicitly empty list clears them. Fast mode is separate from reasoning effort and is saved per account and model. Orchestrator execution has separate opt-ins for ChatGPT subscription models and custom service models.
 - Keep credentials in encrypted storage and out of logs. Use **Hide account details** for provider screenshots and check the visible content for personal paths, account names, and service URLs before publishing.
 
 ## Self-update

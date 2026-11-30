@@ -77,7 +77,7 @@ func providerSummary(state map[string]any) map[string]any {
 	result := map[string]any{"status": "online", "subscriptionEnabled": !disabled["chatgpt"], "customServices": custom,
 		"selectedSubscriptionModels": len(rows("selectedModels")), "selectedCustomModels": len(rows("selectedCustom")),
 		"registeredModels": len(rows("runningModels"))}
-	for _, field := range []string{"bridgeReady", "serviceReady", "connected", "sharing", "runningExecutor", "chatAccountsUnavailable"} {
+	for _, field := range []string{"bridgeReady", "serviceReady", "connected", "sharing", "runningExecutor", "runningCustomExecutor", "chatAccountsUnavailable"} {
 		if value, ok := state[field].(bool); ok {
 			result[field] = value
 		}

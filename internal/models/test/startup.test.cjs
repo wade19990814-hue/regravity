@@ -9,7 +9,7 @@ const {createRequire} = require('node:module');
 const official = 'https://daily-cloudcode-pa.googleapis.com';
 
 // Load the shipped entry point with isolated files and the host's startup APIs.
-function setup(t, {primary = true, controlError = false, consent = false, startBridge, fetch} = {}) {
+function setup(t, {primary = true, controlError = false, consent = false, startBridge, fetch, prepareServer} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-startup-'));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const resourcesPath = path.join(root,'resources');
@@ -33,6 +33,7 @@ function setup(t, {primary = true, controlError = false, consent = false, startB
   const deps = id => {
     if (id === 'electron') return electron;
     if (id === './bridge.cjs' && startBridge) return {startBridge};
+    if (id === './server.cjs' && prepareServer) return {prepareServer};
     if (id === './languageServer') return {getLsPort:() => 0};
     if (id === './control.cjs') return {startControl:async (_, cb) => {
       if (controlError) throw Error('fixture');
@@ -314,7 +315,7 @@ test('removing a selected service clears only its references and can be retried 
   const [first,second] = services.list();
   const ids = [first,second].map(row => row.models[0].id);
   const model = require('../runtime/model-selection.cjs').subscriptionModel({slug:'subscription'});
-  const config = {models:[model],executor:true,custom:ids,disabledProviders:[first.id]};
+  const config = {models:[model],executor:true,customExecutor:true,custom:ids,disabledProviders:[first.id]};
   const file = path.join(env.directory,'model.json'), registry = path.join(env.directory,'custom-services.json');
   fs.writeFileSync(file,JSON.stringify(config));
   const saved = JSON.parse(fs.readFileSync(file));
@@ -334,9 +335,137 @@ test('removing a selected service clears only its references and can be retried 
   assert.deepEqual(JSON.parse(fs.readFileSync(file)),{...saved,custom:[ids[1]],disabledProviders:[]});
   assert.deepEqual(connections().map(row => row.id),[model.id,ids[1]]);
   await remove(first.id);
-  await remove(second.id);
+  const lastRemoved = await remove(second.id);
+  assert.equal(lastRemoved.customExecutor,false);
+  assert.equal(JSON.parse(fs.readFileSync(file)).customExecutor,false);
   assert.deepEqual(connections().map(row => row.id),[model.id]);
   assert.deepEqual(JSON.parse(fs.readFileSync(registry)),[]);
+});
+
+test('subscription and custom Orchestrator executor switches operate independently', async t => {
+  const startBridge = async ({connections,onCatalogue}) => {
+    onCatalogue(connections(),'');
+    return {endpoint:'http://fixture.test'};
+  };
+  const modes = [];
+  const prepareServer = (original, _root, profile, mode) => {
+    modes.push({profile, mode});
+    return original + '#' + mode;
+  };
+  const launchWith = async (files) => {
+    const env = setup(t,{startBridge, prepareServer});
+    for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(env.directory,name),content);
+    env.start();
+    await env.host.endpoint(official,false);
+    env.host.launch('original.exe',false);
+    return {env, status:await env.action('status','delivery')};
+  };
+  const seed = setup(t);
+  const services = require('../runtime/custom-services.cjs').customServices(seed.directory);
+  services.configure({name:'Gateway',baseUrl:'http://localhost/v1'});
+  const [{id:serviceId}] = services.list();
+  services.addModel(serviceId,'exec-model');
+  const customId = services.list()[0].models[0].id;
+  const subModel = require('../runtime/model-selection.cjs').subscriptionModel({slug:'sub-model'});
+  const registry = fs.readFileSync(path.join(seed.directory,'custom-services.json'),'utf8');
+
+  // Custom executor only (no ChatGPT subscription models).
+  const customOnly = await launchWith({
+    'custom-services.json': registry,
+    'model.json': JSON.stringify({models:[], executor:false, customExecutor:true, custom:[customId], disabledProviders:[]}),
+  });
+  assert.equal(customOnly.status.runningExecutor,false);
+  assert.equal(customOnly.status.runningCustomExecutor,true);
+  assert.equal(customOnly.status.customExecutor,true);
+  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'custom'});
+
+  // Disabling the custom service keeps the preference while turning off runningCustomExecutor.
+  const pausedCustom = await customOnly.env.action('select-models',JSON.stringify({
+    models:[], custom:[customId], executor:false, customExecutor:true, providerChanges:{[serviceId]:false}
+  }));
+  assert.equal(pausedCustom.customExecutor,true);
+  assert.equal(pausedCustom.target.customExecutor,false);
+
+  // Both ChatGPT and custom executors active -> mode 'all'.
+  const both = await launchWith({
+    'custom-services.json': registry,
+    'model.json': JSON.stringify({models:[subModel], executor:true, customExecutor:true, custom:[customId], disabledProviders:[]}),
+  });
+  assert.equal(both.status.runningExecutor,true);
+  assert.equal(both.status.runningCustomExecutor,true);
+  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'all'});
+
+  // Turning off only ChatGPT leaves custom executor active ('custom').
+  const customWhileSubOff = await launchWith({
+    'custom-services.json': registry,
+    'model.json': JSON.stringify({models:[subModel], executor:true, customExecutor:true, custom:[customId], disabledProviders:['chatgpt']}),
+  });
+  assert.equal(customWhileSubOff.status.runningExecutor,false);
+  assert.equal(customWhileSubOff.status.runningCustomExecutor,true);
+  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'custom'});
+
+  // Turning off only the custom service leaves ChatGPT executor active ('chatgpt').
+  const subWhileCustomOff = await launchWith({
+    'custom-services.json': registry,
+    'model.json': JSON.stringify({models:[subModel], executor:true, customExecutor:true, custom:[customId], disabledProviders:[serviceId]}),
+  });
+  assert.equal(subWhileCustomOff.status.runningExecutor,true);
+  assert.equal(subWhileCustomOff.status.runningCustomExecutor,false);
+  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'chatgpt'});
+
+  // Unchecking all custom models clears customExecutor.
+  const cleared = await both.env.action('select-models',JSON.stringify({
+    models:[subModel.model], custom:[], executor:true, customExecutor:true
+  }));
+  assert.equal(cleared.customExecutor,false);
+  assert.equal(cleared.target.customExecutor,false);
+  assert.equal(cleared.target.executor,true);
+
+  // Neither executor enabled -> mode ''.
+  const neither = await launchWith({
+    'custom-services.json': registry,
+    'model.json': JSON.stringify({models:[subModel], executor:false, customExecutor:false, custom:[customId], disabledProviders:[]}),
+  });
+  assert.equal(neither.status.runningExecutor,false);
+  assert.equal(neither.status.runningCustomExecutor,false);
+  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:''});
+});
+
+test('prepareServer produces verified copies for all executor modes', {skip: !process.env.ANTIGRAVITY_TEST_SERVER}, t => {
+  const zlib = require('node:zlib');
+  const {prepareServer} = require('../runtime/server.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-server-'));
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}));
+  const original = process.env.ANTIGRAVITY_TEST_SERVER;
+  const local = 188558293, start = 188558330;
+  const readFilter = exe => {
+    const img = fs.readFileSync(exe);
+    const size = img.readUInt32LE(local + 18);
+    return zlib.inflateRawSync(img.subarray(start, start + size)).toString();
+  };
+  assert.equal(prepareServer(original, root, 'desktop', ''), original);
+  assert.equal(prepareServer(original, root, 'desktop', false), original);
+  const cases = [
+    ['chatgpt', 'f.modelId.startsWith("regravity-chatgpt-")'],
+    ['custom', 'f.modelId.startsWith("regravity-custom-")'],
+    ['all', 'f.modelId.startsWith("regravity-")'],
+  ];
+  for (const profile of ['desktop', 'deadbeef']) {
+    let previous = '';
+    for (const [mode, expected] of cases) {
+      const exe = prepareServer(original, root, profile, mode);
+      assert.notEqual(exe, original);
+      assert.equal(prepareServer(original, root, profile, mode), exe);
+      const src = readFilter(exe);
+      assert.equal(src.includes('b==="executor"&&' + expected), true);
+      if (previous) assert.equal(fs.existsSync(previous), false);
+      previous = exe;
+    }
+    const baseExe = prepareServer(original, root, profile, '');
+    assert.equal(fs.existsSync(previous), false);
+    if (profile === 'desktop') assert.equal(baseExe, original);
+    else assert.equal(readFilter(baseExe).includes('regravity-'), false);
+  }
 });
 test('WSL rejects private account selection before it is saved', async t => {
   const env = setup(t);

@@ -5,7 +5,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
   let tab = 'accounts', draft = null, confirmAction, loginAction;
-  let customDraft = null, executorDraft = null, editingService;
+  let customDraft = null, executorDraft = null, customExecutorDraft = null, editingService;
   const providerChanges = new Map();
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
@@ -130,6 +130,12 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function providerEnabled(id) {
     return providerChanges.get(id) ?? providerDefault(id, customDraft);
   }
+  function customExecutorOutOfSync() {
+    if (!online() || typeof state.customExecutor !== 'boolean') return false;
+    if (!state.customServices.some(service => hasSelectedModel(service))) return false;
+    const expected = state.customExecutor && state.customServices.some(s => !state.disabledProviders.includes(s.id) && hasSelectedModel(s));
+    return expected !== !!state.runningCustomExecutor;
+  }
   function providerOutOfSync(id) {
     if (!online() || !Array.isArray(state.runningModels)) return false;
     const enabled = !state.disabledProviders.includes(id);
@@ -137,7 +143,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       const expected = enabled ? state.selectedModels : [];
       const running = state.runningModels.filter(key => !key.startsWith('custom:'));
       return running.length !== expected.length || expected.some(key => !running.includes(key)) ||
-        (enabled && !!state.executor) !== !!state.runningExecutor;
+        (enabled && state.selectedModels.length > 0 && !!state.executor) !== !!state.runningExecutor;
     }
     const service = state.customServices.find(row => row.id === id);
     return service.models.some(model => state.runningModels.includes('custom:' + model.id) !==
@@ -205,9 +211,29 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     executor.checked = chosen.size > 0 && (executorDraft ?? !!state?.executor);
     const installedCustom = state?.selectedCustom || [];
     const selected = customDraft || new Set(installedCustom);
+    const supportsCustomExecutor = typeof state?.customExecutor === 'boolean';
+    const services = state?.customServices || [];
+    const hasCustomCatalog = services.length > 0 || installedCustom.length > 0;
+    const hasAnyCustom = services.some(service => hasSelectedModel(service, selected));
+    const hasEnabledCustom = services.some(service => providerEnabled(service.id) && hasSelectedModel(service, selected));
+    const customExecutor = el('customExecutor');
+    hide(el('customExecutorRow'), !supportsCustomExecutor || !hasCustomCatalog);
+    hide(el('customExecutorUpdateNote'), supportsCustomExecutor || !hasCustomCatalog);
+    el('customExecutorReapply').disabled = busy;
+    customExecutor.disabled = busy || !supportsCustomExecutor || !!state?.customError || !hasEnabledCustom;
+    customExecutor.checked = supportsCustomExecutor && hasAnyCustom && (customExecutorDraft ?? !!state?.customExecutor);
+    const customOutOfSync = customExecutorOutOfSync();
+    const customStatus = el('customExecutorStatus');
+    customStatus.textContent = customOutOfSync ? label('尚未生效','Not yet applied') : '';
+    hide(customStatus, !customStatus.textContent);
+    const smallContext = supportsCustomExecutor && customExecutor.checked && services.some(service =>
+      providerEnabled(service.id) && service.models.some(model =>
+        selected.has(model.id) && ((model.overrideContext ?? model.contextTokens ?? model.automaticContext ?? 8192) <= 8192)));
+    hide(el('customExecutorContextNote'), !smallContext);
     const draftChanged = providerChanges.size > 0 || chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
+      (supportsCustomExecutor && customExecutor.checked !== !!state?.customExecutor) ||
       selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
-    const retry = online() && (providerOutOfSync('chatgpt') || state.customServices.some(service => providerOutOfSync(service.id)));
+    const retry = online() && (providerOutOfSync('chatgpt') || state.customServices.some(service => providerOutOfSync(service.id)) || customOutOfSync);
     const settingsChanged = state?.contextChanged || state?.modelNamesChanged || state?.reasoningChanged;
     const pending = draftChanged || settingsChanged || retry;
     hide(el('modelApply'), !pending);
@@ -410,6 +436,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     dialog.showModal(); (showDisplay ? scopes : canBatch ? select : el('settingsReapply')).focus();
   }
   el('settingsReapply').onclick = () => { el('modelSettings').close(); run('enable'); };
+  el('customExecutorReapply').onclick = () => run('enable');
   el('settingsCancel').onclick = () => el('modelSettings').close();
   function editService(service) {
     editingService = service;
@@ -452,7 +479,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     syncChoice();
   }
   function render(value) {
-    if (!value) providerChanges.clear();
+    if (!value) { providerChanges.clear(); customExecutorDraft = null; }
     else if (!value.offline && !value.customError && Array.isArray(value.disabledProviders)) {
       const providers = new Set(['chatgpt',...value.customServices.map(service => service.id)]);
       if (customDraft) {
@@ -460,6 +487,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           if (!providers.has(service.id)) for (const model of service.models) customDraft.delete(model.id);
         }
       }
+      if (!value.customServices.length) customExecutorDraft = null;
       for (const id of providerChanges.keys()) {
         if (!providers.has(id)) providerChanges.delete(id);
       }
@@ -578,7 +606,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           const newProfile = target && result.instanceId && result.instanceId !== instanceId && result.runningGoogle === target.google;
           if (applying && newProfile && result.catalogueError) throw Error(errorText(result.catalogueDiagnostic || result.catalogueError));
           confirmed = !result.offline && (!restarting || (newProfile && (googleChange || (result.serviceReady &&
-            result.runningExecutor === target.executor && JSON.stringify(result.runningModels) === JSON.stringify(target.models)))));
+            result.runningExecutor === target.executor && result.runningCustomExecutor === target.customExecutor &&
+            JSON.stringify(result.runningModels) === JSON.stringify(target.models)))));
           if (confirmed && (action !== 'google-add-copy' || ['copied','failed'].includes(result.googleDelivery))) break;
           await wait(500);
         }
@@ -591,7 +620,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (!valid()) return;
       if (['switch','logout','select-models'].includes(action)) {
         draft = null; el('modelFilter').value = '';
-        if (applying) { customDraft = null; executorDraft = null; providerChanges.clear(); }
+        if (applying) { customDraft = null; executorDraft = null; customExecutorDraft = null; providerChanges.clear(); }
       }
       if (applying && tab === 'models' && result.sharing && !result.disabledProviders.includes('chatgpt') && !result.available.length) {
         render(result);
@@ -630,7 +659,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function toggle(open) {
     providerChanges.clear();
-    customDraft = null; executorDraft = null;
+    customDraft = null; executorDraft = null; customExecutorDraft = null;
     epoch++; busy = false; state = null; draft = null;
     el('modelFilter').value = '';
     el('managerMenu').open = false;
@@ -689,11 +718,12 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     }
   };
   el('executor').onchange = () => { executorDraft = el('executor').checked; syncChoice(); };
+  el('customExecutor').onchange = () => { customExecutorDraft = el('customExecutor').checked; syncChoice(); };
   el('modelDiscard').onclick = () => {
-    draft = null; customDraft = null; executorDraft = null; providerChanges.clear();
+    draft = null; customDraft = null; executorDraft = null; customExecutorDraft = null; providerChanges.clear();
     render(state); notice();
   };
-  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked, providerChanges:Object.fromEntries(providerChanges)}));
+  el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked, customExecutor:state.customError || typeof state.customExecutor !== 'boolean' ? undefined : el('customExecutor').checked, providerChanges:Object.fromEntries(providerChanges)}));
   return {
     statusChanged(st) {
       const changed = installation !== st?.AppDir;

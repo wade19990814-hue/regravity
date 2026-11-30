@@ -21,6 +21,8 @@ window.go = {app: {App: {
     installation.AccountModels = value;
     if (value && state.customServices.length) {
       state.canEditModelSettingsInBulk = true;
+      state.customExecutor ??= false;
+      state.runningCustomExecutor ??= false;
       for (const service of state.customServices) {
         for (const model of service.models) model.displayName ??= model.model;
       }
@@ -55,6 +57,7 @@ window.go = {app: {App: {
     if (action === 'service-remove') {
       check('one click removes the requested service',JSON.parse(value).id,'local');
       state.customServices = []; state.selectedCustom = [];
+      if (typeof state.customExecutor === 'boolean') state.customExecutor = false;
     }
     if (action === 'add') {
       check('ChatGPT copy choice reaches runtime', value, 'copy');
@@ -70,18 +73,24 @@ window.go = {app: {App: {
       state.available = available;
     }
     if (action === 'select-models' || action === 'google-add-copy') {
-      const selection = action === 'select-models' ? JSON.parse(value) : {models:state.selectedModels, executor:false};
+      const selection = action === 'select-models' ? JSON.parse(value) : {models:state.selectedModels, executor:false, customExecutor:state.customExecutor};
       const custom = selection.custom || state.selectedCustom;
       const disabled = new Set(state.disabledProviders);
       for (const [id,enabled] of Object.entries(selection.providerChanges || {})) {
         if (enabled) disabled.delete(id); else disabled.add(id);
       }
+      const hasCustomExecutor = typeof state.customExecutor === 'boolean';
+      const customExecSaved = hasCustomExecutor ? (custom.length > 0 && (selection.customExecutor === undefined ? state.customExecutor : !!selection.customExecutor)) : undefined;
+      const customExecRunning = hasCustomExecutor ? (customExecSaved && !disabled.has('local')) : undefined;
       const target = {google:action === 'google-add-copy' ? 'school' : 'desktop', executor:selection.executor && !disabled.has('chatgpt'),
+        ...(hasCustomExecutor ? {customExecutor:customExecRunning} : {}),
         models:[...(disabled.has('chatgpt') ? [] : selection.models),...(disabled.has('local') ? [] : custom.map(id => 'custom:'+id))]};
       if (action === 'google-add-copy') check('Google copy choice keeps account label', value, 'School');
       const onboarding = action === 'google-add-copy';
       setTimeout(() => Object.assign(state, {instanceId:action + actions.length, runningGoogle:target.google, runningModels:onboarding ? [] : target.models,
-        disabledProviders:[...disabled], runningExecutor:target.executor, executor:selection.executor, selectedModels:selection.models, selectedCustom:custom, available:[],
+        disabledProviders:[...disabled], runningExecutor:target.executor, executor:selection.executor,
+        ...(hasCustomExecutor ? {runningCustomExecutor:customExecRunning, customExecutor:customExecSaved} : {}),
+        selectedModels:selection.models, selectedCustom:custom, available:[],
         catalogueError:onboarding ? 'HTTP 401' : '', serviceReady:!onboarding, googleDelivery:onboarding ? 'copied' : ''}), 650);
       return structuredClone({...state, target});
     }
@@ -213,7 +222,11 @@ verify(async () => {
   await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
   check('old runtime offers to reapply settings', !hidden('settingsUpdateNote') && !hidden('settingsReapply'),true);
   check('old runtime keeps context settings available', el('settingsAdvanced').open && hidden('settingsDisplay'),true);
+  check('old runtime hides custom executor checkbox and shows a reapply hint',
+    hidden('customExecutorRow') && !hidden('customExecutorUpdateNote'), true);
   await click('settingsReapply');
+  check('updated runtime replaces the reapply hint with the custom executor checkbox',
+    hidden('customExecutorUpdateNote') && !hidden('customExecutorRow') && el('customExecutor').disabled && !el('customExecutor').checked, true);
   await click(el('serviceCatalogues').querySelector('input[value="custom-id"]'));
   await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
   const editRows = () => [...el('settingsRows').children];
@@ -279,19 +292,25 @@ verify(async () => {
   check('selection keeps earlier model hidden by filter and selected custom model', el('pendingModel').textContent.includes('3'), true);
   check('choosing alone does not apply', actions.includes('select-models'), false);
   await click('executor');
+  await click('customExecutor');
+  check('enabling custom executor warns when a selected custom model has a small context window',
+    !hidden('customExecutorContextNote'), true);
   await click('modelList');
-  check('refresh preserves the pending executor choice', el('executor').checked, true);
+  check('refresh preserves both pending executor choices', el('executor').checked && el('customExecutor').checked, true);
   await click('accountsTab');
   check('first model selected marks the new provider as pending',localSwitch().checked && el('serviceAccounts').textContent.includes('待启用'),true);
   await click(localSwitch());
   await click('modelsTab');
+  check('turning off the custom service disables custom executor while preserving its pending check',
+    el('customExecutor').disabled && el('customExecutor').checked && hidden('customExecutorContextNote'), true);
   await click('modelSave');
   check('old process cannot confirm applied models', el('modelStatus').textContent.includes('已应用模型'), false);
   await settle(1500);
   check('both models persisted in one operation', state.selectedModels.join(','), 'test-model-1,test-model-6');
   check('manual custom model shares the same apply operation',state.selectedCustom.join(','),'custom-id');
   check('batch apply sends one restart-capable operation', actions.filter(a => a === 'select-models' || a === 'restart').length, 1);
-  check('the refreshed executor choice was applied', state.executor, true);
+  check('the refreshed executor choices were applied independently',
+    state.executor === true && state.runningExecutor === true && state.customExecutor === true && state.runningCustomExecutor === false, true);
   check('turning off a custom service preserves its model selection and keeps subscription models running',
     JSON.stringify([state.disabledProviders,state.runningModels]), JSON.stringify([['local'],['test-model-1','test-model-6']]));
   check('catalog restored after restart', el('modelChoices').children.length, 8);
@@ -306,8 +325,18 @@ verify(async () => {
   await settle(2000);
   check('disabling the subscription keeps the account, executor preference and models',
     subscriptionSwitch().checked === false && state.accounts.length === 2 && state.executor && !state.runningExecutor && state.selectedModels.length === 2,true);
-  check('custom model is restored independently',state.runningModels.join(','),'custom:custom-id');
+  check('custom model and its executor preference are restored independently',
+    state.runningModels.join(',') === 'custom:custom-id' && state.customExecutor && state.runningCustomExecutor, true);
   check('the active provider no longer has a pending label',localSwitch().checked && !el('serviceAccounts').textContent.includes('待启用'),true);
+  state.runningCustomExecutor = false;
+  await click('modelRefresh');
+  check('custom executor mismatch does not duplicate not-yet-applied onto the custom service row',
+    !el('serviceAccounts').textContent.includes('尚未生效') && !hidden('modelApply') && el('modelSave').textContent === '重试并重启', true);
+  await click('modelsTab');
+  check('custom executor row displays the single not-yet-applied badge',
+    el('customExecutorStatus').textContent === '尚未生效', true);
+  state.runningCustomExecutor = true;
+  await click('accountsTab');
   state.runningModels = []; state.catalogueError = 'registration failed';
   await click('closeModels'); await click('openModels');
   check('saved but missing models show an unconfirmed switch',localSwitch().indeterminate && el('serviceAccounts').textContent.includes('尚未生效'),true);
