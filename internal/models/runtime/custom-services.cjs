@@ -11,6 +11,18 @@ const {contextTokensOf, CUSTOM_CONTEXT_TOKENS, MIN_CONTEXT_TOKENS, MAX_CONTEXT_T
 const validModel = id => typeof id === 'string' && id.length > 0 && id.length <= 256 && !/[\s\x00-\x1f]/u.test(id);
 const modelId = (service, model) => createHash('sha256').update(JSON.stringify([service,model])).digest('hex');
 
+function modelPresentation(service, model) {
+  const saved = Object.hasOwn(service.presentation || {}, model) ? service.presentation[model] : null;
+  const alias = typeof saved?.alias === 'string' ? saved.alias : '';
+  const showProvider = typeof saved?.showProvider === 'boolean' ? saved.showProvider : null;
+  const separator = model.indexOf('/');
+  const provider = separator > 0 && separator < model.length - 1 ? model.slice(0, separator) : '';
+  const name = alias || (provider ? model.slice(separator + 1) : model);
+  const displayName = provider && showProvider !== false ? provider + '/' + name
+    : showProvider === true ? name + ' · ' + service.name : name;
+  return {alias, showProvider, displayName};
+}
+
 function customServices(directory, encryption, send) {
   const file = path.join(directory, 'custom-services.json');
   function sendRequest(url, options) {
@@ -42,12 +54,13 @@ function customServices(directory, encryption, send) {
     return [...new Set([...service.catalogue,...service.manual])].map(model => ({
       id:modelId(service.id,model), model, serviceId:service.id, serviceName:service.name,
       authType:'custom', reasoningEfforts:[],
+      ...modelPresentation(service, model),
       contextTokens: contextTokensOf(service.overrides?.[model]) || contextTokensOf(service.windows?.[model]) || CUSTOM_CONTEXT_TOKENS
     }));
   }
   function list() {
     return read().map(s => ({id:s.id, name:s.name, baseUrl:s.baseUrl, protocol:s.protocol, hasKey:!!s.secret,
-      models:models(s).map(({id,model,contextTokens}) => ({id,model,contextTokens,
+      models:models(s).map(({id,model,contextTokens,alias,showProvider,displayName}) => ({id,model,contextTokens,alias,showProvider,displayName,
         automaticContext: contextTokensOf(s.windows?.[model]) || CUSTOM_CONTEXT_TOKENS,
         overrideContext: contextTokensOf(s.overrides?.[model])}))}));
   }
@@ -101,7 +114,7 @@ function customServices(directory, encryption, send) {
     service.windows = Object.fromEntries(service.catalogue.filter(model => windows.has(model)).map(model => [model,windows.get(model)]));
     save(rows);
   }
-  function addModel(id, value, context) {
+  function addModel(id, value, context, {alias, showProvider} = {}) {
     const model = value?.trim();
     if (!validModel(model)) throw Error('请输入有效的模型 ID。');
     const rows = read(), service = find(rows,id);
@@ -113,6 +126,16 @@ function customServices(directory, encryption, send) {
         if (!tokens) throw providerError('context_length', {params:{min:MIN_CONTEXT_TOKENS, max:MAX_CONTEXT_TOKENS}});
         service.overrides = {...service.overrides, [model]:tokens};
       }
+    }
+    if (alias !== undefined || showProvider !== undefined) {
+      const current = modelPresentation(service,model);
+      const name = alias === undefined ? current.alias : typeof alias === 'string' ? alias.trim() : null;
+      const show = showProvider === undefined ? current.showProvider : showProvider;
+      if (name === null || name.length > 80 || /[\x00-\x1f\x7f]/u.test(name) || (show !== null && typeof show !== 'boolean')) {
+        throw providerError('model_selection');
+      }
+      if (name || show !== null) service.presentation = {...service.presentation,[model]:{alias:name,showProvider:show}};
+      else if (service.presentation) delete service.presentation[model];
     }
     if (!service.catalogue.includes(model) && !service.manual.includes(model)) service.manual.push(model);
     save(rows);

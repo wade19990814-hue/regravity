@@ -173,6 +173,12 @@
     <form id="modelSettingsForm">
       <h3 id="modelSettingsTitle" data-en="Model settings">模型设置</h3>
       <label class="alias-field"><span data-en="Model">模型</span><select id="settingsModel"></select></label>
+      <label class="alias-field"><span data-en="Display name in Antigravity">Antigravity 中的显示名称</span><input id="settingsModelAlias" type="text" maxlength="80"></label>
+      <label class="alias-field"><span data-en="Provider label">供应商标识</span><select id="settingsModelProvider">
+        <option value="" data-en="Automatic">自动</option>
+        <option value="true" data-en="Show">显示</option>
+        <option value="false" data-en="Hide">隐藏</option>
+      </select></label>
       <label class="alias-field"><span data-en="Context window (tokens)">上下文长度（tokens）</span><input type="number" min="2" max="10000000" step="1" id="contextWindow"></label>
       <div class="modal-actions"><button type="button" class="row-action" id="settingsTest" data-en="Test model">测试模型</button><button type="button" class="btn btn-ghost" id="settingsCancel" data-en="Cancel">取消</button><button type="submit" class="btn btn-primary" data-en="Save">保存</button></div>
     </form>

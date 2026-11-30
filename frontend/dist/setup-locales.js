@@ -1,5 +1,9 @@
 const setupMessages = {
   "de": {
+    "Display name in Antigravity": "Anzeigename in Antigravity",
+    "Provider label": "Anbieterkennzeichnung",
+    "Show": "Anzeigen",
+    "Hide": "Ausblenden",
     "Copy redacted diagnostics": "Anonymisierte Diagnose kopieren",
     " · Off": " · Aus",
     "API base URL": "API-Basis-URL",
@@ -274,6 +278,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Auf diesem Gerät abgemeldet. Trennen Sie die Verbindung in den ChatGPT-Einstellungen, um den Zugriff zu widerrufen."
   },
   "es": {
+    "Display name in Antigravity": "Nombre visible en Antigravity",
+    "Provider label": "Etiqueta del proveedor",
+    "Show": "Mostrar",
+    "Hide": "Ocultar",
     "Copy redacted diagnostics": "Copiar diagnóstico anonimizado",
     " · Off": " · Desactivado",
     "API base URL": "URL base de la API",
@@ -548,6 +556,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Has cerrado sesión en este dispositivo. Para revocar el acceso, desconecta la cuenta en los ajustes de ChatGPT."
   },
   "fr": {
+    "Display name in Antigravity": "Nom affiché dans Antigravity",
+    "Provider label": "Libellé du fournisseur",
+    "Show": "Afficher",
+    "Hide": "Masquer",
     "Copy redacted diagnostics": "Copier le diagnostic anonymisé",
     " · Off": " · Désactivé",
     "API base URL": "URL de base de l’API",
@@ -822,6 +834,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Vous avez été déconnecté sur cet appareil. Pour révoquer l’accès, supprimez la connexion dans les réglages de ChatGPT."
   },
   "ja": {
+    "Display name in Antigravity": "Antigravity での表示名",
+    "Provider label": "プロバイダー表示",
+    "Show": "表示する",
+    "Hide": "非表示にする",
     "Copy redacted diagnostics": "個人情報を除いた診断情報をコピー",
     " · Off": " · 無効",
     "API base URL": "API のベース URL",
@@ -1096,6 +1112,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "この端末からログアウトしました。アクセスを取り消すには、ChatGPT の設定で接続を解除してください。"
   },
   "ko": {
+    "Display name in Antigravity": "Antigravity 표시 이름",
+    "Provider label": "제공업체 표시",
+    "Show": "표시",
+    "Hide": "숨기기",
     "Copy redacted diagnostics": "개인 정보를 제외한 진단 정보 복사",
     " · Off": " · 꺼짐",
     "API base URL": "API 기본 URL",
@@ -1370,6 +1390,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "이 기기에서 로그아웃했습니다. 액세스 권한을 취소하려면 ChatGPT 설정에서 연결을 해제하세요."
   },
   "pt-BR": {
+    "Display name in Antigravity": "Nome de exibição no Antigravity",
+    "Provider label": "Identificação do provedor",
+    "Show": "Mostrar",
+    "Hide": "Ocultar",
     "Copy redacted diagnostics": "Copiar diagnóstico anonimizado",
     " · Off": " · Desativado",
     "API base URL": "URL base da API",
@@ -1644,6 +1668,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Você saiu da conta neste dispositivo. Para revogar o acesso, desfaça a conexão nas configurações do ChatGPT."
   },
   "ru": {
+    "Display name in Antigravity": "Имя в Antigravity",
+    "Provider label": "Метка поставщика",
+    "Show": "Показывать",
+    "Hide": "Скрывать",
     "Copy redacted diagnostics": "Копировать обезличенную диагностику",
     " · Off": " · Выключено",
     "API base URL": "Базовый URL API",
@@ -1918,6 +1946,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Вы вышли из аккаунта на этом устройстве. Чтобы отозвать доступ, отключите подключение в настройках ChatGPT."
   },
   "tr": {
+    "Display name in Antigravity": "Antigravity’de görünen ad",
+    "Provider label": "Sağlayıcı etiketi",
+    "Show": "Göster",
+    "Hide": "Gizle",
     "Copy redacted diagnostics": "Anonim tanılama bilgilerini kopyala",
     " · Off": " · Kapalı",
     "API base URL": "API temel URL’si",
@@ -2192,6 +2224,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Bu cihazda oturum kapatıldı. Erişimi iptal etmek için ChatGPT ayarlarından bağlantıyı kaldırın."
   },
   "vi": {
+    "Display name in Antigravity": "Tên hiển thị trong Antigravity",
+    "Provider label": "Nhãn nhà cung cấp",
+    "Show": "Hiện",
+    "Hide": "Ẩn",
     "Copy redacted diagnostics": "Sao chép chẩn đoán đã ẩn thông tin cá nhân",
     " · Off": " · Đã tắt",
     "API base URL": "URL cơ sở của API",
@@ -2466,6 +2502,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Đã đăng xuất trên thiết bị này. Để thu hồi quyền truy cập, hãy ngắt kết nối trong phần cài đặt ChatGPT."
   },
   "zh-Hant": {
+    "Display name in Antigravity": "Antigravity 中的顯示名稱",
+    "Provider label": "供應商標示",
+    "Show": "顯示",
+    "Hide": "隱藏",
     "Copy redacted diagnostics": "複製已遮蔽個資的診斷資訊",
     " · Off": " · 已停用",
     "API base URL": "API 基底網址",
@@ -2740,6 +2780,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "已在此裝置登出。若要撤銷存取權限，請在 ChatGPT 設定中中斷連線。"
   },
   "it": {
+    "Display name in Antigravity": "Nome visualizzato in Antigravity",
+    "Provider label": "Etichetta del fornitore",
+    "Show": "Mostra",
+    "Hide": "Nascondi",
     "Copy redacted diagnostics": "Copia diagnostica anonimizzata",
     " · Off": " · Disattivato",
     "API base URL": "URL di base dell’API",
@@ -3014,6 +3058,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Hai eseguito la disconnessione su questo dispositivo. Per revocare l’accesso, scollega l’account nelle impostazioni di ChatGPT."
   },
   "ar": {
+    "Display name in Antigravity": "اسم العرض في Antigravity",
+    "Provider label": "وسم المزوّد",
+    "Show": "إظهار",
+    "Hide": "إخفاء",
     "Copy redacted diagnostics": "نسخ التشخيص دون بيانات شخصية",
     " · Off": " · متوقف",
     "API base URL": "عنوان URL الأساسي لواجهة API",
@@ -3288,6 +3336,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "تم تسجيل الخروج على هذا الجهاز. لإلغاء الوصول، أزِل الاتصال في إعدادات ChatGPT."
   },
   "id": {
+    "Display name in Antigravity": "Nama tampilan di Antigravity",
+    "Provider label": "Label penyedia",
+    "Show": "Tampilkan",
+    "Hide": "Sembunyikan",
     "Copy redacted diagnostics": "Salin diagnostik tanpa data pribadi",
     " · Off": " · Nonaktif",
     "API base URL": "URL dasar API",
@@ -3562,6 +3614,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Anda sudah keluar di perangkat ini. Untuk mencabut akses, putuskan sambungan di pengaturan ChatGPT."
   },
   "pl": {
+    "Display name in Antigravity": "Nazwa wyświetlana w Antigravity",
+    "Provider label": "Etykieta dostawcy",
+    "Show": "Pokaż",
+    "Hide": "Ukryj",
     "Copy redacted diagnostics": "Kopiuj zanonimizowaną diagnostykę",
     " · Off": " · Wyłączono",
     "API base URL": "Bazowy adres URL API",
@@ -3836,6 +3892,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Wylogowano na tym urządzeniu. Aby cofnąć dostęp, usuń połączenie w ustawieniach ChatGPT."
   },
   "cs": {
+    "Display name in Antigravity": "Zobrazený název v Antigravity",
+    "Provider label": "Označení poskytovatele",
+    "Show": "Zobrazit",
+    "Hide": "Skrýt",
     "Copy redacted diagnostics": "Kopírovat anonymizovanou diagnostiku",
     " · Off": " · Vypnuto",
     "API base URL": "Základní adresa URL API",
@@ -4110,6 +4170,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Na tomto zařízení jste se odhlásili. Chcete-li odebrat přístup, zrušte propojení v nastavení ChatGPT."
   },
   "hu": {
+    "Display name in Antigravity": "Megjelenített név az Antigravityben",
+    "Provider label": "Szolgáltató jelölése",
+    "Show": "Megjelenítés",
+    "Hide": "Elrejtés",
     "Copy redacted diagnostics": "Anonimizált diagnosztika másolása",
     " · Off": " · Kikapcsolva",
     "API base URL": "API alap-URL",
@@ -4384,6 +4448,10 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Kijelentkezett ezen az eszközön. A hozzáférés visszavonásához bontsa a kapcsolatot a ChatGPT beállításaiban."
   },
   "bg": {
+    "Display name in Antigravity": "Показвано име в Antigravity",
+    "Provider label": "Етикет на доставчика",
+    "Show": "Показване",
+    "Hide": "Скриване",
     "Copy redacted diagnostics": "Копиране на обезличена диагностика",
     " · Off": " · Изключено",
     "API base URL": "Основен URL адрес на API",

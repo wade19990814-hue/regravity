@@ -240,6 +240,47 @@ test('subscription and custom provider toggles survive restart and retain select
   assert.deepEqual(resumed.target.models,[model.model,localKeys[0]]);
   assert.equal(resumed.target.executor,true);
 });
+
+test('custom names are applied to the native catalogue without changing model identities', async t => {
+  const {customServices} = require('../runtime/custom-services.cjs');
+  const {injectCatalogue, SlotTable, groupId} = require('../runtime/vendor/native-models.cjs');
+  const catalogues = [];
+  const startBridge = async ({connections,onCatalogue}) => {
+    const rows = connections();
+    const {catalogue} = injectCatalogue({models:{}},rows,new SlotTable());
+    catalogues.push(Object.fromEntries(rows.map(row => [row.model,catalogue.models[groupId(row)].displayName])));
+    onCatalogue(rows,'',catalogue);
+    return {endpoint:'http://fixture.test'};
+  };
+  const env = setup(t,{startBridge});
+  const store = customServices(env.directory);
+  store.configure({name:'Gateway',baseUrl:'http://localhost/v1'});
+  const [{id}] = store.list();
+  for (const model of ['openai/sol','codex/sol','local']) store.addModel(id,model);
+  const ids = store.list()[0].models.map(row => row.id);
+  fs.writeFileSync(path.join(env.directory,'model.json'),JSON.stringify({models:[],custom:ids}));
+  env.start();
+  await env.host.endpoint(official,false);
+  assert.deepEqual(catalogues[0],{'openai/sol':'openai/sol','codex/sol':'codex/sol',local:'local'});
+
+  const rename = (model, alias, showProvider) => env.action('service-model',JSON.stringify({id,model,alias,showProvider}));
+  const pending = await rename('openai/sol','Sol',false);
+  assert.equal(pending.modelNamesChanged,true);
+  assert.equal(pending.customServices[0].models.find(row => row.model === 'openai/sol').displayName,'Sol');
+  await rename('codex/sol','Sol',false);
+  await rename('local','Local model',true);
+  assert.deepEqual((await env.action('select-models',JSON.stringify({models:[],custom:ids}))).target.models,ids.map(id => 'custom:' + id));
+
+  const next = setup(t,{startBridge});
+  for (const file of ['model.json','custom-services.json']) fs.copyFileSync(path.join(env.directory,file),path.join(next.directory,file));
+  next.start();
+  await next.host.endpoint(official,false);
+  assert.deepEqual(catalogues[1],{'openai/sol':'Sol','codex/sol':'Sol · 2',local:'Local model · Gateway'});
+  assert.equal((await next.action('status','delivery')).modelNamesChanged,false);
+  const reset = await next.action('service-model',JSON.stringify({id,model:'openai/sol',alias:'',showProvider:null}));
+  assert.equal(reset.customServices[0].models.find(row => row.model === 'openai/sol').displayName,'openai/sol');
+});
+
 test('removing a selected service clears only its references and can be retried after a write failure', async t => {
   let connections;
   const env = setup(t,{startBridge:async bridge => {

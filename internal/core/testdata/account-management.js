@@ -30,8 +30,9 @@ window.go = {app: {App: {
     }
     if (action === 'service-model') {
       const input = JSON.parse(value), models = state.customServices[0].models;
-      if (!models.length) models.push({id:'custom-id',model:input.model,automaticContext:8192});
+      if (!models.length) models.push({id:'custom-id',model:input.model,displayName:input.model,alias:'',showProvider:null,automaticContext:8192});
       if ('contextTokens' in input) models[0].overrideContext = input.contextTokens;
+      if ('alias' in input) Object.assign(models[0],{alias:input.alias,showProvider:input.showProvider,displayName:input.alias || input.model});
     }
     if (action === 'service-test') {
       return structuredClone({...state, tested:{chat:true, tools:false, detail:'模型未调用测试工具。', diagnostic:toolTestDiagnostic}});
@@ -197,13 +198,20 @@ verify(async () => {
   await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
   check('per-model editor shows automatic window',el('contextWindow').placeholder.includes('8192'),true);
   el('contextWindow').value = '4096';
+  el('settingsModelAlias').value = 'My model';
+  el('settingsModelProvider').value = 'false';
   await click(el('modelSettingsForm').querySelector('[type=submit]'));
   check('manual window saved for the chosen model',state.customServices[0].models[0].overrideContext,4096);
+  check('model settings save the alias and provider choice',JSON.stringify([state.customServices[0].models[0].alias,state.customServices[0].models[0].showProvider]),JSON.stringify(['My model',false]));
+  const renamed = el('serviceCatalogues').querySelector('.model-chip');
+  check('the setup window shows the friendly name',renamed.textContent.includes('My model'),true);
+  check('the original model ID is visible in the tooltip',renamed.title,'manual-model');
   const language = el('setupLanguage');
   language.value = 'en';
   language.dispatchEvent(new Event('change'));
   const runToolTest = async () => {
     el('serviceCatalogues').querySelector('.service-manual button:last-child').click();
+    check('the editor loads the saved alias and provider choice',el('settingsModelAlias').value + '/' + el('settingsModelProvider').value,'My model/false');
     el('settingsTest').click();
     await Promise.resolve();
     return el('modelStatus').textContent;

@@ -208,10 +208,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const draftChanged = providerChanges.size > 0 || chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
       selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
     const retry = online() && (providerOutOfSync('chatgpt') || state.customServices.some(service => providerOutOfSync(service.id)));
-    const pending = draftChanged || state?.contextChanged || retry;
+    const settingsChanged = state?.contextChanged || state?.modelNamesChanged;
+    const pending = draftChanged || settingsChanged || retry;
     hide(el('modelApply'), !pending);
     el('pendingModel').textContent = providerChanges.size ? label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size :
-      retry && !draftChanged ? label('尚未生效','Not yet applied') : pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
+      (retry || settingsChanged) && !draftChanged ? label('尚未生效','Not yet applied') : pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
     el('modelSave').textContent = retry && !draftChanged ? label('重试并重启','Retry and restart') : label('应用并重启','Apply and restart');
     el('modelDiscard').disabled = busy || !draftChanged;
     const needsModel = state?.customServices?.some(service => providerChanges.get(service.id) === true && !hasSelectedModel(service, customDraft));
@@ -280,7 +281,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       head.append(heading,actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
       const list = element('div','model-chips');
       list.setAttribute('role','group'); list.setAttribute('aria-label',name);
-      list.append(...s.models.map((m,i) => modelChip(m.id,modelName(m.model,i),true,false,() => { heading.textContent = name + providerSuffix(s.id); })));
+      list.append(...s.models.map((m,i) => {
+        const chip = modelChip(m.id,modelName(m.displayName || m.model,i),true,false,() => { heading.textContent = name + providerSuffix(s.id); });
+        if (!privacy.checked && m.displayName && m.displayName !== m.model) chip.title = m.model;
+        return chip;
+      }));
       const bulk = element('div','model-bulk');
       bulkButtons(bulk,list);
       const form = element('form','service-manual'), input = document.createElement('input');
@@ -316,17 +321,30 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function openModelSettings(service) {
     const dialog = el('modelSettings'), select = el('settingsModel'), input = el('contextWindow');
+    const alias = el('settingsModelAlias'), provider = el('settingsModelProvider');
     select.replaceChildren(...service.models.map((m,i) => new Option(modelName(m.model,i),m.id)));
     const model = () => service.models[select.selectedIndex];
     select.onchange = () => {
       input.value = model().overrideContext ?? '';
       input.placeholder = label('自动','Automatic') + ' · ' + model().automaticContext;
+      const showNaming = !privacy.checked && 'displayName' in model();
+      hide(alias.closest('label'), !showNaming);
+      hide(provider.closest('label'), !showNaming);
+      alias.disabled = provider.disabled = !showNaming;
+      alias.value = showNaming ? model().alias ?? '' : '';
+      alias.placeholder = label('自动','Automatic');
+      provider.value = model().showProvider == null ? '' : String(model().showProvider);
     };
     select.onchange();
     el('settingsTest').onclick = () => { dialog.close(); run('service-test',JSON.stringify({id:model().id})); };
     el('modelSettingsForm').onsubmit = event => {
       event.preventDefault(); dialog.close();
-      run('service-model',JSON.stringify({id:service.id,model:model().model,contextTokens:input.value ? input.valueAsNumber : null}));
+      const settings = {id:service.id,model:model().model,contextTokens:input.value ? input.valueAsNumber : null};
+      if (!alias.disabled) {
+        settings.alias = alias.value.trim();
+        settings.showProvider = provider.value === '' ? null : provider.value === 'true';
+      }
+      run('service-model',JSON.stringify(settings));
     };
     dialog.showModal(); select.focus();
   }

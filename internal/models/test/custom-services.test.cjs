@@ -18,6 +18,7 @@ test('same model ID on two services retains separate routes, selections and cred
     assert.equal(options.headers['user-agent'],'Regravity');
     assert.equal(options.headers.authorization,url.startsWith('https://one.test/') ? 'Bearer one-key' : 'Bearer two-key');
     if (url.endsWith('/models')) return Response.json({data:[{id:'sample'}]});
+    assert.equal(JSON.parse(options.body).model,'sample');
     const event = url.endsWith('/responses') ? {type:'response.completed',response:{status:'completed',output:[]}} :
       {choices:[{index:0,delta:{content:'OK'},finish_reason:'stop'}]};
     return new Response('data: '+JSON.stringify(event)+'\n\n');
@@ -28,12 +29,14 @@ test('same model ID on two services retains separate routes, selections and cred
   const [one,two] = store.list();
   assert.equal(one.protocol,'chat');
   await store.fetchModels(one.id,[]);
+  store.addModel(one.id,'sample',undefined,{alias:'Friendly name',showProvider:true});
   store.addModel(two.id,'sample');
   const services = store.list(), ids = services.map(s => s.models[0].id);
   assert.notEqual(ids[0],ids[1]);
   assert.doesNotMatch(JSON.stringify(services),/one-key|two-key|secret/);
   const reopened = customServices(dir,encryption,send);
   const rows = reopened.resolve(ids);
+  assert.equal(rows[0].displayName,'Friendly name · One');
   for (const row of rows) {
     assert.equal(resolveVariant(groupId(row),rows).connectionId,row.id);
     await reopened.generate(row,{contents:[{role:'user',parts:[{text:'hello'}]}]},undefined,() => {});

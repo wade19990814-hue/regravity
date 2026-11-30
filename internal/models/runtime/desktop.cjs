@@ -31,9 +31,16 @@ const selectionKey = row => row.authType === 'custom' ? 'custom:' + row.id : row
 const selectionKeys = () => connections().map(selectionKey);
 function connections() {
   const rows = [...(subscriptionEnabled() ? active : []), ...custom.filter(row => !disabledProviders.has(row.serviceId))];
-  return rows.map(row => row.authType === 'custom' && rows.some(other => other.id !== row.id &&
-    (other.model === row.model || (other.displayName || other.model) === row.model))
-    ? {...row, displayName:row.model + ' · ' + row.serviceName} : row);
+  const used = new Set(rows.filter(row => row.authType !== 'custom').map(row => row.displayName || row.model));
+  return rows.map(row => {
+    if (row.authType !== 'custom') return row;
+    const duplicate = rows.some(other => other !== row && (other.displayName || other.model) === row.displayName);
+    const base = duplicate && row.showProvider === null && !row.alias ? row.displayName + ' · ' + row.serviceName : row.displayName;
+    let displayName = base;
+    for (let number = 2; used.has(displayName); number++) displayName = base + ' · ' + number;
+    used.add(displayName);
+    return {...row, displayName};
+  });
 }
 const instanceId = randomUUID();
 let google, googleMode, googleDeadline, onboarding = false, googleDelivery = '';
@@ -153,7 +160,7 @@ async function manage(action, value, signal) {
       if (action === 'service-save') services.configure(input);
       else if (action === 'service-remove') removeService(input.id);
       else if (action === 'service-list') await services.fetchModels(input.id,savedCustomIds,requestSignal);
-      else if (action === 'service-model') services.addModel(input.id,input.model,input.contextTokens);
+      else if (action === 'service-model') services.addModel(input.id,input.model,input.contextTokens,input);
       else if (action === 'service-test') {
         const tested = await testModel(services,input.id,requestSignal);
         return {...await view(false),tested};
@@ -255,11 +262,13 @@ async function view(withGoogle = true) {
   let customServices = [], customError = '';
   try { customServices = services.list(); }
   catch (error) { customError = error.message; }
-  const loadedContext = new Map(custom.map(row => [row.id,row.contextTokens]));
+  const loaded = new Map(custom.map(row => [row.id,row]));
   const contextChanged = customServices.some(service => service.models.some(model =>
-    loadedContext.has(model.id) && loadedContext.get(model.id) !== model.contextTokens));
+    loaded.has(model.id) && loaded.get(model.id).contextTokens !== model.contextTokens));
+  const modelNamesChanged = customServices.some(service => !disabledProviders.has(service.id) && service.models.some(model =>
+    loaded.has(model.id) && ['alias','showProvider','displayName'].some(key => loaded.get(model.id)[key] !== model[key])));
   return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
-    customServices, customError, contextChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
+    customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
