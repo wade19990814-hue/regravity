@@ -5,20 +5,22 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {customServices} = require('../runtime/custom-services.cjs');
-const {groupId, resolveVariant} = require('../runtime/vendor/native-models.cjs');
+const {groupId, injectCatalogue, resolveVariant, SlotTable} = require('../runtime/vendor/native-models.cjs');
 
 test('same model ID on two services retains separate routes, selections and credentials after restart', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'regravity-custom-'));
   t.after(() => fs.rmSync(dir,{recursive:true,force:true}));
   const encryption = {encryptString:s => Buffer.from(s),decryptString:b => b.toString()};
-  const urls = [];
+  const urls = [], submittedEfforts = [];
   const send = async (url,options) => {
     urls.push(url);
     assert.equal(options.redirect,'error');
     assert.equal(options.headers['user-agent'],'Regravity');
     assert.equal(options.headers.authorization,url.startsWith('https://one.test/') ? 'Bearer one-key' : 'Bearer two-key');
-    if (url.endsWith('/models')) return Response.json({data:[{id:'sample'}]});
-    assert.equal(JSON.parse(options.body).model,'sample');
+    if (url.endsWith('/models')) return Response.json({data:[{id:'sample', default_reasoning_level:'max', capabilities:{reasoning:{effort:['low','max']}}}]});
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.model,'sample');
+    submittedEfforts.push(url.endsWith('/responses') ? payload.reasoning?.effort : payload.reasoning_effort);
     const event = url.endsWith('/responses') ? {type:'response.completed',response:{status:'completed',output:[]}} :
       {choices:[{index:0,delta:{content:'OK'},finish_reason:'stop'}]};
     return new Response('data: '+JSON.stringify(event)+'\n\n');
@@ -37,11 +39,25 @@ test('same model ID on two services retains separate routes, selections and cred
   const reopened = customServices(dir,encryption,send);
   const rows = reopened.resolve(ids);
   assert.equal(rows[0].displayName,'Friendly name · One');
-  for (const row of rows) {
-    assert.equal(resolveVariant(groupId(row),rows).connectionId,row.id);
-    await reopened.generate(row,{contents:[{role:'user',parts:[{text:'hello'}]}]},undefined,() => {});
+  const slots = new SlotTable();
+  const legacy = injectCatalogue({}, rows.map(row => ({...row, reasoningEfforts:[]})), slots).catalogue;
+  const catalogue = injectCatalogue({}, rows, slots).catalogue;
+  const [first, second] = rows.map(groupId);
+  assert.deepEqual(catalogue.groupedModels[first].supportedThinkingLevels.map(level => level.thinkingSuffix), ['low','max']);
+  assert.deepEqual(catalogue.groupedModels[second].supportedThinkingLevels.map(level => level.thinkingSuffix), ['low','medium','high']);
+  for (const [id,level] of [[first,'max'],[second,'medium']]) {
+    assert.equal(catalogue.groupedModels[id].defaultThinkingSuffix,level);
+    assert.equal(catalogue.models[id+'-'+level].model,legacy.models[id].model);
+    assert.equal(resolveVariant(id+'-default',rows).effort,level);
   }
-  assert.deepEqual(urls,['https://one.test/v1/models','https://one.test/v1/chat/completions','https://two.test/v1/responses']);
+  const chatURL = 'https://one.test/v1/chat/completions', responsesURL = 'https://two.test/v1/responses';
+  for (const model of [first,first+'-low',second,second+'-high']) {
+    const variant = resolveVariant(model, rows);
+    const row = rows.find(candidate => candidate.id === variant.connectionId);
+    await reopened.generate(row,{contents:[{role:'user',parts:[{text:'hello'}]}]},undefined,() => {},variant.effort);
+  }
+  assert.deepEqual(urls,['https://one.test/v1/models',chatURL,chatURL,responsesURL,responsesURL]);
+  assert.deepEqual(submittedEfforts,['max','low','medium','high']);
   reopened.remove(one.id);
   assert.deepEqual(reopened.list(),[services[1]]);
   assert.throws(() => reopened.resolve(ids),{code:"model_selection"});
@@ -50,7 +66,8 @@ test('same model ID on two services retains separate routes, selections and cred
 test('reported and manual context windows survive refresh and legacy models use a small default', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'regravity-window-'));
   t.after(() => fs.rmSync(dir,{recursive:true,force:true}));
-  const store = customServices(dir,{},async () => Response.json({data:[{id:'small',context_length:4096}]}));
+  let record = {id:'small',context_length:4096,supported_reasoning_levels:[]};
+  const store = customServices(dir,{},async () => Response.json({data:[record]}));
   store.configure({name:'Local',baseUrl:'http://localhost/v1'});
   const [{id}] = store.list();
   store.addModel(id,'legacy');
@@ -58,9 +75,12 @@ test('reported and manual context windows survive refresh and legacy models use 
   const models = () => new Map(store.list()[0].models.map(m => [m.model,m]));
   assert.equal(models().get('legacy').contextTokens,8192);
   assert.equal(models().get('small').contextTokens,4096);
+  assert.deepEqual(models().get('small').reasoningEfforts,[]);
   store.addModel(id,'small',3072);
+  record = {id:'small'};
   await store.fetchModels(id,[]);
   assert.equal(models().get('small').contextTokens,3072);
+  assert.deepEqual(models().get('small').reasoningEfforts,[]);
   store.addModel(id,'small',null);
   const [row] = store.resolve([models().get('small').id]);
   const variant = resolveVariant(groupId(row),[row]);

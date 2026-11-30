@@ -384,6 +384,25 @@ body:has(#accountPrivacy:checked) :is(#googleAlias, #serviceName, #serviceUrl, .
 .manager-gate button { margin-top: 10px; }
 .alias-field { display: grid; gap: 5px; margin-top: 16px; }
 .alias-field input, .alias-field select, .service-manual input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; width: 100%; }
+dialog.model-settings { width: min(720px, 94vw); }
+.model-settings-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.model-settings-provider { display: flex; align-items: center; gap: 2px; padding-inline-start: 6px; }
+.model-settings-provider span { margin-inline-end: 4px; }
+.model-settings-tools select, .model-settings-row input, .model-settings-row select {
+  min-width: 0; max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--surface); color: var(--ink);
+}
+.model-settings-columns, .model-settings-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.55fr);
+  align-items: center; gap: 8px; padding: 6px;
+}
+.model-settings-columns { font-size: 13px; color: var(--secondary); }
+.model-settings-list { max-height: 38vh; overflow-y: auto; }
+.model-settings-row { border-top: 1px solid var(--line); }
+.model-settings-row bdi { overflow-wrap: anywhere; }
+#settingsAdvanced { margin-top: 14px; }
+#settingsAdvanced summary { cursor: pointer; }
+#settingsTest { margin-top: 6px; }
 #serviceCatalogues { display: grid; gap: 20px; }
 #serviceCatalogues:empty { display: none; }
 .service-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }

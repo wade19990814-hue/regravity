@@ -241,7 +241,7 @@ function agMountEffortSliders(labels) {
               :host([data-dragging]) {--travel-time:85ms}
               :host([data-dragging]) :is(input,.handle) {cursor:grabbing}
               input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; touch-action:none}
-              .rail:has(input:focus-visible:not([data-pointer-focus])) .handle {outline:2px solid currentColor; outline-offset:2px}
+              .control:has(input:focus-visible:not([data-pointer-focus])) header label {text-decoration:underline; text-underline-offset:3px}
               @media(prefers-reduced-motion:reduce){.fill,.handle,.aurora,.marks {transition:none}}
               @media(forced-colors:active){input {opacity:1} .track {display:none} :host output {color:CanvasText}}
             </style><div class="control"><header><label for="effort"></label><output for="effort"></output></header>

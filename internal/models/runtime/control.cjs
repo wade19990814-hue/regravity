@@ -22,7 +22,7 @@ async function startControl(directory, manage) {
       const chunks = [];
       for await (const chunk of req) {
         chunks.push(chunk); length += chunk.length;
-        if (length > 128 * 1024) throw Error('Invalid account request.');
+        if (length > 2 * 1024 * 1024) throw Error('Invalid account request.');
       }
       const { action, value } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
       const cancel = new AbortController();

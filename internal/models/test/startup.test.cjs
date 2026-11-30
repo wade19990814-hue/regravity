@@ -241,44 +241,63 @@ test('subscription and custom provider toggles survive restart and retain select
   assert.equal(resumed.target.executor,true);
 });
 
-test('custom names are applied to the native catalogue without changing model identities', async t => {
+test('custom model names are saved in one batch and applied without changing model identities', async t => {
   const {customServices} = require('../runtime/custom-services.cjs');
-  const {injectCatalogue, SlotTable, groupId} = require('../runtime/vendor/native-models.cjs');
-  const catalogues = [];
-  const startBridge = async ({connections,onCatalogue}) => {
+  const {injectCatalogue, SlotTable, groupId, resolveVariant} = require('../runtime/vendor/native-models.cjs');
+  const catalogues = [], requests = [];
+  let sendFromPicker;
+  const startBridge = async ({connections,onCatalogue,generate}) => {
     const rows = connections();
     const {catalogue} = injectCatalogue({models:{}},rows,new SlotTable());
-    catalogues.push(Object.fromEntries(rows.map(row => [row.model,catalogue.models[groupId(row)].displayName])));
+    catalogues.push(Object.fromEntries(rows.map(row => [row.model,catalogue.groupedModels[groupId(row)].displayName])));
+    sendFromPicker = (row, effort) => {
+      const variant = resolveVariant(groupId(row) + '-' + effort, rows);
+      return generate(row,{contents:[{role:'user',parts:[{text:'hello'}]}]},variant.effort,undefined,() => {});
+    };
     onCatalogue(rows,'',catalogue);
     return {endpoint:'http://fixture.test'};
   };
-  const env = setup(t,{startBridge});
+  const env = setup(t,{startBridge,fetch:async (url,options) => {
+    if (url.endsWith('/models')) return Response.json({data:[{id:'openai/gpt-6.2-sol',supported_reasoning_levels:[{effort:'high'}]}]});
+    requests.push(JSON.parse(options.body));
+    return new Response('data: '+JSON.stringify({choices:[{index:0,delta:{content:'OK'},finish_reason:'stop'}]})+'\n\n');
+  }});
   const store = customServices(env.directory);
   store.configure({name:'Gateway',baseUrl:'http://localhost/v1'});
   const [{id}] = store.list();
-  for (const model of ['openai/sol','codex/sol','local']) store.addModel(id,model);
+  for (const model of ['openai/gpt-6.2-sol','codex/sol','local']) store.addModel(id,model);
   const ids = store.list()[0].models.map(row => row.id);
   fs.writeFileSync(path.join(env.directory,'model.json'),JSON.stringify({models:[],custom:ids}));
   env.start();
   await env.host.endpoint(official,false);
-  assert.deepEqual(catalogues[0],{'openai/sol':'openai/sol','codex/sol':'codex/sol',local:'local'});
+  assert.deepEqual(catalogues[0],{'openai/gpt-6.2-sol':'openai/gpt-6.2-sol','codex/sol':'codex/sol',local:'local'});
+  const [openai] = store.resolve(ids);
+  await sendFromPicker(openai,'xhigh');
+  assert.equal(requests[0].model,'openai/gpt-6.2-sol');
+  assert.equal(requests[0].reasoning_effort,'xhigh');
+  assert.equal((await env.action('service-list',JSON.stringify({id}))).reasoningChanged,true);
 
-  const rename = (model, alias, showProvider) => env.action('service-model',JSON.stringify({id,model,alias,showProvider}));
-  const pending = await rename('openai/sol','Sol',false);
+  const configure = changes => env.action('service-model-settings',JSON.stringify({id,changes}));
+  await assert.rejects(configure([{model:'openai/gpt-6.2-sol',alias:'Discarded'},{model:'missing',alias:'Invalid'}]),{code:'model_selection'});
+  assert.equal(store.list()[0].models[0].alias,'');
+  const pending = await configure([
+    {model:'openai/gpt-6.2-sol',alias:'Sol',showProvider:false},
+    {model:'codex/sol',alias:'Sol',showProvider:false},
+    {model:'local',alias:'Local model',showProvider:true}
+  ]);
+  assert.equal(pending.canEditModelSettingsInBulk,true);
   assert.equal(pending.modelNamesChanged,true);
-  assert.equal(pending.customServices[0].models.find(row => row.model === 'openai/sol').displayName,'Sol');
-  await rename('codex/sol','Sol',false);
-  await rename('local','Local model',true);
+  assert.equal(pending.customServices[0].models.find(row => row.model === 'openai/gpt-6.2-sol').displayName,'Sol');
   assert.deepEqual((await env.action('select-models',JSON.stringify({models:[],custom:ids}))).target.models,ids.map(id => 'custom:' + id));
 
   const next = setup(t,{startBridge});
   for (const file of ['model.json','custom-services.json']) fs.copyFileSync(path.join(env.directory,file),path.join(next.directory,file));
   next.start();
   await next.host.endpoint(official,false);
-  assert.deepEqual(catalogues[1],{'openai/sol':'Sol','codex/sol':'Sol · 2',local:'Local model · Gateway'});
+  assert.deepEqual(catalogues[1],{'openai/gpt-6.2-sol':'Sol','codex/sol':'Sol · 2',local:'Local model · Gateway'});
   assert.equal((await next.action('status','delivery')).modelNamesChanged,false);
-  const reset = await next.action('service-model',JSON.stringify({id,model:'openai/sol',alias:'',showProvider:null}));
-  assert.equal(reset.customServices[0].models.find(row => row.model === 'openai/sol').displayName,'openai/sol');
+  const reset = await next.action('service-model',JSON.stringify({id,model:'openai/gpt-6.2-sol',alias:'',showProvider:null}));
+  assert.equal(reset.customServices[0].models.find(row => row.model === 'openai/gpt-6.2-sol').displayName,'openai/gpt-6.2-sol');
 });
 
 test('removing a selected service clears only its references and can be retried after a write failure', async t => {

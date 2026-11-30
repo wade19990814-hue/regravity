@@ -2,7 +2,7 @@
 const {providerError} = require('./diagnostics.cjs');
 
 const {createHash} = require('node:crypto');
-const validEffort = value => typeof value === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(value);
+const {validEffort} = require('./vendor/reasoning.cjs');
 
 function subscriptionModel(entry, saved) {
   const model = entry.slug;

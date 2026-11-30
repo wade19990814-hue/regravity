@@ -7,9 +7,19 @@ const {normalizeBaseUrl, httpError} = require('./vendor/provider-wire.cjs');
 const {generateChat} = require('./vendor/chat-completions.cjs');
 const {generateResponses} = require('./vendor/responses.cjs');
 const {contextTokensOf, CUSTOM_CONTEXT_TOKENS, MIN_CONTEXT_TOKENS, MAX_CONTEXT_TOKENS} = require('./vendor/native-models.cjs');
+const {customEfforts, validEffort} = require('./vendor/reasoning.cjs');
 
 const validModel = id => typeof id === 'string' && id.length > 0 && id.length <= 256 && !/[\s\x00-\x1f]/u.test(id);
 const modelId = (service, model) => createHash('sha256').update(JSON.stringify([service,model])).digest('hex');
+
+function reportedEfforts(model) {
+  const reasoning = model.capabilities?.reasoning;
+  const levels = model.supported_reasoning_levels ?? reasoning?.effort;
+  if (reasoning?.supported === false) return [];
+  if (!Array.isArray(levels)) return undefined;
+  const efforts = levels.map(level => typeof level === 'string' ? level : level?.effort);
+  if (efforts.every(validEffort)) return [...new Set(efforts.filter(effort => effort !== 'default'))];
+}
 
 function modelPresentation(service, model) {
   const saved = Object.hasOwn(service.presentation || {}, model) ? service.presentation[model] : null;
@@ -53,14 +63,16 @@ function customServices(directory, encryption, send) {
   function models(service) {
     return [...new Set([...service.catalogue,...service.manual])].map(model => ({
       id:modelId(service.id,model), model, serviceId:service.id, serviceName:service.name,
-      authType:'custom', reasoningEfforts:[],
+      authType:'custom',
+      reasoningEfforts: Object.hasOwn(service.reasoning || {}, model) ? service.reasoning[model] : customEfforts(model),
+      defaultEffort: Object.hasOwn(service.reasoningDefaults || {}, model) ? service.reasoningDefaults[model] : undefined,
       ...modelPresentation(service, model),
       contextTokens: contextTokensOf(service.overrides?.[model]) || contextTokensOf(service.windows?.[model]) || CUSTOM_CONTEXT_TOKENS
     }));
   }
   function list() {
     return read().map(s => ({id:s.id, name:s.name, baseUrl:s.baseUrl, protocol:s.protocol, hasKey:!!s.secret,
-      models:models(s).map(({id,model,contextTokens,alias,showProvider,displayName}) => ({id,model,contextTokens,alias,showProvider,displayName,
+      models:models(s).map(({id,model,contextTokens,alias,showProvider,displayName,reasoningEfforts,defaultEffort}) => ({id,model,contextTokens,alias,showProvider,displayName,reasoningEfforts,defaultEffort,
         automaticContext: contextTokensOf(s.windows?.[model]) || CUSTOM_CONTEXT_TOKENS,
         overrideContext: contextTokensOf(s.overrides?.[model])}))}));
   }
@@ -106,18 +118,24 @@ function customServices(directory, encryption, send) {
     const retained = service.catalogue.filter(model => selected.includes(modelId(id,model)));
     service.catalogue = [...new Set([...data.map(m => m?.id).filter(validModel),...retained])];
     const windows = new Map(Object.entries(service.windows || {}));
+    const reasoning = new Map(Object.entries(service.reasoning || {}));
+    const defaults = new Map(Object.entries(service.reasoningDefaults || {}));
     for (const m of data) {
       if (!validModel(m?.id)) continue;
       const tokens = contextTokensOf(m.context_window) || contextTokensOf(m.context_length) || contextTokensOf(m.max_model_len);
       if (tokens) windows.set(m.id,tokens);
+      const efforts = reportedEfforts(m);
+      if (efforts !== undefined) reasoning.set(m.id,efforts);
+      if (validEffort(m.default_reasoning_level)) defaults.set(m.id,m.default_reasoning_level);
+      else if (efforts !== undefined || m.default_reasoning_level === null) defaults.delete(m.id);
     }
     service.windows = Object.fromEntries(service.catalogue.filter(model => windows.has(model)).map(model => [model,windows.get(model)]));
+    const known = new Set([...service.catalogue,...service.manual]);
+    service.reasoning = Object.fromEntries([...reasoning].filter(([model]) => known.has(model)));
+    service.reasoningDefaults = Object.fromEntries([...defaults].filter(([model]) => known.has(model)));
     save(rows);
   }
-  function addModel(id, value, context, {alias, showProvider} = {}) {
-    const model = value?.trim();
-    if (!validModel(model)) throw Error('请输入有效的模型 ID。');
-    const rows = read(), service = find(rows,id);
+  function updateModel(service, model, {contextTokens:context, alias, showProvider}) {
     if (context !== undefined) {
       if (context === null) {
         if (service.overrides) delete service.overrides[model];
@@ -137,20 +155,36 @@ function customServices(directory, encryption, send) {
       if (name || show !== null) service.presentation = {...service.presentation,[model]:{alias:name,showProvider:show}};
       else if (service.presentation) delete service.presentation[model];
     }
+  }
+  function addModel(id, value, contextTokens, {alias, showProvider} = {}) {
+    const model = value?.trim();
+    if (!validModel(model)) throw Error('请输入有效的模型 ID。');
+    const rows = read(), service = find(rows,id);
+    updateModel(service,model,{contextTokens,alias,showProvider});
     if (!service.catalogue.includes(model) && !service.manual.includes(model)) service.manual.push(model);
+    save(rows);
+  }
+  function configureModels(id, changes) {
+    const rows = read(), service = find(rows,id);
+    const known = new Set([...service.catalogue,...service.manual]);
+    if (!Array.isArray(changes) || !changes.length) throw providerError('model_selection');
+    for (const change of changes) {
+      if (!known.delete(change?.model)) throw providerError('model_selection');
+      updateModel(service,change.model,change);
+    }
     save(rows);
   }
   function remove(id) {
     const rows = read();
     if (rows.some(service => service.id === id)) save(rows.filter(service => service.id !== id));
   }
-  function generate(row, request, signal, onChunk) {
+  function generate(row, request, signal, onChunk, reasoningEffort) {
     const service = find(read(),row.serviceId);
     const adapter = service.protocol === 'chat' ? generateChat : service.protocol === 'responses' ? generateResponses : null;
     if (!adapter) throw providerError('service_settings');
-    return adapter({connection:{...connection(service),model:row.model}, request, signal, onChunk, send:sendRequest});
+    return adapter({connection:{...connection(service),model:row.model}, request, signal, onChunk, reasoningEffort, send:sendRequest});
   }
-  return {list, resolve, configure, fetchModels, addModel, remove, generate};
+  return {list, resolve, configure, fetchModels, addModel, configureModels, remove, generate};
 }
 
 async function testModel(services, id, signal) {

@@ -3,6 +3,7 @@
 const STANDARD = ['low', 'medium', 'high'];
 const EXTENDED = [...STANDARD, 'xhigh'];
 const MAXIMUM = [...EXTENDED, 'max'];
+const validEffort = value => typeof value === 'string' && /^[a-z][a-z0-9_]{0,24}$/.test(value);
 
 // The standard OpenAI model list does not include reasoning capabilities.
 // Use documented families only; provider-reported levels override these defaults.
@@ -33,6 +34,11 @@ function knownEfforts(model) {
   }
 }
 
+function customEfforts(model) {
+  const known = knownEfforts(model.replace(/^openai\//, ''));
+  return known.length ? known : STANDARD;
+}
+
 function reasoningVariants(connection) {
   const model = connection.model;
   const id = model.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'external-model';
@@ -51,4 +57,4 @@ function usesOpenAIResponses(connection, request, effort) {
     (effort !== undefined || request.tools?.length > 0);
 }
 
-module.exports = { reasoningVariants, usesOpenAIResponses };
+module.exports = { customEfforts, reasoningVariants, usesOpenAIResponses, validEffort };

@@ -65,9 +65,9 @@ test('each checked model has a stable chat menu entry and resolves to its own ro
   assert.throws(() => selectModels(['first','first'], [a], []));
 });
 
-test('upgrade existing selection to the reported default level while preserving its saved model number', () => {
+test('subscriptions default to medium when supported and preserve their saved model numbers', () => {
   const raw = {slug: 'gpt-6.2-sol', display_name: 'GPT-6.2-Sol', default_reasoning_level: 'low',
-    supported_reasoning_levels: [{effort:'low'}, {effort:'high'}, {effort:'max'}, {effort:'ultra'}]};
+    supported_reasoning_levels: [{effort:'low'}, {effort:'medium'}, {effort:'high'}, {effort:'max'}, {effort:'ultra'}]};
   const upgraded = subscriptionModel(raw);
   assert.equal(upgraded.displayName, 'GPT-6.2 Sol');
   assert.equal(subscriptionModel({...raw, slug:'custom', display_name:'Example 2.0'}).displayName, 'Example 2.0');
@@ -79,11 +79,13 @@ test('upgrade existing selection to the reported default level while preserving 
   const after = injectCatalogue(catalogue, [upgraded], slots);
   const group = after.catalogue.groupedModels[oldId];
   assert.equal(group.displayName, upgraded.displayName);
-  assert.equal(group.defaultThinkingSuffix, 'low');
-  assert.deepEqual(group.supportedThinkingLevels.map(level => level.thinkingSuffix), ['low','high','max']);
+  assert.equal(group.defaultThinkingSuffix, 'medium');
+  assert.deepEqual(group.supportedThinkingLevels.map(level => level.thinkingSuffix), ['low','medium','high','max']);
   assert.equal(after.variants.has(oldId+'-ultra'), false);
-  assert.equal(before.catalogue.models[oldId].model, after.catalogue.models[oldId+'-low'].model);
-  assert.equal(resolveVariant(oldId, [upgraded]).effort, 'low');
+  assert.equal(before.catalogue.models[oldId].model, after.catalogue.models[oldId+'-medium'].model);
+  assert.equal(resolveVariant(oldId, [upgraded]).effort, 'medium');
+  assert.equal(resolveVariant(oldId+'-low', [upgraded]).effort, 'low');
+  assert.equal(resolveVariant(oldId, [{...upgraded, reasoningEfforts:['low','high']}]).effort, 'low');
   assert.equal(resolveVariant(oldId+'-ultra', [upgraded]).effort, 'max');
   assert.equal(resolveVariant(oldId+'-ultra', [{...upgraded, reasoningEfforts:['low','ultra']}]).effort, 'low');
   assert.equal(resolveVariant(oldId+'-ultra', [legacy]).id, oldId);

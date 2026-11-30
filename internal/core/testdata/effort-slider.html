@@ -54,7 +54,9 @@ verify(async () => {
     if (arabic) check('effort increases from left to right', getComputedStyle(input).direction, 'ltr');
     input.focus();
     check('focus never outlines the full track',getComputedStyle(host.shadowRoot.querySelector('.track')).outlineStyle,'none');
-    check('keyboard focus marks the handle',getComputedStyle(host.shadowRoot.querySelector('.handle')).outlineStyle,'solid');
+    const focusLabel = host.shadowRoot.querySelector('header label');
+    check('keyboard focus marks the slider label',getComputedStyle(focusLabel).textDecorationLine,'underline');
+    check('keyboard focus leaves the handle unoutlined',getComputedStyle(host.shadowRoot.querySelector('.handle')).outlineStyle,'none');
     const aurora = host.shadowRoot.querySelector('.aurora');
     const motionEnabled = matchMedia('(prefers-reduced-motion: no-preference)').matches;
     const rail = host.shadowRoot.querySelector('.rail');
@@ -113,7 +115,7 @@ verify(async () => {
     check('commit returns focus to the slider',host.shadowRoot.activeElement,input);
     check('pointer commit stays unoutlined after native focus moves',getComputedStyle(handle).outlineStyle,'none');
     input.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowLeft'}));
-    check('keyboard interaction restores the handle outline',getComputedStyle(handle).outlineStyle,'solid');
+    check('keyboard interaction restores the focus cue on the label',getComputedStyle(focusLabel).textDecorationLine,'underline');
     await settle();
     check('committing maximum keeps the track lit',host.hasAttribute('data-maximum'),true);
     const wipeDuration = () => parseFloat(getComputedStyle(aurora).transitionDuration);

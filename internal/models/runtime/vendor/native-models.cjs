@@ -55,11 +55,13 @@ function variantsFor(connection) {
   const base = { connectionId: connection.id, contextTokens: isCustom ? contextWindow - outputTokens : contextWindow, outputTokens };
   if (!efforts.length) return { group, label, efforts, variants: [{ id: group, label, ...base }] };
   const preferred = !isCustom && connection.defaultEffort === 'ultra' ? 'max' : connection.defaultEffort;
+  const priorities = isCustom ? [preferred, 'medium'] : ['medium', preferred];
+  const defaultEffort = priorities.find(level => efforts.includes(level)) ?? efforts[0];
   return {
-    group, label, efforts, defaultEffort: efforts.includes(preferred) ? preferred
-      : efforts.includes('medium') ? 'medium' : efforts[0],
+    group, label, efforts, defaultEffort,
     variants: efforts.map(effort => ({
-      id: `${group}-${effort}`, label: `${label} (${title(effort)})`, ...base, effort,
+      id: `${group}-${effort}`, label: `${label} (${title(effort)})`, ...base,
+      effort,
     })),
   };
 }
@@ -76,7 +78,7 @@ class SlotTable {
     const taken = new Set(reserved);
     const slots = {...this.slots};
     let changed = false;
-    // Keep the saved chat/executor selection when an ungrouped model gains effort levels.
+    // Keep the saved chat/executor selection when the default variant changes its ID.
     for (const [oldId, defaultId] of migrations) {
       if (slots[oldId] !== undefined && slots[defaultId] === undefined) {
         slots[defaultId] = slots[oldId];
@@ -142,6 +144,9 @@ function injectCatalogue(catalogue, connections, slotTable) {
   if (!variants.length) return { catalogue, variants: new Map() };
   const withEffort = groups.filter(group => group.efforts.length);
   const migrations = withEffort.map(({group, defaultEffort}) => [group, group + '-' + defaultEffort]);
+  for (const {group, defaultEffort} of groups) {
+    if (group.startsWith(CUSTOM_PREFIX)) migrations.push([group + '-default', defaultEffort ? group + '-' + defaultEffort : group]);
+  }
   const slots = slotTable.assign(variants.map(variant => variant.id), reserved, migrations);
   const models = { ...official };
   for (const variant of variants) models[variant.id] = catalogueEntry(variant, slots[variant.id]);
@@ -204,7 +209,8 @@ function resolveVariant(modelId, connections) {
       const max = variants.find(item => item.effort === 'max');
       if (max) return max;
     }
-    const id = modelId === group || legacyUltra ? (defaultEffort ? group + '-' + defaultEffort : group) : modelId;
+    const legacyDefault = connection.authType === 'custom' && modelId === group + '-default';
+    const id = modelId === group || legacyDefault || legacyUltra ? (defaultEffort ? group + '-' + defaultEffort : group) : modelId;
     const variant = variants.find(item => item.id === id);
     if (variant) return variant;
   }

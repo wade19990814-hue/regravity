@@ -19,6 +19,12 @@ window.go = {app: {App: {
   SetAccountModels: async (target, value) => {
     check('enable uses the selected installation', target, dir);
     installation.AccountModels = value;
+    if (value && state.customServices.length) {
+      state.canEditModelSettingsInBulk = true;
+      for (const service of state.customServices) {
+        for (const model of service.models) model.displayName ??= model.model;
+      }
+    }
   },
   ModelAccountAction: async (target, action, value) => {
     check('account action uses the selected installation', target, dir);
@@ -30,9 +36,18 @@ window.go = {app: {App: {
     }
     if (action === 'service-model') {
       const input = JSON.parse(value), models = state.customServices[0].models;
-      if (!models.length) models.push({id:'custom-id',model:input.model,displayName:input.model,alias:'',showProvider:null,automaticContext:8192});
-      if ('contextTokens' in input) models[0].overrideContext = input.contextTokens;
-      if ('alias' in input) Object.assign(models[0],{alias:input.alias,showProvider:input.showProvider,displayName:input.alias || input.model});
+      if (!models.length) models.push({id:'custom-id',model:input.model,automaticContext:8192},
+        {id:'other-id',model:'another-model',automaticContext:8192});
+    }
+    if (action === 'service-model-settings') {
+      const input = JSON.parse(value);
+      for (const change of input.changes) {
+        const model = state.customServices.find(service => service.id === input.id).models.find(row => row.model === change.model);
+        if ('contextTokens' in change) model.overrideContext = change.contextTokens;
+        if ('alias' in change) model.alias = change.alias;
+        if ('showProvider' in change) model.showProvider = change.showProvider;
+        model.displayName = model.alias || model.model;
+      }
     }
     if (action === 'service-test') {
       return structuredClone({...state, tested:{chat:true, tools:false, detail:'模型未调用测试工具。', diagnostic:toolTestDiagnostic}});
@@ -193,25 +208,55 @@ verify(async () => {
   check('unavailable selection is visible for removal', unavailable.checked, true);
   await click(unavailable);
   const manual = el('serviceCatalogues').querySelector('form');
-  manual.querySelector('input').value = 'manual-model';
+  manual.querySelector('input').value = 'openai/manual-model';
   await click(manual.querySelector('button'));
   await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
+  check('old runtime offers to reapply settings', !hidden('settingsUpdateNote') && !hidden('settingsReapply'),true);
+  check('old runtime keeps context settings available', el('settingsAdvanced').open && hidden('settingsDisplay'),true);
+  await click('settingsReapply');
+  await click(el('serviceCatalogues').querySelector('input[value="custom-id"]'));
+  await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
+  const editRows = () => [...el('settingsRows').children];
+  const providerChoice = row => row.querySelector('select').value;
+  const bulk = value => el('settingsBulkProvider').querySelector('button[value="' + value + '"]');
+  check('reapplying opens the entire catalogue for editing',hidden('settingsUpdateNote') && editRows().length === 2,true);
+  const [firstModel, otherModel] = editRows();
+  check('legacy defaults appear as Show or Hide',editRows().map(providerChoice).join(','),'true,false');
+  check('per-model provider menu has only two choices',firstModel.querySelector('select').options.length,2);
+  check('the all-model toolbar names its scope',bulk('true').textContent + '/' + bulk('false').textContent,'全部显示/全部隐藏');
+  check('the empty name field previews the default model name',firstModel.querySelector('input').placeholder,'manual-model');
+  firstModel.querySelector('input').value = 'My model';
+  otherModel.querySelector('input').value = 'Second name';
+  bulk('true').click();
+  check('a single bulk action updates every model', editRows().map(providerChoice).join(','),'true,true');
+  el('settingsScope').value = 'selected';
+  el('settingsScope').dispatchEvent(new Event('change'));
+  check('the selected-model toolbar names its scope',bulk('true').textContent + '/' + bulk('false').textContent,'显示所选/隐藏所选');
+  bulk('false').click();
+  check('selected scope changes only the checked model', otherModel.classList.contains('hidden') && editRows().map(providerChoice).join(',') === 'false,true',true);
+  el('settingsResetNames').click();
+  check('restoring default names respects the same scope',editRows().map(row => row.querySelector('input').value).join(','),',Second name');
+  firstModel.querySelector('input').value = 'My model';
+  el('settingsAdvanced').open = true;
   check('per-model editor shows automatic window',el('contextWindow').placeholder.includes('8192'),true);
   el('contextWindow').value = '4096';
-  el('settingsModelAlias').value = 'My model';
-  el('settingsModelProvider').value = 'false';
+  const beforeSettings = actions.length;
   await click(el('modelSettingsForm').querySelector('[type=submit]'));
+  check('one save sends all edits without restarting',actions.slice(beforeSettings).join(','),'service-model-settings');
   check('manual window saved for the chosen model',state.customServices[0].models[0].overrideContext,4096);
   check('model settings save the alias and provider choice',JSON.stringify([state.customServices[0].models[0].alias,state.customServices[0].models[0].showProvider]),JSON.stringify(['My model',false]));
+  check('the other model was saved even after filtering it out',state.customServices[0].models[1].alias + '/' + state.customServices[0].models[1].showProvider,'Second name/true');
+  await click(el('serviceCatalogues').querySelector('input[value="custom-id"]'));
   const renamed = el('serviceCatalogues').querySelector('.model-chip');
   check('the setup window shows the friendly name',renamed.textContent.includes('My model'),true);
-  check('the original model ID is visible in the tooltip',renamed.title,'manual-model');
+  check('the original model ID is visible in the tooltip',renamed.title,'openai/manual-model');
   const language = el('setupLanguage');
   language.value = 'en';
   language.dispatchEvent(new Event('change'));
   const runToolTest = async () => {
     el('serviceCatalogues').querySelector('.service-manual button:last-child').click();
-    check('the editor loads the saved alias and provider choice',el('settingsModelAlias').value + '/' + el('settingsModelProvider').value,'My model/false');
+    check('the editor loads the saved alias and provider choice',editRows()[0].querySelector('input').value + '/' + providerChoice(editRows()[0]),'My model/false');
+    el('settingsAdvanced').open = true;
     el('settingsTest').click();
     await Promise.resolve();
     return el('modelStatus').textContent;
@@ -242,7 +287,7 @@ verify(async () => {
   await click('modelsTab');
   await click('modelSave');
   check('old process cannot confirm applied models', el('modelStatus').textContent.includes('已应用模型'), false);
-  await settle(2000);
+  await settle(1500);
   check('both models persisted in one operation', state.selectedModels.join(','), 'test-model-1,test-model-6');
   check('manual custom model shares the same apply operation',state.selectedCustom.join(','),'custom-id');
   check('batch apply sends one restart-capable operation', actions.filter(a => a === 'select-models' || a === 'restart').length, 1);

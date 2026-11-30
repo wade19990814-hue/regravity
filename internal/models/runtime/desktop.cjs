@@ -161,6 +161,7 @@ async function manage(action, value, signal) {
       else if (action === 'service-remove') removeService(input.id);
       else if (action === 'service-list') await services.fetchModels(input.id,savedCustomIds,requestSignal);
       else if (action === 'service-model') services.addModel(input.id,input.model,input.contextTokens,input);
+      else if (action === 'service-model-settings') services.configureModels(input.id,input.changes);
       else if (action === 'service-test') {
         const tested = await testModel(services,input.id,requestSignal);
         return {...await view(false),tested};
@@ -267,8 +268,12 @@ async function view(withGoogle = true) {
     loaded.has(model.id) && loaded.get(model.id).contextTokens !== model.contextTokens));
   const modelNamesChanged = customServices.some(service => !disabledProviders.has(service.id) && service.models.some(model =>
     loaded.has(model.id) && ['alias','showProvider','displayName'].some(key => loaded.get(model.id)[key] !== model[key])));
+  const reasoningChanged = customServices.some(service => !disabledProviders.has(service.id) && service.models.some(model =>
+    loaded.has(model.id) && (loaded.get(model.id).defaultEffort !== model.defaultEffort ||
+      JSON.stringify(loaded.get(model.id).reasoningEfforts) !== JSON.stringify(model.reasoningEfforts))));
   return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
+    canEditModelSettingsInBulk:true, reasoningChanged,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
@@ -375,7 +380,7 @@ async function generate(row, request, effort, signal, onChunk) {
       }
       await onChunk(chunk);
   };
-  if (isCustom) await services.generate(row,request,signal,emit);
+  if (isCustom) await services.generate(row,request,signal,emit,effort);
   else {
     const fastMode = auth === speedAccount && fastModels.has(row.model) && available.some(r => r.id === row.id && r.supportsFast);
     const apiKey = await auth.getAccessToken(signal);

@@ -208,7 +208,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const draftChanged = providerChanges.size > 0 || chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
       selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
     const retry = online() && (providerOutOfSync('chatgpt') || state.customServices.some(service => providerOutOfSync(service.id)));
-    const settingsChanged = state?.contextChanged || state?.modelNamesChanged;
+    const settingsChanged = state?.contextChanged || state?.modelNamesChanged || state?.reasoningChanged;
     const pending = draftChanged || settingsChanged || retry;
     hide(el('modelApply'), !pending);
     el('pendingModel').textContent = providerChanges.size ? label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size :
@@ -321,33 +321,95 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function openModelSettings(service) {
     const dialog = el('modelSettings'), select = el('settingsModel'), input = el('contextWindow');
-    const alias = el('settingsModelAlias'), provider = el('settingsModelProvider');
+    const scopes = el('settingsScope'), resetNames = el('settingsResetNames');
+    const providerButtons = [...el('settingsBulkProvider').querySelectorAll('button')];
+    const list = el('settingsRows'), advanced = el('settingsAdvanced'), test = el('settingsTest');
+    const canBatch = state.canEditModelSettingsInBulk === true;
+    const showDisplay = canBatch && !privacy.checked;
+    const selected = customDraft || new Set(state.selectedCustom);
+    const rows = showDisplay ? service.models.map(model => {
+      const name = element('bdi','',model.model), alias = document.createElement('input'), provider = document.createElement('select');
+      const separator = model.model.indexOf('/');
+      const hasPrefix = separator > 0 && separator < model.model.length - 1;
+      const showProvider = model.showProvider ?? hasPrefix;
+      alias.type = 'text'; alias.maxLength = 80; alias.value = model.alias ?? '';
+      alias.placeholder = hasPrefix ? model.model.slice(separator + 1) : model.model;
+      alias.setAttribute('aria-label',label('Antigravity 中的显示名称','Display name in Antigravity') + ' · ' + model.model);
+      provider.append(new Option(label('显示','Show'),'true'), new Option(label('隐藏','Hide'),'false'));
+      provider.value = String(showProvider);
+      provider.setAttribute('aria-label',label('供应商标识','Provider label') + ' · ' + model.model);
+      const row = element('div','model-settings-row');
+      row.append(name,alias,provider);
+      return {model,row,alias,provider,showProvider};
+    }) : [];
+    hide(el('settingsDisplay'), !showDisplay);
+    hide(el('settingsUpdateNote'), canBatch);
+    hide(el('settingsReapply'), canBatch);
+    scopes.setAttribute('aria-label',label('模型','Model'));
+    scopes.value = 'all';
+    list.replaceChildren(...rows.map(({row}) => row));
+    const inScope = ({model}) => scopes.value === 'all' || selected.has(model.id);
+    scopes.onchange = () => {
+      for (const row of rows) hide(row.row, !inScope(row));
+      const empty = !rows.some(inScope);
+      hide(el('settingsNoSelection'), !empty);
+      hide(el('settingsColumns'), empty);
+      for (const button of [...providerButtons,resetNames]) button.disabled = empty;
+      const all = scopes.value === 'all';
+      providerButtons[0].textContent = all ? label('全部显示','Show all') : label('显示所选','Show selected');
+      providerButtons[1].textContent = all ? label('全部隐藏','Hide all') : label('隐藏所选','Hide selected');
+      list.scrollTop = 0;
+    };
+    scopes.onchange();
     select.replaceChildren(...service.models.map((m,i) => new Option(modelName(m.model,i),m.id)));
     const model = () => service.models[select.selectedIndex];
+    function changes() {
+      const edits = new Map();
+      for (const {model,alias,provider,showProvider} of rows) {
+        const change = {model:model.model};
+        const name = alias.value.trim(), show = provider.value === 'true';
+        if (name !== (model.alias ?? '')) change.alias = name;
+        if (show !== showProvider) change.showProvider = show;
+        if ('alias' in change || 'showProvider' in change) edits.set(model.model, change);
+      }
+      const tokens = input.value ? input.valueAsNumber : null;
+      const contextModel = model().model;
+      if (tokens !== (model().overrideContext ?? null)) {
+        edits.set(contextModel,{...edits.get(contextModel),model:contextModel,contextTokens:tokens});
+      }
+      return [...edits.values()];
+    }
+    const syncTest = () => { test.disabled = !input.validity.valid || changes().length > 0; };
+    for (const button of providerButtons) {
+      button.onclick = () => {
+        for (const row of rows.filter(inScope)) row.provider.value = button.value;
+        syncTest();
+      };
+    }
+    resetNames.onclick = () => {
+      for (const row of rows.filter(inScope)) row.alias.value = '';
+      syncTest();
+    };
+    list.oninput = input.oninput = syncTest;
+    input.oninvalid = () => { advanced.open = true; };
     select.onchange = () => {
       input.value = model().overrideContext ?? '';
       input.placeholder = label('自动','Automatic') + ' · ' + model().automaticContext;
-      const showNaming = !privacy.checked && 'displayName' in model();
-      hide(alias.closest('label'), !showNaming);
-      hide(provider.closest('label'), !showNaming);
-      alias.disabled = provider.disabled = !showNaming;
-      alias.value = showNaming ? model().alias ?? '' : '';
-      alias.placeholder = label('自动','Automatic');
-      provider.value = model().showProvider == null ? '' : String(model().showProvider);
+      syncTest();
     };
     select.onchange();
-    el('settingsTest').onclick = () => { dialog.close(); run('service-test',JSON.stringify({id:model().id})); };
+    advanced.open = !showDisplay;
+    test.onclick = () => { dialog.close(); run('service-test',JSON.stringify({id:model().id})); };
     el('modelSettingsForm').onsubmit = event => {
       event.preventDefault(); dialog.close();
-      const settings = {id:service.id,model:model().model,contextTokens:input.value ? input.valueAsNumber : null};
-      if (!alias.disabled) {
-        settings.alias = alias.value.trim();
-        settings.showProvider = provider.value === '' ? null : provider.value === 'true';
-      }
-      run('service-model',JSON.stringify(settings));
+      const edits = changes();
+      if (!edits.length) return;
+      if (canBatch) run('service-model-settings',JSON.stringify({id:service.id,changes:edits}));
+      else run('service-model',JSON.stringify({id:service.id,...edits[0]}));
     };
-    dialog.showModal(); select.focus();
+    dialog.showModal(); (showDisplay ? scopes : canBatch ? select : el('settingsReapply')).focus();
   }
+  el('settingsReapply').onclick = () => { el('modelSettings').close(); run('enable'); };
   el('settingsCancel').onclick = () => el('modelSettings').close();
   function editService(service) {
     editingService = service;
