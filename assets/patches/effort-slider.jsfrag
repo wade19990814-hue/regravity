@@ -176,7 +176,10 @@ function agMountEffortSliders(labels) {
                 if (next.id !== current.levels[current.index].id) {
                     const option = current.model.options.get(next.id);
                     if (option && !option.disabled) {
+                        // Selecting the native option can blur the slider and clear pointer focus.
+                        const pointerFocus = slider.hasAttribute('data-pointer-focus');
                         current.model.select(option);
+                        slider.toggleAttribute('data-pointer-focus', pointerFocus);
                         slider.focus({preventScroll:true});
                     } else {
                         state = null; // Sync the control back to the native selection.

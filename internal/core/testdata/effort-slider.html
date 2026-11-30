@@ -19,6 +19,7 @@ const owner = {memoizedProps:{modelOptions,open:true,setIsOpen(){},setSelectedMo
     ctx.selectedModel=option;
     nativeGroup.props.value=option.modelId;
     model.textContent='Gemini '+option.label;
+    usage.focus();
 }}};
 const provider = {return:owner,memoizedProps:{value:ctx}};
 const nativeGroup = el({
@@ -94,13 +95,25 @@ verify(async () => {
     check('rejected choice restores the native value',input.value,'1');
     check('rejected choice clears the maximum effect',host.hasAttribute('data-maximum'),false);
     models.get('xhigh').disabled = false;
-    input.value='3'; input.dispatchEvent(new Event('input'));
+    // Synthetic pointer events exercise the drag handlers without native capture.
+    input.setPointerCapture = () => {};
+    const travel = host.shadowRoot.querySelector('.travel').getBoundingClientRect();
+    const pointer = (type, clientX) => input.dispatchEvent(new PointerEvent(type, {
+        bubbles:true, isPrimary:true, pointerId:1, button:0, clientX
+    }));
+    pointer('pointerdown', travel.left + travel.width / 3);
+    check('pointer interaction hides the handle outline',getComputedStyle(handle).outlineStyle,'none');
+    pointer('pointermove', travel.right);
     check('drag previews without switching',calls.length,0);
     check('preview shows extra high',input.getAttribute('aria-valuetext'),labels[2]);
     check('drag previews the maximum track',host.hasAttribute('data-maximum'),true);
     check('final detent fully uncovers the aurora',host.style.getPropertyValue('--reveal'),'100%');
-    input.dispatchEvent(new Event('change'));
+    pointer('pointerup', travel.right);
     check('commit uses original effort key',calls.join(','),'xhigh');
+    check('commit returns focus to the slider',host.shadowRoot.activeElement,input);
+    check('pointer commit stays unoutlined after native focus moves',getComputedStyle(handle).outlineStyle,'none');
+    input.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowLeft'}));
+    check('keyboard interaction restores the handle outline',getComputedStyle(handle).outlineStyle,'solid');
     await settle();
     check('committing maximum keeps the track lit',host.hasAttribute('data-maximum'),true);
     const wipeDuration = () => parseFloat(getComputedStyle(aurora).transitionDuration);
