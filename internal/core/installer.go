@@ -166,23 +166,32 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 		stale = true
 	}
 
+	rehydrate, _ := s.GetRehydrateStatus()
+	rehydrateEnabled := rehydrate != nil && rehydrate.Enabled
+	rehydrateRuntime := ""
+	if rehydrate != nil {
+		rehydrateRuntime = rehydrate.Runtime
+	}
+
 	return &Status{
-		AppDir:                 p.AppDir,
-		ResourcesDir:           p.ResourcesDir,
-		AsarPath:               p.AsarPath,
-		CleanBackupPath:        p.CleanBackupPath,
-		StatePath:              p.StatePath,
-		AppVersion:             installed.identity.Version,
-		CurrentLanguage:        currentLanguage,
-		LocaleName:             installed.localeName,
-		AccountModels:          installed.features.accountModels,
-		AccountModelsSupported: checkAccountModelsSupport(p, installed, backupState),
-		SessionMetrics:         installed.features.sessionMetrics,
-		EffortSlider:           installed.features.effortSlider,
-		HasCleanBackup:         backupState == cleanBackupValid,
-		CleanBackupStatus:      backupState,
-		LastPatchedAt:          statePatchedAt(state),
-		StateIsStale:           stale,
+		AppDir:                  p.AppDir,
+		ResourcesDir:            p.ResourcesDir,
+		AsarPath:                p.AsarPath,
+		CleanBackupPath:         p.CleanBackupPath,
+		StatePath:               p.StatePath,
+		AppVersion:              installed.identity.Version,
+		CurrentLanguage:         currentLanguage,
+		LocaleName:              installed.localeName,
+		AccountModels:           installed.features.accountModels,
+		AccountModelsSupported:  checkAccountModelsSupport(p, installed, backupState),
+		SessionMetrics:          installed.features.sessionMetrics,
+		EffortSlider:            installed.features.effortSlider,
+		CompactRehydrate:        rehydrateEnabled,
+		CompactRehydrateRuntime: rehydrateRuntime,
+		HasCleanBackup:          backupState == cleanBackupValid,
+		CleanBackupStatus:       backupState,
+		LastPatchedAt:           statePatchedAt(state),
+		StateIsStale:            stale,
 	}, nil
 }
 

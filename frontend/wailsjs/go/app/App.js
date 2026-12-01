@@ -18,6 +18,10 @@ export function CheckForUpdate(arg1) {
   return window['go']['app']['App']['CheckForUpdate'](arg1);
 }
 
+export function GetCompactRehydrate() {
+  return window['go']['app']['App']['GetCompactRehydrate']();
+}
+
 export function GetDiagnostics() {
   return window['go']['app']['App']['GetDiagnostics']();
 }
@@ -68,6 +72,10 @@ export function SetAccountModels(arg1, arg2, arg3) {
 
 export function SetAppDir(arg1) {
   return window['go']['app']['App']['SetAppDir'](arg1);
+}
+
+export function SetCompactRehydrate(arg1) {
+  return window['go']['app']['App']['SetCompactRehydrate'](arg1);
 }
 
 export function UpdateWindowReady() {

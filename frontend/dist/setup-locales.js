@@ -297,7 +297,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Geben Sie eine gültige Modell-ID ein.",
     "This account label already exists.": "Diese Kontobezeichnung ist bereits vergeben.",
     "Open a local Windows workspace before switching Google accounts.": "Öffnen Sie vor dem Wechsel des Google-Kontos einen lokalen Windows-Arbeitsbereich.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Auf diesem Gerät abgemeldet. Trennen Sie die Verbindung in den ChatGPT-Einstellungen, um den Zugriff zu widerrufen."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Auf diesem Gerät abgemeldet. Trennen Sie die Verbindung in den ChatGPT-Einstellungen, um den Zugriff zu widerrufen.",
+    "Context recovery after compaction": "Kontextwiederherstellung nach Komprimierung",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Wichtige Ziele und aktive Dateien nach einer Kontextkomprimierung automatisch per Hook wiederherstellen (ohne Client-Patch oder Neustart).",
+    " · Context recovery after compaction: ": " · Kontextwiederherstellung: "
   },
   "es": {
     "Show all": "Mostrar todos",
@@ -597,7 +600,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Introduce un ID de modelo válido.",
     "This account label already exists.": "Ya existe una cuenta con esta etiqueta.",
     "Open a local Windows workspace before switching Google accounts.": "Abre un espacio de trabajo local de Windows antes de cambiar de cuenta de Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Has cerrado sesión en este dispositivo. Para revocar el acceso, desconecta la cuenta en los ajustes de ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Has cerrado sesión en este dispositivo. Para revocar el acceso, desconecta la cuenta en los ajustes de ChatGPT.",
+    "Context recovery after compaction": "Recuperación de contexto tras compactación",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Restaura automáticamente los objetivos clave y los archivos activos tras la compactación del contexto mediante un hook (sin parchear el cliente ni reiniciar).",
+    " · Context recovery after compaction: ": " · Recuperación de contexto: "
   },
   "fr": {
     "Show all": "Tout afficher",
@@ -897,7 +903,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Saisissez un identifiant de modèle valide.",
     "This account label already exists.": "Ce libellé de compte existe déjà.",
     "Open a local Windows workspace before switching Google accounts.": "Ouvrez un espace de travail Windows local avant de changer de compte Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Vous avez été déconnecté sur cet appareil. Pour révoquer l’accès, supprimez la connexion dans les réglages de ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Vous avez été déconnecté sur cet appareil. Pour révoquer l’accès, supprimez la connexion dans les réglages de ChatGPT.",
+    "Context recovery after compaction": "Restauration du contexte après compaction",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Restaure automatiquement les objectifs clés et les fichiers actifs après une compaction du contexte via un hook (sans patch ni redémarrage).",
+    " · Context recovery after compaction: ": " · Restauration du contexte : "
   },
   "ja": {
     "Show all": "すべて表示",
@@ -1197,7 +1206,10 @@ const setupMessages = {
     "Enter a valid model ID.": "有効なモデル ID を入力してください。",
     "This account label already exists.": "このアカウントラベルはすでに使われています。",
     "Open a local Windows workspace before switching Google accounts.": "Google アカウントを切り替える前に、Windows のローカルワークスペースを開いてください。",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "この端末からログアウトしました。アクセスを取り消すには、ChatGPT の設定で接続を解除してください。"
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "この端末からログアウトしました。アクセスを取り消すには、ChatGPT の設定で接続を解除してください。",
+    "Context recovery after compaction": "圧縮後のコンテキスト自動復元",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "コンテキスト圧縮後にフックで主要な目的と作業中のファイルを自動復元します（クライアント改変・再起動不要）。",
+    " · Context recovery after compaction: ": " · コンテキスト自動復元: "
   },
   "ko": {
     "Show all": "모두 표시",
@@ -1497,7 +1509,10 @@ const setupMessages = {
     "Enter a valid model ID.": "유효한 모델 ID를 입력하세요.",
     "This account label already exists.": "이미 사용 중인 계정 라벨입니다.",
     "Open a local Windows workspace before switching Google accounts.": "Google 계정을 전환하기 전에 Windows 로컬 작업 공간을 여세요.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "이 기기에서 로그아웃했습니다. 액세스 권한을 취소하려면 ChatGPT 설정에서 연결을 해제하세요."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "이 기기에서 로그아웃했습니다. 액세스 권한을 취소하려면 ChatGPT 설정에서 연결을 해제하세요.",
+    "Context recovery after compaction": "압축 후 컨텍스트 자동 복구",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "컨텍스트 압축 후 훅을 통해 핵심 목표와 작업 파일을 자동으로 복구합니다(클라이언트 패치 및 재시작 불필요).",
+    " · Context recovery after compaction: ": " · 컨텍스트 자동 복구: "
   },
   "pt-BR": {
     "Show all": "Mostrar todos",
@@ -1797,7 +1812,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Insira um ID de modelo válido.",
     "This account label already exists.": "Esse rótulo de conta já está em uso.",
     "Open a local Windows workspace before switching Google accounts.": "Abra um espaço de trabalho local do Windows antes de trocar de conta do Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Você saiu da conta neste dispositivo. Para revogar o acesso, desfaça a conexão nas configurações do ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Você saiu da conta neste dispositivo. Para revogar o acesso, desfaça a conexão nas configurações do ChatGPT.",
+    "Context recovery after compaction": "Recuperação de contexto após compactação",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Restaura automaticamente os objetivos principais e arquivos ativos após a compactação de contexto via hook (sem patch ou reinício).",
+    " · Context recovery after compaction: ": " · Recuperação de contexto: "
   },
   "ru": {
     "Show all": "Показать все",
@@ -2097,7 +2115,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Введите допустимый идентификатор модели.",
     "This account label already exists.": "Эта метка аккаунта уже используется.",
     "Open a local Windows workspace before switching Google accounts.": "Прежде чем сменить аккаунт Google, откройте локальную рабочую область Windows.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Вы вышли из аккаунта на этом устройстве. Чтобы отозвать доступ, отключите подключение в настройках ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Вы вышли из аккаунта на этом устройстве. Чтобы отозвать доступ, отключите подключение в настройках ChatGPT.",
+    "Context recovery after compaction": "Восстановление контекста после сжатия",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Автоматически восстанавливает ключевые цели и активные файлы после сжатия контекста через хук (без патча и перезапуска).",
+    " · Context recovery after compaction: ": " · Восстановление контекста: "
   },
   "tr": {
     "Show all": "Tümünü göster",
@@ -2397,7 +2418,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Geçerli bir model kimliği girin.",
     "This account label already exists.": "Bu hesap etiketi zaten kullanılıyor.",
     "Open a local Windows workspace before switching Google accounts.": "Google hesabını değiştirmeden önce yerel bir Windows çalışma alanı açın.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Bu cihazda oturum kapatıldı. Erişimi iptal etmek için ChatGPT ayarlarından bağlantıyı kaldırın."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Bu cihazda oturum kapatıldı. Erişimi iptal etmek için ChatGPT ayarlarından bağlantıyı kaldırın.",
+    "Context recovery after compaction": "Sıkıştırma sonrası bağlam kurtarma",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Bağlam sıkıştırmasından sonra temel hedefleri ve etkin dosyaları bir kanca ile otomatik geri yükler (istemci yaması veya yeniden başlatma gerekmez).",
+    " · Context recovery after compaction: ": " · Bağlam kurtarma: "
   },
   "vi": {
     "Show all": "Hiện tất cả",
@@ -2697,7 +2721,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Hãy nhập mã mô hình hợp lệ.",
     "This account label already exists.": "Nhãn tài khoản này đã được sử dụng.",
     "Open a local Windows workspace before switching Google accounts.": "Hãy mở một không gian làm việc cục bộ trên Windows trước khi chuyển tài khoản Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Đã đăng xuất trên thiết bị này. Để thu hồi quyền truy cập, hãy ngắt kết nối trong phần cài đặt ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Đã đăng xuất trên thiết bị này. Để thu hồi quyền truy cập, hãy ngắt kết nối trong phần cài đặt ChatGPT.",
+    "Context recovery after compaction": "Khôi phục ngữ cảnh sau khi nén",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Tự động khôi phục mục tiêu chính và tệp đang làm việc sau khi nén ngữ cảnh bằng hook (không cần vá ứng dụng hay khởi động lại).",
+    " · Context recovery after compaction: ": " · Khôi phục ngữ cảnh: "
   },
   "zh-Hant": {
     "Show all": "全部顯示",
@@ -2997,7 +3024,10 @@ const setupMessages = {
     "Enter a valid model ID.": "請輸入有效的模型 ID。",
     "This account label already exists.": "此帳號標籤已在使用。",
     "Open a local Windows workspace before switching Google accounts.": "切換 Google 帳號前，請先開啟 Windows 本機工作區。",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "已在此裝置登出。若要撤銷存取權限，請在 ChatGPT 設定中中斷連線。"
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "已在此裝置登出。若要撤銷存取權限，請在 ChatGPT 設定中中斷連線。",
+    "Context recovery after compaction": "壓縮後自動恢復上下文",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "長對話發生上下文壓縮後，透過掛鉤自動回注關鍵需求與檔案上下文（無需修改用戶端，立即生效）。",
+    " · Context recovery after compaction: ": " · 上下文自動恢復："
   },
   "it": {
     "Show all": "Mostra tutti",
@@ -3297,7 +3327,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Inserisci un ID modello valido.",
     "This account label already exists.": "Questa etichetta dell’account è già in uso.",
     "Open a local Windows workspace before switching Google accounts.": "Apri uno spazio di lavoro locale di Windows prima di cambiare account Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Hai eseguito la disconnessione su questo dispositivo. Per revocare l’accesso, scollega l’account nelle impostazioni di ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Hai eseguito la disconnessione su questo dispositivo. Per revocare l’accesso, scollega l’account nelle impostazioni di ChatGPT.",
+    "Context recovery after compaction": "Ripristino contesto dopo compattazione",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Ripristina automaticamente gli obiettivi principali e i file attivi dopo la compattazione del contesto tramite hook (senza patch né riavvio).",
+    " · Context recovery after compaction: ": " · Ripristino contesto: "
   },
   "ar": {
     "Show all": "إظهار الكل",
@@ -3597,7 +3630,10 @@ const setupMessages = {
     "Enter a valid model ID.": "أدخل معرّف نموذج صالحًا.",
     "This account label already exists.": "تسمية الحساب هذه مستخدمة بالفعل.",
     "Open a local Windows workspace before switching Google accounts.": "افتح مساحة عمل محلية على Windows قبل تبديل حساب Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "تم تسجيل الخروج على هذا الجهاز. لإلغاء الوصول، أزِل الاتصال في إعدادات ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "تم تسجيل الخروج على هذا الجهاز. لإلغاء الوصول، أزِل الاتصال في إعدادات ChatGPT.",
+    "Context recovery after compaction": "استعادة السياق بعد الضغط",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "استعادة الأهداف الرئيسية والملفات النشطة تلقائيًا بعد ضغط السياق عبر خطاف (دون تعديل التطبيق أو إعادة تشغيله).",
+    " · Context recovery after compaction: ": " · استعادة السياق: "
   },
   "id": {
     "Show all": "Tampilkan semua",
@@ -3897,7 +3933,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Masukkan ID model yang valid.",
     "This account label already exists.": "Label akun ini sudah digunakan.",
     "Open a local Windows workspace before switching Google accounts.": "Buka ruang kerja Windows lokal sebelum beralih akun Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Anda sudah keluar di perangkat ini. Untuk mencabut akses, putuskan sambungan di pengaturan ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Anda sudah keluar di perangkat ini. Untuk mencabut akses, putuskan sambungan di pengaturan ChatGPT.",
+    "Context recovery after compaction": "Pemulihan konteks setelah pemadatan",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Memulihkan tujuan utama dan berkas aktif secara otomatis setelah pemadatan konteks melalui hook (tanpa patch atau mulai ulang).",
+    " · Context recovery after compaction: ": " · Pemulihan konteks: "
   },
   "pl": {
     "Show all": "Pokaż wszystkie",
@@ -4197,7 +4236,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Wprowadź prawidłowy identyfikator modelu.",
     "This account label already exists.": "Ta etykieta konta jest już używana.",
     "Open a local Windows workspace before switching Google accounts.": "Otwórz lokalny obszar roboczy Windows przed zmianą konta Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Wylogowano na tym urządzeniu. Aby cofnąć dostęp, usuń połączenie w ustawieniach ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Wylogowano na tym urządzeniu. Aby cofnąć dostęp, usuń połączenie w ustawieniach ChatGPT.",
+    "Context recovery after compaction": "Przywracanie kontekstu po kompresji",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Automatycznie przywraca kluczowe cele i aktywne pliki po kompresji kontekstu za pomocą hooka (bez łatania klienta ani restartu).",
+    " · Context recovery after compaction: ": " · Przywracanie kontekstu: "
   },
   "cs": {
     "Show all": "Zobrazit vše",
@@ -4497,7 +4539,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Zadejte platné ID modelu.",
     "This account label already exists.": "Tento štítek účtu se již používá.",
     "Open a local Windows workspace before switching Google accounts.": "Před přepnutím účtu Google otevřete místní pracovní prostor Windows.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Na tomto zařízení jste se odhlásili. Chcete-li odebrat přístup, zrušte propojení v nastavení ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Na tomto zařízení jste se odhlásili. Chcete-li odebrat přístup, zrušte propojení v nastavení ChatGPT.",
+    "Context recovery after compaction": "Obnovení kontextu po komprimaci",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Automaticky obnoví hlavní cíle a aktivní soubory po komprimaci kontextu pomocí hooku (bez úpravy klienta či restartu).",
+    " · Context recovery after compaction: ": " · Obnovení kontextu: "
   },
   "hu": {
     "Show all": "Összes megjelenítése",
@@ -4797,7 +4842,10 @@ const setupMessages = {
     "Enter a valid model ID.": "Adjon meg érvényes modellazonosítót.",
     "This account label already exists.": "Ez a fiókcímke már használatban van.",
     "Open a local Windows workspace before switching Google accounts.": "A Google-fiók váltása előtt nyisson meg egy helyi Windows-munkaterületet.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Kijelentkezett ezen az eszközön. A hozzáférés visszavonásához bontsa a kapcsolatot a ChatGPT beállításaiban."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Kijelentkezett ezen az eszközön. A hozzáférés visszavonásához bontsa a kapcsolatot a ChatGPT beállításaiban.",
+    "Context recovery after compaction": "Kontextus-helyreállítás tömörítés után",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "A kontextus tömörítése után automatikusan visszaállítja a fő célokat és aktív fájlokat egy hook segítségével (kliensmódosítás és újraindítás nélkül).",
+    " · Context recovery after compaction: ": " · Kontextus-helyreállítás: "
   },
   "bg": {
     "Show all": "Покажи всички",
@@ -5097,6 +5145,9 @@ const setupMessages = {
     "Enter a valid model ID.": "Въведете валиден идентификатор на модел.",
     "This account label already exists.": "Този етикет на профил вече се използва.",
     "Open a local Windows workspace before switching Google accounts.": "Отворете локално работно пространство в Windows, преди да смените профила в Google.",
-    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Излязохте от профила на това устройство. За да отмените достъпа, прекъснете връзката в настройките на ChatGPT."
+    "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Излязохте от профила на това устройство. За да отмените достъпа, прекъснете връзката в настройките на ChatGPT.",
+    "Context recovery after compaction": "Възстановяване на контекста след свиване",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Автоматично възстановява основните цели и активните файлове след свиване на контекста чрез hook (без модификация или рестартиране).",
+    " · Context recovery after compaction: ": " · Възстановяване на контекста: "
   }
 };

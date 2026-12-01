@@ -30,6 +30,8 @@ type Service struct {
 	store *LocaleStore
 	// Progress receives stage updates for a GUI.
 	Progress func(stage, detail string)
+	// HooksDir overrides ~/.gemini/config for tests.
+	HooksDir string
 	// notes carries warnings that should be shown to the user but must not fail
 	// an otherwise successful operation.
 	notes []string

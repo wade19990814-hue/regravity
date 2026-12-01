@@ -11,6 +11,8 @@ export function CancelUpdate():Promise<void>;
 
 export function CheckForUpdate(arg1:boolean):Promise<app.UpdateCheckResult>;
 
+export function GetCompactRehydrate():Promise<core.RehydrateStatus>;
+
 export function GetDiagnostics():Promise<string>;
 
 export function GetLocales():Promise<Array<core.LocaleInfo>>;
@@ -36,5 +38,7 @@ export function SelectAppDir(arg1:string):Promise<string>;
 export function SetAccountModels(arg1:string,arg2:boolean,arg3:boolean):Promise<core.ApplyResult>;
 
 export function SetAppDir(arg1:string):Promise<core.Status>;
+
+export function SetCompactRehydrate(arg1:boolean):Promise<core.RehydrateStatus>;
 
 export function UpdateWindowReady():Promise<void>;

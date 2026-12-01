@@ -2,7 +2,8 @@ localStorage.setItem('autoCheckUpdates', 'off');
 window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
-  GetStatus: async () => ({AppDir: 'D:/Antigravity', AppVersion: 'test', CurrentLanguage: 'en'}),
+  GetStatus: async () => ({AppDir: 'D:/Antigravity', AppVersion: 'test', CurrentLanguage: 'en', CompactRehydrate: false}),
+  SetCompactRehydrate: async (enabled) => ({enabled, runtime: enabled ? 'node' : ''}),
   GetLocales: async () => [
     {code: 'en', name: 'English', coverage: 100},
     {code: 'vi', name: 'Tiếng Việt', coverage: 100},
@@ -27,6 +28,10 @@ verify(async () => {
   byId('localeChips').querySelectorAll('button')[1].click();
   byId('sessionMetrics').click();
   byId('effortSlider').click();
+  byId('compactRehydrate').click();
+  await settle(20);
+  check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
+  check('compact rehydrate shows runtime detail', byId('compactRehydrateDetail').textContent, 'node');
   selectLanguage('en');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
@@ -49,7 +54,11 @@ verify(async () => {
       const dictionary = setupMessages[option.value];
       check('provider strings missing in ' + option.value,[...providerKeys].filter(key => !dictionary[key]?.trim()).join(', '),'');
       check('localized service form',byId('serviceForm').querySelector('[data-en="API key"]').textContent,dictionary['API key']);
-      for (const [id, key] of [['sessionMetrics', 'Session metrics'], ['effortSlider', 'Thinking effort slider']]) {
+      for (const [id, key] of [
+        ['sessionMetrics', 'Session metrics'],
+        ['effortSlider', 'Thinking effort slider'],
+        ['compactRehydrate', 'Context recovery after compaction'],
+      ]) {
         const control = byId(id);
         check('localized switch ' + key, control.labels[0].querySelector('[data-en]').textContent, setupMessages[option.value][key]);
         check('switch stays on ' + key, control.checked, true);
