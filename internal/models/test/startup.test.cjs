@@ -9,7 +9,7 @@ const {createRequire} = require('node:module');
 const official = 'https://daily-cloudcode-pa.googleapis.com';
 
 // Load the shipped entry point with isolated files and the host's startup APIs.
-function setup(t, {primary = true, controlError = false, consent = false, startBridge, fetch, prepareServer} = {}) {
+function setup(t, {primary = true, controlError = false, consent = false, startBridge, fetch, prepareServer, languageServer, quit = () => {}} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-startup-'));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const resourcesPath = path.join(root,'resources');
@@ -22,7 +22,7 @@ function setup(t, {primary = true, controlError = false, consent = false, startB
   const electron = {
     net:{fetch},
     safeStorage:{isEncryptionAvailable:() => true,decryptString:bytes => bytes.toString()},
-    app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, relaunch() {}, quit() {}},
+    app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, relaunch() {}, quit},
     ipcMain:{handle() {}}, BrowserWindow:{getAllWindows:() => []},
     clipboard:{writeText:url => copied.push(url)}, shell:{openExternal:async url => opened.push(url)},
     dialog:{showMessageBoxSync:options => { prompts.push(options); return consent ? 1 : 0; }}
@@ -34,7 +34,7 @@ function setup(t, {primary = true, controlError = false, consent = false, startB
     if (id === 'electron') return electron;
     if (id === './bridge.cjs' && startBridge) return {startBridge};
     if (id === './server.cjs' && prepareServer) return {prepareServer};
-    if (id === './languageServer') return {getLsPort:() => 0};
+    if (id === './languageServer') return languageServer || {getLsPort:() => 0};
     if (id === './control.cjs') return {startControl:async (_, cb) => {
       if (controlError) throw Error('fixture');
       manage = cb;
@@ -480,4 +480,63 @@ test('saved non-default Google profile falls back safely to desktop without cons
   assert.equal(env.host.launch('original.exe',false), 'original.exe');
   assert.equal(env.host.googleCopyMode, false);
   assert.equal(require('../runtime/google-profiles.cjs').googleProfiles(env.directory).takeLogin(),'copy');
+});
+
+
+test('local Google identity requires valid native authorization and a current email', async t => {
+  let user = {}, auth = {}, requests = [];
+  const accessToken = 'synthetic-native-access';
+  const accessProof = require('node:crypto').createHash('sha256').update(accessToken).digest('hex');
+  const env = setup(t, {
+    languageServer:{getLsPort:() => 12345, getLsBaseUrl:() => 'https://127.0.0.1:12345', getLsCsrfToken:() => 'test'},
+    fetch:async url => {
+      const method = url.split('/').at(-1);
+      requests.push(method);
+      if (method === 'GetHubOAuthAccessToken') return Response.json({accessToken});
+      return Response.json(method === 'GetAuthStatus' ? auth : user);
+    },
+  });
+  env.start();
+  await env.host.endpoint(official, false);
+  env.host.launch('original.exe', false);
+  assert.equal((await env.action('status', 'delivery')).googleAccountManagement, true);
+  assert.deepEqual(requests, []);
+  const identity = () => env.action('status', 'google-identity');
+  assert.equal((await identity()).googleIdentityState, 'unavailable');
+  auth = {authResult:{generalError:{reason:'network unavailable'}}};
+  assert.equal((await identity()).googleIdentityState, 'unavailable');
+  auth = {authResult:{generalError:{reason:'oauth2: "invalid_grant"'}}};
+  assert.equal((await identity()).googleIdentityState, 'authorization-rejected');
+  auth = {authResult:{verificationRequired:{}}};
+  assert.equal((await identity()).googleIdentityState, 'authorization-rejected');
+  auth = {authResult:{}};
+  user = {userStatus:{email:'cached@example.test'}};
+  assert.equal((await identity()).googleIdentityState, 'signed-out');
+  assert.deepEqual(requests, Array(5).fill('GetAuthStatus'));
+  auth = {authResult:{hasValidAuth:true}};
+  user = {userStatus:{email:'current@example.test', name:'Current'}};
+  const actual = await identity();
+  assert.equal(actual.googleIdentityState, 'signed-in');
+  assert.deepEqual(actual.googleIdentity, user.userStatus);
+  assert.deepEqual(requests.slice(-2), ['GetAuthStatus','GetUserStatus']);
+  const proof = await env.action('status', 'google-credential:' + accessProof);
+  assert.deepEqual(proof.googleIdentity, {...user.userStatus, credentialMatches:true});
+  assert.ok(!JSON.stringify(proof).includes(accessToken));
+  const mismatch = await env.action('status', 'google-credential:' + '0'.repeat(64));
+  assert.equal(mismatch.googleIdentity.credentialMatches, false);
+  assert.deepEqual(requests.slice(-3), ['GetAuthStatus','GetUserStatus','GetHubOAuthAccessToken']);
+});
+
+
+test('the authorized Google shutdown requests a normal Electron quit', async t => {
+  const quit = Promise.withResolvers();
+  const env = setup(t, {quit: quit.resolve});
+  env.start();
+  await env.host.endpoint(official, false);
+  assert.equal((await env.action('status', 'delivery')).googleGracefulQuit, true);
+  assert.deepEqual(await env.action('google-quit', ''), {accepted:true});
+  await quit.promise;
+  await env.host.endpoint(official, true);
+  assert.equal((await env.action('status', 'delivery')).googleGracefulQuit, false);
+  await assert.rejects(env.action('google-quit', ''), {code:'google_unavailable'});
 });

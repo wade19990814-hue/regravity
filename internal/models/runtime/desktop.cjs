@@ -156,6 +156,17 @@ const ready = app.whenReady().then(async () => {
 ready.catch(error => console.error('Regravity account management:', error.message));
 app.on('will-quit', () => bridge?.then(b => b.close()).catch(() => {}));
 async function manage(action, value, signal) {
+  if (action === 'google-quit') {
+    if (isWsl !== false) throw providerError('google_unavailable');
+    setTimeout(() => app.quit(), 250);
+    return {accepted: true};
+  }
+  const credentialProof = action === 'status' && /^google-credential:([a-f0-9]{64})$/.exec(value);
+  if (action === 'status' && (value === 'google-identity' || credentialProof)) {
+    const observed = isWsl === false ? await readGoogleIdentity(true, credentialProof?.[1]) : undefined;
+    return {instanceId, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false,
+      googleIdentityState: googleIdentityState(observed), googleIdentity: observed?.email ? observed : null};
+  }
   if (action === 'status') return view(value !== 'delivery');
   if (action === 'cancel-login') { chatLogin?.abort(); return view(false); }
   if (busy) throw providerError('busy');
@@ -237,24 +248,60 @@ async function restart() {
   setTimeout(() => { app.relaunch(); app.quit(); }, 250);
   return {...status, target};
 }
-async function readGoogleIdentity() {
+const googleAuthRejected = Symbol('Google authorization rejected');
+async function readGoogleIdentity(verifyAuth = false, accessProof) {
   // Use the same local user status that supplies the Hub's account settings.
   // Only the two display fields leave the Antigravity process.
   try {
     const host = require('./languageServer');
     const origin = new URL(host.getLsBaseUrl()).origin;
     if (!/^https:\/\/127\.0\.0\.1:\d+$/.test(origin)) return;
-    const response = await net.fetch(origin + '/exa.language_server_pb.LanguageServerService/GetUserStatus', {
+    const options = {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(4000),
       headers: { 'content-type': 'application/json', 'connect-protocol-version': '1',
         'x-codeium-csrf-token': host.getLsCsrfToken() }, body: '{}'
-    });
+    };
+    const rpc = method => net.fetch(origin + '/exa.language_server_pb.LanguageServerService/' + method, options);
+    if (verifyAuth) {
+      const auth = await rpc('GetAuthStatus');
+      if (!auth.ok) return;
+      const {authResult} = await auth.json();
+      if (!authResult || typeof authResult !== 'object') return;
+      if (authResult.hasValidAuth !== true) {
+        // The native protobuf oneof is flattened in its JSON representation.
+        const failure = authResult.failureDetails ?? authResult;
+        if (failure.verificationRequired || failure.ineligible || failure.tosViolation || failure.licenseRequired ||
+            /\binvalid_grant\b|\btoken has been expired or revoked\b/i.test(failure.generalError?.reason ?? '')) {
+          return googleAuthRejected;
+        }
+        return authResult.failureDetails || failure.generalError || failure.projectRequired || failure.headlessAuthRequired
+          ? undefined : null;
+      }
+    }
+    const response = await rpc('GetUserStatus');
     if (!response.ok) return;
-    const {userStatus} = await response.json();
-    if (!userStatus) return;
+    const status = await response.json();
+    if (!Object.hasOwn(status, 'userStatus')) return;
+    const {userStatus} = status;
+    if (userStatus === null) return null;
+    if (!userStatus || typeof userStatus !== 'object') return;
     const email = userStatus?.email?.trim(), name = userStatus?.name?.trim();
-    return email || name ? {email, name} : null;
+    if (!email) return null;
+    if (!accessProof) return {email, name};
+
+    // The hub's access token stays inside Antigravity. Regravity only receives
+    // whether it matches the credential snapshot it read from Windows.
+    const active = await rpc('GetHubOAuthAccessToken');
+    if (!active.ok) return {email, name};
+    const {accessToken} = await active.json();
+    const credentialMatches = typeof accessToken === 'string' && accessToken
+      ? createHash('sha256').update(accessToken).digest('hex') === accessProof : undefined;
+    return {email, name, credentialMatches};
   } catch { return undefined; }
+}
+function googleIdentityState(observed) {
+  if (observed === googleAuthRejected) return 'authorization-rejected';
+  return observed === null ? 'signed-out' : observed?.email ? 'signed-in' : 'unavailable';
 }
 async function view(withGoogle = true) {
   let saved = [], chatAccountsUnavailable = false;
@@ -281,7 +328,7 @@ async function view(withGoogle = true) {
       JSON.stringify(loaded.get(model.id).reasoningEfforts) !== JSON.stringify(model.reasoningEfforts))));
   return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, runningCustomExecutor, customExecutor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
-    canEditModelSettingsInBulk:true, reasoningChanged, googleSwitchingDisabled: true,
+    canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };

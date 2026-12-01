@@ -1,7 +1,7 @@
 localStorage.setItem('autoCheckUpdates', 'off');
 localStorage.setItem('setupLanguage', 'zh-CN');
 const dir = 'C:/Installed/Antigravity';
-const installation = {AppDir: dir, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN', AccountModels: false};
+const installation = {AppDir: dir, AppVersion: '2.37.0', CurrentLanguage: 'zh-CN', AccountModels: false};
 const account = {id: 'sample', active: true, status: 'connected', sharing: true, account: {email: 'one@example.test'}};
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
@@ -31,6 +31,32 @@ window.go = {app: {App: {
   ModelAccountAction: async (target, action, value) => {
     check('account action uses the selected installation', target, dir);
     actions.push(action);
+    if (action === 'google-add') {
+      state.googleIdentityState = 'signed-out';
+      state.canSaveGoogleAccount = false;
+      state.google.forEach(row => { row.active = false; row.saved = true; });
+      state.googleRecovery = {adding: true, applied: true};
+    }
+    if (action === 'google-capture') {
+      check('manual capture is only used outside an add', !!state.googleRecovery?.adding, false);
+      for (const row of state.google) if (row.active) row.saved = true;
+    }
+    if (action === 'google-complete-add') {
+      check('automatic capture waits for the new sign-in', state.googleRecovery?.ready, true);
+      const account = state.google.find(row => row.id === 'work');
+      account.saved = true;
+      state.canSaveGoogleAccount = true;
+      delete state.googleRecovery;
+    }
+    if (action === 'google-switch') {
+      check('Google switch reaches the installation backend', value, 'work');
+      state.googleRecovery = {resume:true};
+      throw Error('regravity:diagnostic:' + JSON.stringify({diagnostic:{key:'google_start_failed'}}));
+    }
+    if (action === 'google-resume') {
+      state.google.forEach(row => { row.active = row.id === 'work'; });
+      delete state.googleRecovery;
+    }
     if (action === 'service-save') {
       const input = JSON.parse(value);
       check('new service defaults to Chat Completions', input.protocol, 'chat');
@@ -166,9 +192,52 @@ verify(async () => {
   window.dispatchEvent(new Event('focus'));
   await settle();
   check('signed out account no longer shows the old email', googleRow().querySelector('.account-name').textContent, '默认 Google 账号');
+  state.googleAccountManagement = true;
+  state.googleIdentityState = 'signed-in';
+  state.canSaveGoogleAccount = true;
+  state.google = [{...googleAccount, identity:{email:'personal@example.test'}}];
+  await click('modelRefresh');
+  check('saving the current Google account is available', !hidden('googleCreate'), true);
+  check('adding a Google account is available when signed in', !hidden('googleAdd'), true);
+  await click('googleCreate');
+  check('saving the current account uses the backend', actions.includes('google-capture'), true);
+  await click('googleAdd');
+  check('adding a Google account confirms restarting Antigravity', el('removeDialog').open && el('removeConfirm').classList.contains('btn-primary'), true);
+  await click('removeConfirm');
+  check('adding transitions to Antigravity sign-in state and offers rollback',
+    state.googleRecovery?.adding === true && hidden('googleAdd') && !hidden('googleRollback'), true);
+  check('adding hides the manual save button', hidden('googleCreate'), true);
+  await click('closeModels');
+  state.googleIdentityState = 'signed-in';
+  state.google.push({id:'work', saved:false, active:true, identity:{email:'work@example.test'}});
+  state.googleRecovery.ready = true;
+  await settle(1300);
+  check('sign-in automatically saves once with the panel closed',
+    actions.filter(action => action === 'google-complete-add').length, 1);
+  await click('openModels');
+  check('automatic capture shows the new account and clears add recovery',
+    hidden('googleRecovery') && el('googleAccounts').children.length === 2 && el('googleAccounts').querySelector('.current-mark').closest('li').textContent.includes('work@example.test'), true);
+  await click(googleRow().querySelector('button'));
+  check('switching back to the original account confirms the restart', el('removeDialog').open, true);
+  await click('removeCancel');
+  // Switch from personal back to work after capturing.
+  state.google.forEach(row => { row.active = row.id === 'desktop'; });
+  await click('modelRefresh');
+  await click([...el('googleAccounts').querySelectorAll('.account-row')].find(row => row.textContent.includes('work@example.test')).querySelector('button'));
+  check('switching a Google account confirms the restart', el('removeDialog').open, true);
+  await click('removeConfirm');
+  check('failed launch keeps the active account and offers recovery',
+    googleRow().querySelector('.current-mark') !== null && !hidden('googleResume'), true);
+  await click('googleResume');
+  check('verified restart marks the new account and clears recovery',
+    hidden('googleRecovery') && el('googleAccounts').querySelector('.current-mark').closest('li').textContent.includes('work@example.test'), true);
+  delete state.googleAccountManagement;
+  delete state.googleIdentityState;
+  delete state.canSaveGoogleAccount;
+  state.google = [googleAccount, {id:'next', label:'Work'}];
+  await click('modelRefresh');
   check('models are on their own tab', hidden('modelsView'), true);
   await click('chatAdd');
-  check('ChatGPT has no Google profile field', hidden('aliasField'), true);
   await click('copyLoginLink');
   const chatRows = () => [...el('chatAccounts').querySelectorAll('.account-row')];
   check('both ChatGPT accounts have rows', chatRows().length, 2);

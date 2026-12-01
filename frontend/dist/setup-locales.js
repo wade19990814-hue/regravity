@@ -1,5 +1,13 @@
 const setupMessages = {
   "de": {
+    "Add and restart": "Hinzufügen und neu starten",
+    "Saving current account and restarting Antigravity…": "Aktuelles Konto wird gespeichert und Antigravity neu gestartet…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity wird neu gestartet, um sich bei einem neuen Konto anzumelden. Dein aktuelles Konto wird zuerst gespeichert, und alle Google-Konten nutzen dieselben lokalen Projekte und den Gesprächsverlauf.",
+    "Google account saved": "Google-Konto gespeichert",
+    "Restored previous Google account": "Vorheriges Google-Konto wiederhergestellt",
+    "Save current account": "Aktuelles Konto speichern",
+    "Restore previous account": "Vorheriges Konto wiederherstellen",
+    "Google account switched": "Google-Konto gewechselt",
     "Show all": "Alle anzeigen",
     "Hide all": "Alle ausblenden",
     "Show selected": "Ausgewählte anzeigen",
@@ -300,6 +308,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Auf diesem Gerät abgemeldet. Trennen Sie die Verbindung in den ChatGPT-Einstellungen, um den Zugriff zu widerrufen."
   },
   "es": {
+    "Add and restart": "Añadir y reiniciar",
+    "Saving current account and restarting Antigravity…": "Guardando la cuenta actual y reiniciando Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity se reiniciará para iniciar sesión en una cuenta nueva. Primero se guardará tu cuenta actual y todas las cuentas de Google comparten los mismos proyectos locales e historial de conversaciones.",
+    "Google account saved": "Cuenta de Google guardada",
+    "Restored previous Google account": "Cuenta de Google anterior restaurada",
+    "Save current account": "Guardar cuenta actual",
+    "Restore previous account": "Restaurar cuenta anterior",
+    "Google account switched": "Cuenta de Google cambiada",
     "Show all": "Mostrar todos",
     "Hide all": "Ocultar todos",
     "Show selected": "Mostrar seleccionados",
@@ -600,6 +616,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Has cerrado sesión en este dispositivo. Para revocar el acceso, desconecta la cuenta en los ajustes de ChatGPT."
   },
   "fr": {
+    "Add and restart": "Ajouter et redémarrer",
+    "Saving current account and restarting Antigravity…": "Enregistrement du compte actuel et redémarrage d’Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity va redémarrer pour vous connecter à un nouveau compte. Votre compte actuel sera d’abord enregistré, et tous les comptes Google utilisent les mêmes projets locaux et le même historique de conversations.",
+    "Google account saved": "Compte Google enregistré",
+    "Restored previous Google account": "Compte Google précédent rétabli",
+    "Save current account": "Enregistrer le compte actuel",
+    "Restore previous account": "Rétablir le compte précédent",
+    "Google account switched": "Compte Google changé",
     "Show all": "Tout afficher",
     "Hide all": "Tout masquer",
     "Show selected": "Afficher la sélection",
@@ -900,6 +924,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Vous avez été déconnecté sur cet appareil. Pour révoquer l’accès, supprimez la connexion dans les réglages de ChatGPT."
   },
   "ja": {
+    "Add and restart": "追加して再起動",
+    "Saving current account and restarting Antigravity…": "現在のアカウントを保存して Antigravity を再起動しています…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "新しいアカウントでサインインするため Antigravity を再起動します。現在のアカウントは先に自動保存され、すべての Google アカウントでローカルのプロジェクトと会話履歴が共有されます。",
+    "Google account saved": "Google アカウントを保存しました",
+    "Restored previous Google account": "以前の Google アカウントを復元しました",
+    "Save current account": "現在のアカウントを保存",
+    "Restore previous account": "以前のアカウントを復元",
+    "Google account switched": "Google アカウントを切り替えました",
     "Show all": "すべて表示",
     "Hide all": "すべて非表示",
     "Show selected": "選択分を表示",
@@ -1200,6 +1232,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "この端末からログアウトしました。アクセスを取り消すには、ChatGPT の設定で接続を解除してください。"
   },
   "ko": {
+    "Add and restart": "추가하고 다시 시작",
+    "Saving current account and restarting Antigravity…": "현재 계정을 저장하고 Antigravity를 다시 시작하는 중…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "새 계정에 로그인하기 위해 Antigravity를 다시 시작합니다. 현재 계정이 먼저 저장되며 모든 Google 계정이 로컬 프로젝트와 대화 기록을 공유합니다.",
+    "Google account saved": "Google 계정이 저장되었습니다",
+    "Restored previous Google account": "이전 Google 계정을 복원했습니다",
+    "Save current account": "현재 계정 저장",
+    "Restore previous account": "이전 계정 복원",
+    "Google account switched": "Google 계정이 전환되었습니다",
     "Show all": "모두 표시",
     "Hide all": "모두 숨기기",
     "Show selected": "선택 항목 표시",
@@ -1500,6 +1540,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "이 기기에서 로그아웃했습니다. 액세스 권한을 취소하려면 ChatGPT 설정에서 연결을 해제하세요."
   },
   "pt-BR": {
+    "Add and restart": "Adicionar e reiniciar",
+    "Saving current account and restarting Antigravity…": "Salvando a conta atual e reiniciando o Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "O Antigravity será reiniciado para entrar em uma nova conta. Sua conta atual será salva primeiro, e todas as contas do Google usam os mesmos projetos locais e histórico de conversas.",
+    "Google account saved": "Conta do Google salva",
+    "Restored previous Google account": "Conta do Google anterior restaurada",
+    "Save current account": "Salvar conta atual",
+    "Restore previous account": "Restaurar conta anterior",
+    "Google account switched": "Conta do Google trocada",
     "Show all": "Mostrar todos",
     "Hide all": "Ocultar todos",
     "Show selected": "Mostrar selecionados",
@@ -1800,6 +1848,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Você saiu da conta neste dispositivo. Para revogar o acesso, desfaça a conexão nas configurações do ChatGPT."
   },
   "ru": {
+    "Add and restart": "Добавить и перезапустить",
+    "Saving current account and restarting Antigravity…": "Сохранение текущего аккаунта и перезапуск Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity перезапустится для входа в новый аккаунт. Текущий аккаунт будет сначала сохранён, а все аккаунты Google используют общие локальные проекты и историю переписки.",
+    "Google account saved": "Аккаунт Google сохранён",
+    "Restored previous Google account": "Предыдущий аккаунт Google восстановлен",
+    "Save current account": "Сохранить текущий аккаунт",
+    "Restore previous account": "Восстановить предыдущий аккаунт",
+    "Google account switched": "Аккаунт Google переключён",
     "Show all": "Показать все",
     "Hide all": "Скрыть все",
     "Show selected": "Показать выбранные",
@@ -2100,6 +2156,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Вы вышли из аккаунта на этом устройстве. Чтобы отозвать доступ, отключите подключение в настройках ChatGPT."
   },
   "tr": {
+    "Add and restart": "Ekle ve yeniden başlat",
+    "Saving current account and restarting Antigravity…": "Mevcut hesap kaydediliyor ve Antigravity yeniden başlatılıyor…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Yeni bir hesapla oturum açmak için Antigravity yeniden başlatılacak. Mevcut hesabınız önce kaydedilir ve tüm Google hesapları aynı yerel projeleri ve konuşma geçmişini paylaşır.",
+    "Google account saved": "Google hesabı kaydedildi",
+    "Restored previous Google account": "Önceki Google hesabı geri yüklendi",
+    "Save current account": "Geçerli hesabı kaydet",
+    "Restore previous account": "Önceki hesabı geri yükle",
+    "Google account switched": "Google hesabı değiştirildi",
     "Show all": "Tümünü göster",
     "Hide all": "Tümünü gizle",
     "Show selected": "Seçilenleri göster",
@@ -2400,6 +2464,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Bu cihazda oturum kapatıldı. Erişimi iptal etmek için ChatGPT ayarlarından bağlantıyı kaldırın."
   },
   "vi": {
+    "Add and restart": "Thêm và khởi động lại",
+    "Saving current account and restarting Antigravity…": "Đang lưu tài khoản hiện tại và khởi động lại Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity sẽ khởi động lại để đăng nhập tài khoản mới. Tài khoản hiện tại của bạn sẽ được lưu trước và mọi tài khoản Google dùng chung các dự án cùng lịch sử trò chuyện cục bộ.",
+    "Google account saved": "Đã lưu tài khoản Google",
+    "Restored previous Google account": "Đã khôi phục tài khoản Google trước",
+    "Save current account": "Lưu tài khoản hiện tại",
+    "Restore previous account": "Khôi phục tài khoản trước",
+    "Google account switched": "Đã chuyển tài khoản Google",
     "Show all": "Hiện tất cả",
     "Hide all": "Ẩn tất cả",
     "Show selected": "Hiện mục đã chọn",
@@ -2700,6 +2772,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Đã đăng xuất trên thiết bị này. Để thu hồi quyền truy cập, hãy ngắt kết nối trong phần cài đặt ChatGPT."
   },
   "zh-Hant": {
+    "Add and restart": "新增並重新啟動",
+    "Saving current account and restarting Antigravity…": "正在儲存目前帳號並重新啟動 Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity 將重新啟動以登入新帳號。系統會先自動儲存目前帳號，所有 Google 帳號共用本機專案與對話紀錄。",
+    "Google account saved": "已儲存 Google 帳號",
+    "Restored previous Google account": "已還原原本的 Google 帳號",
+    "Save current account": "儲存目前帳號",
+    "Restore previous account": "還原原本的帳號",
+    "Google account switched": "已切換 Google 帳號",
     "Show all": "全部顯示",
     "Hide all": "全部隱藏",
     "Show selected": "顯示所選",
@@ -3000,6 +3080,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "已在此裝置登出。若要撤銷存取權限，請在 ChatGPT 設定中中斷連線。"
   },
   "it": {
+    "Add and restart": "Aggiungi e riavvia",
+    "Saving current account and restarting Antigravity…": "Salvataggio dell’account attuale e riavvio di Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity verrà riavviato per accedere a un nuovo account. L’account attuale verrà salvato prima e tutti gli account Google condividono gli stessi progetti locali e la cronologia delle conversazioni.",
+    "Google account saved": "Account Google salvato",
+    "Restored previous Google account": "Account Google precedente ripristinato",
+    "Save current account": "Salva account attuale",
+    "Restore previous account": "Ripristina account precedente",
+    "Google account switched": "Account Google cambiato",
     "Show all": "Mostra tutti",
     "Hide all": "Nascondi tutti",
     "Show selected": "Mostra selezionati",
@@ -3300,6 +3388,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Hai eseguito la disconnessione su questo dispositivo. Per revocare l’accesso, scollega l’account nelle impostazioni di ChatGPT."
   },
   "ar": {
+    "Add and restart": "إضافة وإعادة التشغيل",
+    "Saving current account and restarting Antigravity…": "جارٍ حفظ الحساب الحالي وإعادة تشغيل Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "سيُعاد تشغيل Antigravity لتسجيل الدخول إلى حساب جديد. سيتم حفظ حسابك الحالي أولاً، وتستخدم جميع حسابات Google نفس المشاريع المحلية وسجل المحادثات.",
+    "Google account saved": "تم حفظ حساب Google",
+    "Restored previous Google account": "تمت استعادة حساب Google السابق",
+    "Save current account": "حفظ الحساب الحالي",
+    "Restore previous account": "استعادة الحساب السابق",
+    "Google account switched": "تم تبديل حساب Google",
     "Show all": "إظهار الكل",
     "Hide all": "إخفاء الكل",
     "Show selected": "إظهار المحدد",
@@ -3600,6 +3696,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "تم تسجيل الخروج على هذا الجهاز. لإلغاء الوصول، أزِل الاتصال في إعدادات ChatGPT."
   },
   "id": {
+    "Add and restart": "Tambah dan mulai ulang",
+    "Saving current account and restarting Antigravity…": "Menyimpan akun saat ini dan memulai ulang Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity akan dimulai ulang untuk masuk ke akun baru. Akun Anda saat ini akan disimpan terlebih dahulu, dan semua akun Google menggunakan proyek lokal serta riwayat percakapan yang sama.",
+    "Google account saved": "Akun Google disimpan",
+    "Restored previous Google account": "Akun Google sebelumnya dipulihkan",
+    "Save current account": "Simpan akun saat ini",
+    "Restore previous account": "Pulihkan akun sebelumnya",
+    "Google account switched": "Akun Google berhasil dialihkan",
     "Show all": "Tampilkan semua",
     "Hide all": "Sembunyikan semua",
     "Show selected": "Tampilkan yang dipilih",
@@ -3900,6 +4004,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Anda sudah keluar di perangkat ini. Untuk mencabut akses, putuskan sambungan di pengaturan ChatGPT."
   },
   "pl": {
+    "Add and restart": "Dodaj i uruchom ponownie",
+    "Saving current account and restarting Antigravity…": "Zapisywanie bieżącego konta i ponowne uruchamianie Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity zostanie uruchomiony ponownie, aby zalogować się na nowe konto. Bieżące konto zostanie najpierw zapisane, a wszystkie konta Google współdzielą lokalne projekty i historię rozmów.",
+    "Google account saved": "Konto Google zapisane",
+    "Restored previous Google account": "Przywrócono poprzednie konto Google",
+    "Save current account": "Zapisz bieżące konto",
+    "Restore previous account": "Przywróć poprzednie konto",
+    "Google account switched": "Przełączono konto Google",
     "Show all": "Pokaż wszystkie",
     "Hide all": "Ukryj wszystkie",
     "Show selected": "Pokaż wybrane",
@@ -4200,6 +4312,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Wylogowano na tym urządzeniu. Aby cofnąć dostęp, usuń połączenie w ustawieniach ChatGPT."
   },
   "cs": {
+    "Add and restart": "Přidat a restartovat",
+    "Saving current account and restarting Antigravity…": "Ukládání aktuálního účtu a restartování Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity se restartuje pro přihlášení k novému účtu. Váš aktuální účet se nejprve uloží a všechny účty Google sdílejí stejné místní projekty a historii konverzací.",
+    "Google account saved": "Účet Google uložen",
+    "Restored previous Google account": "Předchozí účet Google obnoven",
+    "Save current account": "Uložit aktuální účet",
+    "Restore previous account": "Obnovit předchozí účet",
+    "Google account switched": "Účet Google byl přepnut",
     "Show all": "Zobrazit vše",
     "Hide all": "Skrýt vše",
     "Show selected": "Zobrazit vybrané",
@@ -4500,6 +4620,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Na tomto zařízení jste se odhlásili. Chcete-li odebrat přístup, zrušte propojení v nastavení ChatGPT."
   },
   "hu": {
+    "Add and restart": "Hozzáadás és újraindítás",
+    "Saving current account and restarting Antigravity…": "Jelenlegi fiók mentése és az Antigravity újraindítása…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Az Antigravity újraindul az új fiókba való bejelentkezéshez. A jelenlegi fiókja előbb mentésre kerül, és minden Google-fiók ugyanazokat a helyi projekteket és beszélgetési előzményeket használja.",
+    "Google account saved": "Google-fiók mentve",
+    "Restored previous Google account": "Előző Google-fiók visszaállítva",
+    "Save current account": "Jelenlegi fiók mentése",
+    "Restore previous account": "Előző fiók visszaállítása",
+    "Google account switched": "A Google-fiók átváltva",
     "Show all": "Összes megjelenítése",
     "Hide all": "Összes elrejtése",
     "Show selected": "Kijelöltek megjelenítése",
@@ -4800,6 +4928,14 @@ const setupMessages = {
     "Signed out on this device. To revoke access, disconnect in ChatGPT settings.": "Kijelentkezett ezen az eszközön. A hozzáférés visszavonásához bontsa a kapcsolatot a ChatGPT beállításaiban."
   },
   "bg": {
+    "Add and restart": "Добави и рестартирай",
+    "Saving current account and restarting Antigravity…": "Запазване на текущия профил и рестартиране на Antigravity…",
+    "Antigravity will restart to sign in to a new account. Your current account will be saved first, and all Google accounts use the same local projects and conversation history.": "Antigravity ще се рестартира за вход в нов профил. Текущият ви профил ще бъде запазен първо, а всички профили в Google споделят едни и същи локални проекти и история на разговорите.",
+    "Google account saved": "Профилът в Google е запазен",
+    "Restored previous Google account": "Предишният профил в Google е възстановен",
+    "Save current account": "Запазване на текущия профил",
+    "Restore previous account": "Възстановяване на предишния профил",
+    "Google account switched": "Профилът в Google е сменен",
     "Show all": "Покажи всички",
     "Hide all": "Скрий всички",
     "Show selected": "Покажи избраните",

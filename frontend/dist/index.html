@@ -112,6 +112,11 @@
         <button class="btn btn-primary" id="modelEnable" data-en="Enable on this installation">为此安装启用</button>
         <button class="btn btn-primary hidden" id="modelLaunch" data-en="Open Antigravity">打开 Antigravity</button>
       </div>
+      <div class="model-apply hidden" id="googleRecovery">
+        <button class="btn btn-primary" id="googleResume" data-en="Retry and restart">重试并重启</button>
+        <button class="btn btn-outline" id="googleRollback" data-en="Restore previous account">恢复原账号</button>
+        <button class="btn btn-outline" id="googleAbandon" data-en="Cancel">取消</button>
+      </div>
       <fieldset class="manager-body hidden" id="modelFields">
         <div class="manager-tabs" role="tablist" aria-labelledby="modelsTitle">
           <button id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Providers">供应商</button>
@@ -119,7 +124,10 @@
         </div>
         <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">
           <section aria-labelledby="googleHeading">
-            <div class="group-head"><h3 id="googleHeading">Google</h3><button class="group-action hidden" id="googleCreate" data-en="Add Google account">添加 Google 账号</button></div>
+            <div class="group-head"><h3 id="googleHeading">Google</h3><div class="account-actions">
+              <button class="group-action hidden" id="googleCreate" data-en="Save current account">保存当前账号</button>
+              <button class="group-action hidden" id="googleAdd" data-en="Add Google account">添加 Google 账号</button>
+            </div></div>
             <ul id="googleAccounts" class="managed-list account-list"></ul>
           </section>
           <section aria-labelledby="chatHeading">
@@ -219,8 +227,6 @@
   <dialog class="modal-box" id="loginDialog" aria-labelledby="loginTitle">
     <form id="loginForm">
       <h3 id="loginTitle"></h3>
-      <p class="modal-desc hidden" id="googleRestartNote" data-en="Antigravity will restart to sign in. All Google accounts use the same local projects and conversation history.">Antigravity 将重启以登录 Google。所有 Google 账号共用本机原有的项目和对话记录。</p>
-      <label class="alias-field hidden" id="aliasField"><span data-en="Account label">账号备注</span><input id="googleAlias" maxlength="64"></label>
       <div class="modal-actions"><button class="btn btn-ghost" id="loginCancel" type="button" data-en="Cancel">取消</button><button class="btn btn-ghost" id="copyLoginLink" type="submit" value="copy" data-en="Copy sign-in link">复制登录链接</button><button class="btn btn-primary" id="openLoginBrowser" type="submit" value="browser" data-en="Sign in with default browser">在默认浏览器登录</button></div>
     </form>
   </dialog>

@@ -95,10 +95,10 @@
 
 在 Regravity 中開啟 **供應商與模型**，即可為 Windows x64 版 Antigravity 2.37.0 啟用此功能：
 
-- **Google 多帳號與 ChatGPT 訂閱** — 新增帳號時可在預設瀏覽器登入，或複製連結至本機其他瀏覽器；所有 Google 帳號共用本機原有的專案與對話紀錄。在 **模型** 中勾選訂閱模型並套用重啟後，即可在聊天選單切換。若 Google 帳號具備 Orchestrator 權限，可在套用前勾選允許 Orchestrator 使用 ChatGPT 訂閱模型，以 Neon 規劃、GPT 執行。
+- **Google 多帳號與 ChatGPT 訂閱** — 在 Antigravity 內登入 Google 後，到 Regravity 點選 **儲存目前帳號**。換用已儲存的帳號時點選 **切換並重新啟動**。登入 ChatGPT 時，新增帳號時可在預設瀏覽器登入，或複製連結至本機其他瀏覽器；所有 Google 帳號共用本機原有的專案與對話紀錄。在 **模型** 中勾選訂閱模型並套用重啟後，即可在聊天選單切換。若 Google 帳號具備 Orchestrator 權限，可在套用前勾選允許 Orchestrator 使用 ChatGPT 訂閱模型，以 Neon 規劃、GPT 執行。若要新增其他 Google 帳號，點選 **新增 Google 帳號** 會先自動備份目前帳號並重新啟動 Antigravity 進入登入畫面，在用戶端內登入後，Regravity 會自動儲存新帳號。
 - **自訂 OpenAI 相容服務** — 在 **供應商 → 自訂服務** 填寫名稱與 API 位址，服務需要驗證時再填寫金鑰（免驗證服務可留空），選擇 **Chat Completions**（預設）或 **Responses**（本機閘道如 Magpie 可使用 `http://127.0.0.1:3425/v1`）。在 **模型** 頁取得清單或手動加入模型 ID，跨服務多選並一次套用；在 **模型設定** 可測試文字與工具回傳，或覆寫上下文長度（留空採服務回報值，未回報預設 8,192 tokens）。若需將自訂服務模型也作為 Orchestrator 執行模型，可在套用前獨立勾選 **允許 Orchestrator 使用自訂服務模型執行任務** 並於 **模型設定** 確認上下文長度（需 Google 帳號具備 Orchestrator 權限）。
 - **獨立開關、快速模式與隱私遮罩** — ChatGPT 訂閱與各個自訂服務皆有獨立開關；新服務預設關閉，首次勾選模型後標記為待啟用，點擊 **套用並重新啟動** 生效，點擊 **取消變更** 則捨棄待套用的改動。停用僅隱藏模型並保留帳號、金鑰、勾選與先前 Orchestrator 執行模型設定。支援加速的 ChatGPT 模型可點輸入框模型名旁閃電切換 **快速模式**（空心關、實心開，會消耗更多訂閱額度，按帳號與模型記憶，獨立於思考強度）；頂部亦提供隱私遮罩開關。
-- **資料路由、切換與帳號清理** — 使用訂閱模型或自訂服務時，對話歷史、相關程式碼與工具結果會透過對應帳號或金鑰傳送至 OpenAI 或指定端點。切換 ChatGPT 帳號會先彈確認且無需重啟（進行中的工具呼叫會回傳給發起帳號）；切換 Google 帳號需點選 **切換並重新啟動**。停用或還原官方版會保留本機項目與授權：中斷 ChatGPT 請在 Regravity 移除；預設 Google 帳號不提供移除按鈕，僅非目前的額外 Google 帳號可在 Antigravity 登出並切換其他帳號後於 Regravity 移除。
+- **資料路由、切換與帳號清理** — 使用訂閱模型或自訂服務時，對話歷史、相關程式碼與工具結果會透過對應帳號或金鑰傳送至 OpenAI 或指定端點。切換 ChatGPT 帳號會先彈確認且無需重啟（進行中的工具呼叫會回傳給發起帳號）；切換 Google 帳號需點選 **切換並重新啟動**。停用或還原官方版會保留本機項目與授權：中斷 ChatGPT 請在 Regravity 移除。移除已儲存的 Google 帳號會清除 Regravity 中的副本。在 Antigravity 內登出可結束目前的 Google 登入。
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="隱藏帳號資訊後的供應商與開關"></a>

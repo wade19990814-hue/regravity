@@ -31,6 +31,14 @@ func accountError(key, message, detail string) error {
 	return &accountDiagnostic{message, map[string]any{"key": key, "detail": detail}}
 }
 
+func isGoogleAccountAction(action string) bool {
+	switch action {
+	case "google-add", "google-capture", "google-complete-add", "google-switch", "google-remove", "google-resume", "google-rollback", "google-abandon":
+		return true
+	}
+	return false
+}
+
 // SetAccountModels applies just the provider setting to the selected installation.
 func (a *App) SetAccountModels(expected string, enabled, force bool) (*core.ApplyResult, error) {
 	if !a.opMu.TryLock() {
@@ -51,7 +59,14 @@ func (a *App) ModelAccountAction(expected, action, value string) (map[string]any
 	if dir == "" || !strings.EqualFold(filepath.Clean(dir), filepath.Clean(expected)) {
 		return nil, accountError("installation_changed", "所选安装目录已更改。", "")
 	}
-	return modelAccountAction(a.ctx, dir, action, value)
+	if isGoogleAccountAction(action) {
+		return googleAccountAction(a.ctx, dir, action, value)
+	}
+	result, err := modelAccountAction(a.ctx, dir, action, value)
+	if err == nil && action == "status" && value == "" {
+		addGoogleAccountStatus(dir, result)
+	}
+	return result, err
 }
 
 func providerDirectory(dir string) (string, error) {
@@ -66,7 +81,7 @@ func providerDirectory(dir string) (string, error) {
 func modelAccountAction(ctx context.Context, dir, action, value string) (map[string]any, error) {
 	switch action {
 	case "service-save", "service-remove", "service-list", "service-model", "service-model-settings", "service-test":
-	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-add", "google-add-copy", "google-switch", "google-remove", "restart":
+	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-add", "google-add-copy", "google-switch", "google-remove", "google-quit", "restart":
 	default:
 		return nil, errors.New("未知的账号操作。")
 	}
