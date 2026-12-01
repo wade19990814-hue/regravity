@@ -77,6 +77,29 @@ test('damaged service configuration leaves the account panel and stored selectio
   await assert.rejects(env.action('service-save',JSON.stringify({name:'New',baseUrl:'https://example.test'})));
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
 });
+test('canceling a batch test aborts the matching active model request', async t => {
+  const started = Promise.withResolvers();
+  const env = setup(t,{fetch: async (url, {signal}) => {
+    const request = Promise.withResolvers();
+    signal.addEventListener('abort', () => request.reject(signal.reason), {once:true});
+    started.resolve(signal);
+    return request.promise;
+  }});
+  const services = require('../runtime/custom-services.cjs').customServices(env.directory);
+  services.configure({name:'Local',baseUrl:'http://localhost/v1'});
+  services.addModel(services.list()[0].id,'working');
+  const id = services.list()[0].models[0].id;
+  env.start();
+  await env.host.endpoint(official,false);
+  const running = env.action('service-test',JSON.stringify({id,requestId:'batch'}));
+  const signal = await started.promise;
+  await env.action('service-cancel-test','another-batch');
+  assert.equal(signal.aborted,false);
+  await env.action('service-cancel-test','batch');
+  assert.equal(signal.aborted,true);
+  await assert.rejects(running, {name:'AbortError'});
+  assert.equal((await env.action('status','delivery')).canCancelServiceTest,true);
+});
 test('a damaged ChatGPT model selection does not disable valid custom models', async t => {
   const env = setup(t,{startBridge:async ({connections,onCatalogue}) => {
     onCatalogue(connections(),'');

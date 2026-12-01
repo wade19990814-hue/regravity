@@ -78,6 +78,10 @@
   <div data-testid="automation-name" id="user-automation-name">Archive</div>
   <p data-testid="automation-instructions-text" id="user-automation-body">Open</p>
   <div data-testid="model-selector-custom-item"><span class="truncate" id="user-custom-model">Run</span></div>
+  <div role="treeitem"><div data-testid="file-tree-node-icon"></div><div class="whitespace-nowrap truncate" id="file-name">Open</div></div>
+  <input id="file-filter" data-testid="file-tree-filter-input" placeholder="Filter files...">
+  <div id="file-filter-empty" data-testid="file-tree-filter-empty">No matching files</div>
+  <div data-testid="orchestrator-picker-default"><span id="default-orchestrator" class="truncate">Default (Gemini Pro)</span></div>
   <div data-testid="orchestrator-picker-row"><span class="truncate" id="user-orchestrator-row">Open</span></div>
   <script>
     const byId = id => document.getElementById(id);
@@ -137,7 +141,8 @@
         'slash-name': 'goal', 'slash-description': '持续执行，直到指定目标完全达成。',
         'user-project': 'Review', 'user-conversation': 'General',
         'user-automation-name': 'Archive', 'user-automation-body': 'Open',
-        'user-custom-model': 'Run', 'user-orchestrator-row': 'Open'
+        'user-custom-model': 'Run', 'user-orchestrator-row': 'Open', 'file-name': 'Open',
+        'file-filter-empty': '没有匹配的文件', 'default-orchestrator': '默认（Gemini Pro）'
       })) check(id, text(id), expected);
       const credits = text('credits');
       check('translated credit threshold', credits.includes('at least'), false);
@@ -146,6 +151,7 @@
         check(id + ' translation', /Model unavailable|attempt|retrying|\{\d\}/.test(text(id)), false);
         check(id + ' values', (text(id).match(/\d+/g) || []).sort().join(), numbers.sort().join());
       }
+      check('file filter placeholder', byId('file-filter').placeholder, '筛选文件...');
       check('UI tooltip', byId('control').title, '运行');
       check('floating status tooltip', byId('floating-status').title, '未读消息');
       check('floating status label', byId('floating-status').getAttribute('aria-label'), '未读消息 — 恢复分栏视图');

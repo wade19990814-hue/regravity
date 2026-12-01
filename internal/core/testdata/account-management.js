@@ -11,6 +11,7 @@ const available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
 const actions = [];
 let firstList = true;
 let toolTestDiagnostic = {key:'test_tool'};
+let stalledTest;
 window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
@@ -41,13 +42,12 @@ window.go = {app: {App: {
     if (action === 'google-capture') {
       check('manual capture is only used outside an add', !!state.googleRecovery?.adding, false);
       for (const row of state.google) if (row.active) row.saved = true;
-      state.canSaveGoogleAccount = false;
     }
     if (action === 'google-complete-add') {
       check('automatic capture waits for the new sign-in', state.googleRecovery?.ready, true);
       const account = state.google.find(row => row.id === 'work');
       account.saved = true;
-      state.canSaveGoogleAccount = false;
+      state.canSaveGoogleAccount = true;
       state.runningModels = ['test-model-1'];
       delete state.googleRecovery;
     }
@@ -81,7 +81,16 @@ window.go = {app: {App: {
       }
     }
     if (action === 'service-test') {
+      if (stalledTest) {
+        stalledTest.requestId = JSON.parse(value).requestId;
+        return new Promise((_, reject) => { stalledTest.reject = reject; });
+      }
       return structuredClone({...state, tested:{chat:true, tools:false, detail:'模型未调用测试工具。', diagnostic:toolTestDiagnostic}});
+    }
+    if (action === 'service-cancel-test') {
+      check('cancel targets the active batch', value, stalledTest.requestId);
+      stalledTest.reject(Error('aborted by test'));
+      return {};
     }
     if (action === 'service-remove') {
       check('one click removes the requested service',JSON.parse(value).id,'local');
@@ -133,7 +142,7 @@ verify(async () => {
   const click = async node => { (typeof node === 'string' ? el(node) : node).click(); await settle(); };
   const hidden = id => getComputedStyle(el(id)).display === 'none';
   await settle(200);
-  check('entry follows the thinking effort setting', el('openModels').previousElementSibling.contains(el('effortSlider')), true);
+  check('entry is the last row in the feature group', el('openModels').nextElementSibling, null);
   check('entry belongs to the feature group', el('openModels').parentElement.className, 'features');
   await click('openModels');
   check('entry and page share the provider name', el('openModels').querySelector('[data-en]').textContent === '供应商和模型' && el('modelsTitle').textContent === '供应商和模型' && el('accountsTab').textContent === '供应商',true);
@@ -204,7 +213,9 @@ verify(async () => {
   check('unsaved Google account shows unsaved label', googleRow().querySelector('.account-detail')?.textContent, '未保存');
   check('adding a Google account is available when signed in', !hidden('googleAdd'), true);
   await click('googleCreate');
-  check('saving the current account uses the backend and hides the save button', actions.includes('google-capture') && hidden('googleCreate'), true);
+  check('saving the current account leaves the action available for future reauthorization', actions.includes('google-capture') && !hidden('googleCreate'), true);
+  await click('googleCreate');
+  check('an existing saved account can be saved again', actions.filter(action => action === 'google-capture').length, 2);
   check('saved Google account clears the unsaved label', googleRow().querySelector('.account-detail'), null);
   await click(googleRow().querySelector('.danger-action'));
   check('removing a Google account explains that Antigravity stays signed in', el('removeDialog').open && el('removeTitle').textContent === '移除 Google 账号' && el('removeMessage').textContent.includes('不会退出 Antigravity'), true);
@@ -359,6 +370,18 @@ verify(async () => {
     el('serviceCatalogues').querySelector('.service-test-detail').textContent.includes('模型未调用测试工具'), true);
   await click(el('serviceCatalogues').querySelector('.service-test-head button'));
   check('clearing test results removes the summary panel', el('serviceCatalogues').querySelector('.service-test-results'), null);
+  state.canCancelServiceTest = true;
+  await click('modelRefresh');
+  stalledTest = {};
+  const beforeCancel = actions.length;
+  await click(el('serviceCatalogues').querySelector('.service-test-selected'));
+  check('cancel is available while waiting for a model response', hidden('cancelLogin'), false);
+  await click('cancelLogin');
+  check('cancel ends the active test and records skipped without a failure',
+    actions.slice(beforeCancel).join(',') === 'service-test,service-cancel-test' && hidden('cancelLogin') &&
+    el('serviceCatalogues').querySelector('.service-test-status').dataset.state === 'skipped', true);
+  stalledTest = null;
+  await click(el('serviceCatalogues').querySelector('.service-test-head button'));
   check('switching to models loads the catalog', el('modelChoices').children.length, 8);
   check('model choices wrap without their own scroll area', getComputedStyle(el('modelChoices')).flexWrap + '/' + getComputedStyle(el('modelChoices')).overflowY,'wrap/visible');
   check('custom model choices share the wrapping layout',getComputedStyle(el('serviceCatalogues').querySelector('.model-chips')).flexWrap,'wrap');

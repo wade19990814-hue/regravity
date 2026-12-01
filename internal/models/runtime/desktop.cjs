@@ -58,6 +58,7 @@ function warn(error) {
   console.warn('Regravity:', warning);
 }
 let chatLogin, chatDelivery = '';
+let serviceTest;
 let accounts, bridge, available = [], active = [], busy = false;
 let speedAccount, speedFile, fastModels = new Set();
 let pickerLabels = new Map();
@@ -168,6 +169,10 @@ async function manage(action, value, signal) {
   }
   if (action === 'status') return view(value !== 'delivery');
   if (action === 'cancel-login') { chatLogin?.abort(); return view(false); }
+  if (action === 'service-cancel-test') {
+    if (serviceTest && serviceTest.id === value) serviceTest.controller.abort();
+    return {};
+  }
   if (busy) throw providerError('busy');
   busy = true;
   try {
@@ -181,8 +186,12 @@ async function manage(action, value, signal) {
       else if (action === 'service-model') services.addModel(input.id,input.model,input.contextTokens,input);
       else if (action === 'service-model-settings') services.configureModels(input.id,input.changes);
       else if (action === 'service-test') {
-        const tested = await testModel(services,input.id,requestSignal);
-        return {...await view(false),tested};
+        const controller = new AbortController();
+        serviceTest = {id: input.requestId, controller};
+        try {
+          const tested = await testModel(services,input.id,AbortSignal.any([requestSignal,controller.signal]));
+          return {...await view(false),tested};
+        } finally { serviceTest = undefined; }
       } else throw Error('Unknown service action');
     } else if (['google-remove','google-add','google-add-copy','google-switch'].includes(action)) {
       throw providerError('google_disabled');
@@ -316,7 +325,7 @@ async function view(withGoogle = true) {
     loaded.has(model.id) && (loaded.get(model.id).defaultEffort !== model.defaultEffort ||
       JSON.stringify(loaded.get(model.id).reasoningEfforts) !== JSON.stringify(model.reasoningEfforts))));
   return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, runningCustomExecutor, customExecutor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
-    customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
+    customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true, canCancelServiceTest:true,
     canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),

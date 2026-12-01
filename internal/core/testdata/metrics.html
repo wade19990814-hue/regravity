@@ -80,7 +80,9 @@
         { names: ['Claude Sonnet 5.5', 'claude-sonnet-5-5'], fraction: 0, reset: futureReset },
       ],
     };
-    window.require = () => ({ ipcRenderer: {
+    window.require = () => ({ contextBridge: {
+      executeInMainWorld: ({args:[selector]}) => [...document.querySelectorAll(selector)].map(node => node.dataset.fixtureModelId || ''),
+    }, ipcRenderer: {
       invoke: async (channel, id) => {
         if (channel === 'regravity:model-quota') {
           quotaCalls++;
@@ -221,8 +223,17 @@
       check('overall speed row hides when identical to average speed', visibleLabels('medium').join('|'),
         '上下文已用|平均输出速度|流式输出速度|缓存命中率|首 token 延迟');
 
-      // Switching model to Orchestrator (Neon) switches inline quota and active table group to Gemini.
       const leftPicker = document.querySelector('#left [data-testid="model-selector-trigger"]');
+      leftPicker.setAttribute('data-model-label', 'Claude Sonnet 5.5');
+      leftPicker.dataset.fixtureModelId = 'regravity-custom-fixture';
+      await settle(100);
+      check('a custom alias matching a native model has no inline quota',
+        control('left').querySelector('.ai18n-pill-quota').hidden, true);
+      check('a custom alias does not highlight a Google quota group',
+        !!detail.querySelector('.ai18n-quota tbody tr[data-active-group="true"]'), false);
+      delete leftPicker.dataset.fixtureModelId;
+      leftPicker.removeAttribute('data-model-label');
+      // Switching model to Orchestrator (Neon) switches inline quota and active table group to Gemini.
       leftPicker.textContent = 'Orchestrator (Neon)';
       await settle(100);
       check('orchestrator neon maps to Gemini pool inline',

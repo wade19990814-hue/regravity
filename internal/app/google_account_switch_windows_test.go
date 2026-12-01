@@ -384,6 +384,37 @@ func TestGoogleAccountSwitchFromSignedOutAndRollbackToSignedOut(t *testing.T) {
 	}
 }
 
+func TestGoogleAccountManualRollbackRequiresNativeIdentity(t *testing.T) {
+	p, host, previous, target := setupGoogleSwitch(t, true)
+	host.store.state = target.Credentials
+	journal := googleSwitchJournal{AppDir: p.appDir, OldInstance: "original", Previous: previous, Target: target, Applied: true}
+	if err := saveProtectedGoogle(p.journalPath(), journal); err != nil {
+		t.Fatal(err)
+	}
+	p.process.identity = func(ctx context.Context) (string, string, error) {
+		if host.generation == 1 {
+			return "process-1", "", errGoogleRejected
+		}
+		return host.identity(ctx)
+	}
+	ctx := t.Context()
+	if err := p.run(ctx, "google-rollback", ""); err == nil {
+		t.Fatal("rollback reported success without native authorization")
+	}
+	if err := readProtectedGoogle(p.journalPath(), &journal); err != nil || !journal.Restoring {
+		t.Fatalf("rollback must remain pending for a retry: %v", err)
+	}
+	if err := p.run(ctx, "google-resume", ""); err == nil {
+		t.Fatal("retry must not reapply the rejected switch")
+	}
+	if err := p.run(ctx, "google-rollback", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(p.journalPath()); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("confirmed rollback left a journal: %v", err)
+	}
+}
+
 func TestGoogleAccountRemoveMissingReturnsDiagnostic(t *testing.T) {
 	p, _, _, _ := setupGoogleSwitch(t, false)
 	err := p.run(t.Context(), "google-remove", strings.Repeat("a", 32))

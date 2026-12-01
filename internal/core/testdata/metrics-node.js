@@ -248,6 +248,18 @@ async function test() {
             firstToken: 1,
         });
 
+        insert.run(5, generation(1400, { estimatedUsed: 2500 }));
+        const streamingHub = { ...rpcHub, sender: { session: { async fetch() {
+            return {ok: true, json: async () => ({trajectory: {generatorMetadata: [{
+                isStreaming: true,
+                chatModel: {
+                    usage: { inputTokens: '500', cacheReadInputTokens: '500' },
+                    chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 4800, maxContextTokens: 128000 } },
+                },
+            }]}})};
+        } } } };
+        assert.deepEqual(await handle(streamingHub, id), {...updated, used: 4800, limit: 128000});
+
         // 4. RPC failure falls back cleanly to SQLite.
         const failingHub = {
             local: true,
@@ -255,9 +267,7 @@ async function test() {
             sender: { session: { async fetch() { return { ok: false }; } } },
         };
         const fallbackMetrics = await handle(failingHub, id, 'Gemini 4 Neon');
-        assert.deepEqual(fallbackMetrics, {
-            used: 2500, limit: 10000, speed: null, streamingSpeed: 280, overallSpeed: null, cacheRate: 0.5, firstToken: null,
-        });
+        assert.deepEqual(fallbackMetrics, updated);
     } finally {
         db.close();
     }

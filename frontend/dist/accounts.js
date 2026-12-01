@@ -421,10 +421,17 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       })),
     };
     serviceTestRuns.set(service.id, runState);
+    const requestId = crypto.randomUUID();
+    const cancelButton = el('cancelLogin');
     busy = true;
     controls();
-    hide(el('cancelLogin'), false);
-    el('cancelLogin').onclick = () => { runState.cancelled = true; };
+    hide(cancelButton, state.canCancelServiceTest !== true);
+    cancelButton.onclick = async () => {
+      runState.cancelled = true;
+      cancelButton.disabled = true;
+      try { await backend().ModelAccountAction(dir, 'service-cancel-test', requestId); }
+      catch (error) { if (valid()) notice(errorText(error), 'error', hiddenDetails()); }
+    };
     try {
       for (let i = 0; i < runState.items.length; i++) {
         if (!valid() || runState.cancelled) {
@@ -438,10 +445,12 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         drawServiceModels();
         const started = Date.now();
         try {
-          const result = await backend().ModelAccountAction(dir, 'service-test', JSON.stringify({id: item.id}));
+          const result = await backend().ModelAccountAction(dir, 'service-test', JSON.stringify({id: item.id, requestId}));
           item.elapsedMs = Date.now() - started;
           if (!valid()) return;
-          if (result?.offline) {
+          if (runState.cancelled) {
+            item.status = 'skipped';
+          } else if (result?.offline) {
             item.status = 'fail';
             item.error = Error(label('请打开 Antigravity 后重试。','Open Antigravity and try again.'));
             for (let j = i + 1; j < runState.items.length; j++) runState.items[j].status = 'skipped';
@@ -456,7 +465,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           }
         } catch (error) {
           item.elapsedMs = Date.now() - started;
-          item.status = 'fail';
+          item.status = runState.cancelled ? 'skipped' : 'fail';
           item.error = error;
         }
         if (valid()) drawServiceModels();
@@ -469,7 +478,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       drawServiceModels();
     } finally {
       runState.running = false;
-      if (ticket === epoch) { hide(el('cancelLogin'), true); busy = false; controls(); }
+      if (ticket === epoch) { hide(cancelButton, true); cancelButton.disabled = false; busy = false; controls(); }
     }
   }
   function drawServiceModels() {
@@ -650,13 +659,15 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (googleRecovery) {
       const sameAccount = !!googleRecovery.adding && !!state.canCancelGoogleAdd;
       const showResume = !!googleRecovery.resume;
-      const showRollback = !googleRecovery.awaitingExit && !sameAccount;
+      const showRollback = googleRecovery.restoring || (!googleRecovery.awaitingExit && !sameAccount);
       const showAbandon = !!googleRecovery.awaitingExit || (googleRecovery.adding ? sameAccount : state.googleIdentityState === 'signed-in');
       hide(el('googleResume'), !showResume);
       hide(el('googleRollback'), !showRollback);
       hide(el('googleAbandon'), !showAbandon);
       el('googleAbandon').textContent = googleRecovery.adding ? label('取消添加','Cancel add') : label('取消','Cancel');
-      el('googleRecoveryMessage').textContent = googleRecovery.awaitingExit
+      el('googleRecoveryMessage').textContent = googleRecovery.restoring
+        ? errorText({key:'google_identity_pending'})
+        : googleRecovery.awaitingExit
         ? label('请先退出 Antigravity，再点击「重试并重启」。','Quit Antigravity, then click Retry and restart.')
         : googleRecovery.adding
           ? (sameAccount
@@ -758,7 +769,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     setTimeout(poll, 1000);
   }
   function watchGoogleAdd(dir, recovery) {
-    if (!recovery?.adding || !recovery.applied || recovery.awaitingExit) {
+    if (!recovery?.adding || !recovery.applied || recovery.awaitingExit || recovery.restoring) {
       if (googleAddWatch?.dir === dir) googleAddWatch = null;
       return;
     }
@@ -910,7 +921,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           result = await call('list');
         }
       }
-      if (applying || ['launch','enable','google-rollback'].includes(action)) {
+      if (applying || ['launch','enable'].includes(action)) {
         const restarting = applying;
         const {instanceId, target} = result;
         let confirmed = false;
@@ -995,6 +1006,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     providerChanges.clear();
     customDraft = null; executorDraft = null; customExecutorDraft = null;
     epoch++; busy = false; state = null; draft = null;
+    el('cancelLogin').disabled = false;
+    hide(el('cancelLogin'), true);
     el('modelFilter').value = '';
     el('managerMenu').open = false;
     hide(panel, !open);

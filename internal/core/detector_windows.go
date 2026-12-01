@@ -36,15 +36,34 @@ func closeProcesses(processes []antigravityProcess) {
 	}
 }
 
+const processStillActive = 259
+
 func processExited(handle windows.Handle) (bool, error) {
 	state, err := windows.WaitForSingleObject(handle, 0)
+	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		var code uint32
+		if codeErr := windows.GetExitCodeProcess(handle, &code); codeErr == nil {
+			return code != processStillActive, nil
+		}
+	}
 	return state == windows.WAIT_OBJECT_0, err
 }
 
-// Use a wait-only handle when Windows refuses the image query access. A
+func openProcessForInspection(pid uint32) (windows.Handle, error) {
+	handle, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION|windows.SYNCHRONIZE, false, pid)
+	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		return windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	}
+	return handle, err
+}
+
+// Use a minimal-access handle when Windows refuses full query+wait access. A
 // process we cannot identify still blocks the operation while it is alive.
 func processIDExited(pid uint32) bool {
 	handle, err := windows.OpenProcess(windows.SYNCHRONIZE, false, pid)
+	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		handle, err = windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	}
 	if errors.Is(err, windows.ERROR_INVALID_PARAMETER) {
 		return true
 	}
@@ -106,7 +125,7 @@ func matchingProcesses(p *paths) ([]antigravityProcess, error) {
 		if !strings.EqualFold(windows.UTF16ToString(entry.ExeFile[:]), antigravityExe) {
 			continue
 		}
-		handle, queryErr := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION|windows.SYNCHRONIZE, false, entry.ProcessID)
+		handle, queryErr := openProcessForInspection(entry.ProcessID)
 		if errors.Is(queryErr, windows.ERROR_INVALID_PARAMETER) ||
 			(errors.Is(queryErr, windows.ERROR_ACCESS_DENIED) && processIDExited(entry.ProcessID)) {
 			continue // The process has already exited.

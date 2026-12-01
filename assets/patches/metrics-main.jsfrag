@@ -378,10 +378,7 @@
         const task = (async () => {
             const conn = resolveLsConnection(event);
             const rpcResult = conn ? await fetchRpcMetrics(conn, normalizedId, hint) : null;
-            const needSqlite = !rpcResult
-                || rpcResult.cacheRate === null
-                || rpcResult.used === null
-                || rpcResult.limit === null;
+            const needSqlite = !rpcResult || Object.values(rpcResult).some(value => value === null);
             let sqliteResult = null;
             if (needSqlite) {
                 try {

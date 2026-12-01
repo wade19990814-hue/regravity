@@ -12,7 +12,7 @@ function Redact-Secrets([string]$Text) {
     $out = [regex]::Replace($Text, '-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----', '[REDACTED_KEY]')
     $out = [regex]::Replace($out, '\bBearer\s+[A-Za-z0-9._~+/=-]{12,}', 'Bearer [REDACTED]', 'IgnoreCase')
     $out = [regex]::Replace($out, '\b(?:ya29\.[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16})\b', '[REDACTED]')
-    $out = [regex]::Replace($out, '\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret)\s*[:=]\s*["'']?)([^\s"'',;}{]{8,})(["'']?)', '$1[REDACTED]$3', 'IgnoreCase')
+    $out = [regex]::Replace($out, '\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret)["'']?\s*[:=]\s*)(?:"(?:\\[\s\S]|[^"\\])*"|''(?:\\[\s\S]|[^''\\])*''|[^\s"'',;}{]+)', '$1[REDACTED]', 'IgnoreCase')
     return $out
 }
 
@@ -89,7 +89,8 @@ try {
             $raw = [string]$obj.content
             $m = [regex]::Match($raw, '<USER_REQUEST>\s*([\s\S]*?)\s*</USER_REQUEST>', 'IgnoreCase')
             $body = if ($m.Success) { $m.Groups[1].Value } else { $raw }
-            $body = Redact-Secrets (($body -replace '\s+', ' ').Trim())
+            $body = $body -replace '(?is)<ADDITIONAL_METADATA>.*?</ADDITIONAL_METADATA>' -replace '(?is)<USER_SETTINGS_CHANGE>.*?</USER_SETTINGS_CHANGE>'
+        $body = ((Redact-Secrets $body) -replace '\s+', ' ').Trim()
             if ($body) { $prompts.Add($body) }
         } elseif ($obj.tool_calls) {
             foreach ($call in $obj.tool_calls) {
@@ -116,7 +117,7 @@ try {
     if ($prompts.Count -gt 0) {
         $parts.Add('')
         $parts.Add('### User Requests')
-        $sel = if ($prompts.Count -le 8) { $prompts } else { @($prompts[0]) + @($prompts[($prompts.Count - 7)..($prompts.Count - 1)]) }
+        $sel = @(if ($prompts.Count -le 8) { $prompts } else { $prompts[0]; $prompts[($prompts.Count - 7)..($prompts.Count - 1)] })
         for ($j = 0; $j -lt $sel.Count; $j++) {
             $t = $sel[$j]
             if ($t.Length -gt 360) { $t = $t.Substring(0, 359) + '…' }

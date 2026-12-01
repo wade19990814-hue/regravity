@@ -21,8 +21,15 @@ var googleOnboarding string
 //go:embed fast-mode.js
 var fastMode string
 
+//go:embed composer-model.js
+var composerModelReader string
+
+func WithComposerModelReader(source string) string {
+	return strings.Replace(source, "COMPOSER_MODEL_READER_PLACEHOLDER", strings.TrimSpace(composerModelReader), 1)
+}
+
 func FastPreload(locale string) string {
-	return strings.Replace(fastMode, "__REGRAVITY_LOCALE__", strconv.Quote(locale), 1)
+	return WithComposerModelReader(strings.Replace(fastMode, "__REGRAVITY_LOCALE__", strconv.Quote(locale), 1))
 }
 
 func OnboardingPreload(translatedLabel string) string {

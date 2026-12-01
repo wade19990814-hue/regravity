@@ -1,5 +1,7 @@
 (function installSessionMetricsView() {
-    const { ipcRenderer } = require('electron');
+    const { ipcRenderer, contextBridge } = require('electron');
+    const selectedIds = COMPOSER_MODEL_READER_PLACEHOLDER;
+    const emptyMatch = { group: null, windows: [] };
     const labels = METRICS_LOCALE_PLACEHOLDER;
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const footerSelector = '.agy-composer-footer';
@@ -54,6 +56,18 @@
         const explicit = trigger.getAttribute('data-model-label');
         const raw = explicit || trigger.textContent || '';
         return raw.replace(/\s+/g, ' ').trim();
+    }
+
+    function selectedComposerModels() {
+        const triggers = Array.from(document.querySelectorAll(modelSelector));
+        if (!triggers.length || !contextBridge?.executeInMainWorld) return new Map();
+        try {
+            const ids = contextBridge.executeInMainWorld({ func: selectedIds, args: [modelSelector] });
+            return new Map(triggers.map((trigger, i) => [trigger, ids[i] || '']));
+        } catch {
+            // Use native catalogue labels if the picker context is unavailable.
+            return new Map();
+        }
     }
 
     function normalizeModelKeys(raw) {
@@ -206,8 +220,8 @@
         return [...byPeriod.values()].sort((a, b) => periodRank(a.periodKey) - periodRank(b.periodKey));
     }
 
-    function matchQuotaForModel(quotaData, modelLabel) {
-        if (!quotaData?.groups?.length || !modelLabel) return { group: null, windows: [] };
+    function matchQuotaForModel(quotaData, modelLabel, modelId) {
+        if (!quotaData || !modelLabel || /^regravity-(?:custom|chatgpt)-/.test(modelId)) return emptyMatch;
         const base = modelLabel.split('·')[0].trim();
         const orch = /^orchestrator\s+(.+)$/i.exec(base);
         let effectiveLabel = modelLabel;
@@ -231,6 +245,7 @@
             (group.modelIds ?? []).flatMap(normalizeModelKeys).some(id => keys.has(id)));
 
         let aliasSet = expandAliases(effectiveLabel, models);
+        if (!orch) for (const key of expandAliases(modelId, models)) aliasSet.add(key);
         if (standaloneVariant) {
             for (const key of normalizeModelKeys('gemini-pro-orchestrator-' + standaloneVariant)) aliasSet.add(key);
         }
@@ -243,7 +258,8 @@
         }
 
         let targetGroup = matched.length === 1 ? matched[0] : null;
-        if (!targetGroup && !matched.length) {
+        if (!targetGroup && !matched.length && (orch || modelId || models.some(entry =>
+            (entry.names ?? []).flatMap(normalizeModelKeys).some(key => aliasSet.has(key))))) {
             const targetFamily = [...aliasSet].map(modelFamily).find(Boolean)
                 || (standaloneVariant === 'carbon' ? 'carbon' : standaloneVariant ? 'gemini' : modelFamily(effectiveLabel));
             if (targetFamily) {
@@ -367,7 +383,7 @@
         return null;
     }
 
-    function renderQuota(container, quotaData, modelLabel) {
+    function renderQuota(container, quotaData, modelLabel, modelId) {
         const groups = quotaData?.groups ?? [];
         const periodEntries = new Map();
         for (const group of groups) {
@@ -384,7 +400,7 @@
             container.textContent = labels.quotaUnavailable;
             return;
         }
-        const activeMatch = matchQuotaForModel(quotaData, modelLabel);
+        const activeMatch = matchQuotaForModel(quotaData, modelLabel, modelId);
         const table = document.createElement('table');
         const header = table.createTHead().insertRow();
         for (const label of [labels.quota, ...periods]) {
@@ -421,7 +437,7 @@
     }
 
     function updateInlineQuotaContent(view) {
-        const matched = matchQuotaForModel(sharedQuota.data, view.modelLabel);
+        const matched = matchQuotaForModel(sharedQuota.data, view.modelLabel, view.modelId);
         const windows = matched.windows.slice(0, 2);
         const signature = windows.map(w => `${w.periodKey}:${Math.round(w.fraction * 1000)}:${w.reset ?? ''}`).join('|');
         if (view.inlineQuotaSig === signature) return;
@@ -681,7 +697,7 @@
             if (activeDetail && activeDetail !== view) activeDetail.close();
             if (detail.matches(':popover-open')) return;
             if (sharedQuota.data) {
-                renderQuota(quota, sharedQuota.data, view.modelLabel);
+                renderQuota(quota, sharedQuota.data, view.modelLabel, view.modelId);
             } else {
                 quota.textContent = labels.loadingQuota;
             }
@@ -703,7 +719,7 @@
                     fitInlinePill(paneAnchor, paneView);
                 }
             }
-            renderQuota(quota, normalized, view.modelLabel);
+            renderQuota(quota, normalized, view.modelLabel, view.modelId);
             position();
             quotaTimer = setTimeout(() => refreshQuota(epoch), quotaTtlMs);
         }
@@ -850,15 +866,18 @@
             }
         }
         let needsInlineQuota = false;
+        const modelIds = selectedComposerModels();
         for (const [anchor, { id, slot }] of targets) {
             if (!views.has(anchor)) views.set(anchor, createView(anchor, id));
             const view = views.get(anchor);
             const currentModel = activeModelLabel(anchor);
-            if (view.modelLabel !== currentModel) {
+            const modelId = modelIds.get(anchor.querySelector(modelSelector)) || '';
+            if (view.modelLabel !== currentModel || view.modelId !== modelId) {
                 view.modelLabel = currentModel;
+                view.modelId = modelId;
                 updateInlineQuotaContent(view);
                 if (activeDetail === view && sharedQuota.data) {
-                    renderQuota(view.detail.querySelector('.ai18n-quota'), sharedQuota.data, view.modelLabel);
+                    renderQuota(view.detail.querySelector('.ai18n-quota'), sharedQuota.data, view.modelLabel, view.modelId);
                 }
             }
             // Resolve the sibling after stale conversation controls have been removed.
@@ -941,7 +960,12 @@
                 scheduleRefresh();
                 return;
             }
+            const modelIds = selectedComposerModels();
             for (const [anchor, view] of views) {
+                if (view.modelId !== (modelIds.get(anchor.querySelector(modelSelector)) || '')) {
+                    scheduleRefresh();
+                    return;
+                }
                 sample(anchor, view);
                 if (anchor.matches(footerSelector) && view.modelLabel && anchor.clientWidth >= minInlineFooterWidth) {
                     void fetchSharedQuota(false);

@@ -152,25 +152,16 @@ button:disabled, input:disabled { cursor: default; opacity: .5; }
   transform: rotate(45deg);
 }
 .cov { color: var(--secondary); font-size: 12px; }
-.features {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow: hidden;
-}
+.features { margin-top: 14px; padding: 0 16px; }
 .feature-setting {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 6px 14px;
+  gap: 11px;
+  min-height: 46px;
   cursor: pointer;
   font-weight: 550;
-  line-height: 1.25;
 }
-.feature-setting:nth-child(2n) { border-inline-start: 1px solid var(--line); }
-.feature-setting:nth-child(n + 3) { border-top: 1px solid var(--line); }
+.feature-setting + .feature-setting { border-top: 1px solid var(--line); }
 .feature-symbol {
   width: 26px; height: 26px; border-radius: 7px; position: relative; flex: none;
   display: grid; place-items: center;
@@ -275,11 +266,6 @@ dialog::backdrop { background: rgb(30 30 35 / 24%); backdrop-filter: blur(4px); 
   .chips { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .window-container { gap: 14px; padding: 16px 18px; }
 }
-@media (max-width: 560px) {
-  .features { grid-template-columns: 1fr; }
-  .feature-setting:nth-child(2n) { border-inline-start: 0; }
-  .feature-setting + .feature-setting { border-top: 1px solid var(--line); }
-}
 @media (max-width: 520px) {
   .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-header { flex-wrap: wrap; }
@@ -288,9 +274,9 @@ dialog::backdrop { background: rgb(30 30 35 / 24%); backdrop-filter: blur(4px); 
   .window-container { gap: 12px; padding-block: 14px; }
 }
 @media (max-height: 560px) {
-  .window-container:not(.managing-models) { gap: 8px; padding-block: 10px; }
-  .features { margin-top: 10px; }
-  .features .feature-setting { min-height: 40px; }
+  .window-container:not(.managing-models) { gap: 8px; padding-block: 9px; }
+  .features { margin-top: 6px; }
+  .features .feature-setting { min-height: 34px; }
   .chips { row-gap: 1px; }
   .chip { min-height: 29px; }
 }

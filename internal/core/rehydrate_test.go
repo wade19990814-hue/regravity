@@ -67,8 +67,17 @@ func TestRehydrateHookLifecycleAndPreservation(t *testing.T) {
 	if _, ok := parsed["custom-lint-hook"]; !ok {
 		t.Fatal("third-party hook was lost on enable")
 	}
-	if _, ok := parsed[RehydrateHookName]; !ok {
-		t.Fatal("regravity hook missing from hooks.json")
+	var managed struct {
+		PreInvocation []struct {
+			Hooks []struct{ Type, Command string }
+		}
+	}
+	if err := json.Unmarshal(parsed[RehydrateHookName], &managed); err != nil {
+		t.Fatal(err)
+	}
+	if groups := managed.PreInvocation; len(groups) != 1 || len(groups[0].Hooks) != 1 ||
+		groups[0].Hooks[0].Type != "command" || !strings.Contains(groups[0].Hooks[0].Command, filepath.Base(enabled.ScriptPath)) {
+		t.Fatalf("managed hook does not use the native PreInvocation group: %s", parsed[RehydrateHookName])
 	}
 
 	// Disable and verify only the managed hook + script are removed.
@@ -140,6 +149,17 @@ func runHookCommand(t *testing.T, runtimeName, scriptPath string, stdinPayload m
 		if bin == "" {
 			t.Skip("python not installed")
 		}
+	case "powershell":
+		for _, candidate := range []string{"pwsh", "powershell.exe"} {
+			if found, err := exec.LookPath(candidate); err == nil {
+				bin = found
+				break
+			}
+		}
+		if bin == "" {
+			t.Skip("PowerShell not installed")
+		}
+		args = []string{"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", scriptPath}
 	default:
 		t.Fatalf("unsupported test runtime %s", runtimeName)
 	}
@@ -171,6 +191,7 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 	}{
 		{"node", "regravity_compact_rehydrate.cjs", rehydrateNodeScript},
 		{"python", "regravity_compact_rehydrate.py", rehydratePythonScript},
+		{"powershell", "regravity_compact_rehydrate.ps1", rehydratePowerShellScript},
 	}
 
 	for _, tc := range scripts {
@@ -196,7 +217,7 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			_ = os.MkdirAll(compactDir, 0o755)
 			compactTr := filepath.Join(compactDir, "transcript.jsonl")
 			transcriptLines := strings.Join([]string{
-				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>Fix auth with Bearer secret_token_1234567890 and AIzaSyD123456789012345678901234</USER_REQUEST>"}`,
+				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>Fix auth with Bearer secret_token_1234567890 and AIzaSyD123456789012345678901234, using {\"password\": \"fictional spaced password\", \"client_secret\": \"quote\\\"followed by private text\"} and passwd=short</USER_REQUEST>"}`,
 				`{"step_index":1,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"read_file","args":{"Path":"\"D:/repo/config.go\""}},{"name":"edit_file","args":{"Path":"\"D:/repo/auth.go\""}},{"name":"run_command","args":{"toolSummary":"\"Run auth tests\""}}]}`,
 				`{"step_index":2,"type":"CHECKPOINT","created_at":"2026-12-01T10:00:00Z"}`,
 			}, "\n") + "\n"
@@ -211,11 +232,16 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			if !strings.Contains(msg, "[Regravity Context Recovery]") {
 				t.Fatalf("missing header in recovery message: %s", msg)
 			}
-			if !strings.Contains(msg, "D:/repo/auth.go") || !strings.Contains(msg, "D:/repo/config.go") {
-				t.Fatalf("expected modified/read files in recovery message: %s", msg)
+			if !strings.Contains(msg, "Fix auth with Bearer [REDACTED]") || !strings.Contains(msg, "D:/repo/auth.go") {
+				t.Fatalf("expected the whole request and edited file in recovery message: %s", msg)
 			}
-			if strings.Contains(msg, "secret_token_1234567890") || strings.Contains(msg, "AIzaSyD123456789012345678901234") {
-				t.Fatalf("secrets were not redacted: %s", msg)
+			if tc.runtime != "powershell" && !strings.Contains(msg, "D:/repo/config.go") {
+				t.Fatalf("expected the read file in recovery message: %s", msg)
+			}
+			for _, secret := range []string{"secret_token_1234567890", "AIzaSyD123456789012345678901234", "fictional spaced password", "private text", "passwd=short"} {
+				if strings.Contains(msg, secret) {
+					t.Fatalf("secret was not redacted: %s", msg)
+				}
 			}
 			if !strings.Contains(msg, "[REDACTED]") {
 				t.Fatalf("expected [REDACTED] placeholder in message: %s", msg)
@@ -265,6 +291,8 @@ function render() {
   return React.createElement("button", { label: "Save Changes" }, "Continue anyway");
 }
 dialog.showErrorBox("Update failed", "Please try again.");
+const protocol=/https?:\/\//;const first={label:"Visible after pattern"};const division=total/2;const second={label:"Visible after division"};
+if (enabled) /[/]/.test(value);const nested={description: ` + "`" + `Matched ${/[}]/.test(value)} patterns` + "`" + `};
 `
 	if err := os.WriteFile(bundle, []byte(sampleJS), 0o600); err != nil {
 		t.Fatal(err)
@@ -308,6 +336,14 @@ dialog.showErrorBox("Update failed", "Please try again.");
 	}
 	if got, ok := byText["Continue anyway"]; !ok || got.kind != "element" {
 		t.Fatalf("expected createElement child text, got %+v", got)
+	}
+	for _, label := range []string{"Visible after pattern", "Visible after division"} {
+		if byText[label].kind != "label" {
+			t.Fatalf("scanner skipped the label %q", label)
+		}
+	}
+	if !byText["Matched {0} patterns"].isTemplate {
+		t.Fatal("regex in a template expression disrupted the template")
 	}
 	if got, ok := byText["Update failed"]; !ok || got.kind != "dialog" {
 		t.Fatalf("expected dialog title, got %+v", got)

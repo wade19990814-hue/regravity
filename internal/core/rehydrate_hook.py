@@ -26,7 +26,7 @@ TOKEN_RE = re.compile(
     r"gh[pousr]_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16})\b"
 )
 ASSIGN_RE = re.compile(
-    r"\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret)\s*[:=]\s*[\"']?)([^\s\"',;}{]{8,})([\"']?)",
+    r"""\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret)["']?\s*[:=]\s*)(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^\s"',;}{]+)""",
     re.IGNORECASE,
 )
 
@@ -42,7 +42,7 @@ def redact(text):
     out = PEM_RE.sub("[REDACTED_KEY]", str(text))
     out = BEARER_RE.sub("Bearer [REDACTED]", out)
     out = TOKEN_RE.sub("[REDACTED]", out)
-    out = ASSIGN_RE.sub(r"\1[REDACTED]\3", out)
+    out = ASSIGN_RE.sub(r"\1[REDACTED]", out)
     return out
 
 
@@ -77,7 +77,7 @@ def clean_prompt(raw):
     body = m.group(1) if m else raw
     body = re.sub(r"<ADDITIONAL_METADATA>[\s\S]*?</ADDITIONAL_METADATA>", "", body, flags=re.IGNORECASE)
     body = re.sub(r"<USER_SETTINGS_CHANGE>[\s\S]*?</USER_SETTINGS_CHANGE>", "", body, flags=re.IGNORECASE)
-    return redact(re.sub(r"\s+", " ", body).strip())
+    return re.sub(r"\s+", " ", redact(body)).strip()
 
 
 def parse_args(raw_args):

@@ -43,9 +43,13 @@ type hookHandler struct {
 	Timeout int    `json:"timeout,omitempty"`
 }
 
+type hookGroup struct {
+	Hooks []hookHandler `json:"hooks"`
+}
+
 type rehydrateHookEntry struct {
-	Enabled       *bool         `json:"enabled,omitempty"`
-	PreInvocation []hookHandler `json:"PreInvocation"`
+	Enabled       *bool       `json:"enabled,omitempty"`
+	PreInvocation []hookGroup `json:"PreInvocation"`
 }
 
 type rehydrateRuntimeSpec struct {
@@ -224,10 +228,10 @@ func (s *Service) GetRehydrateStatus() (*RehydrateStatus, error) {
 	if entry.Enabled != nil && !*entry.Enabled {
 		return status, nil
 	}
-	if len(entry.PreInvocation) == 0 {
+	if len(entry.PreInvocation) == 0 || len(entry.PreInvocation[0].Hooks) == 0 {
 		return status, nil
 	}
-	rt, scriptName := inferRuntimeFromCommand(entry.PreInvocation[0].Command)
+	rt, scriptName := inferRuntimeFromCommand(entry.PreInvocation[0].Hooks[0].Command)
 	if scriptName == "" {
 		return status, nil
 	}
@@ -286,22 +290,14 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 	if err := writeFileAtomically(scriptPath, spec.scriptBody, 0o700); err != nil {
 		return nil, fmt.Errorf("cannot write hook script %s: %w", scriptPath, err)
 	}
-	for _, name := range managedScripts {
-		if name != spec.scriptName {
-			_ = os.Remove(filepath.Join(hooksDir, name))
-		}
-	}
-
 	enabledFlag := true
 	entryBytes, err := json.Marshal(rehydrateHookEntry{
 		Enabled: &enabledFlag,
-		PreInvocation: []hookHandler{
-			{
-				Type:    "command",
-				Command: spec.command,
-				Timeout: 10,
-			},
-		},
+		PreInvocation: []hookGroup{{Hooks: []hookHandler{{
+			Type:    "command",
+			Command: spec.command,
+			Timeout: 10,
+		}}}},
 	})
 	if err != nil {
 		return nil, err
@@ -314,6 +310,11 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 	encoded = append(encoded, '\n')
 	if err := writeFileAtomically(hooksPath, encoded, 0o600); err != nil {
 		return nil, fmt.Errorf("cannot write %s: %w", hooksPath, err)
+	}
+	for _, name := range managedScripts {
+		if name != spec.scriptName {
+			_ = os.Remove(filepath.Join(hooksDir, name))
+		}
 	}
 
 	return &RehydrateStatus{

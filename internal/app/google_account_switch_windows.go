@@ -36,6 +36,7 @@ type googleSwitchJournal struct {
 	AppDir, OldInstance           string
 	Previous, Target              googleSavedAccount
 	Applied, Adding, AwaitingExit bool
+	Restoring                     bool
 }
 
 type googleAccountProcess struct {
@@ -140,13 +141,22 @@ func requestGoogleAccountShutdown(ctx context.Context, dir string, running func(
 	defer stop()
 	ticker := time.NewTicker(150 * time.Millisecond)
 	defer ticker.Stop()
+	var lastErr error
 	for {
 		active, err := running()
-		if err != nil || !active {
-			return err
+		if err == nil {
+			if !active {
+				return nil
+			}
+			lastErr = nil
+		} else {
+			lastErr = err
 		}
 		select {
 		case <-wait.Done():
+			if lastErr != nil {
+				return lastErr
+			}
 			return manual
 		case <-ticker.C:
 		}
@@ -165,7 +175,8 @@ func addGoogleAccountStatus(dir string, state map[string]any) {
 		offline := state["offline"] == true
 		instance, _ := state["instanceId"].(string)
 		state["googleRecovery"] = map[string]bool{
-			"resume":       (!journal.Adding && (journal.AwaitingExit || journal.Applied)) || (journal.Adding && (journal.AwaitingExit || (journal.Applied && offline))),
+			"resume":       !journal.Restoring && (journal.AwaitingExit || (journal.Applied && (!journal.Adding || offline))),
+			"restoring":    journal.Restoring,
 			"adding":       journal.Adding,
 			"awaitingExit": journal.AwaitingExit,
 			"applied":      journal.Applied,
@@ -217,14 +228,14 @@ func addGoogleAccountStatus(dir string, state map[string]any) {
 	}
 	state["google"] = saved
 	sameAccountDuringAdd := pending && journal.Adding && journal.Previous.Email != "" && strings.EqualFold(activeEmail, journal.Previous.Email)
-	state["canSaveGoogleAccount"] = activeEmail != "" && !activeSaved && !(pending && journal.Adding)
+	state["canSaveGoogleAccount"] = activeEmail != "" && !pending
 	if sameAccountDuringAdd {
 		state["canCancelGoogleAdd"] = true
 	}
 }
 
 func (j googleSwitchJournal) canCompleteAdd(instance, email string) bool {
-	return j.Adding && j.Applied && !j.AwaitingExit &&
+	return j.Adding && j.Applied && !j.AwaitingExit && !j.Restoring &&
 		instance != "" && instance != j.OldInstance && email != "" && !strings.EqualFold(email, j.Previous.Email)
 }
 
@@ -294,6 +305,9 @@ func (p googleAccountSwitch) run(ctx context.Context, action, label string) erro
 			return errors.New("no pending switch for this installation")
 		}
 		if action == "google-resume" {
+			if journal.Restoring {
+				return errors.New("the previous login is being restored; use rollback")
+			}
 			if journal.Adding {
 				if journal.AwaitingExit {
 					return p.finishAddAfterExit(ctx, journal)
@@ -320,14 +334,15 @@ func (p googleAccountSwitch) run(ctx context.Context, action, label string) erro
 			}
 			return os.Remove(p.journalPath())
 		}
-		return p.restore(journal)
+		instance, _, _ := p.process.identity(ctx)
+		return p.restore(ctx, journal, instance)
 	}
 	if action == "google-complete-add" && !pending {
 		// Another Regravity window may already have completed or canceled the add.
 		return nil
 	}
 	if pending {
-		if journal.Adding && journal.Applied && !journal.AwaitingExit && strings.EqualFold(journal.AppDir, p.appDir) &&
+		if journal.Adding && journal.Applied && !journal.AwaitingExit && !journal.Restoring && strings.EqualFold(journal.AppDir, p.appDir) &&
 			(action == "google-complete-add" || action == "google-capture") {
 			return p.completeAdd(ctx, journal)
 		}
@@ -745,9 +760,10 @@ func (p googleAccountSwitch) restoreRejectedSwitch(ctx context.Context, journal 
 	if ctx.Err() != nil {
 		return errGoogleRejected
 	}
-	if err := p.restore(journal); err != nil {
-		return errors.Join(errGoogleRejected, err)
-	}
+	return errors.Join(errGoogleRejected, p.restore(ctx, journal, failedInstance))
+}
+
+func (p googleAccountSwitch) confirmRestoredLogin(ctx context.Context, journal googleSwitchJournal, failedInstance string) error {
 	wait, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	ticker := time.NewTicker(time.Second)
@@ -757,21 +773,21 @@ func (p googleAccountSwitch) restoreRejectedSwitch(ctx context.Context, journal 
 		if instance != "" && instance != failedInstance && instance != journal.OldInstance {
 			if (journal.Previous.Email == "" && errors.Is(err, errGoogleSignedOut)) ||
 				(err == nil && email != "" && strings.EqualFold(email, journal.Previous.Email)) {
-				return errGoogleRejected
+				return os.Remove(p.journalPath())
 			}
 			if errors.Is(err, errGoogleRejected) || (err == nil && email != "") {
-				return errors.Join(errGoogleRejected, errors.New("Antigravity did not restore the previous login"))
+				return errors.New("Antigravity did not restore the previous login")
 			}
 		}
 		select {
 		case <-wait.Done():
-			return errors.Join(errGoogleRejected, errors.New("could not confirm the restored Antigravity login"))
+			return errors.New("could not confirm the restored Antigravity login")
 		case <-ticker.C:
 		}
 	}
 }
 
-func (p googleAccountSwitch) restore(journal googleSwitchJournal) error {
+func (p googleAccountSwitch) restore(ctx context.Context, journal googleSwitchJournal, failedInstance string) error {
 	if _, err := p.rollbackState(journal); err != nil {
 		return err
 	}
@@ -782,10 +798,19 @@ func (p googleAccountSwitch) restore(journal googleSwitchJournal) error {
 		}
 		return err
 	}
+	if !journal.Restoring {
+		journal.Restoring = true
+		if err := saveProtectedGoogle(p.journalPath(), journal); err != nil {
+			return fmt.Errorf("saving rollback data: %w", err)
+		}
+	}
 	if err := p.rollback(journal); err != nil {
 		return err
 	}
-	return p.finishRollback()
+	if err := p.process.launch(); err != nil {
+		return fmt.Errorf("previous credentials restored; open Antigravity manually: %w", err)
+	}
+	return p.confirmRestoredLogin(ctx, journal, failedInstance)
 }
 
 func (p googleAccountSwitch) rollbackState(journal googleSwitchJournal) (googleSnapshot, error) {

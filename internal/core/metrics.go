@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io/fs"
 	"strings"
+
+	"regravity/internal/models"
 )
 
 const sessionMetricsMarker = "/* regravity:session-metrics */"
@@ -48,6 +50,6 @@ func (s *LocaleStore) addSessionMetrics(patch *patchFragments, loc *Locale) erro
 	// or switching the feature off replaces the entire previous block.
 	end := blockSentinels[0][1]
 	patch.main = strings.Replace(patch.main, end, string(main)+"\n"+end, 1)
-	patch.preload = strings.Replace(patch.preload, end, sessionMetricsMarker+"\n"+view+"\n"+end, 1)
+	patch.preload = strings.Replace(patch.preload, end, sessionMetricsMarker+"\n"+models.WithComposerModelReader(view)+"\n"+end, 1)
 	return nil
 }

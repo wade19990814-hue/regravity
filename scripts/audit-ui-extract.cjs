@@ -147,34 +147,88 @@ function readQuotedString(source, start) {
     return null;
 }
 
+const codeWord = /[A-Za-z0-9_$]+/y;
+const expressionKeywords = new Set(['await', 'case', 'delete', 'do', 'else', 'in', 'instanceof', 'new',
+    'of', 'return', 'throw', 'typeof', 'void', 'yield']);
+const controlKeywords = new Set(['if', 'for', 'while', 'with', 'switch', 'catch']);
+
+function regexLiteralEnd(source, start) {
+    let inClass = false;
+    for (let i = start + 1; i < source.length; i++) {
+        const ch = source[i];
+        if (ch === '\r' || ch === '\n') break;
+        if (ch === '\\') { i++; continue; }
+        if (ch === '[') inClass = true;
+        else if (ch === ']') inClass = false;
+        else if (ch === '/' && !inClass) {
+            while (/[a-z]/i.test(source[i + 1] ?? '')) i++;
+            return i + 1;
+        }
+    }
+    return start;
+}
+
+function codeContext() {
+    return { expression: true, previous: '', parens: [] };
+}
+
+// Skip code between string literals, distinguishing regex from division by
+// whether the current position can start an expression.
+function skipCodeToken(source, i, context) {
+    const ch = source[i];
+    if (/\s/.test(ch)) return i + 1;
+    if (ch === '/') {
+        if (source[i + 1] === '/') {
+            const end = source.indexOf('\n', i + 2);
+            return end < 0 ? source.length : end + 1;
+        }
+        if (source[i + 1] === '*') {
+            const end = source.indexOf('*/', i + 2);
+            return end < 0 ? source.length : end + 2;
+        }
+        if (context.expression) {
+            const end = regexLiteralEnd(source, i);
+            if (end > i) {
+                context.expression = false;
+                context.previous = 'literal';
+                return end;
+            }
+        }
+    }
+    codeWord.lastIndex = i;
+    const word = codeWord.exec(source)?.[0];
+    if (word) {
+        context.expression = context.previous !== '.' && expressionKeywords.has(word);
+        context.previous = context.previous !== '.' && controlKeywords.has(word) ? 'control' : 'word';
+        return i + word.length;
+    }
+    if ((ch === '+' || ch === '-') && source[i + 1] === ch) {
+        context.previous = ch + ch;
+        return i + 2;
+    }
+    if (ch === '(') context.parens.push(context.previous === 'control');
+    context.expression = ch === ')' ? context.parens.pop() === true : ch !== ']' && ch !== '}' && ch !== '.';
+    context.previous = ch;
+    return i + 1;
+}
+
 function skipBalancedExpression(source, start) {
     let depth = 1;
     let i = start;
+    const context = codeContext();
     while (i < source.length && depth > 0) {
         const ch = source[i];
-        if (ch === '{') { depth++; i++; continue; }
-        if (ch === '}') { depth--; i++; continue; }
-        if (ch === '"' || ch === "'") {
-            const str = readQuotedString(source, i);
-            i = str ? str.end : i + 1;
-            continue;
+        if (ch === '{') depth++;
+        if (ch === '}') depth--;
+        const literal = ch === '"' || ch === "'" ? readQuotedString(source, i)
+            : ch === '`' ? readTemplateLiteral(source, i) : null;
+        if (literal) {
+            context.expression = false;
+            context.previous = 'literal';
+            i = literal.end;
+        } else {
+            i = skipCodeToken(source, i, context);
         }
-        if (ch === '`') {
-            const tpl = readTemplateLiteral(source, i);
-            i = tpl ? tpl.end : i + 1;
-            continue;
-        }
-        if (ch === '/' && source[i + 1] === '/') {
-            const nl = source.indexOf('\n', i + 2);
-            i = nl === -1 ? source.length : nl + 1;
-            continue;
-        }
-        if (ch === '/' && source[i + 1] === '*') {
-            const end = source.indexOf('*/', i + 2);
-            i = end === -1 ? source.length : end + 2;
-            continue;
-        }
-        i++;
     }
     return i;
 }
@@ -245,6 +299,7 @@ function scanJavaScript(source, assetName) {
     const results = new Map();
     const len = source.length;
     let i = 0;
+    const context = codeContext();
 
     function record(rawValue, kind, offset, isTemplate) {
         const value = rawValue.replace(/\s+/g, ' ').trim();
@@ -275,16 +330,6 @@ function scanJavaScript(source, assetName) {
 
     while (i < len) {
         const ch = source[i];
-        if (ch === '/' && source[i + 1] === '/') {
-            const nl = source.indexOf('\n', i + 2);
-            i = nl === -1 ? len : nl + 1;
-            continue;
-        }
-        if (ch === '/' && source[i + 1] === '*') {
-            const end = source.indexOf('*/', i + 2);
-            i = end === -1 ? len : end + 2;
-            continue;
-        }
         if (ch === '"' || ch === "'") {
             const parsed = readQuotedString(source, i);
             if (!parsed) { i++; continue; }
@@ -295,6 +340,8 @@ function scanJavaScript(source, assetName) {
             } else if (/[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(parsed.value)) {
                 record(parsed.value, 'other-string', i, false);
             }
+            context.expression = false;
+            context.previous = 'literal';
             i = parsed.end;
             continue;
         }
@@ -308,10 +355,12 @@ function scanJavaScript(source, assetName) {
             } else if (parsed.slots > 0 && /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(parsed.value.replace(/\{\d+\}/g, ' '))) {
                 record(parsed.value, 'template:other', i, true);
             }
+            context.expression = false;
+            context.previous = 'literal';
             i = parsed.end;
             continue;
         }
-        i++;
+        i = skipCodeToken(source, i, context);
     }
     return [...results.values()];
 }
