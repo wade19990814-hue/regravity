@@ -1,6 +1,6 @@
 {
   "en": {
-    "quota": "Model quota remaining (Google)",
+    "quota": "Model quota remaining",
     "loadingQuota": "Loading quota…",
     "quotaUnavailable": "Quota unavailable",
     "resets": "Resets",
@@ -13,10 +13,12 @@
     "streamingSpeed": "Streaming speed",
     "overallSpeed": "Overall speed",
     "cache": "Cache hit rate",
-    "firstToken": "Time to first token"
+    "firstToken": "Time to first token",
+    "pillAuto": "Auto expand",
+    "pillCompact": "Ring only"
   },
   "zh-CN": {
-    "quota": "模型剩余额度 (Google)",
+    "quota": "模型剩余额度",
     "loadingQuota": "正在读取额度…",
     "quotaUnavailable": "暂无额度数据",
     "resets": "重置时间",
@@ -29,10 +31,12 @@
     "streamingSpeed": "流式输出速度",
     "overallSpeed": "含思考总速度",
     "cache": "缓存命中率",
-    "firstToken": "首 token 延迟"
+    "firstToken": "首 token 延迟",
+    "pillAuto": "自动展开",
+    "pillCompact": "极简圆环"
   },
   "zh-Hant": {
-    "quota": "模型剩餘額度 (Google)",
+    "quota": "模型剩餘額度",
     "loadingQuota": "正在讀取額度…",
     "quotaUnavailable": "暫無額度資料",
     "resets": "重設時間",
@@ -45,10 +49,12 @@
     "streamingSpeed": "串流輸出速度",
     "overallSpeed": "含思考總速度",
     "cache": "快取命中率",
-    "firstToken": "首 token 延遲"
+    "firstToken": "首 token 延遲",
+    "pillAuto": "自動展開",
+    "pillCompact": "極簡圓環"
   },
   "ja": {
-    "quota": "モデルの残り利用枠 (Google)",
+    "quota": "モデルの残り利用枠",
     "loadingQuota": "利用枠を取得中…",
     "quotaUnavailable": "利用枠を取得できません",
     "resets": "リセット",
@@ -61,10 +67,12 @@
     "streamingSpeed": "ストリーミング速度",
     "overallSpeed": "総合出力速度",
     "cache": "キャッシュヒット率",
-    "firstToken": "最初のトークンまでの時間"
+    "firstToken": "最初のトークンまでの時間",
+    "pillAuto": "自動展開",
+    "pillCompact": "リングのみ"
   },
   "ko": {
-    "quota": "모델별 남은 한도 (Google)",
+    "quota": "모델별 남은 한도",
     "loadingQuota": "한도 불러오는 중…",
     "quotaUnavailable": "한도 정보 없음",
     "resets": "초기화",
@@ -77,10 +85,12 @@
     "streamingSpeed": "스트리밍 속도",
     "overallSpeed": "전체 출력 속도",
     "cache": "캐시 적중률",
-    "firstToken": "첫 토큰 지연 시간"
+    "firstToken": "첫 토큰 지연 시간",
+    "pillAuto": "자동 확장",
+    "pillCompact": "링만 표시"
   },
   "de": {
-    "quota": "Verbleibendes Modellkontingent (Google)",
+    "quota": "Verbleibendes Modellkontingent",
     "loadingQuota": "Kontingent wird geladen…",
     "quotaUnavailable": "Keine Kontingentdaten verfügbar",
     "resets": "Zurücksetzung",
@@ -93,10 +103,12 @@
     "streamingSpeed": "Streaming-Rate",
     "overallSpeed": "Gesamtausgaberate",
     "cache": "Cache-Trefferrate",
-    "firstToken": "Zeit bis zum ersten Token"
+    "firstToken": "Zeit bis zum ersten Token",
+    "pillAuto": "Automatisch",
+    "pillCompact": "Nur Ring"
   },
   "es": {
-    "quota": "Cuota restante por modelo (Google)",
+    "quota": "Cuota restante por modelo",
     "loadingQuota": "Cargando cuotas…",
     "quotaUnavailable": "Cuotas no disponibles",
     "resets": "Se restablece",
@@ -109,10 +121,12 @@
     "streamingSpeed": "Velocidad de transmisión",
     "overallSpeed": "Velocidad total",
     "cache": "Tasa de aciertos de caché",
-    "firstToken": "Tiempo hasta el primer token"
+    "firstToken": "Tiempo hasta el primer token",
+    "pillAuto": "Automático",
+    "pillCompact": "Solo anillo"
   },
   "fr": {
-    "quota": "Quota restant par modèle (Google)",
+    "quota": "Quota restant par modèle",
     "loadingQuota": "Chargement des quotas…",
     "quotaUnavailable": "Quotas indisponibles",
     "resets": "Réinitialisation",
@@ -125,10 +139,12 @@
     "streamingSpeed": "Débit en continu",
     "overallSpeed": "Débit global",
     "cache": "Taux de réussite du cache",
-    "firstToken": "Délai avant le premier jeton"
+    "firstToken": "Délai avant le premier jeton",
+    "pillAuto": "Auto",
+    "pillCompact": "Anneau seul"
   },
   "pt-BR": {
-    "quota": "Cota restante por modelo (Google)",
+    "quota": "Cota restante por modelo",
     "loadingQuota": "Carregando cotas…",
     "quotaUnavailable": "Cotas indisponíveis",
     "resets": "Redefinição",
@@ -141,10 +157,12 @@
     "streamingSpeed": "Velocidade de transmissão",
     "overallSpeed": "Velocidade total",
     "cache": "Taxa de acertos do cache",
-    "firstToken": "Tempo até o primeiro token"
+    "firstToken": "Tempo até o primeiro token",
+    "pillAuto": "Automático",
+    "pillCompact": "Só anel"
   },
   "ru": {
-    "quota": "Остаток квоты по моделям (Google)",
+    "quota": "Остаток квоты по моделям",
     "loadingQuota": "Загрузка квот…",
     "quotaUnavailable": "Нет данных о квотах",
     "resets": "Сброс",
@@ -157,10 +175,12 @@
     "streamingSpeed": "Скорость потока",
     "overallSpeed": "Общая скорость",
     "cache": "Доля попаданий в кеш",
-    "firstToken": "Время до первого токена"
+    "firstToken": "Время до первого токена",
+    "pillAuto": "Авто",
+    "pillCompact": "Только кольцо"
   },
   "tr": {
-    "quota": "Kalan model kotası (Google)",
+    "quota": "Kalan model kotası",
     "loadingQuota": "Kota yükleniyor…",
     "quotaUnavailable": "Kota bilgisi alınamadı",
     "resets": "Sıfırlanma",
@@ -173,10 +193,12 @@
     "streamingSpeed": "Akış hızı",
     "overallSpeed": "Toplam çıktı hızı",
     "cache": "Önbellek isabet oranı",
-    "firstToken": "İlk tokene kadar geçen süre"
+    "firstToken": "İlk tokene kadar geçen süre",
+    "pillAuto": "Otomatik",
+    "pillCompact": "Yalnızca halka"
   },
   "vi": {
-    "quota": "Hạn mức mô hình còn lại (Google)",
+    "quota": "Hạn mức mô hình còn lại",
     "loadingQuota": "Đang tải hạn mức…",
     "quotaUnavailable": "Không có dữ liệu hạn mức",
     "resets": "Đặt lại",
@@ -189,10 +211,12 @@
     "streamingSpeed": "Tốc độ phát trực tiếp",
     "overallSpeed": "Tốc độ tổng thể",
     "cache": "Tỷ lệ trúng bộ nhớ đệm",
-    "firstToken": "Thời gian đến token đầu tiên"
+    "firstToken": "Thời gian đến token đầu tiên",
+    "pillAuto": "Tự mở rộng",
+    "pillCompact": "Chỉ vòng tròn"
   },
   "it": {
-    "quota": "Quota residua del modello (Google)",
+    "quota": "Quota residua del modello",
     "loadingQuota": "Caricamento quota…",
     "quotaUnavailable": "Quota non disponibile",
     "resets": "Prossimo ripristino",
@@ -205,10 +229,12 @@
     "streamingSpeed": "Velocità di streaming",
     "overallSpeed": "Velocità complessiva",
     "cache": "Percentuale di riscontri nella cache",
-    "firstToken": "Tempo al primo token"
+    "firstToken": "Tempo al primo token",
+    "pillAuto": "Automatico",
+    "pillCompact": "Solo anello"
   },
   "ar": {
-    "quota": "حصة النموذج المتبقية (Google)",
+    "quota": "حصة النموذج المتبقية",
     "loadingQuota": "جارٍ تحميل الحصة…",
     "quotaUnavailable": "بيانات الحصة غير متاحة",
     "resets": "موعد إعادة الضبط",
@@ -221,10 +247,12 @@
     "streamingSpeed": "سرعة البث",
     "overallSpeed": "السرعة الإجمالية",
     "cache": "معدل إصابة ذاكرة التخزين المؤقت",
-    "firstToken": "زمن ظهور أول رمز"
+    "firstToken": "زمن ظهور أول رمز",
+    "pillAuto": "تلقائي",
+    "pillCompact": "الحلقة فقط"
   },
   "id": {
-    "quota": "Sisa kuota model (Google)",
+    "quota": "Sisa kuota model",
     "loadingQuota": "Memuat kuota…",
     "quotaUnavailable": "Kuota tidak tersedia",
     "resets": "Waktu reset",
@@ -237,10 +265,12 @@
     "streamingSpeed": "Kecepatan streaming",
     "overallSpeed": "Kecepatan keseluruhan",
     "cache": "Rasio hit cache",
-    "firstToken": "Waktu hingga token pertama"
+    "firstToken": "Waktu hingga token pertama",
+    "pillAuto": "Otomatis",
+    "pillCompact": "Cincin saja"
   },
   "pl": {
-    "quota": "Pozostały limit modelu (Google)",
+    "quota": "Pozostały limit modelu",
     "loadingQuota": "Wczytywanie limitu…",
     "quotaUnavailable": "Limit niedostępny",
     "resets": "Odnowienie limitu",
@@ -253,10 +283,12 @@
     "streamingSpeed": "Prędkość strumieniowania",
     "overallSpeed": "Łączna prędkość",
     "cache": "Odsetek trafień w pamięci podręcznej",
-    "firstToken": "Czas do pierwszego tokena"
+    "firstToken": "Czas do pierwszego tokena",
+    "pillAuto": "Automatycznie",
+    "pillCompact": "Tylko pierścień"
   },
   "cs": {
-    "quota": "Zbývající kvóta modelu (Google)",
+    "quota": "Zbývající kvóta modelu",
     "loadingQuota": "Načítání kvóty…",
     "quotaUnavailable": "Kvóta není dostupná",
     "resets": "Obnovení kvóty",
@@ -269,10 +301,12 @@
     "streamingSpeed": "Rychlost streamování",
     "overallSpeed": "Celková rychlost",
     "cache": "Podíl zásahů do mezipaměti",
-    "firstToken": "Čas do prvního tokenu"
+    "firstToken": "Čas do prvního tokenu",
+    "pillAuto": "Automaticky",
+    "pillCompact": "Jen kroužek"
   },
   "hu": {
-    "quota": "Fennmaradó modellkeret (Google)",
+    "quota": "Fennmaradó modellkeret",
     "loadingQuota": "Keret betöltése…",
     "quotaUnavailable": "A keret nem érhető el",
     "resets": "Keret megújulása",
@@ -285,10 +319,12 @@
     "streamingSpeed": "Streamelési sebesség",
     "overallSpeed": "Teljes sebesség",
     "cache": "Gyorsítótár-találati arány",
-    "firstToken": "Az első tokenig eltelt idő"
+    "firstToken": "Az első tokenig eltelt idő",
+    "pillAuto": "Automatikus",
+    "pillCompact": "Csak gyűrű"
   },
   "bg": {
-    "quota": "Оставаща квота на модела (Google)",
+    "quota": "Оставаща квота на модела",
     "loadingQuota": "Зареждане на квотата…",
     "quotaUnavailable": "Квотата не е налична",
     "resets": "Подновяване на квотата",
@@ -301,6 +337,8 @@
     "streamingSpeed": "Скорост на поточно предаване",
     "overallSpeed": "Обща скорост",
     "cache": "Дял на попаденията в кеша",
-    "firstToken": "Време до първия токен"
+    "firstToken": "Време до първия токен",
+    "pillAuto": "Автоматично",
+    "pillCompact": "Само пръстен"
   }
 }

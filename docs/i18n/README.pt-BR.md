@@ -29,8 +29,9 @@
 ## O que está incluído
 
 - **18 pacotes de tradução, sem tocar nos seus chats** — Traduz configurações, controles do chat, menus de modelos, menus nativos e avisos de encerramento (`zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`) sem alterar suas mensagens ou entradas.
-- **Métricas da sessão e cotas** *(opcional)* — Adiciona um anel ao lado do seletor de modelo com cotas restantes, horários locais de redefinição, contexto usado, velocidade média de saída, taxa de cache e tempo até o primeiro token.
+- **Métricas de sessão e cotas de modelos** *(opcional)* — Adiciona uma pílula adaptável ao lado do seletor de modelos (mostra cotas ativas e velocidade de streaming em telas largas, ou apenas o anel pelo botão do painel) com uso de contexto, velocidade de streaming e total, acertos de cache, tempo até o primeiro token e horários de redefinição.
 - **Controle de esforço de raciocínio** *(opcional)* — Integra um controle deslizante em cápsula no seletor de modelos para modelos compatíveis.
+- **Recuperação de contexto após compactação** *(opcional)* — Registra um hook nativo PreInvocation do Antigravity para restaurar objetivos principais e arquivos ativos após compactação de conversas longas (efeito imediato sem modificar o cliente).
 - **Provedores e modelos** *(opcional)* — Troca de contas Google com histórico local compartilhado, modelos de assinatura do ChatGPT (com modo rápido) e serviços personalizados compatíveis com OpenAI no chat e como executores do Orchestrator.
 - **Modular e reversível byte a byte** — Cada recurso funciona separadamente e também com a interface original em inglês. Restaure a versão oficial a partir de um backup íntegro da mesma versão do Antigravity quando quiser.
 

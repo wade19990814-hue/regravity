@@ -222,8 +222,9 @@
     function computeCacheRate(usage) {
         if (!usage || typeof usage !== 'object') return null;
         const input = parseWholeNumber(usage.inputTokens);
-        const cacheCreate = parseWholeNumber(usage.cacheCreationInputTokens);
-        const cacheRead = parseWholeNumber(usage.cacheReadInputTokens);
+        const cacheCreate = parseWholeNumber(usage.cacheCreationTokens ?? usage.cacheCreationInputTokens);
+        const cacheRead = parseWholeNumber(usage.cacheReadTokens ?? usage.cacheReadInputTokens ?? usage.cachedContentTokenCount);
+        if (cacheRead === null && cacheCreate === null) return null;
         const parts = [input, cacheCreate, cacheRead].filter(value => value !== null);
         if (!parts.length) return null;
         const total = parts.reduce((sum, count) => sum + count, 0);
@@ -284,8 +285,8 @@
             const cacheRate = computeCacheRate(usage);
             const inputParts = [
                 parseWholeNumber(usage?.inputTokens),
-                parseWholeNumber(usage?.cacheCreationInputTokens),
-                parseWholeNumber(usage?.cacheReadInputTokens),
+                parseWholeNumber(usage?.cacheCreationTokens ?? usage?.cacheCreationInputTokens),
+                parseWholeNumber(usage?.cacheReadTokens ?? usage?.cacheReadInputTokens ?? usage?.cachedContentTokenCount),
             ].filter(value => value !== null);
             const totalInput = inputParts.length ? inputParts.reduce((sum, value) => sum + value, 0) : null;
             const used = estimated ?? totalInput;

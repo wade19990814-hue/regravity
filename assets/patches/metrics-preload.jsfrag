@@ -38,6 +38,11 @@
     let activeDetail = null;
     const quotaTtlMs = 60000;
     const minInlineFooterWidth = 320;
+    const pillModeKey = 'regravity:metrics-pill-mode';
+    let pillMode = 'auto';
+    try {
+        if (localStorage.getItem(pillModeKey) === 'compact') pillMode = 'compact';
+    } catch {}
     const sharedQuota = { data: null, attemptedAt: 0, inflight: null };
 
     const validId = (candidate) => idPattern.test(candidate ?? '') ? candidate.toLowerCase() : '';
@@ -305,52 +310,74 @@
     function addStyles() {
         const style = document.createElement('style');
         style.textContent = [
-            '.ai18n-usage-control { box-sizing: border-box; display: inline-flex; align-items: center; gap: 5px; flex: none;',
-            '  align-self: center; vertical-align: middle; min-inline-size: 22px; block-size: 20px; padding: 0 5px;',
+            '.ai18n-usage-control { box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; flex: none;',
+            '  align-self: center; vertical-align: middle; min-inline-size: 22px; block-size: 22px; padding: 0 7px;',
             '  color: var(--vscode-descriptionForeground, var(--muted-foreground, CanvasText));',
-            '  background: transparent; border: 0; border-radius: 5px; cursor: default; font: inherit; font-size: 11px;',
-            '  line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }',
-            '.ai18n-usage-control[data-compact="true"] { justify-content: center; inline-size: 22px; padding: 0; gap: 0; }',
+            '  background: color-mix(in srgb, currentColor 5%, transparent);',
+            '  border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 999px; cursor: pointer;',
+            '  font: inherit; font-size: 11px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums;',
+            '  transition: background-color 120ms ease, border-color 120ms ease; }',
+            '.ai18n-usage-control[data-compact="true"] { justify-content: center; inline-size: 22px; block-size: 22px;',
+            '  padding: 0; gap: 0; background: transparent; border-color: transparent; border-radius: 6px; }',
             '.ai18n-usage-control[hidden] { display: none; }',
-            '.ai18n-usage-control:hover { background: color-mix(in srgb, currentColor 10%, transparent); }',
+            '.ai18n-usage-control:hover { background: color-mix(in srgb, currentColor 10%, transparent);',
+            '  border-color: color-mix(in srgb, currentColor 18%, transparent); }',
             '.ai18n-usage-control:focus-visible { outline: 1px solid var(--vscode-focusBorder, Highlight); }',
             '.ai18n-usage-ring { display: block; flex: none; inline-size: 13px; block-size: 13px; border-radius: 50%;',
             '  background: conic-gradient(currentColor 0% var(--ai18n-context-used, 0%),',
             '    color-mix(in srgb, currentColor 25%, transparent) 0%);',
             '  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 1.5px)); }',
-            '.ai18n-pill-quota { display: inline-flex; align-items: center; gap: 4px; }',
+            '.ai18n-pill-quota { display: inline-flex; align-items: center; gap: 6px; }',
             '.ai18n-pill-quota[hidden], .ai18n-pill-quota-item[hidden], .ai18n-pill-speed[hidden] { display: none; }',
-            '.ai18n-pill-quota-item { display: inline-flex; align-items: baseline; gap: 2px; }',
-            '.ai18n-pill-quota-item[data-tone="medium"] { color: light-dark(#9a6700, #e3b341); }',
-            '.ai18n-pill-quota-item[data-tone="low"] { color: light-dark(#bc4c00, #f0883e); }',
-            '.ai18n-pill-quota-item[data-tone="critical"] { color: light-dark(#cf222e, #f85149); font-weight: 600; }',
+            '.ai18n-pill-quota-item { display: inline-flex; align-items: baseline; gap: 3px; }',
+            '.ai18n-pill-quota-item bdi { font-weight: 500; color: var(--vscode-foreground, CanvasText); }',
+            '.ai18n-pill-quota-item[data-tone="medium"] bdi { color: light-dark(#9a6700, #e3b341); }',
+            '.ai18n-pill-quota-item[data-tone="low"] bdi { color: light-dark(#bc4c00, #f0883e); }',
+            '.ai18n-pill-quota-item[data-tone="critical"] bdi { color: light-dark(#cf222e, #f85149); font-weight: 600; }',
             '.ai18n-pill-quota-period { opacity: 0.72; }',
-            '.ai18n-pill-speed { opacity: 0.85; }',
+            '.ai18n-pill-speed { opacity: 0.88; font-weight: 500; }',
+            '.ai18n-pill-quota:not([hidden]) + .ai18n-pill-speed:not([hidden]) { padding-inline-start: 6px;',
+            '  border-inline-start: 1px solid color-mix(in srgb, currentColor 16%, transparent); }',
             '.ai18n-usage-detail { position: fixed; inset: auto; margin: 0; box-sizing: border-box;',
-            '  padding: 12px; width: max-content; min-width: min(220px, calc(100vw - 16px));',
-            '  max-width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; overflow-wrap: anywhere; border-radius: 10px;',
+            '  padding: 14px 16px; width: max-content; min-width: min(264px, calc(100vw - 16px));',
+            '  max-width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; overflow-wrap: anywhere; border-radius: 12px;',
             '  color: var(--vscode-editorWidget-foreground, var(--foreground, CanvasText));',
             '  background: var(--vscode-editorWidget-background, var(--popover, Canvas));',
-            '  border: 1px solid var(--vscode-widget-border, var(--border, GrayText));',
-            '  box-shadow: 0 5px 18px #0002; font: inherit; font-size: 12px; }',
-            '.ai18n-usage-detail p { margin: 0 0 8px; font-weight: 600; }',
-            '.ai18n-usage-meter { height: 3px; margin: 8px 0 10px; overflow: hidden; border-radius: 2px;',
-            '  background: color-mix(in srgb, currentColor 14%, transparent); }',
+            '  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);',
+            '  box-shadow: 0 10px 30px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 6%); font: inherit; font-size: 12px; line-height: 1.45; }',
+            '.ai18n-usage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }',
+            '.ai18n-usage-detail p { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }',
+            '.ai18n-pill-toggle { padding: 2px 8px; border-radius: 999px; font: inherit; font-size: 11px; line-height: 1.45;',
+            '  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit));',
+            '  background: color-mix(in srgb, currentColor 5%, transparent);',
+            '  border: 1px solid color-mix(in srgb, currentColor 14%, transparent); cursor: pointer;',
+            '  transition: background-color 120ms ease, color 120ms ease; }',
+            '.ai18n-pill-toggle:hover { color: inherit; background: color-mix(in srgb, currentColor 11%, transparent); }',
+            '.ai18n-pill-toggle:focus-visible { outline: 1px solid var(--vscode-focusBorder, Highlight); }',
+            '.ai18n-usage-meter { height: 5px; margin: 7px 0 12px; overflow: hidden; border-radius: 999px;',
+            '  background: color-mix(in srgb, currentColor 10%, transparent); }',
             '.ai18n-usage-meter span { display: block; height: 100%; border-radius: inherit;',
-            '  background: var(--vscode-progressBar-background, currentColor); }',
+            '  background: light-dark(#1a73e8, #669df6); transition: width 180ms ease; }',
+            '.ai18n-usage-meter[data-tone="medium"] span { background: light-dark(#bf8700, #e3b341); }',
+            '.ai18n-usage-meter[data-tone="critical"] span { background: light-dark(#cf222e, #f85149); }',
             '.ai18n-usage-detail dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto;',
-            '  gap: 5px 16px; align-items: baseline; }',
+            '  gap: 6px 20px; align-items: baseline; }',
             '.ai18n-usage-detail dt { color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); }',
-            '.ai18n-usage-detail dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }',
+            '.ai18n-usage-detail dd { margin: 0; text-align: end; font-weight: 500; font-variant-numeric: tabular-nums; }',
             '.ai18n-usage-detail :is(dt, dd)[hidden] { display: none; }',
             '.ai18n-usage-meter[hidden] + dl { margin-top: 8px; }',
-            '.ai18n-quota { margin-top: 12px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }',
+            '.ai18n-quota { margin-top: 12px; padding-top: 11px; border-top: 1px solid color-mix(in srgb, currentColor 11%, transparent); }',
             '.ai18n-quota table { width: 100%; border-collapse: collapse; font: inherit; font-variant-numeric: tabular-nums; }',
-            '.ai18n-quota :is(th, td) { border: 0; padding: 4px 0 0; padding-inline-start: 12px; text-align: end; font-weight: normal; }',
-            '.ai18n-quota th:first-child { padding-inline-start: 0; text-align: start; }',
-            '.ai18n-quota thead th { padding-top: 0; color: var(--vscode-descriptionForeground, inherit); }',
-            '.ai18n-quota thead th:first-child { color: inherit; font-weight: 600; }',
+            '.ai18n-quota :is(th, td) { border: 0; padding: 5px 0 0; padding-inline-start: 14px; text-align: end; font-weight: 500; }',
+            '.ai18n-quota th:first-child { padding-inline-start: 0; text-align: start; font-weight: normal; }',
+            '.ai18n-quota thead th { padding-top: 0; padding-bottom: 2px; font-size: 11px; font-weight: 500; color: var(--vscode-descriptionForeground, inherit); }',
+            '.ai18n-quota thead th:first-child { font-size: 12px; color: inherit; font-weight: 600; }',
             '.ai18n-quota tbody tr[data-active-group="true"] th { font-weight: 600; }',
+            '.ai18n-quota tbody tr[data-active-group="true"] th::before { content: ""; display: inline-block; inline-size: 6px;',
+            '  block-size: 6px; margin-inline-end: 6px; vertical-align: 1px; border-radius: 50%; background: light-dark(#1a7f37, #3fb950); }',
+            '.ai18n-quota bdi[data-tone="medium"] { color: light-dark(#9a6700, #e3b341); }',
+            '.ai18n-quota bdi[data-tone="low"] { color: light-dark(#bc4c00, #f0883e); }',
+            '.ai18n-quota bdi[data-tone="critical"] { color: light-dark(#cf222e, #f85149); font-weight: 600; }',
         ].join('\n');
         document.head.appendChild(style);
     }
@@ -425,7 +452,13 @@
                 if (!cell) continue;
                 const balance = document.createElement('bdi');
                 balance.dir = 'ltr';
-                balance.textContent = Number.isFinite(bucket.fraction) ? percent.format(bucket.fraction) : '—';
+                if (Number.isFinite(bucket.fraction)) {
+                    balance.textContent = percent.format(bucket.fraction);
+                    const tone = quotaTone(bucket.fraction);
+                    if (tone) balance.setAttribute('data-tone', tone);
+                } else {
+                    balance.textContent = '—';
+                }
                 const tooltip = formatResetTooltip(bucket.reset);
                 if (tooltip) balance.title = tooltip;
                 if (cell.hasChildNodes()) cell.append(' / ');
@@ -495,11 +528,24 @@
         }
         const hostChild = visibleChildren.find(child => child === button || child.contains(button));
         const hostIndex = visibleChildren.indexOf(hostChild);
+        const buttonRect = button.getBoundingClientRect();
+        if (hostChild && hostChild !== button) {
+            if (hostChild.scrollWidth > hostChild.clientWidth + 1) return false;
+            const hostRect = hostChild.getBoundingClientRect();
+            if (buttonRect.right > hostRect.right + 1 || buttonRect.left < hostRect.left - 1) return false;
+            const groupChildren = Array.from(hostChild.children).filter(el => el instanceof HTMLElement && visible(el));
+            if (groupChildren.length) {
+                const firstGroupRect = groupChildren[0].getBoundingClientRect();
+                for (const child of groupChildren) {
+                    const rect = child.getBoundingClientRect();
+                    if (rect.top > firstGroupRect.bottom - 1) return false;
+                }
+            }
+        }
         if (hostIndex >= 0 && hostIndex + 1 < visibleChildren.length) {
-            const leftRect = hostChild.getBoundingClientRect();
             const rightRect = visibleChildren[hostIndex + 1].getBoundingClientRect();
             const isRtl = getComputedStyle(footer).direction === 'rtl';
-            const gap = isRtl ? leftRect.left - rightRect.right : rightRect.left - leftRect.right;
+            const gap = isRtl ? buttonRect.left - rightRect.right : rightRect.left - buttonRect.right;
             if (gap < 7.5) return false;
         }
         return true;
@@ -518,13 +564,26 @@
         else view.button.removeAttribute('data-compact');
     }
 
+    function setPillMode(next) {
+        pillMode = next === 'compact' ? 'compact' : 'auto';
+        try { localStorage.setItem(pillModeKey, pillMode); } catch {}
+        const label = pillMode === 'compact' ? labels.pillCompact : labels.pillAuto;
+        for (const [anchor, view] of views) {
+            if (view.pillToggle) {
+                view.pillToggle.textContent = label;
+                view.pillToggle.setAttribute('aria-pressed', String(pillMode === 'compact'));
+            }
+            fitInlinePill(anchor, view);
+        }
+    }
+
     function fitInlinePill(anchor, view) {
         if (!view.button.isConnected) return;
         const isComposer = anchor.matches(footerSelector);
         const picker = isComposer ? anchor.querySelector(modelSelector) : null;
         const quotaItems = view.quotaPill.childElementCount;
         const hasSpeed = view.speedPill.textContent.length > 0;
-        if (!isComposer || !picker || (!quotaItems && !hasSpeed)) {
+        if (pillMode === 'compact' || !isComposer || !picker || (!quotaItems && !hasSpeed)) {
             applyInlineState(view, 0, false);
             return;
         }
@@ -609,8 +668,20 @@
         detail.setAttribute('translate', 'no');
         button.setAttribute('aria-describedby', detail.id);
         button.setAttribute('aria-expanded', 'false');
+        const head = document.createElement('div');
+        head.className = 'ai18n-usage-head';
         const title = document.createElement('p');
         title.textContent = labels.title;
+        const pillToggle = document.createElement('button');
+        pillToggle.type = 'button';
+        pillToggle.className = 'ai18n-pill-toggle';
+        pillToggle.textContent = pillMode === 'compact' ? labels.pillCompact : labels.pillAuto;
+        pillToggle.setAttribute('aria-pressed', String(pillMode === 'compact'));
+        pillToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            setPillMode(pillMode === 'compact' ? 'auto' : 'compact');
+        });
+        head.append(title, pillToggle);
         const meter = document.createElement('div');
         meter.className = 'ai18n-usage-meter';
         meter.setAttribute('aria-hidden', 'true');
@@ -642,7 +713,7 @@
         const quota = document.createElement('section');
         quota.className = 'ai18n-quota';
         quota.setAttribute('aria-label', labels.quota);
-        detail.append(title, contextList, meter, list, quota);
+        detail.append(head, contextList, meter, list, quota);
         document.body.append(detail);
 
         let hoverTimer;
@@ -668,6 +739,7 @@
             rows,
             quotaPill,
             speedPill,
+            pillToggle,
             modelLabel: activeModelLabel(anchor),
             inlineQuotaSig: '',
             close,
@@ -774,6 +846,9 @@
         view.button.style.setProperty('--ai18n-context-used', progress);
         if (view.meter.hidden !== !knownLimit) view.meter.hidden = !knownLimit;
         view.fill.style.width = progress;
+        if (usedRatio >= 0.9) view.meter.setAttribute('data-tone', 'critical');
+        else if (usedRatio >= 0.75) view.meter.setAttribute('data-tone', 'medium');
+        else view.meter.removeAttribute('data-tone');
         let context = '—';
         let fullCount = '';
         if (Number.isFinite(used)) {
@@ -788,16 +863,16 @@
 
         const hasStreaming = Number.isFinite(metrics?.streamingSpeed);
         const streamingText = hasStreaming ? decimal.format(metrics.streamingSpeed) + ' tok/s' : '—';
-        const hasDistinctOverall = Number.isFinite(metrics?.overallSpeed)
-            && (!Number.isFinite(metrics?.speed) || Math.abs(metrics.overallSpeed - metrics.speed) >= 0.5);
-        const overallText = hasDistinctOverall ? decimal.format(metrics.overallSpeed) + ' tok/s' : '—';
+        const hasOverall = Number.isFinite(metrics?.overallSpeed);
+        const overallText = hasOverall ? decimal.format(metrics.overallSpeed) + ' tok/s' : '—';
+        const showFallbackSpeed = !hasStreaming && !hasOverall;
         const cache = Number.isFinite(metrics?.cacheRate) ? percent.format(metrics.cacheRate) : '—';
         const firstToken = Number.isFinite(metrics?.firstToken) ? decimal.format(metrics.firstToken) + ' s' : '—';
 
         setRowValue(view.rows.context, context, true);
-        setRowValue(view.rows.speed, speedText, true);
+        setRowValue(view.rows.speed, speedText, showFallbackSpeed);
         setRowValue(view.rows.streamingSpeed, streamingText, hasStreaming);
-        setRowValue(view.rows.overallSpeed, overallText, hasDistinctOverall);
+        setRowValue(view.rows.overallSpeed, overallText, hasOverall);
         setRowValue(view.rows.cache, cache, true);
         setRowValue(view.rows.firstToken, firstToken, true);
 

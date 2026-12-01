@@ -286,7 +286,7 @@ dialog::backdrop { background: rgb(30 30 35 / 24%); backdrop-filter: blur(4px); 
 }
 
 .feature-link {
-  width: 100%; border: 0; background: transparent;
+  width: 100%; padding: 0; border: 0; background: transparent;
   color: var(--ink); text-align: start; font: inherit; font-weight: 550;
 }
 .feature-link:hover .chevron { color: var(--accent); }

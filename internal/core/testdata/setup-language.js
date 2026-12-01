@@ -31,7 +31,7 @@ verify(async () => {
   byId('compactRehydrate').click();
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
-  check('compact rehydrate shows runtime detail', byId('compactRehydrateDetail').textContent, 'node');
+  check('compact rehydrate keeps detail clean', byId('compactRehydrateDetail').textContent, '');
   selectLanguage('en');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');

@@ -29,8 +29,9 @@
 ## Funktionsumfang
 
 - **18 Sprachpakete, ohne Eingriff in Chats** — Übersetzt Einstellungen, Chat-Bedienelemente, Modellmenüs, native Menüs und Rückfragen beim Beenden (`zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`), ohne Ihre Eingaben oder Unterhaltungen zu verändern.
-- **Sitzungsmetriken & Modellkontingente** *(optional)* — Ergänzt neben der Modellauswahl einen Ring für verbleibende Kontingente, lokale Rücksetzzeiten, Kontextbelegung, mittlere Ausgaberate, Cache-Trefferrate und Zeit bis zum ersten Token.
+- **Sitzungsmetriken & Modellkontingente** *(optional)* — Fügt neben der Modellauswahl eine adaptive Pille hinzu (zeigt bei ausreichend Platz aktive Kontingente und Streaming-Geschwindigkeit, per Umschalter im Popover auch nur als Ring) mit Kontextverbrauch, Streaming- und Gesamtgeschwindigkeit, Cache-Trefferquote, Zeit bis zum ersten Token und Rücksetzzeiten.
 - **Regler für den Denkaufwand** *(optional)* — Integriert einen Kapselregler in die Modellauswahl für Modelle mit wählbarem Denkaufwand.
+- **Kontextwiederherstellung nach Komprimierung** *(optional)* — Registriert einen nativen Antigravity-PreInvocation-Hook, um wichtige Ziele und aktive Dateien nach einer Kontextkomprimierung automatisch wiederherzustellen (sofort wirksam ohne Client-Patch).
 - **Anbieter und Modelle** *(optional)* — Google-Kontowechsel mit gemeinsamem lokalem Verlauf, ChatGPT-Abomodelle (inkl. Fast-Modus) sowie eigene OpenAI-kompatible Dienste direkt im Chat und als Orchestrator-Executor.
 - **Modular & bytegenau umkehrbar** — Jede Erweiterung funktioniert unabhängig voneinander und auch mit der englischen Originaloberfläche. Mit einer unveränderten Sicherung derselben Antigravity-Version lässt sich jederzeit das Original wiederherstellen.
 

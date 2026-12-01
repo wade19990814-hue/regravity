@@ -162,6 +162,22 @@
       check('wide pill marks critical 0% quota tone', control('left').querySelector('.ai18n-pill-quota-item').dataset.tone, 'critical');
       check('wide pill shows streaming speed', control('left').querySelector('.ai18n-pill-speed').textContent, '28.5 tok/s');
 
+      // A flex-1 left model-group spans to the right controls, leaving whitespace after the pill itself.
+      const leftGroup = document.querySelector('#left .model-group');
+      leftGroup.style.cssText = 'flex:1;min-width:0';
+      window.dispatchEvent(new Event('resize'));
+      await settle(60);
+      check('wide pill stays expanded inside a flex-1 left group', control('left').hasAttribute('data-compact'), false);
+      const pillToggle = detailFor('left').querySelector('.ai18n-pill-toggle');
+      check('pill mode defaults to auto expand', pillToggle.textContent, '自动展开');
+      pillToggle.click();
+      check('ring-only mode collapses wide pill immediately', control('left').getAttribute('data-compact') === 'true' && pillToggle.textContent === '极简圆环', true);
+      pillToggle.click();
+      check('toggling back to auto expands wide pill again', !control('left').hasAttribute('data-compact') && pillToggle.textContent === '自动展开', true);
+      leftGroup.style.cssText = '';
+      window.dispatchEvent(new Event('resize'));
+      await settle(60);
+
       // Medium pane fits without wrapping or overflowing; if tight, drops speed before quota.
       check('medium composer stays single-line height', document.getElementById('medium').offsetHeight, mediumHeight);
       const mediumFooter = document.querySelector('#medium .agy-composer-footer');
@@ -206,7 +222,7 @@
       const table = detail.querySelector('.ai18n-quota table');
       const rowText = row => [...row.cells].map(cell => cell.textContent).join('|');
       check('retired Argon group is filtered leaving header + two active groups', table.rows.length, 3);
-      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度(Google)|5小时|每周');
+      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度|5小时|每周');
       check('quota is available while generating', rowText(table.rows[1]), 'Gemini|100%|93.4%');
       check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude / GPT|0%|—');
       check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
@@ -215,13 +231,12 @@
       check('reset tooltip includes relative countdown and exact time',
         resetTitle.startsWith('重置时间 · ') && resetTitle.includes('小时后') && resetTitle.includes('('), true);
       check('quota section fits within four lines', table.offsetHeight <= 80, true);
-      check('left pane shows split speed rows when streaming and thinking differ', visibleLabels('left').join('|'),
-        '上下文已用|平均输出速度|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
-      check('left pane values reflect split speeds and cache', visibleValues('left').join('|'),
-        '≈10% · 1k / 10k tokens|11 tok/s|28.5 tok/s|19 tok/s|50%|0.35 s');
-      // Medium pane has overallSpeed === speed, so overallSpeed row stays hidden.
-      check('overall speed row hides when identical to average speed', visibleLabels('medium').join('|'),
-        '上下文已用|平均输出速度|流式输出速度|缓存命中率|首 token 延迟');
+      check('left pane shows streaming and overall speed rows without redundant average speed', visibleLabels('left').join('|'),
+        '上下文已用|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
+      check('left pane values reflect streaming and overall speeds and cache', visibleValues('left').join('|'),
+        '≈10% · 1k / 10k tokens|28.5 tok/s|19 tok/s|50%|0.35 s');
+      check('medium pane also shows streaming and overall speed rows', visibleLabels('medium').join('|'),
+        '上下文已用|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
 
       const leftPicker = document.querySelector('#left [data-testid="model-selector-trigger"]');
       leftPicker.setAttribute('data-model-label', 'Claude Sonnet 5.5');
@@ -259,7 +274,7 @@
       metricsByID[2].used = 999;
       document.querySelector('[data-testid="input-cancel-button"]').remove();
       await settle(4100);
-      check('generation end refreshes speed', visibleValues('left')[1], '19 tok/s');
+      check('generation end refreshes speed', visibleValues('left')[1], '42 tok/s');
       check('large token counts use decimal thousands', visibleValues('left')[0], '≈7.9% · 40.7k / 512k tokens');
       check('hover exposes the full token counts', detail.querySelector('dd').title, '40,681 / 512,000 tokens');
       check('small token counts stay exact', visibleValues('right')[0], '≈999 tokens');
@@ -287,7 +302,7 @@
       await settle(30);
       check('a late response does not overwrite the active panel', detailFor('right').querySelector('.ai18n-quota').textContent,
         '暂无额度数据');
-      check('quota failure preserves conversation metrics', visibleValues('left')[1], '19 tok/s');
+      check('quota failure preserves conversation metrics', visibleValues('left')[1], '42 tok/s');
       right.hidden = true;
       await settle(100);
       check('hidden panes release their ring', Boolean(control('right')), false);

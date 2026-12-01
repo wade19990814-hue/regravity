@@ -429,8 +429,8 @@
       elStatusDesc.textContent += t(' 状态文件与实际内容不一致，以 app.asar 的实际内容为准。');
     }
   }
-  function renderRehydrateDetail(enabled, runtimeName) {
-    elCompactRehydrateDetail.textContent = enabled && runtimeName ? runtimeName : '';
+  function renderRehydrateDetail() {
+    elCompactRehydrateDetail.textContent = '';
   }
 
   function renderPrimaryLabel() {
