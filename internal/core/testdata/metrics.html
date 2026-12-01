@@ -232,7 +232,7 @@
       const table = detail.querySelector('.ai18n-quota table');
       const rowText = row => [...row.cells].map(cell => cell.textContent).join('|');
       check('retired Argon group is filtered leaving header + two active groups', table.rows.length, 3);
-      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度(Google)|5小时|每周');
+      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度|5小时|每周');
       check('quota is available while generating', rowText(table.rows[1]), 'Gemini|100%|93.4%');
       check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude / GPT|0%|—');
       check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
