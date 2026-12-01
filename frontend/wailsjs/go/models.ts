@@ -113,6 +113,7 @@ export namespace core {
 	    CurrentLanguage: string;
 	    LocaleName: string;
 	    AccountModels: boolean;
+	    AccountModelsSupported: boolean;
 	    SessionMetrics: boolean;
 	    EffortSlider: boolean;
 	    HasCleanBackup: boolean;
@@ -135,6 +136,7 @@ export namespace core {
 	        this.CurrentLanguage = source["CurrentLanguage"];
 	        this.LocaleName = source["LocaleName"];
 	        this.AccountModels = source["AccountModels"];
+	        this.AccountModelsSupported = source["AccountModelsSupported"];
 	        this.SessionMetrics = source["SessionMetrics"];
 	        this.EffortSlider = source["EffortSlider"];
 	        this.HasCleanBackup = source["HasCleanBackup"];

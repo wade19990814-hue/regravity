@@ -89,15 +89,14 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		}
 	}
 	if features.accountModels {
-		if !installed.patched && initialHash != models.OfficialArchive {
-			return nil, fmt.Errorf("Providers and models require Antigravity Windows x64 2.36.0")
+		if _, err := os.Stat(filepath.Join(p.ResourcesDir, "bin", "language_server.exe")); err != nil {
+			return nil, fmt.Errorf("Providers and models require resources/bin/language_server.exe: %w", err)
 		}
-		if err := assertArchiveUnchanged(filepath.Join(p.ResourcesDir, "bin", "language_server.exe"), models.OfficialServer); err != nil {
-			return nil, err
+		if !installed.features.accountModels && !archiveSupportsAccountModels(p.AsarPath) {
+			return nil, fmt.Errorf("This Antigravity version is not compatible with Providers and models")
 		}
 		patch.accountModels = true
-		patch.preload += "\n" + models.Marker + "\n" + models.OnboardingPreload(locale.Text["Continue with Google"])
-		patch.preload += "\n" + models.FastPreload(locale.Language)
+		patch.preload += "\n" + models.Marker + "\n" + models.FastPreload(locale.Language)
 	}
 	s.progress("正在校验补丁", locale.Name)
 	// Check the generated fragments before closing the app or touching its files.
@@ -119,11 +118,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 
 	txn := &fileTxn{}
-	requiredHash := ""
-	if features.accountModels {
-		requiredHash = models.OfficialArchive
-	}
-	if err := s.ensureCleanBackup(p, installed.patched, installed.identity, initialHash, txn, requiredHash); err != nil {
+	if err := s.ensureCleanBackup(p, installed.patched, installed.identity, initialHash, txn, ""); err != nil {
 		return nil, txn.failWithRollback("preparing the clean backup", err)
 	}
 	s.progress("正在准备干净备份", p.CleanBackupPath)
@@ -295,7 +290,7 @@ func (s *LocaleStore) buildPatchedArchive(srcPath, stageDir string, locale *Loca
 	}
 
 	if patch.accountModels {
-		for _, rel := range []string{"dist/lsDefaults.js", "dist/languageServer.js", "dist/utils.js"} {
+		for _, rel := range models.HostModuleFiles {
 			source, err := arc.readFile(file, rel, arc.payloadSize)
 			if err != nil {
 				return "", err

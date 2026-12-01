@@ -119,8 +119,9 @@
         </div>
         <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">
           <section aria-labelledby="googleHeading">
-            <div class="group-head"><h3 id="googleHeading">Google</h3><button class="group-action" id="googleCreate" data-en="Add Google account">添加 Google 账号</button></div>
+            <div class="group-head"><h3 id="googleHeading">Google</h3><button class="group-action hidden" id="googleCreate" data-en="Add Google account">添加 Google 账号</button></div>
             <ul id="googleAccounts" class="managed-list account-list"></ul>
+            <p class="manager-note" id="googleDisabledNote" data-en="Google account switching is temporarily disabled for account security. Only the default Antigravity account is used.">出于账号安全考虑，Google 账号切换已暂时禁用，当前仅使用 Antigravity 默认账号。</p>
           </section>
           <section aria-labelledby="chatHeading">
             <div class="group-head"><h3 id="chatHeading" data-en="ChatGPT subscription">ChatGPT 订阅</h3><span id="subscriptionSwitch"></span><button class="group-action" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button></div>

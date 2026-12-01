@@ -54,16 +54,13 @@ test('malformed model selection and an unavailable controller leave native start
   assert.equal(env.host.launch('original.exe',false), 'original.exe');
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
 });
-test('a corrupt Google profile requires an explicit choice before using the default identity', async t => {
+test('a corrupt Google profile still launches safely with the default identity while switching is disabled', async t => {
   const env = setup(t), file = path.join(env.directory,'google-profiles.json');
   fs.writeFileSync(file,'unfinished');
   env.start();
   await env.host.endpoint(official,false);
-  assert.throws(() => env.host.launch('original.exe',false));
-  assert.equal(env.prompts.length,1);
-  assert.deepEqual(env.prompts[0].buttons, ['Quit', 'Use default account this time']);
-  assert.ok(env.prompts[0].detail.includes(env.directory));
-  assert.match(env.prompts[0].message, /Google account/);
+  assert.equal(env.host.launch('original.exe',false), 'original.exe');
+  assert.equal(env.prompts.length, 0);
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
 });
 test('damaged service configuration leaves the account panel and stored selection available', async t => {
@@ -433,58 +430,54 @@ test('subscription and custom Orchestrator executor switches operate independent
 
 test('prepareServer produces verified copies for all executor modes', {skip: !process.env.ANTIGRAVITY_TEST_SERVER}, t => {
   const zlib = require('node:zlib');
-  const {prepareServer} = require('../runtime/server.cjs');
+  const {prepareServer, findExecutorEntry} = require('../runtime/server.cjs');
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-server-'));
   t.after(() => fs.rmSync(root, {recursive:true, force:true}));
   const original = process.env.ANTIGRAVITY_TEST_SERVER;
-  const local = 188558293, start = 188558330;
+  const origEntry = findExecutorEntry(fs.readFileSync(original));
   const readFilter = exe => {
     const img = fs.readFileSync(exe);
-    const size = img.readUInt32LE(local + 18);
-    return zlib.inflateRawSync(img.subarray(start, start + size)).toString();
+    const size = img.readUInt32LE(origEntry.local + 18);
+    return zlib.inflateRawSync(img.subarray(origEntry.start, origEntry.start + size)).toString();
   };
   assert.equal(prepareServer(original, root, 'desktop', ''), original);
   assert.equal(prepareServer(original, root, 'desktop', false), original);
+  assert.throws(() => prepareServer(original, root, 'deadbeef', ''), { code: 'google_unavailable' });
   const cases = [
-    ['chatgpt', 'f.modelId.startsWith("regravity-chatgpt-")'],
-    ['custom', 'f.modelId.startsWith("regravity-custom-")'],
-    ['all', 'f.modelId.startsWith("regravity-")'],
+    ['chatgpt', `${origEntry.item}.modelId.startsWith("regravity-chatgpt-")`],
+    ['custom', `${origEntry.item}.modelId.startsWith("regravity-custom-")`],
+    ['all', `${origEntry.item}.modelId.startsWith("regravity-")`],
   ];
-  for (const profile of ['desktop', 'deadbeef']) {
-    let previous = '';
-    for (const [mode, expected] of cases) {
-      const exe = prepareServer(original, root, profile, mode);
-      assert.notEqual(exe, original);
-      assert.equal(prepareServer(original, root, profile, mode), exe);
-      const src = readFilter(exe);
-      assert.equal(src.includes('b==="executor"&&' + expected), true);
-      if (previous) assert.equal(fs.existsSync(previous), false);
-      previous = exe;
-    }
-    const baseExe = prepareServer(original, root, profile, '');
-    assert.equal(fs.existsSync(previous), false);
-    if (profile === 'desktop') assert.equal(baseExe, original);
-    else assert.equal(readFilter(baseExe).includes('regravity-'), false);
+  let previous = '';
+  for (const [mode, expected] of cases) {
+    const exe = prepareServer(original, root, 'desktop', mode);
+    assert.notEqual(exe, original);
+    assert.equal(prepareServer(original, root, 'desktop', mode), exe);
+    const src = readFilter(exe);
+    assert.equal(src.includes(`${origEntry.role}==="executor"&&` + expected), true);
+    if (previous) assert.equal(fs.existsSync(previous), false);
+    previous = exe;
   }
+  const baseExe = prepareServer(original, root, 'desktop', '');
+  assert.equal(fs.existsSync(previous), false);
+  assert.equal(baseExe, original);
 });
-test('WSL rejects private account selection before it is saved', async t => {
+test('Google account switching actions are rejected without modifying stored profiles', async t => {
   const env = setup(t);
   env.start();
-  await env.host.endpoint(official,true);
-  await assert.rejects(env.action('google-add','Work'),/Windows/);
+  await env.host.endpoint(official,false);
+  for (const [action, value] of [['google-add','Work'], ['google-add-copy','Work'], ['google-switch','deadbeef'], ['google-remove','deadbeef']]) {
+    await assert.rejects(env.action(action, value), { code: 'google_disabled' });
+  }
   assert.equal(fs.existsSync(path.join(env.directory,'google-profiles.json')),false);
 });
-test('only the primary instance consumes the Google request and retries use the chosen delivery mode', async t => {
-  for (const primary of [false,true]) {
-    const env = setup(t,{primary});
-    const profiles = require('../runtime/google-profiles.cjs').googleProfiles(env.directory);
-    profiles.add('Work','copy');
-    env.start();
-    await env.host.endpoint(official,false);
-    if (!primary) { assert.equal(require('../runtime/google-profiles.cjs').googleProfiles(env.directory).takeLogin(),'copy'); continue; }
-    const urls = ['first','retry'].map(state => 'https://accounts.google.com/o/oauth2/auth?response_type=code&state='+state);
-    for (const url of urls) assert.equal(env.host.copyGoogleLaunch(url),true);
-    assert.deepEqual(env.copied,urls);
-    assert.deepEqual(env.opened,[]);
-  }
+test('saved non-default Google profile falls back safely to desktop without consuming pending login', async t => {
+  const env = setup(t);
+  const profiles = require('../runtime/google-profiles.cjs').googleProfiles(env.directory);
+  profiles.add('Work','copy');
+  env.start();
+  await env.host.endpoint(official,false);
+  assert.equal(env.host.launch('original.exe',false), 'original.exe');
+  assert.equal(env.host.googleCopyMode, false);
+  assert.equal(require('../runtime/google-profiles.cjs').googleProfiles(env.directory).takeLogin(),'copy');
 });

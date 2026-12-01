@@ -4,107 +4,166 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const zlib = require('node:zlib');
-const privateLayout = require('./profile-layout.cjs');
 
-const originalHash = 'a8895eeba5c358b02ef369ce239e334aa4627b2a4e95763497b5242e098ebdee';
+const PATCH_VERSION = 1;
 const executorPrefix = {
   chatgpt: 'regravity-chatgpt-',
   custom: 'regravity-custom-',
   all: 'regravity-',
 };
-const runtimeDir = {
-  '': 'profiles-2.36.0-v1',
-  chatgpt: 'runtime-2.36.0-v1',
-  custom: 'runtime-2.36.0-custom-v1',
-  all: 'runtime-2.36.0-all-v1',
-};
-const cachedHash = {
-  '': {
-    private: 'e7ccf47e6876bc1750f02654f2dbab0a5ab1684722b95c56209d185fb6d62c2f',
-  },
-  chatgpt: {
-    desktop: 'a22290ff6122e46ae8e390ca73b881ad3f6e38fd7bcc28d89b64b69e3e199fdb',
-    private: '3b295da86866ee4fdce810b53afc9b991b013cc5db1d9aebf5426e45fb011caa',
-  },
-  custom: {
-    desktop: 'd8cd4e938c1d9d3f66d23e7efc483665330ff1deb65791fdef247c1866abd500',
-    private: '33fee9760360b21d82f2dd02c3f003eded2ed0bae269a6157167c9a3adb2e489',
-  },
-  all: {
-    desktop: '05e42538777c9ed76c7ded1c2c16ed6c1d4fdde3cbd783a7dca356a9ef35ffad',
-    private: 'afee7756be730b16d06073659a9d271e911cabad8426e0b11cbfeb1a9fc4208b',
-  },
-};
-const storageNames = id => Buffer.from('rg-' + id + '\0.rg-' + id + '\0rg-' + id + '.plugins\0', 'ascii');
+const legacyDirs = [
+  'profiles-2.36.0-v1',
+  'runtime-2.36.0-v1',
+  'runtime-2.36.0-custom-v1',
+  'runtime-2.36.0-all-v1',
+];
+const eocdSignature = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
+const executorPattern = /new Set\(([A-Za-z_$][\w$]*)\s*===\s*"orchestrator"\?[^)]+\.executors\)[\s\S]{0,200}?([A-Za-z_$][\w$]*\.has\(([A-Za-z_$][\w$]*)\.modelId\.replace\([A-Za-z_$][\w$]*,""\)\))/g;
+
 function normalizeMode(executor) {
   if (executor === true) return 'chatgpt';
   if (!executor) return '';
   if (Object.hasOwn(executorPrefix, executor)) return executor;
   throw providerError('runtime_start', {detail:'Orchestrator: mode'});
 }
-function validImage(image, profile, mode) {
-  if (profile === 'desktop') return digest(image) === cachedHash[mode]?.desktop;
-  const names = storageNames(profile);
-  if (!image.subarray(0x400,0x400+names.length).equals(names)) return false;
-  return createHash('sha256').update(image.subarray(0,0x400)).update(storageNames('00000000'))
-    .update(image.subarray(0x400+names.length)).digest('hex') === cachedHash[mode]?.private;
-}
+
 const digest = data => createHash('sha256').update(data).digest('hex');
 
-// These ZIP offsets belong only to the exact Windows release checked below.
+function findExecutorEntry(image) {
+  let pos = 0;
+  const matches = [];
+  while ((pos = image.indexOf(eocdSignature, pos)) !== -1) {
+    if (pos + 22 <= image.length) {
+      const disk = image.readUInt16LE(pos + 4);
+      const cdDisk = image.readUInt16LE(pos + 6);
+      const cdCount = image.readUInt16LE(pos + 10);
+      const cdSize = image.readUInt32LE(pos + 12);
+      const cdOffset = image.readUInt32LE(pos + 16);
+      const zipStart = pos - cdSize - cdOffset;
+      if (disk === 0 && cdDisk === 0 && cdCount > 0 && zipStart >= 0 && zipStart + cdOffset + 4 <= image.length &&
+        image.readUInt32LE(zipStart + cdOffset) === 0x02014b50) {
+        let cpos = zipStart + cdOffset;
+        for (let i = 0; i < cdCount; i++) {
+          if (cpos + 46 > image.length || image.readUInt32LE(cpos) !== 0x02014b50) break;
+          const compMethod = image.readUInt16LE(cpos + 10);
+          const compSize = image.readUInt32LE(cpos + 20);
+          const nameLen = image.readUInt16LE(cpos + 28);
+          const extraLen = image.readUInt16LE(cpos + 30);
+          const cmtLen = image.readUInt16LE(cpos + 32);
+          const localRel = image.readUInt32LE(cpos + 42);
+          const name = image.subarray(cpos + 46, cpos + 46 + nameLen).toString('utf8');
+          if (compMethod === 8 && (name.endsWith('.js') || name.endsWith('.cjs') || name.endsWith('.mjs'))) {
+            const local = zipStart + localRel;
+            if (local + 30 <= image.length && image.readUInt32LE(local) === 0x04034b50) {
+              const lNameLen = image.readUInt16LE(local + 26);
+              const lExtraLen = image.readUInt16LE(local + 28);
+              const start = local + 30 + lNameLen + lExtraLen;
+              if (start + compSize <= image.length) {
+                try {
+                  const source = zlib.inflateRawSync(image.subarray(start, start + compSize)).toString('utf8');
+                  if (source.includes('.modelId.replace(')) {
+                    for (const m of source.matchAll(executorPattern)) {
+                      matches.push({ local, central: cpos, start, size: compSize, source, role: m[1], filter: m[2], item: m[3] });
+                    }
+                  }
+                } catch { /* Ignore non-deflate or corrupt entries. */ }
+              }
+            }
+          }
+          cpos += 46 + nameLen + extraLen + cmtLen;
+        }
+      }
+    }
+    pos += 4;
+  }
+  if (matches.length !== 1) throw providerError('runtime_start', {detail:'Orchestrator: model picker'});
+  return matches[0];
+}
+
 function addExecutor(image, mode) {
-  const local = 188558293, central = 194647306, start = 188558330;
-  const size = image.readUInt32LE(local + 18);
-  const source = zlib.inflateRawSync(image.subarray(start, start + size)).toString();
-  const filter = 'd.has(f.modelId.replace(i9b,""))';
-  if (source.split(filter).length !== 2) throw providerError('runtime_start', {detail:'Orchestrator: model picker'});
+  const entry = findExecutorEntry(image);
+  if (entry.source.split(entry.filter).length !== 2) throw providerError('runtime_start', {detail:'Orchestrator: model picker'});
   const prefix = executorPrefix[mode];
-  const updated = Buffer.from(source.replace(filter, '(' + filter + '||(b==="executor"&&f.modelId.startsWith("' + prefix + '")))'));
-  const compressed = zlib.deflateRawSync(updated, { level: 9, memLevel: 7 });
-  if (compressed.length > size) throw providerError('runtime_start', {detail:'Orchestrator: ZIP entry size'});
-  image.fill(0, start + compressed.length, start + size);
-  compressed.copy(image, start);
-  for (const offset of [local + 14, central + 16]) {
+  const updated = Buffer.from(entry.source.replace(
+    entry.filter,
+    '(' + entry.filter + '||(' + entry.role + '==="executor"&&' + entry.item + '.modelId.startsWith("' + prefix + '")))'
+  ));
+  let compressed;
+  for (const memLevel of [6, 7, 5, 8, 9]) {
+    const candidate = zlib.deflateRawSync(updated, { level: 9, memLevel });
+    if (candidate.length <= entry.size) { compressed = candidate; break; }
+  }
+  if (!compressed) throw providerError('runtime_start', {detail:'Orchestrator: ZIP entry size'});
+  image.fill(0, entry.start + compressed.length, entry.start + entry.size);
+  compressed.copy(image, entry.start);
+  for (const offset of [entry.local + 14, entry.central + 16]) {
     image.writeUInt32LE(zlib.crc32(updated), offset);
     image.writeUInt32LE(compressed.length, offset + 4);
     image.writeUInt32LE(updated.length, offset + 8);
   }
 }
 
-function pruneOtherModes(root, profile, activeMode) {
-  for (const [mode, dirName] of Object.entries(runtimeDir)) {
-    if (mode === activeMode || (profile === 'desktop' && !mode)) continue;
-    try { fs.rmSync(path.join(root, dirName, profile), { recursive: true, force: true }); }
+function runtimeDir(root, mode) {
+  return path.join(root, 'runtime-dynamic', mode, 'desktop');
+}
+
+function validCachedCopy(dir, sourceHash, mode) {
+  const exe = path.join(dir, 'language_server.exe');
+  const metaFile = path.join(dir, 'meta.json');
+  if (!fs.existsSync(exe) || !fs.existsSync(metaFile)) return false;
+  try {
+    const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+    if (meta.patchVersion !== PATCH_VERSION || meta.sourceHash !== sourceHash || meta.mode !== mode) return false;
+    return digest(fs.readFileSync(exe)) === meta.patchedHash;
+  } catch {
+    return false;
+  }
+}
+
+function pruneOtherModes(root, activeMode) {
+  for (const dirName of legacyDirs) {
+    try { fs.rmSync(path.join(root, dirName), { recursive: true, force: true }); }
+    catch { /* Ignore locked or already-removed copies. */ }
+  }
+  for (const mode of Object.keys(executorPrefix)) {
+    if (mode === activeMode) continue;
+    try { fs.rmSync(path.join(root, 'runtime-dynamic', mode), { recursive: true, force: true }); }
     catch { /* Ignore locked or already-removed copies. */ }
   }
 }
 
 function prepareServer(original, root, profile, executor = '') {
   const mode = normalizeMode(executor);
-  if (profile === 'desktop' && !mode) {
-    pruneOtherModes(root, profile, mode);
+  if (profile !== 'desktop') throw providerError('google_unavailable', {detail:'Google account switching is temporarily disabled'});
+  if (!mode) {
+    pruneOtherModes(root, '');
     return original;
   }
-  if (profile !== 'desktop' && !/^[a-f0-9]{8}$/.test(profile)) throw providerError('google_unavailable', {detail:'profile ID'});
-  const dir = path.join(root, runtimeDir[mode], profile);
+  const image = fs.readFileSync(original);
+  const sourceHash = digest(image);
+  const dir = runtimeDir(root, mode);
   const exe = path.join(dir, 'language_server.exe');
-  if (fs.existsSync(exe) && validImage(fs.readFileSync(exe), profile, mode)) {
-    pruneOtherModes(root, profile, mode);
+  if (validCachedCopy(dir, sourceHash, mode)) {
+    pruneOtherModes(root, mode);
     return exe;
   }
-  const image = fs.readFileSync(original);
-  if (digest(image) !== originalHash) throw providerError('runtime_start', {detail:'language_server.exe: SHA-256'});
-  if (mode) addExecutor(image, mode);
-  if (profile !== 'desktop') {
-    for (const [offset, value] of privateLayout) Buffer.from(value, 'hex').copy(image, offset);
-    storageNames(profile).copy(image, 0x400);
-  }
-  if (!validImage(image, profile, mode)) throw providerError('runtime_start', {detail:'runtime copy: SHA-256'});
+  addExecutor(image, mode);
+  const patchedHash = digest(image);
   fs.mkdirSync(dir, { recursive: true });
   const temp = exe + '.' + randomUUID() + '.tmp';
-  try { fs.writeFileSync(temp, image, { flag: 'wx' }); fs.renameSync(temp, exe); }
-  finally { fs.rmSync(temp, { force: true }); }
-  pruneOtherModes(root, profile, mode);
+  const metaFile = path.join(dir, 'meta.json');
+  const metaTemp = metaFile + '.' + randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(temp, image, { flag: 'wx' });
+    fs.renameSync(temp, exe);
+    fs.writeFileSync(metaTemp, JSON.stringify({ patchVersion: PATCH_VERSION, sourceHash, mode, patchedHash }), { flag: 'wx' });
+    fs.renameSync(metaTemp, metaFile);
+  } finally {
+    fs.rmSync(temp, { force: true });
+    fs.rmSync(metaTemp, { force: true });
+  }
+  pruneOtherModes(root, mode);
   return exe;
 }
-module.exports = { prepareServer };
+
+module.exports = { prepareServer, addExecutor, findExecutorEntry };

@@ -3,7 +3,6 @@ package core
 import (
 	"os"
 	"path/filepath"
-	"regravity/internal/models"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,8 +11,9 @@ import (
 func TestAccountModelsRoundTrip(t *testing.T) {
 	src, ls := os.Getenv("ANTIGRAVITY_ASAR"), os.Getenv("ANTIGRAVITY_TEST_SERVER")
 	if src == "" || ls == "" {
-		t.Skip("requires matching Windows 2.36.0 installation")
+		t.Skip("requires matching Antigravity installation fixtures")
 	}
+	origHash := fileHash(t, src)
 	p := fixtureInstall(t, src)
 	b := filepath.Join(p.ResourcesDir, "bin")
 	if err := os.Mkdir(b, 0755); err != nil {
@@ -28,14 +28,14 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	status, err := svc.GetStatus(p.AppDir)
-	if err != nil || status.CurrentLanguage != EnglishLocale || !status.AccountModels || status.SessionMetrics || status.EffortSlider {
+	if err != nil || status.CurrentLanguage != EnglishLocale || !status.AccountModels || !status.AccountModelsSupported || status.SessionMetrics || status.EffortSlider {
 		t.Fatalf("incorrect providers-only status: %+v, %v", status, err)
 	}
 	providersOnly.AccountModels = new(false)
 	if _, err := svc.ApplyLocale(providersOnly); err != nil {
 		t.Fatal(err)
 	}
-	if fileHash(t, p.AsarPath) != models.OfficialArchive {
+	if fileHash(t, p.AsarPath) != origHash {
 		t.Fatal("disabling the only feature did not restore the original archive")
 	}
 	opts := Options{AppDir: p.AppDir, Locale: DefaultLocale, SessionMetrics: new(true), EffortSlider: new(true), AccountModels: new(true)}
@@ -58,14 +58,14 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if st.AccountModels != (i != 2) || !st.SessionMetrics || !st.EffortSlider || st.CurrentLanguage != opts.Locale {
+		if st.AccountModels != (i != 2) || !st.AccountModelsSupported || !st.SessionMetrics || !st.EffortSlider || st.CurrentLanguage != opts.Locale {
 			t.Fatalf("incorrect settings: %+v", st)
 		}
 		arc, err := ReadArchive(p.AsarPath)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, rel := range []string{"dist/lsDefaults.js", "dist/languageServer.js", "dist/utils.js"} {
+		for _, rel := range []string{"dist/lsDefaults.js", "dist/languageServer.js"} {
 			content, err := arc.ReadFile(rel)
 			if err != nil {
 				t.Fatal(err)
@@ -80,6 +80,9 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 				t.Fatal("switching Google accounts must use the native workspace")
 			}
 		}
+		if utils, err := arc.ReadFile("dist/utils.js"); err == nil && strings.Contains(string(utils), "regravityModels") {
+			t.Fatal("dist/utils.js should remain unmodified while Google account switching is disabled")
+		}
 		paths, err := arc.ReadFile("dist/paths.js")
 		if err != nil || strings.Contains(string(paths), "regravityModels") {
 			t.Fatal("Electron must resolve the original workspace independently of the account")
@@ -88,7 +91,7 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 	if _, err := svc.RestoreOfficial(Options{AppDir: p.AppDir}); err != nil {
 		t.Fatal(err)
 	}
-	if fileHash(t, p.AsarPath) != models.OfficialArchive || fileHash(t, p.CleanBackupPath) != models.OfficialArchive {
+	if fileHash(t, p.AsarPath) != origHash || fileHash(t, p.CleanBackupPath) != origHash {
 		t.Fatal("official archive mismatch")
 	}
 }

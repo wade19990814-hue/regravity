@@ -1,6 +1,27 @@
 // Shared by the setup window and the installed provider runtime.
 const providerDiagnostics = {
   messages: {
+    "google_disabled": {
+      "en": "Google account switching is temporarily disabled for account security.",
+      "zh-CN": "出于账号安全考虑，Google 账号切换已暂时禁用。",
+      "zh-Hant": "出於帳號安全考量，Google 帳號切換已暫時停用。",
+      "ja": "アカウントの安全のため、Google アカウントの切り替えは一時的に無効になっています。",
+      "ko": "계정 보안을 위해 Google 계정 전환 기능이 일시적으로 비활성화되었습니다.",
+      "de": "Der Wechsel von Google-Konten ist aus Sicherheitsgründen vorübergehend deaktiviert.",
+      "fr": "Le changement de compte Google est temporairement désactivé pour la sécurité du compte.",
+      "es": "El cambio de cuenta de Google está desactivado temporalmente por seguridad de la cuenta.",
+      "it": "Il cambio di account Google è temporaneamente disattivato per motivi di sicurezza dell’account.",
+      "pt-BR": "A troca de conta Google está temporariamente desativada por segurança da conta.",
+      "ru": "Переключение аккаунтов Google временно отключено в целях безопасности аккаунта.",
+      "pl": "Przełączanie kont Google jest tymczasowo wyłączone ze względów bezpieczeństwa konta.",
+      "cs": "Přepínání účtů Google je z důvodu zabezpečení účtu dočasně zakázáno.",
+      "hu": "A Google-fiókváltás fiókbiztonsági okokból ideiglenesen ki van kapcsolva.",
+      "bg": "Превключването на Google акаунти е временно деактивирано от съображения за сигурност.",
+      "tr": "Google hesap değiştirme, hesap güvenliği nedeniyle geçici olarak devre dışı bırakıldı.",
+      "vi": "Chuyển đổi tài khoản Google tạm thời bị tắt để bảo vệ an toàn tài khoản.",
+      "id": "Peralihan akun Google dinonaktifkan sementara demi keamanan akun.",
+      "ar": "تم تعطيل تبديل حسابات Google مؤقتًا حفاظًا على أمان الحساب."
+    },
     "refresh_unavailable": {
       "en": "ChatGPT authorization cannot be refreshed yet. Try again later.",
       "zh-CN": "ChatGPT 授权暂无法刷新，请稍后重试。",

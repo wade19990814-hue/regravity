@@ -167,22 +167,55 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 	}
 
 	return &Status{
-		AppDir:            p.AppDir,
-		ResourcesDir:      p.ResourcesDir,
-		AsarPath:          p.AsarPath,
-		CleanBackupPath:   p.CleanBackupPath,
-		StatePath:         p.StatePath,
-		AppVersion:        installed.identity.Version,
-		CurrentLanguage:   currentLanguage,
-		LocaleName:        installed.localeName,
-		AccountModels:     installed.features.accountModels,
-		SessionMetrics:    installed.features.sessionMetrics,
-		EffortSlider:      installed.features.effortSlider,
-		HasCleanBackup:    backupState == cleanBackupValid,
-		CleanBackupStatus: backupState,
-		LastPatchedAt:     statePatchedAt(state),
-		StateIsStale:      stale,
+		AppDir:                 p.AppDir,
+		ResourcesDir:           p.ResourcesDir,
+		AsarPath:               p.AsarPath,
+		CleanBackupPath:        p.CleanBackupPath,
+		StatePath:              p.StatePath,
+		AppVersion:             installed.identity.Version,
+		CurrentLanguage:        currentLanguage,
+		LocaleName:             installed.localeName,
+		AccountModels:          installed.features.accountModels,
+		AccountModelsSupported: checkAccountModelsSupport(p, installed, backupState),
+		SessionMetrics:         installed.features.sessionMetrics,
+		EffortSlider:           installed.features.effortSlider,
+		HasCleanBackup:         backupState == cleanBackupValid,
+		CleanBackupStatus:      backupState,
+		LastPatchedAt:          statePatchedAt(state),
+		StateIsStale:           stale,
 	}, nil
+}
+
+// checkAccountModelsSupport checks whether the installation has the language
+// server binary and compatible host module anchors for the provider runtime.
+func checkAccountModelsSupport(p *paths, installed archiveState, backupState string) bool {
+	if _, err := os.Stat(filepath.Join(p.ResourcesDir, "bin", "language_server.exe")); err != nil {
+		return false
+	}
+	sourcePath := p.AsarPath
+	if installed.features.accountModels {
+		if backupState == cleanBackupValid {
+			sourcePath = p.CleanBackupPath
+		} else {
+			return true
+		}
+	}
+	return archiveSupportsAccountModels(sourcePath)
+}
+
+func archiveSupportsAccountModels(asarPath string) bool {
+	arc, file, err := openArchive(asarPath)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	for _, rel := range models.HostModuleFiles {
+		src, err := arc.readFile(file, rel, arc.payloadSize)
+		if err != nil || !models.SupportsHostModule(rel, string(src)) {
+			return false
+		}
+	}
+	return true
 }
 
 func statePatchedAt(s *statePayload) *string {

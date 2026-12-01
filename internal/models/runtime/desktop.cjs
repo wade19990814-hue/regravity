@@ -114,10 +114,12 @@ const ready = app.whenReady().then(async () => {
   if (!app.hasSingleInstanceLock()) return;
   try {
     google = googleProfiles(directory);
-    googleMode = google.takeLogin();
-    googleDeadline = Date.now() + 600000;
-    onboarding = !!googleMode;
-    googleDelivery = onboarding ? 'pending' : '';
+    // Google account switching is temporarily disabled for account security;
+    // keep stored profile metadata intact without entering copy/onboarding mode.
+    googleMode = undefined;
+    googleDeadline = 0;
+    onboarding = false;
+    googleDelivery = '';
   } catch { warn(providerError('google_config', {params:{path:directory}})); }
   accounts = createChatGPTAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
@@ -172,15 +174,8 @@ async function manage(action, value, signal) {
         const tested = await testModel(services,input.id,requestSignal);
         return {...await view(false),tested};
       } else throw Error('Unknown service action');
-    } else if (action === 'google-remove') {
-      google.remove(value);
-    } else if (['google-add','google-add-copy','google-switch'].includes(action)) {
-      if (isWsl !== false) throw Error('请先打开 Windows 本地工作区，再切换 Google 账号。');
-      if (!google) throw providerError('google_config', {params:{path:directory}});
-      if (runningGoogle === google.running) google.rememberIdentity(await readGoogleIdentity());
-      if (action === 'google-switch') google.select(value);
-      else google.add(value, action === 'google-add-copy' ? 'copy' : 'browser');
-      return restart();
+    } else if (['google-remove','google-add','google-add-copy','google-switch'].includes(action)) {
+      throw providerError('google_disabled');
     } else if (action === 'login' || action === 'add') {
       const previous = accounts.list();
       const current = previous.find(row => row.active);
@@ -233,7 +228,7 @@ async function manage(action, value, signal) {
 }
 async function restart() {
   const target = {
-    google: google?.selected(),
+    google: 'desktop',
     models: selectionKeys(),
     executor: subscriptionExecutorActive(),
     customExecutor: customExecutorActive(),
@@ -268,12 +263,11 @@ async function view(withGoogle = true) {
   const status = saved.find(row => row.active) || {};
   const observed = withGoogle ? await readGoogleIdentity() : undefined;
   if (observed && googleMode) { googleMode = undefined; googleDelivery = ''; onboarding = false; }
-  if (runningGoogle === google?.running) google?.rememberIdentity(observed);
-  const profiles = (google?.list() || []).map(p => ({...p, active: p.id === runningGoogle}));
-  // Inactive rows use their last confirmed identity. The active row describes
-  // the live session, even if the host cannot confirm it during startup.
-  const current = profiles.find(p => p.active);
-  if (withGoogle && current) current.identity = observed ?? null;
+  if (runningGoogle === 'desktop') google?.rememberIdentity(observed);
+  const desktopProfile = (google?.list() || []).find(p => p.id === 'desktop') || { id: 'desktop', label: 'Antigravity', active: true };
+  const profiles = [{ ...desktopProfile, active: true }];
+  // The active row describes the live session, even if the host cannot confirm it during startup.
+  if (withGoogle) profiles[0].identity = observed ?? null;
   let customServices = [], customError = '';
   try { customServices = services.list(); }
   catch (error) { customError = error.message; }
@@ -287,7 +281,7 @@ async function view(withGoogle = true) {
       JSON.stringify(loaded.get(model.id).reasoningEfforts) !== JSON.stringify(model.reasoningEfforts))));
   return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, runningCustomExecutor, customExecutor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true,
-    canEditModelSettingsInBulk:true, reasoningChanged,
+    canEditModelSettingsInBulk:true, reasoningChanged, googleSwitchingDisabled: true,
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
@@ -433,23 +427,15 @@ async function endpoint(official, wsl) {
 }
 function launch(original, wsl) {
   try {
-    if (!google || (wsl && google.running !== 'desktop')) throw providerError('google_unavailable');
-    runningGoogle = google.running;
+    runningGoogle = 'desktop';
     runningExecutor = !wsl && subscriptionExecutorActive() && bridgeReady;
     runningCustomExecutor = !wsl && customExecutorActive() && bridgeReady;
     if (wsl) return original;
-    return prepareServer(original, directory, runningGoogle, executorMode(runningExecutor, runningCustomExecutor));
+    return prepareServer(original, directory, 'desktop', executorMode(runningExecutor, runningCustomExecutor));
   } catch (error) {
     warn(error.diagnostic ? error : providerError('runtime_start', {detail:error.message}));
     runningExecutor = false;
     runningCustomExecutor = false;
-    if (google?.running !== 'desktop') {
-      const choice = dialog.showMessageBoxSync({type:'warning', title:'Regravity', message:warning,
-        detail:text('google_fallback', {path:directory}),
-        buttons:[text('quit'), text('use_default')], defaultId:0, cancelId:0});
-      if (choice !== 1) { app.quit(); throw error; }
-      googleMode = undefined; onboarding = false; googleDelivery = '';
-    }
     runningGoogle = 'desktop';
     return original;
   }

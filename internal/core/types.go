@@ -29,10 +29,11 @@ type Status struct {
 
 	// CurrentLanguage is the locale actually present in the archive, an
 	// authoritative answer rather than a recorded one.
-	CurrentLanguage   string
-	LocaleName        string
-	AccountModels     bool
-	SessionMetrics    bool
+	CurrentLanguage        string
+	LocaleName             string
+	AccountModels          bool
+	AccountModelsSupported bool
+	SessionMetrics         bool
 	EffortSlider      bool
 	HasCleanBackup    bool
 	CleanBackupStatus string

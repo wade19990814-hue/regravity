@@ -72,7 +72,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function accountRow(account, google) {
     const profile = account.id === 'desktop' ? label('默认 Google 账号','Default Google account') : account.label;
     const identity = google ? account.identity : null;
-    const name = google ? (privacy.checked ? 'Google · ' + (state.google.indexOf(account) + 1) : identity?.email || identity?.name || profile) : chatName(account);
+    const googleIndex = google ? Math.max(0, state.google.findIndex(row => row.id === account.id)) : 0;
+    const name = google ? (privacy.checked ? 'Google · ' + (googleIndex + 1) : identity?.email || identity?.name || profile) : chatName(account);
     const row = element('li', 'account-row');
     const line = element('div', 'account-line');
     const avatar = element('span', 'account-avatar');
@@ -92,14 +93,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     line.append(avatar, who);
     const actions = element('div', 'account-actions');
     if (account.active) actions.append(element('span', 'current-mark', label('当前使用','In use')));
-    else if (account.status !== 'unreadable') actions.append(actionButton(google ? label('切换并重启','Switch and restart') : label('切换','Switch'),
-      () => google ? run('google-switch', account.id) : confirmAccount('switch', account.id,
+    else if (!google && account.status !== 'unreadable') actions.append(actionButton(label('切换','Switch'),
+      () => confirmAccount('switch', account.id,
         label('切换 ChatGPT 账号','Switch ChatGPT account'), switchNotice(name), label('切换','Switch'))));
-    if (google && !account.active && account.id !== 'desktop') {
-      actions.append(actionButton(label('移除','Remove'), () => confirmAccount('google-remove', account.id, name,
-        label('移除这个本地账号条目？如需清除登录凭据，请先切回该账号并在 Antigravity 中退出 Google。',
-          'Remove this local profile entry? To clear its sign-in credentials, first switch to it and sign out of Google in Antigravity.'), label('移除','Remove'))));
-    }
     if (!google) {
       if (account.active && account.status !== 'unreadable') actions.append(actionButton(label('重新授权','Reauthorize'), () => chooseLogin('login')));
       const remove = actionButton(label('移除','Remove'), () => {
@@ -116,7 +112,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     return row;
   }
   function drawGoogleAccounts() {
-    el('googleAccounts').replaceChildren(...state.google.map(account => accountRow(account, true)));
+    hide(el('googleCreate'), true);
+    const list = (state.google || []).filter(account => account.id === 'desktop' || account.active);
+    const shown = list.length ? [list.find(account => account.id === 'desktop') || list[0]] : [];
+    el('googleAccounts').replaceChildren(...shown.map(account => accountRow({ ...account, active: true }, true)));
   }
   function hasSelectedModel(service, selection) {
     return service.models.some(model => selection ? selection.has(model.id) : state.selectedCustom.includes(model.id));
@@ -458,7 +457,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   };
 
   function controls() {
-    const st = status(), enabled = !!st?.AccountModels, supported = st?.AppVersion === '2.36.0';
+    const st = status(), enabled = !!st?.AccountModels, supported = st?.AccountModelsSupported !== false;
     const fields = el('modelFields');
     hide(fields, !online());
     fields.disabled = busy || !online();
@@ -469,7 +468,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     hide(el('modelLaunch'), !enabled || !state?.offline);
     el('gateMessage').textContent = !st ? label('未检测到 Antigravity 安装位置','Antigravity installation not found')
       : !enabled ? (supported ? label('启用后即可在这里管理供应商和模型。','Enable to manage providers and models here.') :
-        label('此功能支持 Windows x64 Antigravity 2.36.0。','This feature supports Antigravity 2.36.0 for Windows x64.'))
+        label('当前 Antigravity 版本暂不支持此功能。','This Antigravity version is not supported by this feature.'))
       : needsUpdate() ? label('重新应用设置以更新供应商和模型功能。','Reapply settings to update providers and models.')
       : state?.offline ? label('打开所选安装的 Antigravity 后即可管理账号。','Open the selected Antigravity installation to manage accounts.')
       : label('正在连接 Antigravity…','Connecting to Antigravity…');
