@@ -10,6 +10,8 @@
     "context": "Context used",
     "tokenUnit": "tokens",
     "speed": "Average output speed",
+    "streamingSpeed": "Streaming speed",
+    "overallSpeed": "Overall speed",
     "cache": "Cache hit rate",
     "firstToken": "Time to first token"
   },
@@ -24,6 +26,8 @@
     "context": "上下文已用",
     "tokenUnit": "tokens",
     "speed": "平均输出速度",
+    "streamingSpeed": "流式输出速度",
+    "overallSpeed": "含思考总速度",
     "cache": "缓存命中率",
     "firstToken": "首 token 延迟"
   },
@@ -38,6 +42,8 @@
     "context": "已用上下文",
     "tokenUnit": "tokens",
     "speed": "平均輸出速度",
+    "streamingSpeed": "串流輸出速度",
+    "overallSpeed": "含思考總速度",
     "cache": "快取命中率",
     "firstToken": "首 token 延遲"
   },
@@ -52,6 +58,8 @@
     "context": "コンテキスト使用量",
     "tokenUnit": "トークン",
     "speed": "平均出力速度",
+    "streamingSpeed": "ストリーミング速度",
+    "overallSpeed": "総合出力速度",
     "cache": "キャッシュヒット率",
     "firstToken": "最初のトークンまでの時間"
   },
@@ -66,6 +74,8 @@
     "context": "컨텍스트 사용량",
     "tokenUnit": "토큰",
     "speed": "평균 출력 속도",
+    "streamingSpeed": "스트리밍 속도",
+    "overallSpeed": "전체 출력 속도",
     "cache": "캐시 적중률",
     "firstToken": "첫 토큰 지연 시간"
   },
@@ -80,6 +90,8 @@
     "context": "Kontextbelegung",
     "tokenUnit": "Token",
     "speed": "Mittlere Ausgaberate",
+    "streamingSpeed": "Streaming-Rate",
+    "overallSpeed": "Gesamtausgaberate",
     "cache": "Cache-Trefferrate",
     "firstToken": "Zeit bis zum ersten Token"
   },
@@ -94,6 +106,8 @@
     "context": "Contexto utilizado",
     "tokenUnit": "tokens",
     "speed": "Velocidad media de salida",
+    "streamingSpeed": "Velocidad de transmisión",
+    "overallSpeed": "Velocidad total",
     "cache": "Tasa de aciertos de caché",
     "firstToken": "Tiempo hasta el primer token"
   },
@@ -108,6 +122,8 @@
     "context": "Contexte utilisé",
     "tokenUnit": "tokens",
     "speed": "Débit moyen",
+    "streamingSpeed": "Débit en continu",
+    "overallSpeed": "Débit global",
     "cache": "Taux de réussite du cache",
     "firstToken": "Délai avant le premier jeton"
   },
@@ -122,6 +138,8 @@
     "context": "Contexto usado",
     "tokenUnit": "tokens",
     "speed": "Velocidade média de saída",
+    "streamingSpeed": "Velocidade de transmissão",
+    "overallSpeed": "Velocidade total",
     "cache": "Taxa de acertos do cache",
     "firstToken": "Tempo até o primeiro token"
   },
@@ -136,6 +154,8 @@
     "context": "Занято контекста",
     "tokenUnit": "ток.",
     "speed": "Средняя скорость вывода",
+    "streamingSpeed": "Скорость потока",
+    "overallSpeed": "Общая скорость",
     "cache": "Доля попаданий в кеш",
     "firstToken": "Время до первого токена"
   },
@@ -150,6 +170,8 @@
     "context": "Kullanılan bağlam",
     "tokenUnit": "token",
     "speed": "Ortalama çıktı hızı",
+    "streamingSpeed": "Akış hızı",
+    "overallSpeed": "Toplam çıktı hızı",
     "cache": "Önbellek isabet oranı",
     "firstToken": "İlk tokene kadar geçen süre"
   },
@@ -164,6 +186,8 @@
     "context": "Ngữ cảnh đã dùng",
     "tokenUnit": "token",
     "speed": "Tốc độ đầu ra trung bình",
+    "streamingSpeed": "Tốc độ phát trực tiếp",
+    "overallSpeed": "Tốc độ tổng thể",
     "cache": "Tỷ lệ trúng bộ nhớ đệm",
     "firstToken": "Thời gian đến token đầu tiên"
   },
@@ -178,6 +202,8 @@
     "context": "Contesto utilizzato",
     "tokenUnit": "token",
     "speed": "Velocità media di generazione",
+    "streamingSpeed": "Velocità di streaming",
+    "overallSpeed": "Velocità complessiva",
     "cache": "Percentuale di riscontri nella cache",
     "firstToken": "Tempo al primo token"
   },
@@ -192,6 +218,8 @@
     "context": "السياق المستخدم",
     "tokenUnit": "رمز",
     "speed": "متوسط سرعة الإخراج",
+    "streamingSpeed": "سرعة البث",
+    "overallSpeed": "السرعة الإجمالية",
     "cache": "معدل إصابة ذاكرة التخزين المؤقت",
     "firstToken": "زمن ظهور أول رمز"
   },
@@ -206,6 +234,8 @@
     "context": "Penggunaan konteks",
     "tokenUnit": "token",
     "speed": "Kecepatan keluaran rata-rata",
+    "streamingSpeed": "Kecepatan streaming",
+    "overallSpeed": "Kecepatan keseluruhan",
     "cache": "Rasio hit cache",
     "firstToken": "Waktu hingga token pertama"
   },
@@ -220,6 +250,8 @@
     "context": "Wykorzystanie kontekstu",
     "tokenUnit": "tok.",
     "speed": "Średnia prędkość generowania",
+    "streamingSpeed": "Prędkość strumieniowania",
+    "overallSpeed": "Łączna prędkość",
     "cache": "Odsetek trafień w pamięci podręcznej",
     "firstToken": "Czas do pierwszego tokena"
   },
@@ -234,6 +266,8 @@
     "context": "Využití kontextu",
     "tokenUnit": "tok.",
     "speed": "Průměrná rychlost výstupu",
+    "streamingSpeed": "Rychlost streamování",
+    "overallSpeed": "Celková rychlost",
     "cache": "Podíl zásahů do mezipaměti",
     "firstToken": "Čas do prvního tokenu"
   },
@@ -248,6 +282,8 @@
     "context": "Felhasznált kontextus",
     "tokenUnit": "token",
     "speed": "Átlagos kimeneti sebesség",
+    "streamingSpeed": "Streamelési sebesség",
+    "overallSpeed": "Teljes sebesség",
     "cache": "Gyorsítótár-találati arány",
     "firstToken": "Az első tokenig eltelt idő"
   },
@@ -262,6 +298,8 @@
     "context": "Използван контекст",
     "tokenUnit": "ток.",
     "speed": "Средна скорост на генериране",
+    "streamingSpeed": "Скорост на поточно предаване",
+    "overallSpeed": "Обща скорост",
     "cache": "Дял на попаденията в кеша",
     "firstToken": "Време до първия токен"
   }

@@ -8,6 +8,7 @@
     .agy-composer-footer > button { flex: none; white-space: nowrap; }
     .model-group { min-width: 0; }
     .model-group > button { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #medium { width: 350px; }
     #right { width: 225px; }
   </style>
 </head>
@@ -16,6 +17,12 @@
     <div class="agy-composer-footer">
       <div class="model-group"><button>+</button><button data-testid="model-selector-trigger">Claude Sonnet 5.5</button></div>
       <button data-testid="input-cancel-button">Stop</button>
+    </div>
+  </section>
+  <section id="medium" data-testid="conversation-view" data-cascade-id="60000000-0000-0000-0000-000000000000">
+    <div class="agy-composer-footer">
+      <div class="model-group"><button>+</button><button data-testid="model-selector-trigger">Gemini 4 Neon High</button></div>
+      <button>Send</button>
     </div>
   </section>
   <section id="right" data-testid="conversation-view" data-cascade-id="20000000-0000-0000-0000-000000000000">
@@ -32,20 +39,47 @@
     <nav>Subagent</nav>
   </section>
   <script>
+    const futureReset = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
     const metricsByID = {
-      1: {used: 1000, limit: 10000, speed: 11, cacheRate: 0.5, firstToken: 0.35},
-      2: {used: 2000, limit: null, speed: 22, cacheRate: 0.1, firstToken: null},
-      3: {used: 3000, limit: 10000, speed: 33, cacheRate: 0, firstToken: 1},
-      4: {used: 4000, limit: 10000, speed: 44, cacheRate: 0.25, firstToken: 2},
+      1: { used: 1000, limit: 10000, speed: 11, streamingSpeed: 28.5, overallSpeed: 19, cacheRate: 0.5, firstToken: 0.35 },
+      2: { used: 2000, limit: null, speed: 22, streamingSpeed: null, overallSpeed: null, cacheRate: 0.1, firstToken: null },
+      3: { used: 3000, limit: 10000, speed: 33, streamingSpeed: null, overallSpeed: null, cacheRate: 0, firstToken: 1 },
+      4: { used: 4000, limit: 10000, speed: 44, streamingSpeed: null, overallSpeed: null, cacheRate: 0.25, firstToken: 2 },
+      6: { used: 2500, limit: 10000, speed: 30, streamingSpeed: 64.2, overallSpeed: 30, cacheRate: 0.4, firstToken: 0.8 },
     };
     let quotaCalls = 0, metricCalls = 0;
-    let quotaReply = [{name: 'Gemini Models', buckets: [
-      {name: '', window: 'weekly', fraction: 0.934, reset: null},
-      {name: 'Five Hour Limit Remaining', window: '', fraction: 1, reset: '2026-11-25T12:00:00Z'},
-    ]}, {name: 'Claude and GPT models', buckets: [
-      {name: '', window: '5h', fraction: 0, reset: null},
-      {name: '', window: 'weekly', fraction: null, reset: null},
-    ]}];
+    let quotaReply = {
+      groups: [
+        {
+          name: 'Retired Argon',
+          modelIds: ['Gemini 4 Argon'],
+          buckets: [
+            { id: 'argon:5h', name: '', window: '5h', fraction: 0.1, reset: null },
+            { id: 'argon:weekly', name: '', window: 'weekly', fraction: 0.1, reset: null },
+          ],
+        },
+        {
+          name: 'Gemini Models',
+          modelIds: ['Gemini 4 Neon', 'Gemini 4 Argon'],
+          buckets: [
+            { id: 'gemini:weekly', name: '', window: 'weekly', fraction: 0.934, reset: null },
+            { id: 'gemini:5h', name: 'Five Hour Limit Remaining', window: '', fraction: 1, reset: futureReset },
+          ],
+        },
+        {
+          name: 'Claude and GPT models',
+          modelIds: ['Claude Sonnet 5.5'],
+          buckets: [
+            { id: '3p:5h', name: '', window: '5h', fraction: 0, reset: futureReset },
+            { id: '3p:weekly', name: '', window: 'weekly', fraction: null, reset: null },
+          ],
+        },
+      ],
+      models: [
+        { names: ['Gemini 4 Neon', 'gemini-4-neon'], fraction: 1, reset: futureReset },
+        { names: ['Claude Sonnet 5.5', 'claude-sonnet-5-5'], fraction: 0, reset: futureReset },
+      ],
+    };
     window.require = () => ({ ipcRenderer: {
       invoke: async (channel, id) => {
         if (channel === 'regravity:model-quota') {
@@ -60,35 +94,41 @@
   </script>
   <!-- ENGINE -->
   <script>
-    let wideHeight, narrowHeight;
+    let wideHeight, mediumHeight, narrowHeight;
     document.addEventListener('DOMContentLoaded', () => {
       wideHeight = document.getElementById('left').offsetHeight;
+      mediumHeight = document.getElementById('medium').offsetHeight;
       narrowHeight = document.getElementById('right').offsetHeight;
     }, { once: true });
     verify(async () => {
       const control = (id) => document.querySelector('#' + id + ' .ai18n-usage-control');
       const progress = (id) => control(id)?.style.getPropertyValue('--ai18n-context-used');
       const detailFor = (id) => document.getElementById(control(id).getAttribute('aria-describedby'));
-      const values = (id) => [...detailFor(id).querySelectorAll('dd')].map(el => el.textContent);
-      await settle(150);
+      const visibleValues = (id) => [...detailFor(id).querySelectorAll('dd:not([hidden])')].map(el => el.textContent);
+      const visibleLabels = (id) => [...detailFor(id).querySelectorAll('dt:not([hidden])')].map(el => el.textContent);
+      await settle(200);
       if (document.documentElement.lang === 'ar') {
         control('left').dispatchEvent(new PointerEvent('pointerenter'));
         await settle(300);
         const table = detailFor('left').querySelector('table');
         const row = table.rows[2];
         const model = row.cells[0];
-        const balance = table.rows[1].cells[1].firstChild;
+        const weeklyBalance = table.rows[1].cells[2].firstChild;
         check('Arabic table direction', getComputedStyle(table).direction, 'rtl');
         check('model column is on the right', model.getBoundingClientRect().left > row.cells[1].getBoundingClientRect().left, true);
         check('mixed model label', model.textContent, 'Claude / GPT');
         check('model name direction', getComputedStyle(model).direction, 'ltr');
-        check('isolated percentage', balance.tagName, 'BDI');
-        check('percentage direction', getComputedStyle(balance).direction, 'ltr');
-        check('percentage uses the Arabic number format', balance.textContent,
-          new Intl.NumberFormat('ar', {style:'percent', maximumFractionDigits:1}).format(0.934));
+        check('isolated percentage', weeklyBalance.tagName, 'BDI');
+        check('percentage direction', getComputedStyle(weeklyBalance).direction, 'ltr');
+        check('percentage uses the Arabic number format', weeklyBalance.textContent,
+          new Intl.NumberFormat('ar', { style: 'percent', maximumFractionDigits: 1 }).format(0.934));
         return;
       }
-      check('one ring in each conversation pane', document.querySelectorAll('.ai18n-usage-control').length, 4);
+
+      check('one control in each conversation pane', document.querySelectorAll('.ai18n-usage-control').length, 5);
+      // Wide panes share one background quota fetch instead of duplicating requests.
+      check('wide panes share a single quota fetch', quotaCalls, 1);
+
       const unrelated = document.body.appendChild(document.createElement('span'));
       const calls = metricCalls;
       let scans = 0;
@@ -104,19 +144,41 @@
       document.querySelectorAll = query;
       check('unrelated visibility changes do not scan the page', scans, 0);
       check('unrelated visibility changes do not sample metrics', metricCalls, calls);
+
       check('left pane usage', progress('left'), '10%');
-      check('right pane missing a context limit', values('right').slice(0, 2).join('|'), '≈2k tokens|22 tok/s');
+      check('right pane missing a context limit', visibleValues('right').slice(0, 2).join('|'), '≈2k tokens|22 tok/s');
       check('side question uses its own data', progress('side'), '30%');
       check('read-only subagent uses its own data', progress('subagent'), '40%');
       check('read-only subagent ring stays in its toolbar', control('subagent').parentElement.tagName, 'NAV');
       check('ring follows the native model picker', control('left').previousElementSibling.dataset.testid, 'model-selector-trigger');
-      check('ring follows the model picker in a narrow pane', control('right').previousElementSibling.dataset.testid,
-        'model-selector-trigger');
-      check('wide composer height', document.getElementById('left').offsetHeight, wideHeight);
+      check('ring follows the model picker in a narrow pane', control('right').previousElementSibling.dataset.testid, 'model-selector-trigger');
+
+      // Wide inline pill shows active model quota + streaming speed without altering height.
+      check('wide composer stays single-line height', document.getElementById('left').offsetHeight, wideHeight);
+      check('wide pill is expanded', control('left').hasAttribute('data-compact'), false);
+      check('wide pill shows active Claude quota', control('left').querySelector('.ai18n-pill-quota').hidden, false);
+      check('wide pill marks critical 0% quota tone', control('left').querySelector('.ai18n-pill-quota-item').dataset.tone, 'critical');
+      check('wide pill shows streaming speed', control('left').querySelector('.ai18n-pill-speed').textContent, '28.5 tok/s');
+
+      // Medium pane fits without wrapping or overflowing; if tight, drops speed before quota.
+      check('medium composer stays single-line height', document.getElementById('medium').offsetHeight, mediumHeight);
+      const mediumFooter = document.querySelector('#medium .agy-composer-footer');
+      check('medium send control stays inside toolbar',
+        mediumFooter.lastElementChild.getBoundingClientRect().right <= mediumFooter.getBoundingClientRect().right + 1, true);
+      check('medium pane hides speed before quota or collapses cleanly',
+        control('medium').querySelector('.ai18n-pill-speed').hidden, true);
+
+      // Narrow pane collapses cleanly to ring-only with zero height or overflow impact.
       check('narrow composer height', document.getElementById('right').offsetHeight, narrowHeight);
+      check('narrow pill collapses to compact ring', control('right').getAttribute('data-compact'), 'true');
+      check('narrow pill hides quota text', control('right').querySelector('.ai18n-pill-quota').hidden, true);
+      check('narrow pill hides speed text', control('right').querySelector('.ai18n-pill-speed').hidden, true);
+      check('side question stays compact ring', control('side').getAttribute('data-compact'), 'true');
+      check('subagent stays compact ring', control('subagent').getAttribute('data-compact'), 'true');
       const narrowFooter = document.querySelector('#right .agy-composer-footer');
       check('send control stays inside the narrow toolbar',
         narrowFooter.lastElementChild.getBoundingClientRect().right <= narrowFooter.getBoundingClientRect().right + 1, true);
+
       const picker = narrowFooter.querySelector('[data-testid="model-selector-trigger"]');
       const fast = document.createElement('button');
       fast.dataset.regravityFast = '';
@@ -132,8 +194,8 @@
       fast.remove();
       await settle(100);
       check('metrics follow the picker after leaving a Fast model', picker.nextElementSibling === control('right'), true);
-      check('no visible metrics text in toolbar', control('left').textContent, '');
-      check('closed panels do not fetch quota', quotaCalls, 0);
+
+      // Popover behavior, speed split, retired Argon filtering, active row highlight, and relative countdown.
       control('left').dispatchEvent(new PointerEvent('pointerenter'));
       const detail = detailFor('left');
       check('no popover on a brief pointer pass', detail.matches(':popover-open'), false);
@@ -141,16 +203,33 @@
       check('details open on hover', detail.matches(':popover-open'), true);
       const table = detail.querySelector('.ai18n-quota table');
       const rowText = row => [...row.cells].map(cell => cell.textContent).join('|');
-      check('quota uses just a header and two group rows', table.rows.length, 3);
-      check('periods have compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度(Google)|每周|5小时');
-      check('quota is available while generating', rowText(table.rows[1]), 'Gemini|93.4%|100%');
-      check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude / GPT|—|0%');
-      check('reset time is available on the corresponding percentage', table.rows[1].cells[2].firstChild.title.startsWith('重置时间'), true);
+      check('retired Argon group is filtered leaving header + two active groups', table.rows.length, 3);
+      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度(Google)|5小时|每周');
+      check('quota is available while generating', rowText(table.rows[1]), 'Gemini|100%|93.4%');
+      check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude / GPT|0%|—');
+      check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
+      check('inactive group row is not highlighted', table.rows[1].hasAttribute('data-active-group'), false);
+      const resetTitle = table.rows[1].cells[1].firstChild.title;
+      check('reset tooltip includes relative countdown and exact time',
+        resetTitle.startsWith('重置时间 · ') && resetTitle.includes('小时后') && resetTitle.includes('('), true);
       check('quota section fits within four lines', table.offsetHeight <= 80, true);
-      check('context use has a single labeled row', [...detail.querySelectorAll('dt')].map(dt => dt.textContent).join('|'),
-        '上下文已用|平均输出速度|缓存命中率|首 token 延迟');
-      check('estimated share, used and total tokens, speed, cache and latency', values('left').join('|'),
-        '≈10% · 1k / 10k tokens|11 tok/s|50%|0.35 s');
+      check('left pane shows split speed rows when streaming and thinking differ', visibleLabels('left').join('|'),
+        '上下文已用|平均输出速度|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
+      check('left pane values reflect split speeds and cache', visibleValues('left').join('|'),
+        '≈10% · 1k / 10k tokens|11 tok/s|28.5 tok/s|19 tok/s|50%|0.35 s');
+      // Medium pane has overallSpeed === speed, so overallSpeed row stays hidden.
+      check('overall speed row hides when identical to average speed', visibleLabels('medium').join('|'),
+        '上下文已用|平均输出速度|流式输出速度|缓存命中率|首 token 延迟');
+
+      // Switching model to Orchestrator (Neon) switches inline quota and active table group to Gemini.
+      const leftPicker = document.querySelector('#left [data-testid="model-selector-trigger"]');
+      leftPicker.textContent = 'Orchestrator (Neon)';
+      await settle(100);
+      check('orchestrator neon maps to Gemini pool inline',
+        control('left').querySelector('.ai18n-pill-quota-item').dataset.tone, 'high');
+      check('orchestrator neon highlights Gemini row in open popover',
+        detail.querySelector('.ai18n-quota tbody tr').getAttribute('data-active-group'), 'true');
+
       control('left').dispatchEvent(new PointerEvent('pointerleave'));
       detail.dispatchEvent(new PointerEvent('pointerenter'));
       await settle(165);
@@ -162,22 +241,22 @@
       control('left').dispatchEvent(new PointerEvent('pointerleave'));
       await settle(165);
       check('click pins details', detail.matches(':popover-open'), true);
-      document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       check('outside click closes details', detail.matches(':popover-open'), false);
 
-      Object.assign(metricsByID[1], {speed: 19, used: 40681, limit: 512000});
+      Object.assign(metricsByID[1], { speed: 19, streamingSpeed: 42, overallSpeed: 19, used: 40681, limit: 512000 });
       metricsByID[2].used = 999;
       document.querySelector('[data-testid="input-cancel-button"]').remove();
       await settle(4100);
-      check('generation end refreshes speed', values('left')[1], '19 tok/s');
-      check('large token counts use decimal thousands', values('left')[0], '≈7.9% · 40.7k / 512k tokens');
+      check('generation end refreshes speed', visibleValues('left')[1], '19 tok/s');
+      check('large token counts use decimal thousands', visibleValues('left')[0], '≈7.9% · 40.7k / 512k tokens');
       check('hover exposes the full token counts', detail.querySelector('dd').title, '40,681 / 512,000 tokens');
-      check('small token counts stay exact', values('right')[0], '≈999 tokens');
+      check('small token counts stay exact', visibleValues('right')[0], '≈999 tokens');
 
       const right = document.getElementById('right');
       right.dataset.cascadeId = '50000000-0000-0000-0000-000000000000';
       await settle(100);
-      check('switch clears measurements from the old conversation', values('right').join('|'), '—|—|—|—');
+      check('switch clears measurements from the old conversation', visibleValues('right').join('|'), '—|—|—|—');
       check('a conversation without data still has a quota control', control('right').hidden, false);
       check('switching conversations keeps the ring after the model picker', control('right').previousElementSibling.dataset.testid,
         'model-selector-trigger');
@@ -186,17 +265,18 @@
       control('right').click();
       await settle(30);
       check('new chat without an ID can open quota', detailFor('right').querySelector('.ai18n-quota tbody th').textContent, 'Gemini');
+
       let finishOld;
       quotaReply = new Promise(resolve => { finishOld = resolve; });
       control('left').click();
       quotaReply = null;
       control('right').click();
       await settle(30);
-      finishOld([{name: 'old response', buckets: []}]);
+      finishOld([{ name: 'old response', buckets: [] }]);
       await settle(30);
       check('a late response does not overwrite the active panel', detailFor('right').querySelector('.ai18n-quota').textContent,
         '暂无额度数据');
-      check('quota failure preserves conversation metrics', values('left')[1], '19 tok/s');
+      check('quota failure preserves conversation metrics', visibleValues('left')[1], '19 tok/s');
       right.hidden = true;
       await settle(100);
       check('hidden panes release their ring', Boolean(control('right')), false);

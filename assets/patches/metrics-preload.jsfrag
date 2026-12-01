@@ -19,12 +19,24 @@
     const thousands = new Intl.NumberFormat(labels.language, { maximumFractionDigits: 1 });
     const tokenCount = value => value < 1000 ? count.format(value) : thousands.format(value / 1000) + 'k';
     const decimal = new Intl.NumberFormat(labels.language, { maximumFractionDigits: 2 });
+    const compactSpeed = new Intl.NumberFormat(labels.language, { maximumFractionDigits: 1 });
     const percent = new Intl.NumberFormat(labels.language, { style: 'percent', maximumFractionDigits: 1 });
+    const compactPercent = new Intl.NumberFormat(labels.language, { style: 'percent', maximumFractionDigits: 0 });
     const resetDate = new Intl.DateTimeFormat(labels.language, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const hours = new Intl.NumberFormat(labels.language, { style: 'unit', unit: 'hour', unitDisplay: 'short' });
+    let relativeTime = null;
+    try {
+        relativeTime = new Intl.RelativeTimeFormat(labels.language, { numeric: 'auto', style: 'short' });
+    } catch {
+        relativeTime = null;
+    }
     let panelNumber = 0;
     let refreshTimer = 0;
+    let layoutFrame = 0;
     let activeDetail = null;
+    const quotaTtlMs = 60000;
+    const minInlineFooterWidth = 320;
+    const sharedQuota = { data: null, attemptedAt: 0, inflight: null };
 
     const validId = (candidate) => idPattern.test(candidate ?? '') ? candidate.toLowerCase() : '';
     const nodeId = (element) => validId(element?.getAttribute('data-cascade-id'));
@@ -34,6 +46,228 @@
         // A URL with multiple conversation IDs cannot identify a particular pane.
         const route = location.pathname.match(/\/c\/([^/]+)/i);
         return validId(route?.[1]);
+    }
+
+    function activeModelLabel(anchor) {
+        const trigger = anchor.matches(footerSelector) ? anchor.querySelector(modelSelector) : null;
+        if (!trigger) return '';
+        const explicit = trigger.getAttribute('data-model-label');
+        const raw = explicit || trigger.textContent || '';
+        return raw.replace(/\s+/g, ' ').trim();
+    }
+
+    function normalizeModelKeys(raw) {
+        if (typeof raw !== 'string') return [];
+        const cleaned = raw.replace(/\s*·\s*\d+(?:\.\d+)?\s*[km]\b/gi, '').trim();
+        if (!cleaned) return [];
+        const candidates = [cleaned];
+        const parts = cleaned.split('·').map(part => part.trim()).filter(Boolean);
+        if (parts.length > 1) candidates.push(parts[0], parts[parts.length - 1]);
+        const keys = new Set();
+        for (const candidate of candidates) {
+            const simplified = candidate
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim()
+                .replace(/(?:\s+(?:extra high|x high|xhigh|minimal|low|medium|high|max|thinking|tiered|none))+$/g, '')
+                .replace(/^gemini\s+(?=\d)/, '')
+                .trim();
+            if (simplified) keys.add(simplified);
+        }
+        return [...keys];
+    }
+
+    function modelFamily(raw) {
+        for (const key of normalizeModelKeys(raw)) {
+            if (/^(?:3p|claude|gpt)(?:\s|$)/.test(key)) return '3p';
+            if (/^(?:gemini\s+)?(?:\d+\s+)?carbon(?:\s|$)/.test(key)) return 'carbon';
+            if (/^(?:gemini|\d+(?:\s+\d+)*\s+(?:neon|argon|hydrogen|flash|pro|ultra))(?:\s|$)/.test(key)) return 'gemini';
+        }
+        return null;
+    }
+
+    function isObsoleteArgonBucket(bucketId) {
+        const raw = String(bucketId ?? '').trim().toLowerCase();
+        if (!raw) return false;
+        return raw === 'argon:5h' || raw === 'argon:weekly'
+            || (raw.startsWith('gemini-argon-') && (raw.endsWith('-5h') || raw.endsWith('-weekly')));
+    }
+
+    function normalizeQuotaPayload(raw) {
+        if (!raw) return null;
+        const rawGroups = Array.isArray(raw) ? raw : Array.isArray(raw.groups) ? raw.groups : null;
+        if (!rawGroups) return null;
+        const groups = [];
+        for (const group of rawGroups) {
+            const rawBuckets = Array.isArray(group?.buckets) ? group.buckets : [];
+            const buckets = rawBuckets.filter(bucket => !isObsoleteArgonBucket(bucket?.id ?? bucket?.bucketId));
+            if (rawBuckets.length > 0 && buckets.length === 0) continue;
+            groups.push({
+                name: group?.name || '',
+                modelIds: Array.isArray(group?.modelIds) ? group.modelIds : [],
+                buckets,
+            });
+        }
+        const models = Array.isArray(raw?.models) ? raw.models : [];
+        return { groups, models };
+    }
+
+    function bucketPeriodKey(bucket) {
+        const windowName = String(bucket?.window ?? '').trim().toLowerCase();
+        if (windowName) return windowName;
+        const id = String(bucket?.id ?? bucket?.bucketId ?? '').trim().toLowerCase();
+        if (/(?:^|[:_-])5h$/.test(id)) return '5h';
+        if (/(?:^|[:_-])weekly$/.test(id)) return 'weekly';
+        if (/(?:^|[:_-])daily$/.test(id)) return 'daily';
+        if (/^five[ -]hour limit remaining$/i.test(bucket?.name || '')) return '5h';
+        return String(bucket?.name || '').trim().toLowerCase();
+    }
+
+    function quotaPeriod(bucket) {
+        const key = bucketPeriodKey(bucket);
+        if (key === 'weekly') return labels.weekly;
+        if (key === 'daily') return labels.daily;
+        const duration = /^(\d+)h$/.exec(key);
+        if (duration) return hours.format(Number(duration[1]));
+        return bucket?.name || '—';
+    }
+
+    function periodRank(key) {
+        if (key === '5h') return 0;
+        if (key === 'weekly') return 1;
+        if (key === 'daily') return 2;
+        return 3;
+    }
+
+    function formatResetCountdown(iso) {
+        if (!relativeTime || typeof iso !== 'string' || !iso) return '';
+        const targetMs = Date.parse(iso);
+        if (!Number.isFinite(targetMs)) return '';
+        const deltaSeconds = (targetMs - Date.now()) / 1000;
+        if (deltaSeconds <= 0) return '';
+        if (deltaSeconds >= 86400) return relativeTime.format(Math.max(1, Math.round(deltaSeconds / 86400)), 'day');
+        if (deltaSeconds >= 3600) return relativeTime.format(Math.max(1, Math.round(deltaSeconds / 3600)), 'hour');
+        if (deltaSeconds >= 60) return relativeTime.format(Math.max(1, Math.round(deltaSeconds / 60)), 'minute');
+        return relativeTime.format(Math.max(1, Math.round(deltaSeconds)), 'second');
+    }
+
+    function formatResetTooltip(iso) {
+        if (typeof iso !== 'string' || !iso) return '';
+        const targetMs = Date.parse(iso);
+        if (!Number.isFinite(targetMs)) return '';
+        const countdown = formatResetCountdown(iso);
+        const exact = resetDate.format(targetMs);
+        return countdown
+            ? labels.resets + ' · ' + countdown + ' (' + exact + ')'
+            : labels.resets + ' · ' + exact;
+    }
+
+    function expandAliases(label, models) {
+        const keys = new Set(normalizeModelKeys(label));
+        if (Array.isArray(models) && keys.size) {
+            for (const entry of models) {
+                const entryKeys = (entry.names ?? []).flatMap(normalizeModelKeys);
+                if (entryKeys.some(key => keys.has(key))) {
+                    for (const key of entryKeys) keys.add(key);
+                }
+            }
+        }
+        return keys;
+    }
+
+    function standaloneModelWindows(models, aliasSet) {
+        if (!Array.isArray(models) || !aliasSet.size) return [];
+        const matched = models.filter(entry =>
+            (entry.names ?? []).flatMap(normalizeModelKeys).some(key => aliasSet.has(key)));
+        const first = matched[0];
+        if (!first || !Number.isFinite(first.fraction)) return [];
+        const consistent = matched.every(item =>
+            item.fraction === first.fraction && item.reset === first.reset);
+        if (!consistent) return [];
+        return [{ periodKey: 'model', label: '', fraction: first.fraction, reset: first.reset }];
+    }
+
+    function groupWindows(group) {
+        if (!group) return [];
+        const byPeriod = new Map();
+        for (const bucket of group.buckets ?? []) {
+            if (!Number.isFinite(bucket.fraction)) continue;
+            const periodKey = bucketPeriodKey(bucket);
+            const existing = byPeriod.get(periodKey);
+            if (!existing || bucket.fraction < existing.fraction) {
+                byPeriod.set(periodKey, {
+                    periodKey,
+                    label: quotaPeriod(bucket),
+                    fraction: bucket.fraction,
+                    reset: bucket.reset ?? null,
+                });
+            }
+        }
+        return [...byPeriod.values()].sort((a, b) => periodRank(a.periodKey) - periodRank(b.periodKey));
+    }
+
+    function matchQuotaForModel(quotaData, modelLabel) {
+        if (!quotaData?.groups?.length || !modelLabel) return { group: null, windows: [] };
+        const base = modelLabel.split('·')[0].trim();
+        const orch = /^orchestrator\s+(.+)$/i.exec(base);
+        let effectiveLabel = modelLabel;
+        let standaloneVariant = null;
+        if (orch) {
+            const detail = orch[1].trim();
+            const variant = /^\(\s*(neon|carbon|argon)\s*\)$/i.exec(detail);
+            if (variant) {
+                standaloneVariant = variant[1].toLowerCase();
+                effectiveLabel = 'Orchestrator (' + variant[1] + ')';
+            } else if (/gemini\s+pro/i.test(detail) || /^the orchestrator/i.test(detail)) {
+                effectiveLabel = 'Gemini';
+            } else {
+                effectiveLabel = detail;
+            }
+        }
+
+        const groups = quotaData.groups;
+        const models = quotaData.models ?? [];
+        const findExplicit = (keys) => groups.filter(group =>
+            (group.modelIds ?? []).flatMap(normalizeModelKeys).some(id => keys.has(id)));
+
+        let aliasSet = expandAliases(effectiveLabel, models);
+        if (standaloneVariant) {
+            for (const key of normalizeModelKeys('gemini-pro-orchestrator-' + standaloneVariant)) aliasSet.add(key);
+        }
+        let matched = findExplicit(aliasSet);
+        if (standaloneVariant && !matched.length) {
+            const direct = standaloneModelWindows(models, aliasSet);
+            if (direct.length) return { group: null, windows: direct };
+            aliasSet = expandAliases('Gemini 4 ' + standaloneVariant, models);
+            matched = findExplicit(aliasSet);
+        }
+
+        let targetGroup = matched.length === 1 ? matched[0] : null;
+        if (!targetGroup && !matched.length) {
+            const targetFamily = [...aliasSet].map(modelFamily).find(Boolean)
+                || (standaloneVariant === 'carbon' ? 'carbon' : standaloneVariant ? 'gemini' : modelFamily(effectiveLabel));
+            if (targetFamily) {
+                const byFamily = groups.filter((group) => {
+                    const nameFamily = modelFamily(group.name);
+                    if (nameFamily === targetFamily) return true;
+                    return (group.buckets ?? []).some(bucket => modelFamily(bucket.id ?? bucket.bucketId ?? '') === targetFamily);
+                });
+                if (byFamily.length === 1) targetGroup = byFamily[0];
+            }
+        }
+
+        if (targetGroup) {
+            return { group: targetGroup, windows: groupWindows(targetGroup) };
+        }
+        return { group: null, windows: standaloneModelWindows(models, aliasSet) };
+    }
+
+    function quotaTone(fraction) {
+        if (!Number.isFinite(fraction)) return '';
+        if (fraction < 0.1) return 'critical';
+        if (fraction < 0.25) return 'low';
+        if (fraction < 0.5) return 'medium';
+        return 'high';
     }
 
     function resolveFooter(footer, onlyMainFooter) {
@@ -55,17 +289,27 @@
     function addStyles() {
         const style = document.createElement('style');
         style.textContent = [
-            '.ai18n-usage-control { box-sizing: border-box; display: inline-grid; place-items: center; flex: none;',
-            '  align-self: center; vertical-align: middle; inline-size: 22px; block-size: 20px;',
+            '.ai18n-usage-control { box-sizing: border-box; display: inline-flex; align-items: center; gap: 5px; flex: none;',
+            '  align-self: center; vertical-align: middle; min-inline-size: 22px; block-size: 20px; padding: 0 5px;',
             '  color: var(--vscode-descriptionForeground, var(--muted-foreground, CanvasText));',
-            '  background: transparent; border: 0; border-radius: 5px; padding: 0; cursor: default; }',
+            '  background: transparent; border: 0; border-radius: 5px; cursor: default; font: inherit; font-size: 11px;',
+            '  line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }',
+            '.ai18n-usage-control[data-compact="true"] { justify-content: center; inline-size: 22px; padding: 0; gap: 0; }',
             '.ai18n-usage-control[hidden] { display: none; }',
             '.ai18n-usage-control:hover { background: color-mix(in srgb, currentColor 10%, transparent); }',
             '.ai18n-usage-control:focus-visible { outline: 1px solid var(--vscode-focusBorder, Highlight); }',
-            '.ai18n-usage-ring { display: block; inline-size: 13px; block-size: 13px; border-radius: 50%;',
+            '.ai18n-usage-ring { display: block; flex: none; inline-size: 13px; block-size: 13px; border-radius: 50%;',
             '  background: conic-gradient(currentColor 0% var(--ai18n-context-used, 0%),',
             '    color-mix(in srgb, currentColor 25%, transparent) 0%);',
             '  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), black calc(100% - 1.5px)); }',
+            '.ai18n-pill-quota { display: inline-flex; align-items: center; gap: 4px; }',
+            '.ai18n-pill-quota[hidden], .ai18n-pill-quota-item[hidden], .ai18n-pill-speed[hidden] { display: none; }',
+            '.ai18n-pill-quota-item { display: inline-flex; align-items: baseline; gap: 2px; }',
+            '.ai18n-pill-quota-item[data-tone="medium"] { color: light-dark(#9a6700, #e3b341); }',
+            '.ai18n-pill-quota-item[data-tone="low"] { color: light-dark(#bc4c00, #f0883e); }',
+            '.ai18n-pill-quota-item[data-tone="critical"] { color: light-dark(#cf222e, #f85149); font-weight: 600; }',
+            '.ai18n-pill-quota-period { opacity: 0.72; }',
+            '.ai18n-pill-speed { opacity: 0.85; }',
             '.ai18n-usage-detail { position: fixed; inset: auto; margin: 0; box-sizing: border-box;',
             '  padding: 12px; width: max-content; min-width: min(220px, calc(100vw - 16px));',
             '  max-width: min(360px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; overflow-wrap: anywhere; border-radius: 10px;',
@@ -82,6 +326,7 @@
             '  gap: 5px 16px; align-items: baseline; }',
             '.ai18n-usage-detail dt { color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); }',
             '.ai18n-usage-detail dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }',
+            '.ai18n-usage-detail :is(dt, dd)[hidden] { display: none; }',
             '.ai18n-usage-meter[hidden] + dl { margin-top: 8px; }',
             '.ai18n-quota { margin-top: 12px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }',
             '.ai18n-quota table { width: 100%; border-collapse: collapse; font: inherit; font-variant-numeric: tabular-nums; }',
@@ -89,6 +334,7 @@
             '.ai18n-quota th:first-child { padding-inline-start: 0; text-align: start; }',
             '.ai18n-quota thead th { padding-top: 0; color: var(--vscode-descriptionForeground, inherit); }',
             '.ai18n-quota thead th:first-child { color: inherit; font-weight: 600; }',
+            '.ai18n-quota tbody tr[data-active-group="true"] th { font-weight: 600; }',
         ].join('\n');
         document.head.appendChild(style);
     }
@@ -121,22 +367,24 @@
         return null;
     }
 
-    function quotaPeriod(bucket) {
-        const windowName = bucket.window.trim().toLowerCase();
-        if (windowName === 'weekly') return labels.weekly;
-        if (windowName === 'daily') return labels.daily;
-        const duration = /^(\d+)h$/.exec(windowName);
-        if (duration) return hours.format(Number(duration[1]));
-        if (/^five[ -]hour limit remaining$/i.test(bucket.name)) return hours.format(5);
-        return bucket.name || '—';
-    }
-
-    function renderQuota(container, groups) {
-        const periods = [...new Set((groups ?? []).flatMap(group => group.buckets.map(quotaPeriod)))];
+    function renderQuota(container, quotaData, modelLabel) {
+        const groups = quotaData?.groups ?? [];
+        const periodEntries = new Map();
+        for (const group of groups) {
+            for (const bucket of group.buckets ?? []) {
+                const key = bucketPeriodKey(bucket);
+                const label = quotaPeriod(bucket);
+                if (!periodEntries.has(label)) periodEntries.set(label, key);
+            }
+        }
+        const periods = [...periodEntries.entries()]
+            .sort((a, b) => periodRank(a[1]) - periodRank(b[1]))
+            .map(([label]) => label);
         if (!periods.length) {
             container.textContent = labels.quotaUnavailable;
             return;
         }
+        const activeMatch = matchQuotaForModel(quotaData, modelLabel);
         const table = document.createElement('table');
         const header = table.createTHead().insertRow();
         for (const label of [labels.quota, ...periods]) {
@@ -148,6 +396,7 @@
         const body = table.createTBody();
         for (const group of groups) {
             const row = body.insertRow();
+            if (activeMatch.group === group) row.setAttribute('data-active-group', 'true');
             const name = document.createElement('th');
             name.scope = 'row';
             name.dir = 'auto';
@@ -155,15 +404,14 @@
                 .replace(/^claude and gpt models$/i, 'Claude / GPT');
             row.append(name);
             const cells = new Map(periods.map(period => [period, row.insertCell()]));
-            for (const bucket of group.buckets) {
+            for (const bucket of group.buckets ?? []) {
                 const cell = cells.get(quotaPeriod(bucket));
+                if (!cell) continue;
                 const balance = document.createElement('bdi');
                 balance.dir = 'ltr';
                 balance.textContent = Number.isFinite(bucket.fraction) ? percent.format(bucket.fraction) : '—';
-                const timestamp = Date.parse(bucket.reset);
-                if (Number.isFinite(timestamp)) {
-                    balance.title = labels.resets + ' · ' + resetDate.format(timestamp);
-                }
+                const tooltip = formatResetTooltip(bucket.reset);
+                if (tooltip) balance.title = tooltip;
                 if (cell.hasChildNodes()) cell.append(' / ');
                 cell.append(balance);
             }
@@ -172,15 +420,170 @@
         container.replaceChildren(table);
     }
 
-    function createView(id) {
+    function updateInlineQuotaContent(view) {
+        const matched = matchQuotaForModel(sharedQuota.data, view.modelLabel);
+        const windows = matched.windows.slice(0, 2);
+        const signature = windows.map(w => `${w.periodKey}:${Math.round(w.fraction * 1000)}:${w.reset ?? ''}`).join('|');
+        if (view.inlineQuotaSig === signature) return;
+        view.inlineQuotaSig = signature;
+        if (!windows.length) {
+            view.quotaPill.replaceChildren();
+            return;
+        }
+        const nodes = windows.map((win) => {
+            const item = document.createElement('span');
+            item.className = 'ai18n-pill-quota-item';
+            const tone = quotaTone(win.fraction);
+            if (tone) item.setAttribute('data-tone', tone);
+            const tooltip = formatResetTooltip(win.reset);
+            if (tooltip) item.title = tooltip;
+            if (win.label) {
+                const period = document.createElement('span');
+                period.className = 'ai18n-pill-quota-period';
+                period.textContent = win.label;
+                item.append(period);
+            }
+            const reading = document.createElement('bdi');
+            reading.dir = 'ltr';
+            reading.textContent = compactPercent.format(win.fraction);
+            item.append(reading);
+            return item;
+        });
+        view.quotaPill.replaceChildren(...nodes);
+    }
+
+    function updateInlineSpeedContent(view, metrics) {
+        const displayRate = Number.isFinite(metrics?.streamingSpeed)
+            ? metrics.streamingSpeed
+            : (Number.isFinite(metrics?.speed) ? metrics.speed : null);
+        const text = displayRate !== null ? compactSpeed.format(displayRate) + ' tok/s' : '';
+        if (view.speedPill.textContent !== text) view.speedPill.textContent = text;
+    }
+
+    function footerFitsInline(footer, picker, button, baselinePickerWidth) {
+        const footerRect = footer.getBoundingClientRect();
+        if (footerRect.width <= 0) return false;
+        if (footer.scrollWidth > footer.clientWidth + 1) return false;
+        if (picker) {
+            const currentWidth = picker.getBoundingClientRect().width;
+            if (picker.scrollWidth > picker.clientWidth + 1 && currentWidth < baselinePickerWidth - 0.5) return false;
+        }
+        const visibleChildren = Array.from(footer.children).filter(el => el instanceof HTMLElement && visible(el));
+        if (!visibleChildren.length) return false;
+        const firstRect = visibleChildren[0].getBoundingClientRect();
+        for (const child of visibleChildren) {
+            const rect = child.getBoundingClientRect();
+            // Reject if any control wrapped onto a second line or overflowed the footer.
+            if (rect.top > firstRect.bottom - 1) return false;
+            if (rect.right > footerRect.right + 1 || rect.left < footerRect.left - 1) return false;
+        }
+        const hostChild = visibleChildren.find(child => child === button || child.contains(button));
+        const hostIndex = visibleChildren.indexOf(hostChild);
+        if (hostIndex >= 0 && hostIndex + 1 < visibleChildren.length) {
+            const leftRect = hostChild.getBoundingClientRect();
+            const rightRect = visibleChildren[hostIndex + 1].getBoundingClientRect();
+            const isRtl = getComputedStyle(footer).direction === 'rtl';
+            const gap = isRtl ? leftRect.left - rightRect.right : rightRect.left - leftRect.right;
+            if (gap < 7.5) return false;
+        }
+        return true;
+    }
+
+    function applyInlineState(view, quotaCount, showSpeed) {
+        const showQuota = quotaCount > 0;
+        view.quotaPill.hidden = !showQuota;
+        const items = view.quotaPill.children;
+        for (let i = 0; i < items.length; i++) {
+            items[i].hidden = i >= quotaCount;
+        }
+        view.speedPill.hidden = !showSpeed;
+        const compact = !showQuota && !showSpeed;
+        if (compact) view.button.setAttribute('data-compact', 'true');
+        else view.button.removeAttribute('data-compact');
+    }
+
+    function fitInlinePill(anchor, view) {
+        if (!view.button.isConnected) return;
+        const isComposer = anchor.matches(footerSelector);
+        const picker = isComposer ? anchor.querySelector(modelSelector) : null;
+        const quotaItems = view.quotaPill.childElementCount;
+        const hasSpeed = view.speedPill.textContent.length > 0;
+        if (!isComposer || !picker || (!quotaItems && !hasSpeed)) {
+            applyInlineState(view, 0, false);
+            return;
+        }
+        // Measure baseline picker width in ring-only mode so inline badges never squeeze the picker.
+        applyInlineState(view, 0, false);
+        const baselinePickerWidth = picker.getBoundingClientRect().width;
+        const candidates = [];
+        if (quotaItems > 0 && hasSpeed) candidates.push([quotaItems, true]);
+        if (quotaItems > 0) candidates.push([quotaItems, false]);
+        if (quotaItems > 1) candidates.push([1, false]);
+        if (hasSpeed && quotaItems === 0) candidates.push([0, true]);
+        for (const [quotaCount, showSpeed] of candidates) {
+            applyInlineState(view, quotaCount, showSpeed);
+            if (footerFitsInline(anchor, picker, view.button, baselinePickerWidth)) return;
+        }
+        applyInlineState(view, 0, false);
+    }
+
+    function scheduleLayoutFit() {
+        if (layoutFrame || document.hidden) return;
+        layoutFrame = requestAnimationFrame(() => {
+            layoutFrame = 0;
+            if (document.hidden) return;
+            for (const [anchor, view] of views) fitInlinePill(anchor, view);
+        });
+    }
+
+    async function fetchSharedQuota(force = false) {
+        const now = Date.now();
+        if (!force && sharedQuota.attemptedAt > 0 && now - sharedQuota.attemptedAt < quotaTtlMs) {
+            return sharedQuota.data;
+        }
+        if (sharedQuota.inflight) return sharedQuota.inflight;
+        sharedQuota.attemptedAt = now;
+        const request = ipcRenderer.invoke('regravity:model-quota')
+            .then((raw) => {
+                const normalized = normalizeQuotaPayload(raw);
+                if (normalized) {
+                    sharedQuota.data = normalized;
+                }
+                return normalized;
+            })
+            .catch(() => null)
+            .finally(() => {
+                if (sharedQuota.inflight === request) sharedQuota.inflight = null;
+            });
+        sharedQuota.inflight = request;
+        const result = await request;
+        if (result) {
+            for (const [anchor, view] of views) {
+                updateInlineQuotaContent(view);
+                fitInlinePill(anchor, view);
+            }
+        }
+        return result;
+    }
+
+    function createView(anchor, id) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ai18n-usage-control';
+        button.setAttribute('data-compact', 'true');
         button.setAttribute('translate', 'no');
         const ring = document.createElement('span');
         ring.className = 'ai18n-usage-ring';
         ring.setAttribute('aria-hidden', 'true');
-        button.append(ring);
+        const quotaPill = document.createElement('span');
+        quotaPill.className = 'ai18n-pill-quota';
+        quotaPill.hidden = true;
+        const speedPill = document.createElement('span');
+        speedPill.className = 'ai18n-pill-speed';
+        speedPill.dir = 'ltr';
+        speedPill.hidden = true;
+        button.append(ring, quotaPill, speedPill);
+
         const detail = document.createElement('div');
         detail.className = 'ai18n-usage-detail';
         detail.id = 'ai18n-usage-detail-' + ++panelNumber;
@@ -199,14 +602,27 @@
         meter.append(fill);
         const contextList = document.createElement('dl');
         const list = document.createElement('dl');
-        const values = [labels.context, labels.speed, labels.cache, labels.firstToken].map((label, index) => {
-            const key = document.createElement('dt');
-            key.textContent = label;
-            const value = document.createElement('dd');
-            if (labels.language === 'ar') value.dir = 'ltr';
-            (index === 0 ? contextList : list).append(key, value);
-            return value;
-        });
+        const rowSpecs = [
+            { key: 'context', label: labels.context, target: contextList, optional: false },
+            { key: 'speed', label: labels.speed, target: list, optional: false },
+            { key: 'streamingSpeed', label: labels.streamingSpeed, target: list, optional: true },
+            { key: 'overallSpeed', label: labels.overallSpeed, target: list, optional: true },
+            { key: 'cache', label: labels.cache, target: list, optional: false },
+            { key: 'firstToken', label: labels.firstToken, target: list, optional: false },
+        ];
+        const rows = {};
+        for (const spec of rowSpecs) {
+            const dt = document.createElement('dt');
+            dt.textContent = spec.label;
+            const dd = document.createElement('dd');
+            if (labels.language === 'ar') dd.dir = 'ltr';
+            if (spec.optional) {
+                dt.hidden = true;
+                dd.hidden = true;
+            }
+            spec.target.append(dt, dd);
+            rows[spec.key] = { dt, dd };
+        }
         const quota = document.createElement('section');
         quota.className = 'ai18n-quota';
         quota.setAttribute('aria-label', labels.quota);
@@ -218,7 +634,30 @@
         let quotaTimer;
         let quotaEpoch = 0;
         let pinned = false;
-        const view = { id, button, detail, meter, fill, values, close, pending: false };
+        let resizeObserver = null;
+        if (typeof ResizeObserver === 'function' && anchor.matches(footerSelector)) {
+            resizeObserver = new ResizeObserver(scheduleLayoutFit);
+            resizeObserver.observe(anchor);
+            for (const child of anchor.children) {
+                if (child instanceof Element) resizeObserver.observe(child);
+            }
+        }
+        const view = {
+            id,
+            anchor,
+            button,
+            detail,
+            meter,
+            fill,
+            rows,
+            quotaPill,
+            speedPill,
+            modelLabel: activeModelLabel(anchor),
+            inlineQuotaSig: '',
+            close,
+            destroy,
+            pending: false,
+        };
         function close() {
             clearTimeout(hoverTimer);
             clearTimeout(leaveTimer);
@@ -229,13 +668,23 @@
             button.setAttribute('aria-expanded', 'false');
             if (activeDetail === view) activeDetail = null;
         }
+        function destroy() {
+            close();
+            resizeObserver?.disconnect();
+            button.remove();
+            detail.remove();
+        }
         function open() {
             clearTimeout(hoverTimer);
             clearTimeout(leaveTimer);
             if (button.hidden || !button.isConnected) return;
             if (activeDetail && activeDetail !== view) activeDetail.close();
             if (detail.matches(':popover-open')) return;
-            quota.textContent = labels.loadingQuota;
+            if (sharedQuota.data) {
+                renderQuota(quota, sharedQuota.data, view.modelLabel);
+            } else {
+                quota.textContent = labels.loadingQuota;
+            }
             detail.showPopover();
             activeDetail = view;
             button.setAttribute('aria-expanded', 'true');
@@ -243,11 +692,20 @@
             refreshQuota(++quotaEpoch);
         }
         async function refreshQuota(epoch) {
-            const groups = await ipcRenderer.invoke('regravity:model-quota').catch(() => null);
+            const raw = await ipcRenderer.invoke('regravity:model-quota').catch(() => null);
             if (epoch !== quotaEpoch) return;
-            renderQuota(quota, groups);
+            const normalized = normalizeQuotaPayload(raw);
+            if (normalized) {
+                sharedQuota.data = normalized;
+                sharedQuota.attemptedAt = Date.now();
+                for (const [paneAnchor, paneView] of views) {
+                    updateInlineQuotaContent(paneView);
+                    fitInlinePill(paneAnchor, paneView);
+                }
+            }
+            renderQuota(quota, normalized, view.modelLabel);
             position();
-            quotaTimer = setTimeout(() => refreshQuota(epoch), 60000);
+            quotaTimer = setTimeout(() => refreshQuota(epoch), quotaTtlMs);
         }
         function position() {
             const rectangle = button.getBoundingClientRect();
@@ -284,12 +742,18 @@
         return view;
     }
 
+    function setRowValue(row, text, shown = true) {
+        if (row.dt.hidden !== !shown) row.dt.hidden = !shown;
+        if (row.dd.hidden !== !shown) row.dd.hidden = !shown;
+        if (shown && row.dd.textContent !== text) row.dd.textContent = text;
+    }
+
     function setMetrics(view, metrics) {
         const used = metrics?.used;
         const limit = metrics?.limit;
         const knownLimit = Number.isFinite(used) && Number.isFinite(limit) && limit > 0;
         const usedRatio = knownLimit ? used / limit : 0;
-        const speed = Number.isFinite(metrics?.speed) ? decimal.format(metrics.speed) + ' tok/s' : '—';
+        const speedText = Number.isFinite(metrics?.speed) ? decimal.format(metrics.speed) + ' tok/s' : '—';
         const progress = Math.max(0, Math.min(1, usedRatio)) * 100 + '%';
         view.button.style.setProperty('--ai18n-context-used', progress);
         if (view.meter.hidden !== !knownLimit) view.meter.hidden = !knownLimit;
@@ -302,14 +766,28 @@
             context = '≈' + share + tokenCount(used) + (knownLimit ? ' / ' + tokenCount(limit) : '') + unit;
             fullCount = count.format(used) + (knownLimit ? ' / ' + count.format(limit) : '') + unit;
         }
-        if (view.values[0].title !== fullCount) view.values[0].title = fullCount;
+        if (view.rows.context.dd.title !== fullCount) view.rows.context.dd.title = fullCount;
         const description = labels.title + ' · ' + labels.quota + (metrics ? ' · ' + labels.context + ' ' + context : '');
         if (view.button.getAttribute('aria-label') !== description) view.button.setAttribute('aria-label', description);
+
+        const hasStreaming = Number.isFinite(metrics?.streamingSpeed);
+        const streamingText = hasStreaming ? decimal.format(metrics.streamingSpeed) + ' tok/s' : '—';
+        const hasDistinctOverall = Number.isFinite(metrics?.overallSpeed)
+            && (!Number.isFinite(metrics?.speed) || Math.abs(metrics.overallSpeed - metrics.speed) >= 0.5);
+        const overallText = hasDistinctOverall ? decimal.format(metrics.overallSpeed) + ' tok/s' : '—';
         const cache = Number.isFinite(metrics?.cacheRate) ? percent.format(metrics.cacheRate) : '—';
         const firstToken = Number.isFinite(metrics?.firstToken) ? decimal.format(metrics.firstToken) + ' s' : '—';
-        [context, speed, cache, firstToken].forEach((value, index) => {
-            if (view.values[index].textContent !== value) view.values[index].textContent = value;
-        });
+
+        setRowValue(view.rows.context, context, true);
+        setRowValue(view.rows.speed, speedText, true);
+        setRowValue(view.rows.streamingSpeed, streamingText, hasStreaming);
+        setRowValue(view.rows.overallSpeed, overallText, hasDistinctOverall);
+        setRowValue(view.rows.cache, cache, true);
+        setRowValue(view.rows.firstToken, firstToken, true);
+
+        updateInlineSpeedContent(view, metrics);
+        updateInlineQuotaContent(view);
+        fitInlinePill(view.anchor, view);
     }
 
     const sampleInterval = 2000;
@@ -317,12 +795,15 @@
     function sample(anchor, view) {
         const id = view.id;
         if (!id || document.hidden || view.pending) return;
-        let entry = requests.get(id);
+        const hint = view.modelLabel || '';
+        const cacheKey = id + '|' + hint;
+        let entry = requests.get(cacheKey);
         if (!entry || (!entry.pending && Date.now() - entry.started >= sampleInterval)) {
             entry = { started: Date.now(), pending: true };
-            entry.result = ipcRenderer.invoke('regravity:session-metrics', id)
+            const args = hint ? [id, hint] : [id];
+            entry.result = ipcRenderer.invoke('regravity:session-metrics', ...args)
                 .catch(() => null).finally(() => { entry.pending = false; });
-            requests.set(id, entry);
+            requests.set(cacheKey, entry);
         }
         if (view.sample === entry) return;
         view.sample = entry;
@@ -364,26 +845,38 @@
         }
         for (const [anchor, view] of views) {
             if (targets.get(anchor)?.id !== view.id) {
-                view.close();
-                view.button.remove();
-                view.detail.remove();
+                view.destroy();
                 views.delete(anchor);
             }
         }
+        let needsInlineQuota = false;
         for (const [anchor, { id, slot }] of targets) {
-            if (!views.has(anchor)) views.set(anchor, createView(id));
+            if (!views.has(anchor)) views.set(anchor, createView(anchor, id));
             const view = views.get(anchor);
+            const currentModel = activeModelLabel(anchor);
+            if (view.modelLabel !== currentModel) {
+                view.modelLabel = currentModel;
+                updateInlineQuotaContent(view);
+                if (activeDetail === view && sharedQuota.data) {
+                    renderQuota(view.detail.querySelector('.ai18n-quota'), sharedQuota.data, view.modelLabel);
+                }
+            }
             // Resolve the sibling after stale conversation controls have been removed.
             let before = slot.after?.nextElementSibling ?? null;
             if (slot.prepend) before = slot.parent.firstElementChild;
             if (before !== view.button && (view.button.parentElement !== slot.parent || view.button.nextElementSibling !== before)) {
                 slot.parent.insertBefore(view.button, before);
             }
+            if (anchor.matches(footerSelector) && view.modelLabel && anchor.clientWidth >= minInlineFooterWidth) {
+                needsInlineQuota = true;
+            }
+            fitInlinePill(anchor, view);
             sample(anchor, view);
         }
-        const activeIds = new Set(Array.from(targets.values(), target => target.id));
-        for (const id of requests.keys()) {
-            if (!activeIds.has(id)) requests.delete(id);
+        if (needsInlineQuota) void fetchSharedQuota(false);
+        const activeKeys = new Set(Array.from(views.values(), view => view.id + '|' + (view.modelLabel || '')));
+        for (const key of requests.keys()) {
+            if (!activeKeys.has(key)) requests.delete(key);
         }
     }
 
@@ -413,7 +906,10 @@
             for (const change of changes) {
                 if (change.type === 'attributes') {
                     if (change.attributeName === 'hidden' && !touchesControls(change.target)) continue;
-                } else if (![...change.addedNodes, ...change.removedNodes].some(touchesControls) &&
+                } else if (change.type === 'characterData') {
+                    if (!change.target.parentElement?.closest(modelSelector)) continue;
+                } else if (!change.target?.closest?.(modelSelector) &&
+                    ![...change.addedNodes, ...change.removedNodes].some(touchesControls) &&
                     ![...change.removedNodes].some(node => node.matches?.('.ai18n-usage-control'))) {
                     continue;
                 }
@@ -421,12 +917,16 @@
                 return;
             }
         });
-        window.addEventListener('resize', scheduleRefresh);
+        window.addEventListener('resize', () => {
+            scheduleRefresh();
+            scheduleLayoutFit();
+        });
         observer.observe(document.body, {
             childList: true,
             subtree: true,
+            characterData: true,
             attributes: true,
-            attributeFilter: ['data-cascade-id', 'data-active-tab-id', 'hidden'],
+            attributeFilter: ['data-cascade-id', 'data-active-tab-id', 'data-model-label', 'hidden'],
         });
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) activeDetail?.close();
@@ -441,7 +941,12 @@
                 scheduleRefresh();
                 return;
             }
-            for (const [anchor, view] of views) sample(anchor, view);
+            for (const [anchor, view] of views) {
+                sample(anchor, view);
+                if (anchor.matches(footerSelector) && view.modelLabel && anchor.clientWidth >= minInlineFooterWidth) {
+                    void fetchSharedQuota(false);
+                }
+            }
         }, sampleInterval);
         scheduleRefresh();
     }
