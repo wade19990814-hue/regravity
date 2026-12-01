@@ -1,6 +1,6 @@
 {
   "en": {
-    "quota": "Model quota remaining",
+    "quota": "Model quota remaining (Google)",
     "loadingQuota": "Loading quota…",
     "quotaUnavailable": "Quota unavailable",
     "resets": "Resets",
@@ -18,7 +18,7 @@
     "pillCompact": "Ring only"
   },
   "zh-CN": {
-    "quota": "模型剩余额度",
+    "quota": "模型剩余额度 (Google)",
     "loadingQuota": "正在读取额度…",
     "quotaUnavailable": "暂无额度数据",
     "resets": "重置时间",
@@ -36,7 +36,7 @@
     "pillCompact": "极简圆环"
   },
   "zh-Hant": {
-    "quota": "模型剩餘額度",
+    "quota": "模型剩餘額度 (Google)",
     "loadingQuota": "正在讀取額度…",
     "quotaUnavailable": "暫無額度資料",
     "resets": "重設時間",
@@ -54,7 +54,7 @@
     "pillCompact": "極簡圓環"
   },
   "ja": {
-    "quota": "モデルの残り利用枠",
+    "quota": "モデルの残り利用枠 (Google)",
     "loadingQuota": "利用枠を取得中…",
     "quotaUnavailable": "利用枠を取得できません",
     "resets": "リセット",
@@ -72,7 +72,7 @@
     "pillCompact": "リングのみ"
   },
   "ko": {
-    "quota": "모델별 남은 한도",
+    "quota": "모델별 남은 한도 (Google)",
     "loadingQuota": "한도 불러오는 중…",
     "quotaUnavailable": "한도 정보 없음",
     "resets": "초기화",
@@ -90,7 +90,7 @@
     "pillCompact": "링만 표시"
   },
   "de": {
-    "quota": "Verbleibendes Modellkontingent",
+    "quota": "Verbleibendes Modellkontingent (Google)",
     "loadingQuota": "Kontingent wird geladen…",
     "quotaUnavailable": "Keine Kontingentdaten verfügbar",
     "resets": "Zurücksetzung",
@@ -108,7 +108,7 @@
     "pillCompact": "Nur Ring"
   },
   "es": {
-    "quota": "Cuota restante por modelo",
+    "quota": "Cuota restante por modelo (Google)",
     "loadingQuota": "Cargando cuotas…",
     "quotaUnavailable": "Cuotas no disponibles",
     "resets": "Se restablece",
@@ -126,7 +126,7 @@
     "pillCompact": "Solo anillo"
   },
   "fr": {
-    "quota": "Quota restant par modèle",
+    "quota": "Quota restant par modèle (Google)",
     "loadingQuota": "Chargement des quotas…",
     "quotaUnavailable": "Quotas indisponibles",
     "resets": "Réinitialisation",
@@ -144,7 +144,7 @@
     "pillCompact": "Anneau seul"
   },
   "pt-BR": {
-    "quota": "Cota restante por modelo",
+    "quota": "Cota restante por modelo (Google)",
     "loadingQuota": "Carregando cotas…",
     "quotaUnavailable": "Cotas indisponíveis",
     "resets": "Redefinição",
@@ -162,7 +162,7 @@
     "pillCompact": "Só anel"
   },
   "ru": {
-    "quota": "Остаток квоты по моделям",
+    "quota": "Остаток квоты по моделям (Google)",
     "loadingQuota": "Загрузка квот…",
     "quotaUnavailable": "Нет данных о квотах",
     "resets": "Сброс",
@@ -180,7 +180,7 @@
     "pillCompact": "Только кольцо"
   },
   "tr": {
-    "quota": "Kalan model kotası",
+    "quota": "Kalan model kotası (Google)",
     "loadingQuota": "Kota yükleniyor…",
     "quotaUnavailable": "Kota bilgisi alınamadı",
     "resets": "Sıfırlanma",
@@ -198,7 +198,7 @@
     "pillCompact": "Yalnızca halka"
   },
   "vi": {
-    "quota": "Hạn mức mô hình còn lại",
+    "quota": "Hạn mức mô hình còn lại (Google)",
     "loadingQuota": "Đang tải hạn mức…",
     "quotaUnavailable": "Không có dữ liệu hạn mức",
     "resets": "Đặt lại",
@@ -216,7 +216,7 @@
     "pillCompact": "Chỉ vòng tròn"
   },
   "it": {
-    "quota": "Quota residua del modello",
+    "quota": "Quota residua del modello (Google)",
     "loadingQuota": "Caricamento quota…",
     "quotaUnavailable": "Quota non disponibile",
     "resets": "Prossimo ripristino",
@@ -234,7 +234,7 @@
     "pillCompact": "Solo anello"
   },
   "ar": {
-    "quota": "حصة النموذج المتبقية",
+    "quota": "حصة النموذج المتبقية (Google)",
     "loadingQuota": "جارٍ تحميل الحصة…",
     "quotaUnavailable": "بيانات الحصة غير متاحة",
     "resets": "موعد إعادة الضبط",
@@ -252,7 +252,7 @@
     "pillCompact": "الحلقة فقط"
   },
   "id": {
-    "quota": "Sisa kuota model",
+    "quota": "Sisa kuota model (Google)",
     "loadingQuota": "Memuat kuota…",
     "quotaUnavailable": "Kuota tidak tersedia",
     "resets": "Waktu reset",
@@ -270,7 +270,7 @@
     "pillCompact": "Cincin saja"
   },
   "pl": {
-    "quota": "Pozostały limit modelu",
+    "quota": "Pozostały limit modelu (Google)",
     "loadingQuota": "Wczytywanie limitu…",
     "quotaUnavailable": "Limit niedostępny",
     "resets": "Odnowienie limitu",
@@ -288,7 +288,7 @@
     "pillCompact": "Tylko pierścień"
   },
   "cs": {
-    "quota": "Zbývající kvóta modelu",
+    "quota": "Zbývající kvóta modelu (Google)",
     "loadingQuota": "Načítání kvóty…",
     "quotaUnavailable": "Kvóta není dostupná",
     "resets": "Obnovení kvóty",
@@ -306,7 +306,7 @@
     "pillCompact": "Jen kroužek"
   },
   "hu": {
-    "quota": "Fennmaradó modellkeret",
+    "quota": "Fennmaradó modellkeret (Google)",
     "loadingQuota": "Keret betöltése…",
     "quotaUnavailable": "A keret nem érhető el",
     "resets": "Keret megújulása",
@@ -324,7 +324,7 @@
     "pillCompact": "Csak gyűrű"
   },
   "bg": {
-    "quota": "Оставаща квота на модела",
+    "quota": "Оставаща квота на модела (Google)",
     "loadingQuota": "Зареждане на квотата…",
     "quotaUnavailable": "Квотата не е налична",
     "resets": "Подновяване на квотата",

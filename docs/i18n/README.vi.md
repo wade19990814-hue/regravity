@@ -32,7 +32,7 @@
 
 ## Chỉ số phiên và mức suy luận
 
-Di chuột lên vòng tròn cạnh bộ chọn mô hình để xem hạn mức còn lại và giờ đặt lại theo múi giờ địa phương. Sau lần gọi mô hình đầu tiên, bảng sẽ hiện lượng ngữ cảnh đã dùng, tốc độ đầu ra trung bình, tỷ lệ trúng bộ nhớ đệm và thời gian đến token đầu tiên. Nhấn vòng tròn để ghim bảng. Mỗi khung trò chuyện hiển thị số liệu của phiên tương ứng; chỉ số chưa có dữ liệu hiển thị `—`.
+Khi có đủ chỗ, chỉ báo bên cạnh bộ chọn mô hình sẽ mở rộng để hiện hạn mức của mô hình đang dùng và tốc độ phát trực tiếp. Di chuột lên chỉ báo để xem hạn mức Google còn lại theo nhóm mô hình, rồi di chuột lên tỷ lệ phần trăm để xem giờ đặt lại theo múi giờ địa phương. Sau khi gọi mô hình, mỗi bảng hiển thị lượng ngữ cảnh đã dùng, tốc độ phát trực tiếp, tốc độ tổng thể tính cả token suy luận, tỷ lệ trúng bộ nhớ đệm và thời gian đến token đầu tiên. Nhấp vào chỉ báo để ghim hoặc đóng bảng. Nút ở đầu bảng chuyển giữa **Tự mở rộng** và **Chỉ vòng tròn**.
 
 <p align="center">
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="Hạn mức mô hình trước tin nhắn đầu tiên"></a>

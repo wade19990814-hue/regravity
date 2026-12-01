@@ -64,8 +64,8 @@ Die Sprache des Einrichtungstools wählen Sie oben rechts.
 
 ### Sitzungsmetriken & Modellkontingente
 
-- **Kontingente schon vor der ersten Nachricht** — Bewegen Sie den Mauszeiger auf den Ring neben der Modellauswahl, um das verbleibende Kontingent je Modellgruppe und Zeitraum (z. B. wöchentlich und 5-Stunden-Fenster) zu sehen; über einem Prozentwert erscheint die lokale Rücksetzzeit.
-- **Live-Metriken nach einem Modellaufruf** — Der Ring zeigt die geschätzte Kontextauslastung, und oben erscheinen **Kontextbelegung** (Token, Kapazität, Anteil), **Mittlere Ausgaberate** (inkl. Reasoning-Token), **Cache-Trefferrate** und **Zeit bis zum ersten Token**. Ein Klick fixiert oder schließt das Panel.
+- **Kontingente schon vor der ersten Nachricht** — Zeigen Sie auf den Ring oder die erweiterte Anzeige neben der Modellauswahl, um die verbleibenden Google-Kontingente nach Modellgruppe und Zeitraum zu sehen. Über einem Prozentwert erscheint die lokale Rücksetzzeit.
+- **Live-Metriken nach einem Modellaufruf** — Die Anzeige zeigt die geschätzte Kontextauslastung. Im Panel stehen **Streaming-Rate**, **Gesamtausgaberate** (einschließlich Reasoning-Token), **Cache-Trefferrate** und **Zeit bis zum ersten Token**. Ein Klick fixiert oder schließt das Panel. Im Kopf des Panels wechseln Sie zwischen **Automatisch** und **Nur Ring**.
 - **Pro Bereich genau** — Geteilte Ansichten, Nebenunterhaltungen und Subagenten lesen jeweils den letzten lokal aufgezeichneten Modellaufruf ihrer eigenen Sitzung. Ein `—` markiert nicht verfügbare Werte.
 
 <p align="center">

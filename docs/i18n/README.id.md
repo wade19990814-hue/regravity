@@ -28,7 +28,7 @@
 
 ## Metrik sesi dan penggeser tingkat penalaran
 
-Arahkan penunjuk ke cincin di samping pemilih model untuk melihat sisa kuota model dan waktu reset dalam waktu setempat. Setelah respons pertama, panel juga menampilkan penggunaan konteks, kecepatan keluaran rata-rata, rasio hit cache, dan waktu hingga token pertama. Klik cincin agar panel tetap terbuka. Setiap percakapan memiliki metrik sendiri.
+Jika ruangnya cukup, indikator di samping pemilih model melebar untuk menampilkan kuota model aktif dan kecepatan streaming. Arahkan penunjuk ke indikator untuk melihat sisa kuota Google per kelompok model, lalu ke persentase untuk melihat waktu reset setempat. Setelah model dipanggil, setiap panel menampilkan penggunaan konteks, kecepatan streaming, kecepatan keseluruhan termasuk token penalaran, rasio hit cache, dan waktu hingga token pertama. Klik indikator untuk menyematkan atau menutup panel. Gunakan tombol di bagian atas panel untuk memilih **Otomatis** atau **Cincin saja**.
 
 <p align="center"><a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="Kuota model"></a></p>
 

@@ -59,6 +59,17 @@ async function test() {
         const event = { local: true };
         const handle = handlers.get('regravity:session-metrics');
         const quota = handlers.get('regravity:model-quota');
+        const pillMode = handlers.get('regravity:metrics-pill-mode');
+        const firstHub = {local: true, senderFrame: {url: origin + '/c/example'}};
+        const reloadedHub = {local: true, senderFrame: {url: 'https://127.0.0.1:50001/c/example'}};
+        assert.equal(pillMode(firstHub), 'auto');
+        assert.equal(pillMode({local: false}, 'compact'), null);
+        assert.equal(pillMode(firstHub, 'compact', true), 'compact');
+        assert.equal(pillMode(reloadedHub), 'compact');
+        assert.equal(pillMode(reloadedHub, 'auto', true), 'compact');
+        assert.equal(pillMode(reloadedHub, 'auto'), 'auto');
+        assert.equal(pillMode(firstHub, 'invalid'), 'auto');
+        assert.equal(readFileSync(join(home, 'regravity-metrics-pill-mode'), 'utf8'), 'auto');
 
         // 1. Quota security, deduplication, retired Argon filtering, and GetUserStatus enrichment.
         const calls = { summary: 0, status: 0 };
@@ -259,6 +270,16 @@ async function test() {
             }]}})};
         } } } };
         assert.deepEqual(await handle(streamingHub, id), {...updated, used: 4800, limit: 128000});
+
+        const usageHub = usage => ({ ...rpcHub, sender: { session: { async fetch() {
+            return {ok: true, json: async () => ({trajectory: {generatorMetadata: [{ chatModel: {usage} }]}})};
+        } } } });
+        const writesAndHits = await handle(usageHub({inputTokens: 100, cacheReadTokens: 150, cacheWriteTokens: 250}), id);
+        assert.equal(writesAndHits.used, 500);
+        assert.equal(writesAndHits.cacheRate, 0.3);
+        const writesOnly = await handle(usageHub({inputTokens: 100, cacheWriteTokens: 250}), id);
+        assert.equal(writesOnly.used, 350);
+        assert.equal(writesOnly.cacheRate, 0);
 
         // 4. RPC failure falls back cleanly to SQLite.
         const failingHub = {

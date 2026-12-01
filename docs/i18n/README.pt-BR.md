@@ -64,8 +64,8 @@ Escolha o idioma da ferramenta no canto superior direito.
 
 ### Métricas da sessão e cotas de modelos
 
-- **Antes da primeira mensagem** — Passe o ponteiro sobre o anel ao lado do seletor de modelo para ver a cota restante por grupo e período (semanal, 5 horas etc.); passe sobre uma porcentagem para ver o horário local de redefinição.
-- **Após uma chamada ao modelo** — O anel indica o uso estimado do contexto e a parte superior exibe **Contexto usado** (tokens, capacidade total, proporção), **Velocidade média de saída** (incluindo tokens de raciocínio), **Taxa de acertos do cache** e **Tempo até o primeiro token**. Clique no anel para fixar ou fechar.
+- **Antes da primeira mensagem** — Passe o ponteiro sobre o anel ou o indicador expandido para ver as cotas restantes do Google por grupo de modelos e por período. Passe sobre uma porcentagem para ver o horário local de redefinição.
+- **Após uma chamada ao modelo** — O indicador mostra o uso estimado do contexto. O painel também exibe a **Velocidade de transmissão**, a **Velocidade total** (incluindo tokens de raciocínio), a taxa de acertos do cache e o tempo até o primeiro token. Clique no indicador para fixar ou fechar o painel. O botão no cabeçalho alterna entre **Automático** e **Só anel**.
 - **Precisão por painel** — Tela dividida, chats laterais e subagentes leem a chamada mais recente com dados da própria sessão local. Um `—` indica valor indisponível.
 
 <p align="center">

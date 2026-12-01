@@ -32,7 +32,7 @@ Ayar penceresinin sağ üstündeki dil listesinden **Türkçe**’yi seçin.
 
 ## Oturum ölçümleri ve düşünme düzeyi
 
-Model seçicinin yanındaki halkanın üzerine gelerek kalan kotayı ve yerel sıfırlanma zamanını görebilirsiniz. İlk model çağrısından sonra bağlam kullanımı, ortalama çıktı hızı, önbellek isabet oranı ve ilk tokene kadar geçen süre de gösterilir. Ayrıntıları sabitlemek için halkaya tıklayın. Bölünmüş görünümler kendi oturumlarının ölçümlerini gösterir; veri henüz yoksa `—` görünür.
+Yer yeterliyse model seçicinin yanındaki gösterge genişleyerek etkin modelin kotasını ve akış hızını gösterir. Google’ın model gruplarına göre kalan kotalarını görmek için göstergenin, yerel sıfırlanma saatini görmek için yüzde değerinin üzerine gelin. Model çağrısından sonra her panel bağlam kullanımını, akış hızını, düşünme token’larını içeren toplam çıktı hızını, önbellek isabet oranını ve ilk tokene kadar geçen süreyi gösterir. Paneli sabitlemek veya kapatmak için göstergeye tıklayın. Başlıktaki düğme **Otomatik** ve **Yalnızca halka** seçenekleri arasında geçiş yapar.
 
 <p align="center">
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="İlk iletiden önce model kotası"></a>

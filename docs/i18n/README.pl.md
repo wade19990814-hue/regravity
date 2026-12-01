@@ -28,7 +28,7 @@
 
 ## Statystyki sesji i suwak poziomu rozumowania
 
-Najedź na pierścień obok listy modeli, aby zobaczyć pozostały limit modelu i godzinę jego odnowienia w czasie lokalnym. Po pierwszej odpowiedzi panel pokazuje również wykorzystanie kontekstu, średnią prędkość generowania, odsetek trafień w pamięci podręcznej i czas do pierwszego tokena. Kliknij pierścień, aby przypiąć panel. Każda rozmowa ma własne statystyki.
+Gdy jest dość miejsca, wskaźnik obok listy modeli rozwija się i pokazuje limit aktywnego modelu oraz prędkość strumieniowania. Najedź na wskaźnik, aby zobaczyć pozostałe limity Google według grup modeli, a na procent, aby sprawdzić lokalną godzinę odnowienia. Po wywołaniu modelu każdy panel pokazuje wykorzystanie kontekstu, prędkość strumieniowania, łączną prędkość z tokenami rozumowania, odsetek trafień w pamięci podręcznej i czas do pierwszego tokena. Kliknij wskaźnik, aby przypiąć lub zamknąć panel. Przycisk w nagłówku przełącza tryby **Automatycznie** i **Tylko pierścień**.
 
 <p align="center"><a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="Limity modeli"></a></p>
 

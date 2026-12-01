@@ -64,8 +64,8 @@ Choose the setup language at the top right.
 
 ### Session metrics & model quotas
 
-- **Before the first message** — Hover over the ring or expanded pill beside the model selector to view remaining quota per model group (with the active group highlighted and 5-hour / weekly windows sorted side by side); hover over a percentage for the local reset time.
-- **After a model call** — The control tracks estimated context usage and shows **Context used** (tokens, total capacity, and share), **Streaming speed**, **Overall speed** (including thinking), **Cache hit rate**, and **Time to first token**. Click the control to pin or dismiss, and use the **Auto expand / Ring only** toggle in the popover header to switch between the adaptive pill and a minimal ring at any time.
+- **Before the first message** — Hover over the ring or expanded pill beside the model selector to view the remaining Google quota by model group. The active group is highlighted and 5-hour and weekly quotas appear side by side. Hover over a percentage for the local reset time.
+- **After a model call** — The control tracks estimated context usage and shows **Context used** (tokens, total capacity, and share), **Streaming speed**, **Overall speed** (including thinking), **Cache hit rate**, and **Time to first token**. Click the control to pin or dismiss, and use the **Auto expand / Ring only** toggle in the popover header to switch between the adaptive pill and a minimal ring. Regravity remembers your choice.
 - **Per-panel accuracy** — Split views, side chats, and subagent panels each read the latest model call with data from their own local session record. A dash (`—`) means unavailable.
 
 <p align="center">

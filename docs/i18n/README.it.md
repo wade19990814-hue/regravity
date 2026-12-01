@@ -30,7 +30,7 @@ Nel selettore in alto scegli **Italiano** per usare Regravity in italiano.
 
 ## Quote, metriche e ragionamento
 
-Passa il mouse sull’anello accanto al selettore del modello per vedere la quota residua e l’ora locale del ripristino. Dopo la prima chiamata compaiono anche il contesto utilizzato, la velocità media di generazione, i riscontri nella cache e il tempo al primo token. Fai clic per tenere aperti i dettagli. Ogni conversazione mostra i propri dati.
+Quando c’è spazio, l’indicatore accanto al selettore si espande e mostra la quota del modello attivo e la velocità di streaming. Passa il puntatore sull’indicatore per vedere le quote Google residue per gruppo di modelli e sulla percentuale per l’ora locale di ripristino. Dopo una chiamata al modello, ogni pannello mostra il contesto utilizzato, la velocità di streaming, la velocità complessiva inclusi i token di ragionamento, la percentuale di accessi serviti dalla cache e il tempo al primo token. Fai clic sull’indicatore per fissare o chiudere il pannello. Il pulsante in alto alterna **Automatico** e **Solo anello**.
 
 <p align="center"><a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="Quote dei modelli"></a></p>
 

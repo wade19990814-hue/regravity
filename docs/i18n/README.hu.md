@@ -28,7 +28,7 @@
 
 ## Munkamenet-mutatók és gondolkodási szint
 
-Vigye a mutatót a modellválasztó melletti gyűrűre. A panel megjeleníti a fennmaradó modellkeretet és a megújulás helyi idejét. Az első válasz után a felhasznált kontextust, az átlagos kimeneti sebességet, a gyorsítótár-találati arányt és az első tokenig eltelt időt is láthatja. A gyűrűre kattintva rögzítheti a panelt. A mutatók beszélgetésenként külön jelennek meg.
+Ha van elegendő hely, a modellválasztó melletti jelző kibővül, és megjeleníti az aktuális modell keretét és a streamelési sebességet. A jelző fölé húzva a mutatót megtekintheti a Google fennmaradó kereteit modellcsoportonként. A százalékérték fölött a megújulás helyi ideje jelenik meg. Modellhívás után minden panel mutatja a kontextushasználatot, a streamelési sebességet, a gondolkodási tokeneket is beleszámító teljes sebességet, a gyorsítótár-találati arányt és az első tokenig eltelt időt. Kattintással rögzítheti vagy bezárhatja a panelt. A fejléc gombjával az **Automatikus** és a **Csak gyűrű** mód között válthat.
 
 <p align="center"><a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="Fennmaradó modellkeret"></a></p>
 

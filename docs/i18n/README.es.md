@@ -64,8 +64,8 @@ Puedes elegir el idioma de la herramienta arriba a la derecha.
 
 ### Métricas de sesión y cuotas de modelos
 
-- **Antes del primer mensaje** — Pasa el puntero sobre el anillo junto al selector de modelo para ver la cuota restante por grupo y periodo (semanal, 5 horas, etc.); pasa sobre un porcentaje para ver la hora local de restablecimiento.
-- **Tras la primera llamada** — El anillo refleja el uso estimado del contexto y la parte superior muestra **Contexto utilizado** (tokens, capacidad total y porcentaje), **Velocidad media de salida** (incluidos tokens de razonamiento), **Tasa de aciertos de caché** y **Tiempo hasta el primer token**. Haz clic en el anillo para fijar o cerrar.
+- **Antes del primer mensaje** — Pasa el puntero sobre el anillo o el indicador expandido para ver las cuotas de Google por grupo de modelos y periodo. Pasa sobre un porcentaje para ver la hora local de restablecimiento.
+- **Tras la primera llamada** — El indicador refleja el uso estimado del contexto. El panel también muestra la **Velocidad de transmisión**, la **Velocidad total** (incluidos los tokens de razonamiento), la tasa de aciertos de caché y el tiempo hasta el primer token. Haz clic en el indicador para fijar o cerrar el panel. El botón del encabezado alterna entre **Automático** y **Solo anillo**.
 - **Precisión por panel** — Vistas divididas, chats laterales y subagentes leen la llamada más reciente con datos de su propia sesión local. Un `—` indica dato no disponible.
 
 <p align="center">

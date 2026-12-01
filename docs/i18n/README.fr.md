@@ -64,8 +64,8 @@ Choisissez la langue de l’outil en haut à droite.
 
 ### Métriques de session et quotas de modèles
 
-- **Avant le premier message** — Survolez l’anneau à côté du sélecteur de modèle pour consulter le quota restant par groupe et par période (hebdomadaire, 5 heures, etc.) ; survolez un pourcentage pour l’heure locale de réinitialisation.
-- **Après un appel au modèle** — L’anneau reflète l’utilisation estimée du contexte et le haut du panneau affiche **Contexte utilisé** (jetons, capacité totale, part), **Débit moyen** (jetons de raisonnement inclus), **Taux de réussite du cache** et **Délai avant le premier jeton**. Cliquez pour épingler ou fermer.
+- **Avant le premier message** — Survolez l’anneau ou l’indicateur déployé pour consulter les quotas Google restants par groupe de modèles et par période. Survolez un pourcentage pour connaître l’heure locale de réinitialisation.
+- **Après un appel au modèle** — L’indicateur affiche l’utilisation estimée du contexte. Le panneau présente aussi le **Débit en continu**, le **Débit global** (jetons de raisonnement inclus), le taux de réussite du cache et le délai avant le premier jeton. Cliquez sur l’indicateur pour épingler ou fermer le panneau. Le bouton de l’en-tête permet de passer de **Auto** à **Anneau seul**, et inversement.
 - **Suivi par panneau** — En vue partagée, conversations latérales et sous-agents, chaque panneau lit le dernier appel avec données de sa propre session locale. Un `—` indique une valeur indisponible.
 
 <p align="center">

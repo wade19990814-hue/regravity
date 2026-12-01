@@ -38,11 +38,9 @@
     let activeDetail = null;
     const quotaTtlMs = 60000;
     const minInlineFooterWidth = 320;
-    const pillModeKey = 'regravity:metrics-pill-mode';
+    const pillModeChannel = 'regravity:metrics-pill-mode';
     let pillMode = 'auto';
-    try {
-        if (localStorage.getItem(pillModeKey) === 'compact') pillMode = 'compact';
-    } catch {}
+    let pillModeChanged = false;
     const sharedQuota = { data: null, attemptedAt: 0, inflight: null };
 
     const validId = (candidate) => idPattern.test(candidate ?? '') ? candidate.toLowerCase() : '';
@@ -565,15 +563,13 @@
     }
 
     function setPillMode(next) {
-        pillMode = next === 'compact' ? 'compact' : 'auto';
-        try { localStorage.setItem(pillModeKey, pillMode); } catch {}
+        pillMode = next;
         const label = pillMode === 'compact' ? labels.pillCompact : labels.pillAuto;
         for (const [anchor, view] of views) {
-            if (view.pillToggle) {
-                view.pillToggle.textContent = label;
-                view.pillToggle.setAttribute('aria-pressed', String(pillMode === 'compact'));
-            }
+            view.pillToggle.textContent = label;
+            view.pillToggle.setAttribute('aria-pressed', String(pillMode === 'compact'));
             fitInlinePill(anchor, view);
+            if (activeDetail === view) view.position();
         }
     }
 
@@ -679,7 +675,9 @@
         pillToggle.setAttribute('aria-pressed', String(pillMode === 'compact'));
         pillToggle.addEventListener('click', (event) => {
             event.stopPropagation();
+            pillModeChanged = true;
             setPillMode(pillMode === 'compact' ? 'auto' : 'compact');
+            void ipcRenderer.invoke(pillModeChannel, pillMode).catch(() => {});
         });
         head.append(title, pillToggle);
         const meter = document.createElement('div');
@@ -743,6 +741,7 @@
             modelLabel: activeModelLabel(anchor),
             inlineQuotaSig: '',
             close,
+            position,
             destroy,
             pending: false,
         };
@@ -773,7 +772,7 @@
             } else {
                 quota.textContent = labels.loadingQuota;
             }
-            detail.showPopover();
+            detail.showPopover({ source: button });
             activeDetail = view;
             button.setAttribute('aria-expanded', 'true');
             position();
@@ -808,7 +807,9 @@
         function leave() {
             clearTimeout(hoverTimer);
             clearTimeout(leaveTimer);
-            if (!pinned) leaveTimer = setTimeout(close, 150);
+            if (!pinned) leaveTimer = setTimeout(() => {
+                if (!button.contains(document.activeElement) && !detail.contains(document.activeElement)) close();
+            }, 150);
         }
         button.addEventListener('pointerenter', () => {
             clearTimeout(leaveTimer);
@@ -817,6 +818,8 @@
         button.addEventListener('pointerleave', leave);
         detail.addEventListener('pointerenter', () => clearTimeout(leaveTimer));
         detail.addEventListener('pointerleave', leave);
+        detail.addEventListener('focusin', () => clearTimeout(leaveTimer));
+        detail.addEventListener('focusout', leave);
         button.addEventListener('focus', open);
         button.addEventListener('blur', leave);
         button.addEventListener('click', () => {
@@ -984,13 +987,20 @@
 
     function start() {
         addStyles();
+        let legacyMode;
+        try { legacyMode = localStorage.getItem('regravity:metrics-pill-mode'); } catch {}
+        void ipcRenderer.invoke(pillModeChannel, legacyMode, true).then(mode => {
+            if (!pillModeChanged && (mode === 'auto' || mode === 'compact')) setPillMode(mode);
+        }).catch(() => {});
         document.addEventListener('pointerdown', (event) => {
             const view = activeDetail;
             if (view && !view.button.contains(event.target) && !view.detail.contains(event.target)) view.close();
         }, true);
         document.addEventListener('keydown', (event) => {
-            if (activeDetail && event.key === 'Escape') {
-                activeDetail.close();
+            const view = activeDetail;
+            if (view && event.key === 'Escape') {
+                if (view.detail.contains(document.activeElement)) view.button.focus();
+                view.close();
                 event.stopPropagation();
             }
         }, true);

@@ -48,6 +48,8 @@
       6: { used: 2500, limit: 10000, speed: 30, streamingSpeed: 64.2, overallSpeed: 30, cacheRate: 0.4, firstToken: 0.8 },
     };
     let quotaCalls = 0, metricCalls = 0;
+    let storedPillMode = 'auto';
+    const savedPillModes = [];
     let quotaReply = {
       groups: [
         {
@@ -83,7 +85,14 @@
     window.require = () => ({ contextBridge: {
       executeInMainWorld: ({args:[selector]}) => [...document.querySelectorAll(selector)].map(node => node.dataset.fixtureModelId || ''),
     }, ipcRenderer: {
-      invoke: async (channel, id) => {
+      invoke: async (channel, id, initialOnly) => {
+        if (channel === 'regravity:metrics-pill-mode') {
+          if (!initialOnly) {
+            storedPillMode = id;
+            savedPillModes.push(id);
+          }
+          return storedPillMode;
+        }
         if (channel === 'regravity:model-quota') {
           quotaCalls++;
           return quotaReply;
@@ -174,6 +183,7 @@
       check('ring-only mode collapses wide pill immediately', control('left').getAttribute('data-compact') === 'true' && pillToggle.textContent === '极简圆环', true);
       pillToggle.click();
       check('toggling back to auto expands wide pill again', !control('left').hasAttribute('data-compact') && pillToggle.textContent === '自动展开', true);
+      check('ring preference writes go to the application process', savedPillModes.join(','), 'compact,auto');
       leftGroup.style.cssText = '';
       window.dispatchEvent(new Event('resize'));
       await settle(60);
@@ -222,7 +232,7 @@
       const table = detail.querySelector('.ai18n-quota table');
       const rowText = row => [...row.cells].map(cell => cell.textContent).join('|');
       check('retired Argon group is filtered leaving header + two active groups', table.rows.length, 3);
-      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度|5小时|每周');
+      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度(Google)|5小时|每周');
       check('quota is available while generating', rowText(table.rows[1]), 'Gemini|100%|93.4%');
       check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude / GPT|0%|—');
       check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
@@ -269,6 +279,13 @@
       check('click pins details', detail.matches(':popover-open'), true);
       document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       check('outside click closes details', detail.matches(':popover-open'), false);
+      control('left').focus();
+      pillToggle.focus();
+      await settle(200);
+      check('keyboard focus inside the toggle keeps details open', document.activeElement === pillToggle && detail.matches(':popover-open'), true);
+      pillToggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      check('Escape closes details and returns focus', document.activeElement === control('left') && !detail.matches(':popover-open'), true);
+      control('left').blur();
 
       Object.assign(metricsByID[1], { speed: 19, streamingSpeed: 42, overallSpeed: 19, used: 40681, limit: 512000 });
       metricsByID[2].used = 999;

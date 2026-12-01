@@ -10,6 +10,7 @@
     if (typeof isLocalHubTopFrame !== 'function') return;
     const { app, ipcMain } = require('electron');
     const { stat } = require('node:fs/promises');
+    const { readFileSync, writeFileSync, renameSync } = require('node:fs');
     const { join } = require('node:path');
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const sqliteCache = new Map();
@@ -20,6 +21,26 @@
         + 'FROM gen_metadata ORDER BY idx DESC LIMIT 12';
     const minStreamingSeconds = 0.05;
     const rpcMetadataWindow = 12;
+
+    // The Hub is reloaded on a different origin when the language server port changes.
+    ipcMain.handle('regravity:metrics-pill-mode', (event, next, initialOnly = false) => {
+        if (!isLocalHubTopFrame(event)) return null;
+        const settingsFile = join(app.getPath('userData'), 'regravity-metrics-pill-mode');
+        let saved;
+        try {
+            const value = readFileSync(settingsFile, 'utf8');
+            if (value === 'auto' || value === 'compact') saved = value;
+        } catch (error) {
+            if (error.code !== 'ENOENT') throw error;
+        }
+        if ((next === 'auto' || next === 'compact') && (!initialOnly || !saved) && next !== saved) {
+            const staged = settingsFile + '.tmp';
+            writeFileSync(staged, next, { mode: 0o600 });
+            renameSync(staged, settingsFile);
+            saved = next;
+        }
+        return saved ?? 'auto';
+    });
 
     function readFields(bytes) {
         const fields = new Map();
@@ -219,16 +240,15 @@
         }
     }
 
-    function computeCacheRate(usage) {
-        if (!usage || typeof usage !== 'object') return null;
-        const input = parseWholeNumber(usage.inputTokens);
-        const cacheCreate = parseWholeNumber(usage.cacheCreationTokens ?? usage.cacheCreationInputTokens);
-        const cacheRead = parseWholeNumber(usage.cacheReadTokens ?? usage.cacheReadInputTokens ?? usage.cachedContentTokenCount);
-        if (cacheRead === null && cacheCreate === null) return null;
-        const parts = [input, cacheCreate, cacheRead].filter(value => value !== null);
-        if (!parts.length) return null;
-        const total = parts.reduce((sum, count) => sum + count, 0);
-        return total > 0 ? (cacheRead ?? 0) / total : null;
+    function readRpcInputUsage(usage) {
+        const input = parseWholeNumber(usage?.inputTokens);
+        const cacheWrite = parseWholeNumber(usage?.cacheWriteTokens ?? usage?.cacheCreationTokens ?? usage?.cacheCreationInputTokens);
+        const cacheRead = parseWholeNumber(usage?.cacheReadTokens ?? usage?.cacheReadInputTokens ?? usage?.cachedContentTokenCount);
+        const parts = [input, cacheWrite, cacheRead].filter(value => value !== null);
+        const totalInput = parts.length ? parts.reduce((sum, count) => sum + count, 0) : null;
+        const cacheRate = totalInput > 0 && (cacheRead !== null || cacheWrite !== null)
+            ? (cacheRead ?? 0) / totalInput : null;
+        return { totalInput, cacheRate };
     }
 
     function measureRpcTurnSpeed(meta, retry) {
@@ -282,13 +302,7 @@
             const windowMeta = meta.chatStartMetadata?.contextWindowMetadata;
             const estimated = parseWholeNumber(windowMeta?.estimatedTokensUsed);
             const limit = parseWholeNumber(windowMeta?.maxContextTokens);
-            const cacheRate = computeCacheRate(usage);
-            const inputParts = [
-                parseWholeNumber(usage?.inputTokens),
-                parseWholeNumber(usage?.cacheCreationTokens ?? usage?.cacheCreationInputTokens),
-                parseWholeNumber(usage?.cacheReadTokens ?? usage?.cacheReadInputTokens ?? usage?.cachedContentTokenCount),
-            ].filter(value => value !== null);
-            const totalInput = inputParts.length ? inputParts.reduce((sum, value) => sum + value, 0) : null;
+            const { totalInput, cacheRate } = readRpcInputUsage(usage);
             const used = estimated ?? totalInput;
             const contextSample = (used !== null || cacheRate !== null)
                 ? { used, limit: limit !== null && limit > 0 ? limit : null, cacheRate }

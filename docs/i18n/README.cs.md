@@ -28,7 +28,7 @@
 
 ## Metriky relace a úroveň uvažování
 
-Najeďte na kroužek vedle výběru modelu. Zobrazí se zbývající kvóta a místní čas jejího obnovení. Po první odpovědi uvidíte také využití kontextu, průměrnou rychlost výstupu, podíl zásahů do mezipaměti a čas do prvního tokenu. Kliknutím na kroužek panel připnete. Každá konverzace má vlastní metriky.
+Pokud je vedle výběru modelu dost místa, indikátor se rozšíří a zobrazí kvótu vybraného modelu a rychlost streamování. Najeďte na něj pro přehled zbývajících kvót Google podle skupin modelů a na procento pro místní čas obnovení. Po volání modelu každý panel ukazuje využití kontextu, rychlost streamování, celkovou rychlost včetně tokenů uvažování, podíl zásahů do mezipaměti a čas do prvního tokenu. Kliknutím indikátor připnete nebo zavřete. Tlačítkem v záhlaví přepnete mezi režimy **Automaticky** a **Jen kroužek**.
 
 <p align="center"><a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="420" alt="Zbývající kvóta modelu"></a></p>
 
