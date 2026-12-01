@@ -27,8 +27,9 @@ type googleCredentialStore interface {
 }
 
 type googleSavedAccount struct {
-	Email       string
-	Credentials googleSnapshot
+	Email            string
+	Credentials      googleSnapshot
+	IdentityVerified bool
 }
 
 type googleSwitchJournal struct {
@@ -41,21 +42,22 @@ type googleAccountProcess struct {
 	running                   func() (bool, error)
 	stop, launch              func() error
 	identity, currentIdentity func(context.Context) (instance, email string, err error)
-	credentialIdentity        func(context.Context, string) (instance, email string, err error)
 }
 
 type googleAccountSwitch struct {
-	appDir, vault string
-	store         googleCredentialStore
-	process       googleAccountProcess
+	appDir, vault   string
+	store           googleCredentialStore
+	process         googleAccountProcess
+	credentialEmail func(context.Context, string) (string, error)
 }
 
 var googleAccountID = regexp.MustCompile(`^[a-f0-9]{32}$`)
 var (
-	errGoogleSignedOut = accountError("google_signed_out", "Antigravity is signed out.", "")
-	errGoogleRejected  = accountError("google_reauthorize", "Sign in to this Google account in Antigravity again, then save the account.", "")
-	errGoogleMismatch  = accountError("google_identity_mismatch", "Antigravity signed in to a different Google account.", "")
-	errGooglePending   = accountError("google_identity_pending", "Antigravity has not reported a Google account yet.", "")
+	errGoogleSignedOut             = accountError("google_signed_out", "Antigravity is signed out.", "")
+	errGoogleRejected              = accountError("google_reauthorize", "Sign in to this Google account in Antigravity again, then save the account.", "")
+	errGoogleMismatch              = accountError("google_identity_mismatch", "Antigravity signed in to a different Google account.", "")
+	errGooglePending               = accountError("google_identity_pending", "Antigravity has not reported a Google account yet.", "")
+	errGoogleCredentialUnavailable = accountError("google_credential_unavailable", "Could not verify the Google credentials. Try again.", "")
 )
 
 func savedGoogleID(email string) string {
@@ -98,16 +100,13 @@ func googleAccountAction(ctx context.Context, dir, action, id string) (map[strin
 	}
 	err = core.WithGoogleAccountSwitch(dir, func(appDir string, running func() (bool, error), launch func() error) error {
 		p := googleAccountSwitch{
-			appDir: appDir, vault: vault,
+			appDir: appDir, vault: vault, credentialEmail: googleCredentialEmail,
 			store: googleNativeStore{target: nativeGoogleTarget, fallback: filepath.Join(home, ".gemini", "jetski-standalone-oauth-token")},
 			process: googleAccountProcess{running: running, stop: func() error { return requestGoogleAccountShutdown(ctx, appDir, running) }, launch: launch,
 				identity: func(ctx context.Context) (string, string, error) {
-					return readLocalGoogleIdentity(ctx, appDir, "google-identity")
+					return readLocalGoogleIdentity(ctx, appDir)
 				},
-				currentIdentity: func(ctx context.Context) (string, string, error) { return readCurrentGoogleIdentity(ctx, appDir) },
-				credentialIdentity: func(ctx context.Context, proof string) (string, string, error) {
-					return readLocalGoogleIdentity(ctx, appDir, "google-credential:"+proof)
-				}},
+				currentIdentity: func(ctx context.Context) (string, string, error) { return readCurrentGoogleIdentity(ctx, appDir) }},
 		}
 		return p.run(ctx, action, id)
 	})
@@ -245,17 +244,17 @@ func activeGoogleEmail(state map[string]any) string {
 func readCurrentGoogleIdentity(ctx context.Context, appDir string) (string, string, error) {
 	// Always verify native authorization (GetAuthStatus + GetUserStatus) so a
 	// cached profile left after sign-out is never treated as an active session.
-	instance, email, err := readLocalGoogleIdentity(ctx, appDir, "google-identity")
+	instance, email, err := readLocalGoogleIdentity(ctx, appDir)
 	if err != nil || email != "" {
 		return instance, email, err
 	}
-	return readLocalGoogleIdentity(ctx, appDir, "google-identity")
+	return readLocalGoogleIdentity(ctx, appDir)
 }
 
-func readLocalGoogleIdentity(ctx context.Context, appDir, mode string) (string, string, error) {
+func readLocalGoogleIdentity(ctx context.Context, appDir string) (string, string, error) {
 	request, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	result, err := modelAccountAction(request, appDir, "status", mode)
+	result, err := modelAccountAction(request, appDir, "status", "google-identity")
 	if err != nil {
 		return "", "", err
 	}
@@ -267,15 +266,6 @@ func readLocalGoogleIdentity(ctx context.Context, appDir, mode string) (string, 
 	case "signed-in":
 		identity, _ := result["googleIdentity"].(map[string]any)
 		email, _ := identity["email"].(string)
-		if strings.HasPrefix(mode, "google-credential:") {
-			matches, known := identity["credentialMatches"].(bool)
-			if !known {
-				return instance, "", errGooglePending
-			}
-			if !matches {
-				return instance, "", errGoogleMismatch
-			}
-		}
 		return instance, email, nil
 	case "signed-out":
 		return instance, "", errGoogleSignedOut
@@ -393,23 +383,38 @@ func (p googleAccountSwitch) capture(ctx context.Context) (string, googleSavedAc
 		if err != nil {
 			return "", googleSavedAccount{}, err
 		}
-		proof := sha256.Sum256([]byte(token.Access))
-		latestInstance, latestEmail, err := p.process.credentialIdentity(ctx, hex.EncodeToString(proof[:]))
-		if attempt == 0 && errors.Is(err, errGoogleMismatch) {
-			// The native process can renew the token before the store is updated.
-			if latest, ok := p.waitForGoogleWriteback(ctx, state); ok {
-				state = latest
-				continue
+		if !p.hasVerifiedAuthorization(email, state) {
+			owner, err := p.credentialEmail(ctx, token.Access)
+			if err == nil && !strings.EqualFold(owner, email) {
+				err = errGoogleMismatch
+			}
+			if attempt == 0 && (errors.Is(err, errGoogleRejected) || errors.Is(err, errGoogleMismatch)) {
+				// Antigravity can renew the credential before writing it back.
+				if latest, ok := p.waitForGoogleWriteback(ctx, state); ok {
+					state = latest
+					continue
+				}
+			}
+			if err != nil {
+				return "", googleSavedAccount{}, err
 			}
 		}
+		latestInstance, latestEmail, err := p.process.currentIdentity(ctx)
 		if err != nil {
 			return "", googleSavedAccount{}, err
 		}
 		if latestInstance != instance || !strings.EqualFold(latestEmail, email) {
 			return "", googleSavedAccount{}, errGoogleMismatch
 		}
-		return instance, googleSavedAccount{Email: email, Credentials: state}, nil
+		return instance, googleSavedAccount{Email: email, Credentials: state, IdentityVerified: true}, nil
 	}
+}
+
+func (p googleAccountSwitch) hasVerifiedAuthorization(email string, current googleSnapshot) bool {
+	var saved googleSavedAccount
+	path := filepath.Join(p.vault, "account-"+savedGoogleID(email)+".dpapi")
+	return readProtectedGoogle(path, &saved) == nil && saved.IdentityVerified && strings.EqualFold(saved.Email, email) &&
+		sameGoogleAuthorization(current.active(), saved.Credentials.active(), email)
 }
 
 func (p googleAccountSwitch) waitForGoogleWriteback(ctx context.Context, previous googleSnapshot) (googleSnapshot, bool) {

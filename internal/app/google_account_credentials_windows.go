@@ -4,10 +4,13 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -91,6 +94,43 @@ func (s googleSnapshot) token(email string) (googleNativeToken, error) {
 		}
 	}
 	return native, nil
+}
+
+func googleCredentialEmail(ctx context.Context, access string) (string, error) {
+	client := &http.Client{
+		Timeout:       8 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	return lookupGoogleCredentialEmail(ctx, client, "https://www.googleapis.com/oauth2/v2/userinfo", access)
+}
+
+func lookupGoogleCredentialEmail(ctx context.Context, client *http.Client, endpoint, access string) (string, error) {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return "", errGoogleCredentialUnavailable
+	}
+	request.Header.Set("Authorization", "Bearer "+access)
+	request.Header.Set("Accept", "application/json")
+	response, err := client.Do(request)
+	if err != nil {
+		return "", errGoogleCredentialUnavailable
+	}
+	defer response.Body.Close()
+	if response.StatusCode == http.StatusUnauthorized || response.StatusCode == http.StatusForbidden {
+		return "", errGoogleRejected
+	}
+	if response.StatusCode != http.StatusOK {
+		return "", errGoogleCredentialUnavailable
+	}
+	var account struct {
+		Email    string
+		Verified bool `json:"verified_email"`
+	}
+	if err := json.NewDecoder(io.LimitReader(response.Body, 16<<10)).Decode(&account); err != nil ||
+		!account.Verified || strings.TrimSpace(account.Email) == "" {
+		return "", errGoogleCredentialUnavailable
+	}
+	return strings.TrimSpace(account.Email), nil
 }
 
 func (s googleSnapshot) validate(email string) error {

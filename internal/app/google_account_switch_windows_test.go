@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -101,19 +100,14 @@ func (f *fakeGoogleProcess) identity(context.Context) (string, string, error) {
 	return "", "", errors.New("mixed credentials")
 }
 
-func (f *fakeGoogleProcess) credentialIdentity(ctx context.Context, proof string) (string, string, error) {
-	instance, email, err := f.identity(ctx)
-	if err != nil || email == "" {
-		return instance, email, err
+func (f *fakeGoogleProcess) credentialEmail(_ context.Context, access string) (string, error) {
+	for _, account := range f.accounts {
+		token, err := account.Credentials.token(account.Email)
+		if err == nil && token.Access == access {
+			return account.Email, nil
+		}
 	}
-	token, err := f.store.state.token(email)
-	if err != nil {
-		return instance, "", err
-	}
-	if proof != fmt.Sprintf("%x", sha256.Sum256([]byte(token.Access))) {
-		return instance, "", errGoogleMismatch
-	}
-	return instance, email, nil
+	return "", errGoogleRejected
 }
 
 func (f *fakeGoogleProcess) stop() error {
@@ -137,10 +131,9 @@ func setupGoogleSwitch(t *testing.T, withFallback bool) (googleAccountSwitch, *f
 	a, b := fakeGoogleAccount("a", withFallback, expiry), fakeGoogleAccount("b", withFallback, expiry)
 	store := &fakeGoogleStore{state: a.Credentials}
 	host := &fakeGoogleProcess{running: true, store: store, accounts: []googleSavedAccount{a, b}}
-	prototype := googleAccountSwitch{appDir: t.TempDir(), vault: t.TempDir(), store: store,
+	prototype := googleAccountSwitch{appDir: t.TempDir(), vault: t.TempDir(), store: store, credentialEmail: host.credentialEmail,
 		process: googleAccountProcess{running: func() (bool, error) { return host.running, nil },
-			stop: host.stop, launch: host.launch, identity: host.identity, currentIdentity: host.identity,
-			credentialIdentity: host.credentialIdentity}}
+			stop: host.stop, launch: host.launch, identity: host.identity, currentIdentity: host.identity}}
 	return prototype, host, a, b
 }
 
@@ -441,12 +434,6 @@ func TestGoogleAccountCaptureKeepsBackupWhenSharedCredentialBelongsToAnotherAcco
 	p.process.currentIdentity = func(context.Context) (string, string, error) {
 		return "process-0", a.Email, nil
 	}
-	p.process.credentialIdentity = func(_ context.Context, proof string) (string, string, error) {
-		if proof != fmt.Sprintf("%x", sha256.Sum256([]byte("a-synthetic-access"))) {
-			return "process-0", "", errGoogleMismatch
-		}
-		return "process-0", a.Email, nil
-	}
 	wait, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
 	defer cancel()
 	if err := p.run(wait, "google-capture", ""); !errors.Is(err, errGoogleMismatch) {
@@ -472,17 +459,69 @@ func TestGoogleAccountCaptureWaitsForNativeWriteback(t *testing.T) {
 			host.store.state = renewed.Credentials
 		}
 	}
-	var proofs int
-	p.process.credentialIdentity = func(ctx context.Context, proof string) (string, string, error) {
-		proofs++
-		if proofs == 1 {
-			return "process-0", "", errGoogleMismatch
+	var lookups int
+	p.credentialEmail = func(ctx context.Context, access string) (string, error) {
+		lookups++
+		if lookups == 1 {
+			return "", errGoogleRejected
 		}
-		return host.credentialIdentity(ctx, proof)
+		return host.credentialEmail(ctx, access)
 	}
 	_, saved, err := p.capture(t.Context())
-	if err != nil || !sameSnapshot(saved.Credentials, renewed.Credentials) || proofs != 2 {
+	if err != nil || !sameSnapshot(saved.Credentials, renewed.Credentials) || lookups != 2 {
 		t.Fatalf("capture must wait for the native writeback and verify it once: %v", err)
+	}
+}
+
+func TestGoogleAccountCaptureReusesVerifiedAuthorization(t *testing.T) {
+	p, host, _, _ := setupGoogleSwitch(t, false)
+	lookups := 0
+	p.credentialEmail = func(ctx context.Context, access string) (string, error) {
+		lookups++
+		return host.credentialEmail(ctx, access)
+	}
+	if err := p.run(t.Context(), "google-capture", ""); err != nil {
+		t.Fatal(err)
+	}
+	renewed := fakeGoogleAccount("a", false, time.Now().Add(2*time.Hour))
+	renewed.Credentials.System = bytes.Replace(renewed.Credentials.System,
+		[]byte("a-synthetic-access"), []byte("a-renewed-access"), 1)
+	host.accounts = append(host.accounts, renewed)
+	host.store.state = renewed.Credentials
+	if err := p.run(t.Context(), "google-capture", ""); err != nil {
+		t.Fatal(err)
+	}
+	if lookups != 1 {
+		t.Fatalf("the same verified authorization should only be looked up once, got %d", lookups)
+	}
+}
+
+func TestGoogleAccountCredentialLookupRequiresVerifiedEmail(t *testing.T) {
+	for _, test := range []struct {
+		name, body string
+		status     int
+		wantEmail  string
+		wantErr    error
+	}{
+		{"verified", `{"email":"account@example.test","verified_email":true}`, 200, "account@example.test", nil},
+		{"unverified", `{"email":"account@example.test","verified_email":false}`, 200, "", errGoogleCredentialUnavailable},
+		{"rejected", "", 401, "", errGoogleRejected},
+		{"temporary failure", "", 503, "", errGoogleCredentialUnavailable},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.Header.Get("Authorization") != "Bearer synthetic" {
+					t.Error("expected the saved access token in the authorization header")
+				}
+				w.WriteHeader(test.status)
+				_, _ = w.Write([]byte(test.body))
+			}))
+			defer srv.Close()
+			email, err := lookupGoogleCredentialEmail(t.Context(), srv.Client(), srv.URL, "synthetic")
+			if email != test.wantEmail || !errors.Is(err, test.wantErr) {
+				t.Fatalf("unexpected credential result %q, %v", email, err)
+			}
+		})
 	}
 }
 

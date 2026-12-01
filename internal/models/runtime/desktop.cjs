@@ -161,9 +161,8 @@ async function manage(action, value, signal) {
     setTimeout(() => app.quit(), 250);
     return {accepted: true};
   }
-  const credentialProof = action === 'status' && /^google-credential:([a-f0-9]{64})$/.exec(value);
-  if (action === 'status' && (value === 'google-identity' || credentialProof)) {
-    const observed = isWsl === false ? await readGoogleIdentity(true, credentialProof?.[1]) : undefined;
+  if (action === 'status' && value === 'google-identity') {
+    const observed = isWsl === false ? await readGoogleIdentity(true) : undefined;
     return {instanceId, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false,
       googleIdentityState: googleIdentityState(observed), googleIdentity: observed?.email ? observed : null};
   }
@@ -249,7 +248,7 @@ async function restart() {
   return {...status, target};
 }
 const googleAuthRejected = Symbol('Google authorization rejected');
-async function readGoogleIdentity(verifyAuth = false, accessProof) {
+async function readGoogleIdentity(verifyAuth = false) {
   // Use the same local user status that supplies the Hub's account settings.
   // Only the two display fields leave the Antigravity process.
   try {
@@ -286,17 +285,7 @@ async function readGoogleIdentity(verifyAuth = false, accessProof) {
     if (userStatus === null) return null;
     if (!userStatus || typeof userStatus !== 'object') return;
     const email = userStatus?.email?.trim(), name = userStatus?.name?.trim();
-    if (!email) return null;
-    if (!accessProof) return {email, name};
-
-    // The hub's access token stays inside Antigravity. Regravity only receives
-    // whether it matches the credential snapshot it read from Windows.
-    const active = await rpc('GetHubOAuthAccessToken');
-    if (!active.ok) return {email, name};
-    const {accessToken} = await active.json();
-    const credentialMatches = typeof accessToken === 'string' && accessToken
-      ? createHash('sha256').update(accessToken).digest('hex') === accessProof : undefined;
-    return {email, name, credentialMatches};
+    return email ? {email, name} : null;
   } catch { return undefined; }
 }
 function googleIdentityState(observed) {

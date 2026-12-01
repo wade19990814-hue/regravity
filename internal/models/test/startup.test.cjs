@@ -485,14 +485,11 @@ test('saved non-default Google profile falls back safely to desktop without cons
 
 test('local Google identity requires valid native authorization and a current email', async t => {
   let user = {}, auth = {}, requests = [];
-  const accessToken = 'synthetic-native-access';
-  const accessProof = require('node:crypto').createHash('sha256').update(accessToken).digest('hex');
   const env = setup(t, {
     languageServer:{getLsPort:() => 12345, getLsBaseUrl:() => 'https://127.0.0.1:12345', getLsCsrfToken:() => 'test'},
     fetch:async url => {
       const method = url.split('/').at(-1);
       requests.push(method);
-      if (method === 'GetHubOAuthAccessToken') return Response.json({accessToken});
       return Response.json(method === 'GetAuthStatus' ? auth : user);
     },
   });
@@ -519,12 +516,6 @@ test('local Google identity requires valid native authorization and a current em
   assert.equal(actual.googleIdentityState, 'signed-in');
   assert.deepEqual(actual.googleIdentity, user.userStatus);
   assert.deepEqual(requests.slice(-2), ['GetAuthStatus','GetUserStatus']);
-  const proof = await env.action('status', 'google-credential:' + accessProof);
-  assert.deepEqual(proof.googleIdentity, {...user.userStatus, credentialMatches:true});
-  assert.ok(!JSON.stringify(proof).includes(accessToken));
-  const mismatch = await env.action('status', 'google-credential:' + '0'.repeat(64));
-  assert.equal(mismatch.googleIdentity.credentialMatches, false);
-  assert.deepEqual(requests.slice(-3), ['GetAuthStatus','GetUserStatus','GetHubOAuthAccessToken']);
 });
 
 

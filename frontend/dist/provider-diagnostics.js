@@ -169,6 +169,27 @@ const providerDiagnostics = {
       "en": "Antigravity has not reported a Google account yet.",
       "zh-CN": "Antigravity 尚未报告 Google 账号。"
     },
+    "google_credential_unavailable": {
+      "zh-Hant": "無法驗證 Google 登入憑證，請稍後再試。",
+      "de": "Die Google-Anmeldedaten konnten nicht geprüft werden. Versuchen Sie es erneut.",
+      "es": "No se pudieron verificar las credenciales de Google. Inténtalo de nuevo.",
+      "fr": "Impossible de vérifier les identifiants Google. Réessayez.",
+      "ja": "Google の認証情報を確認できませんでした。もう一度お試しください。",
+      "ko": "Google 인증 정보를 확인할 수 없습니다. 다시 시도해 주세요.",
+      "pt-BR": "Não foi possível verificar as credenciais do Google. Tente novamente.",
+      "ru": "Не удалось проверить данные авторизации Google. Повторите попытку.",
+      "tr": "Google kimlik bilgileri doğrulanamadı. Tekrar deneyin.",
+      "vi": "Không thể xác minh thông tin xác thực Google. Hãy thử lại.",
+      "it": "Impossibile verificare le credenziali Google. Riprova.",
+      "ar": "تعذّر التحقق من بيانات اعتماد Google. حاول مرة أخرى.",
+      "id": "Kredensial Google tidak dapat diverifikasi. Coba lagi.",
+      "pl": "Nie udało się zweryfikować danych logowania Google. Spróbuj ponownie.",
+      "cs": "Přihlašovací údaje Google se nepodařilo ověřit. Zkuste to znovu.",
+      "hu": "A Google bejelentkezési adatok ellenőrzése sikertelen. Próbálja újra.",
+      "bg": "Удостоверяването на данните за вход в Google не бе успешно. Опитайте отново.",
+      "en": "Could not verify the Google credentials. Try again.",
+      "zh-CN": "无法核验 Google 登录凭据，请稍后重试。"
+    },
     "google_start_failed": {
       "zh-Hant": "Google 登入已更新，但無法啟動 Antigravity。",
       "de": "Google-Anmeldung aktualisiert. Antigravity konnte nicht starten.",
