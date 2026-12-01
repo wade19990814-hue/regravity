@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 	"unsafe"
@@ -528,29 +529,56 @@ func TestGoogleAccountCaptureReusesVerifiedAuthorization(t *testing.T) {
 }
 
 func TestGoogleAccountCredentialLookupRequiresVerifiedEmail(t *testing.T) {
+	const verified = `{"email":"account@example.test","verified_email":true}`
 	for _, test := range []struct {
-		name, body string
-		status     int
-		wantEmail  string
-		wantErr    error
+		name, body, retryAfter string
+		status, attempts       int
+		recovers               bool
+		wantErr                error
 	}{
-		{"verified", `{"email":"account@example.test","verified_email":true}`, 200, "account@example.test", nil},
-		{"unverified", `{"email":"account@example.test","verified_email":false}`, 200, "", errGoogleCredentialUnavailable},
-		{"rejected", "", 401, "", errGoogleRejected},
-		{"temporary failure", "", 503, "", errGoogleCredentialUnavailable},
+		{name: "verified", status: 200, body: verified, attempts: 1},
+		{name: "unverified", status: 200, body: `{"email":"account@example.test","verified_email":false}`, attempts: 1, wantErr: errGoogleCredentialUnavailable},
+		{name: "rejected", status: 401, attempts: 1, wantErr: errGoogleRejected},
+		{name: "forbidden", status: 403, attempts: 1, wantErr: errGoogleRejected},
+		{name: "interrupted connection", attempts: 2, recovers: true},
+		{name: "temporary failure", status: 503, attempts: 2, recovers: true},
+		{name: "service remains unavailable", status: 503, attempts: 2, wantErr: errGoogleCredentialUnavailable},
+		{name: "server directs a later retry", status: 429, retryAfter: "30", attempts: 1, wantErr: errGoogleCredentialUnavailable},
+		{name: "truncated response", status: 200, body: `{"email":`, attempts: 2, recovers: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
+			var attempts atomic.Int32
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != http.MethodGet || r.Header.Get("Authorization") != "Bearer synthetic" {
 					t.Error("expected the saved access token in the authorization header")
+				}
+				if attempts.Add(1) == 2 && test.recovers {
+					_, _ = w.Write([]byte(verified))
+					return
+				}
+				if test.status == 0 {
+					conn, _, err := http.NewResponseController(w).Hijack()
+					if err != nil {
+						t.Error("could not interrupt the fixture connection")
+						return
+					}
+					_ = conn.Close()
+					return
+				}
+				if test.retryAfter != "" {
+					w.Header().Set("Retry-After", test.retryAfter)
 				}
 				w.WriteHeader(test.status)
 				_, _ = w.Write([]byte(test.body))
 			}))
 			defer srv.Close()
+			wantEmail := ""
+			if test.wantErr == nil {
+				wantEmail = "account@example.test"
+			}
 			email, err := lookupGoogleCredentialEmail(t.Context(), srv.Client(), srv.URL, "synthetic")
-			if email != test.wantEmail || !errors.Is(err, test.wantErr) {
-				t.Fatalf("unexpected credential result %q, %v", email, err)
+			if email != wantEmail || !errors.Is(err, test.wantErr) || int(attempts.Load()) != test.attempts {
+				t.Fatalf("unexpected credential result %q, %v, requests=%d", email, err, attempts.Load())
 			}
 		})
 	}

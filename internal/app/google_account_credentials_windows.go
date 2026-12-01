@@ -97,6 +97,8 @@ func (s googleSnapshot) token(email string) (googleNativeToken, error) {
 }
 
 func googleCredentialEmail(ctx context.Context, access string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	defer cancel()
 	client := &http.Client{
 		Timeout:       8 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
@@ -105,32 +107,57 @@ func googleCredentialEmail(ctx context.Context, access string) (string, error) {
 }
 
 func lookupGoogleCredentialEmail(ctx context.Context, client *http.Client, endpoint, access string) (string, error) {
+	email, retry, err := requestGoogleCredentialEmail(ctx, client, endpoint, access)
+	if !retry {
+		return email, err
+	}
+	// UserInfo is a read. One retry can recover an interrupted connection or
+	// temporary service error before asking the user to repeat the action.
+	delay := time.NewTimer(350 * time.Millisecond)
+	defer delay.Stop()
+	select {
+	case <-ctx.Done():
+		return "", errGoogleCredentialUnavailable
+	case <-delay.C:
+		email, _, err = requestGoogleCredentialEmail(ctx, client, endpoint, access)
+		return email, err
+	}
+}
+
+func requestGoogleCredentialEmail(ctx context.Context, client *http.Client, endpoint, access string) (email string, retry bool, err error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return "", errGoogleCredentialUnavailable
+		return "", false, errGoogleCredentialUnavailable
 	}
 	request.Header.Set("Authorization", "Bearer "+access)
 	request.Header.Set("Accept", "application/json")
 	response, err := client.Do(request)
 	if err != nil {
-		return "", errGoogleCredentialUnavailable
+		return "", ctx.Err() == nil, errGoogleCredentialUnavailable
 	}
 	defer response.Body.Close()
-	if response.StatusCode == http.StatusUnauthorized || response.StatusCode == http.StatusForbidden {
-		return "", errGoogleRejected
-	}
-	if response.StatusCode != http.StatusOK {
-		return "", errGoogleCredentialUnavailable
+	switch response.StatusCode {
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return "", false, errGoogleRejected
+	case http.StatusRequestTimeout, http.StatusTooManyRequests, http.StatusInternalServerError,
+		http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		// Leave server-directed throttling to the next explicit attempt.
+		return "", response.Header.Get("Retry-After") == "", errGoogleCredentialUnavailable
+	case http.StatusOK:
+	default:
+		return "", false, errGoogleCredentialUnavailable
 	}
 	var account struct {
-		Email    string
-		Verified bool `json:"verified_email"`
+		Email    string `json:"email"`
+		Verified bool   `json:"verified_email"`
 	}
-	if err := json.NewDecoder(io.LimitReader(response.Body, 16<<10)).Decode(&account); err != nil ||
-		!account.Verified || strings.TrimSpace(account.Email) == "" {
-		return "", errGoogleCredentialUnavailable
+	if err := json.NewDecoder(io.LimitReader(response.Body, 16<<10)).Decode(&account); err != nil {
+		return "", errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF), errGoogleCredentialUnavailable
 	}
-	return strings.TrimSpace(account.Email), nil
+	if !account.Verified || strings.TrimSpace(account.Email) == "" {
+		return "", false, errGoogleCredentialUnavailable
+	}
+	return strings.TrimSpace(account.Email), false, nil
 }
 
 func (s googleSnapshot) validate(email string) error {
