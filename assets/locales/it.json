@@ -4417,7 +4417,25 @@
     "Waiting for approval to grant administrator access": "In attesa dell’approvazione per concedere i privilegi di amministratore",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "Inviato per conoscenza senza notifica (consegnato al prossimo turno senza attivare l’agente)",
     "Conversation Telemetry": "Telemetria della conversazione",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "Attiva la telemetria nelle impostazioni prima di modificarla per questa conversazione."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Attiva la telemetria nelle impostazioni prima di modificarla per questa conversazione.",
+    "Add & apply": "Aggiungi e applica",
+    "Adding...": "Aggiunta in corso...",
+    "Applied": "Applicato",
+    "Enable & apply": "Abilita e applica",
+    "Edit in chat": "Modifica nella chat",
+    "Open ↗": "Apri ↗",
+    "Open System Settings ↗": "Apri Impostazioni di sistema ↗",
+    "Reopen ↗": "Riapri ↗",
+    "Settings ↗": "Impostazioni ↗",
+    "Resume it to see its git changes.": "Riprendilo per vedere le sue modifiche Git.",
+    "Sign-in is currently unavailable.": "L’accesso non è attualmente disponibile.",
+    "Text viewer": "Visualizzatore di testo",
+    "Image viewer": "Visualizzatore di immagini",
+    "Video player": "Lettore video",
+    "Audio player": "Lettore audio",
+    "HTML viewer": "Visualizzatore HTML",
+    "Toggle Virtual Machine": "Attiva/disattiva macchina virtuale",
+    "Workspace folder suggestions": "Suggerimenti cartelle area di lavoro"
   },
   "patterns": [
     {

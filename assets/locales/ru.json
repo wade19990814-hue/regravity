@@ -4372,7 +4372,25 @@
     "Waiting for approval to grant administrator access": "Ожидается подтверждение на предоставление прав администратора",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "Отправлено для сведения без уведомления (будет доставлено на следующем ходе без запуска агента)",
     "Conversation Telemetry": "Телеметрия беседы",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "Включите телеметрию в настройках, прежде чем менять её для этой беседы."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Включите телеметрию в настройках, прежде чем менять её для этой беседы.",
+    "Add & apply": "Добавить и применить",
+    "Adding...": "Добавление...",
+    "Applied": "Применено",
+    "Enable & apply": "Включить и применить",
+    "Edit in chat": "Редактировать в чате",
+    "Open ↗": "Открыть ↗",
+    "Open System Settings ↗": "Открыть системные настройки ↗",
+    "Reopen ↗": "Открыть снова ↗",
+    "Settings ↗": "Настройки ↗",
+    "Resume it to see its git changes.": "Возобновите, чтобы увидеть изменения Git.",
+    "Sign-in is currently unavailable.": "Вход сейчас недоступен.",
+    "Text viewer": "Просмотр текста",
+    "Image viewer": "Просмотр изображений",
+    "Video player": "Видеоплеер",
+    "Audio player": "Аудиоплеер",
+    "HTML viewer": "Просмотр HTML",
+    "Toggle Virtual Machine": "Переключить виртуальную машину",
+    "Workspace folder suggestions": "Подсказки папок рабочей области"
   },
   "patterns": [
     {

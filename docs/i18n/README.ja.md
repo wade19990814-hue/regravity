@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub リリース一覧"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Antigravity App 2.36.0 動作確認済み">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Antigravity App 2.37.0 動作確認済み">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT ライセンス"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@
 
 ### プロバイダーとモデル
 
-Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Antigravity 2.36.0 向けに有効化します：
+Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Antigravity 2.37.0 向けに有効化します：
 
 - **Google アカウントと ChatGPT サブスクリプション** — 既定のブラウザーでログインするか、リンクをコピーして別ブラウザーで認証できます。すべての Google アカウントでローカルのプロジェクトと会話履歴を共有します。**モデル** で ChatGPT モデルを選択して一度適用するとチャット内で切り替え可能。Orchestrator 権限がある Google アカウントでは、適用前に Orchestrator 実行オプションを有効にして Neon で計画・GPT で実行できます。
 - **カスタム OpenAI 互換サービス** — **プロバイダー → カスタムサービス** で名前と API ベース URL を入力し、認証が必要なサービスのみ API キーを入力します（認証不要のサービスは空欄で可）。**Chat Completions**（既定）または **Responses** を選択（Magpie などのローカルゲートウェイは `http://127.0.0.1:3425/v1` のようなループバック URL を使用可能）。**モデル** で一覧取得またはモデル ID を手動追加して複数選択・適用でき、**モデル設定** でテキスト／ツール往復テストやコンテキスト長の上書き（空欄時はサービス報告値、未指定時は 8,192 トークン）が行えます。カスタムサービスのモデルも Orchestrator の実行役に使う場合は、適用前に **カスタムサービスのモデルを Orchestrator の実行役として使用する** を有効にし、**モデル設定** でコンテキスト長を確認してください（Google アカウントに Orchestrator 権限が必要）。

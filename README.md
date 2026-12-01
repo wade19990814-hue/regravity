@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub Releases"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Tested with Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Tested with Antigravity App 2.37.0">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT License"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@ Enable **Thinking effort slider** (`思考强度滑块`) and apply your changes.
 
 ### Providers and models
 
-Open **Providers and models** in Regravity and enable it for Antigravity 2.36.0 on Windows x64:
+Open **Providers and models** in Regravity and enable it for Antigravity 2.37.0 on Windows x64:
 
 - **Google accounts & ChatGPT subscription** — Sign in via your default browser or copy the sign-in link to another browser on the same PC. All Google accounts share the same local projects and conversation history. Under **Models**, select the ChatGPT models you want and apply once to switch between them in chat. To plan with Neon and execute with GPT, enable **Allow ChatGPT subscription models as Orchestrator executors** before applying (requires Orchestrator access on your Google account).
 - **Custom OpenAI-compatible services** — Under **Providers → Custom services**, enter a name and API base URL, plus an API key if the service requires authentication (leave the key blank for unauthenticated endpoints), then choose **Chat Completions** (default) or **Responses** (local gateways such as Magpie can use loopback URLs like `http://127.0.0.1:3425/v1`). Under **Models**, fetch the service's list or add an exact model ID, pick model chips across services, and apply once. Open **Model settings** to run a text-and-tool round-trip test or override the context window (blank uses the provider's value, defaulting to 8,192 tokens). To also use custom service models as Orchestrator executors, enable **Allow custom service models as Orchestrator executors** before applying and confirm the context window in **Model settings** (requires Orchestrator access on your Google account).

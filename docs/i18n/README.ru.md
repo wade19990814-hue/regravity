@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Скачать последнюю версию Regravity для Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Выпуски на GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Проверено с Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Проверено с Antigravity App 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Лицензия MIT"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@
 
 ### Провайдеры и модели
 
-Откройте **Провайдеры и модели** в Regravity и включите функцию для Antigravity 2.36.0 на Windows x64:
+Откройте **Провайдеры и модели** в Regravity и включите функцию для Antigravity 2.37.0 на Windows x64:
 
 - **Аккаунты Google и подписка ChatGPT** — Войдите через браузер по умолчанию или скопируйте ссылку в другой браузер на этом ПК; все аккаунты Google используют общие локальные проекты и историю чатов. В разделе **Модели** выберите нужные модели ChatGPT и примените один раз для переключения в чате. Для планирования на Neon и выполнения на GPT включите опцию исполнителя Orchestrator перед применением (требуется доступ к Orchestrator в аккаунте Google).
 - **Пользовательские OpenAI-совместимые сервисы** — В **Провайдеры → Пользовательские сервисы** укажите имя и базовый URL API, а ключ добавьте, если сервис требует аутентификацию (для сервисов без аутентификации поле можно оставить пустым); выберите **Chat Completions** (по умолчанию) или **Responses** (локальные шлюзы вроде Magpie работают по loopback-URL, например `http://127.0.0.1:3425/v1`). В **Модели** загрузите список или добавьте точный ID модели; в разделе **Настройки модели** можно проверить текст и вызов инструментов или задать окно контекста (пусто = значение сервиса, по умолчанию 8 192 токена). Чтобы использовать пользовательские модели и как исполнителей Orchestrator, включите перед применением **Разрешить Orchestrator использовать модели пользовательских сервисов как исполнителей** и проверьте размер контекста в **Настройки модели** (требуется доступ к Orchestrator в аккаунте Google).

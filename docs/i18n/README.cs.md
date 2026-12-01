@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Stáhnout stabilní verzi pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Vydání na GitHubu"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Ověřeno s Antigravity 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Ověřeno s Antigravity 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licence MIT"></a>
   </p>
   <p>
@@ -46,7 +46,7 @@ Pokud model nabízí více úrovní uvažování, objeví se v nabídce modelu p
 
 ### Poskytovatelé a modely
 
-Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigravity 2.36.0 na Windows x64:
+Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigravity 2.37.0 na Windows x64:
 
 - **Účty Google a předplatné ChatGPT** — Přihlaste se ve výchozím prohlížeči nebo zkopírujte odkaz do jiného prohlížeče v počítači; všechny účty Google sdílejí místní projekty a historii konverzací. V **Modely** vyberte modely ChatGPT a jednou je použijte pro přepínání v chatu. S přístupem k Orchestratoru na účtu Google můžete povolit provádění pomocí GPT (plánování Neon, provádění GPT).
 - **Vlastní služby kompatibilní s OpenAI** — V **Poskytovatelé → Vlastní služby** zadejte název a základní URL API a klíč přidejte jen tehdy, pokud služba vyžaduje ověření (pro služby bez ověření jej lze nechat prázdný), a zvolte **Chat Completions** (výchozí) nebo **Responses** (místní brány jako Magpie podporují např. `http://127.0.0.1:3425/v1`). Načtěte seznam nebo přidejte ID modelu; v **Nastavení modelu** lze otestovat text/nástroje a nastavit kontextové okno (výchozí 8 192 tokenů). S přístupem k Orchestratoru lze před použitím samostatně povolit také modely z vlastních služeb jako vykonavatele a potvrdit kontextové okno v **Nastavení modelu**.

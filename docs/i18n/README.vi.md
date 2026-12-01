@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Tải bản ổn định mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Các bản phát hành trên GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Đã kiểm tra với Antigravity 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Đã kiểm tra với Antigravity 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Giấy phép MIT"></a>
   </p>
   <p>
@@ -56,7 +56,7 @@ Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xu�
 
 ### Nhà cung cấp và mô hình
 
-Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho Antigravity 2.36.0 trên Windows x64:
+Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho Antigravity 2.37.0 trên Windows x64:
 
 - **Tài khoản Google và gói ChatGPT** — Đăng nhập bằng trình duyệt mặc định hoặc sao chép liên kết sang trình duyệt khác trên máy; mọi tài khoản Google dùng chung dự án và lịch sử trò chuyện cục bộ. Chọn các mô hình ChatGPT trong **Mô hình** và áp dụng một lần để chuyển đổi trong khung chat. Nếu tài khoản Google có quyền Orchestrator, bật tùy chọn thực thi Orchestrator trước khi áp dụng để Neon lập kế hoạch và GPT thực thi.
 - **Dịch vụ tùy chỉnh tương thích OpenAI** — Trong **Nhà cung cấp → Dịch vụ tùy chỉnh**, nhập tên và URL gốc API, chỉ nhập khóa API nếu dịch vụ yêu cầu xác thực (có thể để trống nếu không cần xác thực), chọn **Chat Completions** (mặc định) hoặc **Responses** (cổng cục bộ như Magpie hỗ trợ `http://127.0.0.1:3425/v1`). Lấy danh sách hoặc thêm ID mô hình thủ công; trong **Cài đặt mô hình** có thể kiểm tra văn bản/công cụ hoặc đặt cửa sổ ngữ cảnh (mặc định 8.192 token nếu không khai báo). Nếu có quyền Orchestrator, bạn cũng có thể bật riêng tùy chọn dùng mô hình từ dịch vụ tùy chỉnh làm mô hình thực thi và kiểm tra cửa sổ ngữ cảnh trong **Cài đặt mô hình**.

@@ -4382,7 +4382,25 @@
     "Waiting for approval to grant administrator access": "Jóváhagyásra vár a rendszergazdai jogosultság megadásához",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "Csendes tájékoztatásként elküldve (a következő körben érkezik meg az ügynök aktiválása nélkül)",
     "Conversation Telemetry": "Beszélgetési telemetria",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "Kapcsolja be a telemetriát a Beállításokban, mielőtt módosítja ennél a beszélgetésnél."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Kapcsolja be a telemetriát a Beállításokban, mielőtt módosítja ennél a beszélgetésnél.",
+    "Add & apply": "Hozzáadás és alkalmazás",
+    "Adding...": "Hozzáadás...",
+    "Applied": "Alkalmazva",
+    "Enable & apply": "Engedélyezés és alkalmazás",
+    "Edit in chat": "Szerkesztés a csevegésben",
+    "Open ↗": "Megnyitás ↗",
+    "Open System Settings ↗": "Rendszerbeállítások megnyitása ↗",
+    "Reopen ↗": "Újranyitás ↗",
+    "Settings ↗": "Beállítások ↗",
+    "Resume it to see its git changes.": "Folytassa a Git-változások megtekintéséhez.",
+    "Sign-in is currently unavailable.": "A bejelentkezés jelenleg nem érhető el.",
+    "Text viewer": "Szövegmegjelenítő",
+    "Image viewer": "Képmegjelenítő",
+    "Video player": "Videólejátszó",
+    "Audio player": "Hanglejátszó",
+    "HTML viewer": "HTML-megjelenítő",
+    "Toggle Virtual Machine": "Virtuális gép váltása",
+    "Workspace folder suggestions": "Munkaterület-mappajavaslatok"
   },
   "patterns": [
     {

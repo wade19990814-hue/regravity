@@ -5565,7 +5565,25 @@
     "Waiting for approval to grant administrator access": "Đang chờ phê duyệt để cấp quyền quản trị viên",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "Đã gửi để tham khảo mà không thông báo (sẽ chuyển vào lượt sau mà không kích hoạt tác nhân)",
     "Conversation Telemetry": "Dữ liệu đo từ xa của cuộc trò chuyện",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "Hãy bật tính năng đo từ xa trong Cài đặt trước khi thay đổi cho cuộc trò chuyện này."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Hãy bật tính năng đo từ xa trong Cài đặt trước khi thay đổi cho cuộc trò chuyện này.",
+    "Add & apply": "Thêm và áp dụng",
+    "Adding...": "Đang thêm...",
+    "Applied": "Đã áp dụng",
+    "Enable & apply": "Bật và áp dụng",
+    "Edit in chat": "Chỉnh sửa trong trò chuyện",
+    "Open ↗": "Mở ↗",
+    "Open System Settings ↗": "Mở Cài đặt hệ thống ↗",
+    "Reopen ↗": "Mở lại ↗",
+    "Settings ↗": "Cài đặt ↗",
+    "Resume it to see its git changes.": "Tiếp tục để xem các thay đổi Git.",
+    "Sign-in is currently unavailable.": "Hiện không thể đăng nhập.",
+    "Text viewer": "Trình xem văn bản",
+    "Image viewer": "Trình xem ảnh",
+    "Video player": "Trình phát video",
+    "Audio player": "Trình phát âm thanh",
+    "HTML viewer": "Trình xem HTML",
+    "Toggle Virtual Machine": "Bật/tắt máy ảo",
+    "Workspace folder suggestions": "Gợi ý thư mục không gian làm việc"
   },
   "inlineMessages": [
     {

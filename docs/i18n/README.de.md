@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub-Versionen"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Getestet mit Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Getestet mit Antigravity App 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT-Lizenz"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
 
 ### Anbieter und Modelle
 
-Öffnen Sie in Regravity **Anbieter und Modelle** und aktivieren Sie die Funktion für Antigravity 2.36.0 unter Windows x64:
+Öffnen Sie in Regravity **Anbieter und Modelle** und aktivieren Sie die Funktion für Antigravity 2.37.0 unter Windows x64:
 
 - **Google-Konten & ChatGPT-Abo** — Melden Sie sich im Standardbrowser an oder kopieren Sie den Link in einen anderen Browser auf diesem PC. Alle Google-Konten teilen sich lokale Projekte und Gesprächsverläufe. Wählen Sie unter **Modelle** gewünschte ChatGPT-Modelle und wenden Sie die Auswahl an. Für Planung mit Neon und Ausführung mit GPT aktivieren Sie vorab die Orchestrator-Option (erfordert Orchestrator-Zugriff im Google-Konto).
 - **Eigene OpenAI-kompatible Dienste** — Geben Sie unter **Anbieter → Eigene Dienste** Name und API-Basis-URL ein sowie einen API-Schlüssel, falls der Dienst eine Authentifizierung verlangt (für Dienste ohne Authentifizierung leer lassen), und wählen Sie **Chat Completions** (Standard) oder **Responses** (lokale Gateways wie Magpie funktionieren über Loopback-URLs wie `http://127.0.0.1:3425/v1`). Rufen Sie unter **Modelle** die Liste ab oder fügen Sie eine Modell-ID hinzu; unter **Modelleinstellungen** lassen sich Text-/Tool-Roundtrips testen und das Kontextfenster festlegen (leer = Anbieterwert, Standard 8.192 Token). Um Modelle eigener Dienste ebenfalls als Orchestrator-Executor zu nutzen, aktiviere vor dem Anwenden **Modelle eigener Dienste als Executor im Orchestrator zulassen** und prüfe das Kontextfenster in den **Modelleinstellungen** (erfordert Orchestrator-Zugriff im Google-Konto).

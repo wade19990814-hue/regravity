@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Baixar a versão mais recente do Regravity para Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versões no GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Testado com Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Testado com Antigravity App 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licença MIT"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@ Ative **Controle de esforço de raciocínio** (`思考强度滑块`) e aplique a
 
 ### Provedores e modelos
 
-Abra **Provedores e modelos** no Regravity e habilite o recurso para o Antigravity 2.36.0 no Windows x64:
+Abra **Provedores e modelos** no Regravity e habilite o recurso para o Antigravity 2.37.0 no Windows x64:
 
 - **Contas Google e assinatura ChatGPT** — Faça login pelo navegador padrão ou copie o link para outro navegador no mesmo PC; todas as contas Google compartilham projetos e histórico locais. Em **Modelos**, selecione os modelos ChatGPT desejados e aplique uma vez para alternar no chat. Para planejar com Neon e executar com GPT, habilite a opção de executor Orchestrator antes de aplicar (requer acesso ao Orchestrator na conta Google).
 - **Serviços personalizados compatíveis com OpenAI** — Em **Provedores → Serviços personalizados**, informe nome e URL base da API, além de uma chave API se o serviço exigir autenticação (deixe em branco para serviços sem autenticação), escolhendo **Chat Completions** (padrão) ou **Responses** (gateways locais como Magpie aceitam URLs loopback como `http://127.0.0.1:3425/v1`). Em **Modelos**, busque a lista ou adicione um ID exato; em **Configurações do modelo**, teste texto/ferramentas ou defina a janela de contexto (vazio usa o valor do provedor; padrão de 8.192 tokens). Para usar também modelos de serviços personalizados como executores do Orchestrator, habilite **Permitir que o Orchestrator use modelos de serviços personalizados como executores** antes de aplicar e confirme a janela de contexto em **Configurações do modelo** (requer acesso ao Orchestrator na conta Google).

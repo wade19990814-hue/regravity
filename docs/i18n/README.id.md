@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Unduh rilis stabil untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Rilis di GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Diuji dengan Antigravity 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Diuji dengan Antigravity 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Lisensi MIT"></a>
   </p>
   <p>
@@ -46,7 +46,7 @@ Pada model yang mendukungnya, penggeser muncul di atas informasi penggunaan dala
 
 ### Penyedia dan model
 
-Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.36.0 di Windows x64:
+Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.37.0 di Windows x64:
 
 - **Akun Google & langganan ChatGPT** — Masuk melalui peramban bawaan atau salin tautan ke peramban lain di komputer ini; semua akun Google berbagi proyek dan riwayat percakapan lokal. Pilih model ChatGPT di **Model** dan terapkan sekali untuk beralih di obrolan. Dengan akses Orchestrator di akun Google, aktifkan opsi eksekutor Orchestrator agar Neon merencanakan dan GPT mengeksekusi.
 - **Layanan khusus kompatibel OpenAI** — Di **Penyedia → Layanan kustom**, masukkan nama dan URL dasar API, serta kunci API jika layanan memerlukan autentikasi (biarkan kosong untuk layanan tanpa autentikasi), lalu pilih **Chat Completions** (bawaan) atau **Responses** (gateway lokal seperti Magpie dapat memakai `http://127.0.0.1:3425/v1`). Ambil daftar atau tambah ID model; di **Pengaturan model** Anda dapat menguji teks/alat atau mengatur jendela konteks (bawaan 8.192 token). Dengan akses Orchestrator, Anda juga dapat mengaktifkan model layanan kustom sebagai eksekutor secara terpisah dan memastikan jendela konteks di **Pengaturan model**.

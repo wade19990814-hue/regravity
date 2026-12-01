@@ -4403,7 +4403,25 @@
     "Waiting for approval to grant administrator access": "Menunggu persetujuan untuk memberikan akses administrator",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "Dikirim sebagai pemberitahuan senyap (diterima pada giliran berikutnya tanpa mengaktifkan agen)",
     "Conversation Telemetry": "Telemetri percakapan",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "Aktifkan telemetri di Pengaturan sebelum mengubahnya untuk percakapan ini."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Aktifkan telemetri di Pengaturan sebelum mengubahnya untuk percakapan ini.",
+    "Add & apply": "Tambahkan & terapkan",
+    "Adding...": "Menambahkan...",
+    "Applied": "Diterapkan",
+    "Enable & apply": "Aktifkan & terapkan",
+    "Edit in chat": "Edit di obrolan",
+    "Open ↗": "Buka ↗",
+    "Open System Settings ↗": "Buka Pengaturan Sistem ↗",
+    "Reopen ↗": "Buka lagi ↗",
+    "Settings ↗": "Pengaturan ↗",
+    "Resume it to see its git changes.": "Lanjutkan untuk melihat perubahan Git-nya.",
+    "Sign-in is currently unavailable.": "Login saat ini tidak tersedia.",
+    "Text viewer": "Penampil teks",
+    "Image viewer": "Penampil gambar",
+    "Video player": "Pemutar video",
+    "Audio player": "Pemutar audio",
+    "HTML viewer": "Penampil HTML",
+    "Toggle Virtual Machine": "Alihkan Mesin Virtual",
+    "Workspace folder suggestions": "Saran folder ruang kerja"
   },
   "patterns": [
     {

@@ -4346,7 +4346,25 @@
     "Waiting for approval to grant administrator access": "관리자 권한 부여 승인 대기 중",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "알림 없이 참고용으로 보냄(에이전트를 깨우지 않고 다음 턴에 전달)",
     "Conversation Telemetry": "대화 텔레메트리",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "이 대화의 텔레메트리를 변경하려면 먼저 설정에서 텔레메트리를 켜세요."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "이 대화의 텔레메트리를 변경하려면 먼저 설정에서 텔레메트리를 켜세요.",
+    "Add & apply": "추가 및 적용",
+    "Adding...": "추가 중...",
+    "Applied": "적용됨",
+    "Enable & apply": "사용 및 적용",
+    "Edit in chat": "채팅에서 편집",
+    "Open ↗": "열기 ↗",
+    "Open System Settings ↗": "시스템 설정 열기 ↗",
+    "Reopen ↗": "다시 열기 ↗",
+    "Settings ↗": "설정 ↗",
+    "Resume it to see its git changes.": "Git 변경 사항을 보려면 재개하세요.",
+    "Sign-in is currently unavailable.": "현재 로그인할 수 없습니다.",
+    "Text viewer": "텍스트 뷰어",
+    "Image viewer": "이미지 뷰어",
+    "Video player": "동영상 플레이어",
+    "Audio player": "오디오 플레이어",
+    "HTML viewer": "HTML 뷰어",
+    "Toggle Virtual Machine": "가상 머신 전환",
+    "Workspace folder suggestions": "작업 영역 폴더 추천"
   },
   "patterns": [
     {

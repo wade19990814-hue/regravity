@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="下載最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 版本記錄"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="已驗證適用 Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="已驗證適用 Antigravity App 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT 授權條款"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@
 
 ### 供應商與模型
 
-在 Regravity 中開啟 **供應商與模型**，即可為 Windows x64 版 Antigravity 2.36.0 啟用此功能：
+在 Regravity 中開啟 **供應商與模型**，即可為 Windows x64 版 Antigravity 2.37.0 啟用此功能：
 
 - **Google 多帳號與 ChatGPT 訂閱** — 新增帳號時可在預設瀏覽器登入，或複製連結至本機其他瀏覽器；所有 Google 帳號共用本機原有的專案與對話紀錄。在 **模型** 中勾選訂閱模型並套用重啟後，即可在聊天選單切換。若 Google 帳號具備 Orchestrator 權限，可在套用前勾選允許 Orchestrator 使用 ChatGPT 訂閱模型，以 Neon 規劃、GPT 執行。
 - **自訂 OpenAI 相容服務** — 在 **供應商 → 自訂服務** 填寫名稱與 API 位址，服務需要驗證時再填寫金鑰（免驗證服務可留空），選擇 **Chat Completions**（預設）或 **Responses**（本機閘道如 Magpie 可使用 `http://127.0.0.1:3425/v1`）。在 **模型** 頁取得清單或手動加入模型 ID，跨服務多選並一次套用；在 **模型設定** 可測試文字與工具回傳，或覆寫上下文長度（留空採服務回報值，未回報預設 8,192 tokens）。若需將自訂服務模型也作為 Orchestrator 執行模型，可在套用前獨立勾選 **允許 Orchestrator 使用自訂服務模型執行任務** 並於 **模型設定** 確認上下文長度（需 Google 帳號具備 Orchestrator 權限）。

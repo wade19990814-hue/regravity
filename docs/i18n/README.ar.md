@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="تنزيل الإصدار المستقر لنظام Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="الإصدارات على GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="تم اختباره مع Antigravity 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="تم اختباره مع Antigravity 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="ترخيص MIT"></a>
   </p>
   <p>
@@ -49,7 +49,7 @@
 
 ### المزوّدون والنماذج
 
-افتح **المزوّدون والنماذج** في Regravity وفعّل الميزة لـ Antigravity 2.36.0 على Windows x64:
+افتح **المزوّدون والنماذج** في Regravity وفعّل الميزة لـ Antigravity 2.37.0 على Windows x64:
 
 - **حسابات Google واشتراك ChatGPT** — سجّل الدخول عبر المتصفح الافتراضي أو انسخ الرابط إلى متصفح آخر على الجهاز؛ تشترك جميع حسابات Google في المشاريع المحلية وسجل المحادثات. حدّد نماذج ChatGPT في **النماذج** وطبّقها مرة واحدة للتبديل بينها في الدردشة، ويمكن تفعيل تنفيذ Orchestrator عبر GPT مع التخطيط بـ Neon لمن يملك صلاحية Orchestrator.
 - **خدمات مخصصة متوافقة مع OpenAI** — من **المزوّدون ← الخدمات المخصصة** أدخل الاسم وعنوان API الأساسي، وأضف مفتاح API فقط إذا كانت الخدمة تتطلب مصادقة (يمكن تركه فارغًا للخدمات دون مصادقة)، واختر **Chat Completions** (افتراضي) أو **Responses** (تدعم البوابات المحلية مثل Magpie عناوين مثل `http://127.0.0.1:3425/v1`). اجلب القائمة أو أضف معرّف النموذج يدويًا، ويمكن من **إعدادات النموذج** اختبار النص والأدوات أو ضبط نافذة السياق (8,192 رمزًا افتراضيًا). ولمن يملك صلاحية Orchestrator يمكن أيضًا تفعيل خيار استخدام نماذج الخدمات المخصصة للتنفيذ في Orchestrator بشكل مستقل مع التأكد من نافذة السياق في **إعدادات النموذج**.

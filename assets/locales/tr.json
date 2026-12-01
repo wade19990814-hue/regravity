@@ -5560,7 +5560,25 @@
     "Waiting for approval to grant administrator access": "Yönetici erişimi vermek için onay bekleniyor",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "Sessiz bilgilendirme olarak gönderildi (ajan etkinleştirilmeden sonraki turda iletilir)",
     "Conversation Telemetry": "Sohbet telemetrisi",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "Bu sohbetin telemetrisini değiştirmeden önce Ayarlar'da telemetriyi açın."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "Bu sohbetin telemetrisini değiştirmeden önce Ayarlar'da telemetriyi açın.",
+    "Add & apply": "Ekle ve uygula",
+    "Adding...": "Ekleniyor...",
+    "Applied": "Uygulandı",
+    "Enable & apply": "Etkinleştir ve uygula",
+    "Edit in chat": "Sohbette düzenle",
+    "Open ↗": "Aç ↗",
+    "Open System Settings ↗": "Sistem Ayarlarını Aç ↗",
+    "Reopen ↗": "Yeniden aç ↗",
+    "Settings ↗": "Ayarlar ↗",
+    "Resume it to see its git changes.": "Git değişikliklerini görmek için devam ettirin.",
+    "Sign-in is currently unavailable.": "Oturum açma şu anda kullanılamıyor.",
+    "Text viewer": "Metin görüntüleyici",
+    "Image viewer": "Görüntü görüntüleyici",
+    "Video player": "Video oynatıcı",
+    "Audio player": "Ses oynatıcı",
+    "HTML viewer": "HTML görüntüleyici",
+    "Toggle Virtual Machine": "Sanal makineyi değiştir",
+    "Workspace folder suggestions": "Çalışma alanı klasör önerileri"
   },
   "inlineMessages": [
     {

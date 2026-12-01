@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Descargar la última versión de Regravity para Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versiones en GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Probado con Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Probado con Antigravity App 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licencia MIT"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@ Activa **Control de nivel de razonamiento** (`思考强度滑块`) y aplica los 
 
 ### Proveedores y modelos
 
-Abre **Proveedores y modelos** en Regravity y actívalo para Antigravity 2.36.0 en Windows x64:
+Abre **Proveedores y modelos** en Regravity y actívalo para Antigravity 2.37.0 en Windows x64:
 
 - **Cuentas de Google y suscripción de ChatGPT** — Inicia sesión en el navegador predeterminado o copia el enlace a otro navegador del equipo; todas las cuentas de Google comparten los proyectos y el historial local. En **Modelos**, selecciona los modelos de ChatGPT y aplícalos una vez para alternarlos en el chat. Para planificar con Neon y ejecutar con GPT, activa la opción de ejecutor Orchestrator antes de aplicar (requiere acceso a Orchestrator en tu cuenta de Google).
 - **Servicios personalizados compatibles con OpenAI** — En **Proveedores → Servicios personalizados**, introduce nombre y URL base API, y añade una clave API solo si el servicio requiere autenticación (déjala en blanco para servicios sin autenticación); elige **Chat Completions** (predeterminado) o **Responses** (las pasarelas locales como Magpie admiten URLs locales como `http://127.0.0.1:3425/v1`). En **Modelos** obtén la lista o añade un ID exacto y selecciona chips entre servicios; en **Ajustes del modelo** puedes probar texto y herramientas o definir la ventana de contexto (vacío usa el valor del proveedor; 8.192 tokens por defecto). Para usar también modelos de servicios personalizados como ejecutores de Orchestrator, activa **Permitir que Orchestrator use modelos de servicios personalizados como ejecutores** antes de aplicar y confirma la ventana de contexto en **Ajustes del modelo** (requiere acceso a Orchestrator en tu cuenta de Google).

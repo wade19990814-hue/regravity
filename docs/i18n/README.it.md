@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Scarica la versione stabile per Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versioni su GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Testato con Antigravity 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Testato con Antigravity 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licenza MIT"></a>
   </p>
   <p>
@@ -49,7 +49,7 @@ Nei modelli compatibili il cursore compare sopra la voce relativa all’utilizzo
 
 ### Fornitori e modelli
 
-Apri **Fornitori e modelli** in Regravity e attiva la funzione per Antigravity 2.36.0 su Windows x64:
+Apri **Fornitori e modelli** in Regravity e attiva la funzione per Antigravity 2.37.0 su Windows x64:
 
 - **Account Google e abbonamento ChatGPT** — Accedi dal browser predefinito o copia il link in un altro browser su questo PC; tutti gli account Google condividono progetti e cronologia locali. In **Modelli**, seleziona i modelli ChatGPT e applica una volta per cambiarli in chat. Con accesso Orchestrator sul tuo account Google puoi abilitare l’esecuzione GPT (pianificazione con Neon, esecuzione con GPT).
 - **Servizi personalizzati compatibili con OpenAI** — In **Fornitori → Servizi personalizzati**, inserisci nome e URL base API, e aggiungi una chiave API solo se il servizio richiede autenticazione (lascia vuoto senza autenticazione), scegliendo **Chat Completions** (predefinito) o **Responses** (gateway locali come Magpie supportano URL come `http://127.0.0.1:3425/v1`). Recupera l’elenco o aggiungi un ID modello; in **Impostazioni modello** puoi testare testo/strumenti e impostare la finestra di contesto (predefinita 8.192 token). Con accesso Orchestrator puoi anche attivare separatamente **Consenti a Orchestrator di usare i modelli dei servizi personalizzati come esecutori** prima di applicare e confermare la finestra di contesto in **Impostazioni modello**.

@@ -4346,7 +4346,25 @@
     "Waiting for approval to grant administrator access": "管理者権限の付与を承認待ち",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "通知なしの参考情報として送信済み（エージェントを起動せず、次のターンで配信）",
     "Conversation Telemetry": "会話のテレメトリ",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "この会話のテレメトリを変更するには、先に設定でテレメトリを有効にしてください。"
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "この会話のテレメトリを変更するには、先に設定でテレメトリを有効にしてください。",
+    "Add & apply": "追加して適用",
+    "Adding...": "追加中...",
+    "Applied": "適用済み",
+    "Enable & apply": "有効にして適用",
+    "Edit in chat": "チャットで編集",
+    "Open ↗": "開く ↗",
+    "Open System Settings ↗": "システム設定を開く ↗",
+    "Reopen ↗": "再度開く ↗",
+    "Settings ↗": "設定 ↗",
+    "Resume it to see its git changes.": "再開すると Git の変更を確認できます。",
+    "Sign-in is currently unavailable.": "現在サインインは利用できません。",
+    "Text viewer": "テキストビューアー",
+    "Image viewer": "画像ビューアー",
+    "Video player": "動画プレーヤー",
+    "Audio player": "音声プレーヤー",
+    "HTML viewer": "HTML ビューアー",
+    "Toggle Virtual Machine": "仮想マシンを切り替え",
+    "Workspace folder suggestions": "ワークスペースフォルダの候補"
   },
   "patterns": [
     {

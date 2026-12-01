@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Изтегляне на стабилната версия за Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Издания в GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Тествано с Antigravity 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Тествано с Antigravity 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Лиценз MIT"></a>
   </p>
   <p>
@@ -46,7 +46,7 @@
 
 ### Доставчици и модели
 
-Отворете **Доставчици и модели** в Regravity и включете функцията за Antigravity 2.36.0 под Windows x64:
+Отворете **Доставчици и модели** в Regravity и включете функцията за Antigravity 2.37.0 под Windows x64:
 
 - **Google акаунти и абонамент за ChatGPT** — Влезте през браузъра по подразбиране или копирайте връзката в друг браузър на компютъра; всички Google акаунти споделят локалните проекти и историята на разговорите. Изберете модели на ChatGPT в **Модели** и приложете веднъж за смяна в чата. При достъп до Orchestrator можете да включите изпълнение с GPT (планиране с Neon, изпълнение с GPT).
 - **Персонализирани OpenAI-съвместими услуги** — В **Доставчици → Персонализирани услуги** въведете име и базов API URL, а ключ добавете само ако услугата изисква удостоверяване (оставете празно без удостоверяване), и изберете **Chat Completions** (по подразбиране) или **Responses** (локални шлюзове като Magpie поддържат напр. `http://127.0.0.1:3425/v1`). Извлечете списъка или добавете ID на модел; в **Настройки на модела** можете да тествате текст/инструменти и да зададете контекстен прозорец (8 192 токена по подразбиране). При достъп до Orchestrator можете отделно да разрешите и моделите от персонализирани услуги като изпълнители, като проверите контекстния прозорец в **Настройки на модела**.

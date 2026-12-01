@@ -4370,7 +4370,25 @@
     "Waiting for approval to grant administrator access": "بانتظار الموافقة على منح صلاحيات المسؤول",
     "Sent as a quiet FYI (delivered on next turn without waking agent)": "أُرسلت للإحاطة بصمت (تصل في الجولة التالية دون تنشيط الوكيل)",
     "Conversation Telemetry": "بيانات القياس عن بُعد للمحادثة",
-    "Enable telemetry in Settings before changing per-conversation telemetry.": "فعّل القياس عن بُعد في الإعدادات قبل تغييره لهذه المحادثة."
+    "Enable telemetry in Settings before changing per-conversation telemetry.": "فعّل القياس عن بُعد في الإعدادات قبل تغييره لهذه المحادثة.",
+    "Add & apply": "إضافة وتطبيق",
+    "Adding...": "جارٍ الإضافة...",
+    "Applied": "تم التطبيق",
+    "Enable & apply": "تفعيل وتطبيق",
+    "Edit in chat": "تعديل في المحادثة",
+    "Open ↗": "فتح ↗",
+    "Open System Settings ↗": "فتح إعدادات النظام ↗",
+    "Reopen ↗": "إعادة فتح ↗",
+    "Settings ↗": "الإعدادات ↗",
+    "Resume it to see its git changes.": "استأنفه لعرض تغييرات Git الخاصة به.",
+    "Sign-in is currently unavailable.": "تسجيل الدخول غير متاح حاليًا.",
+    "Text viewer": "عارض النصوص",
+    "Image viewer": "عارض الصور",
+    "Video player": "مشغّل الفيديو",
+    "Audio player": "مشغّل الصوت",
+    "HTML viewer": "عارض HTML",
+    "Toggle Virtual Machine": "تبديل الجهاز الافتراضي",
+    "Workspace folder suggestions": "اقتراحات مجلدات مساحة العمل"
   },
   "patterns": [
     {

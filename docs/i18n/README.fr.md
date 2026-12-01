@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Télécharger la dernière version de Regravity pour Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versions sur GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="Testé avec Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Testé avec Antigravity App 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licence MIT"></a>
   </p>
   <p>
@@ -93,7 +93,7 @@ Activez **Curseur d’effort de raisonnement** (`思考强度滑块`) et appliqu
 
 ### Fournisseurs et modèles
 
-Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour Antigravity 2.36.0 sous Windows x64 :
+Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour Antigravity 2.37.0 sous Windows x64 :
 
 - **Comptes Google et abonnement ChatGPT** — Connectez-vous via le navigateur par défaut ou copiez le lien vers un autre navigateur de cet ordinateur ; tous les comptes Google partagent les projets et l’historique locaux. Dans **Modèles**, cochez les modèles ChatGPT souhaités et appliquez une fois pour les choisir dans le chat. Pour planifier avec Neon et exécuter avec GPT, activez l’option d’exécuteur Orchestrator avant d’appliquer (nécessite l’accès Orchestrator sur votre compte Google).
 - **Services personnalisés compatibles OpenAI** — Dans **Fournisseurs → Services personnalisés**, saisissez le nom et l’URL de base API, ainsi qu’une clé API uniquement si le service exige une authentification (laissez vide sans authentification), puis choisissez **Chat Completions** (par défaut) ou **Responses** (les passerelles locales comme Magpie acceptent une URL locale telle que `http://127.0.0.1:3425/v1`). Dans **Modèles**, récupérez la liste ou ajoutez un ID exact ; dans **Réglages du modèle**, testez le texte et les outils ou définissez la fenêtre de contexte (vide = valeur du fournisseur, 8 192 jetons par défaut). Pour utiliser aussi des modèles de services personnalisés comme exécuteurs Orchestrator, activez **Autoriser Orchestrator à utiliser les modèles des services personnalisés comme exécuteurs** avant d’appliquer et vérifiez la fenêtre de contexte dans **Réglages du modèle** (nécessite l’accès Orchestrator sur votre compte Google).

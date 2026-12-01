@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 发布记录"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.36.0_tested-18181B?style=flat" alt="已验证适配 Antigravity App 2.36.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="已验证适配 Antigravity App 2.37.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT 许可证"></a>
   </p>
   <p>
@@ -90,7 +90,7 @@
 
 ### 供应商和模型
 
-在 Regravity 中打开 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.36.0 启用该功能：
+在 Regravity 中打开 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.37.0 启用该功能：
 
 - **Google 多账号与 ChatGPT 订阅** — 添加账号时可用默认浏览器登录，或复制链接到本机其他浏览器；所有 Google 账号共用本机原有的项目与对话记录。在 **模型** 中勾选订阅模型并应用重启后，即可在聊天菜单随时切换。如需 Neon 规划、GPT 执行，请在应用前勾选 **允许 Orchestrator 使用 ChatGPT 订阅模型执行任务**（需当前 Google 账号具备 Orchestrator 权限）。
 - **自定义 OpenAI 兼容服务** — 在 **供应商 → 自定义服务** 填写名称和 API 地址，服务要求鉴权时再填写密钥（免鉴权服务可留空），协议默认 **Chat Completions**，也可选 **Responses**（本机网关支持回环地址，如 Magpie 的 `http://127.0.0.1:3425/v1`）。在 **模型** 页获取列表或手动添加模型 ID，跨服务多选标签并一次应用即可在聊天切换；在 **模型设置** 中可测试文本与工具回传，或自定义上下文长度（留空采用服务报告值，未报告时默认 8,192 tokens）。如需将自定义服务模型也用作 Orchestrator 执行模型，可在应用前独立勾选 **允许 Orchestrator 使用自定义服务模型执行任务**，并在 **模型设置** 中确认上下文长度（需当前 Google 账号具备 Orchestrator 权限）。
