@@ -73,6 +73,12 @@
       <span data-testid="menu-option-description"><span id="slash-description">Run until the specified goal is completely finished.</span></span>
     </div>
   </div>
+  <div data-project-name="true"><span id="user-project">Review</span></div>
+  <div data-testid="sidebar-conversation-title" id="user-conversation">General</div>
+  <div data-testid="automation-name" id="user-automation-name">Archive</div>
+  <p data-testid="automation-instructions-text" id="user-automation-body">Open</p>
+  <div data-testid="model-selector-custom-item"><span class="truncate" id="user-custom-model">Run</span></div>
+  <div data-testid="orchestrator-picker-row"><span class="truncate" id="user-orchestrator-row">Open</span></div>
   <script>
     const byId = id => document.getElementById(id);
     const text = id => byId(id).textContent;
@@ -128,7 +134,10 @@
         'model-in-response': 'Gemini 4 Neon Extra High',
         'new-action': '新建', 'new-model-badge': '新上线', 'plain-new-model-badge': '新上线',
         'leaving-model': '即将下线',
-        'slash-name': 'goal', 'slash-description': '持续执行，直到指定目标完全达成。'
+        'slash-name': 'goal', 'slash-description': '持续执行，直到指定目标完全达成。',
+        'user-project': 'Review', 'user-conversation': 'General',
+        'user-automation-name': 'Archive', 'user-automation-body': 'Open',
+        'user-custom-model': 'Run', 'user-orchestrator-row': 'Open'
       })) check(id, text(id), expected);
       const credits = text('credits');
       check('translated credit threshold', credits.includes('at least'), false);

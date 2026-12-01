@@ -326,7 +326,10 @@ const setupMessages = {
     "Canceling…": "Wird abgebrochen…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Melde dich in Antigravity mit einem neuen Konto an. Es wird automatisch gespeichert.",
     "Google account removed": "Google-Konto entfernt",
-    "Operation canceled": "Vorgang abgebrochen"
+    "Operation canceled": "Vorgang abgebrochen",
+    "Context recovery after compaction": "Kontextwiederherstellung nach Komprimierung",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Wichtige Ziele und aktive Dateien nach einer Kontextkomprimierung automatisch per Hook wiederherstellen (ohne Client-Patch oder Neustart).",
+    " · Context recovery after compaction: ": " · Kontextwiederherstellung: "
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -655,7 +658,10 @@ const setupMessages = {
     "Canceling…": "Cancelando…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Inicia sesión en una cuenta nueva en Antigravity. Se guardará automáticamente.",
     "Google account removed": "Cuenta de Google eliminada",
-    "Operation canceled": "Operación cancelada"
+    "Operation canceled": "Operación cancelada",
+    "Context recovery after compaction": "Recuperación de contexto tras compactación",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Restaura automáticamente los objetivos clave y los archivos activos tras la compactación del contexto mediante un hook (sin parchear el cliente ni reiniciar).",
+    " · Context recovery after compaction: ": " · Recuperación de contexto: "
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -984,7 +990,10 @@ const setupMessages = {
     "Canceling…": "Annulation…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Connectez-vous à un nouveau compte dans Antigravity. Il sera enregistré automatiquement.",
     "Google account removed": "Compte Google supprimé",
-    "Operation canceled": "Opération annulée"
+    "Operation canceled": "Opération annulée",
+    "Context recovery after compaction": "Restauration du contexte après compaction",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Restaure automatiquement les objectifs clés et les fichiers actifs après une compaction du contexte via un hook (sans patch ni redémarrage).",
+    " · Context recovery after compaction: ": " · Restauration du contexte : "
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -1313,7 +1322,10 @@ const setupMessages = {
     "Canceling…": "キャンセルしています…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Antigravity で新しいアカウントにログインしてください。自動的に保存されます。",
     "Google account removed": "Google アカウントを削除しました",
-    "Operation canceled": "操作をキャンセルしました"
+    "Operation canceled": "操作をキャンセルしました",
+    "Context recovery after compaction": "圧縮後のコンテキスト自動復元",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "コンテキスト圧縮後にフックで主要な目的と作業中のファイルを自動復元します（クライアント改変・再起動不要）。",
+    " · Context recovery after compaction: ": " · コンテキスト自動復元: "
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -1642,7 +1654,10 @@ const setupMessages = {
     "Canceling…": "취소하는 중…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Antigravity에서 새 계정으로 로그인하세요. 자동으로 저장됩니다.",
     "Google account removed": "Google 계정이 제거되었습니다",
-    "Operation canceled": "작업이 취소되었습니다"
+    "Operation canceled": "작업이 취소되었습니다",
+    "Context recovery after compaction": "압축 후 컨텍스트 자동 복구",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "컨텍스트 압축 후 훅을 통해 핵심 목표와 작업 파일을 자동으로 복구합니다(클라이언트 패치 및 재시작 불필요).",
+    " · Context recovery after compaction: ": " · 컨텍스트 자동 복구: "
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -1971,7 +1986,10 @@ const setupMessages = {
     "Canceling…": "Cancelando…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Entre em uma nova conta no Antigravity. Ela será salva automaticamente.",
     "Google account removed": "Conta do Google removida",
-    "Operation canceled": "Operação cancelada"
+    "Operation canceled": "Operação cancelada",
+    "Context recovery after compaction": "Recuperação de contexto após compactação",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Restaura automaticamente os objetivos principais e arquivos ativos após a compactação de contexto via hook (sem patch ou reinício).",
+    " · Context recovery after compaction: ": " · Recuperação de contexto: "
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -2300,7 +2318,10 @@ const setupMessages = {
     "Canceling…": "Отмена…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Войдите в новый аккаунт в Antigravity. Он сохранится автоматически.",
     "Google account removed": "Аккаунт Google удалён",
-    "Operation canceled": "Операция отменена"
+    "Operation canceled": "Операция отменена",
+    "Context recovery after compaction": "Восстановление контекста после сжатия",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Автоматически восстанавливает ключевые цели и активные файлы после сжатия контекста через хук (без патча и перезапуска).",
+    " · Context recovery after compaction: ": " · Восстановление контекста: "
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -2629,7 +2650,10 @@ const setupMessages = {
     "Canceling…": "İptal ediliyor…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Antigravity’de yeni bir hesapla oturum açın. Otomatik olarak kaydedilecektir.",
     "Google account removed": "Google hesabı kaldırıldı",
-    "Operation canceled": "İşlem iptal edildi"
+    "Operation canceled": "İşlem iptal edildi",
+    "Context recovery after compaction": "Sıkıştırma sonrası bağlam kurtarma",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Bağlam sıkıştırmasından sonra temel hedefleri ve etkin dosyaları bir kanca ile otomatik geri yükler (istemci yaması veya yeniden başlatma gerekmez).",
+    " · Context recovery after compaction: ": " · Bağlam kurtarma: "
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -2958,7 +2982,10 @@ const setupMessages = {
     "Canceling…": "Đang hủy…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Hãy đăng nhập tài khoản mới trong Antigravity. Tài khoản sẽ được lưu tự động.",
     "Google account removed": "Đã xóa tài khoản Google",
-    "Operation canceled": "Đã hủy thao tác"
+    "Operation canceled": "Đã hủy thao tác",
+    "Context recovery after compaction": "Khôi phục ngữ cảnh sau khi nén",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Tự động khôi phục mục tiêu chính và tệp đang làm việc sau khi nén ngữ cảnh bằng hook (không cần vá ứng dụng hay khởi động lại).",
+    " · Context recovery after compaction: ": " · Khôi phục ngữ cảnh: "
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -3287,7 +3314,10 @@ const setupMessages = {
     "Canceling…": "正在取消…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "請在 Antigravity 中登入新帳號，登入完成後將自動儲存。",
     "Google account removed": "已移除 Google 帳號",
-    "Operation canceled": "已取消操作"
+    "Operation canceled": "已取消操作",
+    "Context recovery after compaction": "壓縮後自動恢復上下文",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "長對話發生上下文壓縮後，透過掛鉤自動回注關鍵需求與檔案上下文（無需修改用戶端，立即生效）。",
+    " · Context recovery after compaction: ": " · 上下文自動恢復："
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -3616,7 +3646,10 @@ const setupMessages = {
     "Canceling…": "Annullamento…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Accedi a un nuovo account in Antigravity. Verrà salvato automaticamente.",
     "Google account removed": "Account Google rimosso",
-    "Operation canceled": "Operazione annullata"
+    "Operation canceled": "Operazione annullata",
+    "Context recovery after compaction": "Ripristino contesto dopo compattazione",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Ripristina automaticamente gli obiettivi principali e i file attivi dopo la compattazione del contesto tramite hook (senza patch né riavvio).",
+    " · Context recovery after compaction: ": " · Ripristino contesto: "
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -3945,7 +3978,10 @@ const setupMessages = {
     "Canceling…": "جارٍ الإلغاء…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "سجّل الدخول إلى حساب جديد في Antigravity. سيُحفظ تلقائيًا.",
     "Google account removed": "تمت إزالة حساب Google",
-    "Operation canceled": "تم إلغاء العملية"
+    "Operation canceled": "تم إلغاء العملية",
+    "Context recovery after compaction": "استعادة السياق بعد الضغط",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "استعادة الأهداف الرئيسية والملفات النشطة تلقائيًا بعد ضغط السياق عبر خطاف (دون تعديل التطبيق أو إعادة تشغيله).",
+    " · Context recovery after compaction: ": " · استعادة السياق: "
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -4274,7 +4310,10 @@ const setupMessages = {
     "Canceling…": "Membatalkan…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Masuk ke akun baru di Antigravity. Akun akan disimpan otomatis.",
     "Google account removed": "Akun Google dihapus",
-    "Operation canceled": "Operasi dibatalkan"
+    "Operation canceled": "Operasi dibatalkan",
+    "Context recovery after compaction": "Pemulihan konteks setelah pemadatan",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Memulihkan tujuan utama dan berkas aktif secara otomatis setelah pemadatan konteks melalui hook (tanpa patch atau mulai ulang).",
+    " · Context recovery after compaction: ": " · Pemulihan konteks: "
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -4603,7 +4642,10 @@ const setupMessages = {
     "Canceling…": "Anulowanie…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Zaloguj się na nowe konto w Antigravity. Zostanie zapisane automatycznie.",
     "Google account removed": "Usunięto konto Google",
-    "Operation canceled": "Operacja anulowana"
+    "Operation canceled": "Operacja anulowana",
+    "Context recovery after compaction": "Przywracanie kontekstu po kompresji",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Automatycznie przywraca kluczowe cele i aktywne pliki po kompresji kontekstu za pomocą hooka (bez łatania klienta ani restartu).",
+    " · Context recovery after compaction: ": " · Przywracanie kontekstu: "
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -4932,7 +4974,10 @@ const setupMessages = {
     "Canceling…": "Rušení…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Přihlaste se v Antigravity k novému účtu. Uloží se automaticky.",
     "Google account removed": "Účet Google odebrán",
-    "Operation canceled": "Operace zrušena"
+    "Operation canceled": "Operace zrušena",
+    "Context recovery after compaction": "Obnovení kontextu po komprimaci",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Automaticky obnoví hlavní cíle a aktivní soubory po komprimaci kontextu pomocí hooku (bez úpravy klienta či restartu).",
+    " · Context recovery after compaction: ": " · Obnovení kontextu: "
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -5261,7 +5306,10 @@ const setupMessages = {
     "Canceling…": "Megszakítás…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Jelentkezzen be egy új fiókba az Antigravityben. Automatikusan mentésre kerül.",
     "Google account removed": "Google-fiók eltávolítva",
-    "Operation canceled": "Művelet megszakítva"
+    "Operation canceled": "Művelet megszakítva",
+    "Context recovery after compaction": "Kontextus-helyreállítás tömörítés után",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "A kontextus tömörítése után automatikusan visszaállítja a fő célokat és aktív fájlokat egy hook segítségével (kliensmódosítás és újraindítás nélkül).",
+    " · Context recovery after compaction: ": " · Kontextus-helyreállítás: "
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -5590,6 +5638,9 @@ const setupMessages = {
     "Canceling…": "Отказ…",
     "Sign in to a new account in Antigravity. It will be saved automatically.": "Влезте в нов профил в Antigravity. Той ще бъде запазен автоматично.",
     "Google account removed": "Профилът в Google е премахнат",
-    "Operation canceled": "Операцията е отменена"
+    "Operation canceled": "Операцията е отменена",
+    "Context recovery after compaction": "Възстановяване на контекста след свиване",
+    "Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).": "Автоматично възстановява основните цели и активните файлове след свиване на контекста чрез hook (без модификация или рестартиране).",
+    " · Context recovery after compaction: ": " · Възстановяване на контекста: "
   }
 };

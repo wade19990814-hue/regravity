@@ -56,54 +56,208 @@ async function test() {
             };
             return require(module);
         });
-        const event = {local: true};
+        const event = { local: true };
         const handle = handlers.get('regravity:session-metrics');
         const quota = handlers.get('regravity:model-quota');
-        let calls = 0;
-        let reply;
-        const session = { fetch(url, options) {
-            calls++;
-            assert.equal(url, origin + '/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary');
-            assert.equal(options.method, 'POST');
-            assert.equal(options.headers['x-codeium-csrf-token'], 'fixture');
-            return new Promise(resolve => { reply = resolve; });
-        } };
-        const hub = {local: true, senderFrame: {url: origin + '/c/example'}, sender: {session}};
-        assert.equal(await quota({...hub, local: false}), null);
-        assert.equal(await quota({...hub, senderFrame: {url: 'https://example.org/'}}), null);
-        assert.equal(calls, 0);
+
+        // 1. Quota security, deduplication, retired Argon filtering, and GetUserStatus enrichment.
+        const calls = { summary: 0, status: 0 };
+        let replySummary;
+        let replyStatus;
+        const quotaSession = {
+            fetch(url, options) {
+                assert.equal(options.method, 'POST');
+                assert.equal(options.headers['x-codeium-csrf-token'], 'fixture');
+                if (url === origin + '/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary') {
+                    calls.summary++;
+                    return new Promise(resolve => { replySummary = resolve; });
+                }
+                if (url === origin + '/exa.language_server_pb.LanguageServerService/GetUserStatus') {
+                    calls.status++;
+                    return new Promise(resolve => { replyStatus = resolve; });
+                }
+                throw new Error('Unexpected URL: ' + url);
+            },
+        };
+        const hub = { local: true, senderFrame: { url: origin + '/c/example' }, sender: { session: quotaSession } };
+        assert.equal(await quota({ ...hub, local: false }), null);
+        assert.equal(await quota({ ...hub, senderFrame: { url: 'https://example.org/' } }), null);
+        assert.equal(calls.summary, 0);
+        assert.equal(calls.status, 0);
+
         const first = quota(hub);
         const concurrent = quota(hub);
-        assert.equal(calls, 1);
-        reply({ok: true, json: async () => ({response: {groups: [{displayName: 'Gemini', buckets: [
-            {window: '5h', remainingFraction: 0, resetTime: '2026-11-25T12:00:00Z'},
-            {window: 'weekly'}, {disabled: true, remainingFraction: 1},
-        ]}]}})});
-        const groups = await first;
-        assert.deepEqual(groups, await concurrent);
-        assert.equal(groups[0].name, 'Gemini');
-        assert.deepEqual(groups[0].buckets.map(bucket => bucket.fraction), [0, null, null]);
-        assert.equal(groups[0].buckets[0].reset, '2026-11-25T12:00:00Z');
-        const failed = quota(hub);
-        reply({ok: false});
-        assert.equal(await failed, null);
-        const empty = quota(hub);
-        reply({ok: true, json: async () => ({response: {}})});
-        assert.deepEqual(await empty, []);
-        assert.deepEqual(await handle(event, id), {
-            used: 1600, limit: 10000, speed: 192, cacheRate: 0.5, firstToken: 1.25,
+        assert.equal(calls.summary, 1);
+        assert.equal(calls.status, 1);
+        replySummary({
+            ok: true,
+            json: async () => ({
+                response: {
+                    groups: [
+                        {
+                            displayName: 'Legacy Argon',
+                            buckets: [
+                                { bucketId: 'argon:5h', window: '5h', remainingFraction: 0.2 },
+                                { bucketId: 'argon:weekly', window: 'weekly', remainingFraction: 0.3 },
+                            ],
+                        },
+                        {
+                            displayName: 'Gemini',
+                            description: 'Models within this group: Gemini 4 Neon, Gemini 4 Argon',
+                            buckets: [
+                                { bucketId: 'gemini-argon-v1-5h', window: '5h', remainingFraction: 0.1 },
+                                { bucketId: 'gemini:5h', window: '5h', remainingFraction: 0, resetTime: '2026-11-25T12:00:00Z' },
+                                { bucketId: 'gemini:weekly', window: 'weekly' },
+                                { disabled: true, remainingFraction: 1 },
+                            ],
+                        },
+                    ],
+                },
+            }),
         });
-        assert.equal(await handle({local: false}, id), null);
+        replyStatus({
+            ok: true,
+            json: async () => ({
+                userStatus: {
+                    cascadeModelConfigData: {
+                        clientModelConfigs: [
+                            {
+                                label: 'Gemini 4 Neon',
+                                modelOrAlias: { model: 'gemini-4-neon', alias: 'neon' },
+                                quotaInfo: { remainingFraction: 0.75, resetTime: '2026-11-25T15:00:00Z' },
+                            },
+                        ],
+                    },
+                },
+            }),
+        });
+        const quotaData = await first;
+        assert.deepEqual(quotaData, await concurrent);
+        assert.equal(quotaData.groups.length, 1);
+        assert.equal(quotaData.groups[0].name, 'Gemini');
+        assert.deepEqual(quotaData.groups[0].modelIds, ['Gemini 4 Neon', 'Gemini 4 Argon']);
+        assert.deepEqual(quotaData.groups[0].buckets.map(bucket => bucket.fraction), [0, null, null]);
+        assert.equal(quotaData.groups[0].buckets[0].reset, '2026-11-25T12:00:00Z');
+        assert.equal(quotaData.models.length, 1);
+        assert.equal(quotaData.models[0].fraction, 0.75);
+
+        const failed = quota(hub);
+        replySummary({ ok: false });
+        replyStatus({ ok: false });
+        assert.equal(await failed, null);
+
+        const empty = quota(hub);
+        replySummary({ ok: true, json: async () => ({ response: {} }) });
+        replyStatus({ ok: false });
+        assert.deepEqual(await empty, { groups: [], models: [] });
+
+        // 2. Read-only SQLite fallback path (when no LS session is attached).
+        assert.deepEqual(await handle(event, id), {
+            used: 1600, limit: 10000, speed: 192, streamingSpeed: 240, overallSpeed: 192, cacheRate: 0.5, firstToken: 1.25,
+        });
+        assert.equal(await handle({ local: false }, id), null);
         assert.equal(await handle(event, '../unknown'), null);
         assert.equal(await handle(event, '20000000-0000-0000-0000-000000000000'), null);
-        insert.run(3, generation(1400, {estimatedUsed: 2500}));
+        insert.run(3, generation(1400, { estimatedUsed: 2500 }));
         const updated = await handle(event, id);
         assert.deepEqual(updated, {
-            used: 2500, limit: 10000, speed: 224, cacheRate: 0.5, firstToken: 1.25,
+            used: 2500, limit: 10000, speed: 224, streamingSpeed: 280, overallSpeed: 224, cacheRate: 0.5, firstToken: 1.25,
         });
         assert.deepEqual(await handle(event, id), updated);
-        insert.run(4, generation(1400, {estimatedUsed: 2500, includeFirstToken: false}));
-        assert.deepEqual(await handle(event, id), {...updated, speed: null, firstToken: null});
+        insert.run(4, generation(1400, { estimatedUsed: 2500, includeFirstToken: false }));
+        assert.deepEqual(await handle(event, id), {
+            ...updated, speed: null, streamingSpeed: 280, overallSpeed: null, firstToken: null,
+        });
+
+        // 3. Live LS ConnectRPC metrics with speed breakdown, tool/error filtering, and SQLite cache merge.
+        const rpcRequests = [];
+        const rpcSession = {
+            async fetch(url, options) {
+                const body = JSON.parse(options.body);
+                rpcRequests.push({ url, body });
+                if (url.endsWith('/GetCascadeTrajectory')) {
+                    return { ok: true, json: async () => ({ numTotalGeneratorMetadata: 20 }) };
+                }
+                if (url.endsWith('/GetCascadeTrajectoryGeneratorMetadata')) {
+                    assert.equal(body.cascadeId, id);
+                    assert.equal(body.generatorMetadataOffset, 8);
+                    return {
+                        ok: true,
+                        json: async () => ({
+                            generatorMetadata: [
+                                // Older text turn with thinking tokens (should win over newer pure tool turn).
+                                {
+                                    done: true,
+                                    chatModel: {
+                                        modelDisplayName: 'Gemini 4 Neon',
+                                        timeToFirstToken: '1s',
+                                        streamingDuration: '4s',
+                                        usage: { outputTokens: '500', thinkingOutputTokens: '300', responseOutputTokens: '200' },
+                                        chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 4200, maxContextTokens: 128000 } },
+                                    },
+                                },
+                                // Newer pure tool-call turn (0 visible response tokens).
+                                {
+                                    done: true,
+                                    chatModel: {
+                                        modelDisplayName: 'Gemini 4 Neon',
+                                        timeToFirstToken: '500ms',
+                                        streamingDuration: '2s',
+                                        usage: { outputTokens: '60', responseOutputTokens: '0' },
+                                        chatStartMetadata: { contextWindowMetadata: { estimatedTokensUsed: 4800, maxContextTokens: 128000 } },
+                                    },
+                                },
+                                // Newest row failed with error (must be ignored).
+                                {
+                                    error: { message: 'rate limited' },
+                                    chatModel: {
+                                        modelDisplayName: 'Gemini 4 Neon',
+                                        timeToFirstToken: '100ms',
+                                        streamingDuration: '1s',
+                                        usage: { outputTokens: '9999' },
+                                    },
+                                },
+                                // In-flight streaming row (must not distort speed).
+                                {
+                                    isStreaming: true,
+                                    chatModel: {
+                                        modelDisplayName: 'Gemini 4 Neon',
+                                        streamingDuration: '100ms',
+                                        usage: { outputTokens: '10' },
+                                    },
+                                },
+                            ],
+                        }),
+                    };
+                }
+                throw new Error('Unexpected RPC URL: ' + url);
+            },
+        };
+        const rpcHub = { local: true, senderFrame: { url: origin + '/c/' + id }, sender: { session: rpcSession } };
+        const rpcMetrics = await handle(rpcHub, id, 'Orchestrator (Neon)');
+        assert.equal(rpcRequests.length, 2);
+        // Context comes from latest valid non-error turn (4800), speed comes from text-producing turn (200 / 5s = 40,
+        // streaming 500 / 4s = 125, overall 500 / 5s = 100), cacheRate merges from SQLite (0.5).
+        assert.deepEqual(rpcMetrics, {
+            used: 4800,
+            limit: 128000,
+            speed: 40,
+            streamingSpeed: 125,
+            overallSpeed: 100,
+            cacheRate: 0.5,
+            firstToken: 1,
+        });
+
+        // 4. RPC failure falls back cleanly to SQLite.
+        const failingHub = {
+            local: true,
+            senderFrame: { url: origin + '/c/' + id },
+            sender: { session: { async fetch() { return { ok: false }; } } },
+        };
+        const fallbackMetrics = await handle(failingHub, id, 'Gemini 4 Neon');
+        assert.deepEqual(fallbackMetrics, {
+            used: 2500, limit: 10000, speed: null, streamingSpeed: 280, overallSpeed: null, cacheRate: 0.5, firstToken: null,
+        });
     } finally {
         db.close();
     }

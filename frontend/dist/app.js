@@ -50,6 +50,7 @@
     "开启": "On",
     "关闭": "Off",
     " · 思考强度滑块": " · Thinking effort slider: ",
+    " · 上下文压缩后自动恢复：": " · Context recovery after compaction: ",
     " · 强制退出": " · Force quit",
     "[完成] 已应用 ": "[Done] Applied ",
     "已应用": "Changes applied",
@@ -188,6 +189,9 @@
   var elEffortSlider = document.getElementById('effortSlider');
   var elEffortSliderDetail = document.getElementById('effortSliderDetail');
   var elSessionMetricsDetail = document.getElementById('sessionMetricsDetail');
+  var elCompactRehydrate = document.getElementById('compactRehydrate');
+  var elCompactRehydrateDetail = document.getElementById('compactRehydrateDetail');
+  var compactRehydrateBusy = false;
   var elLogModal = document.getElementById('logModal');
   var elLogContent = document.getElementById('logContent');
   var elBtnCopyLogs = document.getElementById('btnCopyLogs');
@@ -353,6 +357,10 @@
       elSessionMetrics.checked = Boolean(st.SessionMetrics);
       elEffortSlider.checked = Boolean(st.EffortSlider);
     }
+    if (!compactRehydrateBusy) {
+      elCompactRehydrate.checked = Boolean(st.CompactRehydrate);
+      renderRehydrateDetail(st.CompactRehydrate, st.CompactRehydrateRuntime);
+    }
     renderStatus();
     renderChips();
   }
@@ -421,12 +429,17 @@
       elStatusDesc.textContent += t(' 状态文件与实际内容不一致，以 app.asar 的实际内容为准。');
     }
   }
+  function renderRehydrateDetail(enabled, runtimeName) {
+    elCompactRehydrateDetail.textContent = enabled && runtimeName ? runtimeName : '';
+  }
+
   function renderPrimaryLabel() {
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
     var pending = languageChanged && locales.find(function (loc) { return loc.code === selectedLocale; });
     const installed = pending && locales.find(loc => loc.code === currentStatus.CurrentLanguage);
     elPendingLanguage.textContent = pending ? (installed?.name || currentStatus.LocaleName || currentStatus.CurrentLanguage) + ' → ' + pending.name : '';
     elEffortSlider.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
+    elCompactRehydrate.disabled = isOperating || compactRehydrateBusy || !backend()?.SetCompactRehydrate;
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elSessionMetricsDetail.textContent = '';
@@ -635,6 +648,32 @@
   });
   elSessionMetrics.addEventListener('change', renderPrimaryLabel);
   elEffortSlider.addEventListener('change', renderPrimaryLabel);
+  elCompactRehydrate.addEventListener('change', async function () {
+    var app = backend();
+    if (!app?.SetCompactRehydrate || compactRehydrateBusy) return;
+    var desired = elCompactRehydrate.checked;
+    compactRehydrateBusy = true;
+    renderPrimaryLabel();
+    try {
+      var res = await app.SetCompactRehydrate(desired);
+      var enabled = Boolean(res?.enabled);
+      var runtimeName = res?.runtime || '';
+      elCompactRehydrate.checked = enabled;
+      if (currentStatus) {
+        currentStatus.CompactRehydrate = enabled;
+        currentStatus.CompactRehydrateRuntime = runtimeName;
+      }
+      renderRehydrateDetail(enabled, runtimeName);
+      appendLog('rehydrate-toggle', t('[操作] 应用 ') + t(' · 上下文压缩后自动恢复：') + (enabled ? t('开启') : t('关闭')));
+    } catch (err) {
+      elCompactRehydrate.checked = !desired;
+      appendLog('rehydrate-error', t('[错误] ') + errorText(err));
+      showMessage(t('保存失败'), errorText(err), true);
+    } finally {
+      compactRehydrateBusy = false;
+      renderPrimaryLabel();
+    }
+  });
   document.getElementById('btnCancelRestore').addEventListener('click', function () {
     elRestoreConfirmModal.close();
   });

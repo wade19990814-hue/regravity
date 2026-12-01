@@ -12,11 +12,14 @@
     const { stat } = require('node:fs/promises');
     const { join } = require('node:path');
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-    const recent = new Map();
+    const sqliteCache = new Map();
+    const pendingMetrics = new Map();
     const readStat = (file) => stat(file).catch(() => null);
     // Skip oversized records inside SQLite before copying their blobs into JS.
     const recentGenerations = 'SELECT CASE WHEN length(data) <= 16777216 THEN data END AS data '
-        + 'FROM gen_metadata ORDER BY idx DESC LIMIT 4';
+        + 'FROM gen_metadata ORDER BY idx DESC LIMIT 12';
+    const minStreamingSeconds = 0.05;
+    const rpcMetadataWindow = 12;
 
     function readFields(bytes) {
         const fields = new Map();
@@ -52,7 +55,7 @@
         return fields;
     }
 
-    function seconds(bytes) {
+    function protobufSeconds(bytes) {
         if (!(bytes instanceof Uint8Array)) return null;
         const parts = readFields(bytes);
         const secs = parts.get(1) ?? 0;
@@ -61,8 +64,65 @@
         return secs + nanos / 1e9;
     }
 
-    function decodeMetrics(data) {
-        // Decode the usage, context and timing fields of the model call.
+    function parseDurationSeconds(raw) {
+        if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw : null;
+        if (typeof raw !== 'string') return null;
+        const match = /^(\d+(?:\.\d+)?)\s*(ms|s)$/i.exec(raw.trim());
+        if (!match) return null;
+        const value = Number(match[1]) / (match[2].toLowerCase() === 'ms' ? 1000 : 1);
+        return Number.isFinite(value) && value >= 0 ? value : null;
+    }
+
+    function parseWholeNumber(raw) {
+        const value = typeof raw === 'string' && /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : raw;
+        return Number.isSafeInteger(value) && value >= 0 ? value : null;
+    }
+
+    function normalizeModelKeys(raw) {
+        if (typeof raw !== 'string') return [];
+        const cleaned = raw.replace(/\s*·\s*\d+(?:\.\d+)?\s*[km]\b/gi, '').trim();
+        if (!cleaned) return [];
+        const candidates = [cleaned];
+        const parts = cleaned.split('·').map(part => part.trim()).filter(Boolean);
+        if (parts.length > 1) {
+            candidates.push(parts[0], parts[parts.length - 1]);
+        }
+        const keys = new Set();
+        for (const candidate of candidates) {
+            const simplified = candidate
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim()
+                .replace(/(?:\s+(?:extra high|x high|xhigh|minimal|low|medium|high|max|thinking|tiered|none))+$/g, '')
+                .replace(/^gemini\s+(?=\d)/, '')
+                .trim();
+            if (simplified) keys.add(simplified);
+        }
+        return [...keys];
+    }
+
+    function expandHintKeys(hint) {
+        const keys = new Set(normalizeModelKeys(hint));
+        if (typeof hint === 'string') {
+            const base = hint.trim().split('·')[0].trim();
+            const orch = /^orchestrator\s+(.+)$/i.exec(base);
+            if (orch) {
+                const detail = orch[1].trim();
+                const named = /^\(\s*(neon|carbon|argon)\s*\)$/i.exec(detail);
+                if (named) {
+                    const variant = named[1].toLowerCase();
+                    for (const key of normalizeModelKeys(`gemini-pro-orchestrator-${variant}`)) keys.add(key);
+                    for (const key of normalizeModelKeys(`Gemini 4 ${variant}`)) keys.add(key);
+                } else if (!/^(?:default\b|the orchestrator)/i.test(detail)) {
+                    for (const key of normalizeModelKeys(detail)) keys.add(key);
+                }
+            }
+        }
+        return keys;
+    }
+
+    function decodeSqliteMetrics(data) {
+        // Decode usage, context window and timing fields from one generation record.
         const call = readFields(readFields(data).get(1));
         const usage = readFields(call.get(4));
         const window = readFields(readFields(call.get(9)).get(10));
@@ -73,26 +133,31 @@
         const estimatedUsed = window.get(1);
         const used = Number.isSafeInteger(estimatedUsed) ? estimatedUsed : totalInput;
         const limit = window.get(4);
-        const stream = seconds(call.get(12));
-        const firstToken = seconds(call.get(11));
+        const stream = protobufSeconds(call.get(12));
+        const firstToken = protobufSeconds(call.get(11));
         const elapsed = firstToken !== null && stream !== null ? firstToken + stream : null;
         if (!Number.isSafeInteger(used) && typeof output !== 'number') return null;
+        const validOutput = typeof output === 'number' && output > 0;
+        const speed = validOutput && elapsed !== null && elapsed > 0 ? output / elapsed : null;
+        const streamingSpeed = validOutput && stream !== null && stream >= minStreamingSeconds ? output / stream : null;
         return {
             used: Number.isSafeInteger(used) ? used : null,
             limit: typeof limit === 'number' && limit > 0 ? limit : null,
-            speed: typeof output === 'number' && elapsed > 0 ? output / elapsed : null,
+            speed,
+            streamingSpeed,
+            overallSpeed: speed,
             cacheRate: Number.isSafeInteger(totalInput) && totalInput > 0
                 ? (Number.isSafeInteger(cached) ? cached : 0) / totalInput : null,
             firstToken,
         };
     }
 
-    async function latestMetrics(id) {
+    async function latestSqliteMetrics(id) {
         const databasePath = join(app.getPath('home'), '.gemini', 'antigravity', 'conversations', id + '.db');
         const [dbStat, walStat] = await Promise.all([readStat(databasePath), readStat(databasePath + '-wal')]);
         if (!dbStat?.isFile()) return null;
         const signature = [dbStat.mtimeMs, dbStat.size, walStat?.mtimeMs, walStat?.size].join(':');
-        const previous = recent.get(id);
+        const previous = sqliteCache.get(id);
         if (previous?.signature === signature) return previous.metrics;
 
         const db = new DatabaseSync(databasePath, { readOnly: true });
@@ -100,7 +165,7 @@
         try {
             for (const row of db.prepare(recentGenerations).iterate()) {
                 try {
-                    metrics = decodeMetrics(row.data);
+                    metrics = decodeSqliteMetrics(row.data);
                 } catch {
                     // A malformed record can precede a readable older call.
                     continue;
@@ -110,27 +175,14 @@
         } finally {
             db.close();
         }
-        recent.delete(id);
-        if (recent.size === 32) recent.delete(recent.keys().next().value);
-        recent.set(id, { signature, metrics });
+        sqliteCache.delete(id);
+        if (sqliteCache.size === 32) sqliteCache.delete(sqliteCache.keys().next().value);
+        sqliteCache.set(id, { signature, metrics });
         return metrics;
     }
 
-    ipcMain.handle('regravity:session-metrics', async (event, id) => {
-        if (typeof id !== 'string' || !idPattern.test(id) || !isLocalHubTopFrame(event)) return null;
-        try {
-            return await latestMetrics(id.toLowerCase());
-        } catch {
-            // The language server can replace or temporarily lock its database.
-            return null;
-        }
-    });
-
-    // Use the host's local session and certificate trust, just as the Hub does.
-    // Keep only in-flight requests: the LS owns the account-aware quota cache.
-    let pendingQuota;
-    ipcMain.handle('regravity:model-quota', async (event) => {
-        if (!isLocalHubTopFrame(event)) return null;
+    function resolveLsConnection(event) {
+        if (!event?.sender?.session || !event?.senderFrame?.url) return null;
         try {
             const host = require('./languageServer');
             const base = new URL(host.getLsBaseUrl());
@@ -138,41 +190,313 @@
                 new URL(event.senderFrame.url).origin !== base.origin) return null;
             const token = host.getLsCsrfToken();
             if (!token) return null;
-            if (pendingQuota?.origin === base.origin && pendingQuota.token === token) return pendingQuota.result;
-            const result = readQuota(event.sender.session, base.origin, token);
-            pendingQuota = { origin: base.origin, token, result };
-            try {
-                return await result;
-            } finally {
-                if (pendingQuota?.result === result) pendingQuota = null;
-            }
+            return { session: event.sender.session, origin: base.origin, token };
         } catch {
             return null;
+        }
+    }
+
+    async function callLsRpc(conn, method, payload, timeoutMs = 6000) {
+        try {
+            const response = await conn.session.fetch(
+                conn.origin + '/exa.language_server_pb.LanguageServerService/' + method,
+                {
+                    method: 'POST',
+                    redirect: 'error',
+                    signal: AbortSignal.timeout(timeoutMs),
+                    headers: {
+                        'content-type': 'application/json',
+                        'connect-protocol-version': '1',
+                        'x-codeium-csrf-token': conn.token,
+                    },
+                    body: JSON.stringify(payload ?? {}),
+                },
+            );
+            if (!response.ok) return null;
+            return await response.json();
+        } catch {
+            return null;
+        }
+    }
+
+    function computeCacheRate(usage) {
+        if (!usage || typeof usage !== 'object') return null;
+        const input = parseWholeNumber(usage.inputTokens);
+        const cacheCreate = parseWholeNumber(usage.cacheCreationInputTokens);
+        const cacheRead = parseWholeNumber(usage.cacheReadInputTokens);
+        const parts = [input, cacheCreate, cacheRead].filter(value => value !== null);
+        if (!parts.length) return null;
+        const total = parts.reduce((sum, count) => sum + count, 0);
+        return total > 0 ? (cacheRead ?? 0) / total : null;
+    }
+
+    function measureRpcTurnSpeed(meta, retry) {
+        const stream = parseDurationSeconds(meta.streamingDuration);
+        const firstToken = parseDurationSeconds(meta.timeToFirstToken);
+        if (stream === null || stream < minStreamingSeconds) return null;
+        const usage = retry?.usage ?? meta.usage;
+        if (!usage || typeof usage !== 'object') return null;
+        const combined = parseWholeNumber(usage.outputTokens);
+        const thinking = parseWholeNumber(usage.thinkingOutputTokens ?? usage.thinkingTokens);
+        const explicitText = parseWholeNumber(usage.responseOutputTokens);
+        const visibleText = explicitText !== null
+            ? explicitText
+            : (combined !== null ? Math.max(0, combined - (thinking ?? 0)) : null);
+        const totalGenerated = combined !== null
+            ? combined
+            : (visibleText !== null && thinking !== null ? visibleText + thinking : visibleText);
+        const producedText = visibleText !== null && visibleText > 0;
+        const responseTokens = producedText ? visibleText : totalGenerated;
+        if (responseTokens === null || responseTokens <= 0) return null;
+        const elapsed = (firstToken !== null ? firstToken : 0) + stream;
+        if (!Number.isFinite(elapsed) || elapsed <= 0) return null;
+        const overallTokens = totalGenerated !== null && totalGenerated > 0 ? totalGenerated : responseTokens;
+        return {
+            speed: responseTokens / elapsed,
+            streamingSpeed: overallTokens / stream,
+            overallSpeed: overallTokens / elapsed,
+            firstToken,
+            producedText,
+        };
+    }
+
+    function summarizeRpcMetadata(rows, modelHint) {
+        if (!Array.isArray(rows) || !rows.length) return null;
+        const hintKeys = expandHintKeys(modelHint);
+        let matchedContext = null;
+        let fallbackContext = null;
+        let matchedTextSpeed = null;
+        let matchedToolSpeed = null;
+        let fallbackSpeed = null;
+
+        for (let i = rows.length - 1; i >= 0; i--) {
+            const row = rows[i];
+            const meta = row?.chatModel;
+            if (!meta || typeof meta !== 'object') continue;
+            const retry = Array.isArray(meta.retryInfos) && meta.retryInfos.length
+                ? meta.retryInfos[meta.retryInfos.length - 1] : null;
+            if (row.error || meta.error || retry?.error) continue;
+
+            const usage = retry?.usage ?? meta.usage;
+            const windowMeta = meta.chatStartMetadata?.contextWindowMetadata;
+            const estimated = parseWholeNumber(windowMeta?.estimatedTokensUsed);
+            const limit = parseWholeNumber(windowMeta?.maxContextTokens);
+            const cacheRate = computeCacheRate(usage);
+            const inputParts = [
+                parseWholeNumber(usage?.inputTokens),
+                parseWholeNumber(usage?.cacheCreationInputTokens),
+                parseWholeNumber(usage?.cacheReadInputTokens),
+            ].filter(value => value !== null);
+            const totalInput = inputParts.length ? inputParts.reduce((sum, value) => sum + value, 0) : null;
+            const used = estimated ?? totalInput;
+            const contextSample = (used !== null || cacheRate !== null)
+                ? { used, limit: limit !== null && limit > 0 ? limit : null, cacheRate }
+                : null;
+
+            const inFlight = Boolean(row.isStreaming || row.status === 'streaming');
+            const streamSec = parseDurationSeconds(meta.streamingDuration);
+            const completed = !inFlight && (streamSec !== null || Boolean(meta.finishReason) || row.done === true);
+            const speedSample = completed ? measureRpcTurnSpeed(meta, retry) : null;
+
+            if (contextSample && !fallbackContext) fallbackContext = contextSample;
+            if (speedSample && !fallbackSpeed) fallbackSpeed = speedSample;
+
+            const rowNames = [
+                meta.modelDisplayName,
+                meta.responseModel,
+                meta.chatStartMetadata?.model,
+                meta.model,
+                meta.modelOrAlias?.model,
+                meta.modelOrAlias?.alias,
+            ].flatMap(normalizeModelKeys);
+            const matchesHint = !hintKeys.size || !rowNames.length || rowNames.some(key => hintKeys.has(key));
+            if (!matchesHint) continue;
+
+            if (contextSample && !matchedContext) matchedContext = contextSample;
+            if (speedSample) {
+                if (speedSample.producedText && !matchedTextSpeed) matchedTextSpeed = speedSample;
+                else if (!speedSample.producedText && !matchedToolSpeed) matchedToolSpeed = speedSample;
+            }
+            if (matchedContext && matchedTextSpeed) break;
+        }
+
+        const context = matchedContext ?? fallbackContext;
+        const timing = matchedTextSpeed ?? matchedToolSpeed ?? fallbackSpeed;
+        if (!context && !timing) return null;
+        return {
+            used: context?.used ?? null,
+            limit: context?.limit ?? null,
+            speed: timing?.speed ?? null,
+            streamingSpeed: timing?.streamingSpeed ?? null,
+            overallSpeed: timing?.overallSpeed ?? null,
+            cacheRate: context?.cacheRate ?? null,
+            firstToken: timing?.firstToken ?? null,
+        };
+    }
+
+    async function fetchRpcMetrics(conn, id, modelHint) {
+        const trajectory = await callLsRpc(conn, 'GetCascadeTrajectory', { cascadeId: id }, 2500);
+        if (!trajectory || typeof trajectory !== 'object') return null;
+        const totalMeta = parseWholeNumber(trajectory.numTotalGeneratorMetadata);
+        let rows = null;
+        if (totalMeta !== null && totalMeta > 0) {
+            const offset = Math.max(0, totalMeta - rpcMetadataWindow);
+            const batch = await callLsRpc(
+                conn,
+                'GetCascadeTrajectoryGeneratorMetadata',
+                { cascadeId: id, generatorMetadataOffset: offset },
+                2500,
+            );
+            if (Array.isArray(batch?.generatorMetadata)) rows = batch.generatorMetadata;
+        } else if (Array.isArray(trajectory.trajectory?.generatorMetadata)) {
+            rows = trajectory.trajectory.generatorMetadata.slice(-rpcMetadataWindow);
+        }
+        if (!rows || !rows.length) return null;
+        return summarizeRpcMetadata(rows, modelHint);
+    }
+
+    function mergeMetricSources(primary, fallback) {
+        if (!primary) return fallback;
+        if (!fallback) return primary;
+        return {
+            used: primary.used ?? fallback.used,
+            limit: primary.limit ?? fallback.limit,
+            speed: primary.speed ?? fallback.speed,
+            streamingSpeed: primary.streamingSpeed ?? fallback.streamingSpeed,
+            overallSpeed: primary.overallSpeed ?? fallback.overallSpeed,
+            cacheRate: primary.cacheRate ?? fallback.cacheRate,
+            firstToken: primary.firstToken ?? fallback.firstToken,
+        };
+    }
+
+    ipcMain.handle('regravity:session-metrics', async (event, id, modelHint) => {
+        if (typeof id !== 'string' || !idPattern.test(id) || !isLocalHubTopFrame(event)) return null;
+        const normalizedId = id.toLowerCase();
+        const hint = typeof modelHint === 'string' ? modelHint.trim() : '';
+        const inflightKey = normalizedId + '|' + hint;
+        if (pendingMetrics.has(inflightKey)) return pendingMetrics.get(inflightKey);
+        const task = (async () => {
+            const conn = resolveLsConnection(event);
+            const rpcResult = conn ? await fetchRpcMetrics(conn, normalizedId, hint) : null;
+            const needSqlite = !rpcResult
+                || rpcResult.cacheRate === null
+                || rpcResult.used === null
+                || rpcResult.limit === null;
+            let sqliteResult = null;
+            if (needSqlite) {
+                try {
+                    sqliteResult = await latestSqliteMetrics(normalizedId);
+                } catch {
+                    // The language server can replace or temporarily lock its database.
+                    sqliteResult = null;
+                }
+            }
+            return mergeMetricSources(rpcResult, sqliteResult);
+        })();
+        pendingMetrics.set(inflightKey, task);
+        try {
+            return await task;
+        } finally {
+            if (pendingMetrics.get(inflightKey) === task) pendingMetrics.delete(inflightKey);
         }
     });
 
-    async function readQuota(session, origin, token) {
-        try {
-            const response = await session.fetch(origin + '/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary', {
-                method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
-                headers: { 'content-type': 'application/json', 'connect-protocol-version': '1', 'x-codeium-csrf-token': token },
-                body: '{}',
-            });
-            if (!response.ok) return null;
-            const summary = (await response.json())?.response;
-            if (!summary || (summary.groups != null && !Array.isArray(summary.groups))) return null;
-            return (summary.groups ?? []).map((group) => ({
-                name: group.displayName || '',
-                buckets: (group.buckets ?? []).map((bucket) => ({
-                    name: bucket.displayName || bucket.window || '',
-                    window: bucket.window || '',
-                    fraction: !bucket.disabled && Number.isFinite(bucket.remainingFraction) &&
-                        bucket.remainingFraction >= 0 && bucket.remainingFraction <= 1 ? bucket.remainingFraction : null,
-                    reset: !bucket.disabled && typeof bucket.resetTime === 'string' ? bucket.resetTime : null,
-                })),
-            }));
-        } catch {
-            return null;
+    function isObsoleteArgonBucket(bucketId) {
+        const raw = String(bucketId ?? '').trim().toLowerCase();
+        if (!raw) return false;
+        return raw === 'argon:5h' || raw === 'argon:weekly'
+            || (raw.startsWith('gemini-argon-') && (raw.endsWith('-5h') || raw.endsWith('-weekly')));
+    }
+
+    function extractGroupModels(group) {
+        const list = [];
+        if (Array.isArray(group?.modelIds)) {
+            for (const entry of group.modelIds) {
+                if (typeof entry === 'string' && entry.trim()) list.push(entry.trim());
+            }
         }
+        if (typeof group?.description === 'string') {
+            const listed = /models within this group:\s*(.+)$/i.exec(group.description);
+            if (listed) {
+                for (const item of listed[1].split(',')) {
+                    if (item.trim()) list.push(item.trim());
+                }
+            }
+        }
+        return list;
+    }
+
+    function parseModelConfigs(statusPayload) {
+        const configs = statusPayload?.userStatus?.cascadeModelConfigData?.clientModelConfigs
+            ?? statusPayload?.cascadeModelConfigData?.clientModelConfigs
+            ?? [];
+        if (!Array.isArray(configs)) return [];
+        return configs.map((entry) => {
+            const names = [
+                entry?.label,
+                entry?.modelDisplayName,
+                entry?.modelId,
+                entry?.model,
+                entry?.modelOrAlias?.model,
+                entry?.modelOrAlias?.alias,
+            ].filter(item => typeof item === 'string' && item.trim()).map(item => item.trim());
+            const info = entry?.quotaInfo;
+            const fraction = Number.isFinite(info?.remainingFraction)
+                && info.remainingFraction >= 0 && info.remainingFraction <= 1
+                ? info.remainingFraction : null;
+            const reset = typeof info?.resetTime === 'string' && info.resetTime ? info.resetTime : null;
+            return { names, fraction, reset };
+        }).filter(item => item.names.length > 0);
+    }
+
+    // Use the host's local session and certificate trust, just as the Hub does.
+    // Keep only in-flight requests: the LS owns the account-aware quota cache.
+    let pendingQuota;
+    ipcMain.handle('regravity:model-quota', async (event) => {
+        if (!isLocalHubTopFrame(event)) return null;
+        const conn = resolveLsConnection(event);
+        if (!conn) return null;
+        if (pendingQuota?.origin === conn.origin && pendingQuota.token === conn.token) return pendingQuota.result;
+        const result = readQuota(conn);
+        pendingQuota = { origin: conn.origin, token: conn.token, result };
+        try {
+            return await result;
+        } finally {
+            if (pendingQuota?.result === result) pendingQuota = null;
+        }
+    });
+
+    async function readQuota(conn) {
+        const [summaryPayload, statusPayload] = await Promise.all([
+            callLsRpc(conn, 'RetrieveUserQuotaSummary', {}, 8000),
+            callLsRpc(conn, 'GetUserStatus', {}, 5000),
+        ]);
+        const summary = summaryPayload?.response;
+        if (!summary || (summary.groups != null && !Array.isArray(summary.groups))) return null;
+        const rawGroups = summary.groups ?? [];
+        const groups = [];
+        for (const group of rawGroups) {
+            const rawBuckets = Array.isArray(group?.buckets) ? group.buckets : [];
+            const activeBuckets = rawBuckets.filter(bucket => !isObsoleteArgonBucket(bucket?.bucketId));
+            // Drop legacy standalone Argon pools whose quota moved into the shared Gemini pool.
+            if (rawBuckets.length > 0 && activeBuckets.length === 0) continue;
+            groups.push({
+                name: group?.displayName || '',
+                modelIds: extractGroupModels(group),
+                buckets: activeBuckets.map((bucket) => ({
+                    id: bucket?.bucketId || '',
+                    name: bucket?.displayName || bucket?.window || '',
+                    window: bucket?.window || '',
+                    fraction: !bucket?.disabled && Number.isFinite(bucket?.remainingFraction)
+                        && bucket.remainingFraction >= 0 && bucket.remainingFraction <= 1
+                        ? bucket.remainingFraction : null,
+                    reset: !bucket?.disabled && typeof bucket?.resetTime === 'string' ? bucket.resetTime : null,
+                })),
+            });
+        }
+        return {
+            groups,
+            models: parseModelConfigs(statusPayload),
+        };
     }
 })();

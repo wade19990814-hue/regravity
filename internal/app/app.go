@@ -211,6 +211,31 @@ func (a *App) LaunchAntigravity() error {
 	return a.svc.LaunchAntigravity(dir)
 }
 
+// GetCompactRehydrate reports the state of the Post-Compact Rehydration hook.
+func (a *App) GetCompactRehydrate() (*core.RehydrateStatus, error) {
+	return a.svc.GetRehydrateStatus()
+}
+
+// SetCompactRehydrate installs or removes the Post-Compact Rehydration hook
+// without modifying app.asar or restarting Antigravity.
+func (a *App) SetCompactRehydrate(enabled bool) (*core.RehydrateStatus, error) {
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
+	status, err := a.svc.SetRehydrateEnabled(enabled)
+	if err != nil {
+		a.appendLog("error: " + err.Error())
+		return nil, err
+	}
+	if status.Enabled {
+		a.appendLog(fmt.Sprintf("enabled context recovery hook (%s)", status.Runtime))
+	} else {
+		a.appendLog("disabled context recovery hook")
+	}
+	return status, nil
+}
+
 // GetLogs returns the diagnostics collected in this session.
 func (a *App) GetLogs() []string {
 	a.mu.Lock()

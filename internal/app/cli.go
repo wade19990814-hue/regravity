@@ -18,6 +18,7 @@ Usage:
 Commands:
   apply      Install a language pack into Antigravity
   restore    Restore the official English version
+  rehydrate  Enable, disable, or inspect the post-compact context recovery hook
   doctor     Print shareable diagnostics as JSON
   status     Report the current localization state
   locales    List the installed language packs
@@ -32,6 +33,8 @@ Options:
   --session-metrics[=false] Enable or disable the session metrics indicator on apply
   --effort-slider[=false] Enable or disable the thinking effort slider on apply
   --account-models[=false] Enable or disable providers and models on apply
+  --enable           Enable the post-compact recovery hook (with rehydrate)
+  --disable          Disable the post-compact recovery hook (with rehydrate)
   --no-restart       Do not relaunch Antigravity afterwards
   --force            Force the selected Antigravity installation to close
   --timeout <ms>     Milliseconds to wait for it to exit before aborting (default: 30000)
@@ -78,9 +81,10 @@ func sameLocale(a, b string) bool {
 
 // parsedArgs is one command line after parsing.
 type parsedArgs struct {
-	cmd     string
-	opts    core.Options
-	confirm bool
+	cmd       string
+	opts      core.Options
+	rehydrate *bool
+	confirm   bool
 }
 
 // parseArgs turns raw arguments into a command and its options.
@@ -157,6 +161,12 @@ func parseArgs(args []string) (*parsedArgs, error) {
 			out.opts.SessionMetrics = &enabled
 		case arg == "--effort-slider":
 			out.opts.EffortSlider = new(true)
+		case arg == "--enable":
+			enabled := true
+			out.rehydrate = &enabled
+		case arg == "--disable":
+			enabled := false
+			out.rehydrate = &enabled
 		case arg == "--force":
 			out.opts.Force = true
 		case arg == "--yes" || arg == "-y":
@@ -205,9 +215,12 @@ func parseArgs(args []string) (*parsedArgs, error) {
 		if guiHelp == "" {
 			return nil, errors.New("this CLI build has no GUI; use the Windows GUI build")
 		}
-	case "apply", "restore", "status", "locales", "doctor":
+	case "apply", "restore", "rehydrate", "status", "locales", "doctor":
 	default:
 		return nil, fmt.Errorf("unknown command %q", cmd)
+	}
+	if out.rehydrate != nil && cmd != "rehydrate" {
+		return nil, errors.New("--enable and --disable require the rehydrate command")
 	}
 	if out.opts.SessionMetrics != nil && cmd != "apply" {
 		return nil, errors.New("--session-metrics requires the apply command")
@@ -259,6 +272,8 @@ func RunCLI(svc *core.Service, args []string) int {
 		return cliApply(svc, opts, confirm)
 	case "restore":
 		return cliRestore(svc, opts, confirm)
+	case "rehydrate":
+		return cliRehydrate(svc, parsed.rehydrate)
 	case "doctor":
 		fmt.Println(diagnostics(context.Background(), svc, opts.AppDir))
 		return 0
@@ -355,6 +370,15 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 	} else {
 		fmt.Println("Effort slider  : disabled")
 	}
+	if status.CompactRehydrate {
+		if status.CompactRehydrateRuntime != "" {
+			fmt.Printf("Context hook   : enabled (%s)\n", status.CompactRehydrateRuntime)
+		} else {
+			fmt.Println("Context hook   : enabled")
+		}
+	} else {
+		fmt.Println("Context hook   : disabled")
+	}
 	fmt.Printf("Clean backup  : %s (%s)\n", status.CleanBackupStatus, status.CleanBackupPath)
 	if status.LastPatchedAt != nil {
 		fmt.Printf("Last patched  : %s\n", *status.LastPatchedAt)
@@ -369,6 +393,32 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 		}
 		fmt.Printf("  %s %-8s %-24s %d translations, %d%% coverage\n",
 			marker, locale.Code, locale.Name, locale.Translations, locale.Coverage)
+	}
+	return 0
+}
+
+func cliRehydrate(svc *core.Service, toggle *bool) int {
+	var (
+		st  *core.RehydrateStatus
+		err error
+	)
+	if toggle == nil {
+		st, err = svc.GetRehydrateStatus()
+	} else {
+		st, err = svc.SetRehydrateEnabled(*toggle)
+	}
+	if err != nil {
+		return fail(err.Error())
+	}
+	if st.Enabled {
+		fmt.Printf("Context recovery hook: enabled (%s)\n", st.Runtime)
+		fmt.Printf("  Config: %s\n", st.HooksPath)
+		fmt.Printf("  Script: %s\n", st.ScriptPath)
+	} else {
+		fmt.Println("Context recovery hook: disabled")
+		if st.HooksPath != "" {
+			fmt.Printf("  Config: %s\n", st.HooksPath)
+		}
 	}
 	return 0
 }
