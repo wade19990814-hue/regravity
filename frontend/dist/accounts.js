@@ -7,6 +7,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   let tab = 'accounts', draft = null, confirmAction, loginAction;
   let customDraft = null, executorDraft = null, customExecutorDraft = null, editingService;
   const providerChanges = new Map();
+  const serviceTestRuns = new Map();
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
   const needsUpdate = () => state && !state.offline && (!state.instanceId || !state.canRemoveSelectedService || !Array.isArray(state.disabledProviders) || typeof state.catalogueError !== 'string');
@@ -297,16 +298,149 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     syncChoice();
   }
 
+  function selectedServiceModels(service) {
+    const chosen = customDraft || new Set(state.selectedCustom);
+    return service.models.filter(model => chosen.has(model.id));
+  }
+  function formatElapsed(ms) {
+    return ms >= 100 ? (ms / 1000).toFixed(1) + 's' : '';
+  }
+  function testSummary(runState) {
+    const total = runState.items.length;
+    const done = runState.items.filter(item => ['pass','partial','fail','skipped'].includes(item.status)).length;
+    if (runState.running) return label('测试中','Testing') + ' ' + Math.min(done + 1, total) + '/' + total;
+    const passed = runState.items.filter(item => item.status === 'pass').length;
+    const partial = runState.items.filter(item => item.status === 'partial').length;
+    const failed = runState.items.filter(item => item.status === 'fail').length;
+    const skipped = runState.items.filter(item => item.status === 'skipped').length;
+    const parts = [];
+    if (passed) parts.push(passed + ' ' + label('通过','Passed'));
+    if (partial) parts.push(partial + ' ' + label('仅聊天','Partial'));
+    if (failed) parts.push(failed + ' ' + label('失败','Failed'));
+    if (skipped) parts.push(skipped + ' ' + label('已跳过','Skipped'));
+    const title = runState.cancelled ? label('测试已取消','Test canceled') : label('测试完成','Test complete');
+    return parts.length ? title + ' · ' + parts.join(' · ') : title;
+  }
+  function renderServiceTestResults(service) {
+    const runState = serviceTestRuns.get(service.id);
+    if (!runState || !runState.items.length) return null;
+    const box = element('div','service-test-results');
+    const head = element('div','service-test-head');
+    head.append(element('span','',testSummary(runState)));
+    if (!runState.running) {
+      head.append(actionButton(label('清除','Clear'), () => { serviceTestRuns.delete(service.id); drawServiceModels(); }));
+    }
+    const ul = element('ul','service-test-list');
+    for (const item of runState.items) {
+      const li = element('li','service-test-item');
+      const row = element('div','service-test-row');
+      row.append(element('bdi','service-test-name',modelName(item.displayName,item.index)));
+      const elapsed = formatElapsed(item.elapsedMs);
+      let text = '';
+      if (item.status === 'pending') text = label('等待中','Pending');
+      else if (item.status === 'testing') text = label('测试中','Testing') + '…';
+      else if (item.status === 'pass') text = label('聊天通过','Chat passed') + ' · ' + label('工具调用通过','Tool round trip passed');
+      else if (item.status === 'partial') text = label('聊天通过','Chat passed') + ' · ' + label('工具调用失败','Tool test failed');
+      else if (item.status === 'fail') text = label('失败','Failed');
+      else text = label('已跳过','Skipped');
+      const statusEl = element('span','service-test-status', elapsed ? text + ' · ' + elapsed : text);
+      statusEl.dataset.state = item.status;
+      row.append(statusEl);
+      li.append(row);
+      if (item.status === 'partial' || item.status === 'fail') {
+        const rawDetail = item.diagnostic ? errorText(item.diagnostic) : item.error ? errorText(item.error) : item.detail;
+        if (rawDetail) li.append(element('div','service-test-detail', privacy.checked ? hiddenDetails() : rawDetail));
+      }
+      ul.append(li);
+    }
+    box.append(head,ul);
+    return box;
+  }
+  async function testSelectedModels(service) {
+    if (busy || !online()) return;
+    const targets = selectedServiceModels(service);
+    if (!targets.length) return;
+    const ticket = epoch, dir = status().AppDir;
+    const valid = () => ticket === epoch && status()?.AppDir === dir;
+    const runState = {
+      running: true,
+      cancelled: false,
+      items: targets.map(model => ({
+        id: model.id,
+        model: model.model,
+        displayName: model.displayName || model.model,
+        index: Math.max(0, service.models.findIndex(m => m.id === model.id)),
+        status: 'pending',
+        detail: '',
+        diagnostic: null,
+        error: null,
+        elapsedMs: 0,
+      })),
+    };
+    serviceTestRuns.set(service.id, runState);
+    busy = true;
+    controls();
+    hide(el('cancelLogin'), false);
+    el('cancelLogin').onclick = () => { runState.cancelled = true; };
+    try {
+      for (let i = 0; i < runState.items.length; i++) {
+        if (!valid() || runState.cancelled) {
+          for (let j = i; j < runState.items.length; j++) runState.items[j].status = 'skipped';
+          break;
+        }
+        const item = runState.items[i];
+        item.status = 'testing';
+        const progress = label('测试中','Testing') + ' ' + (i + 1) + '/' + runState.items.length;
+        notice(progress + ' · ' + item.displayName, '', progress + ' · ' + modelName(item.displayName, item.index));
+        drawServiceModels();
+        const started = Date.now();
+        try {
+          const result = await backend().ModelAccountAction(dir, 'service-test', JSON.stringify({id: item.id}));
+          item.elapsedMs = Date.now() - started;
+          if (!valid()) return;
+          if (result?.offline) {
+            item.status = 'fail';
+            item.error = Error(label('请打开 Antigravity 后重试。','Open Antigravity and try again.'));
+            for (let j = i + 1; j < runState.items.length; j++) runState.items[j].status = 'skipped';
+            break;
+          }
+          if (result?.tested?.tools) {
+            item.status = 'pass';
+          } else {
+            item.status = 'partial';
+            item.diagnostic = result?.tested?.diagnostic || null;
+            item.detail = result?.tested?.detail || '';
+          }
+        } catch (error) {
+          item.elapsedMs = Date.now() - started;
+          item.status = 'fail';
+          item.error = error;
+        }
+        if (valid()) drawServiceModels();
+      }
+      if (!valid()) return;
+      runState.running = false;
+      const summary = testSummary(runState);
+      const hasFailures = runState.items.some(item => item.status === 'fail');
+      notice(summary, hasFailures ? 'error' : '', summary);
+      drawServiceModels();
+    } finally {
+      runState.running = false;
+      if (ticket === epoch) { hide(el('cancelLogin'), true); busy = false; controls(); }
+    }
+  }
   function drawServiceModels() {
     const sections = state.customServices.map(s => {
       const section = element('section','service-models'), head = element('div','group-head');
       const name = serviceName(s);
       const heading = element('h3','',name + providerSuffix(s.id));
       head.append(heading,actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
+      let testSelectedBtn = null;
+      const syncTestBtn = () => { if (testSelectedBtn) testSelectedBtn.disabled = !selectedServiceModels(s).length; };
       const list = element('div','model-chips');
       list.setAttribute('role','group'); list.setAttribute('aria-label',name);
       list.append(...s.models.map((m,i) => {
-        const chip = modelChip(m.id,modelName(m.displayName || m.model,i),true,false,() => { heading.textContent = name + providerSuffix(s.id); });
+        const chip = modelChip(m.id,modelName(m.displayName || m.model,i),true,false,() => { heading.textContent = name + providerSuffix(s.id); syncTestBtn(); });
         if (!privacy.checked && m.displayName && m.displayName !== m.model) chip.title = m.model;
         return chip;
       }));
@@ -319,9 +453,15 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       section.append(head);
       if (s.models.length) {
         section.append(bulk,list);
-        form.append(actionButton(label('模型设置','Model settings'),() => openModelSettings(s)));
+        testSelectedBtn = actionButton(label('测试已选模型','Test selected'),() => testSelectedModels(s));
+        testSelectedBtn.classList.add('service-test-selected');
+        syncTestBtn();
+        form.append(actionButton(label('模型设置','Model settings'),() => openModelSettings(s)), testSelectedBtn);
       }
-      section.append(form); return section;
+      section.append(form);
+      const results = renderServiceTestResults(s);
+      if (results) section.append(results);
+      return section;
     });
     el('serviceCatalogues').replaceChildren(...sections);
     if (state.customError) {
@@ -477,9 +617,12 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     syncChoice();
   }
   function render(value) {
-    if (!value) { providerChanges.clear(); customExecutorDraft = null; }
+    if (!value) { providerChanges.clear(); serviceTestRuns.clear(); customExecutorDraft = null; }
     else if (!value.offline && !value.customError && Array.isArray(value.disabledProviders)) {
       const providers = new Set(['chatgpt',...value.customServices.map(service => service.id)]);
+      for (const id of serviceTestRuns.keys()) {
+        if (!providers.has(id)) serviceTestRuns.delete(id);
+      }
       if (customDraft) {
         for (const service of state?.customServices || []) {
           if (!providers.has(service.id)) for (const model of service.models) customDraft.delete(model.id);

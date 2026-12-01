@@ -210,7 +210,7 @@ verify(async () => {
   const manual = el('serviceCatalogues').querySelector('form');
   manual.querySelector('input').value = 'openai/manual-model';
   await click(manual.querySelector('button'));
-  await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
+  await click(el('serviceCatalogues').querySelector('.service-manual button:nth-of-type(2)'));
   check('old runtime offers to reapply settings', !hidden('settingsUpdateNote') && !hidden('settingsReapply'),true);
   check('old runtime keeps context settings available', el('settingsAdvanced').open && hidden('settingsDisplay'),true);
   check('old runtime hides custom executor checkbox and shows a reapply hint',
@@ -219,7 +219,7 @@ verify(async () => {
   check('updated runtime replaces the reapply hint with the custom executor checkbox',
     hidden('customExecutorUpdateNote') && !hidden('customExecutorRow') && el('customExecutor').disabled && !el('customExecutor').checked, true);
   await click(el('serviceCatalogues').querySelector('input[value="custom-id"]'));
-  await click(el('serviceCatalogues').querySelector('.service-manual button:last-child'));
+  await click(el('serviceCatalogues').querySelector('.service-manual button:nth-of-type(2)'));
   const editRows = () => [...el('settingsRows').children];
   const providerChoice = row => row.querySelector('select').value;
   const bulk = value => el('settingsBulkProvider').querySelector('button[value="' + value + '"]');
@@ -258,7 +258,7 @@ verify(async () => {
   language.value = 'en';
   language.dispatchEvent(new Event('change'));
   const runToolTest = async () => {
-    el('serviceCatalogues').querySelector('.service-manual button:last-child').click();
+    el('serviceCatalogues').querySelector('.service-manual button:nth-of-type(2)').click();
     check('the editor loads the saved alias and provider choice',editRows()[0].querySelector('input').value + '/' + providerChoice(editRows()[0]),'My model/false');
     el('settingsAdvanced').open = true;
     el('settingsTest').click();
@@ -272,7 +272,15 @@ verify(async () => {
     await runToolTest(), 'Chat passed · Tool test failed · 模型未调用测试工具。');
   language.value = 'zh-CN';
   language.dispatchEvent(new Event('change'));
+  check('test selected button is disabled before any custom model is checked', el('serviceCatalogues').querySelector('.service-test-selected').disabled, true);
   await click(el('serviceCatalogues').querySelector('[type="checkbox"]'));
+  check('test selected button enables when a custom model is checked', el('serviceCatalogues').querySelector('.service-test-selected').disabled, false);
+  await click(el('serviceCatalogues').querySelector('.service-test-selected'));
+  check('test selected reports per-model results below the form',
+    el('serviceCatalogues').querySelector('.service-test-results').textContent.includes('聊天通过 · 工具调用失败') &&
+    el('serviceCatalogues').querySelector('.service-test-detail').textContent.includes('模型未调用测试工具'), true);
+  await click(el('serviceCatalogues').querySelector('.service-test-head button'));
+  check('clearing test results removes the summary panel', el('serviceCatalogues').querySelector('.service-test-results'), null);
   check('switching to models loads the catalog', el('modelChoices').children.length, 8);
   check('model choices wrap without their own scroll area', getComputedStyle(el('modelChoices')).flexWrap + '/' + getComputedStyle(el('modelChoices')).overflowY,'wrap/visible');
   check('custom model choices share the wrapping layout',getComputedStyle(el('serviceCatalogues').querySelector('.model-chips')).flexWrap,'wrap');
