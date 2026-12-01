@@ -34,18 +34,21 @@ window.go = {app: {App: {
     if (action === 'google-add') {
       state.googleIdentityState = 'signed-out';
       state.canSaveGoogleAccount = false;
+      state.runningModels = [];
       state.google.forEach(row => { row.active = false; row.saved = true; });
       state.googleRecovery = {adding: true, applied: true};
     }
     if (action === 'google-capture') {
       check('manual capture is only used outside an add', !!state.googleRecovery?.adding, false);
       for (const row of state.google) if (row.active) row.saved = true;
+      state.canSaveGoogleAccount = false;
     }
     if (action === 'google-complete-add') {
       check('automatic capture waits for the new sign-in', state.googleRecovery?.ready, true);
       const account = state.google.find(row => row.id === 'work');
       account.saved = true;
-      state.canSaveGoogleAccount = true;
+      state.canSaveGoogleAccount = false;
+      state.runningModels = ['test-model-1'];
       delete state.googleRecovery;
     }
     if (action === 'google-switch') {
@@ -197,15 +200,21 @@ verify(async () => {
   state.canSaveGoogleAccount = true;
   state.google = [{...googleAccount, identity:{email:'personal@example.test'}}];
   await click('modelRefresh');
-  check('saving the current Google account is available', !hidden('googleCreate'), true);
+  check('saving the current Google account is available when unsaved', !hidden('googleCreate'), true);
+  check('unsaved Google account shows unsaved label', googleRow().querySelector('.account-detail')?.textContent, '未保存');
   check('adding a Google account is available when signed in', !hidden('googleAdd'), true);
   await click('googleCreate');
-  check('saving the current account uses the backend', actions.includes('google-capture'), true);
+  check('saving the current account uses the backend and hides the save button', actions.includes('google-capture') && hidden('googleCreate'), true);
+  check('saved Google account clears the unsaved label', googleRow().querySelector('.account-detail'), null);
+  await click(googleRow().querySelector('.danger-action'));
+  check('removing a Google account explains that Antigravity stays signed in', el('removeDialog').open && el('removeTitle').textContent === '移除 Google 账号' && el('removeMessage').textContent.includes('不会退出 Antigravity'), true);
+  await click('removeCancel');
   await click('googleAdd');
   check('adding a Google account confirms restarting Antigravity', el('removeDialog').open && el('removeConfirm').classList.contains('btn-primary'), true);
   await click('removeConfirm');
-  check('adding transitions to Antigravity sign-in state and offers rollback',
-    state.googleRecovery?.adding === true && hidden('googleAdd') && !hidden('googleRollback'), true);
+  check('adding transitions to Antigravity sign-in state and offers rollback with guidance',
+    state.googleRecovery?.adding === true && hidden('googleAdd') && !hidden('googleRollback') && el('googleRecoveryMessage').textContent.includes('登录新账号'), true);
+  check('adding does not falsely mark providers out of sync while signed out', hidden('modelApply') && !subscriptionSwitch().indeterminate, true);
   check('adding hides the manual save button', hidden('googleCreate'), true);
   await click('closeModels');
   state.googleIdentityState = 'signed-in';
@@ -216,7 +225,7 @@ verify(async () => {
     actions.filter(action => action === 'google-complete-add').length, 1);
   await click('openModels');
   check('automatic capture shows the new account and clears add recovery',
-    hidden('googleRecovery') && el('googleAccounts').children.length === 2 && el('googleAccounts').querySelector('.current-mark').closest('li').textContent.includes('work@example.test'), true);
+    hidden('googleRecovery') && hidden('modelApply') && !subscriptionSwitch().indeterminate && el('googleAccounts').children.length === 2 && el('googleAccounts').querySelector('.current-mark').closest('li').textContent.includes('work@example.test'), true);
   await click(googleRow().querySelector('button'));
   check('switching back to the original account confirms the restart', el('removeDialog').open, true);
   await click('removeCancel');

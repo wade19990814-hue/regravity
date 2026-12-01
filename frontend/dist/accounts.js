@@ -88,7 +88,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const who = element('div', 'account-identity');
     const title = element('bdi', 'account-name', name);
     who.append(title);
-    if (google && !privacy.checked && (account.active || identity)) {
+    if (google && googleManaged()) {
+      if (account.active && !account.saved) who.append(element('span', 'account-detail', label('未保存','Not saved')));
+    } else if (google && !privacy.checked && (account.active || identity)) {
       const detail = identity ? [identity.name, profile].filter(part => part && part !== name).join(' · ')
         : label('暂无登录信息','Account information unavailable');
       if (detail) who.append(element('span', 'account-detail', detail));
@@ -109,7 +111,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           name + ' · ' + label('Antigravity 将重启以登录。所有 Google 账号共用本地项目和对话记录。','Antigravity will restart to sign in. All Google accounts use the same local projects and conversation history.'),
           label('切换并重启','Switch and restart'))));
       const remove = actionButton(label('移除','Remove'), () =>
-        confirmAccount('google-remove', account.id, label('移除','Remove'), name, label('移除','Remove')));
+        confirmAccount('google-remove', account.id,
+          label('移除 Google 账号','Remove Google account'),
+          name + ' · ' + label('仅从 Regravity 中移除此账号的本地保存记录，不会退出 Antigravity 当前登录。',
+            'Removes this account from Regravity only. Antigravity will stay signed in.'),
+          label('移除','Remove')));
       remove.classList.add('danger-action');
       actions.append(remove);
     }
@@ -135,8 +141,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (googleManaged()) {
       const rows = (state.google || []).map(account => accountRow(account, true));
       if (!rows.length) rows.push(element('li', 'empty-row', state.googleIdentityState === 'signed-out'
-        ? label('请在 Antigravity 中登录这个 Google 账号。','Sign in to this Google account in Antigravity.')
+        ? label('Antigravity 当前未登录 Google 账号。请在 Antigravity 中登录。','Antigravity is signed out. Sign in to a Google account in Antigravity.')
         : label('暂无登录信息','Account information unavailable')));
+      else if (state.googleIdentityState === 'signed-out' && !pending) {
+        rows.unshift(element('li', 'empty-row',
+          label('Antigravity 当前未登录 Google 账号。可切换到下方已保存账号，或在 Antigravity 中登录。',
+            'Antigravity is signed out. Switch to a saved account below, or sign in inside Antigravity.')));
+      }
       el('googleAccounts').replaceChildren(...rows);
       return;
     }
@@ -156,13 +167,16 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function providerEnabled(id) {
     return providerChanges.get(id) ?? providerDefault(id, customDraft);
   }
+  function providerSyncSuspended() {
+    return !!state?.googleRecovery?.adding || state?.googleIdentityState === 'signed-out';
+  }
   function customExecutorOutOfSync() {
-    if (!online() || state.customError || typeof state.customExecutor !== 'boolean') return false;
+    if (!online() || providerSyncSuspended() || state.customError || typeof state.customExecutor !== 'boolean') return false;
     const expected = state.customExecutor && state.customServices.some(s => !state.disabledProviders.includes(s.id) && hasSelectedModel(s));
     return expected !== !!state.runningCustomExecutor;
   }
   function providerOutOfSync(id) {
-    if (!online() || !Array.isArray(state.runningModels)) return false;
+    if (!online() || providerSyncSuspended() || !Array.isArray(state.runningModels)) return false;
     const enabled = !state.disabledProviders.includes(id);
     if (id === 'chatgpt') {
       const expected = enabled ? state.selectedModels : [];
@@ -173,6 +187,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const service = state.customServices.find(row => row.id === id);
     return service.models.some(model => state.runningModels.includes('custom:' + model.id) !==
       (enabled && state.selectedCustom.includes(model.id)));
+  }
+  function hasProviderOutOfSync() {
+    return online() && (providerOutOfSync('chatgpt') || state.customServices.some(service => providerOutOfSync(service.id)) || customExecutorOutOfSync());
   }
   function pendingProviderLabel(id) {
     if (providerEnabled(id) === providerDefault(id)) return providerOutOfSync(id) ? label('尚未生效','Not yet applied') : '';
@@ -630,9 +647,27 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     hide(el('modelGate'), !!online());
     const googleRecovery = state?.googleRecovery;
     hide(el('googleRecovery'), !googleRecovery);
-    hide(el('googleResume'), !googleRecovery?.resume);
-    hide(el('googleRollback'), !!googleRecovery?.awaitingExit);
-    hide(el('googleAbandon'), !googleRecovery?.awaitingExit && (googleRecovery?.adding ? !state.canCancelGoogleAdd : !state?.canSaveGoogleAccount));
+    if (googleRecovery) {
+      const sameAccount = !!googleRecovery.adding && !!state.canCancelGoogleAdd;
+      const showResume = !!googleRecovery.resume;
+      const showRollback = !googleRecovery.awaitingExit && !sameAccount;
+      const showAbandon = !!googleRecovery.awaitingExit || (googleRecovery.adding ? sameAccount : state.googleIdentityState === 'signed-in');
+      hide(el('googleResume'), !showResume);
+      hide(el('googleRollback'), !showRollback);
+      hide(el('googleAbandon'), !showAbandon);
+      el('googleAbandon').textContent = googleRecovery.adding ? label('取消添加','Cancel add') : label('取消','Cancel');
+      el('googleRecoveryMessage').textContent = googleRecovery.awaitingExit
+        ? label('请先退出 Antigravity，再点击「重试并重启」。','Quit Antigravity, then click Retry and restart.')
+        : googleRecovery.adding
+          ? (sameAccount
+            ? label('Antigravity 当前登录的是原账号。请改用其他 Google 账号登录，或取消本次添加。','Antigravity is signed in to your previous account. Sign in to a different Google account, or cancel adding.')
+            : state?.offline
+              ? label('Antigravity 未运行。点击「重试并重启」打开后继续登录新账号，或恢复原账号。','Antigravity is not running. Click Retry and restart to open it and sign in to a new account, or restore the previous account.')
+              : label('正在添加 Google 账号：请在 Antigravity 中登录新账号，登录完成后将自动保存。','Adding a Google account: sign in to a new account in Antigravity and it will be saved automatically.'))
+          : (state?.offline
+            ? label('Google 账号切换尚未完成，且 Antigravity 未运行。点击「重试并重启」继续，或恢复原账号。','Google account switch did not finish and Antigravity is not running. Click Retry and restart to continue, or restore the previous account.')
+            : label('上次 Google 账号切换尚未完成。点击「重试并重启」继续，或恢复原账号。','The previous Google account switch did not finish. Click Retry and restart to continue, or restore the previous account.'));
+    }
     for (const id of ['googleResume','googleRollback','googleAbandon']) el(id).disabled = busy;
     hide(el('managerMenu'), !enabled);
     hide(el('modelEnable'), (enabled && !needsUpdate()) || !supported);
@@ -687,7 +722,41 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (fetchOnEntry && tab === 'models' && online() && providerEnabled('chatgpt') && state.sharing && !state.available.length) run('list');
   }
 
-  let googleRead = 0, googleAddWatch;
+  let googleRead = 0, googleAddWatch, providerSyncWatch;
+  function watchProviderSync(dir) {
+    if (!dir || !hasProviderOutOfSync()) {
+      providerSyncWatch = null;
+      return;
+    }
+    if (providerSyncWatch?.dir === dir) return;
+    const watch = {dir, remaining: 10};
+    providerSyncWatch = watch;
+    const poll = async () => {
+      if (watch !== providerSyncWatch || watch.remaining <= 0) {
+        if (watch === providerSyncWatch) providerSyncWatch = null;
+        return;
+      }
+      watch.remaining--;
+      if (busy || !visible() || status()?.AppDir !== dir || el('removeDialog').open) {
+        if (watch === providerSyncWatch && watch.remaining > 0) setTimeout(poll, 1000);
+        else if (watch === providerSyncWatch) providerSyncWatch = null;
+        return;
+      }
+      const ticket = epoch;
+      try {
+        const latest = await backend().ModelAccountAction(dir, 'status', '');
+        if (watch !== providerSyncWatch || ticket !== epoch || busy || status()?.AppDir !== dir) return;
+        if (!latest.offline && visible()) render(latest);
+        if (!hasProviderOutOfSync()) {
+          providerSyncWatch = null;
+          return;
+        }
+      } catch {}
+      if (watch === providerSyncWatch && watch.remaining > 0) setTimeout(poll, 1000);
+      else if (watch === providerSyncWatch) providerSyncWatch = null;
+    };
+    setTimeout(poll, 1000);
+  }
   function watchGoogleAdd(dir, recovery) {
     if (!recovery?.adding || !recovery.applied || recovery.awaitingExit) {
       if (googleAddWatch?.dir === dir) googleAddWatch = null;
@@ -713,13 +782,16 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       let latest = await backend().ModelAccountAction(dir, 'status', '');
       if (!valid()) return;
 
-      let saved = false;
+      let savedEmail = '';
       if (watch && latest.googleRecovery?.ready) {
-        const candidate = latest.google?.find(account => account.active)?.identity?.email?.toLowerCase();
+        const candidate = latest.google?.find(account => account.active)?.identity?.email || '';
+        const lower = candidate.toLowerCase();
         try {
           latest = await backend().ModelAccountAction(dir, 'google-complete-add', '');
-          saved = !!candidate && !latest.googleRecovery?.adding && latest.google?.some(account =>
-            account.active && account.saved && account.identity?.email?.toLowerCase() === candidate);
+          if (lower && !latest.googleRecovery?.adding && latest.google?.some(account =>
+            account.active && account.saved && account.identity?.email?.toLowerCase() === lower)) {
+            savedEmail = candidate;
+          }
         } catch (error) {
           if (valid() && visible()) notice(errorText(error), 'error', hiddenDetails());
         }
@@ -729,16 +801,29 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (!visible()) return;
       if ((!online() || latest.offline) && watch) render(latest);
       else if (online() && !latest.offline && latest.google) {
-        state.google = latest.google;
-        state.googleAccountManagement = latest.googleAccountManagement;
-        state.googleIdentityState = latest.googleIdentityState;
-        state.canSaveGoogleAccount = latest.canSaveGoogleAccount;
-        state.canCancelGoogleAdd = latest.canCancelGoogleAdd;
-        state.googleRecovery = latest.googleRecovery;
-        drawGoogleAccounts();
-        controls();
+        const runtimeChanged = !!savedEmail ||
+          latest.instanceId !== state.instanceId ||
+          latest.runningExecutor !== state.runningExecutor ||
+          latest.runningCustomExecutor !== state.runningCustomExecutor ||
+          JSON.stringify(latest.runningModels) !== JSON.stringify(state.runningModels);
+        if (runtimeChanged) {
+          render(latest);
+        } else {
+          state.google = latest.google;
+          state.googleAccountManagement = latest.googleAccountManagement;
+          state.googleIdentityState = latest.googleIdentityState;
+          state.canSaveGoogleAccount = latest.canSaveGoogleAccount;
+          state.canCancelGoogleAdd = latest.canCancelGoogleAdd;
+          state.googleRecovery = latest.googleRecovery;
+          drawGoogleAccounts();
+          controls();
+        }
+        if (savedEmail) watchProviderSync(dir);
       }
-      if (saved) notice(label('已保存 Google 账号','Google account saved'));
+      if (savedEmail) {
+        const savedText = label('已保存 Google 账号','Google account saved');
+        notice(savedText + ' · ' + savedEmail, '', savedText);
+      }
     } catch { /* A temporary connection failure is retried during the pending add. */ }
     finally {
       if (watch && watch === googleAddWatch) setTimeout(() => refreshGoogleAccount(watch), 1000);
@@ -761,9 +846,18 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     busy = true;
     el('managerMenu').open = false;
     controls();
+    const removedGoogleEmail = action === 'google-remove'
+      ? (state?.google?.find(account => account.id === value)?.identity?.email || '')
+      : '';
     if (action === 'list') notice(label('正在获取订阅模型…','Fetching subscription models…'));
     else if (chatAuth) notice(label('正在准备登录链接…','Preparing sign-in link…'));
     else if (action === 'google-add') notice(label('正在保存当前账号并重启 Antigravity…','Saving current account and restarting Antigravity…'));
+    else if (action === 'google-switch') notice(label('正在切换 Google 账号并重启 Antigravity…','Switching Google account and restarting Antigravity…'));
+    else if (action === 'google-rollback') notice(label('正在恢复原 Google 账号并重启 Antigravity…','Restoring previous Google account and restarting Antigravity…'));
+    else if (action === 'google-resume') notice(label('正在继续并重启 Antigravity…','Retrying and restarting Antigravity…'));
+    else if (action === 'google-capture') notice(label('正在保存当前 Google 账号…','Saving current Google account…'));
+    else if (action === 'google-remove') notice(label('正在移除 Google 账号…','Removing Google account…'));
+    else if (action === 'google-abandon') notice(label('正在取消…','Canceling…'));
     else if (action !== 'status') notice(label('正在应用设置…','Applying settings…'));
     else notice();
     try {
@@ -846,16 +940,28 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         if (!valid()) return;
       }
       render(result);
+      if (['google-switch','google-resume','google-rollback'].includes(action) && !result.googleRecovery) {
+        watchProviderSync(dir);
+      }
+      const activeGoogleEmail = result.google?.find(account => account.active)?.identity?.email || '';
       if ((action === 'google-add' || action === 'google-resume') && result.googleRecovery?.adding) {
-        message = label('请在 Antigravity 中登录这个 Google 账号。','Sign in to this Google account in Antigravity.');
+        message = label('请在 Antigravity 中登录新账号，登录完成后将自动保存。','Sign in to a new account in Antigravity. It will be saved automatically.');
       } else if (action === 'google-add' || action === 'google-capture') {
         message = label('已保存 Google 账号','Google account saved');
+        privateDetail = activeGoogleEmail;
       } else if (action === 'google-switch' || action === 'google-resume') {
         message = label('已切换 Google 账号','Google account switched');
+        privateDetail = activeGoogleEmail;
       } else if (action === 'google-rollback') {
         message = label('已恢复原 Google 账号','Restored previous Google account');
+        privateDetail = activeGoogleEmail;
+      } else if (action === 'google-remove') {
+        message = label('已移除 Google 账号','Google account removed');
+        privateDetail = removedGoogleEmail;
+      } else if (action === 'google-abandon') {
+        message = label('已取消操作','Operation canceled');
       } else if (action === 'status' && result.googleRecovery?.adding && !result.googleRecovery?.awaitingExit && !result.offline) {
-        message = label('请在 Antigravity 中登录这个 Google 账号。','Sign in to this Google account in Antigravity.');
+        message = label('请在 Antigravity 中登录新账号，登录完成后将自动保存。','Sign in to a new account in Antigravity. It will be saved automatically.');
       }
       if (action === 'status' && result.googleDelivery === 'copied') message = copied;
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.runningModels.length;

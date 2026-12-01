@@ -201,8 +201,8 @@ func addGoogleAccountStatus(dir string, state map[string]any) {
 		rightEmail := strings.ToLower(saved[j]["identity"].(map[string]string)["email"])
 		return leftEmail < rightEmail
 	})
+	activeSaved := false
 	if activeEmail != "" {
-		activeSaved := false
 		for _, row := range saved {
 			activeSaved = activeSaved || row["active"] == true
 		}
@@ -217,7 +217,7 @@ func addGoogleAccountStatus(dir string, state map[string]any) {
 	}
 	state["google"] = saved
 	sameAccountDuringAdd := pending && journal.Adding && journal.Previous.Email != "" && strings.EqualFold(activeEmail, journal.Previous.Email)
-	state["canSaveGoogleAccount"] = activeEmail != "" && !(pending && journal.Adding)
+	state["canSaveGoogleAccount"] = activeEmail != "" && !activeSaved && !(pending && journal.Adding)
 	if sameAccountDuringAdd {
 		state["canCancelGoogleAdd"] = true
 	}

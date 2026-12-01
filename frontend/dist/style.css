@@ -374,6 +374,8 @@ body:has(#accountPrivacy:checked) :is(#googleAlias, #serviceName, #serviceUrl, .
 .catalog-row input { margin: 0; accent-color: var(--accent); flex: none; }
 .catalog-name { overflow-wrap: anywhere; }
 .model-apply { justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.google-recovery { padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+#googleRecoveryMessage { margin-inline-end: auto; flex: 1 1 14em; color: var(--ink); font-size: 13px; line-height: 1.5; }
 #pendingModel { margin-inline-end: auto; color: var(--secondary); font-size: 13px; }
 .manager-note, .manager-notice, .empty-row { font-size: 13px; color: var(--secondary); line-height: 1.55; }
 .manager-note { margin: -7px 2px 0; }
