@@ -237,6 +237,13 @@
       check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude|0%|—');
       check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
       check('inactive group row is not highlighted', table.rows[1].hasAttribute('data-active-group'), false);
+      const labelLeft = cell => {
+        const range = document.createRange();
+        range.selectNodeContents(cell.firstChild);
+        return Math.round(range.getBoundingClientRect().left);
+      };
+      check('active and inactive quota group names align vertically',
+        labelLeft(table.rows[1].cells[0]), labelLeft(table.rows[2].cells[0]));
       const resetTitle = table.rows[1].cells[1].firstChild.title;
       check('reset tooltip includes relative countdown and exact time',
         resetTitle.startsWith('重置时间 · ') && resetTitle.includes('小时后') && resetTitle.includes('('), true);
