@@ -591,6 +591,7 @@
     "No MCP Servers": "Нет серверов MCP",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "В настоящее время у вас не установлены серверы MCP. Добавьте сервер MCP выше.",
     "Create New Project": "Создать новый проект",
+    "Create a new project from one or more folders.": "Создайте новый проект из одной или нескольких папок.",
     "New Project": "Новый проект",
     "Project options": "Параметры проекта",
     "More options": "Дополнительные параметры",
@@ -1101,6 +1102,8 @@
     "Other Conversations": "Другие диалоги",
     "In Progress": "В процессе",
     "Idle": "В ожидании",
+    "No archived conversations": "Нет архивированных диалогов",
+    "No matching conversations": "Подходящих диалогов нет",
     "No conversations yet": "Пока нет диалогов",
     "Unknown Project": "Неизвестный проект",
     "Blocked": "Заблокировано",
@@ -1984,6 +1987,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "Запись голоса недоступна, пока включён микрофон Concierge.",
     "Record Audio": "Записать аудио",
     "Stop Recording": "Остановить запись",
+    "Queue Message": "Поставить сообщение в очередь",
     "Queue message": "Поставить сообщение в очередь",
     "Send immediately": "Отправить немедленно",
     "Finalizing transcription...": "Завершение транскрипции...",
@@ -4083,6 +4087,7 @@
     "Describe your changes": "Опишите изменения",
     "This setting is turned off for your account.": "Эта настройка отключена для вашего аккаунта.",
     "Telemetry is turned off for your account.": "Телеметрия отключена для вашего аккаунта.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "При отправке сообщения диалог закрепляется автоматически. При необходимости его можно открепить.",
     "Pinned": "Закреплено",
     "Customize Sidebar": "Настроить боковую панель",
     "Filter and Sort": "Фильтры и сортировка",
@@ -4421,8 +4426,14 @@
       "template": "Выбрать модель, текущая: {1}"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "Диалоги отмечены как прочитанные ({1})"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "sample": "Available AI Credits: 12345",
       "template": "Доступные кредиты ИИ: {1}"

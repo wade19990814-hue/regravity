@@ -636,6 +636,7 @@
     "No MCP Servers": "Nessun server MCP",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "Al momento non hai alcun server MCP installato. Aggiungi un server MCP sopra",
     "Create New Project": "Crea nuovo progetto",
+    "Create a new project from one or more folders.": "Crea un nuovo progetto da una o più cartelle.",
     "New Project": "Nuovo progetto",
     "Project options": "Opzioni progetto",
     "More options": "Altre opzioni",
@@ -1146,6 +1147,8 @@
     "Other Conversations": "Altre conversazioni",
     "In Progress": "In corso",
     "Idle": "Inattivo",
+    "No archived conversations": "Nessuna conversazione archiviata",
+    "No matching conversations": "Nessuna conversazione corrispondente",
     "No conversations yet": "Ancora nessuna conversazione",
     "Unknown Project": "Progetto sconosciuto",
     "Blocked": "Bloccato",
@@ -2029,6 +2032,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "La registrazione vocale non è disponibile mentre il microfono Concierge è attivo",
     "Record Audio": "Registra audio",
     "Stop Recording": "Interrompi registrazione",
+    "Queue Message": "Accoda messaggio",
     "Queue message": "Accoda messaggio",
     "Send immediately": "Invia immediatamente",
     "Finalizing transcription...": "Perfezionamento trascrizione in corso...",
@@ -4128,6 +4132,7 @@
     "Describe your changes": "Descrivi le tue modifiche",
     "This setting is turned off for your account.": "Questa impostazione è disattivata per il tuo account.",
     "Telemetry is turned off for your account.": "La telemetria è disattivata per il tuo account.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "Le conversazioni vengono fissate automaticamente quando invii un messaggio. Puoi rimuoverle dall’elenco delle conversazioni fissate quando vuoi.",
     "Pinned": "Fissato",
     "Customize Sidebar": "Personalizza la barra laterale",
     "Filter and Sort": "Filtra e ordina",
@@ -4466,8 +4471,14 @@
       "template": "Seleziona modello. Modello attuale: {1}"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "{1} conversazioni contrassegnate come lette"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "sample": "Available AI Credits: 12345",
       "template": "Crediti AI disponibili: {1}"

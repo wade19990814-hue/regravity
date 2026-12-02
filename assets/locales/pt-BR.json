@@ -622,6 +622,7 @@
     "No MCP Servers": "Não há servidores MCP",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "Atualmente você não tem nenhum servidor MCP instalado. Adicione um servidor MCP acima",
     "Create New Project": "Criar novo projeto",
+    "Create a new project from one or more folders.": "Crie um novo projeto a partir de uma ou mais pastas.",
     "New Project": "Novo projeto",
     "Project options": "Opções do projeto",
     "More options": "Mais opções",
@@ -1132,6 +1133,8 @@
     "Other Conversations": "Outras conversas",
     "In Progress": "Em andamento",
     "Idle": "Inativo",
+    "No archived conversations": "Não há conversas arquivadas",
+    "No matching conversations": "Nenhuma conversa correspondente",
     "No conversations yet": "Ainda não há conversas",
     "Unknown Project": "Projeto desconhecido",
     "Blocked": "Bloqueado",
@@ -2015,6 +2018,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "A gravação de voz não está disponível enquanto o microfone do Concierge estiver ligado",
     "Record Audio": "Gravar áudio",
     "Stop Recording": "Parar gravação",
+    "Queue Message": "Colocar mensagem na fila",
     "Queue message": "Colocar mensagem na fila",
     "Send immediately": "Enviar imediatamente",
     "Finalizing transcription...": "Finalizando a transcrição...",
@@ -4114,6 +4118,7 @@
     "Describe your changes": "Descreva as alterações",
     "This setting is turned off for your account.": "Esta configuração está desativada para sua conta.",
     "Telemetry is turned off for your account.": "A telemetria está desativada para sua conta.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "As conversas são fixadas automaticamente ao enviar uma mensagem. Você pode desafixá-las quando precisar.",
     "Pinned": "Fixado",
     "Customize Sidebar": "Personalizar barra lateral",
     "Filter and Sort": "Filtrar e ordenar",
@@ -4452,8 +4457,14 @@
       "template": "Selecionar modelo. Modelo atual: {1}"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "{1} conversas marcadas como lidas"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "sample": "Available AI Credits: 12345",
       "template": "Créditos de IA disponíveis: {1}"

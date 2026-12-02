@@ -80,8 +80,14 @@
       "sample": "Select model, current: Gemini 3.1 Pro (High)"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "已將 {1} 個對話標記為已讀"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "template": "可用 AI 額度：{1}",
       "sample": "Available AI Credits: 12345"
@@ -1779,6 +1785,7 @@
     "No MCP Servers": "沒有 MCP 服務端",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "您目前沒有安裝任何 MCP 服務端。請在上方添加一個 MCP 服務端",
     "Create New Project": "新建項目",
+    "Create a new project from one or more folders.": "從一個或多個資料夾建立新專案。",
     "New Project": "新項目",
     "Project options": "項目選項",
     "More options": "更多選項",
@@ -2289,6 +2296,8 @@
     "Other Conversations": "其他對話",
     "In Progress": "進行中",
     "Idle": "空閑",
+    "No archived conversations": "暫無已封存對話",
+    "No matching conversations": "沒有相符的對話",
     "No conversations yet": "暫無對話",
     "Unknown Project": "未知項目",
     "Blocked": "已阻止",
@@ -3172,6 +3181,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "助理麥克風開啟時無法錄音",
     "Record Audio": "錄制音頻",
     "Stop Recording": "停止錄制",
+    "Queue Message": "將消息加入隊列",
     "Queue message": "將消息加入隊列",
     "Send immediately": "立即發送",
     "Finalizing transcription...": "正在完成轉寫…",
@@ -5271,6 +5281,7 @@
     "Describe your changes": "描述你的變更",
     "This setting is turned off for your account.": "你的帳戶已關閉這項設定。",
     "Telemetry is turned off for your account.": "你的帳戶已關閉遙測。",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "傳送訊息時會自動將對話置頂。可隨時取消置頂。",
     "Pinned": "已釘選",
     "Customize Sidebar": "自訂側邊欄",
     "Filter and Sort": "篩選與排序",

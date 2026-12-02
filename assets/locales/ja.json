@@ -565,6 +565,7 @@
     "No MCP Servers": "MCP サーバーなし",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "現在、MCP サーバーはインストールされていません。上の操作から MCP サーバーを追加してください",
     "Create New Project": "新しいプロジェクトを作成",
+    "Create a new project from one or more folders.": "1 つ以上のフォルダから新しいプロジェクトを作成します。",
     "New Project": "新しいプロジェクト",
     "Project options": "プロジェクトオプション",
     "More options": "その他のオプション",
@@ -1075,6 +1076,8 @@
     "Other Conversations": "その他の会話",
     "In Progress": "進行中",
     "Idle": "アイドル状態",
+    "No archived conversations": "アーカイブ済みの会話はありません",
+    "No matching conversations": "一致する会話はありません",
     "No conversations yet": "まだ会話はありません",
     "Unknown Project": "未知のプロジェクト",
     "Blocked": "ブロックされました",
@@ -1958,6 +1961,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "コンシェルジュマイクがオンになっている間は音声録音はできません",
     "Record Audio": "音声を録音する",
     "Stop Recording": "録音を停止する",
+    "Queue Message": "メッセージを送信待ちに追加",
     "Queue message": "メッセージを送信待ちに追加",
     "Send immediately": "すぐに送信",
     "Finalizing transcription...": "文字起こしを仕上げています...",
@@ -4057,6 +4061,7 @@
     "Describe your changes": "変更内容を説明",
     "This setting is turned off for your account.": "お使いのアカウントではこの設定が無効です。",
     "Telemetry is turned off for your account.": "お使いのアカウントではテレメトリが無効です。",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "メッセージを送信すると会話が自動的にピン留めされます。不要になったらピン留めを解除できます。",
     "Pinned": "固定済み",
     "Customize Sidebar": "サイドバーをカスタマイズ",
     "Filter and Sort": "絞り込みと並べ替え",
@@ -4395,8 +4400,14 @@
       "sample": "Select model, current: Gemini 3.1 Pro (High)"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "会話 {1} 件を既読にしました"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "template": "利用可能な AI クレジット：{1}",
       "sample": "Available AI Credits: 12345"

@@ -85,8 +85,14 @@
       "sample": "Select model, current: Gemini 3.1 Pro (High)"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "Đã đánh dấu {1} cuộc trò chuyện là đã đọc"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "template": "Tín dụng AI khả dụng: {1}",
       "sample": "Available AI Credits: 12345"
@@ -1784,6 +1790,7 @@
     "No MCP Servers": "Không có máy chủ MCP",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "Bạn chưa cài đặt máy chủ MCP nào. Hãy thêm máy chủ MCP ở phía trên",
     "Create New Project": "Tạo dự án mới",
+    "Create a new project from one or more folders.": "Tạo dự án mới từ một hoặc nhiều thư mục.",
     "New Project": "Dự án mới",
     "Project options": "Tùy chọn dự án",
     "More options": "Thêm tùy chọn",
@@ -2294,6 +2301,8 @@
     "Other Conversations": "Các cuộc trò chuyện khác",
     "In Progress": "Đang tiến hành",
     "Idle": "Đang chờ",
+    "No archived conversations": "Không có cuộc trò chuyện đã lưu trữ",
+    "No matching conversations": "Không có cuộc trò chuyện phù hợp",
     "No conversations yet": "Chưa có cuộc trò chuyện nào",
     "Unknown Project": "Dự án không xác định",
     "Blocked": "Bị chặn",
@@ -3177,6 +3186,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "Không thể ghi âm giọng nói khi micrô Concierge đang bật",
     "Record Audio": "Ghi âm",
     "Stop Recording": "Dừng ghi âm",
+    "Queue Message": "Đưa tin nhắn vào hàng đợi",
     "Queue message": "Đưa tin nhắn vào hàng đợi",
     "Send immediately": "Gửi ngay lập tức",
     "Finalizing transcription...": "Đang hoàn tất bản chép lời...",
@@ -5276,6 +5286,7 @@
     "Describe your changes": "Mô tả những thay đổi của bạn",
     "This setting is turned off for your account.": "Cài đặt này đang tắt trên tài khoản của bạn.",
     "Telemetry is turned off for your account.": "Tính năng đo từ xa đang tắt trên tài khoản của bạn.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "Cuộc trò chuyện được ghim tự động khi bạn gửi tin nhắn. Bạn có thể bỏ ghim khi cần.",
     "Pinned": "Đã ghim",
     "Customize Sidebar": "Tùy chỉnh thanh bên",
     "Filter and Sort": "Lọc và sắp xếp",

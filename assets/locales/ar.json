@@ -589,6 +589,7 @@
     "No MCP Servers": "لا توجد خوادم MCP",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "ليس لديك حاليًا أي خوادم MCP مثبتة. أضف خادم MCP أعلاه",
     "Create New Project": "إنشاء مشروع جديد",
+    "Create a new project from one or more folders.": "أنشئ مشروعًا جديدًا من مجلد واحد أو أكثر.",
     "New Project": "مشروع جديد",
     "Project options": "خيارات المشروع",
     "More options": "مزيد من الخيارات",
@@ -1099,6 +1100,8 @@
     "Other Conversations": "محادثات أخرى",
     "In Progress": "قيد التقدم",
     "Idle": "خامل",
+    "No archived conversations": "لا توجد محادثات مؤرشفة",
+    "No matching conversations": "لا توجد محادثات مطابقة",
     "No conversations yet": "لا توجد محادثات حتى الآن",
     "Unknown Project": "مشروع غير معروف",
     "Blocked": "محظور",
@@ -1982,6 +1985,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "التسجيل الصوتي غير متاح أثناء تشغيل ميكروفون الكونسيرج",
     "Record Audio": "تسجيل الصوت",
     "Stop Recording": "إيقاف التسجيل",
+    "Queue Message": "إدراج الرسالة في قائمة الانتظار",
     "Queue message": "إدراج الرسالة في قائمة الانتظار",
     "Send immediately": "إرسال فورًا",
     "Finalizing transcription...": "جارٍ إنهاء النسخ الصوتي...",
@@ -4081,6 +4085,7 @@
     "Describe your changes": "صِف تغييراتك",
     "This setting is turned off for your account.": "تم إيقاف هذا الإعداد لحسابك.",
     "Telemetry is turned off for your account.": "تم إيقاف القياس عن بعد لحسابك.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "تُثبَّت المحادثات تلقائيًا عند إرسال رسالة. يمكنك إلغاء تثبيتها عند الحاجة.",
     "Pinned": "مثبت",
     "Customize Sidebar": "تخصيص الشريط الجانبي",
     "Filter and Sort": "التصفية والفرز",
@@ -4419,8 +4424,14 @@
       "template": "اختيار النموذج، الحالي: {1}"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "تم وضع علامة «مقروءة» على المحادثات ({1})"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "sample": "Available AI Credits: 12345",
       "template": "أرصدة الذكاء الاصطناعي المتاحة: {1}"

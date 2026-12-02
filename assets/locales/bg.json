@@ -598,6 +598,7 @@
     "No MCP Servers": "Няма MCP сървъри",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "В момента нямате инсталирани MCP сървъри. Добавете MCP сървър по-горе",
     "Create New Project": "Създаване на нов проект",
+    "Create a new project from one or more folders.": "Създайте нов проект от една или повече папки.",
     "New Project": "Нов проект",
     "Project options": "Опции на проекта",
     "More options": "Още опции",
@@ -1108,6 +1109,8 @@
     "Other Conversations": "Други разговори",
     "In Progress": "В ход",
     "Idle": "Неактивен",
+    "No archived conversations": "Няма архивирани разговори",
+    "No matching conversations": "Няма съвпадащи разговори",
     "No conversations yet": "Все още няма разговори",
     "Unknown Project": "Неизвестен проект",
     "Blocked": "Блокирано",
@@ -1991,6 +1994,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "Гласовият запис не е наличен, докато микрофонът на Concierge е включен",
     "Record Audio": "Запис на аудио",
     "Stop Recording": "Спиране на записа",
+    "Queue Message": "Добавяне на съобщение в опашката",
     "Queue message": "Добавяне на съобщение в опашката",
     "Send immediately": "Изпращане веднага",
     "Finalizing transcription...": "Финализиране на транскрипцията...",
@@ -4090,6 +4094,7 @@
     "Describe your changes": "Опишете промените си",
     "This setting is turned off for your account.": "Тази настройка е изключена за вашия акаунт.",
     "Telemetry is turned off for your account.": "Телеметрията е изключена за вашия акаунт.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "Разговорите се закачат автоматично, когато изпратите съобщение. Можете да ги откачите при нужда.",
     "Pinned": "Закачени",
     "Customize Sidebar": "Персонализиране на страничната лента",
     "Filter and Sort": "Филтриране и сортиране",
@@ -4428,8 +4433,14 @@
       "template": "Избор на модел. Текущ модел: {1}"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "Разговорите са означени като прочетени ({1})"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "sample": "Available AI Credits: 12345",
       "template": "Налични AI кредити: {1}"

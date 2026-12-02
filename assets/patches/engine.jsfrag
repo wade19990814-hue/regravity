@@ -622,6 +622,20 @@ function translateModelTriggerLabel(value) {
     return translateString(translateModelEffort(value));
 }
 
+function translateSendTooltipLabel(parent, source, trimmed) {
+    if (!/^(?:Queue Message|Send Message|Send Immediately)(?:\s|$)/.test(trimmed) || !parent.closest('[role="tooltip"]')) {
+        return source;
+    }
+    // The composer can render the label and its shortcut as separate text
+    // nodes. Recognize the complete tooltip row to keep sentence fragments safe.
+    const row = parent.textContent.trim();
+    const match = /^(Queue Message|Send Message|Send Immediately)\s+\(?(?:Enter|(?:Alt|Ctrl)\+Enter|[⌘⌥]?↵)\)?$/.exec(row);
+    if (!match || (trimmed !== match[1] && trimmed !== row)) {
+        return source;
+    }
+    return agSpliceLiteral(source, match[1], translateString(match[1]));
+}
+
 function translateTextNode(node) {
     if (agInlineTextNodes.has(node) || agInlineSlots.has(node)) {
         return;
@@ -649,8 +663,11 @@ function translateTextNode(node) {
     const badgeLabel = agValueMaps.modelBadge?.[trimmed];
     if (typeof badgeLabel === 'string' && parent.matches(agModelBadgeSelector)) {
         next = agSpliceLiteral(source, trimmed, badgeLabel);
-    } else if (next === source && hasTranslation(trimmed) && !isSentenceFragment(node)) {
-        next = translateString(source);
+    } else if (next === source) {
+        next = translateSendTooltipLabel(parent, source, trimmed);
+        if (next === source && hasTranslation(trimmed) && !isSentenceFragment(node)) {
+            next = translateString(source);
+        }
     }
     if (next !== source) {
         agWriteText(node, source, next);

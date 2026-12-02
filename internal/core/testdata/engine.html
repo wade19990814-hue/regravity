@@ -49,6 +49,26 @@
   <div><span id="delivery-toast" class="whitespace-normal">Messages now send immediately. Configure in <span class="whitespace-nowrap"><button id="delivery-settings">settings</button>.</span></span></div>
   <div id="history-status" role="status">No messages in last 8 steps · Load more</div>
   <div id="queued-wait">Waiting on Build $&amp;</div>
+  <div role="tooltip"><div id="queue-send"></div><div id="queue-alternate"></div></div>
+  <div role="tooltip" id="send-single">Send Message Ctrl+Enter</div>
+  <p id="queue-description">Queue Message <em>if the agent is busy.</em></p>
+  <section>
+    <div id="queue-heading">Queued Messages</div>
+    <div id="archive-empty">No archived conversations</div>
+    <div id="history-no-match">No matching conversations</div>
+    <div role="status" id="bulk-read">Marked 3 conversations as read</div>
+    <div role="tooltip" id="auto-pin">Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.</div>
+    <button id="create-project" title="Create a new project from one or more folders.">New Project</button>
+  </section>
+  <section>
+    <h2 id="credit-heading">Model Credits</h2>
+    <h2 id="quota-heading">Model Quota</h2>
+    <div id="available-points">Available AI credits: 1,200</div>
+  </section>
+  <div role="status" id="subagent-status">Waiting for subagent</div>
+  <div role="tooltip" id="stop-recording">Stop Recording</div>
+  <button id="stop-agent" title="Stop this agent">Stop</button>
+  <span data-testid="sidebar-conversation-title" id="history-user-title">No matching conversations</span>
   <p id="move-target">Move this conversation to "Demo"?</p>
   <span id="selected-effort" data-testid="model-selector-effort-option" data-effort="xhigh">Extra High</span>
   <span id="old-effort">Extra</span>
@@ -107,6 +127,8 @@
     const commandPrefix = byId('vscode-filter').querySelector('code');
     const protocol = byId('protocol-label').querySelector('code');
     const deliverySettings = byId('delivery-settings');
+    byId('queue-send').append('Queue Message', ' ', 'Enter');
+    byId('queue-alternate').append('Send Immediately', ' (', 'Alt+Enter', ')');
     let settingsClicks = 0;
     deliverySettings.addEventListener('click', () => { settingsClicks++; });
 
@@ -132,6 +154,12 @@
         'delivery-toast': '消息现在会立即发送。如需更改，请前往设置。',
         'history-status': '最近 8 步没有消息，加载更早的消息',
         'queued-wait': '正在等待 Build $&', 'move-target': '将此对话移动到「Demo」？',
+        'queue-send': '将消息加入队列 Enter', 'queue-alternate': '立即发送 (Alt+Enter)',
+        'send-single': '发送消息 Ctrl+Enter', 'queue-description': 'Queue Message if the agent is busy.',
+        'queue-heading': '消息队列', 'archive-empty': '暂无已归档对话', 'history-no-match': '没有匹配的对话',
+        'bulk-read': '已将 3 个对话标记为已读', 'auto-pin': '发送消息时自动置顶对话。可随时取消置顶。',
+        'credit-heading': 'AI 点数', 'quota-heading': '模型额度', 'available-points': '可用 AI 点数：1,200',
+        'subagent-status': '正在等待子智能体', 'stop-recording': '停止录音', 'history-user-title': 'No matching conversations',
         'selected-effort': '极高', 'old-effort': 'Extra',
         'orchestrator-name': 'Orchestrator', 'planner-model': 'Gemini 4 Neon 极高',
         'model-trigger': 'Gemini 4 Neon 极高',
@@ -153,6 +181,8 @@
       }
       check('file filter placeholder', byId('file-filter').placeholder, '筛选文件...');
       check('UI tooltip', byId('control').title, '运行');
+      check('new project tooltip', byId('create-project').title, '从一个或多个文件夹创建新项目。');
+      check('stop agent tooltip', byId('stop-agent').title, '停止此智能体');
       check('floating status tooltip', byId('floating-status').title, '未读消息');
       check('floating status label', byId('floating-status').getAttribute('aria-label'), '未读消息 — 恢复分栏视图');
       check('settings search query unchanged', settingsQuery.nodeValue, 'Open');

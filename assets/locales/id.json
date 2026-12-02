@@ -622,6 +622,7 @@
     "No MCP Servers": "Tidak Ada Server MCP",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "Saat ini Anda belum menginstal Server MCP. Tambahkan server MCP di atas",
     "Create New Project": "Buat Proyek Baru",
+    "Create a new project from one or more folders.": "Buat proyek baru dari satu folder atau lebih.",
     "New Project": "Proyek Baru",
     "Project options": "Opsi proyek",
     "More options": "Opsi lainnya",
@@ -1132,6 +1133,8 @@
     "Other Conversations": "Percakapan Lainnya",
     "In Progress": "Sedang Berlangsung",
     "Idle": "Siaga",
+    "No archived conversations": "Tidak ada percakapan yang diarsipkan",
+    "No matching conversations": "Tidak ada percakapan yang cocok",
     "No conversations yet": "Belum ada percakapan",
     "Unknown Project": "Proyek Tidak Diketahui",
     "Blocked": "Diblokir",
@@ -2015,6 +2018,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "Perekaman suara tidak tersedia saat mikrofon Concierge aktif",
     "Record Audio": "Rekam Audio",
     "Stop Recording": "Berhenti Merekam",
+    "Queue Message": "Antrekan pesan",
     "Queue message": "Antrekan pesan",
     "Send immediately": "Kirim segera",
     "Finalizing transcription...": "Menyelesaikan transkripsi...",
@@ -4114,6 +4118,7 @@
     "Describe your changes": "Jelaskan perubahan Anda",
     "This setting is turned off for your account.": "Setelan ini dinonaktifkan untuk akun Anda.",
     "Telemetry is turned off for your account.": "Telemetri dinonaktifkan untuk akun Anda.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "Percakapan otomatis disematkan saat Anda mengirim pesan. Lepas sematan bila perlu.",
     "Pinned": "Disematkan",
     "Customize Sidebar": "Sesuaikan Bilah Sisi",
     "Filter and Sort": "Filter dan Urutkan",
@@ -4452,8 +4457,14 @@
       "template": "Pilih model, saat ini: {1}"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "{1} percakapan ditandai sebagai sudah dibaca"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "sample": "Available AI Credits: 12345",
       "template": "Kredit AI tersedia: {1}"

@@ -601,6 +601,7 @@
     "No MCP Servers": "Nincsenek MCP-szerverek",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "Jelenleg egyetlen MCP-szerver sincs telepítve. A fenti vezérlővel adhat hozzá MCP-szervert",
     "Create New Project": "Új projekt létrehozása",
+    "Create a new project from one or more folders.": "Hozzon létre új projektet egy vagy több mappából.",
     "New Project": "Új projekt",
     "Project options": "Projektbeállítások és műveletek",
     "More options": "További lehetőségek",
@@ -1111,6 +1112,8 @@
     "Other Conversations": "Egyéb beszélgetések",
     "In Progress": "Folyamatban",
     "Idle": "Tétlen",
+    "No archived conversations": "Nincsenek archivált beszélgetések",
+    "No matching conversations": "Nincs találat a beszélgetések között",
     "No conversations yet": "Még nincsenek beszélgetések",
     "Unknown Project": "Ismeretlen projekt",
     "Blocked": "Blokkolva",
@@ -1994,6 +1997,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "A hangrögzítés nem érhető el, amíg a Concierge mikrofonja be van kapcsolva",
     "Record Audio": "Hang rögzítése",
     "Stop Recording": "Felvétel leállítása",
+    "Queue Message": "Üzenet sorba állítása",
     "Queue message": "Üzenet sorba állítása",
     "Send immediately": "Küldés azonnal",
     "Finalizing transcription...": "Átirat véglegesítése...",
@@ -4093,6 +4097,7 @@
     "Describe your changes": "Írja le a módosításait",
     "This setting is turned off for your account.": "Ez a beállítás ki van kapcsolva a fiókjában.",
     "Telemetry is turned off for your account.": "A telemetria ki van kapcsolva a fiókjában.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "Üzenetküldéskor a beszélgetés automatikusan rögzül. A rögzítést szükség esetén feloldhatja.",
     "Pinned": "Kitűzve",
     "Customize Sidebar": "Oldalsáv testreszabása",
     "Filter and Sort": "Szűrés és rendezés",
@@ -4431,8 +4436,14 @@
       "template": "Modellválasztás. Jelenlegi modell: {1}"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "{1} beszélgetés olvasottként megjelölve"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "sample": "Available AI Credits: 12345",
       "template": "Elérhető AI-kreditek: {1}"

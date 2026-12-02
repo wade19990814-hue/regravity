@@ -80,8 +80,14 @@
       "sample": "Select model, current: Gemini 3.1 Pro (High)"
     },
     {
+      "id": "markedConversationsAsRead",
+      "pattern": "^Marked (\\d+) conversations as read$",
+      "sample": "Marked 3 conversations as read",
+      "template": "{1} konuşma okundu olarak işaretlendi"
+    },
+    {
       "id": "aiCredits",
-      "pattern": "^Available AI Credits:\\s*(\\d+)$",
+      "pattern": "^Available AI Credits:\\s*(\\d{1,3}(?:,\\d{3})+|\\d+)$",
       "flags": "i",
       "template": "Kullanılabilir yapay zekâ kredisi: {1}",
       "sample": "Available AI Credits: 12345"
@@ -1779,6 +1785,7 @@
     "No MCP Servers": "MCP Sunucusu Yok",
     "You currently don't have any MCP Servers installed. Add an MCP server above": "Şu anda kurulu herhangi bir MCP sunucunuz yok. Yukarıdan bir MCP sunucusu ekleyin",
     "Create New Project": "Yeni Proje Oluştur",
+    "Create a new project from one or more folders.": "Bir veya daha fazla klasörden yeni proje oluşturun.",
     "New Project": "Yeni Proje",
     "Project options": "Proje seçenekleri",
     "More options": "Diğer Seçenekler",
@@ -2289,6 +2296,8 @@
     "Other Conversations": "Diğer Konuşmalar",
     "In Progress": "Devam Ediyor",
     "Idle": "Boşta",
+    "No archived conversations": "Arşivlenmiş konuşma yok",
+    "No matching conversations": "Eşleşen konuşma yok",
     "No conversations yet": "Henüz konuşma yok",
     "Unknown Project": "Bilinmeyen Proje",
     "Blocked": "Engellendi",
@@ -3172,6 +3181,7 @@
     "Voice recording is unavailable while the Concierge mic is on": "Concierge mikrofonu açıkken ses kaydı kullanılamaz",
     "Record Audio": "Ses Kaydı Yap",
     "Stop Recording": "Kaydı Durdur",
+    "Queue Message": "Mesajı sıraya al",
     "Queue message": "Mesajı sıraya al",
     "Send immediately": "Hemen gönder",
     "Finalizing transcription...": "Ses dökümü tamamlanıyor...",
@@ -5271,6 +5281,7 @@
     "Describe your changes": "Değişikliklerinizi açıklayın",
     "This setting is turned off for your account.": "Bu ayar hesabınız için kapalı.",
     "Telemetry is turned off for your account.": "Hesabınız için telemetri kapalı.",
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "Mesaj gönderdiğinizde konuşma otomatik olarak sabitlenir. Gerektiğinde sabitlemeyi kaldırabilirsiniz.",
     "Pinned": "Sabitlendi",
     "Customize Sidebar": "Kenar Çubuğunu Özelleştir",
     "Filter and Sort": "Filtrele ve Sırala",
