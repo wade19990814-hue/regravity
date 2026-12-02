@@ -43,13 +43,9 @@ type hookHandler struct {
 	Timeout int    `json:"timeout,omitempty"`
 }
 
-type hookGroup struct {
-	Hooks []hookHandler `json:"hooks"`
-}
-
 type rehydrateHookEntry struct {
-	Enabled       *bool       `json:"enabled,omitempty"`
-	PreInvocation []hookGroup `json:"PreInvocation"`
+	Enabled       *bool         `json:"enabled,omitempty"`
+	PreInvocation []hookHandler `json:"PreInvocation"`
 }
 
 type rehydrateRuntimeSpec struct {
@@ -228,10 +224,14 @@ func (s *Service) GetRehydrateStatus() (*RehydrateStatus, error) {
 	if entry.Enabled != nil && !*entry.Enabled {
 		return status, nil
 	}
-	if len(entry.PreInvocation) == 0 || len(entry.PreInvocation[0].Hooks) == 0 {
+	if len(entry.PreInvocation) == 0 {
 		return status, nil
 	}
-	rt, scriptName := inferRuntimeFromCommand(entry.PreInvocation[0].Hooks[0].Command)
+	handler := entry.PreInvocation[0]
+	if handler.Type != "" && handler.Type != "command" {
+		return status, nil
+	}
+	rt, scriptName := inferRuntimeFromCommand(handler.Command)
 	if scriptName == "" {
 		return status, nil
 	}
@@ -293,11 +293,11 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 	enabledFlag := true
 	entryBytes, err := json.Marshal(rehydrateHookEntry{
 		Enabled: &enabledFlag,
-		PreInvocation: []hookGroup{{Hooks: []hookHandler{{
+		PreInvocation: []hookHandler{{
 			Type:    "command",
 			Command: spec.command,
 			Timeout: 10,
-		}}}},
+		}},
 	})
 	if err != nil {
 		return nil, err

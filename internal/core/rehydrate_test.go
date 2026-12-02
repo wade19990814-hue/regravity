@@ -69,15 +69,17 @@ func TestRehydrateHookLifecycleAndPreservation(t *testing.T) {
 	}
 	var managed struct {
 		PreInvocation []struct {
-			Hooks []struct{ Type, Command string }
+			Type    string
+			Command string
+			Hooks   []json.RawMessage
 		}
 	}
 	if err := json.Unmarshal(parsed[RehydrateHookName], &managed); err != nil {
 		t.Fatal(err)
 	}
-	if groups := managed.PreInvocation; len(groups) != 1 || len(groups[0].Hooks) != 1 ||
-		groups[0].Hooks[0].Type != "command" || !strings.Contains(groups[0].Hooks[0].Command, filepath.Base(enabled.ScriptPath)) {
-		t.Fatalf("managed hook does not use the native PreInvocation group: %s", parsed[RehydrateHookName])
+	if handlers := managed.PreInvocation; len(handlers) != 1 || len(handlers[0].Hooks) != 0 ||
+		handlers[0].Type != "command" || !strings.Contains(handlers[0].Command, filepath.Base(enabled.ScriptPath)) {
+		t.Fatalf("managed hook must use the flat PreInvocation handler format: %s", parsed[RehydrateHookName])
 	}
 
 	// Disable and verify only the managed hook + script are removed.
@@ -104,6 +106,57 @@ func TestRehydrateHookLifecycleAndPreservation(t *testing.T) {
 	}
 	if _, ok := parsedAfter[RehydrateHookName]; ok {
 		t.Fatal("regravity hook was not removed from hooks.json")
+	}
+}
+
+func TestRehydrateHookUpgradesLegacyGroupedPreInvocation(t *testing.T) {
+	svc := newTestService(t)
+	hooksConfigDir := t.TempDir()
+	svc.HooksDir = hooksConfigDir
+	hooksPath := filepath.Join(hooksConfigDir, "hooks.json")
+
+	legacy := `{
+  "regravity-compact-rehydrate": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node hooks/regravity_compact_rehydrate.cjs", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
+`
+	if err := os.WriteFile(hooksPath, []byte(legacy), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	scriptDir := filepath.Join(hooksConfigDir, "hooks")
+	if err := os.MkdirAll(scriptDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(scriptDir, "regravity_compact_rehydrate.cjs"), rehydrateNodeScript, 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	st, err := svc.GetRehydrateStatus()
+	if err != nil {
+		t.Fatalf("GetRehydrateStatus: %v", err)
+	}
+	if st.Enabled {
+		t.Fatalf("expected legacy grouped PreInvocation entry to report disabled so user can re-enable cleanly")
+	}
+
+	repaired, err := svc.SetRehydrateEnabled(true)
+	if err != nil {
+		t.Fatalf("SetRehydrateEnabled(true): %v", err)
+	}
+	if !repaired.Enabled {
+		t.Fatalf("expected repaired status enabled, got %+v", repaired)
+	}
+	stAfter, err := svc.GetRehydrateStatus()
+	if err != nil || !stAfter.Enabled {
+		t.Fatalf("expected enabled after rewrite, got %+v err=%v", stAfter, err)
 	}
 }
 
