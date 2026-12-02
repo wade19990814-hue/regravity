@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Einstellungsfenster mit Antigravity v2.36.0, vereinfachtem Chinesisch sowie aktivierten Sitzungsmetriken und Denkaufwand-Regler">
+    <img src="../images/language-settings.webp" width="580" alt="Einstellungsfenster mit Antigravity v2.37.0, vereinfachtem Chinesisch sowie aktivierten Sitzungsmetriken und Denkaufwand-Regler">
   </a>
   <br>
-  <sub>Regravity-Einstellungsfenster mit Antigravity 2.36.0.</sub>
+  <sub>Regravity-Einstellungsfenster mit Antigravity 2.37.0.</sub>
 </p>
 
 ## Funktionsumfang

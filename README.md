@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="./docs/images/language-settings.webp">
-    <img src="./docs/images/language-settings.webp" width="580" alt="Regravity setup window showing Antigravity v2.36.0, Simplified Chinese selected, and both Session metrics and Thinking-effort slider enabled">
+    <img src="./docs/images/language-settings.webp" width="580" alt="Regravity setup window showing Antigravity v2.37.0, sidebar navigation, and Simplified Chinese selected">
   </a>
   <br>
-  <sub>Regravity setup window with Antigravity 2.36.0.</sub>
+  <sub>Regravity setup window with Antigravity 2.37.0.</sub>
 </p>
 
 ## What's inside
@@ -40,13 +40,13 @@
 > [!TIP]
 > Chinese button labels in parentheses match the screenshot above.
 
-Choose the setup language at the top right.
+Choose the setup language at the bottom left of the sidebar.
 
 ### Apply settings
 
 1. Run `regravity.exe`. If the detected folder is wrong, click **Change location** (`更改位置`) and select the folder containing `Antigravity.exe`.
 2. Choose a language under **Antigravity language** (`界面语言`), or keep **English** if you only want the optional controls.
-3. Enable **Session metrics** (`会话指标`) and/or **Thinking effort slider** (`思考强度滑块`) below the language list.
+3. Open **Enhancements** (`功能增强`) in the left sidebar to enable **Session metrics** (`会话指标`), **Thinking effort slider** (`思考强度滑块`), or **Context recovery after compaction** (`上下文压缩后自动恢复`).
 4. Save your work, quit Antigravity, and click **Apply changes** (`应用更改`) at the bottom right. Antigravity reopens with your settings (or launch it via **Open Antigravity** / `打开 Antigravity`), and you can close the tool.
 
 > [!WARNING]
@@ -55,7 +55,7 @@ Choose the setup language at the top right.
 ### Reapply or restore
 
 - **Reapply** — If a Regravity update changes translations or enhancements, click **Reapply** (`重新应用`) to use them.
-- **Restore original** — Quit Antigravity, open the top-right menu (`···`), click **Restore original** (`还原官方版本`), and confirm. Restoring removes the translation and optional enhancements from that installation.
+- **Restore original** — Quit Antigravity, open **Settings** (`设置`) in the left sidebar, click **Restore original** (`还原官方版本`), and confirm. Restoring removes the translation and optional enhancements from that installation.
 
 > [!IMPORTANT]
 > On first apply, the tool saves an unmodified copy at `resources/app.asar.clean-backup` inside the Antigravity folder. Keep that file if you want to restore later.
@@ -102,7 +102,7 @@ Toggle **Context recovery after compaction** (`上下文压缩后自动恢复`) 
 
 ### Providers and models
 
-Open **Providers and models** in Regravity and enable it for Antigravity 2.37.0 on Windows x64:
+Open **Google accounts** (`Google 账号`) or **Providers and models** (`供应商和模型`) in the left sidebar to enable them for Antigravity 2.37.0 on Windows x64:
 
 - **Google accounts & ChatGPT subscription** — For Google, sign in inside Antigravity, then click **Save current account** in Regravity. To add another Google account, click **Add Google account** to back up the current account and restart Antigravity into its sign-in screen, then sign in there. Regravity saves the new account automatically. Select a saved account with **Switch and restart**. For ChatGPT, sign in via your default browser or copy the sign-in link to another browser on the same PC. All Google accounts share the same local projects and conversation history. Under **Models**, select the ChatGPT models you want and apply once to switch between them in chat. To plan with Neon and execute with GPT, enable **Allow ChatGPT subscription models as Orchestrator executors** before applying (requires Orchestrator access on your Google account).
 - **Custom OpenAI-compatible services** — Under **Providers → Custom services**, enter a name and API base URL, plus an API key if the service requires authentication (leave the key blank for unauthenticated endpoints), then choose **Chat Completions** (default) or **Responses** (local gateways such as Magpie can use loopback URLs like `http://127.0.0.1:3425/v1`). Under **Models**, fetch the service's list or add an exact model ID, pick model chips across services, click **Test selected** to batch-test chat and tool calls, and apply once. Open **Model settings** to edit display names, test a single model, or override the context window (blank uses the provider's value, defaulting to 8,192 tokens). To also use custom service models as Orchestrator executors, enable **Allow custom service models as Orchestrator executors** before applying and confirm the context window in **Model settings** (requires Orchestrator access on your Google account).
@@ -140,7 +140,7 @@ Open **Providers and models** in Regravity and enable it for Antigravity 2.37.0 
 ### Updates
 
 - **After an Antigravity update** — If translations or controls disappear, verify the tested client version at the top of this page, reopen the tool, and apply your settings again.
-- **Tool auto-updates** — At startup, the tool uses the previous check result to decide whether to contact GitHub and waits at least 6 hours after a successful check. A blue dot on the top-right menu (`···`) indicates a new release; open it to inspect notes and update in place. Automatic checks can be toggled in **About** (`关于`), with **Check for updates** (`检查更新`) always available manually.
+- **Tool auto-updates** — At startup, the tool uses the previous check result to decide whether to contact GitHub and waits at least 6 hours after a successful check. A blue dot on **Settings** (`设置`) in the left sidebar indicates a new release; open it to inspect notes and update in place. Automatic checks can be toggled in **Settings** (`设置`), with **Check for updates** (`检查更新`) always available manually.
 
 If the in-app update is unavailable, download [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), close Regravity, and replace the old executable. Your settings carry over.
 

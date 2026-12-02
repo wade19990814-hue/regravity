@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Antigravity v2.36.0, 중국어 간체 선택, 세션 지표와 추론 강도 슬라이더가 모두 켜진 설정 화면">
+    <img src="../images/language-settings.webp" width="580" alt="Antigravity v2.37.0, 중국어 간체 선택, 세션 지표와 추론 강도 슬라이더가 모두 켜진 설정 화면">
   </a>
   <br>
-  <sub>Antigravity 2.36.0를 사용한 Regravity 설정 화면입니다.</sub>
+  <sub>Antigravity 2.37.0를 사용한 Regravity 설정 화면입니다.</sub>
 </p>
 
 ## 주요 기능

@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Окно настроек с Antigravity v2.36.0, выбранным упрощённым китайским и включёнными показателями сессии и ползунком">
+    <img src="../images/language-settings.webp" width="580" alt="Окно настроек с Antigravity v2.37.0, выбранным упрощённым китайским и включёнными показателями сессии и ползунком">
   </a>
   <br>
-  <sub>Окно настроек Regravity с клиентом Antigravity 2.36.0.</sub>
+  <sub>Окно настроек Regravity с клиентом Antigravity 2.37.0.</sub>
 </p>
 
 ## Что внутри

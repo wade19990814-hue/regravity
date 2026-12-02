@@ -27,7 +27,7 @@ Ayar penceresinin sağ üstündeki dil listesinden **Türkçe**’yi seçin.
 > **Çıkmaya zorla ve yeniden dene** açık oturumları keser. Kaydedilmemiş değişiklikleri korumak için önce Antigravity’den normal şekilde çıkın.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Çince ayar penceresi, Antigravity 2.36.0"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Çince ayar penceresi, Antigravity 2.37.0"></a>
 </p>
 
 ## Oturum ölçümleri ve düşünme düzeyi

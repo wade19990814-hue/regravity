@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Ventana de configuración con Antigravity v2.36.0, chino simplificado seleccionado y las opciones de métricas de sesión y control deslizante activadas">
+    <img src="../images/language-settings.webp" width="580" alt="Ventana de configuración con Antigravity v2.37.0, chino simplificado seleccionado y las opciones de métricas de sesión y control deslizante activadas">
   </a>
   <br>
-  <sub>Ventana de configuración de Regravity con Antigravity 2.36.0.</sub>
+  <sub>Ventana de configuración de Regravity con Antigravity 2.37.0.</sub>
 </p>
 
 ## Qué incluye

@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Antigravity v2.36.0、簡体字中国語、セッション指標および推論強度スライダーが有効な設定画面">
+    <img src="../images/language-settings.webp" width="580" alt="Antigravity v2.37.0、簡体字中国語、セッション指標および推論強度スライダーが有効な設定画面">
   </a>
   <br>
-  <sub>Regravity の設定画面。使用しているクライアントは Antigravity 2.36.0 です。</sub>
+  <sub>Regravity の設定画面。使用しているクライアントは Antigravity 2.37.0 です。</sub>
 </p>
 
 ## 主な機能

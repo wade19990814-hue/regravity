@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Fenêtre de configuration affichant Antigravity v2.36.0, le chinois simplifié sélectionné ainsi que les métriques de session et le curseur activés">
+    <img src="../images/language-settings.webp" width="580" alt="Fenêtre de configuration affichant Antigravity v2.37.0, le chinois simplifié sélectionné ainsi que les métriques de session et le curseur activés">
   </a>
   <br>
-  <sub>Fenêtre de configuration de Regravity avec Antigravity 2.36.0.</sub>
+  <sub>Fenêtre de configuration de Regravity avec Antigravity 2.37.0.</sub>
 </p>
 
 ## Ce que propose l’outil

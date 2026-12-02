@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Regravity 设置窗口，显示 Antigravity v2.36.0、已选简体中文，并同时开启会话指标与思考强度滑块">
+    <img src="../images/language-settings.webp" width="580" alt="Regravity 设置窗口，显示 Antigravity v2.37.0、左侧导航栏以及已选简体中文">
   </a>
   <br>
-  <sub>Regravity 设置窗口，图中客户端为 Antigravity 2.36.0。</sub>
+  <sub>Regravity 设置窗口，图中客户端为 Antigravity 2.37.0。</sub>
 </p>
 
 ## 核心能力
@@ -37,13 +37,13 @@
 
 ## 快速上手
 
-在右上角可以选择设置窗口的语言。
+在左侧栏底部可以选择设置窗口的语言。
 
 ### 应用设置
 
 1. 双击运行 `regravity.exe`。若未自动识别正确目录，点 **更改位置** 选择包含 `Antigravity.exe` 的文件夹。
 2. 在 **界面语言** 中选择目标语言（只想保留英文界面并开启可选功能时，选 **English** 即可）。
-3. 按需开启语言列表下方的 **会话指标** 与 **思考强度滑块**。
+3. 切换到左侧 **功能增强**，按需开启 **会话指标**、**思考强度滑块** 或 **上下文压缩后自动恢复**。
 4. 保存工作并退出 Antigravity，点击右下角 **应用更改**。Antigravity 会按新设置重新打开（也可点 **打开 Antigravity** 启动），之后即可关闭本工具。
 
 > [!WARNING]
@@ -52,7 +52,7 @@
 ### 重新应用与还原
 
 - **重新应用** — Regravity 的更新涉及翻译或增强功能时，点击 **重新应用** 即可生效。
-- **还原官方版本** — 先退出 Antigravity，打开右上角菜单（`···`），点击 **还原官方版本** 并确认，即可移除所选安装中的翻译和各项增强功能。
+- **还原官方版本** — 先退出 Antigravity，打开左侧 **设置**，点击 **还原官方版本** 并确认，即可移除所选安装中的翻译和各项增强功能。
 
 > [!IMPORTANT]
 > 首次应用时，工具会在 Antigravity 安装目录自动备份原文件至 `resources/app.asar.clean-backup`。如需日后还原，请保留该文件。
@@ -99,7 +99,7 @@
 
 ### 供应商和模型
 
-在 Regravity 中打开 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.37.0 启用该功能：
+在左侧栏打开 **Google 账号** 或 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.37.0 启用对应功能：
 
 - **Google 多账号与 ChatGPT 订阅** — 在 Antigravity 内登录 Google 后，到 Regravity 点 **保存当前账号**。切换已保存的账号时点 **切换并重启**。登录 ChatGPT 时，添加账号时可用默认浏览器登录，或复制链接到本机其他浏览器；所有 Google 账号共用本机原有的项目与对话记录。在 **模型** 中勾选订阅模型并应用重启后，即可在聊天菜单随时切换。如需 Neon 规划、GPT 执行，请在应用前勾选 **允许 Orchestrator 使用 ChatGPT 订阅模型执行任务**（需当前 Google 账号具备 Orchestrator 权限）。如需添加其他 Google 账号，点 **添加 Google 账号** 会先自动保存当前账号并重启 Antigravity 进入登录页，在客户端内登录后，Regravity 会自动保存新账号。
 - **自定义 OpenAI 兼容服务** — 在 **供应商 → 自定义服务** 填写名称和 API 地址，服务要求鉴权时再填写密钥（免鉴权服务可留空），协议默认 **Chat Completions**，也可选 **Responses**（本机网关支持回环地址，如 Magpie 的 `http://127.0.0.1:3425/v1`）。在 **模型** 页获取列表或手动添加模型 ID，跨服务多选标签并可点击 **测试已选模型** 批量检测聊天与工具调用，确认后一次应用即可在聊天切换；在 **模型设置** 中可自定义显示名称、测试单个模型或覆盖上下文长度（留空采用服务报告值，未报告时默认 8,192 tokens）。如需将自定义服务模型也用作 Orchestrator 执行模型，可在应用前独立勾选 **允许 Orchestrator 使用自定义服务模型执行任务**，并在 **模型设置** 中确认上下文长度（需当前 Google 账号具备 Orchestrator 权限）。
@@ -137,7 +137,7 @@
 ### 更新说明
 
 - **Antigravity 更新后** — 若翻译或增强组件消失，请先核对顶部已验证的客户端版本，再重新打开工具应用设置即可。
-- **工具自动检查更新** — 启动时根据上次检查结果决定是否查询 GitHub，成功后至少间隔 6 小时再查。右上角菜单（`···`）出现蓝点表示有新版本，点开可查看更新说明并就地更新重启。可在 **关于** 中关闭自动检查，或随时点击 **检查更新** 手动检查。
+- **工具自动检查更新** — 启动时根据上次检查结果决定是否查询 GitHub，成功后至少间隔 6 小时再查。左侧 **设置** 出现蓝点表示有新版本，点开可查看更新说明并就地更新重启。可在 **设置** 中关闭自动检查，或随时点击 **检查更新** 手动检查。
 
 如果工具内无法更新，请下载新版 [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)，退出 Regravity 后替换原 EXE。原有设置会保留。
 

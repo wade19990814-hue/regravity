@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Janela de configurações com Antigravity v2.36.0, chinês simplificado selecionado e métricas da sessão e controle deslizante ativados">
+    <img src="../images/language-settings.webp" width="580" alt="Janela de configurações com Antigravity v2.37.0, chinês simplificado selecionado e métricas da sessão e controle deslizante ativados">
   </a>
   <br>
-  <sub>Janela de configuração do Regravity com o Antigravity 2.36.0.</sub>
+  <sub>Janela de configuração do Regravity com o Antigravity 2.37.0.</sub>
 </p>
 
 ## O que está incluído

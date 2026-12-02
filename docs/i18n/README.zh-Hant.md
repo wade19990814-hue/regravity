@@ -20,10 +20,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Regravity 設定視窗，顯示 Antigravity v2.36.0、已選取簡體中文，並同時開啟會話指標與思考強度滑桿">
+    <img src="../images/language-settings.webp" width="580" alt="Regravity 設定視窗，顯示 Antigravity v2.37.0、已選取簡體中文，並同時開啟會話指標與思考強度滑桿">
   </a>
   <br>
-  <sub>Regravity 設定視窗，圖中用戶端為 Antigravity 2.36.0。</sub>
+  <sub>Regravity 設定視窗，圖中用戶端為 Antigravity 2.37.0。</sub>
 </p>
 
 ## 核心能力

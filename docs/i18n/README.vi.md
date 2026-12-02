@@ -27,7 +27,7 @@
 > **Buộc thoát và thử lại** sẽ ngắt các phiên đang chạy. Hãy thoát Antigravity theo cách thông thường để tránh mất thay đổi chưa lưu.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Cửa sổ cài đặt bằng tiếng Trung, Antigravity 2.36.0"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="580" alt="Cửa sổ cài đặt bằng tiếng Trung, Antigravity 2.37.0"></a>
 </p>
 
 ## Chỉ số phiên và mức suy luận
