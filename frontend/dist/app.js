@@ -164,10 +164,12 @@
   var elNavFeatures = document.getElementById('navFeatures');
   var elNavGoogle = document.getElementById('navGoogle');
   var elOpenModels = document.getElementById('openModels');
+  var elNavUsage = document.getElementById('navUsage');
   var elNavSettings = document.getElementById('navSettings');
   var elGeneralPanel = document.getElementById('generalPanel');
   var elFeaturesPanel = document.getElementById('featuresPanel');
   var elModelsPanel = document.getElementById('modelsPanel');
+  var elUsagePanel = document.getElementById('usagePanel');
   var elSettingsPanel = document.getElementById('settingsPanel');
   var elNavGeneralDot = document.getElementById('navGeneralDot');
   var elNavFeaturesDot = document.getElementById('navFeaturesDot');
@@ -272,6 +274,7 @@
       label.element[label.attribute] = setupLanguage === 'zh-CN' ? label.chinese : fromEnglish(label.english);
     });
     accountsPanel.languageChanged();
+    usagePanel.languageChanged();
     renderUpdateNotice();
     renderLogs();
   }
@@ -298,9 +301,11 @@
     elNavFeatures.setAttribute('aria-selected', String(next === 'features'));
     elNavGoogle.setAttribute('aria-selected', String(next === 'google'));
     elOpenModels.setAttribute('aria-selected', String(next === 'models'));
+    elNavUsage.setAttribute('aria-selected', String(next === 'usage'));
     elNavSettings.setAttribute('aria-selected', String(next === 'settings'));
     elGeneralPanel.classList.toggle('hidden', next !== 'general');
     elFeaturesPanel.classList.toggle('hidden', next !== 'features');
+    elUsagePanel.classList.toggle('hidden', next !== 'usage');
     elSettingsPanel.classList.toggle('hidden', next !== 'settings');
     syncActionRowVisibility();
   }
@@ -314,6 +319,9 @@
       return;
     }
     const prev = activeView;
+    if (prev === 'usage' && target !== 'usage') {
+      usagePanel.toggle(false);
+    }
     if (target === 'models' || target === 'google') {
       applyNavState(target);
       accountsPanel.toggle(true, target === 'google' ? 'google' : 'providers', Boolean(forceLeave));
@@ -323,6 +331,9 @@
       accountsPanel.toggle(false);
     }
     applyNavState(target);
+    if (target === 'usage') {
+      usagePanel.toggle(true);
+    }
   }
 
   const accountsPanel = createAccountsPanel({
@@ -332,6 +343,12 @@
     onToggle(open) {
       if (!open && (activeView === 'models' || activeView === 'google')) applyNavState('general');
     }
+  });
+  const usagePanel = createUsagePanel({
+    backend,
+    label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
+    getLanguage: () => setupLanguage,
+    errorText
   });
   function errorText(err) {
     if (!err) return t('未知错误');
@@ -387,7 +404,7 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
-    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
+    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
       btn.disabled = operating;
     });
     if (operating) {
@@ -735,10 +752,11 @@
   elNavFeatures.addEventListener('click', function () { switchView('features'); });
   elNavGoogle.addEventListener('click', function () { switchView('google'); });
   elOpenModels.addEventListener('click', function () { switchView('models'); });
+  elNavUsage.addEventListener('click', function () { switchView('usage'); });
   elNavSettings.addEventListener('click', function () { switchView('settings'); });
-  [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavSettings].forEach(function (item, idx, list) {
+  [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSettings].forEach(function (item, idx, list) {
     item.addEventListener('keydown', function (event) {
-      var targets = ['general', 'features', 'google', 'models', 'settings'];
+      var targets = ['general', 'features', 'google', 'models', 'usage', 'settings'];
       var nextIdx = -1;
       if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIdx = (idx + 1) % list.length;
       else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIdx = (idx - 1 + list.length) % list.length;

@@ -1,0 +1,173 @@
+package usage
+
+import (
+	"database/sql"
+	"encoding/binary"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+func encodeVarintField(fieldNum uint32, val uint64) []byte {
+	var buf []byte
+	buf = binary.AppendUvarint(buf, uint64(fieldNum)<<3)
+	buf = binary.AppendUvarint(buf, val)
+	return buf
+}
+
+func encodeBytesField(fieldNum uint32, data []byte) []byte {
+	var buf []byte
+	buf = binary.AppendUvarint(buf, uint64(fieldNum)<<3|2)
+	buf = binary.AppendUvarint(buf, uint64(len(data)))
+	buf = append(buf, data...)
+	return buf
+}
+
+func makeTimestampProto(t time.Time) []byte {
+	var buf []byte
+	buf = append(buf, encodeVarintField(1, uint64(t.Unix()))...)
+	buf = append(buf, encodeVarintField(2, uint64(t.Nanosecond()))...)
+	return buf
+}
+
+func makeUsageProto(modelEnum, input, combined, cacheWrite, cacheRead, thinking, responseOut uint64, hasResponseOut bool) []byte {
+	var buf []byte
+	if modelEnum > 0 {
+		buf = append(buf, encodeVarintField(1, modelEnum)...)
+	}
+	buf = append(buf, encodeVarintField(2, input)...)
+	buf = append(buf, encodeVarintField(3, combined)...)
+	buf = append(buf, encodeVarintField(4, cacheWrite)...)
+	buf = append(buf, encodeVarintField(5, cacheRead)...)
+	buf = append(buf, encodeVarintField(9, thinking)...)
+	if hasResponseOut {
+		buf = append(buf, encodeVarintField(10, responseOut)...)
+	}
+	return buf
+}
+
+func TestParseUsageNoDoubleCount(t *testing.T) {
+	// Combined output (f3=500) includes thinking (f9=300), so output must be 200.
+	raw := makeUsageProto(1437, 1000, 500, 100, 4000, 300, 0, false)
+	u := parseUsageProto(raw)
+	if u == nil {
+		t.Fatal("expected parsed usage")
+	}
+	if u.Input != 1000 || u.Thinking != 300 || u.Output != 200 || u.CacheRead != 4000 || u.CacheWrite != 100 {
+		t.Fatalf("unexpected breakdown: %+v", u)
+	}
+	if u.Total != 5600 {
+		t.Fatalf("expected total 5600, got %d", u.Total)
+	}
+
+	// Explicit response_output_tokens (f10=180) takes precedence.
+	rawExplicit := makeUsageProto(1437, 1000, 500, 0, 2000, 300, 180, true)
+	u2 := parseUsageProto(rawExplicit)
+	if u2.Output != 180 || u2.Total != 3480 {
+		t.Fatalf("unexpected explicit output breakdown: %+v", u2)
+	}
+}
+
+func TestScannerReadsSQLiteAndCachesIncrementally(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 3, 10, 0, 0, 0, time.Local)
+
+	// Create conversation_summaries.db
+	sumDB, err := sql.Open("sqlite", filepath.Join(root, "conversation_summaries.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = sumDB.Exec(`CREATE TABLE conversation_summaries (
+		conversation_id TEXT PRIMARY KEY,
+		title TEXT,
+		last_modified_time TEXT,
+		workspace_uris TEXT
+	)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = sumDB.Exec(`INSERT INTO conversation_summaries VALUES (?, ?, ?, ?)`,
+		"conv-1", "Refactor UI", now.Format(time.RFC3339), `["file:///D:/My_projects/regravity"]`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = sumDB.Close()
+
+	// Create conversations/conv-1.db with 2 turns (one today, one 10 days ago)
+	dbPath := filepath.Join(convDir, "conv-1.db")
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+		CREATE TABLE gen_metadata (id INTEGER PRIMARY KEY, data BLOB);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	turn1Usage := makeUsageProto(1437, 1000, 500, 100, 4000, 300, 0, false)
+	step1Meta := append(encodeBytesField(1, makeTimestampProto(now)), encodeBytesField(9, turn1Usage)...)
+	_, err = db.Exec(`INSERT INTO steps VALUES (1, 15, ?)`, step1Meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Matching gen_metadata must not double-count turn 1.
+	inner := append(encodeVarintField(3, 1437), encodeBytesField(4, turn1Usage)...)
+	gm1 := append(encodeBytesField(1, inner), encodeVarintField(2, 1)...)
+	_, err = db.Exec(`INSERT INTO gen_metadata VALUES (1, ?)`, gm1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	older := now.AddDate(0, 0, -10)
+	turn2Usage := makeUsageProto(1026, 2000, 800, 0, 1000, 200, 600, true)
+	step2Meta := append(encodeBytesField(1, makeTimestampProto(older)), encodeBytesField(9, turn2Usage)...)
+	_, err = db.Exec(`INSERT INTO steps VALUES (2, 15, ?)`, step2Meta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = db.Close()
+
+	cachePath := filepath.Join(t.TempDir(), "usage-cache.json")
+	svc := NewService(root, cachePath)
+	svc.now = func() time.Time { return now }
+
+	// First query: 30d includes both turns.
+	dash30, err := svc.Query("30d", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dash30.Meta.ScannedCount != 1 || dash30.Summary.Turns != 2 || dash30.Summary.Conversations != 1 {
+		t.Fatalf("unexpected 30d summary: %+v meta=%+v", dash30.Summary, dash30.Meta)
+	}
+	if dash30.Summary.Input != 3000 || dash30.Summary.Thinking != 500 || dash30.Summary.Output != 800 || dash30.Summary.Cache != 5100 || dash30.Summary.Total != 9400 {
+		t.Fatalf("unexpected 30d totals: %+v", dash30.Summary)
+	}
+	if len(dash30.Models) != 2 || len(dash30.Trend) != 30 || len(dash30.Activity) < 350 {
+		t.Fatalf("unexpected models=%d trend=%d activity=%d", len(dash30.Models), len(dash30.Trend), len(dash30.Activity))
+	}
+	if dash30.Conversations[0].Title != "Refactor UI" || dash30.Conversations[0].Workspace != "regravity" {
+		t.Fatalf("unexpected conversation meta: %+v", dash30.Conversations[0])
+	}
+
+	// Second query with a new service instance must hit disk cache (0 rescanned).
+	svc2 := NewService(root, cachePath)
+	svc2.now = func() time.Time { return now }
+	dashToday, err := svc2.Query("today", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dashToday.Meta.ScannedCount != 0 || dashToday.Meta.CachedCount != 1 {
+		t.Fatalf("expected disk cache hit, got %+v", dashToday.Meta)
+	}
+	if dashToday.Summary.Turns != 1 || dashToday.Summary.Total != 5600 {
+		t.Fatalf("unexpected today summary: %+v", dashToday.Summary)
+	}
+}

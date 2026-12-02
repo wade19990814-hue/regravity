@@ -58,6 +58,15 @@
           <span class="nav-badge" id="accountsDetail"></span>
         </button>
 
+        <button type="button" class="nav-item" id="navUsage" role="tab" aria-selected="false" aria-controls="usagePanel">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4.5" y1="16" x2="4.5" y2="10.5"/>
+            <line x1="10" y1="16" x2="10" y2="5"/>
+            <line x1="15.5" y1="16" x2="15.5" y2="8.5"/>
+          </svg>
+          <span class="nav-label" data-en="Session usage">会话用量</span>
+        </button>
+
         <button type="button" class="nav-item" id="navSettings" role="tab" aria-selected="false" aria-controls="settingsPanel">
           <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="10" cy="10" r="2.6"/>
@@ -335,7 +344,94 @@
         </div>
       </section>
 
-      <!-- View 4: Settings -->
+      <!-- View 4: Session Usage -->
+      <section class="workspace-panel usage-panel hidden" id="usagePanel" role="tabpanel" aria-labelledby="navUsage">
+        <div class="panel-scroll">
+          <div class="manager-heading usage-heading">
+            <h2 id="usageTitle" data-en="Session usage" tabindex="-1">会话用量</h2>
+            <div class="usage-toolbar">
+              <div class="usage-segmented" id="usageRangeGroup" role="group" aria-label="时间范围">
+                <button type="button" data-range="today" aria-pressed="false" data-en="Today">今日</button>
+                <button type="button" data-range="7d" aria-pressed="false" data-en="7 days">近 7 天</button>
+                <button type="button" data-range="30d" aria-pressed="true" data-en="30 days">近 30 天</button>
+                <button type="button" data-range="month" aria-pressed="false" data-en="This month">本月</button>
+                <button type="button" data-range="all" aria-pressed="false" data-en="All">全部</button>
+              </div>
+              <button type="button" class="btn-sm btn-ghost" id="usageRefresh" data-en="Refresh">刷新</button>
+            </div>
+          </div>
+
+          <section class="card usage-summary-card">
+            <div class="usage-kpi-grid">
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Input">输入</span><bdi class="usage-kpi-val" id="usageInput" dir="ltr">0</bdi></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Thinking">思考</span><bdi class="usage-kpi-val usage-thinking-text" id="usageThinking" dir="ltr">0</bdi></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Output">输出</span><bdi class="usage-kpi-val" id="usageOutput" dir="ltr">0</bdi></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Cache">缓存</span><bdi class="usage-kpi-val" id="usageCache" dir="ltr">0</bdi></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Total">合计</span><bdi class="usage-kpi-val usage-total-text" id="usageTotal" dir="ltr">0</bdi></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Turns">轮次</span><bdi class="usage-kpi-val" id="usageTurns" dir="ltr">0</bdi></div>
+            </div>
+          </section>
+
+          <section class="card usage-card">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="Token activity">Token 活动</h3>
+              <div class="usage-mode-tabs" id="usageActivityModes" role="group">
+                <button type="button" data-mode="daily" aria-pressed="true" data-en="Daily">每天</button>
+                <button type="button" data-mode="weekly" aria-pressed="false" data-en="Weekly">每周</button>
+                <button type="button" data-mode="cumulative" aria-pressed="false" data-en="Cumulative">累计总量</button>
+              </div>
+            </div>
+            <div class="usage-card-body" id="usageActivityBody"></div>
+          </section>
+
+          <section class="card usage-card">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="Daily trend">每日趋势</h3>
+              <div class="usage-legend">
+                <span class="usage-legend-item"><i class="legend-dot seg-input"></i><span data-en="Input">输入</span></span>
+                <span class="usage-legend-item"><i class="legend-dot seg-thinking"></i><span data-en="Thinking">思考</span></span>
+                <span class="usage-legend-item"><i class="legend-dot seg-output"></i><span data-en="Output">输出</span></span>
+                <span class="usage-legend-item"><i class="legend-dot seg-cache"></i><span data-en="Cache">缓存</span></span>
+              </div>
+            </div>
+            <div class="usage-card-body" id="usageTrendBody"></div>
+          </section>
+
+          <section class="card usage-card">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="By model">按模型统计</h3>
+            </div>
+            <div class="usage-table-wrap" id="usageModelsWrap">
+              <table class="usage-table">
+                <thead>
+                  <tr>
+                    <th class="usage-col-name" data-en="Model">模型</th>
+                    <th class="usage-col-num" data-en="Turns">轮次</th>
+                    <th class="usage-col-num" data-en="Input">输入</th>
+                    <th class="usage-col-num" data-en="Thinking">思考</th>
+                    <th class="usage-col-num" data-en="Output">输出</th>
+                    <th class="usage-col-num" data-en="Cache">缓存</th>
+                    <th class="usage-col-num" data-en="Total">合计</th>
+                  </tr>
+                </thead>
+                <tbody id="usageModelsBody"></tbody>
+              </table>
+            </div>
+            <p class="empty-row hidden" id="usageModelsEmpty"></p>
+          </section>
+
+          <section class="card usage-card">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="Recent conversations">近期会话</h3>
+            </div>
+            <ul class="usage-conv-list" id="usageConversations"></ul>
+          </section>
+
+          <p id="usageStatus" class="manager-notice usage-status-line" role="status"></p>
+        </div>
+      </section>
+
+      <!-- View 5: Settings -->
       <section class="workspace-panel settings-panel hidden" id="settingsPanel" role="tabpanel" aria-labelledby="navSettings">
         <div class="panel-scroll">
           <div class="manager-heading">
@@ -544,9 +640,12 @@
     </div>
   </dialog>
 
+  <div class="usage-tooltip hidden" id="usageTooltip" role="tooltip"></div>
+
   <script src="provider-diagnostics.js"></script>
   <script src="setup-locales.js"></script>
   <script src="accounts.js"></script>
+  <script src="usage.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

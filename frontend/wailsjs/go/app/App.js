@@ -38,6 +38,10 @@ export function GetStatus() {
   return window['go']['app']['App']['GetStatus']();
 }
 
+export function GetUsageDashboard(arg1, arg2) {
+  return window['go']['app']['App']['GetUsageDashboard'](arg1, arg2);
+}
+
 export function GetVersion() {
   return window['go']['app']['App']['GetVersion']();
 }

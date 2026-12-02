@@ -52,10 +52,10 @@ func RunGUI(svc *core.Service) {
 	app := NewApp(svc, initialDir)
 	if err := wails.Run(&options.App{
 		Title:     "Regravity",
-		Width:     840,
-		Height:    620,
-		MinWidth:  680,
-		MinHeight: 520,
+		Width:     980,
+		Height:    700,
+		MinWidth:  760,
+		MinHeight: 560,
 		AssetServer: &assetserver.Options{
 			Assets: distFS,
 		},

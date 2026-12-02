@@ -1,0 +1,657 @@
+'use strict';
+
+function createUsagePanel({ backend, label, getLanguage, errorText }) {
+  const el = id => document.getElementById(id);
+  const panel = el('usagePanel');
+  const tooltip = el('usageTooltip');
+  const privacy = el('accountPrivacy');
+
+  let active = false;
+  let rangeKey = '30d';
+  let activityMode = 'daily';
+  let data = null;
+  let loading = false;
+  let reqSeq = 0;
+  const expandedConvs = new Set();
+
+  const isZh = () => {
+    const lang = getLanguage();
+    return lang === 'zh-CN' || lang === 'zh-Hant';
+  };
+
+  function formatExact(n) {
+    return new Intl.NumberFormat(getLanguage()).format(Math.round(n || 0));
+  }
+
+  function formatCompact(n) {
+    const val = Number(n || 0);
+    if (!Number.isFinite(val) || val === 0) return '0';
+    if (isZh()) {
+      const yi = getLanguage() === 'zh-Hant' ? ' 億' : ' 亿';
+      const wan = getLanguage() === 'zh-Hant' ? ' 萬' : ' 万';
+      if (val >= 1e8) return (val / 1e8).toFixed(val >= 1e9 ? 1 : 2) + yi;
+      if (val >= 1e4) return (val / 1e4).toFixed(1) + wan;
+      return formatExact(val);
+    }
+    if (val >= 1e9) return (val / 1e9).toFixed(2) + 'B';
+    if (val >= 1e6) return (val / 1e6).toFixed(1) + 'M';
+    if (val >= 1e3) return (val / 1e3).toFixed(1) + 'K';
+    return formatExact(val);
+  }
+
+  function formatAxisTick(n) {
+    const val = Number(n || 0);
+    if (val === 0) return '0';
+    if (isZh()) {
+      const yi = getLanguage() === 'zh-Hant' ? '億' : '亿';
+      const wan = getLanguage() === 'zh-Hant' ? '萬' : '万';
+      if (val >= 1e8) return (val / 1e8).toFixed(val >= 1e9 ? 0 : 1) + yi;
+      if (val >= 1e4) return (val / 1e4).toFixed(val >= 1e5 ? 0 : 1) + wan;
+      return String(Math.round(val));
+    }
+    if (val >= 1e9) return (val / 1e9).toFixed(1) + 'B';
+    if (val >= 1e6) return (val / 1e6).toFixed(0) + 'M';
+    if (val >= 1e3) return (val / 1e3).toFixed(0) + 'K';
+    return String(Math.round(val));
+  }
+
+  function formatDayLabel(isoDate) {
+    const parts = (isoDate || '').split('-').map(Number);
+    if (parts.length !== 3) return isoDate || '';
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (isZh()) return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    return new Intl.DateTimeFormat(getLanguage(), { month: 'short', day: 'numeric' }).format(d);
+  }
+
+  function formatShortDate(isoDate) {
+    const parts = (isoDate || '').split('-').map(Number);
+    if (parts.length !== 3) return isoDate || '';
+    return parts[1] + '/' + parts[2];
+  }
+
+  function formatMonthLabel(monthIndex) {
+    if (isZh()) return (monthIndex + 1) + '月';
+    return new Intl.DateTimeFormat(getLanguage(), { month: 'short' }).format(new Date(2026, monthIndex, 1));
+  }
+
+  function formatTimestamp(ms) {
+    if (!ms) return '—';
+    const d = new Date(ms);
+    return new Intl.DateTimeFormat(getLanguage(), {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    }).format(d);
+  }
+
+  function showTooltip(target, lines) {
+    if (!tooltip) return;
+    tooltip.replaceChildren(...lines.map((line, i) => {
+      const div = document.createElement('div');
+      div.className = i === 0 ? 'usage-tip-title' : 'usage-tip-line';
+      div.textContent = line;
+      return div;
+    }));
+    tooltip.classList.remove('hidden');
+    const rect = target.getBoundingClientRect();
+    const tipRect = tooltip.getBoundingClientRect();
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(8, Math.min(window.innerWidth - tipRect.width - 8, left));
+    let top = rect.top - tipRect.height - 8;
+    if (top < 8) top = rect.bottom + 8;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+  }
+
+  function hideTooltip() {
+    if (tooltip) tooltip.classList.add('hidden');
+  }
+
+  function renderSummary() {
+    const s = data?.summary || {};
+    const fields = [
+      ['usageInput', s.input || 0],
+      ['usageThinking', s.thinking || 0],
+      ['usageOutput', s.output || 0],
+      ['usageCache', s.cache || 0],
+      ['usageTotal', s.total || 0],
+    ];
+    for (const [id, val] of fields) {
+      const node = el(id);
+      if (!node) continue;
+      node.textContent = formatCompact(val);
+      node.title = formatExact(val);
+    }
+    const turns = el('usageTurns');
+    if (turns) turns.textContent = formatExact(s.turns || 0);
+  }
+
+  function renderActivity() {
+    const host = el('usageActivityBody');
+    if (!host) return;
+    const days = data?.activity || [];
+    if (!days.length) {
+      host.replaceChildren(makeEmpty(label('暂无本地 Token 记录。', 'No local token records found.')));
+      return;
+    }
+
+    if (activityMode === 'daily') {
+      renderHeatmap(host, days);
+    } else if (activityMode === 'weekly') {
+      renderWeeklyBars(host, days);
+    } else {
+      renderCumulativeLine(host, days);
+    }
+  }
+
+  function renderHeatmap(host, days) {
+    const nonZero = days.map(d => d.total).filter(v => v > 0).sort((a, b) => a - b);
+    const q = p => nonZero.length ? nonZero[Math.min(nonZero.length - 1, Math.floor(nonZero.length * p))] : 0;
+    const t1 = q(0.25), t2 = q(0.55), t3 = q(0.82);
+    const levelFor = v => {
+      if (!v) return 0;
+      if (v <= t1) return 1;
+      if (v <= t2) return 2;
+      if (v <= t3) return 3;
+      return 4;
+    };
+
+    const weeks = [];
+    for (let i = 0; i < days.length; i += 7) {
+      weeks.push(days.slice(i, i + 7));
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'heatmap-wrap';
+
+    const grid = document.createElement('div');
+    grid.className = 'heatmap-grid';
+    grid.style.setProperty('--weeks', String(weeks.length));
+
+    const monthRow = document.createElement('div');
+    monthRow.className = 'heatmap-months';
+    monthRow.style.setProperty('--weeks', String(weeks.length));
+
+    let lastMonth = -1;
+    weeks.forEach((week, colIdx) => {
+      const col = document.createElement('div');
+      col.className = 'heatmap-col';
+      for (let row = 0; row < 7; row++) {
+        const day = week[row];
+        const cell = document.createElement('span');
+        if (!day || !day.date) {
+          cell.className = 'heatmap-cell heatmap-pad';
+        } else {
+          cell.className = 'heatmap-cell';
+          cell.dataset.level = String(levelFor(day.total));
+          cell.addEventListener('pointerenter', () => {
+            const unit = label('个 Token', 'tokens');
+            const summaryLine = day.total > 0
+              ? formatCompact(day.total).replace(/\s+/g, '') + ' ' + unit
+              : '0 ' + unit;
+            showTooltip(cell, [formatDayLabel(day.date), summaryLine]);
+          });
+          cell.addEventListener('pointerleave', hideTooltip);
+        }
+        col.append(cell);
+      }
+      grid.append(col);
+
+      const mLabel = document.createElement('span');
+      mLabel.className = 'heatmap-month';
+      const firstOfMonth = week.find(d => d && d.date && d.date.endsWith('-01'));
+      if (firstOfMonth) {
+        const m = Number(firstOfMonth.date.split('-')[1]) - 1;
+        if (m !== lastMonth) {
+          mLabel.textContent = formatMonthLabel(m);
+          lastMonth = m;
+        }
+      }
+      monthRow.append(mLabel);
+    });
+
+    wrap.append(grid, monthRow);
+    host.replaceChildren(wrap);
+  }
+
+  function renderWeeklyBars(host, days) {
+    const validDays = days.filter(d => d && d.date);
+    const weeks = [];
+    for (let i = 0; i < validDays.length; i += 7) {
+      const slice = validDays.slice(i, i + 7);
+      const total = slice.reduce((acc, d) => acc + (d.total || 0), 0);
+      const turns = slice.reduce((acc, d) => acc + (d.turns || 0), 0);
+      weeks.push({ start: slice[0].date, end: slice[slice.length - 1].date, total, turns });
+    }
+    const maxVal = Math.max(1, ...weeks.map(w => w.total));
+    const W = Math.max(460, Math.round(host.clientWidth || 540)), H = 136, padL = 46, padR = 10, padT = 10, padB = 22;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const svg = createSvg(W, H, 'usage-chart-svg');
+
+    drawYAxis(svg, maxVal, padL, padT, plotW, plotH);
+
+    const step = plotW / Math.max(1, weeks.length);
+    const barW = Math.max(3, Math.min(11, step * 0.68));
+    let lastMonth = -1;
+    weeks.forEach((w, idx) => {
+      const h = w.total > 0 ? Math.max(2, (w.total / maxVal) * plotH) : 0;
+      const x = padL + idx * step + (step - barW) / 2;
+      const y = padT + plotH - h;
+      const hit = svgEl('rect', { x: padL + idx * step, y: padT, width: step, height: plotH, fill: 'transparent', class: 'chart-hit' });
+      const bar = svgEl('rect', { x, y, width: barW, height: h, rx: 2, class: 'chart-bar-primary' });
+      hit.addEventListener('pointerenter', () => {
+        showTooltip(bar, [
+          formatDayLabel(w.start) + ' – ' + formatDayLabel(w.end),
+          label('合计', 'Total') + ': ' + formatCompact(w.total) + ' (' + formatExact(w.turns) + ' ' + label('轮', 'turns') + ')'
+        ]);
+      });
+      hit.addEventListener('pointerleave', hideTooltip);
+      svg.append(bar, hit);
+
+      const parts = w.start.split('-').map(Number);
+      const m = parts[1] - 1;
+      if (m !== lastMonth && (idx === 0 || parts[2] <= 7)) {
+        lastMonth = m;
+        const txt = svgEl('text', { x: padL + idx * step, y: H - 5, class: 'chart-axis-text' });
+        txt.textContent = formatMonthLabel(m);
+        svg.append(txt);
+      }
+    });
+
+    host.replaceChildren(svg);
+  }
+
+  function renderCumulativeLine(host, days) {
+    const validDays = days.filter(d => d && d.date);
+    let running = 0;
+    const pts = validDays.map(d => {
+      running += (d.total || 0);
+      return { date: d.date, total: running };
+    });
+    const maxVal = Math.max(1, running);
+    const W = Math.max(460, Math.round(host.clientWidth || 540)), H = 136, padL = 46, padR = 12, padT = 10, padB = 22;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const svg = createSvg(W, H, 'usage-chart-svg');
+
+    const defs = svgEl('defs', {});
+    const grad = svgEl('linearGradient', { id: 'usageCumGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+    grad.append(
+      svgEl('stop', { offset: '0%', 'stop-color': '#1d7ff2', 'stop-opacity': '0.26' }),
+      svgEl('stop', { offset: '100%', 'stop-color': '#1d7ff2', 'stop-opacity': '0.02' })
+    );
+    defs.append(grad);
+    svg.append(defs);
+
+    drawYAxis(svg, maxVal, padL, padT, plotW, plotH);
+
+    const coords = pts.map((p, i) => {
+      const x = padL + (pts.length > 1 ? (i / (pts.length - 1)) * plotW : plotW);
+      const y = padT + plotH - (p.total / maxVal) * plotH;
+      return [x, y];
+    });
+    const linePath = coords.map(([x, y], i) => (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1)).join(' ');
+    const areaPath = linePath + ` L${(padL + plotW).toFixed(1)} ${(padT + plotH).toFixed(1)} L${padL.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+    svg.append(
+      svgEl('path', { d: areaPath, fill: 'url(#usageCumGrad)' }),
+      svgEl('path', { d: linePath, fill: 'none', stroke: '#1d7ff2', 'stroke-width': '2', 'stroke-linejoin': 'round' })
+    );
+
+    // Sample up to ~52 hover bands for smooth interaction without 365 DOM nodes.
+    const stride = Math.max(1, Math.floor(pts.length / 52));
+    for (let i = 0; i < pts.length; i += stride) {
+      const p = pts[Math.min(pts.length - 1, i)];
+      const [cx, cy] = coords[Math.min(pts.length - 1, i)];
+      const bandW = plotW / Math.ceil(pts.length / stride);
+      const hit = svgEl('rect', { x: cx - bandW / 2, y: padT, width: bandW, height: plotH, fill: 'transparent', class: 'chart-hit' });
+      const dot = svgEl('circle', { cx, cy, r: 3.5, fill: '#1d7ff2', class: 'chart-hover-dot' });
+      dot.style.opacity = '0';
+      hit.addEventListener('pointerenter', () => {
+        dot.style.opacity = '1';
+        showTooltip(dot, [
+          formatDayLabel(p.date),
+          label('累计总量', 'Cumulative') + ': ' + formatCompact(p.total)
+        ]);
+      });
+      hit.addEventListener('pointerleave', () => {
+        dot.style.opacity = '0';
+        hideTooltip();
+      });
+      svg.append(dot, hit);
+    }
+
+    let lastMonth = -1;
+    for (let i = 0; i < pts.length; i += 7) {
+      const parts = pts[i].date.split('-').map(Number);
+      const m = parts[1] - 1;
+      if (m !== lastMonth && (i === 0 || parts[2] <= 7)) {
+        lastMonth = m;
+        const txt = svgEl('text', { x: coords[i][0], y: H - 5, class: 'chart-axis-text' });
+        txt.textContent = formatMonthLabel(m);
+        svg.append(txt);
+      }
+    }
+
+    host.replaceChildren(svg);
+  }
+
+  function renderDailyTrend() {
+    const host = el('usageTrendBody');
+    if (!host) return;
+    const days = data?.trend || [];
+    if (!days.length || days.every(d => !d.total)) {
+      host.replaceChildren(makeEmpty(label('当前时间范围内暂无用量数据。', 'No usage data in the selected range.')));
+      return;
+    }
+
+    const maxVal = Math.max(1, ...days.map(d => d.total || 0));
+    const W = Math.max(460, Math.round(host.clientWidth || 540)), H = 152, padL = 48, padR = 12, padT = 12, padB = 24;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const svg = createSvg(W, H, 'usage-chart-svg');
+
+    drawYAxis(svg, maxVal, padL, padT, plotW, plotH);
+
+    const step = plotW / days.length;
+    const barW = Math.max(4, Math.min(26, step * 0.64));
+    const labelEvery = Math.max(1, Math.ceil(days.length / 7));
+    const minTailGap = Math.max(2, Math.ceil(labelEvery * 0.65));
+
+    days.forEach((d, idx) => {
+      const x = padL + idx * step + (step - barW) / 2;
+      let curY = padT + plotH;
+      const segments = [
+        { val: d.cache || 0, cls: 'trend-seg-cache' },
+        { val: d.input || 0, cls: 'trend-seg-input' },
+        { val: d.thinking || 0, cls: 'trend-seg-thinking' },
+        { val: d.output || 0, cls: 'trend-seg-output' },
+      ];
+      for (const seg of segments) {
+        if (!seg.val) continue;
+        const h = Math.max(1, (seg.val / maxVal) * plotH);
+        curY -= h;
+        svg.append(svgEl('rect', { x, y: curY, width: barW, height: h, rx: 1.5, class: seg.cls }));
+      }
+      const hit = svgEl('rect', { x: padL + idx * step, y: padT, width: step, height: plotH, fill: 'transparent', class: 'chart-hit' });
+      hit.addEventListener('pointerenter', () => {
+        showTooltip(hit, [
+          formatDayLabel(d.date) + ' · ' + formatExact(d.turns || 0) + ' ' + label('轮', 'turns'),
+          label('合计', 'Total') + ': ' + formatCompact(d.total || 0),
+          label('输入', 'Input') + ': ' + formatCompact(d.input || 0) + '  ·  ' + label('思考', 'Thinking') + ': ' + formatCompact(d.thinking || 0),
+          label('输出', 'Output') + ': ' + formatCompact(d.output || 0) + '  ·  ' + label('缓存', 'Cache') + ': ' + formatCompact(d.cache || 0),
+        ]);
+      });
+      hit.addEventListener('pointerleave', hideTooltip);
+      svg.append(hit);
+
+      const isLast = idx === days.length - 1;
+      const tooCloseToLast = !isLast && (days.length - 1 - idx) < minTailGap;
+      if ((idx % labelEvery === 0 && !tooCloseToLast) || isLast) {
+        const txt = svgEl('text', {
+          x: padL + idx * step + step / 2,
+          y: H - 6,
+          'text-anchor': idx === 0 ? 'start' : isLast ? 'end' : 'middle',
+          class: 'chart-axis-text'
+        });
+        txt.textContent = formatShortDate(d.date);
+        svg.append(txt);
+      }
+    });
+
+    host.replaceChildren(svg);
+  }
+
+  function renderModels() {
+    const tbody = el('usageModelsBody');
+    const empty = el('usageModelsEmpty');
+    const tableWrap = el('usageModelsWrap');
+    if (!tbody) return;
+    const rows = data?.models || [];
+    tableWrap.classList.toggle('hidden', !rows.length);
+    empty.classList.toggle('hidden', !!rows.length);
+    if (!rows.length) {
+      empty.textContent = label('当前时间范围内暂无模型记录。', 'No model records in the selected range.');
+      tbody.replaceChildren();
+      return;
+    }
+
+    tbody.replaceChildren(...rows.map(m => {
+      const tr = document.createElement('tr');
+      const cells = [
+        { text: m.model, cls: 'usage-col-name' },
+        { text: formatExact(m.turns), cls: 'usage-col-num' },
+        { text: formatCompact(m.input), title: formatExact(m.input), cls: 'usage-col-num' },
+        { text: formatCompact(m.thinking), title: formatExact(m.thinking), cls: 'usage-col-num usage-thinking-text' },
+        { text: formatCompact(m.output), title: formatExact(m.output), cls: 'usage-col-num' },
+        { text: formatCompact(m.cache), title: formatExact(m.cache), cls: 'usage-col-num' },
+        { text: formatCompact(m.total), title: formatExact(m.total), cls: 'usage-col-num usage-total-text' },
+      ];
+      for (const c of cells) {
+        const td = document.createElement('td');
+        td.className = c.cls;
+        td.textContent = c.text;
+        if (c.title) td.title = c.title;
+        tr.append(td);
+      }
+      return tr;
+    }));
+  }
+
+  function renderConversations() {
+    const list = el('usageConversations');
+    if (!list) return;
+    const items = data?.conversations || [];
+    if (!items.length) {
+      list.replaceChildren(makeEmpty(label('当前时间范围内暂无会话记录。', 'No conversations in the selected range.')));
+      return;
+    }
+
+    const masked = !!privacy?.checked;
+    list.replaceChildren(...items.map((conv, index) => {
+      const li = document.createElement('li');
+      li.className = 'usage-conv-item';
+      const isExpanded = expandedConvs.has(conv.id);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'usage-conv-row';
+      btn.setAttribute('aria-expanded', String(isExpanded));
+
+      const left = document.createElement('div');
+      left.className = 'usage-conv-main';
+      const title = document.createElement('span');
+      title.className = 'usage-conv-title';
+      title.textContent = masked ? label('会话', 'Conversation') + ' #' + (index + 1) : conv.title;
+      const meta = document.createElement('span');
+      meta.className = 'usage-conv-meta';
+      const parts = [];
+      if (conv.workspace && !masked) parts.push(conv.workspace);
+      parts.push(formatTimestamp(conv.lastActiveMs));
+      parts.push(formatExact(conv.turns) + ' ' + label('轮', 'turns'));
+      meta.textContent = parts.join(' · ');
+      left.append(title, meta);
+
+      const right = document.createElement('div');
+      right.className = 'usage-conv-right';
+      const total = document.createElement('span');
+      total.className = 'usage-conv-total';
+      total.textContent = formatCompact(conv.total);
+      total.title = formatExact(conv.total);
+      const chev = document.createElement('span');
+      chev.className = 'usage-conv-chevron' + (isExpanded ? ' expanded' : '');
+      chev.setAttribute('aria-hidden', 'true');
+      right.append(total, chev);
+
+      btn.append(left, right);
+      btn.onclick = () => {
+        if (expandedConvs.has(conv.id)) expandedConvs.delete(conv.id);
+        else expandedConvs.add(conv.id);
+        renderConversations();
+      };
+      li.append(btn);
+
+      if (isExpanded && conv.models?.length) {
+        const detail = document.createElement('div');
+        detail.className = 'usage-conv-detail';
+        for (const m of conv.models) {
+          const row = document.createElement('div');
+          row.className = 'usage-conv-model-row';
+          const name = document.createElement('span');
+          name.className = 'usage-conv-model-name';
+          name.textContent = m.model + ' · ' + formatExact(m.turns) + ' ' + label('轮', 'turns');
+          const stats = document.createElement('span');
+          stats.className = 'usage-conv-model-stats';
+          stats.textContent =
+            label('输入', 'In') + ' ' + formatCompact(m.input) + ' · ' +
+            label('思考', 'Think') + ' ' + formatCompact(m.thinking) + ' · ' +
+            label('输出', 'Out') + ' ' + formatCompact(m.output) + ' · ' +
+            label('缓存', 'Cache') + ' ' + formatCompact(m.cache);
+          row.append(name, stats);
+          detail.append(row);
+        }
+        li.append(detail);
+      }
+
+      return li;
+    }));
+  }
+
+  function createSvg(w, h, cls) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('class', cls);
+    return svg;
+  }
+
+  function svgEl(tag, attrs) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  }
+
+  function drawYAxis(svg, maxVal, padL, padT, plotW, plotH) {
+    const ticks = [0, 0.5, 1];
+    for (const ratio of ticks) {
+      const y = padT + plotH - ratio * plotH;
+      svg.append(svgEl('line', { x1: padL, y1: y, x2: padL + plotW, y2: y, class: 'chart-grid-line' }));
+      const txt = svgEl('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', class: 'chart-axis-text' });
+      txt.textContent = formatAxisTick(maxVal * ratio);
+      svg.append(txt);
+    }
+  }
+
+  function makeEmpty(text) {
+    const p = document.createElement('p');
+    p.className = 'empty-row';
+    p.textContent = text;
+    return p;
+  }
+
+  function renderAll() {
+    renderSummary();
+    renderActivity();
+    renderDailyTrend();
+    renderModels();
+    renderConversations();
+  }
+
+  async function load(forceRefresh = false) {
+    const app = backend();
+    const statusEl = el('usageStatus');
+    const refreshBtn = el('usageRefresh');
+    if (!app?.GetUsageDashboard) {
+      if (statusEl) {
+        statusEl.textContent = label('会话用量后端暂不可用。', 'Usage backend unavailable.');
+        statusEl.dataset.state = 'error';
+      }
+      return;
+    }
+    const seq = ++reqSeq;
+    loading = true;
+    if (refreshBtn) refreshBtn.disabled = true;
+    if (statusEl) {
+      statusEl.textContent = label('正在扫描本地会话数据…', 'Scanning local conversation databases…');
+      statusEl.dataset.state = '';
+    }
+    try {
+      const result = await app.GetUsageDashboard(rangeKey, forceRefresh);
+      if (seq !== reqSeq) return;
+      data = result;
+      renderAll();
+      if (statusEl) {
+        const meta = result?.meta;
+        if (meta && (meta.scannedCount > 0 || meta.cachedCount > 0)) {
+          statusEl.textContent = label('已读取', 'Loaded') + ' ' + formatExact(result.summary?.conversations || 0) + ' ' +
+            label('个会话', 'conversations') + ' · ' + meta.durationMs + 'ms';
+        } else {
+          statusEl.textContent = '';
+        }
+        statusEl.dataset.state = '';
+      }
+    } catch (err) {
+      if (seq !== reqSeq) return;
+      if (statusEl) {
+        statusEl.textContent = errorText(err);
+        statusEl.dataset.state = 'error';
+      }
+    } finally {
+      if (seq === reqSeq) {
+        loading = false;
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+  }
+
+  // Range segmented buttons
+  document.querySelectorAll('#usageRangeGroup button[data-range]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.range;
+      if (next === rangeKey && data) return;
+      rangeKey = next;
+      document.querySelectorAll('#usageRangeGroup button[data-range]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.range === rangeKey));
+      });
+      if (active) load(false);
+    });
+  });
+
+  // Activity mode buttons (daily / weekly / cumulative)
+  document.querySelectorAll('#usageActivityModes button[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activityMode = btn.dataset.mode;
+      document.querySelectorAll('#usageActivityModes button[data-mode]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === activityMode));
+      });
+      hideTooltip();
+      if (data) renderActivity();
+    });
+  });
+
+  el('usageRefresh')?.addEventListener('click', () => {
+    if (!loading) load(true);
+  });
+
+  privacy?.addEventListener('change', () => {
+    if (active && data) renderConversations();
+  });
+
+  panel?.addEventListener('scroll', hideTooltip, { passive: true });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    if (!active || !data) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (active && data) {
+        renderActivity();
+        renderDailyTrend();
+      }
+    }, 120);
+  });
+
+  return {
+    toggle(open) {
+      active = Boolean(open);
+      hideTooltip();
+      if (active) load(false);
+    },
+    languageChanged() {
+      if (data) renderAll();
+    }
+  };
+}

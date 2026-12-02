@@ -10,6 +10,7 @@ import (
 
 	"regravity/internal/core"
 	"regravity/internal/selfupdate"
+	tokenusage "regravity/internal/usage"
 
 	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -33,6 +34,9 @@ type App struct {
 	closeAfterUpdate bool
 	closing          bool
 	readyOnce        sync.Once
+	usageOnce        sync.Once
+	usageSvc         *tokenusage.Service
+	usageErr         error
 }
 
 // NewApp builds the GUI application around the shared locale store.
