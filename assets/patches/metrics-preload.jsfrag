@@ -96,7 +96,7 @@
 
     function modelFamily(raw) {
         for (const key of normalizeModelKeys(raw)) {
-            if (/^(?:3p|claude|gpt)(?:\s|$)/.test(key)) return '3p';
+            if (/^(?:3p|claude|gpt oss)(?:\s|$)/.test(key)) return '3p';
             if (/^(?:gemini\s+)?(?:\d+\s+)?carbon(?:\s|$)/.test(key)) return 'carbon';
             if (/^(?:gemini|\d+(?:\s+\d+)*\s+(?:neon|argon|hydrogen|flash|pro|ultra))(?:\s|$)/.test(key)) return 'gemini';
         }
@@ -441,8 +441,8 @@
             const name = document.createElement('th');
             name.scope = 'row';
             name.dir = 'auto';
-            name.textContent = group.name.replace(/^(gemini) models$/i, '$1')
-                .replace(/^claude and gpt models$/i, 'Claude / GPT');
+            name.textContent = group.name.replace(/^(gemini|claude) models$/i, '$1')
+                .replace(/^claude and gpt models$/i, 'Claude');
             row.append(name);
             const cells = new Map(periods.map(period => [period, row.insertCell()]));
             for (const bucket of group.buckets ?? []) {

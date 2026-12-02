@@ -44,6 +44,14 @@ Jeśli model obsługuje kilka poziomów rozumowania, nad informacją o wykorzyst
 
 > Zachowaj kopię `resources/app.asar.clean-backup` utworzoną przy pierwszym zastosowaniu zmian. Regravity używa jej do przywrócenia oryginalnej aplikacji.
 
+### Przywracanie kontekstu po kompresji
+
+Przełączenie opcji **Przywracanie kontekstu po kompresji** w Regravity działa od razu — bez klikania **Zastosuj zmiany** i bez restartu Antigravity:
+
+- **Nieinwazyjny hook i automatyczne środowisko** — Automatycznie wybiera lokalne środowisko w kolejności `Node.js → Python 3 → PowerShell`, zapisuje skrypt pomocniczy i bezstratnie dodaje wpis `regravity-compact-rehydrate` (`PreInvocation`) do `~/.gemini/config/hooks.json`, zachowując inne własne hooki. Wyłączenie usuwa wpis oraz skrypt (**Przywróć oryginał** przywraca tylko archiwum klienta i nie zmienia `hooks.json`).
+- **Jednorazowe wstrzyknięcie przy nowej kompresji** — Zwykłe tury natychmiast zwracają `{}` z minimalnym narzutem. Dopiero gdy w zapisie rozmowy pojawi się nowe zdarzenie kompresji, raz wstrzykiwane jest krótkie podsumowanie (pierwsze oraz ostatnie polecenia użytkownika, ostatnio edytowane i przeglądane pliki oraz kluczowe działania), z pominięciem starszych kompresji sprzed włączenia.
+- **Maskowanie sekretów i dobrowolność** — Popularne klucze i tokeny (Bearer, klucze API, klucze prywatne itp.) są automatycznie maskowane przed wstrzyknięciem, a rozmiar jest ograniczony (domyślnie 16 KB). Pozostaw opcję wyłączoną, jeśli wbudowana kompresja wystarcza; włącz ją, gdy długie rozmowy gubią początkowe wymagania lub ponownie szukają edytowanych plików.
+
 ### Dostawcy i modele
 
 Otwórz **Dostawcy i modele** w Regravity i włącz tę funkcję dla Antigravity 2.37.0 w systemie Windows x64:
@@ -92,6 +100,8 @@ Polecenia włączające i wyłączające dostawców zmieniają też język inter
 .\regravity.exe apply --locale en --effort-slider
 .\regravity.exe apply --locale en --account-models
 .\regravity.exe apply --locale en --account-models=false
+.\regravity.exe rehydrate --enable
+.\regravity.exe rehydrate --disable
 .\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore

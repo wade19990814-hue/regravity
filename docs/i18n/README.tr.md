@@ -54,6 +54,14 @@ Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **Ku
 > [!IMPORTANT]
 > İlk uygulamada oluşturulan `resources/app.asar.clean-backup` dosyasını saklayın.
 
+### Sıkıştırma sonrası bağlam kurtarma
+
+Regravity’de **Sıkıştırma sonrası bağlam kurtarma** anahtarını açtığınızda değişiklik hemen geçerli olur — **Değişiklikleri uygula** adımı veya Antigravity yeniden başlatması gerekmez:
+
+- **Müdahalesiz kanca ve otomatik çalışma zamanı** — `Node.js → Python 3 → PowerShell` sırasıyla yerel çalışma zamanını seçer, yardımcı betiği yazar ve mevcut özel kancalarınızı koruyarak `~/.gemini/config/hooks.json` dosyasına `regravity-compact-rehydrate` (`PreInvocation`) kaydını ekler. Anahtarı kapatmak kaydı ve betiği kaldırır (**Orijinali geri yükle** yalnızca istemci arşivini geri yükler, `hooks.json` dosyasına dokunmaz).
+- **Her yeni sıkıştırmada bir kez çalışır** — Normal turlarda neredeyse sıfır yükle hemen `{}` döner. Yalnızca konuşma günlüğünde yeni bir sıkıştırma algılandığında kısa kurtarma özetini (ilk istek ve son kullanıcı istekleri, yakın zamanda düzenlenen ve incelenen dosyalar, son önemli işlemler) bir kez enjekte eder; açılmadan önceki eski sıkıştırmaları atlar.
+- **Gizli bilgi maskeleme ve isteğe bağlı kullanım** — Enjeksiyon öncesinde yaygın kimlik bilgilerini (Bearer belirteçleri, API anahtarları, özel anahtarlar vb.) maskeler ve çıktı boyutunu sınırlar (varsayılan 16 KB). Yerleşik sıkıştırma sizin için yeterliyse kapalı bırakabilir; uzun sohbetlerde erken kısıtlar unutuluyorsa açabilirsiniz.
+
 ### Sağlayıcılar ve modeller
 
 Regravity’de **Sağlayıcılar ve modeller** bölümünü açıp Windows x64 için Antigravity 2.37.0 kurulumunda özelliği etkinleştirin:
@@ -103,6 +111,8 @@ Sağlayıcıları etkinleştirme ve devre dışı bırakma komutları Antigravit
 | İngilizce ve düşünme düzeyi kaydırıcısı | `.\regravity.exe apply --locale en --effort-slider` |
 | Sağlayıcıları ve modelleri etkinleştir | `.\regravity.exe apply --locale en --account-models` |
 | Sağlayıcıları ve modelleri devre dışı bırak | `.\regravity.exe apply --locale en --account-models=false` |
+| Sıkıştırma sonrası bağlam kurtarmayı etkinleştir | `.\regravity.exe rehydrate --enable` |
+| Sıkıştırma sonrası bağlam kurtarmayı devre dışı bırak | `.\regravity.exe rehydrate --disable` |
 | Anonim tanılama bilgilerini yazdır (JSON) | `.\regravity.exe doctor` |
 | Durumu göster | `.\regravity.exe status` |
 | Orijinal sürüme dön | `.\regravity.exe restore` |

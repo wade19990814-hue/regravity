@@ -44,6 +44,14 @@ Pokud model nabízí více úrovní uvažování, objeví se v nabídce modelu p
 
 > Ponechte si soubor `resources/app.asar.clean-backup` vytvořený při prvním použití. Regravity z něj obnovuje původní aplikaci.
 
+### Obnovení kontextu po komprimaci
+
+Přepnutí volby **Obnovení kontextu po komprimaci** v Regravity se projeví okamžitě — bez kliknutí na **Použít změny** a bez restartu Antigravity:
+
+- **Neinvazivní hook a automatický runtime** — Automaticky zvolí dostupné lokální prostředí v pořadí `Node.js → Python 3 → PowerShell`, zapíše pomocný skript a beze ztráty ostatních vlastních hooků přidá položku `regravity-compact-rehydrate` (`PreInvocation`) do `~/.gemini/config/hooks.json`. Vypnutí položku i skript odstraní (**Obnovit původní verzi** obnoví jen archiv klienta a do `hooks.json` nezasahuje).
+- **Spustí se jednou po každé nové komprimaci** — Běžné tahy ihned vrátí `{}` s minimální režií. Teprve když se v přepisu konverzace objeví nová komprimace, jednou vloží stručný souhrn (původní a poslední požadavky uživatele, naposledy upravené a prohlížené soubory a nedávné klíčové akce) a přeskočí starší komprimace z doby před zapnutím.
+- **Skrytí citlivých údajů a volitelné zapnutí** — Běžné tajné údaje (Bearer tokeny, API klíče, soukromé klíče apod.) se před vložením automaticky začerní a velikost výstupu je omezena (výchozí 16 KB). Nechte volbu vypnutou, pokud vám stačí nativní komprimace; zapněte ji, pokud dlouhé chaty zapomínají počáteční omezení nebo znovu hledají nedávno upravené soubory.
+
 ### Poskytovatelé a modely
 
 Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigravity 2.37.0 na Windows x64:
@@ -92,6 +100,8 @@ Příkazy pro zapnutí a vypnutí poskytovatelů zároveň nastaví rozhraní An
 .\regravity.exe apply --locale en --effort-slider
 .\regravity.exe apply --locale en --account-models
 .\regravity.exe apply --locale en --account-models=false
+.\regravity.exe rehydrate --enable
+.\regravity.exe rehydrate --disable
 .\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore

@@ -44,6 +44,14 @@ Pada model yang mendukungnya, penggeser muncul di atas informasi penggunaan dala
 
 > Simpan cadangan `resources/app.asar.clean-backup` yang dibuat saat perubahan pertama kali diterapkan. Regravity membutuhkannya untuk memulihkan aplikasi asli.
 
+### Pemulihan konteks setelah pemadatan
+
+Mengaktifkan atau menonaktifkan **Pemulihan konteks setelah pemadatan** di Regravity langsung berlaku tanpa menekan **Terapkan perubahan** atau memulai ulang Antigravity:
+
+- **Hook non-invasif & runtime otomatis** — Memilih runtime lokal yang tersedia dengan urutan `Node.js → Python 3 → PowerShell`, menulis skrip bantu, lalu menggabungkan entri `regravity-compact-rehydrate` (`PreInvocation`) ke `~/.gemini/config/hooks.json` tanpa mengganggu hook kustom lain. Mematikan sakelar akan menghapus entri dan skrip tersebut (**Pulihkan versi asli** hanya memulihkan arsip klien dan tidak mengubah `hooks.json`).
+- **Hanya berjalan sekali per pemadatan baru** — Giliran normal langsung mengembalikan `{}` dengan beban minimal. Hanya saat peristiwa pemadatan baru muncul di transkrip percakapan, hook menyisipkan ringkasan singkat sekali saja (permintaan awal dan beberapa permintaan terbaru, berkas yang baru diubah dan dibaca, serta tindakan utama terbaru), sambil melewati pemadatan lama sebelum fitur diaktifkan.
+- **Penyamaran rahasia & opsional** — Kredensial umum (seperti token Bearer, kunci API, dan kunci privat) otomatis disamarkan sebelum disisipkan dan ukuran keluaran dibatasi (bawaan 16 KB). Biarkan nonaktif jika pemadatan bawaan sudah cukup stabil; aktifkan jika obrolan panjang sering melupakan batasan awal atau mencari ulang berkas yang baru diedit.
+
 ### Penyedia dan model
 
 Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.37.0 di Windows x64:
@@ -92,6 +100,8 @@ Perintah untuk mengaktifkan atau menonaktifkan penyedia juga mengubah bahasa ant
 .\regravity.exe apply --locale en --effort-slider
 .\regravity.exe apply --locale en --account-models
 .\regravity.exe apply --locale en --account-models=false
+.\regravity.exe rehydrate --enable
+.\regravity.exe rehydrate --disable
 .\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore

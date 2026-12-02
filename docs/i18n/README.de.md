@@ -92,6 +92,14 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
   <sub>Reguläre Stufe (Hoch) und hervorgehobene Maximalstufe direkt in der Modellauswahl.</sub>
 </p>
 
+### Kontextwiederherstellung nach Komprimierung
+
+Schalte **Kontextwiederherstellung nach Komprimierung** in Regravity ein oder aus — die Änderung wirkt sofort, ohne **Änderungen übernehmen** oder Neustart von Antigravity:
+
+- **Nicht-invasiver Hook & automatische Laufzeit** — Wählt automatisch eine verfügbare lokale Laufzeit in der Reihenfolge `Node.js → Python 3 → PowerShell`, legt das Hilfsskript an und ergänzt `~/.gemini/config/hooks.json` verlustfrei um den `PreInvocation`-Eintrag `regravity-compact-rehydrate` (bestehende eigene Hooks bleiben erhalten). Beim Deaktivieren werden Eintrag und Skript entfernt (**Original wiederherstellen** stellt nur das Client-Archiv wieder her und lässt `hooks.json` unberührt).
+- **Einmalige Wiederherstellung pro neuer Komprimierung** — Normale Runden geben sofort `{}` mit minimalem Aufwand zurück. Erst wenn ein neues Komprimierungsereignis im Gesprächsprotokoll erscheint, wird einmalig eine kompakte Zusammenfassung injiziert (ursprüngliche und letzte Nutzeranfragen, zuletzt geänderte und gelesene Dateien sowie letzte wichtige Aktionen); ältere Komprimierungen vor dem Einschalten werden übersprungen.
+- **Geschwärzt & optional** — Typische Geheimnisse und Zugangsdaten (z. B. Bearer-Tokens, API-Schlüssel, private Schlüssel) werden vor dem Einfügen geschwärzt und die Ausgabegröße begrenzt (Standard: 16 KB). Lass die Option aus, wenn die native Komprimierung für dich ausreicht; aktiviere sie, wenn lange Chats frühe Vorgaben verlieren oder Dateien erneut suchen.
+
 ### Anbieter und Modelle
 
 Öffnen Sie in Regravity **Anbieter und Modelle** und aktivieren Sie die Funktion für Antigravity 2.37.0 unter Windows x64:
@@ -150,6 +158,8 @@ Die Befehle zum Aktivieren und Deaktivieren der Anbieter stellen die Antigravity
 | Englisch + Denkaufwand-Regler | `.\regravity.exe apply --locale en --effort-slider` |
 | Anbieter und Modelle aktivieren | `.\regravity.exe apply --locale en --account-models` |
 | Anbieter und Modelle deaktivieren | `.\regravity.exe apply --locale en --account-models=false` |
+| Kontextwiederherstellung nach Komprimierung aktivieren | `.\regravity.exe rehydrate --enable` |
+| Kontextwiederherstellung nach Komprimierung deaktivieren | `.\regravity.exe rehydrate --disable` |
 | Anonymisierte Diagnose ausgeben (JSON) | `.\regravity.exe doctor` |
 | Aktuelle Einstellungen prüfen | `.\regravity.exe status` |
 | Offizielle Version wiederherstellen | `.\regravity.exe restore` |

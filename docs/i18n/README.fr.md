@@ -92,6 +92,14 @@ Activez **Curseur d’effort de raisonnement** (`思考强度滑块`) et appliqu
   <sub>Palier standard (Élevé) et niveau maximal mis en évidence directement dans le menu des modèles.</sub>
 </p>
 
+### Restauration du contexte après compaction
+
+Activez ou désactivez **Restauration du contexte après compaction** dans Regravity pour une prise d’effet immédiate — sans cliquer sur **Appliquer les modifications** ni redémarrer Antigravity :
+
+- **Hook non invasif et moteur automatique** — Choisit automatiquement un moteur local disponible dans l’ordre `Node.js → Python 3 → PowerShell`, écrit le script auxiliaire et fusionne l’entrée `regravity-compact-rehydrate` (`PreInvocation`) dans `~/.gemini/config/hooks.json` tout en préservant vos autres hooks personnalisés. La désactivation supprime l’entrée et le script (**Restaurer l’original** ne restaure que l’archive du client et ne touche pas à `hooks.json`).
+- **Déclenchement unique par nouvelle compaction** — Les tours normaux renvoient immédiatement `{}` avec un surcoût négligeable. Ce n’est qu’en présence d’une nouvelle compaction dans la transcription qu’un résumé concis est injecté une fois (demande initiale et demandes récentes, fichiers récemment modifiés ou consultés, actions clés récentes), en ignorant les anciennes compactions antérieures à l’activation.
+- **Masquage des secrets et option facultative** — Les jetons et secrets courants (Bearer, clés API, clés privées, etc.) sont masqués avant injection et la taille est plafonnée (16 Ko par défaut). Laissez l’option désactivée si la compaction native vous suffit ; activez-la si les longues conversations ont tendance à oublier les consignes initiales ou à rechercher de nouveau des fichiers récents.
+
 ### Fournisseurs et modèles
 
 Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour Antigravity 2.37.0 sous Windows x64 :
@@ -150,6 +158,8 @@ Les commandes qui activent ou désactivent les fournisseurs règlent aussi l’i
 | Anglais officiel + curseur de raisonnement | `.\regravity.exe apply --locale en --effort-slider` |
 | Activer les fournisseurs et les modèles | `.\regravity.exe apply --locale en --account-models` |
 | Désactiver les fournisseurs et les modèles | `.\regravity.exe apply --locale en --account-models=false` |
+| Activer la restauration du contexte après compaction | `.\regravity.exe rehydrate --enable` |
+| Désactiver la restauration du contexte après compaction | `.\regravity.exe rehydrate --disable` |
 | Afficher le diagnostic anonymisé (JSON) | `.\regravity.exe doctor` |
 | Voir les réglages actuels | `.\regravity.exe status` |
 | Restaurer la version officielle | `.\regravity.exe restore` |

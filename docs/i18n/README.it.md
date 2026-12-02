@@ -47,6 +47,14 @@ Nei modelli compatibili il cursore compare sopra la voce relativa all’utilizzo
 > [!IMPORTANT]
 > Conserva la copia `resources/app.asar.clean-backup` creata alla prima applicazione: serve per ripristinare l’originale.
 
+### Ripristino contesto dopo compattazione
+
+Attivando o disattivando **Ripristino contesto dopo compattazione** in Regravity l’impostazione ha effetto subito, senza **Applica modifiche** né riavvio di Antigravity:
+
+- **Hook non invasivo e runtime automatico** — Sceglie automaticamente un runtime locale disponibile nell’ordine `Node.js → Python 3 → PowerShell`, scrive lo script ausiliario e aggiunge la voce `regravity-compact-rehydrate` (`PreInvocation`) in `~/.gemini/config/hooks.json` preservando gli altri hook personalizzati. Disattivandolo rimuove voce e script (**Ripristina versione originale** ripristina solo il client e non modifica `hooks.json`).
+- **Si attiva una sola volta per ogni nuova compattazione** — Nei turni normali restituisce subito `{}` con impatto minimo. Solo quando compare una nuova compattazione nella trascrizione inietta una volta un riepilogo sintetico (richiesta iniziale e ultime richieste, file modificati e consultati di recente, azioni principali recenti), saltando le compattazioni precedenti all’attivazione.
+- **Oscuramento segreti e uso facoltativo** — Prima dell’iniezione oscura automaticamente credenziali comuni (token Bearer, chiavi API, chiavi private, ecc.) e limita la dimensione (16 KB predefiniti). Lascialo disattivato se la compattazione nativa ti basta; attivalo se le chat lunghe perdono vincoli iniziali o cercano di nuovo file già modificati.
+
 ### Fornitori e modelli
 
 Apri **Fornitori e modelli** in Regravity e attiva la funzione per Antigravity 2.37.0 su Windows x64:
@@ -95,6 +103,8 @@ I comandi per attivare o disattivare i fornitori impostano anche l’interfaccia
 .\regravity.exe apply --locale en --effort-slider
 .\regravity.exe apply --locale en --account-models
 .\regravity.exe apply --locale en --account-models=false
+.\regravity.exe rehydrate --enable
+.\regravity.exe rehydrate --disable
 .\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore

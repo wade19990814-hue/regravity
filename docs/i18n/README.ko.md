@@ -92,6 +92,14 @@
   <sub>일반 단계(높음)와 강조된 최고 단계(최고)를 모델 메뉴에서 바로 전환할 수 있습니다.</sub>
 </p>
 
+### 압축 후 컨텍스트 자동 복구
+
+설정 창에서 **압축 후 컨텍스트 자동 복구** 스위치를 켜면 즉시 적용됩니다. **변경사항 적용** 클릭이나 Antigravity 재시작이 필요하지 않습니다:
+
+- **비침습 훅 및 런타임 자동 선택** — 활성화하면 `Node.js → Python 3 → PowerShell` 순으로 로컬 런타임을 자동 선택하고, 기존 사용자 훅을 보존한 채 `~/.gemini/config/hooks.json`에 `regravity-compact-rehydrate`(`PreInvocation`) 항목과 보조 스크립트를 추가합니다. 스위치를 끄면 항목과 스크립트를 함께 제거합니다(**원본 복원**은 클라이언트 아카이브만 복원하며 `hooks.json`은 건드리지 않습니다).
+- **새 압축 발생 시 한 번만 주입** — 일반 턴에서는 즉시 `{}`를 반환해 부담이 거의 없습니다. 대화 기록에 새 컨텍스트 압축 이벤트가 생겼을 때만 핵심 요약(초기 요청과 최근 사용자 요청, 최근 수정·조회한 파일, 최근 주요 작업)을 한 번 주입하며, 켜기 전에 발생한 오래된 압축은 건너뜁니다.
+- **자동 마스킹 및 선택 사용** — 주입 전에 Bearer 토큰, API 키, 개인 키 등 민감 정보를 자동 마스킹하고 출력 크기를 제한합니다(기본 16 KB). 기본 압축만으로 충분하다면 꺼 두고, 긴 대화에서 초기 제약이 자주 잊히거나 파일을 다시 찾는 경우에 켜서 사용하세요.
+
 ### 공급자 및 모델
 
 Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.37.0에 기능을 활성화하세요:
@@ -150,6 +158,8 @@ Regravity에서 **공급자 및 모델**을 열고 Windows x64용 Antigravity 2.
 | 기본 영어 + 추론 강도 슬라이더 | `.\regravity.exe apply --locale en --effort-slider` |
 | 공급자 및 모델 활성화 | `.\regravity.exe apply --locale en --account-models` |
 | 공급자 및 모델 비활성화 | `.\regravity.exe apply --locale en --account-models=false` |
+| 압축 후 컨텍스트 자동 복구 활성화 | `.\regravity.exe rehydrate --enable` |
+| 압축 후 컨텍스트 자동 복구 비활성화 | `.\regravity.exe rehydrate --disable` |
 | 개인 정보를 제외한 진단 정보 출력(JSON) | `.\regravity.exe doctor` |
 | 현재 설정 확인 | `.\regravity.exe status` |
 | 공식 버전 복원 | `.\regravity.exe restore` |

@@ -127,7 +127,7 @@
         const weeklyBalance = table.rows[1].cells[2].firstChild;
         check('Arabic table direction', getComputedStyle(table).direction, 'rtl');
         check('model column is on the right', model.getBoundingClientRect().left > row.cells[1].getBoundingClientRect().left, true);
-        check('mixed model label', model.textContent, 'Claude / GPT');
+        check('Claude model label', model.textContent, 'Claude');
         check('model name direction', getComputedStyle(model).direction, 'ltr');
         check('isolated percentage', weeklyBalance.tagName, 'BDI');
         check('percentage direction', getComputedStyle(weeklyBalance).direction, 'ltr');
@@ -234,7 +234,7 @@
       check('retired Argon group is filtered leaving header + two active groups', table.rows.length, 3);
       check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度|5小时|每周');
       check('quota is available while generating', rowText(table.rows[1]), 'Gemini|100%|93.4%');
-      check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude / GPT|0%|—');
+      check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude|0%|—');
       check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
       check('inactive group row is not highlighted', table.rows[1].hasAttribute('data-active-group'), false);
       const resetTitle = table.rows[1].cells[1].firstChild.title;
@@ -258,6 +258,12 @@
         !!detail.querySelector('.ai18n-quota tbody tr[data-active-group="true"]'), false);
       delete leftPicker.dataset.fixtureModelId;
       leftPicker.removeAttribute('data-model-label');
+      leftPicker.textContent = 'GPT-6.2 Sol Medium';
+      await settle(100);
+      check('ChatGPT model label does not fall back to Google Claude quota',
+        control('left').querySelector('.ai18n-pill-quota').hidden, true);
+      check('ChatGPT model label does not highlight Claude group',
+        !!detail.querySelector('.ai18n-quota tbody tr[data-active-group="true"]'), false);
       // Switching model to Orchestrator (Neon) switches inline quota and active table group to Gemini.
       leftPicker.textContent = 'Orchestrator (Neon)';
       await settle(100);

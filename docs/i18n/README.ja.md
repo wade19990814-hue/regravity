@@ -92,6 +92,14 @@
   <sub>通常レベル（高）とハイライトされた最大レベル（極高）をモデルメニュー内で直接切替。</sub>
 </p>
 
+### 圧縮後のコンテキスト自動復元
+
+設定ウィンドウで **圧縮後のコンテキスト自動復元** を切り替えると即座に反映されます。**変更を適用する** や Antigravity の再起動は不要です：
+
+- **非侵襲フックとランタイム自動選択** — 有効化すると `Node.js → Python 3 → PowerShell` の順で利用可能なローカル実行環境を選び、`~/.gemini/config/hooks.json` に `regravity-compact-rehydrate`（`PreInvocation`）エントリと補助スクリプトを既存のカスタムフックを保持したまま追加します。オフにするとエントリとスクリプトの両方を削除します（**オリジナルに戻す** はクライアント本体のみ復元し、`hooks.json` には触れません）。
+- **新しい圧縮ごとに 1 回だけ注入** — 通常ターンは即座に `{}` を返すため負荷はほぼゼロです。会話ログに新しいコンテキスト圧縮イベントが記録されたときのみ、要約アンカー（最初の依頼と直近のユーザー依頼、最近編集・閲覧したファイル、直近の主要アクション）を 1 回だけ注入し、有効化前の古い圧縮はスキップします。
+- **機密情報の自動マスクと任意利用** — 注入前に Bearer トークン、API キー、秘密鍵などの機密情報を自動マスクし、サイズも上限内に収めます（既定 16 KB）。標準の圧縮で十分な場合はオフのままにし、長い会話で初期条件の忘却やファイルの再探索が起きやすい場合に有効化してください。
+
 ### プロバイダーとモデル
 
 Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Antigravity 2.37.0 向けに有効化します：
@@ -150,6 +158,8 @@ Regravity で **プロバイダーとモデル** を開き、Windows x64 版 Ant
 | 標準英語 + 推論強度スライダー | `.\regravity.exe apply --locale en --effort-slider` |
 | プロバイダーとモデルを有効化 | `.\regravity.exe apply --locale en --account-models` |
 | プロバイダーとモデルを無効化 | `.\regravity.exe apply --locale en --account-models=false` |
+| 圧縮後のコンテキスト自動復元を有効化 | `.\regravity.exe rehydrate --enable` |
+| 圧縮後のコンテキスト自動復元を無効化 | `.\regravity.exe rehydrate --disable` |
 | 個人情報を除いた診断情報を出力（JSON） | `.\regravity.exe doctor` |
 | 現在の設定を確認 | `.\regravity.exe status` |
 | 公式版に復元 | `.\regravity.exe restore` |

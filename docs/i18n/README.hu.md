@@ -44,6 +44,14 @@ Ha a modell több gondolkodási szintet támogat, a modell menüjében megjeleni
 
 > Őrizze meg az első alkalmazáskor létrejövő `resources/app.asar.clean-backup` fájlt. A Regravity ebből állítja vissza az eredeti alkalmazást.
 
+### Kontextus-helyreállítás tömörítés után
+
+A **Kontextus-helyreállítás tömörítés után** kapcsoló a Regravity ablakban azonnal életbe lép — nincs szükség a **Módosítások alkalmazása** gombra vagy az Antigravity újraindítására:
+
+- **Beavatkozásmentes hook és automatikus futtatókörnyezet** — Automatikusan választ helyi futtatókörnyezetet `Node.js → Python 3 → PowerShell` sorrendben, létrehozza a segédszkriptet, és a meglévő egyéni hookok megőrzésével hozzáadja a `regravity-compact-rehydrate` (`PreInvocation`) bejegyzést a `~/.gemini/config/hooks.json` fájlhoz. Kikapcsoláskor a bejegyzés és a szkript is törlődik (az **Eredeti verzió visszaállítása** csak a klienst állítja vissza, a `hooks.json` fájlt nem érinti).
+- **Új tömörítésenként egyszer fut le** — A normál körök azonnal `{}` választ adnak minimális terheléssel. Csak új tömörítési esemény megjelenésekor szúr be egyszer egy tömör összefoglalót (kezdeti és legutóbbi felhasználói kérések, nemrég módosított és megtekintett fájlok, legutóbbi fő műveletek), kihagyva a bekapcsolás előtti régebbi tömörítéseket.
+- **Automatikus kitakarás és opcionális használat** — A gyakori titkos adatokat (Bearer tokenek, API-kulcsok, privát kulcsok stb.) beszúrás előtt automatikusan kitakarja, a méretet pedig korlátozza (alapértelmezésben 16 KB). Hagyd kikapcsolva, ha a beépített tömörítés elegendő; kapcsold be, ha a hosszú beszélgetések hajlamosak elfelejteni a korai megkötéseket vagy újra keresni a fájlokat.
+
 ### Szolgáltatók és modellek
 
 Nyissa meg a **Szolgáltatók és modellek** részt a Regravityben, és engedélyezze az Antigravity 2.37.0 Windows x64-es verziójához:
@@ -92,6 +100,8 @@ A szolgáltatók be- és kikapcsolására szolgáló parancsok az Antigravity fe
 .\regravity.exe apply --locale en --effort-slider
 .\regravity.exe apply --locale en --account-models
 .\regravity.exe apply --locale en --account-models=false
+.\regravity.exe rehydrate --enable
+.\regravity.exe rehydrate --disable
 .\regravity.exe doctor
 .\regravity.exe status
 .\regravity.exe restore

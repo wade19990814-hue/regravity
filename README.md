@@ -92,6 +92,14 @@ Enable **Thinking effort slider** (`思考强度滑块`) and apply your changes.
   <sub>Standard detent (High) and highlighted maximum level (Max) directly inside the model menu.</sub>
 </p>
 
+### Context recovery after compaction
+
+Toggle **Context recovery after compaction** (`上下文压缩后自动恢复`) in Regravity to take effect immediately — no **Apply changes** step or Antigravity restart is required:
+
+- **Non-invasive hook & automatic runtime** — Picks an available local runtime in `Node.js → Python 3 → PowerShell` order, writes the helper script, and merges a `regravity-compact-rehydrate` (`PreInvocation`) entry into `~/.gemini/config/hooks.json` while keeping any existing custom hooks intact. Turning the switch off removes both the entry and script (**Restore original** only restores the client archive and leaves `hooks.json` untouched).
+- **Triggers once per new compaction** — Normal turns return `{}` immediately with minimal overhead. Only when a new compaction event appears in the conversation transcript does it inject a concise recovery summary once (the initial request plus recent user requests, recently modified and inspected files, and recent key actions), skipping older historical compactions from before the switch was enabled.
+- **Redacted & optional** — Common secrets and credentials (such as Bearer tokens, API keys, and private keys) are redacted before injection and output size is capped (16 KB default). Leave it off if native compaction already keeps enough context for your workflow; enable it if long chats tend to drop early constraints or re-search recently edited files.
+
 ### Providers and models
 
 Open **Providers and models** in Regravity and enable it for Antigravity 2.37.0 on Windows x64:
@@ -150,6 +158,8 @@ The provider examples below also set the Antigravity interface to English. Repla
 | Keep English + effort slider | `.\regravity.exe apply --locale en --effort-slider` |
 | Enable providers and models | `.\regravity.exe apply --locale en --account-models` |
 | Disable providers and models | `.\regravity.exe apply --locale en --account-models=false` |
+| Enable context recovery after compaction | `.\regravity.exe rehydrate --enable` |
+| Disable context recovery after compaction | `.\regravity.exe rehydrate --disable` |
 | Print redacted diagnostics (JSON) | `.\regravity.exe doctor` |
 | Check current status | `.\regravity.exe status` |
 | Restore official version | `.\regravity.exe restore` |

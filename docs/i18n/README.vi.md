@@ -54,6 +54,14 @@ Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xu�
 > [!IMPORTANT]
 > Hãy giữ tệp `resources/app.asar.clean-backup` được tạo khi áp dụng lần đầu.
 
+### Khôi phục ngữ cảnh sau khi nén
+
+Bật hoặc tắt **Khôi phục ngữ cảnh sau khi nén** trong Regravity sẽ có hiệu lực ngay lập tức — không cần nhấn **Áp dụng thay đổi** hay khởi động lại Antigravity:
+
+- **Hook không xâm lấn và tự chọn môi trường chạy** — Tự động chọn môi trường sẵn có theo thứ tự `Node.js → Python 3 → PowerShell`, ghi tệp script hỗ trợ và gộp mục `regravity-compact-rehydrate` (`PreInvocation`) vào `~/.gemini/config/hooks.json` mà vẫn giữ nguyên các hook tùy chỉnh khác. Tắt công tắc sẽ gỡ bỏ cả mục cấu hình lẫn tệp script (**Khôi phục bản gốc** chỉ khôi phục tệp ứng dụng, không sửa `hooks.json`).
+- **Chỉ chèn một lần cho mỗi lần nén mới** — Các lượt bình thường trả về `{}` ngay với chi phí rất nhỏ. Chỉ khi phát hiện sự kiện nén ngữ cảnh mới trong nhật ký hội thoại, hook mới chèn một lần bản tóm tắt gọn (yêu cầu ban đầu cùng các yêu cầu gần đây, tệp vừa sửa và vừa xem, các thao tác chính gần đây) và bỏ qua các lần nén cũ trước khi bật.
+- **Tự ẩn thông tin nhạy cảm và tùy chọn bật** — Tự động che các khóa/token phổ biến (Bearer token, API key, khóa riêng…) trước khi chèn và giới hạn dung lượng (mặc định 16 KB). Bạn có thể để tắt nếu cơ chế nén mặc định đã đủ ổn; chỉ cần bật khi hội thoại dài hay quên ràng buộc ban đầu hoặc phải tìm lại tệp.
+
 ### Nhà cung cấp và mô hình
 
 Mở **Nhà cung cấp và mô hình** trong Regravity và bật tính năng cho Antigravity 2.37.0 trên Windows x64:
@@ -103,6 +111,8 @@ Các lệnh bật hoặc tắt nhà cung cấp cũng chuyển giao diện Antigr
 | Tiếng Anh và thanh trượt mức suy luận | `.\regravity.exe apply --locale en --effort-slider` |
 | Bật nhà cung cấp và mô hình | `.\regravity.exe apply --locale en --account-models` |
 | Tắt nhà cung cấp và mô hình | `.\regravity.exe apply --locale en --account-models=false` |
+| Bật khôi phục ngữ cảnh sau khi nén | `.\regravity.exe rehydrate --enable` |
+| Tắt khôi phục ngữ cảnh sau khi nén | `.\regravity.exe rehydrate --disable` |
 | Xuất chẩn đoán đã ẩn thông tin cá nhân (JSON) | `.\regravity.exe doctor` |
 | Xem trạng thái | `.\regravity.exe status` |
 | Khôi phục bản gốc | `.\regravity.exe restore` |

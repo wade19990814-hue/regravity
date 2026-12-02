@@ -92,6 +92,14 @@ Ative **Controle de esforço de raciocínio** (`思考强度滑块`) e aplique a
   <sub>Nível padrão (Alto) e nível máximo em destaque diretamente no menu de modelos.</sub>
 </p>
 
+### Recuperação de contexto após compactação
+
+Ative ou desative **Recuperação de contexto após compactação** no Regravity com efeito imediato — sem precisar clicar em **Aplicar alterações** nem reiniciar o Antigravity:
+
+- **Hook não invasivo e runtime automático** — Escolhe automaticamente um runtime local na ordem `Node.js → Python 3 → PowerShell`, grava o script auxiliar e mescla a entrada `regravity-compact-rehydrate` (`PreInvocation`) em `~/.gemini/config/hooks.json` preservando outros hooks personalizados. Desligar o interruptor remove a entrada e o script (**Restaurar original** restaura apenas o cliente e não altera `hooks.json`).
+- **Injeta uma vez por nova compactação** — Turnos comuns retornam `{}` imediatamente com sobrecarga mínima. Somente quando surge uma nova compactação no histórico da conversa é injetado um resumo enxuto uma única vez (pedido inicial e pedidos recentes, arquivos modificados e consultados recentemente e ações recentes), ignorando compactações antigas anteriores à ativação.
+- **Sigilo e uso opcional** — Credenciais comuns (como tokens Bearer, chaves de API e chaves privadas) são mascaradas antes da injeção e o tamanho total é limitado (16 KB padrão). Deixe desativado se a compactação nativa já atender bem; ative se conversas longas costumarem perder restrições iniciais ou procurar novamente arquivos recém-editados.
+
 ### Provedores e modelos
 
 Abra **Provedores e modelos** no Regravity e habilite o recurso para o Antigravity 2.37.0 no Windows x64:
@@ -150,6 +158,8 @@ Os comandos para ativar ou desativar provedores também mudam a interface do Ant
 | Inglês oficial + controle de raciocínio | `.\regravity.exe apply --locale en --effort-slider` |
 | Ativar provedores e modelos | `.\regravity.exe apply --locale en --account-models` |
 | Desativar provedores e modelos | `.\regravity.exe apply --locale en --account-models=false` |
+| Ativar recuperação de contexto após compactação | `.\regravity.exe rehydrate --enable` |
+| Desativar recuperação de contexto após compactação | `.\regravity.exe rehydrate --disable` |
 | Exibir diagnóstico anonimizado (JSON) | `.\regravity.exe doctor` |
 | Ver configurações atuais | `.\regravity.exe status` |
 | Restaurar versão oficial | `.\regravity.exe restore` |

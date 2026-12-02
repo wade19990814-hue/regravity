@@ -92,6 +92,14 @@
   <sub>常規檔位（高）與高亮最高檔位（極高），直接在模型選單中拖曳切換。</sub>
 </p>
 
+### 壓縮後自動恢復上下文
+
+在設定視窗中切換 **壓縮後自動恢復上下文** 即可立即生效，無需點擊 **套用變更**，也不需要重新啟動 Antigravity：
+
+- **無侵入掛鉤與自動執行環境** — 開啟後會依 `Node.js → Python 3 → PowerShell` 順序自動選用本機執行環境，將 `regravity-compact-rehydrate`（`PreInvocation`）項目無損寫入 `~/.gemini/config/hooks.json` 並建立配套腳本，完整保留其他自訂掛鉤。關閉開關會一併移除該項目與腳本（**還原官方版本** 僅恢復用戶端檔案，不影響掛鉤設定）。
+- **僅在發生新壓縮時回注一次** — 一般輪次直接回傳 `{}`，幾乎無額外開銷；僅當對話紀錄出現新的上下文壓縮事件時，才會將精簡後的錨點摘要（首則初始需求加上壓縮前最近數則使用者需求、近期修改與檢視的檔案、近期關鍵動作）注入一次，避免重複灌水，並略過開啟前較早的歷史壓縮。
+- **自動去識別與按需開啟** — 回注前會自動遮蔽常見金鑰與憑證（如 Bearer Token、API Key、私鑰等）並限制總長度（預設上限 16 KB）。若原生壓縮在你的對話中銜接已足夠穩定，可保持關閉；長對話經常忘記早期限制或重複搜尋檔案時再開啟。
+
 ### 供應商與模型
 
 在 Regravity 中開啟 **供應商與模型**，即可為 Windows x64 版 Antigravity 2.37.0 啟用此功能：
@@ -150,6 +158,8 @@
 | 官方英文 + 思考強度滑桿 | `.\regravity.exe apply --locale en --effort-slider` |
 | 啟用供應商和模型 | `.\regravity.exe apply --locale en --account-models` |
 | 停用供應商和模型 | `.\regravity.exe apply --locale en --account-models=false` |
+| 開啟壓縮後自動恢復上下文 | `.\regravity.exe rehydrate --enable` |
+| 關閉壓縮後自動恢復上下文 | `.\regravity.exe rehydrate --disable` |
 | 輸出已遮蔽個資的診斷資訊（JSON） | `.\regravity.exe doctor` |
 | 查看目前設定 | `.\regravity.exe status` |
 | 還原官方版本 | `.\regravity.exe restore` |
