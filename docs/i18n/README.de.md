@@ -140,7 +140,7 @@ Schalte **Kontextwiederherstellung nach Komprimierung** in Regravity ein oder au
 ### Updates
 
 - **Nach einem Antigravity-Update** — Falls Übersetzung oder Erweiterungen verschwinden, prüfen Sie oben die getestete Version und wenden Sie Ihre Einstellungen erneut an.
-- **Automatische Tool-Updates** — Beim Start entscheidet das Tool anhand des vorherigen Ergebnisses, ob GitHub kontaktiert wird, und wartet nach einer erfolgreichen Prüfung mindestens 24 Stunden. Ein blauer Punkt am Menü oben rechts (`···`) zeigt eine neue Version an. Unter **Info** (`关于`) lässt sich die automatische Prüfung umschalten; manuelle Prüfungen (`检查更新`) bleiben verfügbar.
+- **Automatische Tool-Updates** — Beim Start entscheidet das Tool anhand des vorherigen Ergebnisses, ob GitHub kontaktiert wird, und wartet nach einer erfolgreichen Prüfung mindestens 6 Stunden. Ein blauer Punkt am Menü oben rechts (`···`) zeigt eine neue Version an. Unter **Info** (`关于`) lässt sich die automatische Prüfung umschalten; manuelle Prüfungen (`检查更新`) bleiben verfügbar.
 
 Falls das Update in Regravity nicht verfügbar ist, laden Sie [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) herunter. Beenden Sie Regravity und ersetzen Sie die alte Datei. Ihre Einstellungen bleiben erhalten.
 

@@ -140,7 +140,7 @@ Abre **Proveedores y modelos** en Regravity y actívalo para Antigravity 2.37.0 
 ### Actualizaciones
 
 - **Tras actualizar Antigravity** — Si desaparecen la traducción o los controles, comprueba la versión compatible arriba y vuelve a aplicar tus ajustes.
-- **Actualizaciones automáticas** — Al abrirse, decide si consultar GitHub según el resultado anterior y espera al menos 24 horas tras una comprobación correcta. Un punto azul en el menú superior derecho (`···`) señala una nueva versión. Puedes desactivar la búsqueda automática en **Acerca de** (`关于`) o buscar manualmente (`检查更新`).
+- **Actualizaciones automáticas** — Al abrirse, decide si consultar GitHub según el resultado anterior y espera al menos 6 horas tras una comprobación correcta. Un punto azul en el menú superior derecho (`···`) señala una nueva versión. Puedes desactivar la búsqueda automática en **Acerca de** (`关于`) o buscar manualmente (`检查更新`).
 
 Si no puedes actualizar desde Regravity, descarga [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), cierra Regravity y sustituye el ejecutable anterior. Se conservarán tus ajustes.
 

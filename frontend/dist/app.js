@@ -893,7 +893,7 @@
       updateCache = {
         current: toolVersion,
         available: latestRelease.available ? latestRelease.version : '',
-        nextCheck: Date.now() + 24 * hour,
+        nextCheck: Date.now() + 6 * hour,
         retryAt: latestRelease.retryAt || (Date.now() < updateCache.retryAt ? updateCache.retryAt : 0)
       };
       return latestRelease;

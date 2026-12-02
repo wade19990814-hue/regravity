@@ -1,6 +1,6 @@
 const hour = 3600000;
 const start = Date.now();
-const cached = { current: '4.2.1', available: 'v4.2.2', nextCheck: start + 24 * hour };
+const cached = { current: '4.2.1', available: 'v4.2.2', nextCheck: start + 6 * hour };
 let calls = 0, installs = 0, finish, cancelInstall, onProgress;
 let publicOnly;
 window.runtime = { EventsOn(event, handler) { if (event === 'progress') onProgress = handler; } };
@@ -95,7 +95,7 @@ verify(async () => {
   check('badge appears', dot(), true);
   check('menu names the version', byId('btnCheckUpdate').textContent, '发现新版本 v4.2.2');
   check('startup stays quiet', document.querySelector('dialog[open]'), null);
-  check('next check is 24 hours later', Math.abs(snapshot().nextCheck - Date.now() - 24 * hour) < 1000, true);
+  check('next check is 6 hours later', Math.abs(snapshot().nextCheck - Date.now() - 6 * hour) < 1000, true);
   manual();
   await settle();
   check('manual opens release notes', byId('updateModal').open, true);

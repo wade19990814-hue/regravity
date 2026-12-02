@@ -140,7 +140,7 @@ Ouvrez **Fournisseurs et modèles** dans Regravity et activez la fonction pour A
 ### Mises à jour
 
 - **Après une mise à jour d’Antigravity** — Si la traduction ou les options disparaissent, vérifiez la version prise en charge en haut de cette page puis réappliquez vos réglages.
-- **Mises à jour automatiques** — Au démarrage, l’outil s’appuie sur la vérification précédente pour décider de contacter GitHub et attend au moins 24 heures après un succès. Un point bleu sur le menu en haut à droite (`···`) signale une nouvelle version. Désactivable dans **À propos** (`关于`), avec vérification manuelle (`检查更新`) toujours disponible.
+- **Mises à jour automatiques** — Au démarrage, l’outil s’appuie sur la vérification précédente pour décider de contacter GitHub et attend au moins 6 heures après un succès. Un point bleu sur le menu en haut à droite (`···`) signale une nouvelle version. Désactivable dans **À propos** (`关于`), avec vérification manuelle (`检查更新`) toujours disponible.
 
 Si la mise à jour intégrée est indisponible, téléchargez [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), quittez Regravity et remplacez l’ancien exécutable. Vos réglages seront conservés.
 

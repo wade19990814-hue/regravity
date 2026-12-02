@@ -140,7 +140,7 @@ Open **Providers and models** in Regravity and enable it for Antigravity 2.37.0 
 ### Updates
 
 - **After an Antigravity update** — If translations or controls disappear, verify the tested client version at the top of this page, reopen the tool, and apply your settings again.
-- **Tool auto-updates** — At startup, the tool uses the previous check result to decide whether to contact GitHub and waits at least 24 hours after a successful check. A blue dot on the top-right menu (`···`) indicates a new release; open it to inspect notes and update in place. Automatic checks can be toggled in **About** (`关于`), with **Check for updates** (`检查更新`) always available manually.
+- **Tool auto-updates** — At startup, the tool uses the previous check result to decide whether to contact GitHub and waits at least 6 hours after a successful check. A blue dot on the top-right menu (`···`) indicates a new release; open it to inspect notes and update in place. Automatic checks can be toggled in **About** (`关于`), with **Check for updates** (`检查更新`) always available manually.
 
 If the in-app update is unavailable, download [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), close Regravity, and replace the old executable. Your settings carry over.
 
