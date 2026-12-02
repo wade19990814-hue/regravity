@@ -365,7 +365,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Stellt nach der Kontextkomprimierung automatisch wichtige Ziele und aktuelle Dateien wieder her.",
     "Logs & restore": "Protokoll & Wiederherstellung",
     "Google accounts": "Google-Konten",
-    "Enable to save and switch Google accounts here.": "Aktivieren, um hier Google-Konten zu speichern und zu wechseln."
+    "Enable to save and switch Google accounts here.": "Aktivieren, um hier Google-Konten zu speichern und zu wechseln.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Beim Wechseln wird Antigravity neu gestartet. Lokale Projekte und Gespräche bleiben gemeinsam nutzbar.",
+    "Saved accounts": "Gespeicherte Konten",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Portables Übersetzungs-, Funktions- und Multi-Anbieter-Werkzeug für Google Antigravity.",
+    "Preferences & maintenance": "Einstellungen & Wartung",
+    "Check GitHub Releases on startup for new versions.": "Beim Start automatisch auf GitHub Releases nach neuen Versionen suchen.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Setzt Antigravity auf offizielles Englisch zurück und deaktiviert Patches. Anbietereinstellungen bleiben erhalten.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity ist ein Community-Projekt ohne Verbindung zu Antigravity. Ein sauberes Backup ermöglicht bytegenaue Wiederherstellung und Rollback."
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -733,7 +740,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Restaura automáticamente los objetivos clave y archivos recientes tras compactar el contexto.",
     "Logs & restore": "Registro y restauración",
     "Google accounts": "Cuentas de Google",
-    "Enable to save and switch Google accounts here.": "Actívalo para guardar y cambiar cuentas de Google aquí."
+    "Enable to save and switch Google accounts here.": "Actívalo para guardar y cambiar cuentas de Google aquí.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Al cambiar se reinicia Antigravity. Los proyectos locales y conversaciones siguen compartidos.",
+    "Saved accounts": "Cuentas guardadas",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Herramienta portátil de localización, mejoras y múltiples proveedores para Google Antigravity.",
+    "Preferences & maintenance": "Preferencias y mantenimiento",
+    "Check GitHub Releases on startup for new versions.": "Comprobar nuevas versiones en GitHub Releases al iniciar.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Devuelve Antigravity al inglés oficial y desactiva los parches. Se conservan los ajustes de proveedores.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity es un proyecto comunitario no afiliado a Antigravity. Conserva una copia limpia para restauración exacta y reversión."
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -1101,7 +1115,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Restaure automatiquement les objectifs clés et fichiers récents après compactage du contexte.",
     "Logs & restore": "Journal et restauration",
     "Google accounts": "Comptes Google",
-    "Enable to save and switch Google accounts here.": "Activez cette option pour enregistrer et changer de compte Google ici."
+    "Enable to save and switch Google accounts here.": "Activez cette option pour enregistrer et changer de compte Google ici.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Changer de compte redémarre Antigravity. Les projets locaux et conversations restent partagés.",
+    "Saved accounts": "Comptes enregistrés",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Outil portable de traduction, d’améliorations et de multi-fournisseurs pour Google Antigravity.",
+    "Preferences & maintenance": "Préférences et maintenance",
+    "Check GitHub Releases on startup for new versions.": "Vérifier automatiquement les nouvelles versions sur GitHub Releases au démarrage.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Rétablit Antigravity en anglais officiel et désactive les patchs. Les paramètres des fournisseurs sont conservés.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity est un projet communautaire non affilié à Antigravity. Une sauvegarde propre permet une restauration exacte et un retour arrière."
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -1469,7 +1490,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "長い会話の圧縮後、主要な目標と最近のファイルを自動で補完します。",
     "Logs & restore": "ログと復元",
     "Google accounts": "Google アカウント",
-    "Enable to save and switch Google accounts here.": "有効にすると、ここで Google アカウントの保存と切り替えができます。"
+    "Enable to save and switch Google accounts here.": "有効にすると、ここで Google アカウントの保存と切り替えができます。",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "アカウントを切り替えると Antigravity が再起動します。ローカルのプロジェクトと会話は共有されます。",
+    "Saved accounts": "保存済みアカウント",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Google Antigravity 向けの単一ファイル多言語化・機能拡張・マルチモデルツール。",
+    "Preferences & maintenance": "設定とメンテナンス",
+    "Check GitHub Releases on startup for new versions.": "起動時に GitHub Releases の新バージョンを自動確認します。",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "公式英語に戻しパッチを無効化します。プロバイダーとモデルの設定は保持されます。",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity は Antigravity 非公式のコミュニティプロジェクトです。クリーンバックアップによりバイト単位で復元・ロールバックできます。"
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -1837,7 +1865,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "긴 대화가 압축된 후 핵심 목표와 최근 파일을 자동으로 보완합니다.",
     "Logs & restore": "로그 및 복원",
     "Google accounts": "Google 계정",
-    "Enable to save and switch Google accounts here.": "활성화하면 여기에서 Google 계정을 저장하고 전환할 수 있습니다."
+    "Enable to save and switch Google accounts here.": "활성화하면 여기에서 Google 계정을 저장하고 전환할 수 있습니다.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "계정을 전환하면 Antigravity가 재시작되며 로컬 프로젝트와 대화 기록은 계속 공유됩니다.",
+    "Saved accounts": "저장된 계정",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Google Antigravity용 포터블 다국어화, 기능 확장 및 다중 모델 도구입니다.",
+    "Preferences & maintenance": "환경설정 및 유지 관리",
+    "Check GitHub Releases on startup for new versions.": "시작 시 GitHub Releases에서 새 버전을 자동으로 확인합니다.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Antigravity를 공식 영문으로 되돌리고 패치를 끕니다. 공급자 및 모델 설정은 유지됩니다.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity는 Antigravity와 무관한 커뮤니티 프로젝트입니다. 원본 백업을 보관해 바이트 단위 복원과 롤백을 지원합니다."
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -2205,7 +2240,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Restaura automaticamente objetivos principais e arquivos recentes após compactar o contexto.",
     "Logs & restore": "Logs e restauração",
     "Google accounts": "Contas Google",
-    "Enable to save and switch Google accounts here.": "Ative para salvar e alternar contas Google aqui."
+    "Enable to save and switch Google accounts here.": "Ative para salvar e alternar contas Google aqui.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Alternar reinicia o Antigravity. Projetos locais e conversas continuam compartilhados.",
+    "Saved accounts": "Contas salvas",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Ferramenta portátil de localização, recursos e múltiplos provedores para Google Antigravity.",
+    "Preferences & maintenance": "Preferências e manutenção",
+    "Check GitHub Releases on startup for new versions.": "Verificar novas versões no GitHub Releases ao iniciar.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Retorna o Antigravity ao inglês oficial e desativa os patches. As configurações de provedores são mantidas.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity é um projeto comunitário sem afiliação ao Antigravity. Mantém um backup limpo para restauração exata e reversão."
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -2573,7 +2615,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Автоматически дополняет ключевые цели и недавние файлы после сжатия диалога.",
     "Logs & restore": "Журнал и сброс",
     "Google accounts": "Аккаунты Google",
-    "Enable to save and switch Google accounts here.": "Включите, чтобы сохранять и переключать аккаунты Google здесь."
+    "Enable to save and switch Google accounts here.": "Включите, чтобы сохранять и переключать аккаунты Google здесь.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Переключение перезапустит Antigravity. Локальные проекты и диалоги останутся общими.",
+    "Saved accounts": "Сохранённые аккаунты",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Портативный инструмент локализации, улучшений и подключения моделей для Google Antigravity.",
+    "Preferences & maintenance": "Параметры и обслуживание",
+    "Check GitHub Releases on startup for new versions.": "Автоматически проверять новые версии на GitHub Releases при запуске.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Вернёт официальный английский и отключит патчи. Настройки провайдеров и моделей сохранятся.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity — неофициальный проект сообщества, не связанный с Antigravity. Хранит чистую копию для точного восстановления и отката."
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -2941,7 +2990,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Uzun sohbet sıkıştırıldıktan sonra temel hedefleri ve son dosyaları otomatik geri yükler.",
     "Logs & restore": "Günlük ve geri yükleme",
     "Google accounts": "Google hesapları",
-    "Enable to save and switch Google accounts here.": "Burada Google hesaplarını kaydetmek ve değiştirmek için etkinleştirin."
+    "Enable to save and switch Google accounts here.": "Burada Google hesaplarını kaydetmek ve değiştirmek için etkinleştirin.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Hesap değiştirmek Antigravity’yi yeniden başlatır. Yerel projeler ve sohbetler ortak kalır.",
+    "Saved accounts": "Kayıtlı hesaplar",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Google Antigravity için taşınabilir yerelleştirme, iyileştirme ve çoklu sağlayıcı aracı.",
+    "Preferences & maintenance": "Tercihler ve bakım",
+    "Check GitHub Releases on startup for new versions.": "Başlangıçta GitHub Releases üzerinde yeni sürümleri otomatik kontrol edin.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Antigravity’yi resmi İngilizceye döndürür ve yamaları kapatır. Sağlayıcı ayarları korunur.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity, Antigravity ile bağlantısız bir topluluk projesidir. Birebir geri yükleme ve geri alma için temiz yedek saklanır."
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -3309,7 +3365,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Tự động bổ sung mục tiêu chính và tệp gần đây sau khi nén ngữ cảnh hội thoại dài.",
     "Logs & restore": "Nhật ký & khôi phục",
     "Google accounts": "Tài khoản Google",
-    "Enable to save and switch Google accounts here.": "Bật để lưu và chuyển đổi tài khoản Google tại đây."
+    "Enable to save and switch Google accounts here.": "Bật để lưu và chuyển đổi tài khoản Google tại đây.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Chuyển tài khoản sẽ khởi động lại Antigravity. Dự án cục bộ và lịch sử hội thoại vẫn dùng chung.",
+    "Saved accounts": "Tài khoản đã lưu",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Công cụ di động hỗ trợ Việt hóa, tiện ích giao diện và đa nhà cung cấp cho Google Antigravity.",
+    "Preferences & maintenance": "Tùy chọn & bảo trì",
+    "Check GitHub Releases on startup for new versions.": "Tự động kiểm tra phiên bản mới trên GitHub Releases khi khởi động.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Khôi phục Antigravity về tiếng Anh gốc và tắt bản vá. Cài đặt nhà cung cấp và mô hình được giữ lại.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity là dự án cộng đồng không liên kết với Antigravity. Luôn giữ bản sao lưu sạch để khôi phục nguyên vẹn và hoàn tác."
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -3677,7 +3740,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "長對話壓縮後，自動補充關鍵目標與近期檔案。",
     "Logs & restore": "日誌與還原",
     "Google accounts": "Google 帳號",
-    "Enable to save and switch Google accounts here.": "啟用後即可在這裡儲存和切換 Google 帳號。"
+    "Enable to save and switch Google accounts here.": "啟用後即可在這裡儲存和切換 Google 帳號。",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "切換帳號會重新啟動 Antigravity，本機專案與對話記錄保持共用。",
+    "Saved accounts": "已儲存帳號",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "面向 Google Antigravity 的單檔多語言、介面增強與多模型工具。",
+    "Preferences & maintenance": "偏好與維護",
+    "Check GitHub Releases on startup for new versions.": "啟動時自動檢查 GitHub 發佈記錄。",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "恢復官方英文介面並關閉用戶端修補程式，供應商和模型設定會保留。",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity 為社群維護的非官方工具，與 Antigravity 官方無關 · 保留乾淨備份，支援按位元組還原與失敗回滾。"
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -4045,7 +4115,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Ripristina automaticamente obiettivi chiave e file recenti dopo la compattazione del contesto.",
     "Logs & restore": "Registro e ripristino",
     "Google accounts": "Account Google",
-    "Enable to save and switch Google accounts here.": "Attiva per salvare e cambiare account Google qui."
+    "Enable to save and switch Google accounts here.": "Attiva per salvare e cambiare account Google qui.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Il cambio riavvia Antigravity. Progetti locali e conversazioni restano condivisi.",
+    "Saved accounts": "Account salvati",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Strumento portatile di traduzione, miglioramenti e multi-provider per Google Antigravity.",
+    "Preferences & maintenance": "Preferenze e manutenzione",
+    "Check GitHub Releases on startup for new versions.": "Controlla automaticamente nuove versioni su GitHub Releases all’avvio.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Ripristina Antigravity all’inglese ufficiale e disattiva le patch. Le impostazioni dei provider restano salvate.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity è un progetto comunitario non affiliato ad Antigravity. Mantiene un backup pulito per ripristino esatto e rollback."
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -4413,7 +4490,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "استعادة الأهداف الرئيسية والملفات الأخيرة تلقائيًا بعد ضغط السياق.",
     "Logs & restore": "السجل والاستعادة",
     "Google accounts": "حسابات Google",
-    "Enable to save and switch Google accounts here.": "فعّل هذه الميزة لحفظ حسابات Google والتبديل بينها هنا."
+    "Enable to save and switch Google accounts here.": "فعّل هذه الميزة لحفظ حسابات Google والتبديل بينها هنا.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "يؤدي التبديل إلى إعادة تشغيل Antigravity مع بقاء المشاريع المحلية والمحادثات مشتركة.",
+    "Saved accounts": "الحسابات المحفوظة",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "أداة محمولة لترجمة الواجهة وتحسينها وإدارة عدة موفرين لـ Google Antigravity.",
+    "Preferences & maintenance": "التفضيلات والصيانة",
+    "Check GitHub Releases on startup for new versions.": "التحقق تلقائيًا من إصدارات GitHub الجديدة عند التشغيل.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "إعادة Antigravity إلى الإنجليزية الرسمية وإيقاف التعديلات مع الاحتفاظ بإعدادات الموفرين.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity مشروع مجتمعي غير تابع لـ Antigravity. يحتفظ بنسخة أصلية للاستعادة الدقيقة والتراجع عند الفشل."
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -4781,7 +4865,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Pulihkan tujuan utama dan file terbaru secara otomatis setelah pemadatan konteks.",
     "Logs & restore": "Log & pulihkan",
     "Google accounts": "Akun Google",
-    "Enable to save and switch Google accounts here.": "Aktifkan untuk menyimpan dan beralih akun Google di sini."
+    "Enable to save and switch Google accounts here.": "Aktifkan untuk menyimpan dan beralih akun Google di sini.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Beralih akun akan memulai ulang Antigravity. Proyek lokal dan percakapan tetap bersama.",
+    "Saved accounts": "Akun tersimpan",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Alat portabel pelokalan, peningkatan fitur, dan multipenyedia untuk Google Antigravity.",
+    "Preferences & maintenance": "Preferensi & pemeliharaan",
+    "Check GitHub Releases on startup for new versions.": "Periksa versi baru di GitHub Releases secara otomatis saat dibuka.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Kembalikan Antigravity ke bahasa Inggris resmi dan nonaktifkan patch. Pengaturan penyedia tetap disimpan.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity adalah proyek komunitas yang tidak berafiliasi dengan Antigravity. Cadangan bersih disimpan untuk pemulihan akurat dan rollback."
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -5149,7 +5240,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Automatycznie uzupełnia główne cele i ostatnie pliki po kompresji kontekstu.",
     "Logs & restore": "Dziennik i przywracanie",
     "Google accounts": "Konta Google",
-    "Enable to save and switch Google accounts here.": "Włącz, aby zapisywać i przełączać konta Google w tym miejscu."
+    "Enable to save and switch Google accounts here.": "Włącz, aby zapisywać i przełączać konta Google w tym miejscu.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Przełączenie uruchomi ponownie Antigravity. Lokalne projekty i rozmowy pozostają wspólne.",
+    "Saved accounts": "Zapisane konta",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Przenośne narzędzie do tłumaczenia, usprawnień i wielu dostawców dla Google Antigravity.",
+    "Preferences & maintenance": "Preferencje i konserwacja",
+    "Check GitHub Releases on startup for new versions.": "Automatycznie sprawdzaj nowe wersje w GitHub Releases przy uruchomieniu.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Przywraca oficjalny język angielski i wyłącza łatki. Ustawienia dostawców zostają zachowane.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity to projekt społecznościowy niezwiązany z Antigravity. Zachowuje czystą kopię do dokładnego przywracania i cofania zmian."
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -5517,7 +5615,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Po zhuštění kontextu automaticky doplní klíčové cíle a nedávné soubory.",
     "Logs & restore": "Protokol a obnovení",
     "Google accounts": "Účty Google",
-    "Enable to save and switch Google accounts here.": "Zapněte pro ukládání a přepínání účtů Google na tomto místě."
+    "Enable to save and switch Google accounts here.": "Zapněte pro ukládání a přepínání účtů Google na tomto místě.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Přepnutí restartuje Antigravity. Místní projekty a konverzace zůstávají sdílené.",
+    "Saved accounts": "Uložené účty",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Přenosný nástroj pro lokalizaci, vylepšení a více poskytovatelů pro Google Antigravity.",
+    "Preferences & maintenance": "Předvolby a údržba",
+    "Check GitHub Releases on startup for new versions.": "Při spuštění automaticky kontrolovat nové verze na GitHub Releases.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Vrátí Antigravity do oficiální angličtiny a vypne úpravy. Nastavení poskytovatelů zůstane zachováno.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity je komunitní projekt nespojený s Antigravity. Uchovává čistou zálohu pro přesné obnovení a vrácení změn."
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -5885,7 +5990,14 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Kontextustömörítés után automatikusan visszaállítja a fő célokat és a legutóbbi fájlokat.",
     "Logs & restore": "Napló és visszaállítás",
     "Google accounts": "Google-fiókok",
-    "Enable to save and switch Google accounts here.": "Kapcsolja be, hogy itt menthesse és válthassa a Google-fiókokat."
+    "Enable to save and switch Google accounts here.": "Kapcsolja be, hogy itt menthesse és válthassa a Google-fiókokat.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "A váltás újraindítja az Antigravityt. A helyi projektek és beszélgetések közösek maradnak.",
+    "Saved accounts": "Mentett fiókok",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Hordozható fordító-, kiegészítő- és többszolgáltatós eszköz a Google Antigravityhez.",
+    "Preferences & maintenance": "Beállítások és karbantartás",
+    "Check GitHub Releases on startup for new versions.": "Indításkor automatikusan keressen új verziókat a GitHub Releases oldalon.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Visszaállítja a hivatalos angol nyelvet és kikapcsolja a javításokat. A szolgáltatói beállítások megmaradnak.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "A Regravity közösségi projekt, nem áll kapcsolatban az Antigravityvel. Tiszta biztonsági mentést őriz a pontos visszaállításhoz."
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -6253,6 +6365,13 @@ const setupMessages = {
     "Automatically restore key goals and active files after context compaction.": "Автоматично допълва ключови цели и скорошни файлове след компресиране на контекста.",
     "Logs & restore": "Дневник и възстановяване",
     "Google accounts": "Google акаунти",
-    "Enable to save and switch Google accounts here.": "Активирайте, за да запазвате и превключвате Google акаунти тук."
+    "Enable to save and switch Google accounts here.": "Активирайте, за да запазвате и превключвате Google акаунти тук.",
+    "Switching restarts Antigravity. Local projects and conversations stay shared.": "Превключването рестартира Antigravity. Локалните проекти и разговори остават споделени.",
+    "Saved accounts": "Запазени акаунти",
+    "Portable localization, enhancements, and multi-provider tool for Google Antigravity.": "Преносим инструмент за превод, подобрения и множество доставчици за Google Antigravity.",
+    "Preferences & maintenance": "Предпочитания и поддръжка",
+    "Check GitHub Releases on startup for new versions.": "Автоматична проверка за нови версии в GitHub Releases при стартиране.",
+    "Return Antigravity to official English and turn off patches. Provider settings are kept.": "Връща официалния английски и изключва пачовете. Настройките за доставчици се запазват.",
+    "Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.": "Regravity е проект на общността без връзка с Antigravity. Пази чисто копие за точно възстановяване и връщане."
   }
 };

@@ -106,10 +106,14 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       () => confirmAccount('switch', account.id,
         label('切换 ChatGPT 账号','Switch ChatGPT account'), switchNotice(name), label('切换','Switch'))));
     if (google && googleManaged() && account.saved && !state.googleRecovery) {
-      if (!account.active) actions.append(actionButton(label('切换并重启','Switch and restart'), () =>
-        confirmAccount('google-switch', account.id, label('切换并重启','Switch and restart'),
-          name + ' · ' + label('Antigravity 将重启以登录。所有 Google 账号共用本地项目和对话记录。','Antigravity will restart to sign in. All Google accounts use the same local projects and conversation history.'),
-          label('切换并重启','Switch and restart'))));
+      if (!account.active) {
+        const sw = actionButton(label('切换并重启','Switch and restart'), () =>
+          confirmAccount('google-switch', account.id, label('切换并重启','Switch and restart'),
+            name + ' · ' + label('Antigravity 将重启以登录。所有 Google 账号共用本地项目和对话记录。','Antigravity will restart to sign in. All Google accounts use the same local projects and conversation history.'),
+            label('切换并重启','Switch and restart')));
+        sw.className = 'btn-sm btn-outline';
+        actions.append(sw);
+      }
       const remove = actionButton(label('移除','Remove'), () =>
         confirmAccount('google-remove', account.id,
           label('移除 Google 账号','Remove Google account'),
@@ -484,10 +488,21 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function drawServiceModels() {
     const sections = state.customServices.map(s => {
-      const section = element('section','service-models'), head = element('div','group-head');
+      const section = element('section','card catalog-card service-models');
+      const head = element('div','catalog-card-head');
+      const titleGroup = element('div','catalog-title-group');
       const name = serviceName(s);
       const heading = element('h3','',name + providerSuffix(s.id));
-      head.append(heading,actionButton(label('获取模型','Fetch models'),() => run('service-list',JSON.stringify({id:s.id}))));
+      titleGroup.append(heading);
+      if (s.models.length) titleGroup.append(element('span','list-count',String(s.models.length)));
+      const headActions = element('div','catalog-head-actions');
+      const fetchBtn = element('button','btn-sm btn-outline',label('获取模型','Fetch models'));
+      fetchBtn.type = 'button';
+      fetchBtn.onclick = () => run('service-list',JSON.stringify({id:s.id}));
+      headActions.append(fetchBtn);
+      head.append(titleGroup, headActions);
+
+      const body = element('div','catalog-card-body');
       let testSelectedBtn = null;
       const syncTestBtn = () => { if (testSelectedBtn) testSelectedBtn.disabled = !selectedServiceModels(s).length; };
       const list = element('div','model-chips');
@@ -503,17 +518,19 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       input.placeholder = label('模型 ID','Model ID'); input.setAttribute('aria-label',input.placeholder); input.required = true;
       const add = element('button','row-action',label('手动添加','Add manually')); add.type = 'submit';
       form.append(input,add); form.onsubmit = e => {e.preventDefault(); run('service-model',JSON.stringify({id:s.id,model:input.value}));};
-      section.append(head);
       if (s.models.length) {
-        section.append(bulk,list);
+        body.append(bulk,list);
+        const settingsBtn = actionButton(label('模型设置','Model settings'),() => openModelSettings(s));
+        settingsBtn.classList.add('service-model-settings');
         testSelectedBtn = actionButton(label('测试已选模型','Test selected'),() => testSelectedModels(s));
         testSelectedBtn.classList.add('service-test-selected');
         syncTestBtn();
-        form.append(actionButton(label('模型设置','Model settings'),() => openModelSettings(s)), testSelectedBtn);
+        headActions.prepend(settingsBtn, testSelectedBtn);
       }
-      section.append(form);
+      body.append(form);
       const results = renderServiceTestResults(s);
-      if (results) section.append(results);
+      if (results) body.append(results);
+      section.append(head, body);
       return section;
     });
     el('serviceCatalogues').replaceChildren(...sections);
@@ -524,15 +541,17 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const known = new Set(state.customServices.flatMap(service => service.models.map(model => model.id)));
     const missing = state.selectedCustom.filter(id => !known.has(id));
     if (missing.length) {
-      const section = element('section','service-models');
+      const section = element('section','card catalog-card service-models');
+      const body = element('div','catalog-card-body');
       const list = element('div','model-chips');
       for (const [index,id] of missing.entries()) {
         const chip = modelChip(id, modelName(id.length > 12 ? id.slice(0,12) + '…' : id,index), true);
         if (!privacy.checked) chip.title = id;
         list.append(chip);
       }
-      section.append(element('h3','',label('找不到的自定义模型','Unavailable custom models')),
+      body.append(element('h3','',label('找不到的自定义模型','Unavailable custom models')),
         element('p','account-detail',label('原服务或模型已不可用。取消勾选并应用即可移除。','The service or model is unavailable. Uncheck it and apply to remove it.')),list);
+      section.append(body);
       el('serviceCatalogues').append(section);
     }
   }
@@ -658,6 +677,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const fields = el('modelFields');
     hide(fields, !online());
     fields.disabled = busy || !online();
+    hide(el('modelGateWrap'), !!online());
     hide(el('modelGate'), !!online());
     const googleRecovery = state?.googleRecovery;
     hide(el('googleRecovery'), !googleRecovery);
@@ -686,6 +706,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     }
     for (const id of ['googleResume','googleRollback','googleAbandon']) el(id).disabled = busy;
     hide(el('managerMenu'), !enabled);
+    hide(el('modelRefresh'), !enabled);
     hide(el('modelEnable'), (enabled && !needsUpdate()) || !supported);
     el('modelEnable').textContent = needsUpdate() ? label('重新应用','Reapply') : label('为此安装启用','Enable on this installation');
     hide(el('modelLaunch'), !enabled || !state?.offline || !!googleRecovery);

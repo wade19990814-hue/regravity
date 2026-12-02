@@ -302,7 +302,7 @@ verify(async () => {
   const manual = el('serviceCatalogues').querySelector('form');
   manual.querySelector('input').value = 'openai/manual-model';
   await click(manual.querySelector('button'));
-  await click(el('serviceCatalogues').querySelector('.service-manual button:nth-of-type(2)'));
+  await click(el('serviceCatalogues').querySelector('.service-model-settings'));
   check('old runtime offers to reapply settings', !hidden('settingsUpdateNote') && !hidden('settingsReapply'),true);
   check('old runtime keeps context settings available', el('settingsAdvanced').open && hidden('settingsDisplay'),true);
   check('old runtime hides custom executor checkbox and shows a reapply hint',
@@ -311,7 +311,7 @@ verify(async () => {
   check('updated runtime replaces the reapply hint with the custom executor checkbox',
     hidden('customExecutorUpdateNote') && !hidden('customExecutorRow') && el('customExecutor').disabled && !el('customExecutor').checked, true);
   await click(el('serviceCatalogues').querySelector('input[value="custom-id"]'));
-  await click(el('serviceCatalogues').querySelector('.service-manual button:nth-of-type(2)'));
+  await click(el('serviceCatalogues').querySelector('.service-model-settings'));
   const editRows = () => [...el('settingsRows').children];
   const providerChoice = row => row.querySelector('select').value;
   const bulk = value => el('settingsBulkProvider').querySelector('button[value="' + value + '"]');
@@ -350,7 +350,7 @@ verify(async () => {
   language.value = 'en';
   language.dispatchEvent(new Event('change'));
   const runToolTest = async () => {
-    el('serviceCatalogues').querySelector('.service-manual button:nth-of-type(2)').click();
+    el('serviceCatalogues').querySelector('.service-model-settings').click();
     check('the editor loads the saved alias and provider choice',editRows()[0].querySelector('input').value + '/' + providerChoice(editRows()[0]),'My model/false');
     el('settingsAdvanced').open = true;
     el('settingsTest').click();

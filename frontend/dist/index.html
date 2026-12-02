@@ -217,80 +217,119 @@
         </div>
       </section>
 
-      <!-- View 2: Providers and Models -->
+      <!-- View 3: Google Accounts / Providers and Models -->
       <section class="workspace-panel models-panel hidden" id="modelsPanel" role="tabpanel" aria-labelledby="modelsTitle">
-        <div class="panel-scroll">
+        <div class="manager-header-bar">
           <div class="manager-heading">
             <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
             <label class="privacy-control"><span data-en="Hide account details">隐私打码</span><input id="accountPrivacy" class="setting-switch" type="checkbox" role="switch"></label>
+            <button type="button" class="btn-sm btn-ghost icon-btn hidden" id="modelRefresh" title="刷新状态" data-en-title="Refresh">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16.2 10a6.2 6.2 0 1 1-1.8-4.4"/>
+                <polyline points="14.5 2.8 14.5 5.8 11.5 5.8"/>
+              </svg>
+              <span data-en="Refresh">刷新状态</span>
+            </button>
             <details class="more-actions manager-menu hidden" id="managerMenu">
               <summary aria-label="更多操作" title="更多操作" data-en-title="More actions"><span aria-hidden="true"></span></summary>
               <div class="action-list">
-                <button type="button" id="modelRefresh" data-en="Refresh">刷新状态</button>
-                <button type="button" id="modelDisable" data-en="Disable providers and models">关闭供应商和模型</button>
+                <button type="button" class="danger-item" id="modelDisable" data-en="Disable providers and models">关闭供应商和模型</button>
               </div>
             </details>
           </div>
-          <div class="manager-gate card hidden" id="modelGate">
-            <p id="gateMessage"></p>
-            <button type="button" class="btn btn-primary" id="modelEnable" data-en="Enable on this installation">为此安装启用</button>
-            <button type="button" class="btn btn-primary hidden" id="modelLaunch" data-en="Open Antigravity">打开 Antigravity</button>
-          </div>
+          <p class="manager-subtitle" id="modelsSubtitle" data-en="Switching restarts Antigravity. Local projects and conversations stay shared.">切换账号会重启 Antigravity，本地项目与对话记录保持共用。</p>
           <div class="model-apply google-recovery hidden" id="googleRecovery">
             <span id="googleRecoveryMessage"></span>
             <button type="button" class="btn btn-primary" id="googleResume" data-en="Retry and restart">重试并重启</button>
             <button type="button" class="btn btn-outline" id="googleRollback" data-en="Restore previous account">恢复原账号</button>
             <button type="button" class="btn btn-outline" id="googleAbandon" data-en="Cancel">取消</button>
           </div>
-          <fieldset class="manager-body hidden" id="modelFields">
-            <div class="manager-tabs" id="managerTabs" role="tablist" aria-labelledby="modelsTitle">
-              <button type="button" id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Providers">供应商</button>
-              <button type="button" id="modelsTab" role="tab" aria-selected="false" aria-controls="modelsView" tabindex="-1" data-en="Models">模型</button>
-            </div>
+        </div>
+
+        <div class="manager-gate-wrap hidden" id="modelGateWrap">
+          <div class="manager-gate card" id="modelGate">
+            <p id="gateMessage"></p>
+            <button type="button" class="btn btn-primary" id="modelEnable" data-en="Enable on this installation">为此安装启用</button>
+            <button type="button" class="btn btn-primary hidden" id="modelLaunch" data-en="Open Antigravity">打开 Antigravity</button>
+          </div>
+        </div>
+
+        <fieldset class="manager-body hidden" id="modelFields">
+          <div class="manager-tabs" id="managerTabs" role="tablist" aria-labelledby="modelsTitle">
+            <button type="button" id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Providers">供应商</button>
+            <button type="button" id="modelsTab" role="tab" aria-selected="false" aria-controls="modelsView" tabindex="-1" data-en="Models">模型</button>
+          </div>
+          <div class="manager-scroll">
             <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">
               <section id="googleSection" aria-labelledby="googleHeading">
-                <div class="group-head"><h3 id="googleHeading">Google</h3><div class="account-actions">
-                  <button type="button" class="group-action hidden" id="googleCreate" data-en="Save current account">保存当前账号</button>
-                  <button type="button" class="group-action hidden" id="googleAdd" data-en="Add Google account">添加 Google 账号</button>
-                </div></div>
+                <div class="group-head">
+                  <h3 id="googleHeading" data-en="Saved accounts">已保存账号</h3>
+                  <div class="account-actions">
+                    <button type="button" class="btn-sm btn-outline hidden" id="googleCreate" data-en="Save current account">保存当前账号</button>
+                    <button type="button" class="btn-sm btn-primary hidden" id="googleAdd" data-en="Add Google account">添加 Google 账号</button>
+                  </div>
+                </div>
                 <ul id="googleAccounts" class="managed-list account-list"></ul>
               </section>
-              <section id="chatSection" aria-labelledby="chatHeading">
-                <div class="group-head"><h3 id="chatHeading" data-en="ChatGPT subscription">ChatGPT 订阅</h3><span id="subscriptionSwitch"></span><button type="button" class="group-action" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button></div>
-                <ul id="chatAccounts" class="managed-list account-list"></ul>
+
+              <section id="chatSection" class="card provider-card" aria-labelledby="chatHeading">
+                <div class="provider-card-head">
+                  <div class="provider-card-title">
+                    <h3 id="chatHeading" data-en="ChatGPT subscription">ChatGPT 订阅</h3>
+                    <span id="subscriptionSwitch"></span>
+                  </div>
+                  <button type="button" class="btn-sm btn-outline" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button>
+                </div>
+                <ul id="chatAccounts" class="managed-list embedded-list account-list"></ul>
               </section>
+
               <section id="customSection">
-                <div class="group-head"><h3 data-en="Custom services">自定义服务</h3><button type="button" class="group-action" id="addService" data-en="Add service">添加服务</button></div>
+                <div class="group-head">
+                  <h3 data-en="Custom services">自定义服务</h3>
+                  <button type="button" class="btn-sm btn-outline group-action-btn" id="addService" data-en="Add service">添加服务</button>
+                </div>
                 <ul id="serviceAccounts" class="managed-list account-list"></ul>
               </section>
             </div>
+
             <div id="modelsView" class="manager-view hidden" role="tabpanel" aria-labelledby="modelsTab">
-              <section aria-labelledby="modelHeading">
-                <div class="group-head"><h3 id="modelHeading" data-en="Subscription model">订阅模型</h3><span class="list-count" id="modelCount"></span>
-                  <button type="button" class="group-action" id="modelList" data-en="Fetch models">获取模型</button></div>
-                <div class="model-catalog">
-                  <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
-                  <div id="subscriptionBulk" class="model-bulk"></div>
-                  <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
-                  <p class="empty-row hidden" id="modelEmpty"></p>
+              <section class="card catalog-card" aria-labelledby="modelHeading">
+                <div class="catalog-card-head">
+                  <div class="catalog-title-group">
+                    <h3 id="modelHeading" data-en="Subscription model">订阅模型</h3>
+                    <span class="list-count" id="modelCount"></span>
+                  </div>
+                  <button type="button" class="btn-sm btn-outline" id="modelList" data-en="Fetch models">获取模型</button>
                 </div>
-                <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
+                <div class="catalog-card-body">
+                  <div class="model-catalog">
+                    <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
+                    <div id="subscriptionBulk" class="model-bulk"></div>
+                    <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
+                    <p class="empty-row hidden" id="modelEmpty"></p>
+                  </div>
+                  <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
+                </div>
               </section>
               <div id="serviceCatalogues"></div>
-              <label class="catalog-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
+              <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
               <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
               <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
               <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
             </div>
-            <div class="model-apply hidden" id="modelApply">
-              <div class="model-apply-info">
-                <span id="pendingModel"></span>
-                <button type="button" class="row-action hidden" id="goToModelsTab" data-en="Go to Models">前往「模型」</button>
-              </div>
-              <button type="button" class="btn btn-outline" id="modelDiscard" data-en="Cancel changes">取消更改</button>
-              <button type="button" class="btn btn-primary" id="modelSave" data-en="Apply and restart">应用并重启</button>
+          </div>
+
+          <div class="model-apply pinned-apply hidden" id="modelApply">
+            <div class="model-apply-info">
+              <span id="pendingModel"></span>
+              <button type="button" class="row-action hidden" id="goToModelsTab" data-en="Go to Models">前往「模型」</button>
             </div>
-          </fieldset>
+            <button type="button" class="btn btn-outline" id="modelDiscard" data-en="Cancel changes">取消更改</button>
+            <button type="button" class="btn btn-primary" id="modelSave" data-en="Apply and restart">应用并重启</button>
+          </div>
+        </fieldset>
+
+        <div class="manager-status-bar">
           <p id="modelStatus" class="manager-notice" role="status"></p>
           <button type="button" class="btn-sm btn-ghost hidden" id="cancelLogin" data-en="Cancel">取消</button>
         </div>
@@ -303,46 +342,64 @@
             <h2 id="settingsTitle" data-en="Settings" tabindex="-1">设置</h2>
           </div>
 
-          <section class="group-section">
-            <div class="group-section-head">
-              <h3 class="section-title" data-en="Updates">更新</h3>
-            </div>
-            <div class="card settings-card">
-              <div class="features">
-                <div class="feature-setting static-row">
-                  <span class="feature-copy">
-                    <span class="feature-title">Regravity <bdi class="version-tag" id="appVersionBadge" dir="ltr"></bdi></span>
-                    <span class="feature-desc"><span class="update-status" id="updateStatus" role="status"></span><span id="updateIdleHint" data-en="Check GitHub Releases for new versions.">检查 GitHub 发布记录以获取新版本。</span></span>
-                  </span>
-                  <button type="button" class="btn-sm btn-ghost" id="btnCheckUpdate" data-en="Check for updates">检查更新</button>
-                </div>
-                <label class="feature-setting">
-                  <span class="feature-copy">
-                    <span class="feature-title" data-en="Check for updates automatically">自动检查更新</span>
-                  </span>
-                  <input class="setting-switch" type="checkbox" role="switch" id="autoCheckUpdates" checked>
-                </label>
+          <section class="card about-hero-card">
+            <img class="about-logo" src="appicon.png" alt="" />
+            <div class="about-hero-copy">
+              <div class="about-hero-title">
+                <span class="app-name">Regravity</span>
+                <bdi class="version-tag" id="appVersionBadge" dir="ltr"></bdi>
               </div>
+              <p class="feature-desc">
+                <span class="update-status" id="updateStatus" role="status"></span><span id="updateIdleHint" data-en="Portable localization, enhancements, and multi-provider tool for Google Antigravity.">面向 Google Antigravity 的单文件多语言、界面增强与多模型工具。</span>
+              </p>
             </div>
+            <button type="button" class="btn-sm btn-outline" id="btnCheckUpdate" data-en="Check for updates">检查更新</button>
           </section>
 
           <section class="group-section">
             <div class="group-section-head">
-              <h3 class="section-title" data-en="Logs & restore">日志与还原</h3>
+              <h3 class="section-title" data-en="Preferences & maintenance">偏好与维护</h3>
             </div>
             <div class="card settings-card">
               <div class="features">
+                <label class="feature-setting">
+                  <span class="feature-symbol slider-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M15.8 10a5.8 5.8 0 1 1-1.7-4.1"/>
+                      <polyline points="14.1 3.3 14.1 6.1 11.3 6.1"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Check for updates automatically">自动检查更新</span>
+                    <span class="feature-desc" data-en="Check GitHub Releases on startup for new versions.">启动时自动检查 GitHub 发布记录。</span>
+                  </span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="autoCheckUpdates" checked>
+                </label>
+
                 <div class="feature-setting static-row">
+                  <span class="feature-symbol metrics-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3.5" y="4" width="13" height="12" rx="2"/>
+                      <path d="M6.5 8h7M6.5 11.5h4.5"/>
+                    </svg>
+                  </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Activity log">运行日志</span>
                     <span class="feature-desc" data-en="Inspect recent operations or copy redacted diagnostics.">查看本次运行记录，或复制脱敏诊断信息用于排查问题。</span>
                   </span>
-                  <button type="button" class="btn-sm btn-ghost" id="btnOpenLogs" aria-haspopup="dialog" data-en="View activity log">查看运行日志</button>
+                  <button type="button" class="btn-sm btn-outline" id="btnOpenLogs" aria-haspopup="dialog" data-en="View activity log">查看运行日志</button>
                 </div>
+
                 <div class="feature-setting static-row hidden" id="restoreRow">
+                  <span class="feature-symbol danger-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4.5 9.5a5.5 5.5 0 1 1 1.6 3.9"/>
+                      <polyline points="4.5 5.8 4.5 9.5 8.2 9.5"/>
+                    </svg>
+                  </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Restore original">还原官方版本</span>
-                    <span class="feature-desc" data-en="Antigravity will return to English and Regravity features will turn off. Provider and model settings will be kept.">Antigravity 将恢复官方英文界面并关闭 Regravity 功能。供应商和模型的设置会保留。</span>
+                    <span class="feature-desc" data-en="Return Antigravity to official English and turn off patches. Provider settings are kept.">恢复官方英文界面并关闭客户端补丁，供应商和模型设置会保留。</span>
                   </span>
                   <button type="button" class="btn-sm btn-danger-ghost" id="btnRestore" data-en="Restore original">还原官方版本</button>
                 </div>
@@ -350,21 +407,9 @@
             </div>
           </section>
 
-          <section class="group-section">
-            <div class="group-section-head">
-              <h3 class="section-title" data-en="About">关于</h3>
-            </div>
-            <div class="card about-card">
-              <p class="modal-desc" data-en="A portable Windows tool for Google Antigravity providing interface translations, session metrics, a thinking effort slider, post-compact context recovery, and multi-provider models.">
-                面向 Google Antigravity 的单文件 Windows 增强工具，提供多语言本地化、会话指标与额度、思考强度滑块、上下文压缩后自动恢复以及多供应商模型管理。
-              </p>
-              <ul class="about-features">
-                <li><b data-en="Restore the original">按字节还原</b><span data-en=" — Regravity keeps a clean backup so you can restore the original app exactly.">：应用前保留一份干净的 app.asar，还原后与官方版本逐字节一致。</span></li>
-                <li><b data-en="Verification and rollback">完整校验与回滚</b><span data-en=" — Regravity verifies the archive and rolls back if applying a change fails.">：重算 offset 与 integrity，任何一步失败都会自动恢复原状。</span></li>
-              </ul>
-              <p class="modal-note" data-en="Regravity is a community project and is not affiliated with Antigravity.">本工具为社区维护的非官方本地化工具，与 Antigravity 官方无关。</p>
-            </div>
-          </section>
+          <p class="settings-footnote" data-en="Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.">
+            Regravity 为社区维护的非官方工具，与 Antigravity 官方无关 · 保留干净备份，支持按字节还原与失败回滚。
+          </p>
         </div>
       </section>
 
