@@ -3,6 +3,14 @@
 <head><meta charset="utf-8"><!-- ENGINE --></head>
 <body>
   <button id="control" title="Run">Open</button>
+  <nav>
+    <button data-testid="new-conversation-button" id="sidebar-conversation">New Conversation</button>
+    <button data-testid="automations-button" id="sidebar-automations">Automations</button>
+    <a href="/customizations" id="sidebar-customizations">Customizations</a>
+  </nav>
+  <h1 id="automations-heading">Automations</h1>
+  <h1 id="customizations-heading">Customizations</h1>
+  <button id="customize-action">Customize</button>
   <p id="fragment">Please <span><strong>Open</strong></span> the folder.</p>
   <div style="display:flex"><span id="independent">Run</span><span>Unknown label</span></div>
   <div role="tooltip"><span id="tooltip">Go Back</span><span id="shortcut">Ctrl+[</span></div>
@@ -135,6 +143,9 @@
     verify(async () => {
       for (const [id, expected] of Object.entries({
         control: '打开', fragment: 'Please Open the folder.', independent: '运行',
+        'sidebar-conversation': '新建对话', 'sidebar-automations': '定时任务',
+        'sidebar-customizations': '插件与技能', 'automations-heading': '定时任务',
+        'customizations-heading': '插件与技能', 'customize-action': '自定义',
         tooltip: '后退', shortcut: 'Ctrl+[', permission: '配置全局允许和拒绝的资源权限。 了解更多.',
         knowledge: '知识工作', voice: 'Run Open', 'side-label': '帮助', 'side-content': 'Open',
         'floating-preview': '有问题尽管问', 'floating-status': '未读消息',
