@@ -1,6 +1,17 @@
 ﻿# Regravity Post-Compact Context Rehydration Hook (PreInvocation, PowerShell fallback).
 $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
+$utf8NoBom = [Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding = $utf8NoBom
+[Console]::OutputEncoding = $utf8NoBom
+
+$maxBytes = 16384
+if ($env:REGRAVITY_REHYDRATE_MAX_BYTES) {
+    $parsedMax = 0
+    if ([int]::TryParse($env:REGRAVITY_REHYDRATE_MAX_BYTES, [ref]$parsedMax)) {
+        $maxBytes = [Math]::Max(4096, [Math]::Min(32768, $parsedMax))
+    }
+}
 
 function Emit-Empty {
     [Console]::Out.WriteLine('{}')
@@ -42,7 +53,7 @@ try {
     }
     if (-not $trPath) { Emit-Empty }
 
-    $lines = [IO.File]::ReadAllLines($trPath) | Where-Object { $_.Trim().Length -gt 0 }
+    $lines = [IO.File]::ReadAllLines($trPath, $utf8NoBom) | Where-Object { $_.Trim().Length -gt 0 }
     if (-not $lines -or $lines.Count -eq 0) { Emit-Empty }
 
     $lastIdx = -1
@@ -69,12 +80,12 @@ try {
     $statePath = Join-Path (Split-Path -Parent $trPath) 'regravity_rehydrate_state.json'
     $prev = $null
     if (Test-Path -LiteralPath $statePath -PathType Leaf) {
-        try { $prev = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json } catch {}
+        try { $prev = [IO.File]::ReadAllText($statePath, $utf8NoBom) | ConvertFrom-Json } catch {}
     }
     if ($prev -and $prev.lastFingerprint -eq $fp) { Emit-Empty }
     $nowIso = [DateTime]::UtcNow.ToString('o')
     if (-not $prev -and ($lines.Count - 1 - $lastIdx) -gt 12) {
-        [IO.File]::WriteAllText($statePath, (ConvertTo-Json @{ lastFingerprint = $fp; skippedColdStart = $true; updatedAt = $nowIso } -Compress))
+        [IO.File]::WriteAllText($statePath, (ConvertTo-Json @{ lastFingerprint = $fp; skippedColdStart = $true; updatedAt = $nowIso } -Compress), $utf8NoBom)
         Emit-Empty
     }
 
@@ -108,7 +119,7 @@ try {
         }
     }
 
-    [IO.File]::WriteAllText($statePath, (ConvertTo-Json @{ lastFingerprint = $fp; updatedAt = $nowIso } -Compress))
+    [IO.File]::WriteAllText($statePath, (ConvertTo-Json @{ lastFingerprint = $fp; updatedAt = $nowIso } -Compress), $utf8NoBom)
     if ($prompts.Count -eq 0 -and $edited.Count -eq 0) { Emit-Empty }
 
     $parts = [Collections.Generic.List[string]]::new()
@@ -130,6 +141,9 @@ try {
         foreach ($p in $edited) { $parts.Add('- ' + (Redact-Secrets $p)) }
     }
     $md = ($parts -join "`n")
+    while ($utf8NoBom.GetByteCount($md) -gt $maxBytes -and $md.Length -gt 256) {
+        $md = $md.Substring(0, [int][Math]::Floor($md.Length * 0.85)).TrimEnd() + "`n…(truncated)"
+    }
     $result = @{ injectSteps = @(@{ systemMessage = @{ systemMessage = $md } }) }
     [Console]::Out.WriteLine((ConvertTo-Json $result -Depth 6 -Compress))
 } catch {

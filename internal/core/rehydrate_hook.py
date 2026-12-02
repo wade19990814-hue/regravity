@@ -32,8 +32,9 @@ ASSIGN_RE = re.compile(
 
 
 def emit(obj):
-    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+    data = (json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8")
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
 
 
 def redact(text):
@@ -122,7 +123,7 @@ def save_state(state_path, data):
 
 
 def main():
-    raw = sys.stdin.read()
+    raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
     if raw.startswith("\ufeff"):
         raw = raw[1:]
     payload = json.loads(raw) if raw.strip() else {}

@@ -270,7 +270,7 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			_ = os.MkdirAll(compactDir, 0o755)
 			compactTr := filepath.Join(compactDir, "transcript.jsonl")
 			transcriptLines := strings.Join([]string{
-				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>Fix auth with Bearer secret_token_1234567890 and AIzaSyD123456789012345678901234, using {\"password\": \"fictional spaced password\", \"client_secret\": \"quote\\\"followed by private text\"} and passwd=short</USER_REQUEST>"}`,
+				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>修复认证流程 🚀 Fix auth with Bearer secret_token_1234567890 and AIzaSyD123456789012345678901234, using {\"password\": \"fictional spaced password\", \"client_secret\": \"quote\\\"followed by private text\"} and passwd=short</USER_REQUEST>"}`,
 				`{"step_index":1,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"read_file","args":{"Path":"\"D:/repo/config.go\""}},{"name":"edit_file","args":{"Path":"\"D:/repo/auth.go\""}},{"name":"run_command","args":{"toolSummary":"\"Run auth tests\""}}]}`,
 				`{"step_index":2,"type":"CHECKPOINT","created_at":"2026-12-01T10:00:00Z"}`,
 			}, "\n") + "\n"
@@ -285,8 +285,8 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			if !strings.Contains(msg, "[Regravity Context Recovery]") {
 				t.Fatalf("missing header in recovery message: %s", msg)
 			}
-			if !strings.Contains(msg, "Fix auth with Bearer [REDACTED]") || !strings.Contains(msg, "D:/repo/auth.go") {
-				t.Fatalf("expected the whole request and edited file in recovery message: %s", msg)
+			if !strings.Contains(msg, "修复认证流程 🚀") || !strings.Contains(msg, "Fix auth with Bearer [REDACTED]") || !strings.Contains(msg, "D:/repo/auth.go") {
+				t.Fatalf("expected the whole request (including UTF-8 CJK/emoji) and edited file in recovery message: %s", msg)
 			}
 			if tc.runtime != "powershell" && !strings.Contains(msg, "D:/repo/config.go") {
 				t.Fatalf("expected the read file in recovery message: %s", msg)

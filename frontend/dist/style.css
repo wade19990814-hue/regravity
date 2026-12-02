@@ -747,7 +747,7 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
   flex: none;
   cursor: pointer;
 }
-body:has(#accountPrivacy:checked) :is(#googleAlias, #serviceName, #serviceUrl, .service-manual input) {
+body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual input) {
   -webkit-text-security: disc;
 }
 
