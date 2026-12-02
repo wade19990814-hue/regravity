@@ -7,185 +7,384 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="window-container">
-    <header class="app-header">
-      <div class="brand">
+  <div class="window-container app-shell" id="appShell">
+    <aside class="app-sidebar" aria-label="主导航">
+      <div class="sidebar-brand">
         <img class="logo-badge" src="appicon.png" alt="" />
-        <div class="title-group">
+        <div class="brand-text">
           <h1 class="app-title">Regravity</h1>
-          <span class="update-status" id="updateStatus" role="status"></span>
+          <bdi class="version-tag" id="sidebarVersion" dir="ltr"></bdi>
         </div>
       </div>
-      <select id="setupLanguage" class="btn-sm btn-ghost setup-language" aria-label="设置窗口语言">
-        <option value="en" lang="en">English</option>
-        <option value="ar" lang="ar" dir="rtl">العربية</option>
-        <option value="bg" lang="bg">Български</option>
-        <option value="cs" lang="cs">Čeština</option>
-        <option value="de" lang="de">Deutsch</option>
-        <option value="es" lang="es">Español</option>
-        <option value="fr" lang="fr">Français</option>
-        <option value="hu" lang="hu">Magyar</option>
-        <option value="id" lang="id">Bahasa Indonesia</option>
-        <option value="it" lang="it">Italiano</option>
-        <option value="ja" lang="ja">日本語</option>
-        <option value="ko" lang="ko">한국어</option>
-        <option value="pl" lang="pl">Polski</option>
-        <option value="pt-BR" lang="pt-BR">Português do Brasil</option>
-        <option value="ru" lang="ru">Русский</option>
-        <option value="tr" lang="tr">Türkçe</option>
-        <option value="vi" lang="vi">Tiếng Việt</option>
-        <option value="zh-CN" lang="zh-CN" selected>简体中文</option>
-        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
-      </select>
-      <details class="more-actions" id="moreActions">
-        <summary aria-label="更多操作" title="更多操作"><span aria-hidden="true"></span></summary>
-        <div class="action-list">
-          <button id="btnCheckUpdate" data-en="Check for updates">检查更新</button>
-          <button id="btnAbout"><span data-en="About">关于</span> <bdi class="version-tag" id="menuVersion" dir="ltr"></bdi></button>
-          <button class="restore-item hidden" id="btnRestore" data-en="Restore original">还原官方版本</button>
-        </div>
-      </details>
-    </header>
 
-    <section class="card status-overview-card" id="statusCard">
-      <div class="card-header-line">
-        <div class="app-meta">
-          <span class="app-name" id="appName">Antigravity</span>
-          <span class="app-version-badge" id="appVersion" data-en="Detecting…">检测中...</span>
-          <div class="status-pill" id="statusPill">
-            <span class="status-dot" id="statusDot"></span>
-            <span class="status-label" id="statusLabel" data-en="Detecting…">检测中...</span>
-          </div>
-        </div>
-        <button class="btn-sm btn-ghost" id="btnChangePath" data-en="Change location">更改位置</button>
-      </div>
-
-      <div class="path-display" id="appPathDisplay" data-en="Looking for Antigravity…">正在检测安装位置…</div>
-      <p class="status-desc" id="statusDesc" role="status"></p>
-    </section>
-
-    <section class="locale-card">
-      <div class="locale-header">
-        <h2 class="section-title" id="localeTitle" data-en="Antigravity language">界面语言</h2>
-        <span class="pending-language" id="pendingLanguage" dir="ltr" role="status"></span>
-        <span class="section-note" id="localeNote" data-en="Loading languages…">正在读取语言包...</span>
-      </div>
-      <div class="chips" id="localeChips" role="group" aria-labelledby="localeTitle"></div>
-
-      <div class="features">
-        <label class="feature-setting" title="在模型选择器旁查看上下文用量和模型剩余额度。" data-en-title="Show context usage and remaining quota beside the model picker.">
-          <span class="feature-symbol metrics-symbol" aria-hidden="true"></span>
-          <span data-en="Session metrics">会话指标</span>
-          <span class="setting-detail" id="sessionMetricsDetail"></span>
-          <input class="setting-switch" type="checkbox" role="switch" id="sessionMetrics"
-            aria-describedby="sessionMetricsDetail" disabled>
-        </label>
-        <label class="feature-setting" title="在模型菜单中拖动滑块，调节当前模型的思考强度。" data-en-title="Adjust thinking effort in the model menu.">
-          <span class="feature-symbol slider-symbol" aria-hidden="true"></span>
-          <span data-en="Thinking effort slider">思考强度滑块</span>
-          <span class="setting-detail" id="effortSliderDetail"></span>
-          <input class="setting-switch" type="checkbox" role="switch" id="effortSlider"
-            aria-describedby="effortSliderDetail" disabled>
-        </label>
-        <label class="feature-setting" title="长对话发生上下文压缩后，通过钩子自动回注关键需求和文件上下文（无需修改客户端，立即生效）。" data-en-title="Automatically restore key goals and active files after context compaction via a hook (no client patch or restart required).">
-          <span class="feature-symbol rehydrate-symbol" aria-hidden="true"></span>
-          <span data-en="Context recovery after compaction">上下文压缩后自动恢复</span>
-          <span class="setting-detail" id="compactRehydrateDetail"></span>
-          <input class="setting-switch" type="checkbox" role="switch" id="compactRehydrate"
-            aria-describedby="compactRehydrateDetail" disabled>
-        </label>
-        <button class="feature-setting feature-link" id="openModels" aria-controls="modelsPanel" aria-expanded="false">
-          <span class="feature-symbol account-symbol" aria-hidden="true"></span>
-          <span data-en="Providers and models">供应商和模型</span><span class="setting-detail" id="accountsDetail"></span><span class="chevron" aria-hidden="true"></span>
+      <nav class="side-nav" role="tablist" aria-orientation="vertical" aria-label="主导航">
+        <button type="button" class="nav-item" id="navGeneral" role="tab" aria-selected="true" aria-controls="generalPanel">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 5.5h8"/>
+            <path d="M7.5 3.5v2"/>
+            <path d="M9.8 5.5c-.7 2.8-2.6 5.2-5.8 6.8"/>
+            <path d="M5.5 7.5c.9 1.6 2.3 3.1 4.1 4.2"/>
+            <path d="M11 16.5l2.7-7 2.8 7"/>
+            <path d="M12 14.2h3.5"/>
+          </svg>
+          <span class="nav-label" data-en="Language">界面语言</span>
+          <span class="pending-dot hidden" id="navGeneralDot" aria-hidden="true"></span>
         </button>
-      </div>
-    </section>
 
-    <section class="models-panel hidden" id="modelsPanel" aria-labelledby="modelsTitle">
-      <div class="manager-heading">
-        <button class="back-button" id="closeModels"><span class="chevron" aria-hidden="true"></span><span data-en="Back">返回</span></button>
-        <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
-        <label class="privacy-control"><span data-en="Hide account details">隐私打码</span><input id="accountPrivacy" class="setting-switch" type="checkbox" role="switch"></label>
-        <details class="more-actions manager-menu hidden" id="managerMenu">
-          <summary aria-label="更多操作" title="更多操作" data-en-title="More actions"><span aria-hidden="true"></span></summary>
-          <div class="action-list">
-            <button id="modelRefresh" data-en="Refresh">刷新状态</button>
-            <button id="modelDisable" data-en="Disable providers and models">关闭供应商和模型</button>
-          </div>
-        </details>
-      </div>
-      <div class="manager-gate card hidden" id="modelGate">
-        <p id="gateMessage"></p>
-        <button class="btn btn-primary" id="modelEnable" data-en="Enable on this installation">为此安装启用</button>
-        <button class="btn btn-primary hidden" id="modelLaunch" data-en="Open Antigravity">打开 Antigravity</button>
-      </div>
-      <div class="model-apply google-recovery hidden" id="googleRecovery">
-        <span id="googleRecoveryMessage"></span>
-        <button class="btn btn-primary" id="googleResume" data-en="Retry and restart">重试并重启</button>
-        <button class="btn btn-outline" id="googleRollback" data-en="Restore previous account">恢复原账号</button>
-        <button class="btn btn-outline" id="googleAbandon" data-en="Cancel">取消</button>
-      </div>
-      <fieldset class="manager-body hidden" id="modelFields">
-        <div class="manager-tabs" role="tablist" aria-labelledby="modelsTitle">
-          <button id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Providers">供应商</button>
-          <button id="modelsTab" role="tab" aria-selected="false" aria-controls="modelsView" tabindex="-1" data-en="Models">模型</button>
+        <button type="button" class="nav-item" id="navFeatures" role="tab" aria-selected="false" aria-controls="featuresPanel">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3.5" y1="6" x2="16.5" y2="6"/><circle cx="7.5" cy="6" r="2" fill="currentColor" stroke="none"/>
+            <line x1="3.5" y1="14" x2="16.5" y2="14"/><circle cx="12.5" cy="14" r="2" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="nav-label" data-en="Features">功能增强</span>
+          <span class="pending-dot hidden" id="navFeaturesDot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="nav-item" id="navGoogle" role="tab" aria-selected="false" aria-controls="modelsPanel">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="7" r="3.2"/>
+            <path d="M4.2 16.5a5.8 5.8 0 0 1 11.6 0"/>
+          </svg>
+          <span class="nav-label" data-en="Google accounts">Google 账号</span>
+        </button>
+
+        <button type="button" class="nav-item" id="openModels" role="tab" aria-selected="false" aria-controls="modelsPanel" aria-expanded="false">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.2L16.5 6.8L10 10.4L3.5 6.8L10 3.2Z"/>
+            <path d="M3.5 10.4L10 14L16.5 10.4"/>
+            <path d="M3.5 13.8L10 17.4L16.5 13.8"/>
+          </svg>
+          <span class="nav-label" data-en="Providers and models">供应商和模型</span>
+          <span class="nav-badge" id="accountsDetail"></span>
+        </button>
+
+        <button type="button" class="nav-item" id="navSettings" role="tab" aria-selected="false" aria-controls="settingsPanel">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="2.6"/>
+            <path d="M16.4 10a6.4 6.4 0 0 0-.1-1.1l1.5-1.1-1.4-2.4-1.8.6a6.4 6.4 0 0 0-1.9-1.1L12.3 3h-2.8l-.4 1.9a6.4 6.4 0 0 0-1.9 1.1l-1.8-.6L4 7.8l1.5 1.1a6.4 6.4 0 0 0 0 2.2L4 12.2l1.4 2.4 1.8-.6a6.4 6.4 0 0 0 1.9 1.1l.4 1.9h2.8l.4-1.9a6.4 6.4 0 0 0 1.9-1.1l1.8.6 1.4-2.4-1.5-1.1c.1-.4.1-.7.1-1.1Z"/>
+          </svg>
+          <span class="nav-label" data-en="Settings">设置</span>
+          <span class="update-dot hidden" id="navUpdateDot" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="lang-picker-wrap">
+          <svg class="lang-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/>
+            <ellipse cx="10" cy="10" rx="3.2" ry="7"/>
+            <line x1="3.4" y1="7.5" x2="16.6" y2="7.5"/>
+            <line x1="3.4" y1="12.5" x2="16.6" y2="12.5"/>
+          </svg>
+          <select id="setupLanguage" class="setup-language" aria-label="设置窗口语言" title="设置窗口语言" data-en-title="Setup language">
+            <option value="en" lang="en">English</option>
+            <option value="ar" lang="ar" dir="rtl">العربية</option>
+            <option value="bg" lang="bg">Български</option>
+            <option value="cs" lang="cs">Čeština</option>
+            <option value="de" lang="de">Deutsch</option>
+            <option value="es" lang="es">Español</option>
+            <option value="fr" lang="fr">Français</option>
+            <option value="hu" lang="hu">Magyar</option>
+            <option value="id" lang="id">Bahasa Indonesia</option>
+            <option value="it" lang="it">Italiano</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="ko" lang="ko">한국어</option>
+            <option value="pl" lang="pl">Polski</option>
+            <option value="pt-BR" lang="pt-BR">Português do Brasil</option>
+            <option value="ru" lang="ru">Русский</option>
+            <option value="tr" lang="tr">Türkçe</option>
+            <option value="vi" lang="vi">Tiếng Việt</option>
+            <option value="zh-CN" lang="zh-CN" selected>简体中文</option>
+            <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+          </select>
         </div>
-        <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">
-          <section aria-labelledby="googleHeading">
-            <div class="group-head"><h3 id="googleHeading">Google</h3><div class="account-actions">
-              <button class="group-action hidden" id="googleCreate" data-en="Save current account">保存当前账号</button>
-              <button class="group-action hidden" id="googleAdd" data-en="Add Google account">添加 Google 账号</button>
-            </div></div>
-            <ul id="googleAccounts" class="managed-list account-list"></ul>
-          </section>
-          <section aria-labelledby="chatHeading">
-            <div class="group-head"><h3 id="chatHeading" data-en="ChatGPT subscription">ChatGPT 订阅</h3><span id="subscriptionSwitch"></span><button class="group-action" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button></div>
-            <ul id="chatAccounts" class="managed-list account-list"></ul>
-          </section>
-          <section>
-            <div class="group-head"><h3 data-en="Custom services">自定义服务</h3><button class="group-action" id="addService" data-en="Add service">添加服务</button></div>
-            <ul id="serviceAccounts" class="managed-list account-list"></ul>
-          </section>
-        </div>
-        <div id="modelsView" class="manager-view hidden" role="tabpanel" aria-labelledby="modelsTab">
-          <section aria-labelledby="modelHeading">
-            <div class="group-head"><h3 id="modelHeading" data-en="Subscription model">订阅模型</h3><span class="list-count" id="modelCount"></span>
-              <button class="group-action" id="modelList" data-en="Fetch models">获取模型</button></div>
-            <div class="model-catalog">
-              <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
-              <div id="subscriptionBulk" class="model-bulk"></div>
-              <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
-              <p class="empty-row hidden" id="modelEmpty"></p>
+      </div>
+    </aside>
+
+    <main class="app-main">
+      <!-- View 1: Interface Language -->
+      <section class="workspace-panel" id="generalPanel" role="tabpanel" aria-labelledby="navGeneral">
+        <div class="panel-scroll">
+          <section class="card status-overview-card" id="statusCard">
+            <div class="card-header-line">
+              <div class="app-meta">
+                <span class="app-name" id="appName">Antigravity</span>
+                <span class="app-version-badge" id="appVersion" data-en="Detecting…">检测中...</span>
+                <div class="status-pill" id="statusPill">
+                  <span class="status-dot" id="statusDot"></span>
+                  <span class="status-label" id="statusLabel" data-en="Detecting…">检测中...</span>
+                </div>
+              </div>
+              <button type="button" class="btn-sm btn-ghost" id="btnChangePath" data-en="Change location">更改位置</button>
             </div>
-            <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
+            <div class="path-display" id="appPathDisplay" data-en="Looking for Antigravity…">正在检测安装位置…</div>
+            <p class="status-desc" id="statusDesc" role="status"></p>
           </section>
-          <div id="serviceCatalogues"></div>
-          <label class="catalog-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
-          <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
-          <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
-          <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
-        </div>
-        <div class="model-apply hidden" id="modelApply"><span id="pendingModel"></span><button class="btn btn-outline" id="modelDiscard" data-en="Cancel changes">取消更改</button><button class="btn btn-primary" id="modelSave" data-en="Apply and restart">应用并重启</button></div>
-      </fieldset>
-      <p id="modelStatus" class="manager-notice" role="status"></p>
-      <button class="btn-sm btn-ghost hidden" id="cancelLogin" data-en="Cancel">取消</button>
-    </section>
 
-    <div class="action-row" id="actionRow">
-      <button class="btn btn-outline hidden" id="btnSecondaryAction" data-en="Open Antigravity">打开 Antigravity</button>
-      <button class="btn btn-primary" id="btnPrimaryAction" data-en="Apply changes">应用更改</button>
-      <div class="progress-box hidden" id="progressBox">
-        <div class="progress-main">
-          <span class="spinner" aria-hidden="true"></span>
-          <div class="progress-text">
-            <span class="progress-stage" id="progressStage" data-en="Preparing…">正在准备...</span>
-            <span class="progress-detail" id="progressDetail" data-en="Please wait…">请稍候...</span>
+          <section class="group-section">
+            <div class="group-section-head">
+              <div class="locale-heading-group">
+                <h2 class="section-title" id="localeTitle" data-en="Antigravity language">界面语言</h2>
+                <span class="pending-language" id="pendingLanguage" dir="ltr" role="status"></span>
+              </div>
+              <span class="section-note" id="localeNote" data-en="Loading languages…">正在读取语言包...</span>
+              <span class="timing-tag" data-en="Applies on restart">应用后重启生效</span>
+            </div>
+
+            <div class="card locale-card-box">
+              <div class="chips" id="localeChips" role="group" aria-labelledby="localeTitle"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- View 2: Features -->
+      <section class="workspace-panel hidden" id="featuresPanel" role="tabpanel" aria-labelledby="navFeatures">
+        <div class="panel-scroll">
+          <div class="manager-heading">
+            <h2 id="featuresTitle" data-en="Features" tabindex="-1">功能增强</h2>
           </div>
-        </div>
-        <button class="btn-xs btn-ghost hidden" id="btnCancelDownload" data-en="Cancel download">取消下载</button>
-      </div>
-    </div>
 
+          <section class="group-section">
+            <div class="group-section-head">
+              <h3 class="section-title" data-en="Interface enhancements">界面增强</h3>
+              <span class="timing-tag" data-en="Applies on restart">应用后重启生效</span>
+            </div>
+
+            <div class="card settings-card">
+              <div class="features">
+                <label class="feature-setting">
+                  <span class="feature-symbol metrics-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 3a7 7 0 1 0 6.5 4.4"/>
+                      <path d="M10 10l4.5-4.5"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Session metrics">会话指标</span>
+                    <span class="feature-desc" data-en="Show context usage, speed, and remaining quota in the composer.">在输入栏查看上下文用量、输出速度与剩余额度。</span>
+                  </span>
+                  <span class="setting-detail" id="sessionMetricsDetail"></span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="sessionMetrics"
+                    aria-describedby="sessionMetricsDetail" disabled>
+                </label>
+
+                <label class="feature-setting">
+                  <span class="feature-symbol slider-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                      <line x1="3.5" y1="10" x2="16.5" y2="10"/>
+                      <rect x="10.5" y="6.2" width="3.8" height="7.6" rx="1.8" fill="currentColor" stroke="none"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Thinking effort slider">思考强度滑块</span>
+                    <span class="feature-desc" data-en="Drag the slider in the model menu to adjust thinking effort.">在模型菜单中拖动滑块调节思考强度。</span>
+                  </span>
+                  <span class="setting-detail" id="effortSliderDetail"></span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="effortSlider"
+                    aria-describedby="effortSliderDetail" disabled>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="group-section">
+            <div class="group-section-head">
+              <h3 class="section-title" data-en="Conversation assistance">对话辅助</h3>
+              <span class="timing-tag timing-instant" data-en="Takes effect immediately">开关即时生效</span>
+            </div>
+
+            <div class="card settings-card">
+              <div class="features">
+                <label class="feature-setting">
+                  <span class="feature-symbol rehydrate-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M15.8 10a5.8 5.8 0 1 1-1.7-4.1"/>
+                      <polyline points="14.1 3.3 14.1 6.1 11.3 6.1"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Context recovery">上下文自动恢复</span>
+                    <span class="feature-desc" data-en="Automatically restore key goals and active files after context compaction.">长对话压缩后，自动补充关键目标与近期文件。</span>
+                  </span>
+                  <span class="setting-detail" id="compactRehydrateDetail"></span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="compactRehydrate"
+                    aria-describedby="compactRehydrateDetail" disabled>
+                </label>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- View 2: Providers and Models -->
+      <section class="workspace-panel models-panel hidden" id="modelsPanel" role="tabpanel" aria-labelledby="modelsTitle">
+        <div class="panel-scroll">
+          <div class="manager-heading">
+            <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
+            <label class="privacy-control"><span data-en="Hide account details">隐私打码</span><input id="accountPrivacy" class="setting-switch" type="checkbox" role="switch"></label>
+            <details class="more-actions manager-menu hidden" id="managerMenu">
+              <summary aria-label="更多操作" title="更多操作" data-en-title="More actions"><span aria-hidden="true"></span></summary>
+              <div class="action-list">
+                <button type="button" id="modelRefresh" data-en="Refresh">刷新状态</button>
+                <button type="button" id="modelDisable" data-en="Disable providers and models">关闭供应商和模型</button>
+              </div>
+            </details>
+          </div>
+          <div class="manager-gate card hidden" id="modelGate">
+            <p id="gateMessage"></p>
+            <button type="button" class="btn btn-primary" id="modelEnable" data-en="Enable on this installation">为此安装启用</button>
+            <button type="button" class="btn btn-primary hidden" id="modelLaunch" data-en="Open Antigravity">打开 Antigravity</button>
+          </div>
+          <div class="model-apply google-recovery hidden" id="googleRecovery">
+            <span id="googleRecoveryMessage"></span>
+            <button type="button" class="btn btn-primary" id="googleResume" data-en="Retry and restart">重试并重启</button>
+            <button type="button" class="btn btn-outline" id="googleRollback" data-en="Restore previous account">恢复原账号</button>
+            <button type="button" class="btn btn-outline" id="googleAbandon" data-en="Cancel">取消</button>
+          </div>
+          <fieldset class="manager-body hidden" id="modelFields">
+            <div class="manager-tabs" id="managerTabs" role="tablist" aria-labelledby="modelsTitle">
+              <button type="button" id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Providers">供应商</button>
+              <button type="button" id="modelsTab" role="tab" aria-selected="false" aria-controls="modelsView" tabindex="-1" data-en="Models">模型</button>
+            </div>
+            <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">
+              <section id="googleSection" aria-labelledby="googleHeading">
+                <div class="group-head"><h3 id="googleHeading">Google</h3><div class="account-actions">
+                  <button type="button" class="group-action hidden" id="googleCreate" data-en="Save current account">保存当前账号</button>
+                  <button type="button" class="group-action hidden" id="googleAdd" data-en="Add Google account">添加 Google 账号</button>
+                </div></div>
+                <ul id="googleAccounts" class="managed-list account-list"></ul>
+              </section>
+              <section id="chatSection" aria-labelledby="chatHeading">
+                <div class="group-head"><h3 id="chatHeading" data-en="ChatGPT subscription">ChatGPT 订阅</h3><span id="subscriptionSwitch"></span><button type="button" class="group-action" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button></div>
+                <ul id="chatAccounts" class="managed-list account-list"></ul>
+              </section>
+              <section id="customSection">
+                <div class="group-head"><h3 data-en="Custom services">自定义服务</h3><button type="button" class="group-action" id="addService" data-en="Add service">添加服务</button></div>
+                <ul id="serviceAccounts" class="managed-list account-list"></ul>
+              </section>
+            </div>
+            <div id="modelsView" class="manager-view hidden" role="tabpanel" aria-labelledby="modelsTab">
+              <section aria-labelledby="modelHeading">
+                <div class="group-head"><h3 id="modelHeading" data-en="Subscription model">订阅模型</h3><span class="list-count" id="modelCount"></span>
+                  <button type="button" class="group-action" id="modelList" data-en="Fetch models">获取模型</button></div>
+                <div class="model-catalog">
+                  <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
+                  <div id="subscriptionBulk" class="model-bulk"></div>
+                  <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
+                  <p class="empty-row hidden" id="modelEmpty"></p>
+                </div>
+                <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
+              </section>
+              <div id="serviceCatalogues"></div>
+              <label class="catalog-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
+              <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
+              <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
+              <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
+            </div>
+            <div class="model-apply hidden" id="modelApply">
+              <div class="model-apply-info">
+                <span id="pendingModel"></span>
+                <button type="button" class="row-action hidden" id="goToModelsTab" data-en="Go to Models">前往「模型」</button>
+              </div>
+              <button type="button" class="btn btn-outline" id="modelDiscard" data-en="Cancel changes">取消更改</button>
+              <button type="button" class="btn btn-primary" id="modelSave" data-en="Apply and restart">应用并重启</button>
+            </div>
+          </fieldset>
+          <p id="modelStatus" class="manager-notice" role="status"></p>
+          <button type="button" class="btn-sm btn-ghost hidden" id="cancelLogin" data-en="Cancel">取消</button>
+        </div>
+      </section>
+
+      <!-- View 4: Settings -->
+      <section class="workspace-panel settings-panel hidden" id="settingsPanel" role="tabpanel" aria-labelledby="navSettings">
+        <div class="panel-scroll">
+          <div class="manager-heading">
+            <h2 id="settingsTitle" data-en="Settings" tabindex="-1">设置</h2>
+          </div>
+
+          <section class="group-section">
+            <div class="group-section-head">
+              <h3 class="section-title" data-en="Updates">更新</h3>
+            </div>
+            <div class="card settings-card">
+              <div class="features">
+                <div class="feature-setting static-row">
+                  <span class="feature-copy">
+                    <span class="feature-title">Regravity <bdi class="version-tag" id="appVersionBadge" dir="ltr"></bdi></span>
+                    <span class="feature-desc"><span class="update-status" id="updateStatus" role="status"></span><span id="updateIdleHint" data-en="Check GitHub Releases for new versions.">检查 GitHub 发布记录以获取新版本。</span></span>
+                  </span>
+                  <button type="button" class="btn-sm btn-ghost" id="btnCheckUpdate" data-en="Check for updates">检查更新</button>
+                </div>
+                <label class="feature-setting">
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Check for updates automatically">自动检查更新</span>
+                  </span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="autoCheckUpdates" checked>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="group-section">
+            <div class="group-section-head">
+              <h3 class="section-title" data-en="Logs & restore">日志与还原</h3>
+            </div>
+            <div class="card settings-card">
+              <div class="features">
+                <div class="feature-setting static-row">
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Activity log">运行日志</span>
+                    <span class="feature-desc" data-en="Inspect recent operations or copy redacted diagnostics.">查看本次运行记录，或复制脱敏诊断信息用于排查问题。</span>
+                  </span>
+                  <button type="button" class="btn-sm btn-ghost" id="btnOpenLogs" aria-haspopup="dialog" data-en="View activity log">查看运行日志</button>
+                </div>
+                <div class="feature-setting static-row hidden" id="restoreRow">
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Restore original">还原官方版本</span>
+                    <span class="feature-desc" data-en="Antigravity will return to English and Regravity features will turn off. Provider and model settings will be kept.">Antigravity 将恢复官方英文界面并关闭 Regravity 功能。供应商和模型的设置会保留。</span>
+                  </span>
+                  <button type="button" class="btn-sm btn-danger-ghost" id="btnRestore" data-en="Restore original">还原官方版本</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="group-section">
+            <div class="group-section-head">
+              <h3 class="section-title" data-en="About">关于</h3>
+            </div>
+            <div class="card about-card">
+              <p class="modal-desc" data-en="A portable Windows tool for Google Antigravity providing interface translations, session metrics, a thinking effort slider, post-compact context recovery, and multi-provider models.">
+                面向 Google Antigravity 的单文件 Windows 增强工具，提供多语言本地化、会话指标与额度、思考强度滑块、上下文压缩后自动恢复以及多供应商模型管理。
+              </p>
+              <ul class="about-features">
+                <li><b data-en="Restore the original">按字节还原</b><span data-en=" — Regravity keeps a clean backup so you can restore the original app exactly.">：应用前保留一份干净的 app.asar，还原后与官方版本逐字节一致。</span></li>
+                <li><b data-en="Verification and rollback">完整校验与回滚</b><span data-en=" — Regravity verifies the archive and rolls back if applying a change fails.">：重算 offset 与 integrity，任何一步失败都会自动恢复原状。</span></li>
+              </ul>
+              <p class="modal-note" data-en="Regravity is a community project and is not affiliated with Antigravity.">本工具为社区维护的非官方本地化工具，与 Antigravity 官方无关。</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <div class="action-row" id="actionRow">
+        <span class="action-hint" id="actionHint" role="status"></span>
+        <button type="button" class="btn btn-ghost hidden" id="btnDiscardMain" data-en="Cancel changes">取消更改</button>
+        <button type="button" class="btn btn-outline hidden" id="btnSecondaryAction" data-en="Open Antigravity">打开 Antigravity</button>
+        <button type="button" class="btn btn-outline" id="btnPrimaryAction" data-en="Apply changes">应用更改</button>
+        <div class="progress-box hidden" id="progressBox">
+          <div class="progress-main">
+            <span class="spinner" aria-hidden="true"></span>
+            <div class="progress-text">
+              <span class="progress-stage" id="progressStage" data-en="Preparing…">正在准备...</span>
+              <span class="progress-detail" id="progressDetail" data-en="Please wait…">请稍候...</span>
+            </div>
+          </div>
+          <button type="button" class="btn-xs btn-ghost hidden" id="btnCancelDownload" data-en="Cancel download">取消下载</button>
+        </div>
+      </div>
+    </main>
   </div>
 
   <dialog class="modal-box model-settings" id="modelSettings" aria-labelledby="modelSettingsTitle">
@@ -217,11 +416,15 @@
         <summary data-en="Advanced settings">高级设置</summary>
         <label class="alias-field"><span data-en="Model">模型</span><select id="settingsModel"></select></label>
         <label class="alias-field"><span data-en="Context window (tokens)">上下文长度（tokens）</span><input type="number" min="2" max="10000000" step="1" id="contextWindow"></label>
-        <button type="button" class="row-action" id="settingsTest" data-en="Test model">测试模型</button>
+        <div class="settings-test-row">
+          <button type="button" class="row-action" id="settingsTest" data-en="Test model">测试模型</button>
+          <span class="account-detail hidden" id="settingsTestHint" data-en="Save changes before testing.">请先保存更改后再测试。</span>
+        </div>
       </details>
       <div class="modal-actions"><button type="button" class="row-action hidden" id="settingsReapply" data-en="Reapply">重新应用</button><button type="button" class="btn btn-ghost" id="settingsCancel" data-en="Cancel">取消</button><button type="submit" class="btn btn-primary" data-en="Save">保存</button></div>
     </form>
   </dialog>
+
   <dialog class="modal-box" id="serviceDialog" aria-labelledby="serviceTitle">
     <form id="serviceForm">
       <h3 id="serviceTitle"></h3>
@@ -232,6 +435,7 @@
       <div class="modal-actions"><button class="btn btn-ghost" id="serviceCancel" type="button" data-en="Cancel">取消</button><button class="btn btn-primary" type="submit" data-en="Save">保存</button></div>
     </form>
   </dialog>
+
   <dialog class="modal-box" id="loginDialog" aria-labelledby="loginTitle">
     <form id="loginForm">
       <h3 id="loginTitle"></h3>
@@ -245,27 +449,12 @@
     <div class="modal-actions"><button class="btn btn-ghost" id="removeCancel" data-en="Cancel" autofocus>取消</button><button class="btn btn-danger" id="removeConfirm" data-en="Remove">移除</button></div>
   </dialog>
 
-  <dialog class="modal-box" id="aboutModal" aria-labelledby="aboutTitle">
-    <h3 id="aboutTitle">Regravity <span class="version-tag" id="appVersionBadge"></span></h3>
-    <div class="about-body">
-      <p class="modal-desc" data-en="A portable tool for translating Google Antigravity and adding session metrics and a thinking effort slider.">
-        为 Google Antigravity 桌面应用提供多语言本地化、会话指标与思考强度滑块的单文件工具，即开即用。
-      </p>
-      <ul class="about-features">
-        <li><b data-en="Restore the original">按字节还原</b><span data-en=" — Regravity keeps a clean backup so you can restore the original app exactly.">：应用前保留一份干净的 app.asar，还原后与官方版本逐字节一致。</span></li>
-        <li><b data-en="Session metrics">会话指标</b><span data-en=" — Hover over the ring beside the model picker to see context usage, remaining quota, and reset times. Click to pin the details.">：悬停在模型选择器旁的圆环上，查看上下文用量、模型剩余额度和重置时间。点击可固定详情。</span></li>
-        <li><b data-en="Thinking effort slider">思考强度滑块</b><span data-en=" — Drag the slider in the model menu and release it to set the thinking effort.">：在模型选择菜单中拖动滑块调节当前模型的思考强度，松开即生效。</span></li>
-        <li><b data-en="Verification and rollback">完整校验与回滚</b><span data-en=" — Regravity verifies the archive and rolls back if applying a change fails.">：重算 offset 与 integrity，任何一步失败都会自动恢复原状。</span></li>
-      </ul>
-      <p class="modal-note" data-en="Regravity is a community project and is not affiliated with Antigravity.">本工具为社区维护的非官方本地化工具，与 Antigravity 官方无关。</p>
-      <label class="feature-setting auto-update-setting">
-        <span data-en="Check for updates automatically">自动检查更新</span>
-        <input class="setting-switch" type="checkbox" role="switch" id="autoCheckUpdates" checked>
-      </label>
-    </div>
+  <dialog class="modal-box" id="unsavedModal" aria-labelledby="unsavedTitle" aria-describedby="unsavedBody">
+    <h3 id="unsavedTitle" data-en="Discard unsaved changes?">放弃未应用的更改？</h3>
+    <p class="modal-desc" id="unsavedBody" data-en="Switching tabs will discard your pending provider and model changes.">切换页面将放弃当前未应用的供应商和模型更改。</p>
     <div class="modal-actions">
-      <button class="text-link" id="btnOpenLogs" aria-haspopup="dialog" data-en="Activity log">运行日志</button>
-      <button class="btn btn-primary" id="btnCloseAbout" autofocus data-en="OK">确定</button>
+      <button type="button" class="btn btn-ghost" id="btnUnsavedStay" autofocus data-en="Stay">留在此页</button>
+      <button type="button" class="btn btn-danger" id="btnUnsavedLeave" data-en="Discard and leave">放弃并离开</button>
     </div>
   </dialog>
 
@@ -273,9 +462,9 @@
     <h3 id="logTitle" data-en="Activity log">运行日志</h3>
     <pre class="log-content" id="logContent" tabindex="0" data-en="No activity yet.">暂无操作日志。</pre>
     <div class="modal-actions">
-      <button class="btn btn-ghost" id="btnDiagnostics" data-en="Copy redacted diagnostics">复制脱敏诊断信息</button>
-      <button class="btn btn-ghost" id="btnCopyLogs" data-en="Copy log">复制日志</button>
-      <button class="btn btn-primary" id="btnCloseLogs" autofocus data-en="Close">关闭</button>
+      <button type="button" class="btn btn-ghost" id="btnDiagnostics" data-en="Copy redacted diagnostics">复制脱敏诊断信息</button>
+      <button type="button" class="btn btn-ghost" id="btnCopyLogs" data-en="Copy log">复制日志</button>
+      <button type="button" class="btn btn-primary" id="btnCloseLogs" autofocus data-en="Close">关闭</button>
     </div>
   </dialog>
 
@@ -283,8 +472,8 @@
     <h3 id="restoreTitle" data-en="Restore the original app?">还原官方版本？</h3>
     <p class="modal-desc" id="restoreBody" data-en="Antigravity will return to English and Regravity features will turn off. Provider and model settings will be kept.">Antigravity 将恢复官方英文界面并关闭 Regravity 功能。供应商和模型的设置会保留。</p>
     <div class="modal-actions">
-      <button class="btn btn-ghost" id="btnCancelRestore" autofocus data-en="Cancel">取消</button>
-      <button class="btn btn-danger" id="btnConfirmRestore" data-en="Restore">还原</button>
+      <button type="button" class="btn btn-ghost" id="btnCancelRestore" autofocus data-en="Cancel">取消</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmRestore" data-en="Restore">还原</button>
     </div>
   </dialog>
 
@@ -293,9 +482,9 @@
     <p class="modal-desc" id="updateSummary"></p>
     <p class="modal-desc update-notes" id="updateNotes"></p>
     <div class="modal-actions">
-      <button class="text-link" id="btnReleaseNotes" data-en="Open releases">打开发布页</button>
-      <button class="btn btn-ghost" id="btnLater" autofocus data-en="Later">稍后</button>
-      <button class="btn btn-primary" id="btnInstallUpdate" data-en="Update and restart">更新并重启</button>
+      <button type="button" class="text-link" id="btnReleaseNotes" data-en="Open releases">打开发布页</button>
+      <button type="button" class="btn btn-ghost" id="btnLater" autofocus data-en="Later">稍后</button>
+      <button type="button" class="btn btn-primary" id="btnInstallUpdate" data-en="Update and restart">更新并重启</button>
     </div>
   </dialog>
 
@@ -303,10 +492,10 @@
     <h3 id="msgTitle" data-en="Notice">提示</h3>
     <p class="modal-desc" id="msgBody"></p>
     <div class="modal-actions">
-      <button class="text-link hidden" id="btnMsgLogs" data-en="View activity log">查看运行日志</button>
-      <button class="text-link hidden" id="btnReleaseFallback" data-en="Open releases">打开发布页</button>
-      <button class="btn btn-primary" id="btnMsgOk" autofocus data-en="OK">知道了</button>
-      <button class="btn btn-danger hidden" id="btnForceRetry" data-en="Force quit and retry">强制退出并重试</button>
+      <button type="button" class="text-link hidden" id="btnMsgLogs" data-en="View activity log">查看运行日志</button>
+      <button type="button" class="text-link hidden" id="btnReleaseFallback" data-en="Open releases">打开发布页</button>
+      <button type="button" class="btn btn-primary" id="btnMsgOk" autofocus data-en="OK">知道了</button>
+      <button type="button" class="btn btn-danger hidden" id="btnForceRetry" data-en="Force quit and retry">强制退出并重试</button>
     </div>
   </dialog>
 

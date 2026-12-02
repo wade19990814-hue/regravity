@@ -35,6 +35,9 @@
     "应用更改": "Apply changes",
     "应用后开启": "Will turn on",
     "应用后关闭": "Will turn off",
+    "待应用": "Pending",
+    "已开启": "Enabled",
+    "正在保存…": "Saving…",
     "没有可用的语言包": "No languages available",
     "正在读取语言包...": "Loading languages…",
     "读取语言列表失败": "Could not load languages",
@@ -156,7 +159,25 @@
   var operationLogs = [];
 
   var elAppVersionBadge = document.getElementById('appVersionBadge');
-  var elMoreActions = document.getElementById('moreActions');
+  var elSidebarVersion = document.getElementById('sidebarVersion');
+  var elNavGeneral = document.getElementById('navGeneral');
+  var elNavFeatures = document.getElementById('navFeatures');
+  var elNavGoogle = document.getElementById('navGoogle');
+  var elOpenModels = document.getElementById('openModels');
+  var elNavSettings = document.getElementById('navSettings');
+  var elGeneralPanel = document.getElementById('generalPanel');
+  var elFeaturesPanel = document.getElementById('featuresPanel');
+  var elModelsPanel = document.getElementById('modelsPanel');
+  var elSettingsPanel = document.getElementById('settingsPanel');
+  var elNavGeneralDot = document.getElementById('navGeneralDot');
+  var elNavFeaturesDot = document.getElementById('navFeaturesDot');
+  var elNavUpdateDot = document.getElementById('navUpdateDot');
+  var elUpdateIdleHint = document.getElementById('updateIdleHint');
+  var elRestoreRow = document.getElementById('restoreRow');
+  var elActionRow = document.getElementById('actionRow');
+  var elActionHint = document.getElementById('actionHint');
+  var elBtnDiscardMain = document.getElementById('btnDiscardMain');
+  var elUnsavedModal = document.getElementById('unsavedModal');
   var elCheckUpdate = document.getElementById('btnCheckUpdate');
   var elUpdateStatus = document.getElementById('updateStatus');
   var elUpdateModal = document.getElementById('updateModal');
@@ -169,10 +190,11 @@
   var hour = 60 * 60 * 1000;
   var updateCache = {};
   var toolVersion = '';
+  var activeView = 'general';
+  var pendingView = null;
   var elAppVersion = document.getElementById('appVersion');
   var elAppPathDisplay = document.getElementById('appPathDisplay');
   var elBtnChangePath = document.getElementById('btnChangePath');
-  var elBtnAbout = document.getElementById('btnAbout');
   var elStatusPill = document.getElementById('statusPill');
   var elStatusLabel = document.getElementById('statusLabel');
   var elStatusDesc = document.getElementById('statusDesc');
@@ -196,8 +218,6 @@
   var elLogContent = document.getElementById('logContent');
   var elBtnCopyLogs = document.getElementById('btnCopyLogs');
   var elBtnCloseLogs = document.getElementById('btnCloseLogs');
-  var elAboutModal = document.getElementById('aboutModal');
-  var elBtnCloseAbout = document.getElementById('btnCloseAbout');
   var elRestoreConfirmModal = document.getElementById('restoreConfirmModal');
   var elMsgModal = document.getElementById('msgModal');
   var elMsgTitle = document.getElementById('msgTitle');
@@ -268,10 +288,50 @@
     return window.go?.app?.App ?? null;
   }
 
+  function syncActionRowVisibility() {
+    elActionRow.classList.toggle('hidden', activeView !== 'general' && activeView !== 'features' && !isOperating);
+  }
+
+  function applyNavState(next) {
+    activeView = next;
+    elNavGeneral.setAttribute('aria-selected', String(next === 'general'));
+    elNavFeatures.setAttribute('aria-selected', String(next === 'features'));
+    elNavGoogle.setAttribute('aria-selected', String(next === 'google'));
+    elOpenModels.setAttribute('aria-selected', String(next === 'models'));
+    elNavSettings.setAttribute('aria-selected', String(next === 'settings'));
+    elGeneralPanel.classList.toggle('hidden', next !== 'general');
+    elFeaturesPanel.classList.toggle('hidden', next !== 'features');
+    elSettingsPanel.classList.toggle('hidden', next !== 'settings');
+    syncActionRowVisibility();
+  }
+
+  function switchView(target, forceLeave) {
+    if (isOperating || target === activeView) return;
+    if (activeView === 'models' && !forceLeave && accountsPanel.hasUnsavedDrafts()) {
+      pendingView = target;
+      elUnsavedModal.showModal();
+      document.getElementById('btnUnsavedStay').focus();
+      return;
+    }
+    const prev = activeView;
+    if (target === 'models' || target === 'google') {
+      applyNavState(target);
+      accountsPanel.toggle(true, target === 'google' ? 'google' : 'providers', Boolean(forceLeave));
+      return;
+    }
+    if (prev === 'models' || prev === 'google') {
+      accountsPanel.toggle(false);
+    }
+    applyNavState(target);
+  }
+
   const accountsPanel = createAccountsPanel({
     backend, status: () => currentStatus, refresh: refreshStatus,
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
-    errorText, showOperationError
+    errorText, showOperationError,
+    onToggle(open) {
+      if (!open && (activeView === 'models' || activeView === 'google')) applyNavState('general');
+    }
   });
   function errorText(err) {
     if (!err) return t('未知错误');
@@ -327,7 +387,9 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
-    document.getElementById("openModels").disabled = operating;
+    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
+      btn.disabled = operating;
+    });
     if (operating) {
       elProgressBox.classList.remove('hidden');
       elProgressStage.textContent = stage || t('正在处理...');
@@ -341,6 +403,7 @@
     Array.prototype.forEach.call(elLocaleChips.querySelectorAll('.chip'), function (chip) {
       chip.disabled = operating || !currentStatus;
     });
+    syncActionRowVisibility();
     renderPrimaryLabel();
   }
 
@@ -405,6 +468,7 @@
     elStatusPill.className = 'status-pill hidden';
     elBtnSecondaryAction.classList.add('hidden');
     elBtnRestore.classList.add('hidden');
+    elRestoreRow.classList.add('hidden');
 
     elStatusLabel.textContent = '';
     elStatusDesc.textContent = '';
@@ -419,7 +483,9 @@
     }
 
     elBtnSecondaryAction.classList.remove('hidden');
-    elBtnRestore.classList.toggle('hidden', !isCustomized(st));
+    const customized = isCustomized(st);
+    elBtnRestore.classList.toggle('hidden', !customized);
+    elRestoreRow.classList.toggle('hidden', !customized);
 
     if (st.CleanBackupStatus && st.CleanBackupStatus !== 'valid') {
       const backup = {missing: '尚未创建', invalid: '校验失败', patched: '已打过补丁', 'version-mismatch': '版本不匹配'};
@@ -429,8 +495,14 @@
       elStatusDesc.textContent += t(' 状态文件与实际内容不一致，以 app.asar 的实际内容为准。');
     }
   }
-  function renderRehydrateDetail() {
-    elCompactRehydrateDetail.textContent = '';
+  function renderRehydrateDetail(enabled) {
+    if (compactRehydrateBusy) {
+      elCompactRehydrateDetail.textContent = t('正在保存…');
+      elCompactRehydrateDetail.dataset.state = 'pending';
+      return;
+    }
+    elCompactRehydrateDetail.textContent = enabled ? t('已开启') : '';
+    elCompactRehydrateDetail.dataset.state = enabled ? 'ok' : '';
   }
 
   function renderPrimaryLabel() {
@@ -443,6 +515,12 @@
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elSessionMetricsDetail.textContent = '';
+      elEffortSliderDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
+      elActionHint.textContent = '';
+      elNavGeneralDot.classList.add('hidden');
+      elNavFeaturesDot.classList.add('hidden');
+      elBtnDiscardMain.classList.add('hidden');
+      elBtnPrimaryAction.className = 'btn btn-primary';
       elBtnPrimaryAction.textContent = t(statusFailure?.kind === 'not-found' ? '选择目录' : '重新检测');
       elBtnPrimaryAction.disabled = isOperating;
       return;
@@ -451,14 +529,38 @@
     var sliderChanged = Boolean(currentStatus.EffortSlider) !== elEffortSlider.checked;
     var hasChanges = languageChanged || metricsChanged || sliderChanged;
     var canReapply = !hasChanges && isCustomized(currentStatus);
+
+    elNavGeneralDot.classList.toggle('hidden', !languageChanged);
+    elNavFeaturesDot.classList.toggle('hidden', !(metricsChanged || sliderChanged));
+
+    if (hasChanges) {
+      elStatusPill.className = 'status-pill pending';
+      elStatusLabel.textContent = t('待应用');
+    } else if (isCustomized(currentStatus)) {
+      elStatusPill.className = 'status-pill ok';
+      elStatusLabel.textContent = t('已应用');
+    } else {
+      elStatusPill.className = 'status-pill';
+      elStatusLabel.textContent = t('官方英文');
+    }
+
+    elBtnDiscardMain.classList.toggle('hidden', !hasChanges);
+    elBtnDiscardMain.disabled = isOperating;
     elBtnPrimaryAction.textContent = canReapply ? t('重新应用') : t('应用更改');
     elBtnPrimaryAction.disabled = isOperating || (!hasChanges && !canReapply);
+    elBtnPrimaryAction.className = canReapply ? 'btn btn-outline' : 'btn btn-primary';
+    elBtnSecondaryAction.className = hasChanges ? 'btn btn-outline' : 'btn btn-primary';
+    elActionHint.textContent = hasChanges ? t('应用后会重启 Antigravity') : '';
+
     elEffortSliderDetail.textContent = sliderChanged
       ? (elEffortSlider.checked ? t('应用后开启') : t('应用后关闭'))
       : '';
+    elEffortSliderDetail.dataset.state = sliderChanged ? 'pending' : '';
     elSessionMetricsDetail.textContent = metricsChanged
       ? (elSessionMetrics.checked ? t('应用后开启') : t('应用后关闭'))
       : '';
+    elSessionMetricsDetail.dataset.state = metricsChanged ? 'pending' : '';
+    renderRehydrateDetail(elCompactRehydrate.checked);
   }
 
   function renderChips() {
@@ -622,24 +724,42 @@
   }
 
   elBtnPrimaryAction.addEventListener('click', handlePrimaryAction);
-  function closeMoreActions() {
-    elMoreActions.querySelector('summary').focus();
-    elMoreActions.open = false;
-  }
-  elMoreActions.addEventListener('keydown', function (event) {
-    if (elMoreActions.open && event.key === 'Escape') {
-      event.preventDefault();
-      closeMoreActions();
-    }
+  elBtnDiscardMain.addEventListener('click', function () {
+    if (!currentStatus || isOperating) return;
+    selectedLocale = currentStatus.CurrentLanguage;
+    elSessionMetrics.checked = Boolean(currentStatus.SessionMetrics);
+    elEffortSlider.checked = Boolean(currentStatus.EffortSlider);
+    renderChips();
   });
-  elMoreActions.querySelector('.action-list').addEventListener('click', function (event) {
-    if (event.target.closest('button')) closeMoreActions();
-  }, true);
-  document.addEventListener('click', function (event) {
-    if (!elMoreActions.contains(event.target)) elMoreActions.open = false;
+  elNavGeneral.addEventListener('click', function () { switchView('general'); });
+  elNavFeatures.addEventListener('click', function () { switchView('features'); });
+  elNavGoogle.addEventListener('click', function () { switchView('google'); });
+  elOpenModels.addEventListener('click', function () { switchView('models'); });
+  elNavSettings.addEventListener('click', function () { switchView('settings'); });
+  [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavSettings].forEach(function (item, idx, list) {
+    item.addEventListener('keydown', function (event) {
+      var targets = ['general', 'features', 'google', 'models', 'settings'];
+      var nextIdx = -1;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIdx = (idx + 1) % list.length;
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIdx = (idx - 1 + list.length) % list.length;
+      else if (event.key === 'Home') nextIdx = 0;
+      else if (event.key === 'End') nextIdx = list.length - 1;
+      if (nextIdx >= 0) {
+        event.preventDefault();
+        list[nextIdx].focus();
+        switchView(targets[nextIdx]);
+      }
+    });
   });
-  elMoreActions.addEventListener('focusout', function (event) {
-    if (!elMoreActions.contains(event.relatedTarget)) elMoreActions.open = false;
+  document.getElementById('btnUnsavedStay').addEventListener('click', function () {
+    pendingView = null;
+    elUnsavedModal.close();
+  });
+  document.getElementById('btnUnsavedLeave').addEventListener('click', function () {
+    var target = pendingView;
+    pendingView = null;
+    elUnsavedModal.close();
+    if (target) switchView(target, true);
   });
   elBtnSecondaryAction.addEventListener('click', launchApp);
   elBtnChangePath.addEventListener('click', handleChangePath);
@@ -680,13 +800,6 @@
   document.getElementById('btnConfirmRestore').addEventListener('click', function () {
     elRestoreConfirmModal.close();
     doRestore(false);
-  });
-
-  elBtnAbout.addEventListener('click', function () {
-    elAboutModal.showModal();
-  });
-  elBtnCloseAbout.addEventListener('click', function () {
-    elAboutModal.close();
   });
 
   elBtnMsgOk.addEventListener('click', function () {
@@ -746,10 +859,8 @@
     var version = elAutoCheck.checked && toolVersion && updateCache.current === toolVersion && updateCache.available;
     var label = version ? t('发现新版本 ') + version : t('检查更新');
     elCheckUpdate.textContent = label;
-    elMoreActions.classList.toggle('has-update', Boolean(version));
-    var summary = elMoreActions.querySelector('summary');
-    summary.setAttribute('aria-label', version ? t('更多操作，') + label : t('更多操作'));
-    summary.title = summary.getAttribute('aria-label');
+    elNavUpdateDot.classList.toggle('hidden', !version);
+    elUpdateIdleHint.classList.toggle('hidden', Boolean(elUpdateStatus.textContent));
   }
 
   function saveUpdateCache() {
@@ -830,7 +941,7 @@
     elUpdateStatus.textContent = '';
     setOperatingState(true, t('正在检查更新'), t('正在查询 GitHub 发布记录…'));
     try {
-      var release = elMoreActions.classList.contains('has-update') && latestRelease && latestRelease.available
+      var release = !elNavUpdateDot.classList.contains('hidden') && latestRelease && latestRelease.available
         ? latestRelease : await queryUpdate();
       if (!release.available) {
         var currentVersion = elAppVersionBadge.textContent.trim();
@@ -861,8 +972,10 @@
     try {
       await backend().InstallUpdate(offeredVersion);
     } catch (err) {
-      if (errorText(err) === t('已取消更新。')) elUpdateStatus.textContent = t('已取消更新');
-      else showUpdateError(t('更新失败'), err);
+      if (errorText(err) === t('已取消更新。')) {
+        elUpdateStatus.textContent = t('已取消更新');
+        renderUpdateNotice();
+      } else showUpdateError(t('更新失败'), err);
     } finally {
       elCancelDownload.classList.add('hidden');
       setOperatingState(false);
@@ -893,7 +1006,7 @@
       app.GetVersion().then(function (v) {
         if (!v) return;
         elAppVersionBadge.textContent = 'v' + v;
-        document.getElementById('menuVersion').textContent = elAppVersionBadge.textContent;
+        elSidebarVersion.textContent = 'v' + v;
         toolVersion = v;
         app.UpdateWindowReady();
         checkOnStartup();

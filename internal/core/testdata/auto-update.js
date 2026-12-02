@@ -28,7 +28,7 @@ window.go = { app: { App: {
 
 verify(async () => {
   const byId = id => document.getElementById(id);
-  const dot = () => byId('moreActions').classList.contains('has-update');
+  const dot = () => !byId('navUpdateDot').classList.contains('hidden');
   const snapshot = () => JSON.parse(localStorage.getItem('updateCheck'));
   const manual = () => byId('btnCheckUpdate').click();
   const toggle = () => byId('autoCheckUpdates').click();

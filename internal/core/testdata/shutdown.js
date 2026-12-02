@@ -82,10 +82,11 @@ verify(async () => {
     byId('logContent').textContent.includes('[错误] closing Antigravity: simulated process query failure'), true);
   byId('btnCloseLogs').click();
 
-  byId('moreActions').querySelector('summary').click();
+  byId('navSettings').click();
   byId('btnRestore').click();
   check('explicit restore has a simple confirmation', restoreConfirm.open && restoreConfirm.querySelector('input') === null, true);
   byId('btnCancelRestore').click();
+  byId('navGeneral').click();
   metrics.click();
   nextError = running;
   apply.click();
@@ -121,7 +122,7 @@ verify(async () => {
   check('disabling the slider keeps metrics', !installed.EffortSlider && installed.SessionMetrics, true);
   const picker = byId('localeChips');
   const pending = byId('pendingLanguage');
-  check('no duplicate language in the installation header', byId('statusPill').getClientRects().length, 0);
+  check('status pill shows applied state cleanly', byId('statusLabel').textContent, '已应用');
   check('preview is next to the language heading', pending.previousElementSibling, byId('localeTitle'));
   picker.lastElementChild.focus();
   picker.lastElementChild.click();

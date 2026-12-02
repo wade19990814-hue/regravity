@@ -47,23 +47,25 @@ verify(async () => {
     check(label + ' content remains scrollable if needed', ['hidden', 'clip'].includes(frame.contentWindow.getComputedStyle(root).overflowY), false);
   }
   snapshot();
-  fits('default window with backup status', 744, 540);
-  fits('slightly shorter client area', 736, 532);
-  fits('minimum window with backup status', 624, 480, true);
+  fits('default window with backup status', 824, 580);
+  fits('slightly shorter client area', 816, 568);
+  fits('minimum window with backup status', 664, 480, true);
   document.querySelectorAll('.chip')[17].click();
   snapshot();
-  fits('pending language at default size', 744, 540);
-  fits('pending language at minimum size', 624, 480, true);
+  fits('pending language at default size', 824, 580);
+  fits('pending language at minimum size', 664, 480, true);
 
+  document.getElementById('navSettings').click();
   document.getElementById('btnCheckUpdate').click();
   await settle();
   document.getElementById('btnInstallUpdate').click();
   await settle();
   onProgress({stage: '正在下载更新', detail: '2.2 / 14.6 MB (15%)'});
   snapshot();
-  fits('update progress with backup status', 744, 540, false, 'btnCancelDownload');
+  fits('update progress with backup status', 824, 580, false, 'btnCancelDownload');
   document.getElementById('btnCancelDownload').click();
   await settle();
+  document.getElementById('navGeneral').click();
   snapshot();
-  fits('after cancelling update', 744, 540);
+  fits('after cancelling update', 824, 580);
 });

@@ -1,10 +1,10 @@
 'use strict';
 
-function createAccountsPanel({backend, status, refresh, label, errorText, showOperationError}) {
+function createAccountsPanel({backend, status, refresh, label, errorText, showOperationError, onToggle}) {
   const el = id => document.getElementById(id);
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
-  let tab = 'accounts', draft = null, confirmAction, loginAction;
+  let mode = 'providers', tab = 'accounts', draft = null, confirmAction, loginAction;
   let customDraft = null, executorDraft = null, customExecutorDraft = null, editingService;
   const providerChanges = new Map();
   const serviceTestRuns = new Map();
@@ -285,6 +285,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('modelDiscard').disabled = busy || !draftChanged;
     const needsModel = state?.customServices?.some(service => providerChanges.get(service.id) === true && !hasSelectedModel(service, customDraft));
     if (needsModel) el('pendingModel').textContent = label('请在「模型」中为待启用的服务至少勾选一个模型。','Select at least one model for each provider you want to enable.');
+    hide(el('goToModelsTab'), !needsModel || tab === 'models');
     el('modelSave').disabled = !pending || busy || !!needsModel;
   }
   function modelChip(id, name, custom, disabled = false, onChange) {
@@ -595,7 +596,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       }
       return [...edits.values()];
     }
-    const syncTest = () => { test.disabled = !input.validity.valid || changes().length > 0; };
+    const syncTest = () => {
+      const hasEdits = changes().length > 0;
+      test.disabled = !input.validity.valid || hasEdits;
+      hide(el('settingsTestHint'), !hasEdits);
+    };
     for (const button of providerButtons) {
       button.onclick = () => {
         for (const row of rows.filter(inScope)) row.provider.value = button.value;
@@ -684,13 +689,19 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     hide(el('modelEnable'), (enabled && !needsUpdate()) || !supported);
     el('modelEnable').textContent = needsUpdate() ? label('重新应用','Reapply') : label('为此安装启用','Enable on this installation');
     hide(el('modelLaunch'), !enabled || !state?.offline || !!googleRecovery);
+    el('modelsTitle').textContent = mode === 'google'
+      ? label('Google 账号','Google accounts')
+      : label('供应商和模型','Providers and models');
     el('gateMessage').textContent = !st ? label('未检测到 Antigravity 安装位置','Antigravity installation not found')
-      : !enabled ? (supported ? label('启用后即可在这里管理供应商和模型。','Enable to manage providers and models here.') :
-        label('当前 Antigravity 版本暂不支持此功能。','This Antigravity version is not supported by this feature.'))
+      : !enabled ? (supported
+        ? (mode === 'google'
+          ? label('启用后即可在这里保存和切换 Google 账号。','Enable to save and switch Google accounts here.')
+          : label('启用后即可在这里管理供应商和模型。','Enable to manage providers and models here.'))
+        : label('当前 Antigravity 版本暂不支持此功能。','This Antigravity version is not supported by this feature.'))
       : needsUpdate() ? label('重新应用设置以更新供应商和模型功能。','Reapply settings to update providers and models.')
       : state?.offline ? label('打开所选安装的 Antigravity 后即可管理账号。','Open the selected Antigravity installation to manage accounts.')
       : label('正在连接 Antigravity…','Connecting to Antigravity…');
-    for (const id of ['modelEnable','modelDisable','modelRefresh','modelLaunch','closeModels','btnChangePath']) el(id).disabled = busy;
+    for (const id of ['modelEnable','modelDisable','modelRefresh','modelLaunch','btnChangePath']) el(id).disabled = busy;
     el('modelList').disabled = busy || !state?.sharing;
     syncChoice();
   }
@@ -729,6 +740,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       button.tabIndex = selected ? 0 : -1;
       hide(el(name + 'View'), !selected);
     }
+    if (online()) syncChoice();
     if (fetchOnEntry && tab === 'accounts') refreshGoogleAccount();
     if (fetchOnEntry && tab === 'models' && online() && providerEnabled('chatgpt') && state.sharing && !state.available.length) run('list');
   }
@@ -1000,29 +1012,66 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
 
   function installationDetail() {
     const st = status();
-    el('accountsDetail').textContent = st ? (st.AccountModels ? label('已启用','On') : label('未启用','Off')) : '';
+    const badge = el('accountsDetail');
+    badge.textContent = st ? (st.AccountModels ? label('已启用','On') : label('未启用','Off')) : '';
+    badge.dataset.state = st?.AccountModels ? 'on' : 'off';
   }
-  function toggle(open) {
+  function hasUnsavedDrafts() {
+    if (!visible() || !online()) return false;
+    const installed = state?.selectedModels || [];
+    const chosen = draft || new Set(installed);
+    const installedCustom = state?.selectedCustom || [];
+    const selected = customDraft || new Set(installedCustom);
+    const supportsCustomExecutor = typeof state?.customExecutor === 'boolean';
+    const executorChanged = chosen.size > 0 && (executorDraft ?? !!state?.executor) !== !!state?.executor;
+    const customExecutorChanged = supportsCustomExecutor && (customExecutorDraft ?? !!state?.customExecutor) !== !!state?.customExecutor;
+    return providerChanges.size > 0 ||
+      chosen.size !== installed.length || installed.some(id => !chosen.has(id)) ||
+      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id)) ||
+      executorChanged || customExecutorChanged;
+  }
+  function toggle(open, nextMode = 'providers', resetDrafts = false) {
+    const wasVisible = visible();
+    const modeChanged = mode !== nextMode;
+    if (open && wasVisible && !modeChanged) return;
+    if (open && wasVisible && modeChanged && state && !busy) {
+      if (resetDrafts) {
+        providerChanges.clear();
+        draft = null; customDraft = null; executorDraft = null; customExecutorDraft = null;
+      }
+      mode = nextMode;
+      panel.dataset.mode = mode;
+      el('openModels').setAttribute('aria-expanded', String(mode === 'providers'));
+      el('navGoogle').setAttribute('aria-expanded', String(mode === 'google'));
+      if (mode === 'google') view('accounts', true);
+      else if (resetDrafts && online()) { drawAccounts(); drawModels(); }
+      controls();
+      el('modelsTitle').focus();
+      return;
+    }
     providerChanges.clear();
     customDraft = null; executorDraft = null; customExecutorDraft = null;
     epoch++; busy = false; state = null; draft = null;
+    mode = open ? nextMode : mode;
+    panel.dataset.mode = mode;
     el('cancelLogin').disabled = false;
     hide(el('cancelLogin'), true);
     el('modelFilter').value = '';
     el('managerMenu').open = false;
     hide(panel, !open);
     panel.closest('.window-container').classList.toggle('managing-models', open);
-    el('openModels').setAttribute('aria-expanded', String(open));
+    el('openModels').setAttribute('aria-expanded', String(open && mode === 'providers'));
+    el('navGoogle').setAttribute('aria-expanded', String(open && mode === 'google'));
+    onToggle?.(open);
     if (open) {
       view('accounts'); notice(); controls(); el('modelsTitle').focus();
       refresh().then(() => { if (visible() && !busy && status()) run('status'); });
     } else {
-      el('btnChangePath').disabled = false; el('openModels').focus();
+      el('btnChangePath').disabled = false;
     }
   }
 
-  el('openModels').onclick = () => toggle(true);
-  el('closeModels').onclick = () => toggle(false);
+  el('goToModelsTab').onclick = () => { el('modelsTab').focus(); view('models', true); };
   for (const [id, action] of [['modelEnable','enable'], ['modelDisable','disable'], ['modelLaunch','launch'],
     ['modelRefresh','status'], ['modelList','list']]) el(id).onclick = () => run(action);
   for (const name of ['accounts','models']) {
@@ -1074,6 +1123,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   };
   el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked, customExecutor:state.customError || typeof state.customExecutor !== 'boolean' ? undefined : el('customExecutor').checked, providerChanges:Object.fromEntries(providerChanges)}));
   return {
+    toggle,
+    hasUnsavedDrafts,
     statusChanged(st) {
       const changed = installation !== st?.AppDir;
       installation = st?.AppDir;

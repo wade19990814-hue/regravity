@@ -31,7 +31,7 @@ verify(async () => {
   byId('compactRehydrate').click();
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
-  check('compact rehydrate keeps detail clean', byId('compactRehydrateDetail').textContent, '');
+  check('compact rehydrate shows enabled state', byId('compactRehydrateDetail').textContent, '已开启');
   selectLanguage('en');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
@@ -39,14 +39,14 @@ verify(async () => {
   check('feature selection survives', byId('sessionMetrics').checked, true);
   check('English saved', localStorage.getItem('setupLanguage'), 'en');
   check('updates unaffected', localStorage.getItem('autoCheckUpdates'), 'off');
-  byId('btnAbout').click();
-  check('About dialog translated', byId('btnOpenLogs').textContent, 'Activity log');
-  byId('btnCloseAbout').click();
+  byId('navSettings').click();
+  check('Settings panel translated', byId('btnOpenLogs').textContent, 'View activity log');
+  byId('navGeneral').click();
   for (const option of byId('setupLanguage').options) {
     selectLanguage(option.value);
     check('window direction', document.documentElement.dir, option.value === 'ar' ? 'rtl' : 'ltr');
     if (option.value === 'ar') check('installation path direction', byId('appPathDisplay').dir, 'ltr');
-    check('menu keeps the tool version', byId('btnAbout').querySelector('#menuVersion').textContent, 'vtest');
+    check('sidebar keeps the tool version', byId('sidebarVersion').textContent, 'vtest');
     check('document language', document.documentElement.lang, option.value);
     check('saved language', localStorage.getItem('setupLanguage'), option.value);
     check('pending selection survives', byId('pendingLanguage').textContent.includes('Tiếng Việt'), true);
@@ -57,7 +57,7 @@ verify(async () => {
       for (const [id, key] of [
         ['sessionMetrics', 'Session metrics'],
         ['effortSlider', 'Thinking effort slider'],
-        ['compactRehydrate', 'Context recovery after compaction'],
+        ['compactRehydrate', 'Context recovery'],
       ]) {
         const control = byId(id);
         check('localized switch ' + key, control.labels[0].querySelector('[data-en]').textContent, setupMessages[option.value][key]);
