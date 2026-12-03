@@ -1259,7 +1259,7 @@
         if (started) return;
         started = true;
         try {
-            app.on?.('before-quit', () => {
+            app.on?.('will-quit', () => {
                 if (pollTimer !== null) {
                     clearInterval(pollTimer);
                     pollTimer = null;

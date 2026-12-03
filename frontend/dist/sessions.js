@@ -7,18 +7,40 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   const privacy = el('accountPrivacy');
   const isMasked = () => Boolean(privacy?.checked);
 
+  const maskedWorkspaceIndex = new Map();
+  const maskedSessionIndex = new Map();
+
   function maskedWorkspace(ws) {
     if (!ws || !isMasked()) return ws;
-    const all = listData?.workspaces || [];
-    const idx = all.indexOf(ws);
-    return label('工作区', 'Workspace') + ' ' + (idx >= 0 ? idx + 1 : 1);
+    const key = String(ws).toLowerCase();
+    if (!maskedWorkspaceIndex.has(key)) {
+      const all = listData?.workspaces || [];
+      for (const item of all) {
+        const k = String(item).toLowerCase();
+        if (!maskedWorkspaceIndex.has(k)) maskedWorkspaceIndex.set(k, maskedWorkspaceIndex.size + 1);
+      }
+      if (!maskedWorkspaceIndex.has(key)) {
+        maskedWorkspaceIndex.set(key, maskedWorkspaceIndex.size + 1);
+      }
+    }
+    return label('工作区', 'Workspace') + ' ' + maskedWorkspaceIndex.get(key);
   }
 
-  function maskedSessionTitle(id, title, indexHint) {
+  function maskedSessionTitle(id, title) {
     if (!isMasked()) return title || id;
-    const items = listData?.sessions || [];
-    const idx = typeof indexHint === 'number' ? indexHint : items.findIndex(s => s.id === id);
-    return label('会话', 'Session') + ' ' + (idx >= 0 ? idx + 1 : 1);
+    const key = String(id || title || '');
+    if (!maskedSessionIndex.has(key)) {
+      const items = listData?.sessions || [];
+      for (const s of items) {
+        if (s?.id && !maskedSessionIndex.has(s.id)) {
+          maskedSessionIndex.set(s.id, maskedSessionIndex.size + 1);
+        }
+      }
+      if (!maskedSessionIndex.has(key)) {
+        maskedSessionIndex.set(key, maskedSessionIndex.size + 1);
+      }
+    }
+    return label('会话', 'Session') + ' ' + maskedSessionIndex.get(key);
   }
 
   let active = false;
@@ -71,11 +93,22 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }).format(d);
   }
 
-  function setStatus(text, isError) {
+  let lastStatusText = '';
+  let lastStatusSafeText = '';
+  let lastStatusError = false;
+
+  function renderStatus() {
     const node = el('sessionsStatus');
     if (!node) return;
-    node.textContent = text || '';
-    node.classList.toggle('is-error', Boolean(isError));
+    node.textContent = (isMasked() ? lastStatusSafeText : lastStatusText) || '';
+    node.classList.toggle('is-error', lastStatusError);
+  }
+
+  function setStatus(text, isError, safeText) {
+    lastStatusText = text || '';
+    lastStatusSafeText = safeText !== undefined ? (safeText || '') : lastStatusText;
+    lastStatusError = Boolean(isError);
+    renderStatus();
   }
 
   function appendHighlighted(parent, text, term) {
@@ -249,7 +282,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     const groupCounts = new Map();
     if (sortBy === 'workspace') {
       for (const it of items) {
-        const key = it.workspace || '';
+        const key = (it.workspace || '').toLowerCase();
         groupCounts.set(key, (groupCounts.get(key) || 0) + 1);
       }
     }
@@ -257,13 +290,13 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     for (let idx = 0; idx < items.length; idx++) {
       const item = items[idx];
       if (sortBy === 'workspace') {
-        const gKey = item.workspace || '';
+        const gKey = (item.workspace || '').toLowerCase();
         if (gKey !== lastGroupKey) {
           lastGroupKey = gKey;
           const header = document.createElement('div');
           header.className = 'session-group-header';
           const nameSpan = document.createElement('span');
-          nameSpan.textContent = gKey ? maskedWorkspace(gKey) : label('未归类', 'Unassigned');
+          nameSpan.textContent = item.workspace ? maskedWorkspace(item.workspace) : label('未归类', 'Unassigned');
           const countSpan = document.createElement('span');
           countSpan.className = 'session-group-count';
           countSpan.textContent = String(groupCounts.get(gKey) || 0);
@@ -271,7 +304,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
           frag.append(header);
         }
       }
-      const displayTitle = maskedSessionTitle(item.id, item.title, idx);
+      const displayTitle = maskedSessionTitle(item.id, item.title);
       const row = document.createElement('div');
       row.className = 'session-item' + (item.id === selectedId ? ' is-selected' : '');
       row.dataset.sessionId = item.id;
@@ -398,6 +431,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     const bmSessionBtn = el('sessionBookmarkBtn');
     if (bmSessionBtn) {
       const saved = Boolean(detailData.sessionBookmarked);
+      bmSessionBtn.disabled = isMasked();
       bmSessionBtn.classList.toggle('is-saved', saved);
       bmSessionBtn.textContent = saved
         ? label('★ 已收藏', '★ Bookmarked')
@@ -406,7 +440,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
 
     const bmBar = el('sessionBookmarkBar');
     if (bmBar) {
-      if (editingSessionNote) {
+      if (editingSessionNote && !isMasked()) {
         bmBar.classList.remove('hidden');
         const editor = document.createElement('div');
         editor.className = 'session-note-editor';
@@ -539,7 +573,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       }
 
       const msg = msgs[i];
-      if (msg.role === 'assistant' && !msg.content && !hasVisibleThinking(msg) && !showTools && !msg.bookmarked && editingStep !== msg.stepIndex) {
+      if (msg.role === 'assistant' && !msg.content && !hasVisibleThinking(msg) && !(showTools && msg.toolNames && msg.toolNames.length) && !msg.bookmarked && editingStep !== msg.stepIndex) {
         continue;
       }
       const card = document.createElement('article');
@@ -722,7 +756,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       titleWrap.className = 'bookmark-meta-wrap';
       const title = document.createElement('div');
       title.className = 'bookmark-session-title';
-      appendHighlighted(title, isMasked() ? maskedSessionTitle(bm.sessionId, bm.sessionTitle, bmIdx) : (bm.sessionTitle || bm.sessionId), isMasked() ? '' : bookmarkQuery);
+      appendHighlighted(title, isMasked() ? maskedSessionTitle(bm.sessionId, bm.sessionTitle) : (bm.sessionTitle || bm.sessionId), isMasked() ? '' : bookmarkQuery);
       titleWrap.append(title);
 
       const sub = document.createElement('div');
@@ -756,8 +790,10 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn-xs btn-ghost';
+      editBtn.disabled = isMasked();
       editBtn.textContent = label('编辑备注', 'Edit note');
       editBtn.addEventListener('click', () => {
+        if (isMasked()) return;
         editingBookmarkId = editingBookmarkId === bm.id ? null : bm.id;
         renderBookmarks();
       });
@@ -780,7 +816,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         card.append(noteEl);
       }
 
-      if (editingBookmarkId === bm.id) {
+      if (editingBookmarkId === bm.id && !isMasked()) {
         const editor = document.createElement('div');
         editor.className = 'session-note-editor';
         const input = document.createElement('input');
@@ -807,7 +843,9 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
             });
             editingBookmarkId = null;
             await loadBookmarks();
-            if (detailData && detailData.id === bm.sessionId) loadDetail(bm.sessionId);
+            if (selectedId === bm.sessionId && detailData && detailData.id === bm.sessionId) {
+              loadDetail(bm.sessionId);
+            }
           } catch (err) {
             setStatus(errorText(err), true);
           }
@@ -903,16 +941,16 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     renderDetail();
     try {
       const res = await app.GetSessionDetail(id);
-      if (seq !== detailReqSeq) return;
+      if (seq !== detailReqSeq || selectedId !== id) return;
       detailData = res;
     } catch (err) {
-      if (seq !== detailReqSeq) return;
+      if (seq !== detailReqSeq || selectedId !== id) return;
       detailData = null;
       setStatus(errorText(err), true);
     } finally {
       if (seq === detailReqSeq) {
         loadingDetail = false;
-        renderDetail();
+        if (selectedId === id) renderDetail();
       }
     }
   }
@@ -932,12 +970,13 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   async function saveWholeSessionBookmark(note) {
     const app = backend();
     if (!app?.SaveSessionBookmark || !detailData) return;
+    const targetId = detailData.id;
     try {
       const firstUser = (detailData.messages || []).find(m => m.role === 'user' && m.content);
       const excerpt = firstUser ? firstUser.content.trim() : (detailData.title || '');
       await app.SaveSessionBookmark({
         id: detailData.sessionBookmarkId || '',
-        sessionId: detailData.id,
+        sessionId: targetId,
         sessionTitle: detailData.title,
         workspace: detailData.workspace,
         stepIndex: -1,
@@ -945,9 +984,11 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         excerpt,
         note: note || '',
       });
-      editingSessionNote = false;
+      if (selectedId === targetId) editingSessionNote = false;
       setStatus(label('已保存收藏', 'Bookmark saved'), false);
-      await Promise.all([loadDetail(detailData.id), loadList(false)]);
+      const tasks = [loadList(false)];
+      if (selectedId === targetId) tasks.push(loadDetail(targetId));
+      await Promise.all(tasks);
     } catch (err) {
       setStatus(errorText(err), true);
     }
@@ -956,11 +997,12 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   async function saveMessageBookmark(msg, note) {
     const app = backend();
     if (!app?.SaveSessionBookmark || !detailData) return;
+    const targetId = detailData.id;
     try {
       const excerpt = (msg.content || '').trim() || (msg.toolNames || []).join(', ');
       await app.SaveSessionBookmark({
         id: msg.bookmarkId || '',
-        sessionId: detailData.id,
+        sessionId: targetId,
         sessionTitle: detailData.title,
         workspace: detailData.workspace,
         stepIndex: msg.stepIndex,
@@ -968,9 +1010,11 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         excerpt,
         note: note || '',
       });
-      editingStep = null;
+      if (selectedId === targetId) editingStep = null;
       setStatus(label('已保存收藏', 'Bookmark saved'), false);
-      await Promise.all([loadDetail(detailData.id), loadList(false)]);
+      const tasks = [loadList(false)];
+      if (selectedId === targetId) tasks.push(loadDetail(targetId));
+      await Promise.all(tasks);
     } catch (err) {
       setStatus(errorText(err), true);
     }
@@ -979,15 +1023,20 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   async function removeBookmark(bookmarkId) {
     const app = backend();
     if (!app?.DeleteSessionBookmark || !bookmarkId) return;
+    const originSelectedId = selectedId;
     try {
       await app.DeleteSessionBookmark(bookmarkId);
-      editingStep = null;
-      editingSessionNote = false;
+      if (selectedId === originSelectedId) {
+        editingStep = null;
+        editingSessionNote = false;
+      }
       editingBookmarkId = null;
       setStatus(label('已移除收藏', 'Bookmark removed'), false);
       if (subView === 'bookmarks') await loadBookmarks();
       await loadList(false);
-      if (detailData) await loadDetail(detailData.id);
+      if (selectedId && detailData && detailData.id === selectedId) {
+        await loadDetail(selectedId);
+      }
     } catch (err) {
       setStatus(errorText(err), true);
     }
@@ -1024,7 +1073,12 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         label('导出会话为 Markdown', 'Export session as Markdown')
       );
       if (savedPath) {
-        setStatus(label('已导出到 $1', 'Exported to $1').replace('$1', savedPath), false);
+        const exportedTpl = label('已导出到 $1', 'Exported to $1');
+        setStatus(
+          exportedTpl.replace('$1', savedPath),
+          false,
+          exportedTpl.replace('$1', label('详情已打码', 'Details hidden'))
+        );
       }
     } catch (err) {
       setStatus(errorText(err), true);
@@ -1074,13 +1128,14 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       }
       if (failCount > 0) {
         const firstErr = res.failed[0]?.error || '';
+        const failTpl = label('已移入回收站 $1 个（释放 $2），$3 个失败：$4', 'Moved $1 to Recycle Bin (freed $2), $3 failed: $4')
+          .replace('$1', String(okCount))
+          .replace('$2', formatBytes(res.freedBytes || 0))
+          .replace('$3', String(failCount));
         setStatus(
-          label('已移入回收站 $1 个（释放 $2），$3 个失败：$4', 'Moved $1 to Recycle Bin (freed $2), $3 failed: $4')
-            .replace('$1', String(okCount))
-            .replace('$2', formatBytes(res.freedBytes || 0))
-            .replace('$3', String(failCount))
-            .replace('$4', firstErr),
-          true
+          failTpl.replace('$4', firstErr),
+          true,
+          failTpl.replace('$4', label('详情已打码', 'Details hidden'))
         );
       } else {
         setStatus(
@@ -1150,7 +1205,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   });
 
   el('sessionBookmarkBtn')?.addEventListener('click', () => {
-    if (!detailData) return;
+    if (!detailData || detailData.id !== selectedId || isMasked()) return;
     editingSessionNote = !editingSessionNote;
     renderDetail();
     if (editingSessionNote) {
@@ -1178,6 +1233,12 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   });
 
   privacy?.addEventListener('change', () => {
+    if (isMasked()) {
+      editingStep = null;
+      editingSessionNote = false;
+      editingBookmarkId = null;
+    }
+    renderStatus();
     renderList();
     renderDetail();
     if (subView === 'bookmarks') renderBookmarks();

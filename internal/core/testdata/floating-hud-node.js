@@ -60,6 +60,7 @@ async function test() {
     const auxRegistered = [];
     const appFocusCalls = [];
     const loadHubCalls = [];
+    const appListeners = new Map();
     let focusedWindow = null;
 
     const hubOrigin = 'https://127.0.0.1:51234';
@@ -232,7 +233,10 @@ async function test() {
                         whenReady: () => Promise.resolve(),
                         getPath: (name) => name === 'userData' ? userDataDir : tmpDir,
                         focus: (opts) => appFocusCalls.push(opts),
-                        on: () => {},
+                        on: (event, fn) => {
+                            if (!appListeners.has(event)) appListeners.set(event, []);
+                            appListeners.get(event).push(fn);
+                        },
                     },
                     BrowserWindow: FakeBrowserWindow,
                     BaseWindow: { getFocusedWindow: () => focusedWindow },
@@ -393,6 +397,12 @@ async function test() {
         assert.equal(savedPref.alwaysVisible, true);
         assert.equal(savedPref.soundEnabled, true);
 
+        // (g) Cancelled before-quit (e.g. Confirm Quit -> Cancel) must not kill HUD or its timers.
+        const beforeQuitEvent = { defaultPrevented: true, preventDefault() { this.defaultPrevented = true; } };
+        for (const fn of (appListeners.get('before-quit') || [])) fn(beforeQuitEvent);
+        assert.equal(hud.isDestroyed(), false, 'before-quit must not destroy HUD');
+        assert.ok(timers.size > 0, 'before-quit must not clear polling timers');
+
         // Hide button hides until restart.
         focusedWindow = null;
         let hidePrevented = false;
@@ -407,6 +417,11 @@ async function test() {
         await advance(500);
         assert.equal(hud.destroyCount, 1);
         assert.equal(hud.isDestroyed(), true);
+
+        // (h) will-quit cleans up timers when Electron is actually exiting.
+        assert.ok((appListeners.get('will-quit') || []).length > 0, 'expected will-quit cleanup handler');
+        for (const fn of (appListeners.get('will-quit') || [])) fn();
+        assert.equal(timers.size, 0, 'will-quit must clear all HUD timers');
     } finally {
         Date.now = realDateNow;
     }

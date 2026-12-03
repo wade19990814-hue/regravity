@@ -61,6 +61,15 @@ const sessionDetails = {
         content: 'Use a single-flight mutex:\n```go\nmu.Lock()\n```\nDone.',
         toolNames: ['read_file', 'edit_file'],
       },
+      {
+        stepIndex: 4,
+        role: 'assistant',
+        timestampMs: Date.UTC(2026, 11, 3, 9, 52),
+        model: 'gemini-4-neon-high',
+        thinking: 'Double-check edge case without emitting user-facing text.',
+        content: '',
+        toolNames: [],
+      },
     ],
   },
   'bbbbbbbb-1111-2222-3333-444444444444': {
@@ -91,6 +100,8 @@ const sessionDetails = {
 let savedBookmarks = [];
 let exportedCalls = [];
 let recycledCalls = [];
+let saveBookmarkGate = null;
+let extraCaseVariantSession = null;
 
 localStorage.setItem('autoCheckUpdates', 'off');
 
@@ -113,7 +124,8 @@ window.go = {
       GetAccountModelsState: async () => ({ enabled: false }),
       ListSessions: async (query, workspace, sortBy) => {
         const q = (query || '').trim().toLowerCase();
-        let list = sessionItems.filter(item => !recycledCalls.flat().includes(item.id)).map(item => {
+        const allItems = extraCaseVariantSession ? [...sessionItems, extraCaseVariantSession] : sessionItems;
+        let list = allItems.filter(item => !recycledCalls.flat().includes(item.id)).map(item => {
           const bmCount = savedBookmarks.filter(b => b.sessionId === item.id).length;
           let snippet = '';
           let matchCount = 0;
@@ -132,7 +144,15 @@ window.go = {
         if (q) list = list.filter(i => i.title.toLowerCase().includes(q) || i.matchCount > 0);
         if (sortBy === 'size') list.sort((a, b) => b.sizeBytes - a.sizeBytes);
         else if (sortBy === 'oldest') list.sort((a, b) => a.lastActiveMs - b.lastActiveMs);
-        else if (sortBy === 'workspace') list.sort((a, b) => (a.workspace || 'zzz').localeCompare(b.workspace || 'zzz'));
+        else if (sortBy === 'workspace') {
+          list.sort((a, b) => {
+            const wi = (a.workspace || '').toLowerCase();
+            const wj = (b.workspace || '').toLowerCase();
+            if ((wi === '') !== (wj === '')) return wi !== '' ? -1 : 1;
+            if (wi !== wj) return wi < wj ? -1 : 1;
+            return b.lastActiveMs - a.lastActiveMs;
+          });
+        }
         else list.sort((a, b) => b.lastActiveMs - a.lastActiveMs);
         return {
           totalCount: sessionItems.length - recycledCalls.flat().length,
@@ -166,6 +186,11 @@ window.go = {
         return savedBookmarks.filter(b => !q || (b.note + b.excerpt + b.sessionTitle).toLowerCase().includes(q));
       },
       SaveSessionBookmark: async (req) => {
+        if (saveBookmarkGate) {
+          const gate = saveBookmarkGate;
+          saveBookmarkGate = null;
+          await gate;
+        }
         const id = req.id || 'bm-' + (savedBookmarks.length + 1);
         const bm = { ...req, id, createdAtMs: Date.now(), updatedAtMs: Date.now() };
         const idx = savedBookmarks.findIndex(b => b.id === id);
@@ -198,6 +223,8 @@ verify(async () => {
   check('code block renders safely in detail', byId('sessionMessages').querySelectorAll('.session-code-block').length, 1);
   check('consecutive tool-only steps collapse into 1 compact group', byId('sessionMessages').querySelectorAll('.session-tool-group').length, 1);
   check('thinking block is hidden by default', byId('sessionMessages').querySelectorAll('.session-thinking').length, 0);
+  check('thinking-only assistant step does not render blank card when thinking is hidden',
+    byId('sessionMessages').querySelectorAll('article[data-step-index="4"]').length, 0);
 
   // Toggle tools off hides collapsed tool group and tool chips
   byId('sessionShowTools').click();
@@ -207,18 +234,32 @@ verify(async () => {
   byId('sessionShowTools').click();
   await settle(30);
 
-  // Toggle thinking on reveals collapsible thinking block
+  // Toggle thinking on reveals collapsible thinking blocks (including thinking-only step)
   byId('sessionShowThinking').click();
   await settle(30);
-  check('showing thinking renders thinking block', byId('sessionMessages').querySelectorAll('.session-thinking').length, 1);
+  check('showing thinking renders both thinking blocks', byId('sessionMessages').querySelectorAll('.session-thinking').length, 2);
   byId('sessionShowThinking').click();
   await settle(30);
 
-  // Group by project renders group headers
+  // Group by project merges case-variant workspaces into one group header
+  extraCaseVariantSession = {
+    id: 'cccccccc-1111-2222-3333-444444444444',
+    title: 'Case Variant Session',
+    workspace: 'Regravity',
+    lastActiveMs: Date.UTC(2026, 11, 3, 9, 0),
+    sizeBytes: 12 * 1024,
+    messageCount: 1,
+    hasTranscript: true,
+    bookmarkCount: 0,
+  };
   byId('sessionsSort').value = 'workspace';
   byId('sessionsSort').dispatchEvent(new Event('change'));
   await settle(60);
-  check('project grouping renders 2 project headers', byId('sessionsList').querySelectorAll('.session-group-header').length, 2);
+  check('project grouping merges case-variant workspaces into 2 headers',
+    byId('sessionsList').querySelectorAll('.session-group-header').length, 2);
+  check('merged project group shows combined count of 2',
+    byId('sessionsList').querySelector('.session-group-header .session-group-count').textContent, '2');
+  extraCaseVariantSession = null;
 
   // Bookmark whole session from header button
   byId('sessionBookmarkBtn').click();
@@ -268,11 +309,61 @@ verify(async () => {
   check('jumping from bookmark returns to all-sessions view',
     byId('sessionsAllView').classList.contains('hidden'), false);
 
-  // Export Markdown
+  // Export Markdown and verify privacy mask redacts status path, note editors, and keeps stable aliases
   byId('sessionShowTools').checked = true;
   byId('sessionExportMd').click();
   await settle(60);
   check('export called with includeTools=true', exportedCalls.length === 1 && exportedCalls[0].includeTools === true, true);
+  check('export status shows path before privacy mask', byId('sessionsStatus').textContent.includes('auth-refactor.md'), true);
+
+  // Open whole-session note editor, then turn on privacy mask
+  byId('sessionBookmarkBtn').click();
+  await settle(30);
+  check('session note editor opens before privacy mask',
+    Boolean(byId('sessionBookmarkBar').querySelector('.session-note-input')), true);
+  const privacyToggle = byId('accountPrivacy');
+  privacyToggle.checked = true;
+  privacyToggle.dispatchEvent(new Event('change'));
+  await settle(40);
+  check('privacy mask hides export filename in status bar',
+    byId('sessionsStatus').textContent.includes('auth-refactor.md'), false);
+  check('privacy mask closes whole-session note editor',
+    Boolean(byId('sessionBookmarkBar').querySelector('.session-note-input')), false);
+  check('privacy mask disables whole-session bookmark button',
+    byId('sessionBookmarkBtn').disabled, true);
+
+  // Both bookmarks from session A must share the same stable masked session label, and note edit stays blocked
+  byId('sessionsTabBookmarks').click();
+  await settle(60);
+  const maskedBmTitles = [...byId('sessionsBookmarkList').querySelectorAll('.bookmark-session-title')].map(n => n.textContent);
+  check('bookmarks from same session share stable masked label',
+    maskedBmTitles.length === 2 && maskedBmTitles[0] === maskedBmTitles[1], true);
+  check('bookmark edit button disabled under privacy mask',
+    byId('sessionsBookmarkList').querySelector('.bookmark-actions .btn-ghost').disabled, true);
+  byId('sessionsTabAll').click();
+  await settle(40);
+  privacyToggle.checked = false;
+  privacyToggle.dispatchEvent(new Event('change'));
+  await settle(40);
+
+  // Switching session while a bookmark save is in flight must not revert detail back to session A
+  let releaseSave;
+  saveBookmarkGate = new Promise(resolve => { releaseSave = resolve; });
+  byId('sessionBookmarkBtn').click();
+  await settle(30);
+  byId('sessionBookmarkBar').querySelector('.session-note-input').value = 'Delayed note';
+  byId('sessionBookmarkBar').querySelector('.btn-primary').click();
+  await settle(20);
+  byId('sessionsList').querySelector('.session-item[data-session-id="bbbbbbbb-1111-2222-3333-444444444444"]').click();
+  await settle(60);
+  check('detail switched to session B before delayed save resolves',
+    byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
+  releaseSave();
+  await settle(80);
+  check('delayed bookmark save for session A does not overwrite session B detail',
+    byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
+  byId('sessionsList').querySelector('.session-item[data-session-id="aaaaaaaa-1111-2222-3333-444444444444"]').click();
+  await settle(60);
 
   // Batch cleanup moves selected session to Recycle Bin after confirmation
   byId('sessionsCleanToggle').click();
