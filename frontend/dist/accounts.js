@@ -191,31 +191,25 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (visible() && online()) drawGoogleAccounts();
     }
   }
-  function buildQuotaCol(title, win, weeklyExhausted) {
-    const col = element('div', 'quota-col');
-    col.append(element('div', 'quota-col-label', title));
-    const valRow = element('div', 'quota-col-values');
+  function buildQuotaMeter(title, win, weeklyExhausted) {
+    const meter = element('div', 'quota-meter');
+    meter.append(element('span', 'quota-meter-label', title));
     if (weeklyExhausted) {
-      valRow.append(
-        element('span', 'quota-col-pct is-muted', '—'),
-        element('span', 'quota-col-reset is-exhausted-text', label('周额度已用尽', 'Weekly limit reached')),
-      );
-      const track = element('div', 'quota-col-bar');
-      col.append(valRow, track);
-      return col;
+      meter.append(element('span', 'quota-meter-blocked', label('周额度已用尽', 'Weekly limit reached')));
+      return meter;
     }
     const pct = Math.max(0, Math.min(100, Number(win.percentage ?? 0)));
     const level = quotaLevel(pct);
-    valRow.append(
-      element('span', 'quota-col-pct level-' + level, pct + '%'),
-      element('span', 'quota-col-reset', formatQuotaCountdown(win.resetTime)),
-    );
-    const track = element('div', 'quota-col-bar');
-    const fill = element('div', 'quota-col-fill level-' + level);
+    const bar = element('div', 'quota-meter-bar');
+    const fill = element('div', 'quota-meter-fill level-' + level);
     fill.style.width = pct + '%';
-    track.append(fill);
-    col.append(valRow, track);
-    return col;
+    bar.append(fill);
+    meter.append(
+      bar,
+      element('span', 'quota-meter-pct level-' + level, pct + '%'),
+      element('span', 'quota-meter-reset', formatQuotaCountdown(win.resetTime)),
+    );
+    return meter;
   }
   function googleAccountCard(account) {
     const profile = account.id === 'desktop' ? label('默认 Google 账号','Default Google account') : account.label;
@@ -269,13 +263,17 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         refBtn.onclick = () => loadGoogleQuotas(account.id, true);
         actions.append(refBtn);
       }
-      const remove = actionButton(label('移除','Remove'), () =>
+      const remove = element('button', 'account-icon-btn danger-action');
+      remove.type = 'button';
+      remove.title = label('移除', 'Remove');
+      remove.setAttribute('aria-label', remove.title);
+      remove.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12"/><path d="M8 6V4.5h4V6"/><path d="M5.5 6l.7 9.5h7.6l.7-9.5"/></svg>';
+      remove.onclick = () =>
         confirmAccount('google-remove', account.id,
           label('移除 Google 账号','Remove Google account'),
           name + ' · ' + label('仅从 Regravity 中移除此账号的本地保存记录，不会退出 Antigravity 当前登录。',
             'Removes this account from Regravity only. Antigravity will stay signed in.'),
-          label('移除','Remove')));
-      remove.classList.add('danger-action');
+          label('移除','Remove'));
       actions.append(remove);
     }
     line.append(avatar, who, actions);
@@ -285,26 +283,26 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       const windows = Array.isArray(quota?.windows) ? quota.windows : [];
       if (windows.length) {
         const byId = new Map(windows.map(w => [w.id, w]));
-        const strip = element('div', 'google-quota-strip');
-        const weeklySuffix = label('周', 'Weekly');
+        const weekly = label('每周', 'Weekly');
         const geminiWeekly = byId.get('gemini:weekly');
         const claudeWeekly = byId.get('claude:weekly');
         const geminiWeeklyOut = !!(geminiWeekly && (geminiWeekly.exhausted || geminiWeekly.percentage === 0));
         const claudeWeeklyOut = !!(claudeWeekly && (claudeWeekly.exhausted || claudeWeekly.percentage === 0));
-        const slots = [
-          ['gemini:5h', 'Gemini · 5h', geminiWeeklyOut],
-          ['gemini:weekly', 'Gemini · ' + weeklySuffix, false],
-          ['claude:5h', 'Claude · 5h', claudeWeeklyOut],
-          ['claude:weekly', 'Claude · ' + weeklySuffix, false],
+        const groups = [
+          ['Gemini', [['gemini:5h', geminiWeeklyOut], ['gemini:weekly', false]]],
+          ['Claude', [['claude:5h', claudeWeeklyOut], ['claude:weekly', false]]],
+          ['Carbon', [['carbon:weekly', false]]],
         ];
-        if (byId.has('carbon:weekly')) {
-          slots.push(['carbon:weekly', 'Carbon · ' + weeklySuffix, false]);
+        const panel = element('div', 'google-quota-groups');
+        for (const [model, slots] of groups) {
+          const meters = slots.filter(([id]) => byId.has(id))
+            .map(([id, blocked]) => buildQuotaMeter(id.endsWith(':5h') ? '5h' : weekly, byId.get(id), blocked));
+          if (!meters.length) continue;
+          const group = element('div', 'quota-group');
+          group.append(element('div', 'quota-group-title', model), ...meters);
+          panel.append(group);
         }
-        for (const [id, title, parentExhausted] of slots) {
-          const w = byId.get(id);
-          if (w) strip.append(buildQuotaCol(title, w, parentExhausted));
-        }
-        if (strip.children.length) row.append(strip);
+        if (panel.children.length) row.append(panel);
       } else if (loading) {
         row.append(element('div', 'google-quota-note', label('正在查询额度…', 'Loading quota…')));
       } else if (quota?.needsLogin) {
