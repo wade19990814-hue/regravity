@@ -28,7 +28,7 @@
 
 ## Mulai menggunakan Regravity
 
-Pilih bahasa jendela pengaturan di bagian kiri bawah bilah sisi; sakelar **Sembunyikan detail akun** tepat di atasnya menyamarkan informasi sensitif di seluruh tampilan untuk keperluan tangkapan layar.
+Pilih bahasa jendela pengaturan di bagian kiri bawah bilah sisi; sakelar **Sembunyikan detail akun** tepat di atasnya menyamarkan informasi sensitif di seluruh tampilan untuk keperluan tangkapan layar, dan **Pengaturan** memungkinkan Anda mengganti **Tampilan** antara **Sistem**, **Terang**, dan **Gelap**.
 
 1. Buka `regravity.exe`. Jika lokasi Antigravity salah, klik **Ubah lokasi** dan pilih folder yang berisi `Antigravity.exe`.
 2. Di bagian **Bahasa**, pilih **Bahasa Indonesia** (atau tetap pilih **English** jika hanya ingin menggunakan fitur tambahan).
@@ -66,6 +66,14 @@ Aktifkan **Bilah status mengambang** di menu **Fitur** pada bilah sisi kiri lalu
 - **Pil mini ringkas, bersihkan & sembunyikan cerdas** — Ciutkan bilah menjadi pil mini ramping dengan jumlah per status, seret untuk memindahkan posisi (perubahan ukuran tetap tertambat ke tepi layar terdekat), lalu tutup baris yang sudah selesai satu per satu atau bersihkan semuanya sekaligus. Menutup bilah membuatnya tetap tersembunyi hingga ada percakapan lain yang membutuhkan persetujuan, selesai, atau gagal.
 - **Laci pengaturan langsung** — Klik ikon roda gigi pada bilah untuk mengatur **Opasitas** (55%–100%, kembali ke 100% saat diarahkan ketika laci tertutup), **Selalu di atas**, **Tampilkan saat Antigravity aktif**, dan **Suara notifikasi**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Bilah status mengambang dalam mode terang dengan pil mini yang diciutkan dan mode gelap dengan laci pengaturan langsung">
+  </a>
+  <br>
+  <sub>Bilah status mengambang dalam mode terang (kartu terbuka &amp; pil mini) dan mode gelap dengan laci pengaturan langsung terbuka.</sub>
+</p>
+
 ### Pemulihan konteks setelah pemadatan
 
 Mengaktifkan atau menonaktifkan **Pemulihan konteks setelah pemadatan** di Regravity langsung berlaku tanpa menekan **Terapkan perubahan** atau memulai ulang Antigravity:
@@ -82,6 +90,12 @@ Buka **Akun Google** atau **Penyedia dan model** di bilah sisi kiri Regravity da
 - **Layanan khusus kompatibel OpenAI** — Di **Penyedia → Layanan kustom**, masukkan nama dan URL dasar API, serta kunci API jika layanan memerlukan autentikasi (biarkan kosong untuk layanan tanpa autentikasi), lalu pilih **Chat Completions** (bawaan) atau **Responses** (gateway lokal seperti Magpie dapat memakai `http://127.0.0.1:3425/v1`). Ambil daftar atau tambah ID model, pilih beberapa model, klik **Uji yang dipilih** untuk menguji obrolan dan pemanggilan alat secara massal lalu terapkan sekali; di **Pengaturan model** Anda dapat mengedit nama tampilan, menguji satu model, atau mengatur jendela konteks (bawaan 8.192 token). Dengan akses Orchestrator, Anda juga dapat mengaktifkan model layanan kustom sebagai eksekutor secara terpisah dan memastikan jendela konteks di **Pengaturan model**.
 - **Sakelar terpisah, mode Cepat & privasi** — ChatGPT dan tiap layanan khusus memiliki sakelar terpisah. Layanan baru dimulai dalam keadaan nonaktif dan ditandai tertunda setelah model pertamanya dipilih; klik **Terapkan dan mulai ulang** untuk mengaktifkan, atau **Batalkan perubahan** untuk membuang perubahan tertunda. Menonaktifkannya menyembunyikan model sambil menyimpan akun, kunci, pilihan, dan pengaturan eksekutor Orchestrator. Untuk model ChatGPT yang mendukung, klik ikon petir di samping nama untuk beralih **mode Cepat** (memakai lebih banyak kuota langganan; disimpan per akun dan model, terpisah dari tingkat penalaran). Gunakan **Sembunyikan detail akun** di bagian bawah bilah sisi kiri untuk menyamarkan jalur instalasi, akun, URL layanan, penggunaan sesi, sesi, dan log di seluruh aplikasi.
 - **Pengiriman data, pergantian akun & pembersihan** — Saat memakai model langganan atau layanan khusus, riwayat obrolan, kode terkait, dan hasil alat dikirim ke OpenAI atau endpoint pilihan memakai akun/kunci masing-masing. Mengganti akun ChatGPT meminta konfirmasi dan berlaku tanpa memulai ulang (hasil alat yang sedang berjalan tetap kembali ke akun peminta), sedangkan mengganti akun Google menggunakan **Beralih dan mulai ulang**. Menonaktifkan atau memulihkan tetap menyimpan entri lokal: hapus ChatGPT di Regravity untuk memutus. Menghapus akun Google tersimpan akan menghapus salinan lokal di Regravity; keluar di Antigravity untuk mengakhiri sesi Google saat ini.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Daftar akun Google tersimpan dengan lencana paket ULTRA, PRO, dan FREE serta bilah kuota per kelompok model"></a>
+  <br>
+  <sub>Akun Google tersimpan dengan lencana tingkat langganan dan ringkasan kuota per kelompok model (penyamaran privasi aktif).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Sakelar penyedia dengan detail akun disembunyikan"></a>
@@ -115,6 +129,13 @@ Kedua tampilan ini tersedia langsung di dalam Regravity dan membaca data Antigra
 
 - **Penggunaan sesi** — Memindai basis data percakapan lokal untuk meringkas total token, rasio hit cache, peta panas aktivitas, tren harian, serta perincian menurut model dan ruang kerja.
 - **Sesi** — Pencarian teks penuh di judul, pesan, dan kode; penyaringan ruang kerja dan pengurutan (terbaru, terlama, dikelompokkan per proyek, ukuran, jumlah pesan); pembaca percakapan dengan blok pemikiran yang dapat diciutkan, langkah alat berurutan yang diringkas, dan sakelar **Tampilkan alat** (juga berlaku saat menyalin atau mengekspor `.md`); marka buku per pesan maupun seluruh sesi beserta catatan yang dapat dicari; serta pembersihan tunggal atau massal ke Recycle Bin Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dasbor penggunaan sesi dengan ringkasan token, peta panas aktivitas, dan tren harian"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Arsip sesi lokal dalam mode gelap dengan marka buku, blok pemikiran, dan sakelar tampilkan alat"></a>
+  <br>
+  <sub>Dasbor penggunaan sesi (mode terang) dan pembaca arsip sesi lokal (mode gelap).</sub>
+</p>
 
 ## PowerShell
 

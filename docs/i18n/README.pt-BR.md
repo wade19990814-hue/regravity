@@ -42,7 +42,7 @@
 > [!TIP]
 > Os rótulos em chinês entre parênteses correspondem à captura de tela.
 
-Escolha o idioma da ferramenta na parte inferior esquerda da barra lateral; o botão **Ocultar dados das contas** (`隐私打码`) logo acima oculta informações sensíveis em todas as telas para capturas de tela.
+Escolha o idioma da ferramenta na parte inferior esquerda da barra lateral; o botão **Ocultar dados das contas** (`隐私打码`) logo acima oculta informações sensíveis em todas as telas para capturas de tela, e em **Configurações** (`设置`) você pode alternar **Aparência** (`外观主题`) entre **Sistema**, **Claro** e **Escuro**.
 
 ### Aplicar configurações
 
@@ -102,6 +102,14 @@ Ative **Barra de status flutuante** (`悬浮状态条`) em **Recursos** (`功能
 - **Minipílula, limpeza e ocultação inteligente** — Recolha a barra em uma minipílula fina com contadores por estado, arraste para reposicioná-la (o redimensionamento permanece ancorado à borda mais próxima da tela) e dispense linhas concluídas uma a uma ou limpe todas de uma vez. Ao fechar a barra, ela permanece oculta até que outra conversa precise de aprovação, seja concluída ou falhe.
 - **Painel de configurações integrado** — Clique no ícone de engrenagem na barra para ajustar **Opacidade** (55%–100%, voltando a 100% ao passar o mouse quando o painel está fechado), **Sempre no topo**, **Mostrar com o Antigravity ativo** e **Alerta sonoro**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Barra de status flutuante no modo claro com minipílula recolhida e no modo escuro com o painel de configurações integrado">
+  </a>
+  <br>
+  <sub>Barra de status flutuante no modo claro (cartão expandido e minipílula) e no modo escuro com o painel de configurações integrado aberto.</sub>
+</p>
+
 ### Recuperação de contexto após compactação
 
 Ative ou desative **Recuperação de contexto após compactação** (`上下文压缩后自动恢复`) no Regravity com efeito imediato — sem precisar clicar em **Aplicar alterações** nem reiniciar o Antigravity:
@@ -118,6 +126,12 @@ Abra **Contas Google** (`Google 账号`) ou **Provedores e modelos** (`供应商
 - **Serviços personalizados compatíveis com OpenAI** — Em **Provedores → Serviços personalizados**, informe nome e URL base da API, além de uma chave API se o serviço exigir autenticação (deixe em branco para serviços sem autenticação), escolhendo **Chat Completions** (padrão) ou **Responses** (gateways locais como Magpie aceitam URLs loopback como `http://127.0.0.1:3425/v1`). Em **Modelos**, busque a lista ou adicione um ID exato, selecione chips entre serviços, clique em **Testar selecionados** para testar chat e chamadas de ferramentas em lote e aplique uma vez; em **Configurações do modelo**, edite nomes exibidos, teste um modelo individual ou defina a janela de contexto (vazio usa o valor do provedor; padrão de 8.192 tokens). Para usar também modelos de serviços personalizados como executores do Orchestrator, habilite **Permitir que o Orchestrator use modelos de serviços personalizados como executores** antes de aplicar e confirme a janela de contexto em **Configurações do modelo** (requer acesso ao Orchestrator na conta Google).
 - **Interruptores independentes, modo rápido e privacidade** — ChatGPT e cada serviço personalizado têm interruptores próprios; novos serviços começam desativados e ficam pendentes ao selecionar o primeiro modelo: clique em **Aplicar e reiniciar** para ativar ou em **Descartar alterações** para descartar. Desativar oculta os modelos mantendo contas, chaves, seleções e os ajustes de executor do Orchestrator. Em modelos ChatGPT compatíveis, clique no raio ao lado do nome para alternar o **modo rápido** (contorno = desligado, sólido = ligado; consome mais cota da assinatura; salvo por conta e modelo, independente do esforço de raciocínio). Use **Ocultar dados das contas** (`隐私打码`) na parte inferior da barra lateral esquerda para ocultar caminhos de instalação, contas, URLs de serviços, uso de sessões, sessões e logs em todo o aplicativo.
 - **Envio de dados, troca de conta e limpeza** — Usar modelos de assinatura ou serviços personalizados envia histórico, código relevante e resultados de ferramentas à OpenAI ou ao endpoint escolhido com a respectiva conta/chave. Trocar de conta ChatGPT pede confirmação e entra em vigor sem reiniciar (chamadas em andamento retornam à conta solicitante), enquanto trocar de conta Google usa **Trocar e reiniciar**. Desativar ou restaurar mantém as entradas locais: remova o ChatGPT no Regravity para desconectar. Remover uma conta Google salva exclui apenas a cópia local do Regravity. Saia no Antigravity para encerrar a sessão Google atual.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Contas Google salvas com selos ULTRA, PRO e FREE e barras de cota agrupadas por modelo"></a>
+  <br>
+  <sub>Contas Google salvas com selos de plano de assinatura e visão geral de cotas por grupo de modelos (ocultação de privacidade ativada).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Controles dos provedores com os dados das contas ocultos"></a>
@@ -151,6 +165,13 @@ Ambas as visualizações ficam integradas diretamente no Regravity e leem os dad
 
 - **Uso de sessões** (`会话用量`) — Examina os bancos de dados locais de conversas para resumir o total de tokens, taxa de acertos do cache, mapa de calor de atividade, tendências diárias e detalhamentos por modelo e espaço de trabalho.
 - **Sessões** (`会话管理`) — Busca de texto completo em títulos, mensagens e código; filtragem por espaço de trabalho e ordenação (mais recentes, mais antigas, agrupadas por projeto, tamanho, número de mensagens); leitor de conversas com blocos de raciocínio recolhíveis, etapas consecutivas de ferramentas recolhidas e um botão **Mostrar ferramentas** (também respeitado ao copiar ou exportar `.md`); favoritos por mensagem ou por sessão inteira com notas pesquisáveis; e limpeza individual ou em lote para a Lixeira do Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Painel de uso de sessões com resumo de tokens, mapa de calor de atividade e tendência diária"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Arquivo de sessões locais no modo escuro com favoritos, bloco de raciocínio e botão de chamadas de ferramentas"></a>
+  <br>
+  <sub>Painel de uso de sessões (modo claro) e leitor do arquivo de sessões locais (modo escuro).</sub>
+</p>
 
 ## Atualizações e CLI
 

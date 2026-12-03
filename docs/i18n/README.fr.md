@@ -42,7 +42,7 @@
 > [!TIP]
 > Les libellés chinois entre parenthèses correspondent à la capture.
 
-Choisissez la langue de l’outil en bas à gauche de la barre latérale ; l’interrupteur **Masquer les infos des comptes** (`隐私打码`) juste au-dessus masque les données sensibles dans toutes les vues pour les captures d’écran.
+Choisissez la langue de l’outil en bas à gauche de la barre latérale ; l’interrupteur **Masquer les infos des comptes** (`隐私打码`) juste au-dessus masque les données sensibles dans toutes les vues pour les captures d’écran, et **Paramètres** (`设置`) permet de basculer l’**Apparence** (`外观主题`) entre **Système**, **Clair** et **Sombre**.
 
 ### Appliquer les réglages
 
@@ -102,6 +102,14 @@ Activez **Barre d’état flottante** (`悬浮状态条`) dans **Fonctions** (`�
 - **Mini-pilule, nettoyage et masquage intelligent** — Réduisez la barre en une fine mini-pilule indiquant le nombre de conversations par état, faites-la glisser pour la déplacer (le redimensionnement reste ancré au bord d’écran le plus proche) et fermez les lignes terminées une par une ou toutes en un clic. Une fois fermée, la barre reste masquée jusqu’à ce qu’une autre conversation demande une approbation, se termine ou échoue.
 - **Tiroir de réglages intégré** — Cliquez sur l’icône d’engrenage de la barre pour régler **Opacité** (55 %–100 %, repasse à 100 % au survol lorsque le panneau est fermé), **Toujours au premier plan**, **Afficher quand Antigravity est actif** et **Son de notification**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Barre d’état flottante en mode clair avec mini-pilule réduite et en mode sombre avec le tiroir de réglages intégré">
+  </a>
+  <br>
+  <sub>Barre d’état flottante en mode clair (carte déployée et mini-pilule) et en mode sombre avec le tiroir de réglages intégré ouvert.</sub>
+</p>
+
 ### Restauration du contexte après compaction
 
 Activez ou désactivez **Restauration du contexte après compaction** (`上下文压缩后自动恢复`) dans Regravity pour une prise d’effet immédiate — sans cliquer sur **Appliquer les modifications** ni redémarrer Antigravity :
@@ -118,6 +126,12 @@ Ouvrez **Comptes Google** (`Google 账号`) ou **Fournisseurs et modèles** (`�
 - **Services personnalisés compatibles OpenAI** — Dans **Fournisseurs → Services personnalisés**, saisissez le nom et l’URL de base API, ainsi qu’une clé API uniquement si le service exige une authentification (laissez vide sans authentification), puis choisissez **Chat Completions** (par défaut) ou **Responses** (les passerelles locales comme Magpie acceptent une URL locale telle que `http://127.0.0.1:3425/v1`). Dans **Modèles**, récupérez la liste ou ajoutez un ID exact, sélectionnez des puces de modèles parmi vos services, cliquez sur **Tester la sélection** pour tester en lot le chat et les appels d’outils, puis appliquez une fois ; dans **Réglages du modèle**, modifiez les noms affichés, testez un modèle individuel ou définissez la fenêtre de contexte (vide = valeur du fournisseur, 8 192 jetons par défaut). Pour utiliser aussi des modèles de services personnalisés comme exécuteurs Orchestrator, activez **Autoriser Orchestrator à utiliser les modèles des services personnalisés comme exécuteurs** avant d’appliquer et vérifiez la fenêtre de contexte dans **Réglages du modèle** (nécessite l’accès Orchestrator sur votre compte Google).
 - **Interrupteurs indépendants, mode rapide et confidentialité** — ChatGPT et chaque service personnalisé disposent d’interrupteurs séparés ; un nouveau service est désactivé par défaut et passe en attente dès le premier modèle sélectionné : cliquez sur **Appliquer et redémarrer** pour activer les changements ou sur **Annuler les modifications** pour les abandonner. La désactivation masque les modèles tout en conservant comptes, clés, sélections et réglages d’exécuteur Orchestrator. Pour les modèles ChatGPT compatibles, cliquez sur l’éclair à côté du nom pour activer le **mode rapide** (contour = inactif, plein = actif ; consomme davantage de quota d’abonnement ; mémorisé par compte et modèle, indépendant de l’effort de raisonnement). Utilisez **Masquer les infos des comptes** (`隐私打码`) en bas de la barre latérale gauche pour masquer les chemins d’installation, comptes, URL de services, utilisation des sessions, sessions et journaux dans toute l’application.
 - **Données, changement de compte et nettoyage** — L’utilisation de modèles d’abonnement ou de services personnalisés envoie l’historique, le code pertinent et les résultats d’outils à OpenAI ou au point de terminaison choisi avec son propre compte/clé. Changer de compte ChatGPT demande confirmation et s’applique sans redémarrer (les résultats d’outils en cours retournent au compte demandeur), tandis que changer de compte Google passe par **Changer et redémarrer**. La désactivation ou la restauration conserve les entrées locales : supprimez ChatGPT dans Regravity pour le déconnecter. Supprimer un compte Google enregistré efface sa copie dans Regravity. Déconnectez-vous dans Antigravity pour mettre fin à la session Google en cours.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Comptes Google enregistrés avec badges de niveau ULTRA, PRO et FREE et barres de quotas par groupe de modèles"></a>
+  <br>
+  <sub>Comptes Google enregistrés avec badges de niveau d’abonnement et aperçu des quotas par groupe de modèles (masquage de confidentialité activé).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interrupteurs des fournisseurs avec les informations des comptes masquées"></a>
@@ -151,6 +165,13 @@ Les deux vues sont intégrées directement dans Regravity et lisent les données
 
 - **Utilisation des sessions** (`会话用量`) — Analyse les bases de données locales de conversations pour récapituler le total de jetons, le taux de réussite du cache, une carte thermique d’activité, les tendances quotidiennes ainsi que la répartition par modèle et par espace de travail.
 - **Sessions** (`会话管理`) — Recherche plein texte dans les titres, messages et extraits de code ; filtrage par espace de travail et tri (plus récentes, plus anciennes, regroupées par projet, taille, nombre de messages) ; lecteur de conversations avec blocs de réflexion repliables, étapes d’outils consécutives regroupées et bouton **Afficher les outils** (également respecté lors de la copie ou de l’export `.md`) ; favoris par message ou par session complète avec notes recherchables ; et nettoyage individuel ou par lot vers la Corbeille Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tableau de bord d’utilisation des sessions avec résumé des jetons, carte thermique d’activité et tendance quotidienne"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archive locale des sessions en mode sombre avec favoris, bloc de réflexion et bouton d’affichage des outils"></a>
+  <br>
+  <sub>Tableau de bord d’utilisation des sessions (mode clair) et lecteur d’archive locale des sessions (mode sombre).</sub>
+</p>
 
 ## Mises à jour et CLI
 

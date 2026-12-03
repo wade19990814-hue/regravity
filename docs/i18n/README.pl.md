@@ -17,7 +17,7 @@
 
 ## Pierwsze kroki
 
-1. Uruchom `regravity.exe`. W lewym dolnym rogu paska bocznego wybierz **Polski** jako język okna ustawień; przełącznik **Ukryj dane kont** tuż nad nim maskuje poufne informacje we wszystkich widokach na potrzeby zrzutów ekranu.
+1. Uruchom `regravity.exe`. W lewym dolnym rogu paska bocznego wybierz **Polski** jako język okna ustawień; przełącznik **Ukryj dane kont** tuż nad nim maskuje poufne informacje we wszystkich widokach na potrzeby zrzutów ekranu, a w sekcji **Ustawienia** możesz przełączać **Wygląd** między trybami **System**, **Jasny** i **Ciemny**.
 2. Jeśli ścieżka do Antigravity jest błędna, kliknij **Zmień lokalizację** i wskaż folder z plikiem `Antigravity.exe`. W sekcji **Język** wybierz **Polski** (albo pozostaw **English**). Otwórz **Funkcje** na lewym pasku bocznym, aby w razie potrzeby włączyć **Statystyki sesji**, **Suwak poziomu rozumowania**, **Pływający pasek stanu** lub **Przywracanie kontekstu po kompresji**.
 3. Zapisz pracę, zamknij Antigravity i kliknij **Zastosuj zmiany**. Gdy Antigravity uruchomi się ponownie, możesz zamknąć Regravity.
 
@@ -52,6 +52,14 @@ Włącz **Pływający pasek stanu** w sekcji **Funkcje** na lewym pasku bocznym 
 - **Mini-kapsuła, czyszczenie i inteligentne ukrywanie** — Zwiń pasek do smukłej mini-kapsuły z licznikami dla każdego stanu, przeciągnij go w dowolne miejsce (zmiana rozmiaru pozostaje zakotwiczona przy najbliższej krawędzi ekranu) i odrzucaj zakończone wiersze pojedynczo lub wszystkie naraz. Zamknięty pasek pozostaje ukryty, dopóki kolejna rozmowa nie będzie wymagać zgody, nie zakończy się lub nie zgłosi błędu.
 - **Wbudowany panel ustawień** — Kliknij ikonę koła zębatego na pasku, aby dostosować **Przezroczystość** (55%–100%, wracającą do 100% po najechaniu, gdy panel jest zamknięty), **Zawsze na wierzchu**, **Pokazuj przy aktywnym Antigravity** i **Dźwięk powiadomienia**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień">
+  </a>
+  <br>
+  <sub>Pływający pasek stanu w trybie jasnym (rozwinięta karta i mini-kapsuła) oraz w trybie ciemnym z otwartym wbudowanym panelem ustawień.</sub>
+</p>
+
 ### Przywracanie kontekstu po kompresji
 
 Przełączenie opcji **Przywracanie kontekstu po kompresji** w Regravity działa od razu — bez klikania **Zastosuj zmiany** i bez restartu Antigravity:
@@ -68,6 +76,12 @@ Otwórz **Konta Google** lub **Dostawcy i modele** na lewym pasku bocznym i wł�
 - **Własne usługi zgodne z OpenAI** — W **Dostawcy → Usługi niestandardowe** podaj nazwę i bazowy URL API, a klucz API dodaj tylko wtedy, gdy usługa wymaga uwierzytelniania (można zostawić puste dla usług bez uwierzytelniania), wybierając **Chat Completions** (domyślnie) lub **Responses** (lokalne bramy jak Magpie obsługują np. `http://127.0.0.1:3425/v1`). Pobierz listę lub dodaj ID modelu; w sekcji **Ustawienia modelu** możesz przetestować tekst/narzędzia i ustawić okno kontekstu (domyślnie 8 192 tokeny). Przy dostępie do Orchestratora możesz też osobno włączyć modele z usług niestandardowych jako wykonawców i sprawdzić okno kontekstu w **Ustawienia modelu**.
 - **Niezależne przełączniki, tryb szybki i prywatność** — ChatGPT i każda własna usługa mają osobne przełączniki. Nowa usługa jest domyślnie wyłączona i po wybraniu pierwszego modelu przechodzi w stan oczekiwania: kliknij **Zastosuj i uruchom ponownie**, aby ją włączyć, lub **Odrzuć zmiany**, aby odrzucić oczekujące zmiany. Wyłączenie ukrywa modele z zachowaniem kont, kluczy, wyborów oraz ustawień wykonawców Orchestratora. W obsługiwanych modelach ChatGPT ikona błyskawicy obok nazwy przełącza **tryb szybki** (zużywa więcej limitu subskrypcji; zapisywany osobno dla konta i modelu, niezależnie od poziomu rozumowania). Przełącznik **Ukryj dane kont** na dole lewego paska bocznego maskuje ścieżki instalacji, konta, adresy usług, zużycie sesji, sesje i dzienniki w całej aplikacji.
 - **Przesyłanie danych, zmiana konta i czyszczenie** — Używanie modeli subskrypcyjnych lub własnych usług wysyła historię, odpowiedni kod i wyniki narzędzi do OpenAI lub wybranego punktu końcowego z przypisanym kontem/kluczem. Zmiana konta ChatGPT wymaga potwierdzenia i działa bez ponownego uruchamiania (trwające wywołania narzędzi wracają do konta, które je zleciło), natomiast zmiana konta Google korzysta z przycisku **Przełącz i uruchom ponownie**. Wyłączenie lub przywrócenie zachowuje lokalne wpisy: usuń ChatGPT w Regravity; domyślnego konta Google nie można usunąć — usunąć w Regravity można tylko nieaktywne dodatkowe profile Google po wylogowaniu w Antigravity i przełączeniu profilu.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Zapisane konta Google z plakietkami ULTRA, PRO i FREE oraz paskami limitów pogrupowanymi według modeli"></a>
+  <br>
+  <sub>Zapisane konta Google z plakietkami poziomu subskrypcji i przeglądem limitów według grup modeli (z włączonym maskowaniem prywatności).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Przełączniki dostawców z ukrytymi danymi kont"></a>
@@ -101,6 +115,13 @@ Oba widoki działają bezpośrednio w Regravity i odczytują lokalne dane Antigr
 
 - **Zużycie sesji** — Skanuje lokalne bazy rozmów i zestawia łączną liczbę tokenów, współczynnik trafień w pamięci podręcznej, mapę cieplną aktywności, dzienne trendy oraz podział według modeli i przestrzeni roboczych.
 - **Sesje** — Wyszukiwanie pełnotekstowe w tytułach, wiadomościach i kodzie; filtrowanie według przestrzeni roboczej i sortowanie (najnowsze, najstarsze, pogrupowane według projektów, rozmiar, liczba wiadomości); czytnik rozmów ze zwijanymi blokami rozumowania, zwiniętymi kolejnymi krokami narzędzi i przełącznikiem **Pokaż narzędzia** (uwzględnianym też przy kopiowaniu i eksporcie do `.md`); zakładki do wiadomości i całych sesji z wyszukiwalnymi notatkami oraz pojedyncze lub zbiorcze usuwanie do Kosza Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel zużycia sesji z podsumowaniem tokenów, mapą cieplną aktywności i dziennym trendem"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokalne archiwum sesji w trybie ciemnym z zakładkami, blokiem rozumowania i przełącznikiem wywołań narzędzi"></a>
+  <br>
+  <sub>Panel zużycia sesji (tryb jasny) i czytnik lokalnego archiwum sesji (tryb ciemny).</sub>
+</p>
 
 ## PowerShell
 

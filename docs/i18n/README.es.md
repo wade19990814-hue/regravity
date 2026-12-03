@@ -42,7 +42,7 @@
 > [!TIP]
 > Las etiquetas chinas entre paréntesis corresponden a la captura.
 
-Elige el idioma de la herramienta en la parte inferior izquierda de la barra lateral; el interruptor **Ocultar datos de cuenta** (`隐私打码`) situado justo encima oculta la información confidencial en todas las vistas para capturas de pantalla.
+Elige el idioma de la herramienta en la parte inferior izquierda de la barra lateral; el interruptor **Ocultar datos de cuenta** (`隐私打码`) situado justo encima oculta la información confidencial en todas las vistas para capturas de pantalla, y **Ajustes** (`设置`) permite cambiar la **Apariencia** (`外观主题`) entre **Sistema**, **Claro** y **Oscuro**.
 
 ### Aplicar ajustes
 
@@ -102,6 +102,14 @@ Activa **Barra de estado flotante** (`悬浮状态条`) en **Funciones** (`功�
 - **Minicápsula, limpieza y ocultación inteligente** — Contrae la barra en una minicápsula estilizada con contadores por estado, arrástrala para recolocarla (al cambiar de tamaño permanece anclada al borde más cercano de la pantalla) y descarta filas finalizadas de una en una o todas a la vez. Al cerrar la barra permanece oculta hasta que otra conversación requiera aprobación, finalice o falle.
 - **Panel de ajustes integrado** — Haz clic en el icono de engranaje de la barra para ajustar **Opacidad** (55 %–100 %, vuelve al 100 % al pasar el cursor cuando el panel está cerrado), **Siempre visible encima**, **Mostrar con Antigravity activo** y **Sonido de aviso**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Barra de estado flotante en modo claro con minicápsula contraída y en modo oscuro con el panel de ajustes integrado">
+  </a>
+  <br>
+  <sub>Barra de estado flotante en modo claro (tarjeta expandida y minicápsula) y en modo oscuro con el panel de ajustes integrado abierto.</sub>
+</p>
+
 ### Recuperación de contexto tras compactación
 
 Activa o desactiva **Recuperación de contexto tras compactación** (`上下文压缩后自动恢复`) en Regravity para que surta efecto de inmediato, sin pulsar **Aplicar cambios** ni reiniciar Antigravity:
@@ -118,6 +126,12 @@ Abre **Cuentas de Google** (`Google 账号`) o **Proveedores y modelos** (`供�
 - **Servicios personalizados compatibles con OpenAI** — En **Proveedores → Servicios personalizados**, introduce nombre y URL base API, y añade una clave API solo si el servicio requiere autenticación (déjala en blanco para servicios sin autenticación); elige **Chat Completions** (predeterminado) o **Responses** (las pasarelas locales como Magpie admiten URLs locales como `http://127.0.0.1:3425/v1`). En **Modelos** obtén la lista o añade un ID exacto, selecciona chips entre servicios, pulsa **Probar seleccionados** para probar en lote el chat y las llamadas a herramientas y aplica una vez; en **Ajustes del modelo** puedes editar nombres visibles, probar un modelo individual o definir la ventana de contexto (vacío usa el valor del proveedor; 8.192 tokens por defecto). Para usar también modelos de servicios personalizados como ejecutores de Orchestrator, activa **Permitir que Orchestrator use modelos de servicios personalizados como ejecutores** antes de aplicar y confirma la ventana de contexto en **Ajustes del modelo** (requiere acceso a Orchestrator en tu cuenta de Google).
 - **Interruptores independientes, modo rápido y privacidad** — ChatGPT y cada servicio personalizado tienen interruptores separados; un servicio nuevo empieza desactivado y pasa a pendiente al elegir su primer modelo: pulsa **Aplicar y reiniciar** para activarlo o **Descartar cambios** para descartar los cambios pendientes. Al desactivarlo se ocultan sus modelos manteniendo cuentas, claves, selecciones y los ajustes de ejecutor de Orchestrator. En modelos ChatGPT compatibles, haz clic en el rayo junto al nombre para alternar el **modo rápido** (contorno = desactivado, sólido = activado; consume más cuota de suscripción; guardado por cuenta y modelo, independiente del nivel de razonamiento). Usa **Ocultar datos de cuenta** (`隐私打码`) en la parte inferior de la barra lateral izquierda para ocultar rutas de instalación, cuentas, URLs de servicios, uso de sesiones, sesiones y registros en toda la aplicación.
 - **Envío de datos, cambio de cuenta y limpieza** — Al usar modelos de suscripción o servicios personalizados, el historial, código relevante y resultados de herramientas se envían a OpenAI o al punto de conexión elegido con su propia cuenta o clave. Cambiar de cuenta de ChatGPT pide confirmación y se aplica sin reiniciar (los resultados de herramientas en curso vuelven a la cuenta que los solicitó), mientras que cambiar de cuenta de Google usa **Cambiar y reiniciar**. Desactivar o restaurar conserva las entradas locales: elimina ChatGPT en Regravity para desconectarlo. Eliminar una cuenta de Google guardada borra su copia en Regravity. Cierra sesión en Antigravity para terminar la sesión actual de Google.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Cuentas de Google guardadas con insignias de nivel ULTRA, PRO y FREE y barras de cuota por grupo de modelos"></a>
+  <br>
+  <sub>Cuentas de Google guardadas con insignias de nivel de suscripción y resumen de cuotas por grupo de modelos (ocultación de privacidad activada).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interruptores de proveedores con los datos de las cuentas ocultos"></a>
@@ -151,6 +165,13 @@ Ambas vistas están integradas directamente en Regravity y leen los datos locale
 
 - **Uso de sesiones** (`会话用量`) — Analiza las bases de datos locales de conversaciones para resumir el total de tokens, la tasa de aciertos de caché, un mapa de calor de actividad, tendencias diarias y desgloses por modelo y espacio de trabajo.
 - **Sesiones** (`会话管理`) — Búsqueda de texto completo en títulos, mensajes y código; filtrado por espacio de trabajo y ordenación (más recientes, más antiguas, agrupadas por proyecto, tamaño, número de mensajes); lector de conversaciones con bloques de razonamiento plegables, pasos de herramientas consecutivos contraídos y un interruptor **Mostrar herramientas** (que también se respeta al copiar o exportar `.md`); marcadores por mensaje o de sesión completa con notas buscables; y limpieza individual o por lotes a la Papelera de reciclaje de Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel de uso de sesiones con resumen de tokens, mapa de calor de actividad y tendencia diaria"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivo de sesiones locales en modo oscuro con marcadores, bloque de razonamiento e interruptor para mostrar herramientas"></a>
+  <br>
+  <sub>Panel de uso de sesiones (modo claro) y lector del archivo de sesiones locales (modo oscuro).</sub>
+</p>
 
 ## Actualizaciones y CLI
 

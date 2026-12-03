@@ -42,7 +42,7 @@
 > [!TIP]
 > Die chinesischen Beschriftungen in Klammern entsprechen dem Screenshot.
 
-Die Sprache des Einrichtungstools wählen Sie unten links in der Seitenleiste; der Schalter **Kontodaten ausblenden** (`隐私打码`) direkt darüber maskiert sensible Informationen in allen Ansichten für Screenshots.
+Die Sprache des Einrichtungstools wählen Sie unten links in der Seitenleiste; der Schalter **Kontodaten ausblenden** (`隐私打码`) direkt darüber maskiert sensible Informationen in allen Ansichten für Screenshots, und unter **Einstellungen** (`设置`) lässt sich die **Darstellung** (`外观主题`) zwischen **System**, **Hell** und **Dunkel** umschalten.
 
 ### Einstellungen anwenden
 
@@ -102,6 +102,14 @@ Aktivieren Sie **Schwebende Statusleiste** (`悬浮状态条`) unter **Funktione
 - **Kompakte Pille, Aufräumen & intelligentes Ausblenden** — Klappen Sie die Leiste zu einer schmalen Mini-Pille mit Zählern je Status ein, ziehen Sie sie an eine andere Position (Größenänderungen bleiben am nächsten Bildschirmrand verankert) und schließen Sie beendete Einträge einzeln oder alle auf einmal. Beim Schließen bleibt die Leiste ausgeblendet, bis eine weitere Unterhaltung eine Bestätigung benötigt, abgeschlossen wird oder fehlschlägt.
 - **Integrierte Einstellungsleiste** — Klicken Sie auf das Zahnradsymbol in der Leiste, um **Deckkraft** (55 %–100 %, bei geschlossenem Menü wird beim Darüberfahren wieder 100 % angezeigt), **Immer im Vordergrund**, **Auch bei aktivem Antigravity anzeigen** und **Hinweiston** anzupassen.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Schwebende Statusleiste im hellen Modus mit eingeklappter Mini-Pille und im dunklen Modus mit geöffneter integrierter Einstellungsleiste">
+  </a>
+  <br>
+  <sub>Schwebende Statusleiste im hellen Modus (ausgeklappte Karte &amp; Mini-Pille) und im dunklen Modus mit geöffneter integrierter Einstellungsleiste.</sub>
+</p>
+
 ### Kontextwiederherstellung nach Komprimierung
 
 Schalte **Kontextwiederherstellung nach Komprimierung** (`上下文压缩后自动恢复`) in Regravity ein oder aus — die Änderung wirkt sofort, ohne **Änderungen übernehmen** oder Neustart von Antigravity:
@@ -118,6 +126,12 @@ Schalte **Kontextwiederherstellung nach Komprimierung** (`上下文压缩后自�
 - **Eigene OpenAI-kompatible Dienste** — Geben Sie unter **Anbieter → Eigene Dienste** Name und API-Basis-URL ein sowie einen API-Schlüssel, falls der Dienst eine Authentifizierung verlangt (für Dienste ohne Authentifizierung leer lassen), und wählen Sie **Chat Completions** (Standard) oder **Responses** (lokale Gateways wie Magpie funktionieren über Loopback-URLs wie `http://127.0.0.1:3425/v1`). Rufen Sie unter **Modelle** die Liste ab oder fügen Sie eine Modell-ID hinzu, wählen Sie Modell-Chips über Dienste hinweg aus, klicken Sie auf **Ausgewählte testen** für gesammelte Chat- und Werkzeugtests und übernehmen Sie einmalig; unter **Modelleinstellungen** lassen sich Anzeigenamen bearbeiten, einzelne Modelle testen oder das Kontextfenster festlegen (leer = Anbieterwert, Standard 8.192 Token). Um Modelle eigener Dienste ebenfalls als Orchestrator-Executor zu nutzen, aktivieren Sie vor dem Anwenden **Modelle eigener Dienste als Executor im Orchestrator zulassen** und prüfen Sie das Kontextfenster in den **Modelleinstellungen** (erfordert Orchestrator-Zugriff im Google-Konto).
 - **Separate Schalter, Fast-Modus & Datenschutz** — ChatGPT und jeder eigene Dienst haben eigene Schalter. Neue Dienste starten aus und werden bei der ersten Modellauswahl als ausstehend markiert: **Übernehmen und neu starten** aktiviert die Änderungen, **Änderungen verwerfen** verwirft sie. Beim Deaktivieren bleiben Konten, Schlüssel, Auswahlen und die Orchestrator-Executor-Einstellungen erhalten. Bei unterstützten ChatGPT-Modellen schaltet das Blitzsymbol neben dem Modellnamen den **Fast-Modus** um (Umriss = aus, ausgefüllt = an; verbraucht mehr Abo-Kontingent; pro Konto und Modell gespeichert, unabhängig vom Denkaufwand). Nutzen Sie **Kontodaten ausblenden** (`隐私打码`) unten in der linken Seitenleiste, um Installationspfade, Konten, Dienst-URLs, Sitzungsverbrauch, Sitzungen und Protokolle in der gesamten App zu maskieren.
 - **Datenfluss, Kontowechsel & Bereinigung** — Bei Nutzung von Abo-Modellen oder eigenen Diensten gehen Verlauf, relevanter Code und Tool-Ergebnisse mit dem jeweiligen Konto/Schlüssel an OpenAI oder den gewählten Endpunkt. Ein ChatGPT-Kontowechsel fragt zur Bestätigung nach und wirkt ohne Neustart (laufende Tool-Ergebnisse gehen an das anfragende Konto zurück), während Google-Konten über **Wechseln und neu starten** gewechselt werden. Deaktivieren oder Wiederherstellen behält lokale Einträge: ChatGPT in Regravity entfernen. Wenn Sie ein gespeichertes Google-Konto entfernen, löscht Regravity die lokale Kopie. Melden Sie sich in Antigravity ab, um die aktuelle Google-Sitzung zu beenden.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Gespeicherte Google-Konten mit ULTRA-, PRO- und FREE-Stufen-Badges sowie gruppierten Modellkontingent-Balken"></a>
+  <br>
+  <sub>Gespeicherte Google-Konten mit Abo-Stufen-Badges und Kontingentübersicht je Modellgruppe (Kontodaten ausgeblendet).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Anbieterschalter mit ausgeblendeten Kontodaten"></a>
@@ -151,6 +165,13 @@ Beide Ansichten sind direkt in Regravity integriert und lesen lokale Antigravity
 
 - **Sitzungsverbrauch** (`会话用量`) — Scannt lokale Gesprächsdatenbanken und fasst Token-Summen, Cache-Trefferrate, Aktivitäts-Heatmap, Tagestrends sowie Aufschlüsselungen nach Modell und Arbeitsbereich zusammen.
 - **Sitzungen** (`会话管理`) — Volltextsuche über Titel, Nachrichten und Code; Filterung nach Arbeitsbereich und Sortierung (zuletzt aktiv, älteste zuerst, nach Projekt gruppiert, Größe, Nachrichtenanzahl); Gesprächsansicht mit einklappbaren Denkblöcken, zusammengefassten aufeinanderfolgenden Werkzeugschritten und dem Schalter **Tools zeigen** (wird auch beim Kopieren und `.md`-Export berücksichtigt); Lesezeichen für einzelne Nachrichten oder ganze Sitzungen mit durchsuchbaren Notizen; sowie Einzel- oder Stapelbereinigung in den Windows-Papierkorb.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Sitzungsverbrauchs-Dashboard mit Token-Übersicht, Aktivitäts-Heatmap und Tagestrend"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokales Sitzungsarchiv im dunklen Modus mit Lesezeichen, Denkblock und Schalter zum Anzeigen von Werkzeugaufrufen"></a>
+  <br>
+  <sub>Sitzungsverbrauchs-Dashboard (heller Modus) und lokales Sitzungsarchiv (dunkler Modus).</sub>
+</p>
 
 ## Updates & CLI
 

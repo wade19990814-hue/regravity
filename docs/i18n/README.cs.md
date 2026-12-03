@@ -17,7 +17,7 @@
 
 ## Začínáme
 
-1. Spusťte `regravity.exe`. V levém dolním rohu postranního panelu vyberte **Čeština** jako jazyk okna nastavení; přepínač **Skrýt údaje o účtech** hned nad ním skryje citlivé údaje napříč všemi pohledy pro snímky obrazovky.
+1. Spusťte `regravity.exe`. V levém dolním rohu postranního panelu vyberte **Čeština** jako jazyk okna nastavení; přepínač **Skrýt údaje o účtech** hned nad ním skryje citlivé údaje napříč všemi pohledy pro snímky obrazovky a v části **Nastavení** můžete přepínat **Vzhled** mezi možnostmi **Systém**, **Světlý** a **Tmavý**.
 2. V části **Jazyk** vyberte **Čeština** (nebo ponechte **English**). V levém postranním panelu otevřete **Funkce** a podle potřeby zapněte **Metriky relace**, **Posuvník úrovně uvažování**, **Plovoucí stavový řádek** nebo **Obnovení kontextu po komprimaci**. Pokud cesta nesouhlasí, klikněte na **Změnit umístění** a vyberte složku s `Antigravity.exe`.
 3. Uložte práci, zavřete Antigravity a klikněte na **Použít změny**. Jakmile se Antigravity znovu spustí, můžete Regravity zavřít.
 
@@ -52,6 +52,14 @@ V části **Funkce** v levém postranním panelu zapněte **Plovoucí stavový �
 - **Mini-pilulka, vymazání a chytré skrytí** — Sbalte lištu do úzké mini-pilulky s počty podle stavu, přetáhněte ji na libovolné místo (změna velikosti zůstává ukotvena k nejbližšímu okraji obrazovky) a dokončené řádky zavírejte jednotlivě nebo všechny najednou. Po zavření zůstane lišta skrytá, dokud jiná konverzace nevyžaduje potvrzení, nedokončí se nebo neskončí chybou.
 - **Vestavěný panel nastavení** — Kliknutím na ikonu ozubeného kola na liště upravíte **Průhlednost** (55 %–100 %, při zavřeném panelu se po najetí myší obnoví na 100 %), **Vždy nahoře**, **Zobrazit i při aktivním Antigravity** a **Zvukové upozornění**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení">
+  </a>
+  <br>
+  <sub>Plovoucí stavový řádek ve světlém režimu (rozbalená karta a mini-pilulka) a v tmavém režimu s otevřeným vestavěným panelem nastavení.</sub>
+</p>
+
 ### Obnovení kontextu po komprimaci
 
 Přepnutí volby **Obnovení kontextu po komprimaci** v Regravity se projeví okamžitě — bez kliknutí na **Použít změny** a bez restartu Antigravity:
@@ -68,6 +76,12 @@ Otevřete **Účty Google** nebo **Poskytovatelé a modely** v levém postranní
 - **Vlastní služby kompatibilní s OpenAI** — V **Poskytovatelé → Vlastní služby** zadejte název a základní URL API a klíč přidejte jen tehdy, pokud služba vyžaduje ověření (pro služby bez ověření jej lze nechat prázdný), a zvolte **Chat Completions** (výchozí) nebo **Responses** (místní brány jako Magpie podporují např. `http://127.0.0.1:3425/v1`). Načtěte seznam nebo přidejte ID modelu; v **Nastavení modelu** lze otestovat text/nástroje a nastavit kontextové okno (výchozí 8 192 tokenů). S přístupem k Orchestratoru lze před použitím samostatně povolit také modely z vlastních služeb jako vykonavatele a potvrdit kontextové okno v **Nastavení modelu**.
 - **Nezávislé přepínače, rychlý režim a soukromí** — ChatGPT i každá vlastní služba mají samostatný přepínač. Nově přidaná služba je výchozí vypnutá a po výběru prvního modelu se označí jako čekající: kliknutím na **Použít a restartovat** změny aktivujete, kliknutím na **Zrušit změny** je zahodíte. Vypnutí skryje modely a zachová účty, klíče, výběry i nastavení vykonavatelů Orchestratoru. U podporovaných modelů ChatGPT kliknutí na blesk vedle názvu přepíná **rychlý režim** (spotřebovává více kvóty předplatného; ukládá se podle účtu a modelu nezávisle na úrovni uvažování). Přepínač **Skrýt údaje o účtech** ve spodní části levého postranního panelu skryje cesty instalace, účty, adresy služeb, využití relací, relace i protokoly v celé aplikaci.
 - **Směrování dat, přepínání a odstranění účtů** — Při použití předplacených modelů nebo vlastních služeb se historie, relevantní kód a výsledky nástrojů odesílají do OpenAI nebo zvolené služby pod jejím účtem/klíčem. Přepnutí účtu ChatGPT vyžádá potvrzení a projeví se bez restartu (probíhající výsledky nástrojů se vrátí původnímu účtu), zatímco přepnutí účtu Google používá **Přepnout a restartovat**. Vypnutí nebo obnovení zachovává místní záznamy: ChatGPT odpojte odebráním v Regravity; výchozí účet Google nelze odebrat — odebrat v Regravity lze pouze neaktivní další profily Google po odhlášení v Antigravity a přepnutí profilu.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Uložené účty Google se štítky ULTRA, PRO a FREE a ukazateli kvót podle skupin modelů"></a>
+  <br>
+  <sub>Uložené účty Google se štítky úrovně předplatného a přehledem kvót podle skupin modelů (se zapnutým skrytím údajů).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Přepínače poskytovatelů se skrytými údaji o účtech"></a>
@@ -101,6 +115,13 @@ Oba pohledy jsou přímo součástí Regravity a čtou lokální data Antigravit
 
 - **Využití relací** — Prohledává lokální databáze konverzací a shrnuje celkový počet tokenů, podíl zásahů do mezipaměti, tepelnou mapu aktivity, denní trendy a rozdělení podle modelů a pracovních prostorů.
 - **Relace** — Fulltextové vyhledávání v názvech, zprávách a kódu; filtrování podle pracovního prostoru a řazení (nejnovější, nejstarší, seskupené podle projektů, velikost, počet zpráv); čtečka konverzací se sbalitelnými bloky uvažování, sbalenými po sobě jdoucími kroky nástrojů a přepínačem **Zobrazit nástroje** (zohledněným i při kopírování a exportu do `.md`); záložky zpráv i celých relací s prohledávatelnými poznámkami a jednotlivé či hromadné přesunutí do Koše Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Přehled využití relací se souhrnem tokenů, tepelnou mapou aktivity a denním trendem"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokální archiv relací v tmavém režimu se záložkami, blokem uvažování a přepínačem volání nástrojů"></a>
+  <br>
+  <sub>Přehled využití relací (světlý režim) a čtečka lokálního archivu relací (tmavý režim).</sub>
+</p>
 
 ## PowerShell
 

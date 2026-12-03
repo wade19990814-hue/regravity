@@ -28,7 +28,7 @@
 
 ## Primi passi
 
-Scegli **Italiano** nel selettore lingua in basso a sinistra nella barra laterale; l’interruttore **Nascondi dati account** subito sopra oscura le informazioni sensibili in tutte le schermate per gli screenshot.
+Scegli **Italiano** nel selettore lingua in basso a sinistra nella barra laterale; l’interruttore **Nascondi dati account** subito sopra oscura le informazioni sensibili in tutte le schermate per gli screenshot, mentre in **Impostazioni** puoi scegliere **Aspetto** tra **Sistema**, **Chiaro** e **Scuro**.
 
 1. Apri `regravity.exe`. Se il percorso non è corretto, premi **Cambia percorso** e scegli la cartella che contiene `Antigravity.exe`.
 2. In **Lingua**, scegli **Italiano** (oppure mantieni **English** se ti servono solo i controlli facoltativi).
@@ -67,6 +67,14 @@ Attiva **Barra di stato mobile** in **Funzioni** e applica le modifiche:
 - **Mini-capsula, pulizia e occultamento intelligente** — Comprimi la barra in una mini-capsula sottile con i contatori per stato, trascinala per riposizionarla (il ridimensionamento resta ancorato al bordo schermo più vicino) e chiudi le righe terminate una alla volta o tutte insieme. Chiudendo la barra, resta nascosta finché un’altra conversazione non richiede conferma, termina o va in errore.
 - **Impostazioni integrate** — Fai clic sull’icona a ingranaggio nella barra per regolare **Opacità** (55%–100%, torna al 100% al passaggio del mouse quando il pannello è chiuso), **Sempre in primo piano**, **Mostra con Antigravity attivo** e **Avviso sonoro**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Barra di stato mobile in modalità chiara con mini-capsula compressa e in modalità scura con il pannello delle impostazioni integrato">
+  </a>
+  <br>
+  <sub>Barra di stato mobile in modalità chiara (scheda espansa e mini-capsula) e in modalità scura con il pannello delle impostazioni integrato aperto.</sub>
+</p>
+
 ### Ripristino contesto dopo compattazione
 
 Attivando o disattivando **Ripristino contesto dopo compattazione** in Regravity l’impostazione ha effetto subito, senza **Applica modifiche** né riavvio di Antigravity:
@@ -83,6 +91,12 @@ Apri **Account Google** o **Fornitori e modelli** nella barra laterale sinistra 
 - **Servizi personalizzati compatibili con OpenAI** — In **Fornitori → Servizi personalizzati**, inserisci nome e URL base API, e aggiungi una chiave API solo se il servizio richiede autenticazione (lascia vuoto senza autenticazione), scegliendo **Chat Completions** (predefinito) o **Responses** (gateway locali come Magpie supportano URL come `http://127.0.0.1:3425/v1`). In **Modelli**, recupera l’elenco o aggiungi un ID modello, seleziona i chip tra più servizi, fai clic su **Testa selezionati** per testare in blocco chat e chiamate agli strumenti e applica una volta; in **Impostazioni modello** puoi modificare i nomi visualizzati, testare un singolo modello e impostare la finestra di contesto (predefinita 8.192 token). Con accesso Orchestrator puoi anche attivare separatamente **Consenti a Orchestrator di usare i modelli dei servizi personalizzati come esecutori** prima di applicare e confermare la finestra di contesto in **Impostazioni modello**.
 - **Interruttori indipendenti, modalità rapida e privacy** — ChatGPT e ogni servizio personalizzato hanno interruttori separati. Un nuovo servizio parte disattivato e passa in sospeso alla scelta del primo modello: premi **Applica e riavvia** per attivarlo oppure **Annulla modifiche** per scartare le modifiche in sospeso. Disattivarlo nasconde i modelli conservando account, chiavi, selezioni e impostazioni esecutore Orchestrator. Sui modelli ChatGPT supportati, fai clic sul fulmine accanto al nome per attivare la **modalità rapida** (consuma più quota dell’abbonamento; salvata per account e modello, indipendente dal livello di ragionamento). Usa **Nascondi dati account** in fondo alla barra laterale sinistra per oscurare percorsi di installazione, account, URL dei servizi, uso sessioni, sessioni e log in tutta l’app.
 - **Invio dati, cambio account e pulizia** — Usando modelli in abbonamento o servizi personalizzati, cronologia, codice rilevante e risultati degli strumenti vengono inviati a OpenAI o all’endpoint scelto con il rispettivo account/chiave. Il cambio di account ChatGPT chiede conferma e si applica senza riavviare (i risultati degli strumenti in corso tornano all’account richiedente), mentre il cambio di account Google usa **Cambia e riavvia**. Disattivazione o ripristino mantengono le voci locali: rimuovi ChatGPT in Regravity per scollegarlo. Rimuovere un account Google salvato elimina solo la copia locale di Regravity. Esci in Antigravity per terminare la sessione Google attuale.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Account Google salvati con badge ULTRA, PRO e FREE e barre delle quote raggruppate per modello"></a>
+  <br>
+  <sub>Account Google salvati con badge del piano di abbonamento e panoramica delle quote per gruppo di modelli (mascheramento privacy attivo).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interruttori dei fornitori con i dati degli account nascosti"></a>
@@ -116,6 +130,13 @@ Entrambe le viste sono integrate direttamente in Regravity e leggono i dati loca
 
 - **Uso sessioni** — Analizza i database locali delle conversazioni per riepilogare i token totali, la percentuale di accessi serviti dalla cache, una mappa termica di attività, i trend giornalieri e la ripartizione per modello e area di lavoro.
 - **Sessioni** — Ricerca full-text tra titoli, messaggi e codice; filtro per area di lavoro e ordinamento (più recenti, meno recenti, raggruppate per progetto, dimensione, numero di messaggi); lettore di conversazioni con blocchi di ragionamento comprimibili, passaggi consecutivi di strumenti raggruppati e interruttore **Mostra strumenti** (rispettato anche nella copia o nell’esportazione `.md`); segnalibri per singoli messaggi o intere sessioni con note ricercabili; e pulizia singola o in blocco verso il Cestino di Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dashboard Uso sessioni con riepilogo dei token, mappa termica di attività e andamento giornaliero"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivio sessioni locali in modalità scura con segnalibri, blocco di ragionamento e interruttore per le chiamate agli strumenti"></a>
+  <br>
+  <sub>Dashboard Uso sessioni (modalità chiara) e lettore dell’archivio sessioni locali (modalità scura).</sub>
+</p>
 
 ## PowerShell
 

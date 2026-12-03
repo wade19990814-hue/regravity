@@ -28,7 +28,7 @@
 
 ## Başlarken
 
-Sol kenar çubuğunun sol altındaki dil seçiciden **Türkçe**’yi seçin; hemen üzerindeki **Hesap bilgilerini gizle** anahtarı ekran görüntüleri için tüm görünümlerde hassas bilgileri maskeler.
+Sol kenar çubuğunun sol altındaki dil seçiciden **Türkçe**’yi seçin; hemen üzerindeki **Hesap bilgilerini gizle** anahtarı ekran görüntüleri için tüm görünümlerde hassas bilgileri maskeler ve **Ayarlar** bölümünden **Görünüm** seçeneğini **Sistem**, **Açık** veya **Koyu** olarak değiştirebilirsiniz.
 
 1. `regravity.exe` dosyasını açın. Yanlış klasör seçildiyse **Konumu değiştir** ile `Antigravity.exe` dosyasının bulunduğu klasörü seçin.
 2. **Dil** altında **Türkçe** seçin (yalnızca isteğe bağlı özellikleri istiyorsanız **English** olarak bırakın).
@@ -74,6 +74,14 @@ Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **Ku
 - **Mini kapsül, temizleme ve akıllı gizleme** — Çubuğu durumlara göre sayaçlar gösteren ince bir mini kapsüle daraltın, yeniden konumlandırmak için sürükleyin (yeniden boyutlandırma en yakın ekran kenarına sabit kalır) ve biten satırları tek tek kapatın veya tümünü bir kerede temizleyin. Çubuğu kapattığınızda, başka bir sohbet onay bekleyene, tamamlanana veya hata verene kadar gizli kalır.
 - **Yerleşik ayarlar çekmecesi** — Çubuktaki dişli simgesine tıklayarak **Opaklık** (%55–%100; panel kapalıyken üzerine gelindiğinde %100’e döner), **Her zaman üstte**, **Antigravity etkinken de göster** ve **Sesli uyarı** ayarlarını yapın.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu">
+  </a>
+  <br>
+  <sub>Açık temada (genişletilmiş kart ve mini kapsül) ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu.</sub>
+</p>
+
 ### Sıkıştırma sonrası bağlam kurtarma
 
 Regravity’de **Sıkıştırma sonrası bağlam kurtarma** anahtarını açtığınızda değişiklik hemen geçerli olur — **Değişiklikleri uygula** adımı veya Antigravity yeniden başlatması gerekmez:
@@ -90,6 +98,12 @@ Windows x64 için Antigravity 2.37.0 kurulumunda özelliği etkinleştirmek içi
 - **Özel OpenAI uyumlu servisler** — **Sağlayıcılar → Özel hizmetler** altında ad ve API taban URL’si girin, servis kimlik doğrulama gerektiriyorsa anahtar ekleyin (kimlik doğrulamasız servisler için boş bırakılabilir); **Chat Completions** (varsayılan) veya **Responses** seçin (Magpie gibi yerel ağ geçitleri `http://127.0.0.1:3425/v1` kullanabilir). **Modeller** altında model listesini çekin veya tam model ID’si ekleyin, servisler arasında model çiplerini seçin, toplu sohbet ve araç testi için **Seçilenleri test et**’e tıklayın ve bir kez uygulayın; **Model ayarları** ile görünen adları düzenleyin, tek bir modeli test edin veya bağlam penceresini ayarlayın (varsayılan 8.192 token). Orchestrator erişimiyle özel hizmet modellerini de ayrı olarak yürütücü seçebilir ve **Model ayarları**ndan bağlam penceresini doğrulayabilirsiniz.
 - **Bağımsız anahtarlar, Hızlı mod ve gizlilik** — ChatGPT ve her özel servis ayrı anahtara sahiptir. Yeni eklenen servis kapalı başlar ve ilk modeli seçildiğinde beklemede görünür; etkinleştirmek için **Uygula ve yeniden başlat**a tıklayın, bekleyen değişiklikleri atmak için **Değişiklikleri iptal et**i seçin. Kapatmak hesapları, anahtarları, seçimleri ve Orchestrator yürütücü ayarlarını koruyarak modelleri gizler. Desteklenen ChatGPT modellerinde adın yanındaki şimşek simgesi **Hızlı mod**u değiştirir (daha fazla abonelik kotası harcar; hesap ve modele göre kaydedilir). Uygulama genelinde kurulum yollarını, hesapları, servis URL’lerini, oturum kullanımını, oturumları ve günlükleri maskelemek için sol kenar çubuğunun altındaki **Hesap bilgilerini gizle** anahtarını kullanın.
 - **Veri yönlendirme, hesap değiştirme ve temizleme** — Abonelik veya özel servis kullanıldığında sohbet geçmişi, kod ve araç sonuçları ilgili hesap/anahtar ile OpenAI’a veya seçilen servise gönderilir. ChatGPT hesabı değiştirmek onay ister ve yeniden başlatmadan uygulanır (bekleyen araç sonuçları isteği yapan hesaba döner); Google hesabı değiştirmek ise **Değiştir ve yeniden başlat** ile yapılır. Devre dışı bırakma veya geri yükleme yerel kayıtları korur: ChatGPT bağlantısını kesmek için Regravity’den kaldırın. Kayıtlı bir Google hesabını kaldırmak yalnızca Regravity’deki yerel kopyayı siler; geçerli Google oturumunu sonlandırmak için Antigravity’de çıkış yapın.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="ULTRA, PRO ve FREE kademe rozetleri ile modele göre gruplanmış kota çubuklarını gösteren kayıtlı Google hesapları"></a>
+  <br>
+  <sub>Abonelik kademesi rozetleri ve model grubuna göre kota özetiyle kayıtlı Google hesapları (gizlilik maskesi etkin).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Hesap ayrıntıları gizlendiğinde sağlayıcı anahtarları"></a>
@@ -123,6 +137,13 @@ Her iki görünüm de doğrudan Regravity içinde yer alır ve yerel Antigravity
 
 - **Oturum kullanımı** — Yerel sohbet veritabanlarını tarayarak toplam token sayısını, önbellek isabet oranını, etkinlik ısı haritasını, günlük eğilimleri ve model ile çalışma alanına göre dağılımları özetler.
 - **Oturumlar** — Başlıklar, mesajlar ve kod genelinde tam metin arama; çalışma alanına göre filtreleme ve sıralama (en yeni, en eski, projeye göre gruplanmış, boyut, mesaj sayısı); katlanabilir düşünme blokları, daraltılmış ardışık araç adımları ve **Araçları göster** anahtarıyla sohbet okuyucu (kopyalama ve `.md` dışa aktarımında da geçerlidir); aranabilir notlarla mesaj veya tüm oturum yer imleri; ve Windows Geri Dönüşüm Kutusu’na tekli ya da toplu temizleme.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Token özeti, etkinlik ısı haritası ve günlük eğilimleri gösteren oturum kullanımı panosu"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Koyu temada yer imleri, düşünme bloğu ve araç çağrısı anahtarıyla yerel oturum arşivi"></a>
+  <br>
+  <sub>Oturum kullanımı panosu (açık tema) ve yerel oturum arşivi okuyucusu (koyu tema).</sub>
+</p>
 
 ## PowerShell
 

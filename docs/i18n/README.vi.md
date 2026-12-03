@@ -28,7 +28,7 @@
 
 ## Bắt đầu
 
-Chọn ngôn ngữ cho Regravity ở góc dưới bên trái thanh bên; ngay phía trên có công tắc **Ẩn thông tin tài khoản** để che thông tin nhạy cảm trên mọi màn hình khi chụp ảnh.
+Chọn ngôn ngữ cho Regravity ở góc dưới bên trái thanh bên; ngay phía trên có công tắc **Ẩn thông tin tài khoản** để che thông tin nhạy cảm trên mọi màn hình khi chụp ảnh, còn **Cài đặt** cho phép chuyển **Giao diện** giữa **Hệ thống**, **Sáng** và **Tối**.
 
 1. Mở `regravity.exe`. Nếu công cụ nhận nhầm vị trí, nhấn **Thay đổi vị trí** và chọn thư mục chứa `Antigravity.exe`.
 2. Trong **Ngôn ngữ**, chọn **Tiếng Việt** (hoặc giữ **English** nếu chỉ muốn dùng các tính năng bổ sung).
@@ -74,6 +74,14 @@ Bật **Thanh trạng thái nổi** trong mục **Tính năng** ở thanh bên t
 - **Thu gọn thành viên thuốc mini, dọn dẹp và tự ẩn thông minh** — Thu gọn thanh thành viên thuốc mini hiện số lượng theo từng trạng thái, kéo để di chuyển vị trí (khi thay đổi kích thước sẽ tự neo theo cạnh màn hình gần nhất) và ẩn từng hàng đã hoàn tất hoặc xóa tất cả cùng lúc. Khi đóng thanh, thanh sẽ ẩn đi cho đến khi có cuộc trò chuyện khác cần xác nhận, hoàn tất hoặc gặp lỗi.
 - **Ngăn cài đặt trực tiếp** — Nhấp vào biểu tượng bánh răng trên thanh để chỉnh **Độ mờ** (55%–100%, tự khôi phục 100% khi di chuột vào lúc đóng ngăn), **Luôn ở trên cùng**, **Hiện cả khi đang dùng Antigravity** và **Âm báo**.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp">
+  </a>
+  <br>
+  <sub>Thanh trạng thái nổi ở chế độ sáng (thẻ mở rộng và viên thuốc mini) và chế độ tối với ngăn cài đặt trực tiếp đang mở.</sub>
+</p>
+
 ### Khôi phục ngữ cảnh sau khi nén
 
 Bật hoặc tắt **Khôi phục ngữ cảnh sau khi nén** trong Regravity sẽ có hiệu lực ngay lập tức — không cần nhấn **Áp dụng thay đổi** hay khởi động lại Antigravity:
@@ -90,6 +98,12 @@ Mở **Tài khoản Google** hoặc **Nhà cung cấp và mô hình** ở thanh 
 - **Dịch vụ tùy chỉnh tương thích OpenAI** — Trong **Nhà cung cấp → Dịch vụ tùy chỉnh**, nhập tên và URL gốc API, chỉ nhập khóa API nếu dịch vụ yêu cầu xác thực (có thể để trống nếu không cần xác thực), chọn **Chat Completions** (mặc định) hoặc **Responses** (cổng cục bộ như Magpie hỗ trợ `http://127.0.0.1:3425/v1`). Lấy danh sách hoặc thêm ID mô hình thủ công, chọn nhiều mô hình, nhấn **Kiểm tra mục đã chọn** để kiểm tra hàng loạt trò chuyện và gọi công cụ rồi áp dụng một lần; trong **Cài đặt mô hình** có thể sửa tên hiển thị, kiểm tra từng mô hình hoặc đặt cửa sổ ngữ cảnh (mặc định 8.192 token nếu không khai báo). Nếu có quyền Orchestrator, bạn cũng có thể bật riêng tùy chọn dùng mô hình từ dịch vụ tùy chỉnh làm mô hình thực thi và kiểm tra cửa sổ ngữ cảnh trong **Cài đặt mô hình**.
 - **Công tắc độc lập, Chế độ nhanh và ẩn thông tin** — ChatGPT và từng dịch vụ tùy chỉnh có công tắc riêng. Dịch vụ mới mặc định tắt và chuyển sang trạng thái chờ sau khi chọn mô hình đầu tiên; nhấn **Áp dụng và khởi động lại** để kích hoạt, hoặc **Hủy thay đổi** để bỏ các thay đổi đang chờ. Tắt đi sẽ ẩn mô hình nhưng giữ lại tài khoản, khóa, lựa chọn và thiết lập mô hình thực thi Orchestrator. Với mô hình ChatGPT hỗ trợ, nhấn biểu tượng tia sét cạnh tên để bật/tắt **Chế độ nhanh** (tiêu tốn nhiều hạn mức gói đăng ký hơn; lưu theo tài khoản và mô hình, độc lập với mức suy luận). Dùng công tắc **Ẩn thông tin tài khoản** ở cuối thanh bên trái để che đường dẫn cài đặt, tài khoản, URL dịch vụ, mức dùng phiên, phiên trò chuyện và nhật ký trên toàn ứng dụng.
 - **Định tuyến dữ liệu, chuyển tài khoản và dọn dẹp** — Khi dùng mô hình thuê bao hoặc dịch vụ tùy chỉnh, lịch sử trò chuyện, mã liên quan và kết quả công cụ được gửi tới OpenAI hoặc dịch vụ đã chọn bằng tài khoản/khóa tương ứng. Chuyển tài khoản ChatGPT sẽ hỏi xác nhận và áp dụng ngay không cần khởi động lại (kết quả công cụ đang chạy vẫn trả về tài khoản đã yêu cầu), trong khi chuyển tài khoản Google dùng **Chuyển và khởi động lại**. Tắt tính năng hoặc khôi phục bản gốc vẫn giữ mục cục bộ: xóa ChatGPT trong Regravity để ngắt kết nối. Xóa tài khoản Google đã lưu sẽ xóa bản sao cục bộ trong Regravity; đăng xuất trong Antigravity để kết thúc phiên Google hiện tại.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Danh sách tài khoản Google đã lưu với huy hiệu gói ULTRA, PRO, FREE và thanh hạn mức theo nhóm mô hình"></a>
+  <br>
+  <sub>Tài khoản Google đã lưu kèm huy hiệu gói đăng ký và tổng quan hạn mức theo nhóm mô hình (đã bật ẩn thông tin tài khoản).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Công tắc nhà cung cấp khi đã ẩn thông tin tài khoản"></a>
@@ -123,6 +137,13 @@ Cả hai mục này đều tích hợp sẵn trong Regravity và đọc dữ li�
 
 - **Mức dùng phiên** — Quét cơ sở dữ liệu hội thoại cục bộ để tổng hợp tổng số token, tỷ lệ trúng bộ nhớ đệm, biểu đồ nhiệt hoạt động, xu hướng hằng ngày và phân tích theo mô hình lẫn không gian làm việc.
 - **Quản lý phiên** — Tìm kiếm toàn văn trên tiêu đề, tin nhắn và mã nguồn; lọc theo không gian làm việc và sắp xếp (gần đây nhất, cũ nhất, nhóm theo dự án, dung lượng, số tin nhắn); trình đọc hội thoại có khối suy nghĩ thu gọn được, tự gom các bước gọi công cụ liên tiếp và công tắc **Hiện công cụ** (cũng áp dụng khi sao chép hoặc xuất `.md`); đánh dấu từng tin nhắn hoặc cả phiên kèm ghi chú tìm kiếm được; và dọn dẹp từng phiên hoặc hàng loạt vào Thùng rác Windows.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Bảng điều khiển mức dùng phiên với tổng số token, biểu đồ nhiệt hoạt động và xu hướng hằng ngày"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Kho lưu trữ phiên cục bộ ở chế độ tối với dấu trang, khối suy nghĩ và công tắc hiện công cụ"></a>
+  <br>
+  <sub>Bảng điều khiển mức dùng phiên (chế độ sáng) và trình đọc quản lý phiên cục bộ (chế độ tối).</sub>
+</p>
 
 ## PowerShell
 

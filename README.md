@@ -42,7 +42,7 @@
 > [!TIP]
 > Chinese button labels in parentheses match the screenshot above.
 
-Choose the setup language at the bottom left of the sidebar; the **Hide account details** (`隐私打码`) switch right above it masks sensitive info across every view for screenshots.
+Choose the setup language at the bottom left of the sidebar; the **Hide account details** (`隐私打码`) switch right above it masks sensitive info across every view for screenshots, and **Settings** (`设置`) lets you switch **Appearance** (`外观主题`) between **System**, **Light**, and **Dark**.
 
 ### Apply settings
 
@@ -102,6 +102,14 @@ Enable **Floating status bar** (`悬浮状态条`) under **Features** (`功能�
 - **Compact pill, clear & smart hide** — Collapse the bar into a slim mini-pill with per-state counts, drag it to reposition (resizing stays anchored to the nearest screen edge), and dismiss finished rows individually or clear them all at once. Closing the bar keeps it hidden until another conversation needs approval, finishes, or fails.
 - **Inline settings drawer** — Click the gear icon on the bar to adjust **Opacity** (55%–100%, restoring to 100% on hover when closed), **Always on top**, **Show while focused**, and **Sound alert**.
 
+<p align="center">
+  <a href="./docs/images/floating-hud.webp">
+    <img src="./docs/images/floating-hud.webp" width="600" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer">
+  </a>
+  <br>
+  <sub>Floating status bar in light mode (expanded card &amp; mini-pill) and dark mode with the inline settings drawer open.</sub>
+</p>
+
 ### Context recovery after compaction
 
 Toggle **Context recovery after compaction** (`上下文压缩后自动恢复`) in Regravity to take effect immediately — no **Apply changes** step or Antigravity restart is required:
@@ -118,6 +126,12 @@ Open **Google accounts** (`Google 账号`) or **Providers and models** (`供应�
 - **Custom OpenAI-compatible services** — Under **Providers → Custom services**, enter a name and API base URL, plus an API key if the service requires authentication (leave the key blank for unauthenticated endpoints), then choose **Chat Completions** (default) or **Responses** (local gateways such as Magpie can use loopback URLs like `http://127.0.0.1:3425/v1`). Under **Models**, fetch the service's list or add an exact model ID, pick model chips across services, click **Test selected** to batch-test chat and tool calls, and apply once. Open **Model settings** to edit display names, test a single model, or override the context window (blank uses the provider's value, defaulting to 8,192 tokens). To also use custom service models as Orchestrator executors, enable **Allow custom service models as Orchestrator executors** before applying and confirm the context window in **Model settings** (requires Orchestrator access on your Google account).
 - **Independent switches, Fast mode & privacy** — ChatGPT and each custom service have separate switches. A newly added service starts off and shows as pending once its first model is selected; click **Apply and restart** to activate the changes, or **Cancel changes** to discard them. Turning a provider off hides its models while keeping accounts, keys, selections, and your prior Orchestrator executor settings. For supported ChatGPT models, click the lightning bolt beside the model name to toggle **Fast mode** (outline = off, solid = on; hover for advertised speed; uses more subscription allowance; saved per account and model, independent of thinking effort). Use **Hide account details** (`隐私打码`) at the bottom of the left sidebar to mask installation paths, accounts, service URLs, session usage, sessions, and logs across the app.
 - **Data routing, account switching & cleanup** — Using a subscription model or custom service sends conversation history, relevant code, and tool results to OpenAI or the selected endpoint under its own account/key. Switching a ChatGPT account prompts for confirmation and takes effect without restarting (pending tool results return to the requesting account), whereas switching a Google account uses **Switch and restart**. Disabling the feature or restoring Antigravity preserves local entries and authorizations: remove ChatGPT in Regravity to disconnect it. Removing a saved Google account deletes Regravity’s local copy. Sign out in Antigravity to end the current Google session.
+
+<p align="center">
+  <a href="./docs/images/google-accounts.webp"><img src="./docs/images/google-accounts.webp" width="580" alt="Saved Google accounts with ULTRA, PRO, and FREE tier badges and grouped model quota bars"></a>
+  <br>
+  <sub>Saved Google accounts with subscription tier badges and per-model-group quota overview (privacy mask enabled).</sub>
+</p>
 
 <p align="center">
   <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="49%" alt="Provider switches with account details hidden"></a>
@@ -151,6 +165,13 @@ Both views live directly inside Regravity and read local Antigravity data in rea
 
 - **Session usage** (`会话用量`) — Scans local conversation databases to summarize total tokens, cache hit rate, an activity heatmap, daily trends, and breakdowns by model and workspace.
 - **Sessions** (`会话管理`) — Full-text search across titles, messages, and code; workspace filtering and sorting (most recent, oldest, grouped by project, size, messages); conversation reader with collapsible thinking blocks, collapsed consecutive tool steps, and a **Show tools** toggle (also respected when copying or exporting `.md`); message and whole-session bookmarks with searchable notes; and single or batch cleanup to the Windows Recycle Bin.
+
+<p align="center">
+  <a href="./docs/images/session-usage.webp"><img src="./docs/images/session-usage.webp" width="49%" alt="Session usage dashboard with token summary, activity heatmap, and daily trend"></a>
+  <a href="./docs/images/sessions-archive.webp"><img src="./docs/images/sessions-archive.webp" width="49%" alt="Local sessions archive in dark mode with bookmarks, thinking block, and tool-call toggle"></a>
+  <br>
+  <sub>Session usage dashboard (light mode) and local sessions archive reader (dark mode).</sub>
+</p>
 
 ## Updates & CLI
 

@@ -17,7 +17,7 @@
 
 ## Első lépések
 
-1. Indítsa el a `regravity.exe` fájlt. A bal oldalsáv alján válassza a **Magyar** nyelvet a beállítóablakhoz; a közvetlenül fölötte lévő **Fiókadatok elrejtése** kapcsoló minden nézetben kitakarja az érzékeny adatokat képernyőképekhez.
+1. Indítsa el a `regravity.exe` fájlt. A bal oldalsáv alján válassza a **Magyar** nyelvet a beállítóablakhoz; a közvetlenül fölötte lévő **Fiókadatok elrejtése** kapcsoló minden nézetben kitakarja az érzékeny adatokat képernyőképekhez, a **Beállítások** részben pedig a **Megjelenés** opciót válthatja **Rendszer**, **Világos** és **Sötét** mód között.
 2. A **Nyelv** részben válassza a **Magyar** lehetőséget (vagy hagyja **English** nyelven). Nyissa meg a **Funkciók** menüpontot a bal oldalsávon, és igény szerint kapcsolja be a **Munkamenet-mutatók**, a **Gondolkodási szint csúszkája**, a **Lebegő állapotsor** vagy a **Kontextus-helyreállítás tömörítés után** funkciót. Ha a program helye hibás, a **Hely módosítása** gombbal válassza ki az `Antigravity.exe` fájlt tartalmazó mappát.
 3. Mentse a munkáját, zárja be az Antigravityt, majd kattintson a **Módosítások alkalmazása** gombra. Az Antigravity újraindulása után bezárhatja a Regravityt.
 
@@ -52,6 +52,14 @@ Kapcsolja be a **Lebegő állapotsor** funkciót a bal oldalsáv **Funkciók** r
 - **Mini kapszula, törlés és intelligens elrejtés** — Összecsukhatja az állapotsort vékony, állapotonkénti számlálókat mutató mini kapszulává, áthúzhatja bárhová (átméretezéskor a legközelebbi képernyőszélhez igazodva marad), és egyenként vagy egyszerre is eltüntetheti a befejezett sorokat. Bezárás után rejtve marad, amíg egy másik beszélgetés jóváhagyásra nem vár, be nem fejeződik vagy hibára nem fut.
 - **Beépített beállítási fiók** — A sáv fogaskerék ikonjára kattintva állíthatja be az **Átlátszóság** (55%–100%, becsukott fióknál egérrávitelre 100%-ra áll vissza), a **Mindig felül**, a **Megjelenítés aktív Antigravity mellett is** és a **Hangjelzés** opciókat.
 
+<p align="center">
+  <a href="../images/floating-hud.webp">
+    <img src="../images/floating-hud.webp" width="600" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal">
+  </a>
+  <br>
+  <sub>Lebegő állapotsor világos módban (kibontott kártya és mini kapszula) és sötét módban, nyitott beépített beállítási fiókkal.</sub>
+</p>
+
 ### Kontextus-helyreállítás tömörítés után
 
 A **Kontextus-helyreállítás tömörítés után** kapcsoló a Regravity ablakban azonnal életbe lép — nincs szükség a **Módosítások alkalmazása** gombra vagy az Antigravity újraindítására:
@@ -68,6 +76,12 @@ Nyissa meg a **Google-fiókok** vagy a **Szolgáltatók és modellek** részt a 
 - **Egyéni OpenAI-kompatibilis szolgáltatások** — A **Szolgáltatók → Egyéni szolgáltatások** részben adja meg a nevet és az API-alapcímet, API-kulcsot pedig csak akkor, ha a szolgáltatás hitelesítést igényel (hitelesítés nélküli szolgáltatásoknál üresen hagyható), majd válassza a **Chat Completions** (alapértelmezett) vagy a **Responses** protokollt (helyi átjárók, pl. Magpie: `http://127.0.0.1:3425/v1`). Töltse le a listát vagy adjon meg modellazonosítót; a **Modellbeállítások** alatt tesztelheti a szöveg/eszköz visszajelzést és megadhatja a kontextusablakot (alapértelmezés: 8 192 token). Orchestrator-hozzáféréssel külön engedélyezheti az egyéni szolgáltatások modelljeit is végrehajtóként, és ellenőrizheti a kontextusablakot a **Modellbeállítások** alatt.
 - **Külön kapcsolók, Gyors mód és adatvédelem** — A ChatGPT és minden egyéni szolgáltatás külön kapcsolóval rendelkezik. Az újonnan hozzáadott szolgáltatás alapértelmezésben ki van kapcsolva, és az első modell kiválasztásakor függőben lévőként jelenik meg: az **Alkalmazás és újraindítás** gombbal aktiválhatja, a **Módosítások elvetése** gombbal pedig elvetheti a függőben lévő módosításokat. Kikapcsoláskor a modellek elrejtésre kerülnek, a fiókok, kulcsok, kijelölések és az Orchestrator végrehajtói beállítások megmaradnak. Támogatott ChatGPT-modelleknél a név melletti villám ikon kapcsolja a **Gyors módot** (több előfizetési keretet használ; fiókonként és modellenként mentve, a gondolkodási szinttől függetlenül). A bal oldalsáv alján található **Fiókadatok elrejtése** kapcsolóval az egész alkalmazásban kitakarhatja a telepítési útvonalakat, a fiókokat, a szolgáltatás-URL-eket, a munkamenet-használatot, a munkameneteket és a naplókat.
 - **Adatirányítás, fiókváltás és törlés** — Előfizetéses vagy egyéni modellek használatakor az előzmények, releváns kód és eszközeredmények az adott fiókkal/kulccsal kerülnek az OpenAI-hoz vagy a megadott végponthoz. A ChatGPT-fiókváltás megerősítést kér és újraindítás nélkül lép életbe (a folyamatban lévő eszközeredmények a kérő fiókhoz térnek vissza), míg a Google-fiókváltás a **Váltás és újraindítás** gombbal történik. Kikapcsoláskor vagy visszaállításkor a helyi adatok megmaradnak: a ChatGPT leválasztásához távolítsa el a Regravityben; az alapértelmezett Google-fiók nem távolítható el, csak az inaktív további Google-profilok törölhetők a Regravityben, miután kijelentkezett az Antigravityben és másik profilra váltott.
+
+<p align="center">
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="580" alt="Mentett Google-fiókok ULTRA, PRO és FREE szintjelvényekkel és modellcsoportonkénti keretsávokkal"></a>
+  <br>
+  <sub>Mentett Google-fiókok előfizetési szintjelvényekkel és modellcsoportonkénti keretáttekintéssel (adatvédelmi kitakarással).</sub>
+</p>
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Szolgáltatók kapcsolói elrejtett fiókadatokkal"></a>
@@ -101,6 +115,13 @@ Mindkét nézet közvetlenül a Regravityben érhető el, és csak olvasási mó
 
 - **Munkamenet-használat** — Átvizsgálja a helyi beszélgetési adatbázisokat, és összegzi az összes tokent, a gyorsítótár-találati arányt, az aktivitási hőtérképet, a napi trendeket, valamint a modellek és munkaterületek szerinti bontást.
 - **Munkamenetek** — Teljes szöveges keresés címekben, üzenetekben és kódban; munkaterület szerinti szűrés és rendezés (legújabb, legrégebbi, projekt szerinti csoportosítás, méret, üzenetszám); beszélgetésolvasó összecsukható gondolkodási blokkokkal, összevont egymást követő eszközlépésekkel és **Eszközök mutatása** kapcsolóval (másoláskor és `.md` exportáláskor is érvényesül); kereshető jegyzetekkel ellátható üzenet- és teljes munkamenet-könyvjelzők; valamint egyedi vagy csoportos törlés a Windows Lomtárába.
+
+<p align="center">
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Munkamenet-használati áttekintés tokenösszesítéssel, aktivitási hőtérképpel és napi trenddel"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Helyi munkamenet-archívum sötét módban könyvjelzőkkel, gondolkodási blokkal és eszközhívás-kapcsolóval"></a>
+  <br>
+  <sub>Munkamenet-használati áttekintés (világos mód) és helyi munkamenet-archívum olvasója (sötét mód).</sub>
+</p>
 
 ## PowerShell
 
