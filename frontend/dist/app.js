@@ -53,7 +53,7 @@
     "开启": "On",
     "关闭": "Off",
     " · 思考强度滑块": " · Thinking effort slider: ",
-    " · 上下文压缩后自动恢复：": " · Context recovery after compaction: ",
+    " · 压缩防遗忘：": " · Post-compact memory aid: ",
     " · 强制退出": " · Force quit",
     "[完成] 已应用 ": "[Done] Applied ",
     "已应用": "Changes applied",
@@ -802,7 +802,7 @@
         currentStatus.CompactRehydrateRuntime = runtimeName;
       }
       renderRehydrateDetail(enabled, runtimeName);
-      appendLog('rehydrate-toggle', t('[操作] 应用 ') + t(' · 上下文压缩后自动恢复：') + (enabled ? t('开启') : t('关闭')));
+      appendLog('rehydrate-toggle', t('[操作] 应用 ') + t(' · 压缩防遗忘：') + (enabled ? t('开启') : t('关闭')));
     } catch (err) {
       elCompactRehydrate.checked = !desired;
       appendLog('rehydrate-error', t('[错误] ') + errorText(err));

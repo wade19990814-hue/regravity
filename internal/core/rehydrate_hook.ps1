@@ -18,6 +18,16 @@ function Emit-Empty {
     exit 0
 }
 
+function Test-EphemeralPath([string]$PathText) {
+    if (-not $PathText) { return $false }
+    return [regex]::IsMatch($PathText, '[\\/]\.gemini[\\/][^\\/]+[\\/]brain[\\/][^\\/]+[\\/](?:scratch|\.system_generated)(?:[\\/]|$)', 'IgnoreCase')
+}
+
+function Get-PathKey([string]$PathText) {
+    if (-not $PathText) { return '' }
+    return ($PathText -replace '\\', '/').ToLowerInvariant()
+}
+
 function Redact-Secrets([string]$Text) {
     if (-not $Text) { return '' }
     $out = [regex]::Replace($Text, '-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----', '[REDACTED_KEY]')
@@ -101,8 +111,8 @@ try {
             $m = [regex]::Match($raw, '<USER_REQUEST>\s*([\s\S]*?)\s*</USER_REQUEST>', 'IgnoreCase')
             $body = if ($m.Success) { $m.Groups[1].Value } else { $raw }
             $body = $body -replace '(?is)<ADDITIONAL_METADATA>.*?</ADDITIONAL_METADATA>' -replace '(?is)<USER_SETTINGS_CHANGE>.*?</USER_SETTINGS_CHANGE>'
-        $body = ((Redact-Secrets $body) -replace '\s+', ' ').Trim()
-            if ($body) { $prompts.Add($body) }
+            $body = ((Redact-Secrets $body) -replace '\s+', ' ').Trim()
+            if ($body -and $body -notmatch '^/compact$') { $prompts.Add($body) }
         } elseif ($obj.tool_calls) {
             foreach ($call in $obj.tool_calls) {
                 if ($writeTools -contains $call.name -and $call.args) {
@@ -110,7 +120,14 @@ try {
                         $val = $call.args.$k
                         if ($val) {
                             $clean = ([string]$val).Trim('"')
-                            if ($clean) { [void]$edited.Remove($clean); $edited.Add($clean) }
+                            if ($clean -and -not (Test-EphemeralPath $clean)) {
+                                $cleanKey = Get-PathKey $clean
+                                for ($ei = $edited.Count - 1; $ei -ge 0; $ei--) {
+                                    if ((Get-PathKey $edited[$ei]) -eq $cleanKey) { $edited.RemoveAt($ei) }
+                                }
+                                $edited.Add($clean)
+                                if ($edited.Count -gt 15) { $edited.RemoveAt(0) }
+                            }
                             break
                         }
                     }
@@ -128,11 +145,22 @@ try {
     if ($prompts.Count -gt 0) {
         $parts.Add('')
         $parts.Add('### User Requests')
-        $sel = @(if ($prompts.Count -le 8) { $prompts } else { $prompts[0]; $prompts[($prompts.Count - 7)..($prompts.Count - 1)] })
-        for ($j = 0; $j -lt $sel.Count; $j++) {
-            $t = $sel[$j]
+        $items = [Collections.Generic.List[object]]::new()
+        if ($prompts.Count -le 8) {
+            for ($j = 0; $j -lt $prompts.Count; $j++) {
+                $items.Add(@{ Label = "#$($j + 1)"; Text = $prompts[$j] })
+            }
+        } else {
+            $items.Add(@{ Label = 'Initial'; Text = $prompts[0] })
+            $startIdx = $prompts.Count - 7
+            for ($j = $startIdx; $j -lt $prompts.Count; $j++) {
+                $items.Add(@{ Label = "#$($j + 1)"; Text = $prompts[$j] })
+            }
+        }
+        foreach ($entry in $items) {
+            $t = [string]$entry.Text
             if ($t.Length -gt 360) { $t = $t.Substring(0, 359) + '…' }
-            $parts.Add("- (#$($j + 1)) $t")
+            $parts.Add("- ($($entry.Label)) $t")
         }
     }
     if ($edited.Count -gt 0) {

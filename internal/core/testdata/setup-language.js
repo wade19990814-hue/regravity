@@ -57,7 +57,7 @@ verify(async () => {
       for (const [id, key] of [
         ['sessionMetrics', 'Session metrics'],
         ['effortSlider', 'Thinking effort slider'],
-        ['compactRehydrate', 'Context recovery'],
+        ['compactRehydrate', 'Post-compact memory aid'],
       ]) {
         const control = byId(id);
         check('localized switch ' + key, control.labels[0].querySelector('[data-en]').textContent, setupMessages[option.value][key]);

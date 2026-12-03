@@ -16,6 +16,8 @@ export function GetCompactRehydrate():Promise<core.RehydrateStatus>;
 
 export function GetDiagnostics():Promise<string>;
 
+export function GetGoogleAccountQuotas(arg1:string,arg2:string,arg3:boolean):Promise<Record<string, any>>;
+
 export function GetLocales():Promise<Array<core.LocaleInfo>>;
 
 export function GetLogs():Promise<Array<string>>;

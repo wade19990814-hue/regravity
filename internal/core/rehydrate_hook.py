@@ -73,12 +73,30 @@ def resolve_transcript(payload):
     return None
 
 
+EPHEMERAL_PATH_RE = re.compile(
+    r"[\\/]\.gemini[\\/][^\\/]+[\\/]brain[\\/][^\\/]+[\\/](?:scratch|\.system_generated)(?:[\\/]|$)",
+    re.IGNORECASE,
+)
+
+
+def is_ephemeral_path(p):
+    return isinstance(p, str) and bool(EPHEMERAL_PATH_RE.search(p))
+
+
+def path_key(p):
+    norm = str(p or "").replace("\\", "/")
+    return norm.lower() if os.name == "nt" else norm
+
+
 def clean_prompt(raw):
     m = re.search(r"<USER_REQUEST>\s*([\s\S]*?)\s*</USER_REQUEST>", raw, re.IGNORECASE)
     body = m.group(1) if m else raw
     body = re.sub(r"<ADDITIONAL_METADATA>[\s\S]*?</ADDITIONAL_METADATA>", "", body, flags=re.IGNORECASE)
     body = re.sub(r"<USER_SETTINGS_CHANGE>[\s\S]*?</USER_SETTINGS_CHANGE>", "", body, flags=re.IGNORECASE)
-    return re.sub(r"\s+", " ", redact(body)).strip()
+    cleaned = re.sub(r"\s+", " ", redact(body)).strip()
+    if re.match(r"^/compact$", cleaned, re.IGNORECASE):
+        return ""
+    return cleaned
 
 
 def parse_args(raw_args):
@@ -96,11 +114,14 @@ def parse_args(raw_args):
     return out
 
 
-def push_recent(items, val, limit):
+def push_recent(items, val, limit, key_fn=None):
     if not val:
         return
-    if val in items:
-        items.remove(val)
+    target_key = key_fn(val) if key_fn else val
+    for i, existing in enumerate(items):
+        if (key_fn(existing) if key_fn else existing) == target_key:
+            items.pop(i)
+            break
     items.append(val)
     if len(items) > limit:
         items.pop(0)
@@ -201,16 +222,16 @@ def main():
                     if isinstance(val, str) and val.strip():
                         target = val.strip()
                         break
-                if target:
+                if target and not is_ephemeral_path(target):
                     if name in WRITE_TOOLS:
-                        push_recent(edited, target, 15)
+                        push_recent(edited, target, 15, path_key)
                     elif name in READ_TOOLS:
-                        push_recent(inspected, target, 12)
+                        push_recent(inspected, target, 12, path_key)
                 if name == "run_command":
                     summary = str(args.get("toolSummary") or args.get("CommandLine") or "").strip()
                     if summary:
                         push_recent(actions, f"run_command: {summary}", 8)
-                elif name in WRITE_TOOLS and target:
+                elif name in WRITE_TOOLS and target and not is_ephemeral_path(target):
                     push_recent(actions, f"{name}: {target}", 8)
 
     save_state(state_path, {"lastFingerprint": fp, "updatedAt": now_iso})
@@ -223,16 +244,22 @@ def main():
         "Context compaction occurred earlier in this conversation. Here is a redacted summary of prior user goals and active files:",
     ]
     if prompts:
-        selected = prompts if len(prompts) <= 8 else [prompts[0]] + prompts[-7:]
+        if len(prompts) <= 8:
+            selected = [(f"#{i + 1}", item) for i, item in enumerate(prompts)]
+        else:
+            start_num = len(prompts) - 6
+            selected = [("Initial", prompts[0])] + [
+                (f"#{start_num + i}", item) for i, item in enumerate(prompts[-7:])
+            ]
         lines_out = []
-        for idx, item in enumerate(selected):
-            tag = "Initial" if idx == 0 and len(prompts) > 8 else f"#{idx + 1}"
+        for tag, item in selected:
             text = item if len(item) <= 360 else item[:359].rstrip() + "…"
             lines_out.append(f"- ({tag}) {text}")
         sections.extend(["", "### User Requests"] + lines_out)
     if edited:
         sections.extend(["", "### Recently Modified Files"] + [f"- {redact(p)}" for p in edited])
-    readonly = [p for p in inspected if p not in edited]
+    edited_keys = {path_key(p) for p in edited}
+    readonly = [p for p in inspected if path_key(p) not in edited_keys]
     if readonly:
         sections.extend(["", "### Recently Inspected Files"] + [f"- {redact(p)}" for p in readonly])
     if actions:

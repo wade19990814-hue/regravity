@@ -69,6 +69,16 @@ func (a *App) ModelAccountAction(expected, action, value string) (map[string]any
 	return result, err
 }
 
+// GetGoogleAccountQuotas returns cached or freshly queried quota summaries for
+// saved Google accounts. Pass an empty accountID to query all saved accounts.
+func (a *App) GetGoogleAccountQuotas(expected, accountID string, forceRefresh bool) (map[string]any, error) {
+	dir := a.currentDir()
+	if dir == "" || !strings.EqualFold(filepath.Clean(dir), filepath.Clean(expected)) {
+		return nil, accountError("installation_changed", "所选安装目录已更改。", "")
+	}
+	return getGoogleAccountQuotas(a.ctx, dir, accountID, forceRefresh)
+}
+
 func providerDirectory(dir string) (string, error) {
 	hash := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(dir))))
 	root, err := os.UserCacheDir()

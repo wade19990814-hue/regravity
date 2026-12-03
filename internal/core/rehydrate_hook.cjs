@@ -88,7 +88,19 @@ function cleanUserPrompt(raw) {
     body = body.replace(/<ADDITIONAL_METADATA>[\s\S]*?<\/ADDITIONAL_METADATA>/gi, '');
     body = body.replace(/<USER_SETTINGS_CHANGE>[\s\S]*?<\/USER_SETTINGS_CHANGE>/gi, '');
     body = body.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (/^\/compact$/i.test(body)) return '';
     return redactSecrets(body);
+}
+
+const EPHEMERAL_PATH_RE = /[\\/]\.gemini[\\/][^\\/]+[\\/]brain[\\/][^\\/]+[\\/](?:scratch|\.system_generated)(?:[\\/]|$)/i;
+
+function isEphemeralPath(filePath) {
+    return typeof filePath === 'string' && EPHEMERAL_PATH_RE.test(filePath);
+}
+
+function pathKey(filePath) {
+    const normalized = String(filePath || '').replace(/\\/g, '/');
+    return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
 }
 
 function truncateText(text, limit) {
@@ -108,9 +120,10 @@ function parseToolArgs(rawArgs) {
     return out;
 }
 
-function pushUniqueRecency(list, value, maxItems) {
+function pushUniqueRecency(list, value, maxItems, keyFn) {
     if (!value) return;
-    const idx = list.indexOf(value);
+    const targetKey = keyFn ? keyFn(value) : value;
+    const idx = list.findIndex(item => (keyFn ? keyFn(item) : item) === targetKey);
     if (idx !== -1) list.splice(idx, 1);
     list.push(value);
     if (list.length > maxItems) list.shift();
@@ -137,12 +150,15 @@ function buildRecoveryMarkdown(prompts, editedFiles, readFiles, actions) {
 
     if (prompts.length) {
         const selected = prompts.length <= 8
-            ? prompts
-            : [prompts[0], ...prompts.slice(-7)];
-        const lines = selected.map((item, idx) => {
-            const label = idx === 0 && prompts.length > 8 ? 'Initial' : '#' + (idx + 1);
-            return `- (${label}) ${truncateText(item.replace(/\s+/g, ' '), 360)}`;
-        });
+            ? prompts.map((item, idx) => ({ label: '#' + (idx + 1), text: item }))
+            : [
+                { label: 'Initial', text: prompts[0] },
+                ...prompts.slice(-7).map((item, idx) => ({
+                    label: '#' + (prompts.length - 6 + idx),
+                    text: item,
+                })),
+            ];
+        const lines = selected.map(({ label, text }) => `- (${label}) ${truncateText(text.replace(/\s+/g, ' '), 360)}`);
         sections.push('', '### User Requests', ...lines);
     }
 
@@ -150,7 +166,8 @@ function buildRecoveryMarkdown(prompts, editedFiles, readFiles, actions) {
         sections.push('', '### Recently Modified Files', ...editedFiles.map(p => '- ' + redactSecrets(p)));
     }
 
-    const readOnly = readFiles.filter(p => !editedFiles.includes(p));
+    const editedKeys = new Set(editedFiles.map(pathKey));
+    const readOnly = readFiles.filter(p => !editedKeys.has(pathKey(p)));
     if (readOnly.length) {
         sections.push('', '### Recently Inspected Files', ...readOnly.map(p => '- ' + redactSecrets(p)));
     }
@@ -283,16 +300,16 @@ function main() {
                         break;
                     }
                 }
-                if (targetPath) {
-                    if (WRITE_TOOLS.has(name)) pushUniqueRecency(editedFiles, targetPath, 15);
-                    else if (READ_TOOLS.has(name)) pushUniqueRecency(readFiles, targetPath, 12);
+                if (targetPath && !isEphemeralPath(targetPath)) {
+                    if (WRITE_TOOLS.has(name)) pushUniqueRecency(editedFiles, targetPath, 15, pathKey);
+                    else if (READ_TOOLS.has(name)) pushUniqueRecency(readFiles, targetPath, 12, pathKey);
                 }
                 if (name === 'run_command') {
                     const summary = typeof args.toolSummary === 'string' && args.toolSummary.trim()
                         ? args.toolSummary.trim()
                         : (typeof args.CommandLine === 'string' ? args.CommandLine.trim() : '');
                     if (summary) pushUniqueRecency(actions, `run_command: ${summary}`, 8);
-                } else if (WRITE_TOOLS.has(name) && targetPath) {
+                } else if (WRITE_TOOLS.has(name) && targetPath && !isEphemeralPath(targetPath)) {
                     pushUniqueRecency(actions, `${name}: ${targetPath}`, 8);
                 }
             }

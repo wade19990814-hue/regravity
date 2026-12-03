@@ -321,6 +321,52 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			if len(coldRes) != 0 {
 				t.Fatalf("expected cold-start guard to skip old compaction, got %v", coldRes)
 			}
+
+			// Case 4: Filters bare /compact, preserves true turn numbers when >8 prompts,
+			// excludes brain/scratch & .system_generated paths, and deduplicates Windows path variants.
+			filterDir := filepath.Join(dir, "filter")
+			_ = os.MkdirAll(filterDir, 0o755)
+			filterTr := filepath.Join(filterDir, "transcript.jsonl")
+			filterLines := []string{
+				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>Initial goal</USER_REQUEST>"}`,
+				`{"step_index":1,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 2</USER_REQUEST>"}`,
+				`{"step_index":2,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 3</USER_REQUEST>"}`,
+				`{"step_index":3,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 4</USER_REQUEST>"}`,
+				`{"step_index":4,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 5</USER_REQUEST>"}`,
+				`{"step_index":5,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 6</USER_REQUEST>"}`,
+				`{"step_index":6,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 7</USER_REQUEST>"}`,
+				`{"step_index":7,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 8</USER_REQUEST>"}`,
+				`{"step_index":8,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 9</USER_REQUEST>"}`,
+				`{"step_index":9,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 10</USER_REQUEST>"}`,
+				`{"step_index":10,"type":"USER_INPUT","content":"<USER_REQUEST>/compact</USER_REQUEST>"}`,
+				`{"step_index":11,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\scratch\\\\temp.mjs\""}},{"name":"read_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\.system_generated\\\\logs\\\\transcript.jsonl\""}},{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\implementation_plan.md\""}},{"name":"read_file","args":{"Path":"\"d:\\\\repo\\\\App.go\""}},{"name":"edit_file","args":{"Path":"\"D:/repo/app.go\""}}]}`,
+				`{"step_index":12,"type":"CHECKPOINT","created_at":"2026-12-03T01:25:00Z"}`,
+			}
+			_ = os.WriteFile(filterTr, []byte(strings.Join(filterLines, "\n")+"\n"), 0o600)
+			filterRes := runHookCommand(t, tc.runtime, scriptPath, map[string]any{"transcriptPath": filterTr})
+			fSteps, ok := filterRes["injectSteps"].([]any)
+			if !ok || len(fSteps) != 1 {
+				t.Fatalf("expected 1 injected step in filter case, got %v", filterRes)
+			}
+			fMsg := fSteps[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			if strings.Contains(fMsg, "/compact") {
+				t.Fatalf("bare /compact command should be excluded: %s", fMsg)
+			}
+			if !strings.Contains(fMsg, "- (Initial) Initial goal") || !strings.Contains(fMsg, "- (#4) Turn 4") || !strings.Contains(fMsg, "- (#10) Turn 10") {
+				t.Fatalf("expected Initial and true turn numbers (#4..#10), got: %s", fMsg)
+			}
+			if strings.Contains(fMsg, "(#2) Turn 4") {
+				t.Fatalf("turn numbers should not be renumbered from #2: %s", fMsg)
+			}
+			if strings.Contains(fMsg, "scratch\\temp.mjs") || strings.Contains(fMsg, ".system_generated") {
+				t.Fatalf("ephemeral scratch/.system_generated paths should be excluded: %s", fMsg)
+			}
+			if !strings.Contains(fMsg, "implementation_plan.md") {
+				t.Fatalf("persistent brain artifact should be kept: %s", fMsg)
+			}
+			if strings.Contains(fMsg, "### Recently Inspected Files") {
+				t.Fatalf("read path matching edited path case/slash-insensitively should be deduplicated out of inspected list: %s", fMsg)
+			}
 		})
 	}
 }

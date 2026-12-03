@@ -8,6 +8,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   let customDraft = null, executorDraft = null, customExecutorDraft = null, editingService;
   const providerChanges = new Map();
   const serviceTestRuns = new Map();
+  const googleQuotas = new Map();
+  const googleQuotaLoading = new Set();
+  let googleQuotaSeq = 0;
+  let googleQuotaInitializedFor = '';
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
   const needsUpdate = () => state && !state.offline && (!state.instanceId || !state.canRemoveSelectedService || !Array.isArray(state.disabledProviders) || typeof state.catalogueError !== 'string' ||
@@ -138,12 +142,185 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     row.append(line);
     return row;
   }
+  function formatQuotaCountdown(resetTime) {
+    if (!resetTime) return '—';
+    const ms = Date.parse(resetTime) - Date.now();
+    if (!Number.isFinite(ms) || ms <= 0) return label('即将重置', 'Resetting soon');
+    const totalMin = Math.ceil(ms / 60000);
+    const days = Math.floor(totalMin / 1440);
+    const hours = Math.floor((totalMin % 1440) / 60);
+    const mins = totalMin % 60;
+    if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+    if (hours > 0) return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+    return `${Math.max(1, mins)}m`;
+  }
+  function formatQuotaTime(unixSec) {
+    if (!unixSec) return '';
+    const d = new Date(unixSec * 1000);
+    if (Number.isNaN(d.getTime())) return '';
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+  function quotaLevel(pct) {
+    if (pct >= 50) return 'ok';
+    if (pct >= 20) return 'warn';
+    return 'danger';
+  }
+  async function loadGoogleQuotas(accountID = '', forceRefresh = false) {
+    const fn = backend()?.GetGoogleAccountQuotas;
+    const dir = status()?.AppDir;
+    if (!fn || !dir || !online() || !googleManaged()) return;
+    const savedIds = (state?.google || []).filter(a => a.saved).map(a => a.id);
+    const targetIds = accountID ? [accountID] : savedIds;
+    if (!targetIds.length) return;
+    const seq = ++googleQuotaSeq;
+    for (const id of targetIds) googleQuotaLoading.add(id);
+    drawGoogleAccounts();
+    try {
+      const res = await fn(dir, accountID, forceRefresh);
+      if (seq !== googleQuotaSeq && !accountID) return;
+      const quotas = res?.quotas || {};
+      for (const [id, data] of Object.entries(quotas)) {
+        if (data && typeof data === 'object') googleQuotas.set(id, data);
+      }
+    } catch {
+      // Per-card errors are reported inside each quota snapshot; avoid clobbering status notice.
+    } finally {
+      for (const id of targetIds) googleQuotaLoading.delete(id);
+      if (visible() && online()) drawGoogleAccounts();
+    }
+  }
+  function buildQuotaCol(title, win, weeklyExhausted) {
+    const col = element('div', 'quota-col');
+    col.append(element('div', 'quota-col-label', title));
+    const valRow = element('div', 'quota-col-values');
+    if (weeklyExhausted) {
+      valRow.append(
+        element('span', 'quota-col-pct is-muted', '—'),
+        element('span', 'quota-col-reset is-exhausted-text', label('周额度已用尽', 'Weekly limit reached')),
+      );
+      const track = element('div', 'quota-col-bar');
+      col.append(valRow, track);
+      return col;
+    }
+    const pct = Math.max(0, Math.min(100, Number(win.percentage ?? 0)));
+    const level = quotaLevel(pct);
+    valRow.append(
+      element('span', 'quota-col-pct level-' + level, pct + '%'),
+      element('span', 'quota-col-reset', formatQuotaCountdown(win.resetTime)),
+    );
+    const track = element('div', 'quota-col-bar');
+    const fill = element('div', 'quota-col-fill level-' + level);
+    fill.style.width = pct + '%';
+    track.append(fill);
+    col.append(valRow, track);
+    return col;
+  }
+  function googleAccountCard(account) {
+    const profile = account.id === 'desktop' ? label('默认 Google 账号','Default Google account') : account.label;
+    const identity = account.identity;
+    const googleIndex = Math.max(0, state.google.findIndex(row => row.id === account.id));
+    const name = privacy.checked ? 'Google · ' + (googleIndex + 1) : identity?.email || identity?.name || profile;
+    const quota = account.saved ? googleQuotas.get(account.id) : null;
+    const loading = account.saved && googleQuotaLoading.has(account.id);
+
+    const row = element('li', 'account-row google-row' + (account.active ? ' is-active' : ''));
+    const line = element('div', 'account-line');
+    const avatar = element('span', 'account-avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const who = element('div', 'account-identity');
+    const titleLine = element('div', 'google-title-line');
+    titleLine.append(element('bdi', 'account-name', name));
+    if (quota?.tier) {
+      titleLine.append(element('span', 'tier-tag', quota.tier));
+    }
+    who.append(titleLine);
+    if (account.active && !account.saved) {
+      who.append(element('span', 'account-detail', label('未保存','Not saved')));
+    } else if (quota?.updatedAt) {
+      const ts = formatQuotaTime(quota.updatedAt);
+      who.append(element('span', 'account-detail', (quota.stale ? label('缓存 · ', 'Cached · ') : label('更新于 ', 'Updated ')) + ts));
+    }
+
+    const actions = element('div', 'account-actions');
+    if (account.active) actions.append(element('span', 'current-mark', label('当前使用','In use')));
+    if (account.saved && !state.googleRecovery) {
+      if (!account.active) {
+        const sw = actionButton(label('切换并重启','Switch and restart'), () =>
+          confirmAccount('google-switch', account.id, label('切换并重启','Switch and restart'),
+            name + ' · ' + label('Antigravity 将重启以登录。所有 Google 账号共用本地项目和对话记录。','Antigravity will restart to sign in. All Google accounts use the same local projects and conversation history.'),
+            label('切换并重启','Switch and restart')));
+        sw.className = 'btn-sm btn-outline';
+        actions.append(sw);
+      }
+      if (backend()?.GetGoogleAccountQuotas) {
+        const refBtn = element('button', 'quota-refresh-btn' + (loading ? ' is-spinning' : ''));
+        refBtn.type = 'button';
+        refBtn.disabled = loading || busy;
+        refBtn.title = label('刷新额度', 'Refresh quota');
+        refBtn.setAttribute('aria-label', refBtn.title);
+        refBtn.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.2 10a6.2 6.2 0 1 1-1.8-4.4"/><polyline points="14.5 2.8 14.5 5.8 11.5 5.8"/></svg>';
+        refBtn.onclick = () => loadGoogleQuotas(account.id, true);
+        actions.append(refBtn);
+      }
+      const remove = actionButton(label('移除','Remove'), () =>
+        confirmAccount('google-remove', account.id,
+          label('移除 Google 账号','Remove Google account'),
+          name + ' · ' + label('仅从 Regravity 中移除此账号的本地保存记录，不会退出 Antigravity 当前登录。',
+            'Removes this account from Regravity only. Antigravity will stay signed in.'),
+          label('移除','Remove')));
+      remove.classList.add('danger-action');
+      actions.append(remove);
+    }
+    line.append(avatar, who, actions);
+    row.append(line);
+
+    if (account.saved && backend()?.GetGoogleAccountQuotas) {
+      const windows = Array.isArray(quota?.windows) ? quota.windows : [];
+      if (windows.length) {
+        const byId = new Map(windows.map(w => [w.id, w]));
+        const strip = element('div', 'google-quota-strip');
+        const weeklySuffix = label('周', 'Weekly');
+        const geminiWeekly = byId.get('gemini:weekly');
+        const claudeWeekly = byId.get('claude:weekly');
+        const geminiWeeklyOut = !!(geminiWeekly && (geminiWeekly.exhausted || geminiWeekly.percentage === 0));
+        const claudeWeeklyOut = !!(claudeWeekly && (claudeWeekly.exhausted || claudeWeekly.percentage === 0));
+        const slots = [
+          ['gemini:5h', 'Gemini · 5h', geminiWeeklyOut],
+          ['gemini:weekly', 'Gemini · ' + weeklySuffix, false],
+          ['claude:5h', 'Claude · 5h', claudeWeeklyOut],
+          ['claude:weekly', 'Claude · ' + weeklySuffix, false],
+        ];
+        if (byId.has('carbon:weekly')) {
+          slots.push(['carbon:weekly', 'Carbon · ' + weeklySuffix, false]);
+        }
+        for (const [id, title, parentExhausted] of slots) {
+          const w = byId.get(id);
+          if (w) strip.append(buildQuotaCol(title, w, parentExhausted));
+        }
+        if (strip.children.length) row.append(strip);
+      } else if (loading) {
+        row.append(element('div', 'google-quota-note', label('正在查询额度…', 'Loading quota…')));
+      } else if (quota?.needsLogin) {
+        row.append(element('div', 'google-quota-note is-warn', label('登录已过期，请重新登录此账号后保存。', 'Sign-in expired. Re-sign in and save this account.')));
+      } else if (quota?.forbidden) {
+        row.append(element('div', 'google-quota-note is-warn', label('该账号暂无 Antigravity 访问权限。', 'This account has no Antigravity access.')));
+      } else if (quota?.error) {
+        row.append(element('div', 'google-quota-note is-warn', label('暂时无法获取额度，请点击刷新重试。', 'Could not fetch quota. Click refresh to retry.')));
+      }
+    }
+    return row;
+  }
   function drawGoogleAccounts() {
     const pending = state.googleRecovery;
     hide(el('googleAdd'), !googleManaged() || state.googleIdentityState !== 'signed-in' || !!pending);
     hide(el('googleCreate'), !googleManaged() || !state.canSaveGoogleAccount || !!pending);
+    const listEl = el('googleAccounts');
     if (googleManaged()) {
-      const rows = (state.google || []).map(account => accountRow(account, true));
+      const hasAccounts = (state.google || []).length > 0;
+      listEl.classList.toggle('google-account-stack', hasAccounts);
+      const rows = (state.google || []).map(account => googleAccountCard(account));
       if (!rows.length) rows.push(element('li', 'empty-row', state.googleIdentityState === 'signed-out'
         ? label('Antigravity 当前未登录 Google 账号。请在 Antigravity 中登录。','Antigravity is signed out. Sign in to a Google account in Antigravity.')
         : label('暂无登录信息','Account information unavailable')));
@@ -152,12 +329,18 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           label('Antigravity 当前未登录 Google 账号。可切换到下方已保存账号，或在 Antigravity 中登录。',
             'Antigravity is signed out. Switch to a saved account below, or sign in inside Antigravity.')));
       }
-      el('googleAccounts').replaceChildren(...rows);
+      listEl.replaceChildren(...rows);
+      const savedKey = (status()?.AppDir || '') + '|' + (state.google || []).filter(a => a.saved).map(a => a.id).join(',');
+      if (mode === 'google' && savedKey !== googleQuotaInitializedFor && (state.google || []).some(a => a.saved)) {
+        googleQuotaInitializedFor = savedKey;
+        loadGoogleQuotas('', false);
+      }
       return;
     }
+    listEl.classList.remove('google-account-stack');
     const list = (state.google || []).filter(account => account.id === 'desktop' || account.active);
     const shown = list.length ? [list.find(account => account.id === 'desktop') || list[0]] : [];
-    el('googleAccounts').replaceChildren(...shown.map(account => accountRow({ ...account, active: true }, true)));
+    listEl.replaceChildren(...shown.map(account => accountRow({ ...account, active: true }, true)));
   }
   function hasSelectedModel(service, selection) {
     return service.models.some(model => selection ? selection.has(model.id) : state.selectedCustom.includes(model.id));
@@ -1064,8 +1247,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       panel.dataset.mode = mode;
       el('openModels').setAttribute('aria-expanded', String(mode === 'providers'));
       el('navGoogle').setAttribute('aria-expanded', String(mode === 'google'));
-      if (mode === 'google') view('accounts', true);
-      else if (resetDrafts && online()) { drawAccounts(); drawModels(); }
+      if (mode === 'google') {
+        view('accounts', true);
+        if (online() && googleManaged()) drawGoogleAccounts();
+      } else if (resetDrafts && online()) { drawAccounts(); drawModels(); }
       controls();
       el('modelsTitle').focus();
       return;
@@ -1094,7 +1279,12 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
 
   el('goToModelsTab').onclick = () => { el('modelsTab').focus(); view('models', true); };
   for (const [id, action] of [['modelEnable','enable'], ['modelDisable','disable'], ['modelLaunch','launch'],
-    ['modelRefresh','status'], ['modelList','list']]) el(id).onclick = () => run(action);
+    ['modelList','list']]) el(id).onclick = () => run(action);
+  el('modelRefresh').onclick = () => {
+    run('status').then(() => {
+      if (mode === 'google' && visible() && online() && googleManaged()) loadGoogleQuotas('', true);
+    });
+  };
   for (const name of ['accounts','models']) {
     const button = el(name + 'Tab');
     button.onclick = () => view(name, true);
