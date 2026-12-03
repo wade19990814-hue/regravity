@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Ikona Regravity">
   <h1>Regravity</h1>
-  <p>Přenosný nástroj pro Windows pro <strong>Google Antigravity</strong>: 18 překladových balíčků, metriky relace a kvóty, posuvník úrovně uvažování, přepínání účtů Google a modely ChatGPT či služby kompatibilní s OpenAI. Nastavení podporuje 19 jazyků.</p>
+  <p>Přenosný nástroj pro Windows pro <strong>Google Antigravity</strong>: 18 překladových balíčků, metriky relace a kvóty, posuvník úrovně uvažování, plovoucí stavový řádek, přehled využití a správa lokálních relací, přepínání účtů Google a modely ChatGPT či služby kompatibilní s OpenAI. Nastavení podporuje 19 jazyků.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Stáhnout stabilní verzi pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Vydání na GitHubu"></a>
@@ -17,8 +17,8 @@
 
 ## Začínáme
 
-1. Spusťte `regravity.exe` a v horní nabídce vyberte **Čeština**. Tím změníte jazyk nastavení Regravity.
-2. V části **Jazyk Antigravity** vyberte **Čeština**. Podle potřeby zapněte **Metriky relace** a **Posuvník úrovně uvažování**. Pokud cesta nesouhlasí, klikněte na **Změnit umístění** a vyberte složku s `Antigravity.exe`.
+1. Spusťte `regravity.exe`. V levém dolním rohu postranního panelu vyberte **Čeština** jako jazyk okna nastavení; přepínač **Skrýt údaje o účtech** hned nad ním skryje citlivé údaje napříč všemi pohledy pro snímky obrazovky.
+2. V části **Jazyk** vyberte **Čeština** (nebo ponechte **English**). V levém postranním panelu otevřete **Funkce** a podle potřeby zapněte **Metriky relace**, **Posuvník úrovně uvažování**, **Plovoucí stavový řádek** nebo **Obnovení kontextu po komprimaci**. Pokud cesta nesouhlasí, klikněte na **Změnit umístění** a vyberte složku s `Antigravity.exe`.
 3. Uložte práci, zavřete Antigravity a klikněte na **Použít změny**. Jakmile se Antigravity znovu spustí, můžete Regravity zavřít.
 
 > [!WARNING]
@@ -39,10 +39,18 @@ Pokud model nabízí více úrovní uvažování, objeví se v nabídce modelu p
 ## Aktualizace a obnovení
 
 - Pokud aktualizace Regravity mění překlady nebo doplňkové funkce, klikněte na **Použít znovu**, aby se změny projevily. Pokud aktualizace Antigravity přepíše překlad, ověřte kompatibilitu a změny znovu použijte.
-- Modrá tečka u nabídky **···** upozorňuje na aktualizaci. V nabídce ji můžete vyhledat ručně. Automatické kontroly lze vypnout v okně **O aplikaci**. Pokud aktualizace v aplikaci není dostupná, stáhněte [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), ukončete Regravity a nahraďte starý spustitelný soubor. Nastavení zůstane zachováno.
-- Chcete-li obnovit původní oficiální verzi, zavřete Antigravity a vyberte **··· → Obnovit původní verzi**.
+- Modrá tečka u položky **Nastavení** v levém postranním panelu upozorňuje na nové vydání — otevřete ji pro zobrazení poznámek k vydání a přímou aktualizaci. Automatické kontroly lze přepínat v **Nastavení** a ruční tlačítko **Zkontrolovat aktualizace** je vždy k dispozici. Pokud aktualizace v aplikaci není dostupná, stáhněte [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), ukončete Regravity a nahraďte starý spustitelný soubor. Nastavení zůstane zachováno.
+- Chcete-li obnovit původní oficiální verzi, zavřete Antigravity, v levém postranním panelu otevřete **Nastavení**, klikněte na **Obnovit původní verzi** a potvrďte.
 
 > Ponechte si soubor `resources/app.asar.clean-backup` vytvořený při prvním použití. Regravity z něj obnovuje původní aplikaci.
+
+### Plovoucí stavový řádek
+
+V části **Funkce** v levém postranním panelu zapněte **Plovoucí stavový řádek** a použijte změny:
+
+- **Přehled dění na pozadí** — Když okno Antigravity není aktivní, kompaktní plovoucí lišta zobrazuje běžící, na potvrzení čekající, dokončené a chybové konverzace v dvouřádkových položkách s ikonami stavu, časovači a štítky pracovních prostorů. Kliknutím na řádek obnovíte Antigravity a přejdete přímo do dané konverzace.
+- **Mini-pilulka, vymazání a chytré skrytí** — Sbalte lištu do úzké mini-pilulky s počty podle stavu, přetáhněte ji na libovolné místo (změna velikosti zůstává ukotvena k nejbližšímu okraji obrazovky) a dokončené řádky zavírejte jednotlivě nebo všechny najednou. Po zavření zůstane lišta skrytá, dokud jiná konverzace nevyžaduje potvrzení, nedokončí se nebo neskončí chybou.
+- **Vestavěný panel nastavení** — Kliknutím na ikonu ozubeného kola na liště upravíte **Průhlednost** (55 %–100 %, při zavřeném panelu se po najetí myší obnoví na 100 %), **Vždy nahoře**, **Zobrazit i při aktivním Antigravity** a **Zvukové upozornění**.
 
 ### Obnovení kontextu po komprimaci
 
@@ -54,11 +62,11 @@ Přepnutí volby **Obnovení kontextu po komprimaci** v Regravity se projeví ok
 
 ### Poskytovatelé a modely
 
-Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigravity 2.37.0 na Windows x64:
+Otevřete **Účty Google** nebo **Poskytovatelé a modely** v levém postranním panelu a zapněte funkci pro Antigravity 2.37.0 na Windows x64:
 
-- **Účty Google a předplatné ChatGPT** — Přihlaste se ke Googlu v Antigravity a v Regravity vyberte **Uložit aktuální účet**. Uložený účet použijete volbou **Přepnout a restartovat**. U ChatGPT přihlaste se ve výchozím prohlížeči nebo zkopírujte odkaz do jiného prohlížeče v počítači; všechny účty Google sdílejí místní projekty a historii konverzací. V **Modely** vyberte modely ChatGPT a jednou je použijte pro přepínání v chatu. S přístupem k Orchestratoru na účtu Google můžete povolit provádění pomocí GPT (plánování Neon, provádění GPT). Chcete-li přidat další účet Google, zvolte **Přidat účet Google**, čímž uložíte aktuální účet a restartujete Antigravity na přihlašovací obrazovku, a poté se přihlaste. Regravity nový účet uloží automaticky.
+- **Účty Google a předplatné ChatGPT** — Přihlaste se ke Googlu v Antigravity a v Regravity vyberte **Uložit aktuální účet**. Chcete-li přidat další účet Google, zvolte **Přidat účet Google**, čímž uložíte aktuální účet a restartujete Antigravity na přihlašovací obrazovku, a poté se přihlaste — Regravity nový účet uloží automaticky. Uložené účty zobrazují štítky úrovně předplatného (`FREE`, `PRO`, `ULTRA`) a zbývající kvóty podle skupin modelů včetně časů obnovení, takže si dostupnost můžete zkontrolovat ještě před kliknutím na **Přepnout a restartovat**. U ChatGPT se přihlaste ve výchozím prohlížeči nebo zkopírujte odkaz do jiného prohlížeče v počítači; všechny účty Google sdílejí místní projekty a historii konverzací. V **Modely** vyberte modely ChatGPT a jednou je použijte pro přepínání v chatu. S přístupem k Orchestratoru na účtu Google můžete povolit provádění pomocí GPT (plánování Neon, provádění GPT).
 - **Vlastní služby kompatibilní s OpenAI** — V **Poskytovatelé → Vlastní služby** zadejte název a základní URL API a klíč přidejte jen tehdy, pokud služba vyžaduje ověření (pro služby bez ověření jej lze nechat prázdný), a zvolte **Chat Completions** (výchozí) nebo **Responses** (místní brány jako Magpie podporují např. `http://127.0.0.1:3425/v1`). Načtěte seznam nebo přidejte ID modelu; v **Nastavení modelu** lze otestovat text/nástroje a nastavit kontextové okno (výchozí 8 192 tokenů). S přístupem k Orchestratoru lze před použitím samostatně povolit také modely z vlastních služeb jako vykonavatele a potvrdit kontextové okno v **Nastavení modelu**.
-- **Nezávislé přepínače, rychlý režim a soukromí** — ChatGPT i každá vlastní služba mají samostatný přepínač. Nově přidaná služba je výchozí vypnutá a po výběru prvního modelu se označí jako čekající: kliknutím na **Použít a restartovat** změny aktivujete, kliknutím na **Zrušit změny** je zahodíte. Vypnutí skryje modely a zachová účty, klíče, výběry i nastavení vykonavatelů Orchestratoru. U podporovaných modelů ChatGPT kliknutí na blesk vedle názvu přepíná **rychlý režim** (spotřebovává více kvóty předplatného; ukládá se podle účtu a modelu nezávisle na úrovni uvažování). V záhlaví lze skrýt údaje účtů.
+- **Nezávislé přepínače, rychlý režim a soukromí** — ChatGPT i každá vlastní služba mají samostatný přepínač. Nově přidaná služba je výchozí vypnutá a po výběru prvního modelu se označí jako čekající: kliknutím na **Použít a restartovat** změny aktivujete, kliknutím na **Zrušit změny** je zahodíte. Vypnutí skryje modely a zachová účty, klíče, výběry i nastavení vykonavatelů Orchestratoru. U podporovaných modelů ChatGPT kliknutí na blesk vedle názvu přepíná **rychlý režim** (spotřebovává více kvóty předplatného; ukládá se podle účtu a modelu nezávisle na úrovni uvažování). Přepínač **Skrýt údaje o účtech** ve spodní části levého postranního panelu skryje cesty instalace, účty, adresy služeb, využití relací, relace i protokoly v celé aplikaci.
 - **Směrování dat, přepínání a odstranění účtů** — Při použití předplacených modelů nebo vlastních služeb se historie, relevantní kód a výsledky nástrojů odesílají do OpenAI nebo zvolené služby pod jejím účtem/klíčem. Přepnutí účtu ChatGPT vyžádá potvrzení a projeví se bez restartu (probíhající výsledky nástrojů se vrátí původnímu účtu), zatímco přepnutí účtu Google používá **Přepnout a restartovat**. Vypnutí nebo obnovení zachovává místní záznamy: ChatGPT odpojte odebráním v Regravity; výchozí účet Google nelze odebrat — odebrat v Regravity lze pouze neaktivní další profily Google po odhlášení v Antigravity a přepnutí profilu.
 
 <p align="center">
@@ -87,6 +95,13 @@ Otevřete **Poskytovatelé a modely** v Regravity a zapněte funkci pro Antigrav
   </tr>
 </table>
 
+### Využití relací a lokální archiv relací
+
+Oba pohledy jsou přímo součástí Regravity a čtou lokální data Antigravity pouze pro čtení — bez úpravy klienta a bez restartu:
+
+- **Využití relací** — Prohledává lokální databáze konverzací a shrnuje celkový počet tokenů, podíl zásahů do mezipaměti, tepelnou mapu aktivity, denní trendy a rozdělení podle modelů a pracovních prostorů.
+- **Relace** — Fulltextové vyhledávání v názvech, zprávách a kódu; filtrování podle pracovního prostoru a řazení (nejnovější, nejstarší, seskupené podle projektů, velikost, počet zpráv); čtečka konverzací se sbalitelnými bloky uvažování, sbalenými po sobě jdoucími kroky nástrojů a přepínačem **Zobrazit nástroje** (zohledněným i při kopírování a exportu do `.md`); záložky zpráv i celých relací s prohledávatelnými poznámkami a jednotlivé či hromadné přesunutí do Koše Windows.
+
 ## PowerShell
 
 Příkazy spusťte ve složce s `regravity.exe`.
@@ -98,6 +113,7 @@ Příkazy pro zapnutí a vypnutí poskytovatelů zároveň nastaví rozhraní An
 .\regravity.exe apply --locale cs
 .\regravity.exe apply --locale en --session-metrics
 .\regravity.exe apply --locale en --effort-slider
+.\regravity.exe apply --locale en --floating-hud
 .\regravity.exe apply --locale en --account-models
 .\regravity.exe apply --locale en --account-models=false
 .\regravity.exe rehydrate --enable

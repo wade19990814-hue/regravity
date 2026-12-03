@@ -2,7 +2,7 @@
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Regravity-Symbol">
   <h1>Regravity</h1>
   <p><em>Antigravity hebt ab; Regravity holt es zurück in deine Sprache und unter deine Kontrolle.</em></p>
-  <p>Das portable Tool Regravity erweitert <strong>Google Antigravity</strong> unter Windows um 18 Sprachpakete, Sitzungsmetriken &amp; Modellkontingente, einen Denkaufwand-Regler, Google-Kontowechsel sowie ChatGPT-Abo- und OpenAI-kompatible Modelle. Das Einstellungsfenster unterstützt 19 Sprachen.</p>
+  <p>Das portable Tool Regravity erweitert <strong>Google Antigravity</strong> unter Windows um 18 Sprachpakete, Sitzungsmetriken &amp; Modellkontingente, einen Denkaufwand-Regler, eine schwebende Statusleiste, lokale Sitzungsverbrauchs- und Archivverwaltung, Google-Kontowechsel sowie ChatGPT-Abo- und OpenAI-kompatible Modelle. Das Einstellungsfenster unterstützt 19 Sprachen.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub-Versionen"></a>
@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="../images/language-settings.webp">
-    <img src="../images/language-settings.webp" width="580" alt="Einstellungsfenster mit Antigravity v2.37.0, vereinfachtem Chinesisch sowie aktivierten Sitzungsmetriken und Denkaufwand-Regler">
+    <img src="../images/language-settings.webp" width="580" alt="Regravity-Einstellungsfenster mit Antigravity v2.37.0, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch">
   </a>
   <br>
   <sub>Regravity-Einstellungsfenster mit Antigravity 2.37.0.</sub>
@@ -31,8 +31,10 @@
 - **18 Sprachpakete, ohne Eingriff in Chats** — Übersetzt Einstellungen, Chat-Bedienelemente, Modellmenüs, native Menüs und Rückfragen beim Beenden (`zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`), ohne Ihre Eingaben oder Unterhaltungen zu verändern.
 - **Sitzungsmetriken & Modellkontingente** *(optional)* — Fügt neben der Modellauswahl eine adaptive Pille hinzu (zeigt bei ausreichend Platz aktive Kontingente und Streaming-Geschwindigkeit, per Umschalter im Popover auch nur als Ring) mit Kontextverbrauch, Streaming- und Gesamtgeschwindigkeit, Cache-Trefferquote, Zeit bis zum ersten Token und Rücksetzzeiten.
 - **Regler für den Denkaufwand** *(optional)* — Integriert einen Kapselregler in die Modellauswahl für Modelle mit wählbarem Denkaufwand.
-- **Kontextwiederherstellung nach Komprimierung** *(optional)* — Registriert einen nativen Antigravity-PreInvocation-Hook, um wichtige Ziele und aktive Dateien nach einer Kontextkomprimierung automatisch wiederherzustellen (sofort wirksam ohne Client-Patch).
-- **Anbieter und Modelle** *(optional)* — Google-Kontowechsel mit gemeinsamem lokalem Verlauf, ChatGPT-Abomodelle (inkl. Fast-Modus) sowie eigene OpenAI-kompatible Dienste direkt im Chat und als Orchestrator-Executor.
+- **Schwebende Statusleiste** *(optional)* — Zeigt eine kompakte Leiste immer im Vordergrund an, solange Antigravity im Hintergrund läuft, für laufende, auf Bestätigung wartende, abgeschlossene und fehlgeschlagene Unterhaltungen. Klicken Sie auf eine Zeile, um direkt zu diesem Chat zurückzuspringen, klappen Sie die Leiste als Mini-Pille ein oder passen Sie Deckkraft, Fixierung, Sichtbarkeit im Vordergrund und Hinweiston direkt an.
+- **Kontextwiederherstellung nach Komprimierung** *(optional)* — Registriert einen nativen Antigravity-`PreInvocation`-Hook, um wichtige Ziele und aktive Dateien nach einer Kontextkomprimierung automatisch wiederherzustellen (sofort wirksam ohne Client-Patch).
+- **Sitzungsverbrauch & lokales Sitzungsarchiv** *(integriert, schreibgeschützt)* — Prüfen Sie Token-Summen, Cache-Trefferraten, eine Aktivitäts-Heatmap und Tagestrends unter **Sitzungsverbrauch**, oder durchsuchen, gruppieren Sie nach Projekt, lesen Sie (mit einklappbaren Denkblöcken und Ein-Klick-Ausblendung von Tools), setzen Sie Lesezeichen mit Notizen, exportieren Sie Markdown und verschieben Sie alte Chats unter **Sitzungen** in den Papierkorb.
+- **Anbieter und Modelle** *(optional)* — Google-Kontowechsel mit gemeinsamem lokalem Verlauf sowie Abo-Stufen (`FREE` / `PRO` / `ULTRA`) und Restkontingente pro Konto direkt in Regravity; ChatGPT-Abomodelle (inkl. Fast-Modus) sowie eigene OpenAI-kompatible Dienste direkt im Chat und als Orchestrator-Executor.
 - **Modular & bytegenau umkehrbar** — Jede Erweiterung funktioniert unabhängig voneinander und auch mit der englischen Originaloberfläche. Mit einer unveränderten Sicherung derselben Antigravity-Version lässt sich jederzeit das Original wiederherstellen.
 
 ## Schnellstart
@@ -40,14 +42,14 @@
 > [!TIP]
 > Die chinesischen Beschriftungen in Klammern entsprechen dem Screenshot.
 
-Die Sprache des Einrichtungstools wählen Sie oben rechts.
+Die Sprache des Einrichtungstools wählen Sie unten links in der Seitenleiste; der Schalter **Kontodaten ausblenden** (`隐私打码`) direkt darüber maskiert sensible Informationen in allen Ansichten für Screenshots.
 
 ### Einstellungen anwenden
 
-1. Starten Sie `regravity.exe`. Falls der erkannte Ordner nicht stimmt, klicken Sie auf **Speicherort ändern** (`更改位置`) und wählen Sie den Ordner mit `Antigravity.exe`.
-2. Wählen Sie eine **Oberflächensprache** (`界面语言`) oder behalten Sie **English**, wenn Sie nur die Zusatzfunktionen nutzen möchten.
-3. Aktivieren Sie unterhalb der Sprachliste **Sitzungsmetriken** (`会话指标`) und/oder **Regler für den Denkaufwand** (`思考强度滑块`).
-4. Speichern Sie Ihre Arbeit, beenden Sie Antigravity und klicken Sie unten rechts auf **Änderungen anwenden** (`应用更改`). Antigravity öffnet sich mit den neuen Einstellungen (oder über **Antigravity öffnen** / `打开 Antigravity`), danach können Sie das Tool schließen.
+1. Starten Sie `regravity.exe`. Falls der erkannte Ordner nicht stimmt, klicken Sie auf **Standort ändern** (`更改位置`) und wählen Sie den Ordner mit `Antigravity.exe`.
+2. Wählen Sie eine Sprache unter **Sprache** (`界面语言`) oder behalten Sie **English**, wenn Sie nur die Zusatzfunktionen nutzen möchten.
+3. Öffnen Sie **Funktionen** (`功能增强`) in der linken Seitenleiste, um **Sitzungsmetriken** (`会话指标`), **Regler für den Denkaufwand** (`思考强度滑块`), **Schwebende Statusleiste** (`悬浮状态条`) oder **Kontextwiederherstellung nach Komprimierung** (`上下文压缩后自动恢复`) zu aktivieren.
+4. Speichern Sie Ihre Arbeit, beenden Sie Antigravity und klicken Sie unten rechts auf **Änderungen übernehmen** (`应用更改`). Antigravity öffnet sich mit den neuen Einstellungen (oder über **Antigravity öffnen** / `打开 Antigravity`), danach können Sie das Tool schließen.
 
 > [!WARNING]
 > Falls gemeldet wird, dass Antigravity noch läuft, speichern Sie Ihre Arbeit und beenden Sie die App regulär. **Beenden erzwingen und erneut versuchen** (`强制退出并重试`) unterbricht aktive Sitzungen und kann ungespeicherte Änderungen verwerfen.
@@ -55,7 +57,7 @@ Die Sprache des Einrichtungstools wählen Sie oben rechts.
 ### Erneut anwenden oder wiederherstellen
 
 - **Erneut anwenden** — Wenn ein Regravity-Update Übersetzungen oder Erweiterungen verändert, übernehmen Sie diese mit **Erneut anwenden** (`重新应用`).
-- **Originalversion wiederherstellen** — Beenden Sie Antigravity, öffnen Sie oben rechts das Menü (`···`), klicken Sie auf **Originalversion wiederherstellen** (`还原官方版本`) und bestätigen Sie.
+- **Original wiederherstellen** — Beenden Sie Antigravity, öffnen Sie **Einstellungen** (`设置`) in der linken Seitenleiste, klicken Sie auf **Original wiederherstellen** (`还原官方版本`) und bestätigen Sie. Dadurch werden Übersetzung und optionale Erweiterungen für diese Installation entfernt.
 
 > [!IMPORTANT]
 > Beim ersten Anwenden sichert das Tool die Originaldatei unter `resources/app.asar.clean-backup` im Antigravity-Installationsordner. Bewahren Sie diese Datei für eine spätere Wiederherstellung auf.
@@ -92,9 +94,17 @@ Aktivieren Sie **Regler für den Denkaufwand** (`思考强度滑块`) und wenden
   <sub>Reguläre Stufe (Hoch) und hervorgehobene Maximalstufe direkt in der Modellauswahl.</sub>
 </p>
 
+### Schwebende Statusleiste
+
+Aktivieren Sie **Schwebende Statusleiste** (`悬浮状态条`) unter **Funktionen** (`功能增强`) und übernehmen Sie die Änderungen:
+
+- **Hintergrundaktivität auf einen Blick** — Solange Antigravity nicht im Fokus ist, listet ein kompaktes schwebendes Fenster laufende, auf Bestätigung wartende, abgeschlossene und fehlgeschlagene Unterhaltungen in zweizeiligen Einträgen mit Statussymbolen, Laufzeit-Timern und Arbeitsbereichs-Tags auf. Ein Klick auf eine Zeile holt Antigravity zurück und springt direkt zu dieser Unterhaltung.
+- **Kompakte Pille, Aufräumen & intelligentes Ausblenden** — Klappen Sie die Leiste zu einer schmalen Mini-Pille mit Zählern je Status ein, ziehen Sie sie an eine andere Position (Größenänderungen bleiben am nächsten Bildschirmrand verankert) und schließen Sie beendete Einträge einzeln oder alle auf einmal. Beim Schließen bleibt die Leiste ausgeblendet, bis eine weitere Unterhaltung eine Bestätigung benötigt, abgeschlossen wird oder fehlschlägt.
+- **Integrierte Einstellungsleiste** — Klicken Sie auf das Zahnradsymbol in der Leiste, um **Deckkraft** (55 %–100 %, bei geschlossenem Menü wird beim Darüberfahren wieder 100 % angezeigt), **Immer im Vordergrund**, **Auch bei aktivem Antigravity anzeigen** und **Hinweiston** anzupassen.
+
 ### Kontextwiederherstellung nach Komprimierung
 
-Schalte **Kontextwiederherstellung nach Komprimierung** in Regravity ein oder aus — die Änderung wirkt sofort, ohne **Änderungen übernehmen** oder Neustart von Antigravity:
+Schalte **Kontextwiederherstellung nach Komprimierung** (`上下文压缩后自动恢复`) in Regravity ein oder aus — die Änderung wirkt sofort, ohne **Änderungen übernehmen** oder Neustart von Antigravity:
 
 - **Nicht-invasiver Hook & automatische Laufzeit** — Wählt automatisch eine verfügbare lokale Laufzeit in der Reihenfolge `Node.js → Python 3 → PowerShell`, legt das Hilfsskript an und ergänzt `~/.gemini/config/hooks.json` verlustfrei um den `PreInvocation`-Eintrag `regravity-compact-rehydrate` (bestehende eigene Hooks bleiben erhalten). Beim Deaktivieren werden Eintrag und Skript entfernt (**Original wiederherstellen** stellt nur das Client-Archiv wieder her und lässt `hooks.json` unberührt).
 - **Einmalige Wiederherstellung pro neuer Komprimierung** — Normale Runden geben sofort `{}` mit minimalem Aufwand zurück. Erst wenn ein neues Komprimierungsereignis im Gesprächsprotokoll erscheint, wird einmalig eine kompakte Zusammenfassung injiziert (ursprüngliche und letzte Nutzeranfragen, zuletzt geänderte und gelesene Dateien sowie letzte wichtige Aktionen); ältere Komprimierungen vor dem Einschalten werden übersprungen.
@@ -102,11 +112,11 @@ Schalte **Kontextwiederherstellung nach Komprimierung** in Regravity ein oder au
 
 ### Anbieter und Modelle
 
-Öffnen Sie in Regravity **Anbieter und Modelle** und aktivieren Sie die Funktion für Antigravity 2.37.0 unter Windows x64:
+Öffnen Sie **Google-Konten** (`Google 账号`) oder **Anbieter und Modelle** (`供应商和模型`) in der linken Seitenleiste, um die Funktion für Antigravity 2.37.0 unter Windows x64 zu aktivieren:
 
-- **Google-Konten & ChatGPT-Abo** — Melden Sie sich in Antigravity bei Google an und wählen Sie in Regravity **Aktuelles Konto speichern**. Gespeicherte Konten wählen Sie mit **Wechseln und neu starten**. Für ChatGPT gilt: melden Sie sich im Standardbrowser an oder kopieren Sie den Link in einen anderen Browser auf diesem PC. Alle Google-Konten teilen sich lokale Projekte und Gesprächsverläufe. Wählen Sie unter **Modelle** gewünschte ChatGPT-Modelle und wenden Sie die Auswahl an. Für Planung mit Neon und Ausführung mit GPT aktivieren Sie vorab die Orchestrator-Option (erfordert Orchestrator-Zugriff im Google-Konto). Um ein weiteres Google-Konto hinzuzufügen, wählen Sie **Google-Konto hinzufügen**, um das aktuelle Konto zu sichern und Antigravity in den Anmeldebildschirm neu zu starten; melden Sie sich dort an. Regravity speichert das neue Konto automatisch.
-- **Eigene OpenAI-kompatible Dienste** — Geben Sie unter **Anbieter → Eigene Dienste** Name und API-Basis-URL ein sowie einen API-Schlüssel, falls der Dienst eine Authentifizierung verlangt (für Dienste ohne Authentifizierung leer lassen), und wählen Sie **Chat Completions** (Standard) oder **Responses** (lokale Gateways wie Magpie funktionieren über Loopback-URLs wie `http://127.0.0.1:3425/v1`). Rufen Sie unter **Modelle** die Liste ab oder fügen Sie eine Modell-ID hinzu; unter **Modelleinstellungen** lassen sich Text-/Tool-Roundtrips testen und das Kontextfenster festlegen (leer = Anbieterwert, Standard 8.192 Token). Um Modelle eigener Dienste ebenfalls als Orchestrator-Executor zu nutzen, aktiviere vor dem Anwenden **Modelle eigener Dienste als Executor im Orchestrator zulassen** und prüfe das Kontextfenster in den **Modelleinstellungen** (erfordert Orchestrator-Zugriff im Google-Konto).
-- **Separate Schalter, Fast-Modus & Datenschutz** — ChatGPT und jeder eigene Dienst haben eigene Schalter. Neue Dienste starten aus und werden bei der ersten Modellauswahl als ausstehend markiert: **Übernehmen und neu starten** aktiviert die Änderungen, **Änderungen verwerfen** verwirft sie. Beim Deaktivieren bleiben Konten, Schlüssel, Auswahlen und die Orchestrator-Executor-Einstellungen erhalten. Bei unterstützten ChatGPT-Modellen schaltet das Blitzsymbol neben dem Modellnamen den **Fast-Modus** um (Umriss = aus, ausgefüllt = an; verbraucht mehr Abo-Kontingent; pro Konto und Modell gespeichert, unabhängig vom Denkaufwand). Mit **Kontodaten ausblenden** im Kopf lassen sich Kontodaten maskieren.
+- **Google-Konten & ChatGPT-Abo** — Melden Sie sich in Antigravity bei Google an und wählen Sie in Regravity **Aktuelles Konto speichern**. Um ein weiteres Google-Konto hinzuzufügen, wählen Sie **Google-Konto hinzufügen**, um das aktuelle Konto zu sichern und Antigravity in den Anmeldebildschirm neu zu starten; melden Sie sich dort an. Regravity speichert das neue Konto automatisch. Gespeicherte Konten zeigen Abo-Stufen-Badges (`FREE`, `PRO`, `ULTRA`) sowie verbleibende Kontingente je Modellgruppe samt Rücksetzzeiten an, sodass Sie die Verfügbarkeit vor **Wechseln und neu starten** prüfen können. Für ChatGPT gilt: melden Sie sich im Standardbrowser an oder kopieren Sie den Link in einen anderen Browser auf diesem PC. Alle Google-Konten teilen sich lokale Projekte und Gesprächsverläufe. Wählen Sie unter **Modelle** gewünschte ChatGPT-Modelle und wenden Sie die Auswahl an. Für Planung mit Neon und Ausführung mit GPT aktivieren Sie vorab die Orchestrator-Option (erfordert Orchestrator-Zugriff im Google-Konto).
+- **Eigene OpenAI-kompatible Dienste** — Geben Sie unter **Anbieter → Eigene Dienste** Name und API-Basis-URL ein sowie einen API-Schlüssel, falls der Dienst eine Authentifizierung verlangt (für Dienste ohne Authentifizierung leer lassen), und wählen Sie **Chat Completions** (Standard) oder **Responses** (lokale Gateways wie Magpie funktionieren über Loopback-URLs wie `http://127.0.0.1:3425/v1`). Rufen Sie unter **Modelle** die Liste ab oder fügen Sie eine Modell-ID hinzu, wählen Sie Modell-Chips über Dienste hinweg aus, klicken Sie auf **Ausgewählte testen** für gesammelte Chat- und Werkzeugtests und übernehmen Sie einmalig; unter **Modelleinstellungen** lassen sich Anzeigenamen bearbeiten, einzelne Modelle testen oder das Kontextfenster festlegen (leer = Anbieterwert, Standard 8.192 Token). Um Modelle eigener Dienste ebenfalls als Orchestrator-Executor zu nutzen, aktivieren Sie vor dem Anwenden **Modelle eigener Dienste als Executor im Orchestrator zulassen** und prüfen Sie das Kontextfenster in den **Modelleinstellungen** (erfordert Orchestrator-Zugriff im Google-Konto).
+- **Separate Schalter, Fast-Modus & Datenschutz** — ChatGPT und jeder eigene Dienst haben eigene Schalter. Neue Dienste starten aus und werden bei der ersten Modellauswahl als ausstehend markiert: **Übernehmen und neu starten** aktiviert die Änderungen, **Änderungen verwerfen** verwirft sie. Beim Deaktivieren bleiben Konten, Schlüssel, Auswahlen und die Orchestrator-Executor-Einstellungen erhalten. Bei unterstützten ChatGPT-Modellen schaltet das Blitzsymbol neben dem Modellnamen den **Fast-Modus** um (Umriss = aus, ausgefüllt = an; verbraucht mehr Abo-Kontingent; pro Konto und Modell gespeichert, unabhängig vom Denkaufwand). Nutzen Sie **Kontodaten ausblenden** (`隐私打码`) unten in der linken Seitenleiste, um Installationspfade, Konten, Dienst-URLs, Sitzungsverbrauch, Sitzungen und Protokolle in der gesamten App zu maskieren.
 - **Datenfluss, Kontowechsel & Bereinigung** — Bei Nutzung von Abo-Modellen oder eigenen Diensten gehen Verlauf, relevanter Code und Tool-Ergebnisse mit dem jeweiligen Konto/Schlüssel an OpenAI oder den gewählten Endpunkt. Ein ChatGPT-Kontowechsel fragt zur Bestätigung nach und wirkt ohne Neustart (laufende Tool-Ergebnisse gehen an das anfragende Konto zurück), während Google-Konten über **Wechseln und neu starten** gewechselt werden. Deaktivieren oder Wiederherstellen behält lokale Einträge: ChatGPT in Regravity entfernen. Wenn Sie ein gespeichertes Google-Konto entfernen, löscht Regravity die lokale Kopie. Melden Sie sich in Antigravity ab, um die aktuelle Google-Sitzung zu beenden.
 
 <p align="center">
@@ -135,12 +145,19 @@ Schalte **Kontextwiederherstellung nach Komprimierung** in Regravity ein oder au
   </tr>
 </table>
 
+### Sitzungsverbrauch & lokales Sitzungsarchiv
+
+Beide Ansichten sind direkt in Regravity integriert und lesen lokale Antigravity-Daten ausschließlich im Schreibschutzmodus — weder Client-Patch noch Neustart sind erforderlich:
+
+- **Sitzungsverbrauch** (`会话用量`) — Scannt lokale Gesprächsdatenbanken und fasst Token-Summen, Cache-Trefferrate, Aktivitäts-Heatmap, Tagestrends sowie Aufschlüsselungen nach Modell und Arbeitsbereich zusammen.
+- **Sitzungen** (`会话管理`) — Volltextsuche über Titel, Nachrichten und Code; Filterung nach Arbeitsbereich und Sortierung (zuletzt aktiv, älteste zuerst, nach Projekt gruppiert, Größe, Nachrichtenanzahl); Gesprächsansicht mit einklappbaren Denkblöcken, zusammengefassten aufeinanderfolgenden Werkzeugschritten und dem Schalter **Tools zeigen** (wird auch beim Kopieren und `.md`-Export berücksichtigt); Lesezeichen für einzelne Nachrichten oder ganze Sitzungen mit durchsuchbaren Notizen; sowie Einzel- oder Stapelbereinigung in den Windows-Papierkorb.
+
 ## Updates & CLI
 
 ### Updates
 
 - **Nach einem Antigravity-Update** — Falls Übersetzung oder Erweiterungen verschwinden, prüfen Sie oben die getestete Version und wenden Sie Ihre Einstellungen erneut an.
-- **Automatische Tool-Updates** — Beim Start entscheidet das Tool anhand des vorherigen Ergebnisses, ob GitHub kontaktiert wird, und wartet nach einer erfolgreichen Prüfung mindestens 6 Stunden. Ein blauer Punkt am Menü oben rechts (`···`) zeigt eine neue Version an. Unter **Info** (`关于`) lässt sich die automatische Prüfung umschalten; manuelle Prüfungen (`检查更新`) bleiben verfügbar.
+- **Automatische Tool-Updates** — Beim Start entscheidet das Tool anhand des vorherigen Ergebnisses, ob GitHub kontaktiert wird, und wartet nach einer erfolgreichen Prüfung mindestens 6 Stunden. Ein blauer Punkt bei **Einstellungen** (`设置`) in der linken Seitenleiste weist auf eine neue Version hin; öffnen Sie den Bereich, um die Hinweise einzusehen und direkt zu aktualisieren. Die automatische Prüfung lässt sich unter **Einstellungen** (`设置`) umschalten, während **Nach Updates suchen** (`检查更新`) jederzeit manuell verfügbar bleibt.
 
 Falls das Update in Regravity nicht verfügbar ist, laden Sie [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) herunter. Beenden Sie Regravity und ersetzen Sie die alte Datei. Ihre Einstellungen bleiben erhalten.
 
@@ -156,6 +173,7 @@ Die Befehle zum Aktivieren und Deaktivieren der Anbieter stellen die Antigravity
 | Deutsch anwenden | `.\regravity.exe apply --locale de` |
 | Englisch + Sitzungsmetriken | `.\regravity.exe apply --locale en --session-metrics` |
 | Englisch + Denkaufwand-Regler | `.\regravity.exe apply --locale en --effort-slider` |
+| Englisch + Schwebende Statusleiste | `.\regravity.exe apply --locale en --floating-hud` |
 | Anbieter und Modelle aktivieren | `.\regravity.exe apply --locale en --account-models` |
 | Anbieter und Modelle deaktivieren | `.\regravity.exe apply --locale en --account-models=false` |
 | Kontextwiederherstellung nach Komprimierung aktivieren | `.\regravity.exe rehydrate --enable` |

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Ikon Regravity">
   <h1>Regravity</h1>
-  <p>Alat portabel untuk Windows bagi <strong>Google Antigravity</strong>: 18 paket terjemahan, metrik sesi &amp; kuota model, penggeser tingkat penalaran, pergantian akun Google, serta model ChatGPT atau layanan kompatibel OpenAI. Jendela pengaturan mendukung 19 bahasa.</p>
+  <p>Alat portabel untuk Windows bagi <strong>Google Antigravity</strong>: 18 paket terjemahan, metrik sesi &amp; kuota model, penggeser tingkat penalaran, bilah status mengambang, penggunaan sesi &amp; arsip sesi lokal, pergantian akun Google, serta model ChatGPT atau layanan kompatibel OpenAI. Jendela pengaturan mendukung 19 bahasa.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Unduh rilis stabil untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Rilis di GitHub"></a>
@@ -15,11 +15,25 @@
   </p>
 </div>
 
+## Fitur utama
+
+- **18 paket terjemahan, tanpa mengganggu obrolan** — Menerjemahkan pengaturan, kontrol obrolan, menu model, menu asli, dan dialog keluar sambil membiarkan perintah serta percakapan Anda tetap utuh.
+- **Metrik sesi & kuota model** *(opsional)* — Menambahkan indikator adaptif di samping pemilih model beserta panel detail penggunaan konteks, kecepatan streaming & keseluruhan, rasio hit cache, waktu hingga token pertama, dan waktu reset setempat.
+- **Penggeser tingkat penalaran** *(opsional)* — Menyematkan penggeser kapsul langsung di dalam pemilih model untuk model yang mendukung pemilihan tingkat penalaran.
+- **Bilah status mengambang** *(opsional)* — Menampilkan bilah ringkas yang selalu di atas saat Antigravity berada di latar belakang untuk percakapan yang sedang berjalan, menunggu persetujuan, selesai, dan mengalami kesalahan. Klik baris mana saja untuk langsung kembali ke obrolan tersebut, ciutkan menjadi pil mini, atau atur opasitas, posisi selalu di atas, tampilan saat aktif, dan suara notifikasi langsung dari bilah.
+- **Pemulihan konteks setelah pemadatan** *(opsional)* — Mendaftarkan hook `PreInvocation` bawaan Antigravity untuk memulihkan tujuan utama dan konteks berkas aktif setelah pemadatan obrolan panjang (langsung berlaku tanpa menambal klien).
+- **Penggunaan sesi & arsip sesi lokal** *(bawaan, baca-saja)* — Pantau total token, rasio hit cache, peta panas aktivitas, dan tren harian di **Penggunaan sesi**, atau cari teks penuh, kelompokkan per proyek, baca percakapan (dengan blok pemikiran yang dapat diciutkan dan penyembunyian alat sekali klik), tandai dengan catatan, ekspor Markdown, dan bersihkan obrolan lama ke Recycle Bin di **Sesi**.
+- **Penyedia & model** *(opsional)* — Beralih antar akun Google dengan riwayat lokal bersama sambil melihat lencana paket langganan (`FREE` / `PRO` / `ULTRA`) dan sisa kuota tiap akun langsung di Regravity; gunakan model langganan ChatGPT (termasuk mode Cepat) atau layanan kustom kompatibel OpenAI di obrolan dan sebagai eksekutor Orchestrator.
+- **Modular & dapat dipulihkan persis seperti semula** — Setiap fitur bekerja secara independen termasuk dengan antarmuka bahasa Inggris bawaan. Tutup alat setelah diterapkan dan pulihkan versi resmi kapan saja dari cadangan bersih.
+
 ## Mulai menggunakan Regravity
 
-1. Buka `regravity.exe`. Pilih **Bahasa Indonesia** di daftar bahasa di bagian atas untuk mengubah bahasa jendela pengaturan.
-2. Jika lokasi Antigravity salah, klik **Ubah lokasi** dan pilih folder yang berisi `Antigravity.exe`. Di bagian **Bahasa Antigravity**, pilih **Bahasa Indonesia**. Aktifkan **Metrik sesi** dan **Penggeser tingkat penalaran** jika diperlukan.
-3. Simpan pekerjaan Anda, keluar dari Antigravity, lalu klik **Terapkan perubahan**. Setelah Antigravity terbuka kembali, Regravity boleh ditutup.
+Pilih bahasa jendela pengaturan di bagian kiri bawah bilah sisi; sakelar **Sembunyikan detail akun** tepat di atasnya menyamarkan informasi sensitif di seluruh tampilan untuk keperluan tangkapan layar.
+
+1. Buka `regravity.exe`. Jika lokasi Antigravity salah, klik **Ubah lokasi** dan pilih folder yang berisi `Antigravity.exe`.
+2. Di bagian **Bahasa**, pilih **Bahasa Indonesia** (atau tetap pilih **English** jika hanya ingin menggunakan fitur tambahan).
+3. Buka **Fitur** di bilah sisi kiri untuk mengaktifkan **Metrik sesi**, **Penggeser tingkat penalaran**, **Bilah status mengambang**, atau **Pemulihan konteks setelah pemadatan**.
+4. Simpan pekerjaan Anda, keluar dari Antigravity, lalu klik **Terapkan perubahan**. Setelah Antigravity terbuka kembali, Regravity boleh ditutup.
 
 > [!WARNING]
 > Menutup Antigravity secara paksa akan menghentikan sesi aktif. Perubahan yang belum disimpan bisa hilang.
@@ -39,10 +53,18 @@ Pada model yang mendukungnya, penggeser muncul di atas informasi penggunaan dala
 ## Pembaruan dan pemulihan
 
 - Jika pembaruan Regravity mengubah terjemahan atau fitur tambahan, klik **Terapkan ulang** untuk menggunakan perubahan tersebut. Jika pembaruan Antigravity menghapus perubahan, periksa kompatibilitasnya lalu terapkan ulang.
-- Titik biru pada menu **···** menandakan ada pembaruan. Periksa pembaruan dari menu tersebut atau nonaktifkan pemeriksaan otomatis melalui **Tentang**. Jika pembaruan dari dalam aplikasi tidak tersedia, unduh [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), tutup Regravity, lalu ganti file aplikasi yang lama. Pengaturan Anda tetap tersimpan.
-- Untuk memulihkan versi resmi asli, keluar dari Antigravity lalu pilih **··· → Pulihkan versi asli**.
+- Titik biru pada **Pengaturan** di bilah sisi kiri menandakan ada rilis baru; buka untuk membaca catatan rilis dan memperbarui langsung. Pemeriksaan otomatis dapat diaktifkan atau dinonaktifkan di **Pengaturan**, dan tombol **Periksa pembaruan** selalu tersedia secara manual. Jika pembaruan dari dalam aplikasi tidak tersedia, unduh [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), tutup Regravity, lalu ganti file aplikasi yang lama. Pengaturan Anda tetap tersimpan.
+- Untuk memulihkan versi resmi asli, keluar dari Antigravity, buka **Pengaturan** di bilah sisi kiri, klik **Pulihkan versi asli**, lalu konfirmasi.
 
 > Simpan cadangan `resources/app.asar.clean-backup` yang dibuat saat perubahan pertama kali diterapkan. Regravity membutuhkannya untuk memulihkan aplikasi asli.
+
+### Bilah status mengambang
+
+Aktifkan **Bilah status mengambang** di menu **Fitur** pada bilah sisi kiri lalu terapkan perubahan Anda:
+
+- **Aktivitas latar belakang sekilas** — Saat Antigravity tidak difokuskan, jendela mengambang ringkas menampilkan daftar percakapan yang sedang berjalan, menunggu persetujuan, selesai, dan mengalami kesalahan dalam baris dua tingkat berisi ikon status, pengatur waktu berlalu, dan label ruang kerja. Klik baris mana saja untuk memulihkan Antigravity dan langsung melompat ke percakapan tersebut.
+- **Pil mini ringkas, bersihkan & sembunyikan cerdas** — Ciutkan bilah menjadi pil mini ramping dengan jumlah per status, seret untuk memindahkan posisi (perubahan ukuran tetap tertambat ke tepi layar terdekat), lalu tutup baris yang sudah selesai satu per satu atau bersihkan semuanya sekaligus. Menutup bilah membuatnya tetap tersembunyi hingga ada percakapan lain yang membutuhkan persetujuan, selesai, atau gagal.
+- **Laci pengaturan langsung** — Klik ikon roda gigi pada bilah untuk mengatur **Opasitas** (55%–100%, kembali ke 100% saat diarahkan ketika laci tertutup), **Selalu di atas**, **Tampilkan saat Antigravity aktif**, dan **Suara notifikasi**.
 
 ### Pemulihan konteks setelah pemadatan
 
@@ -54,12 +76,12 @@ Mengaktifkan atau menonaktifkan **Pemulihan konteks setelah pemadatan** di Regra
 
 ### Penyedia dan model
 
-Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.37.0 di Windows x64:
+Buka **Akun Google** atau **Penyedia dan model** di bilah sisi kiri Regravity dan aktifkan untuk Antigravity 2.37.0 di Windows x64:
 
-- **Akun Google & langganan ChatGPT** — Masuk ke Google di Antigravity, lalu pilih **Simpan akun saat ini** di Regravity. Pilih **Beralih dan mulai ulang** untuk memakai akun tersimpan. Untuk ChatGPT, masuk melalui peramban bawaan atau salin tautan ke peramban lain di komputer ini; semua akun Google berbagi proyek dan riwayat percakapan lokal. Pilih model ChatGPT di **Model** dan terapkan sekali untuk beralih di obrolan. Dengan akses Orchestrator di akun Google, aktifkan opsi eksekutor Orchestrator agar Neon merencanakan dan GPT mengeksekusi. Untuk menambahkan akun Google lain, pilih **Tambah akun Google** untuk mencadangkan akun saat ini dan memulai ulang Antigravity ke layar masuk, lalu masuk di sana. Regravity otomatis menyimpan akun baru.
-- **Layanan khusus kompatibel OpenAI** — Di **Penyedia → Layanan kustom**, masukkan nama dan URL dasar API, serta kunci API jika layanan memerlukan autentikasi (biarkan kosong untuk layanan tanpa autentikasi), lalu pilih **Chat Completions** (bawaan) atau **Responses** (gateway lokal seperti Magpie dapat memakai `http://127.0.0.1:3425/v1`). Ambil daftar atau tambah ID model; di **Pengaturan model** Anda dapat menguji teks/alat atau mengatur jendela konteks (bawaan 8.192 token). Dengan akses Orchestrator, Anda juga dapat mengaktifkan model layanan kustom sebagai eksekutor secara terpisah dan memastikan jendela konteks di **Pengaturan model**.
-- **Sakelar terpisah, mode Cepat & privasi** — ChatGPT dan tiap layanan khusus memiliki sakelar terpisah. Layanan baru dimulai dalam keadaan nonaktif dan ditandai tertunda setelah model pertamanya dipilih; klik **Terapkan dan mulai ulang** untuk mengaktifkan, atau **Batalkan perubahan** untuk membuang perubahan tertunda. Menonaktifkannya menyembunyikan model sambil menyimpan akun, kunci, pilihan, dan pengaturan eksekutor Orchestrator. Untuk model ChatGPT yang mendukung, klik ikon petir di samping nama untuk beralih **mode Cepat** (memakai lebih banyak kuota langganan; disimpan per akun dan model, terpisah dari tingkat penalaran). Opsi sembunyikan detail akun tersedia di bagian atas.
-- **Pengiriman data, pergantian akun & pembersihan** — Saat memakai model langganan atau layanan khusus, riwayat obrolan, kode terkait, dan hasil alat dikirim ke OpenAI atau endpoint pilihan memakai akun/kunci masing-masing. Mengganti akun ChatGPT meminta konfirmasi dan berlaku tanpa memulai ulang (hasil alat yang sedang berjalan tetap kembali ke akun peminta), sedangkan mengganti akun Google menggunakan **Beralih dan mulai ulang**. Menonaktifkan atau memulihkan tetap menyimpan entri lokal: hapus ChatGPT di Regravity untuk memutus; akun Google bawaan tidak dapat dihapus — hanya profil Google tambahan yang tidak aktif yang dapat dihapus di Regravity setelah keluar di Antigravity dan berpindah ke profil lain.
+- **Akun Google & langganan ChatGPT** — Masuk ke Google di Antigravity, lalu pilih **Simpan akun saat ini** di Regravity. Untuk menambahkan akun Google lain, pilih **Tambah akun Google** untuk mencadangkan akun saat ini dan memulai ulang Antigravity ke layar masuk, lalu masuk di sana; Regravity otomatis menyimpan akun baru. Akun tersimpan menampilkan lencana paket langganan (`FREE`, `PRO`, `ULTRA`) serta sisa kuota per kelompok model beserta waktu resetnya agar Anda dapat memeriksa ketersediaan sebelum mengklik **Beralih dan mulai ulang**. Untuk ChatGPT, masuk melalui peramban bawaan atau salin tautan ke peramban lain di komputer ini; semua akun Google berbagi proyek dan riwayat percakapan lokal. Pilih model ChatGPT di **Model** dan terapkan sekali untuk beralih di obrolan. Dengan akses Orchestrator di akun Google, aktifkan opsi eksekutor Orchestrator agar Neon merencanakan dan GPT mengeksekusi.
+- **Layanan khusus kompatibel OpenAI** — Di **Penyedia → Layanan kustom**, masukkan nama dan URL dasar API, serta kunci API jika layanan memerlukan autentikasi (biarkan kosong untuk layanan tanpa autentikasi), lalu pilih **Chat Completions** (bawaan) atau **Responses** (gateway lokal seperti Magpie dapat memakai `http://127.0.0.1:3425/v1`). Ambil daftar atau tambah ID model, pilih beberapa model, klik **Uji yang dipilih** untuk menguji obrolan dan pemanggilan alat secara massal lalu terapkan sekali; di **Pengaturan model** Anda dapat mengedit nama tampilan, menguji satu model, atau mengatur jendela konteks (bawaan 8.192 token). Dengan akses Orchestrator, Anda juga dapat mengaktifkan model layanan kustom sebagai eksekutor secara terpisah dan memastikan jendela konteks di **Pengaturan model**.
+- **Sakelar terpisah, mode Cepat & privasi** — ChatGPT dan tiap layanan khusus memiliki sakelar terpisah. Layanan baru dimulai dalam keadaan nonaktif dan ditandai tertunda setelah model pertamanya dipilih; klik **Terapkan dan mulai ulang** untuk mengaktifkan, atau **Batalkan perubahan** untuk membuang perubahan tertunda. Menonaktifkannya menyembunyikan model sambil menyimpan akun, kunci, pilihan, dan pengaturan eksekutor Orchestrator. Untuk model ChatGPT yang mendukung, klik ikon petir di samping nama untuk beralih **mode Cepat** (memakai lebih banyak kuota langganan; disimpan per akun dan model, terpisah dari tingkat penalaran). Gunakan **Sembunyikan detail akun** di bagian bawah bilah sisi kiri untuk menyamarkan jalur instalasi, akun, URL layanan, penggunaan sesi, sesi, dan log di seluruh aplikasi.
+- **Pengiriman data, pergantian akun & pembersihan** — Saat memakai model langganan atau layanan khusus, riwayat obrolan, kode terkait, dan hasil alat dikirim ke OpenAI atau endpoint pilihan memakai akun/kunci masing-masing. Mengganti akun ChatGPT meminta konfirmasi dan berlaku tanpa memulai ulang (hasil alat yang sedang berjalan tetap kembali ke akun peminta), sedangkan mengganti akun Google menggunakan **Beralih dan mulai ulang**. Menonaktifkan atau memulihkan tetap menyimpan entri lokal: hapus ChatGPT di Regravity untuk memutus. Menghapus akun Google tersimpan akan menghapus salinan lokal di Regravity; keluar di Antigravity untuk mengakhiri sesi Google saat ini.
 
 <p align="center">
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Sakelar penyedia dengan detail akun disembunyikan"></a>
@@ -87,6 +109,13 @@ Buka **Penyedia dan model** di Regravity dan aktifkan untuk Antigravity 2.37.0 d
   </tr>
 </table>
 
+### Penggunaan sesi & arsip sesi lokal
+
+Kedua tampilan ini tersedia langsung di dalam Regravity dan membaca data Antigravity lokal dalam mode baca-saja — tanpa perlu menambal klien atau memulai ulang:
+
+- **Penggunaan sesi** — Memindai basis data percakapan lokal untuk meringkas total token, rasio hit cache, peta panas aktivitas, tren harian, serta perincian menurut model dan ruang kerja.
+- **Sesi** — Pencarian teks penuh di judul, pesan, dan kode; penyaringan ruang kerja dan pengurutan (terbaru, terlama, dikelompokkan per proyek, ukuran, jumlah pesan); pembaca percakapan dengan blok pemikiran yang dapat diciutkan, langkah alat berurutan yang diringkas, dan sakelar **Tampilkan alat** (juga berlaku saat menyalin atau mengekspor `.md`); marka buku per pesan maupun seluruh sesi beserta catatan yang dapat dicari; serta pembersihan tunggal atau massal ke Recycle Bin Windows.
+
 ## PowerShell
 
 Jalankan perintah berikut dari folder `regravity.exe`.
@@ -98,6 +127,7 @@ Perintah untuk mengaktifkan atau menonaktifkan penyedia juga mengubah bahasa ant
 .\regravity.exe apply --locale id
 .\regravity.exe apply --locale en --session-metrics
 .\regravity.exe apply --locale en --effort-slider
+.\regravity.exe apply --locale en --floating-hud
 .\regravity.exe apply --locale en --account-models
 .\regravity.exe apply --locale en --account-models=false
 .\regravity.exe rehydrate --enable

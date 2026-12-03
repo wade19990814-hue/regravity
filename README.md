@@ -2,7 +2,7 @@
   <img src="./frontend/dist/appicon.png" width="68" height="68" alt="Regravity icon">
   <h1>Regravity</h1>
   <p><em>Antigravity takes off; Regravity brings it back to your language and control.</em></p>
-  <p>The portable Regravity app enhances <strong>Google Antigravity</strong> on Windows with 18 translation packs, session metrics &amp; model quotas, a thinking-effort slider, Google account switching, and ChatGPT or OpenAI-compatible models. The setup window supports 19 languages.</p>
+  <p>The portable Regravity app enhances <strong>Google Antigravity</strong> on Windows with 18 translation packs, session metrics &amp; model quotas, a thinking-effort slider, a floating status bar, local session usage &amp; archive management, Google account switching, and ChatGPT or OpenAI-compatible models. The setup window supports 19 languages.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub Releases"></a>
@@ -31,8 +31,10 @@
 - **18 translation packs, zero chat interference** — Translates settings, chat controls, model menus, native menus, and quit prompts into `zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg` while leaving your prompts and conversations untouched.
 - **Session metrics & model quotas** *(optional)* — Adds an adaptive pill beside the model selector (expanding to show active model quotas and streaming speed on wide layouts, or staying ring-only via a one-click toggle) plus a detail popover for context usage, streaming & overall speed, cache hit rate, time to first token, and local reset times.
 - **Thinking effort slider** *(optional)* — Embeds a capsule slider inside the model picker for models with selectable thinking effort.
+- **Floating status bar** *(optional)* — Displays a compact always-on-top bar while Antigravity is in the background for running, waiting-for-approval, finished, and errored conversations. Click any row to jump straight back to that chat, collapse into a mini-pill, or tune opacity, pin, foreground visibility, and sound alerts inline.
 - **Context recovery after compaction** *(optional)* — Registers a native Antigravity `PreInvocation` hook to restore key goals and active file context after long-chat compaction (takes effect immediately without patching the client).
-- **Providers & models** *(optional)* — Switch Google accounts with shared local history, use ChatGPT subscription models (including Fast mode), or connect custom OpenAI-compatible services directly in chat and as Orchestrator executors.
+- **Session usage & local sessions archive** *(built-in, read-only)* — Inspect token totals, cache hit rates, an activity heatmap, and daily trends under **Session usage**, or search, group by project, read (with collapsible thinking blocks and one-click tool hiding), bookmark with notes, export Markdown, and clean up old chats to the Recycle Bin under **Sessions**.
+- **Providers & models** *(optional)* — Switch Google accounts with shared local history and view per-account subscription tiers (`FREE` / `PRO` / `ULTRA`) and remaining quotas directly in Regravity; use ChatGPT subscription models (including Fast mode) or connect custom OpenAI-compatible services directly in chat and as Orchestrator executors.
 - **Modular & byte-for-byte reversible** — Every enhancement works independently and with the built-in English UI. Close the tool once applied, and restore the official build from a matching clean backup whenever you want.
 
 ## Quick start
@@ -40,13 +42,13 @@
 > [!TIP]
 > Chinese button labels in parentheses match the screenshot above.
 
-Choose the setup language at the bottom left of the sidebar.
+Choose the setup language at the bottom left of the sidebar; the **Hide account details** (`隐私打码`) switch right above it masks sensitive info across every view for screenshots.
 
 ### Apply settings
 
 1. Run `regravity.exe`. If the detected folder is wrong, click **Change location** (`更改位置`) and select the folder containing `Antigravity.exe`.
-2. Choose a language under **Antigravity language** (`界面语言`), or keep **English** if you only want the optional controls.
-3. Open **Enhancements** (`功能增强`) in the left sidebar to enable **Session metrics** (`会话指标`), **Thinking effort slider** (`思考强度滑块`), or **Context recovery after compaction** (`上下文压缩后自动恢复`).
+2. Choose a language under **Language** (`界面语言`), or keep **English** if you only want the optional controls.
+3. Open **Features** (`功能增强`) in the left sidebar to enable **Session metrics** (`会话指标`), **Thinking effort slider** (`思考强度滑块`), **Floating status bar** (`悬浮状态条`), or **Context recovery after compaction** (`上下文压缩后自动恢复`).
 4. Save your work, quit Antigravity, and click **Apply changes** (`应用更改`) at the bottom right. Antigravity reopens with your settings (or launch it via **Open Antigravity** / `打开 Antigravity`), and you can close the tool.
 
 > [!WARNING]
@@ -92,6 +94,14 @@ Enable **Thinking effort slider** (`思考强度滑块`) and apply your changes.
   <sub>Standard detent (High) and highlighted maximum level (Max) directly inside the model menu.</sub>
 </p>
 
+### Floating status bar
+
+Enable **Floating status bar** (`悬浮状态条`) under **Features** (`功能增强`) and apply your changes:
+
+- **Background activity at a glance** — While Antigravity is not focused, a compact floating window lists running, waiting-for-approval, finished, and errored conversations in two-line rows with status icons, elapsed timers, and workspace tags. Click a row to restore Antigravity and jump straight to that conversation.
+- **Compact pill, clear & smart hide** — Collapse the bar into a slim mini-pill with per-state counts, drag it to reposition (resizing stays anchored to the nearest screen edge), and dismiss finished rows individually or clear them all at once. Closing the bar keeps it hidden until another conversation needs approval, finishes, or fails.
+- **Inline settings drawer** — Click the gear icon on the bar to adjust **Opacity** (55%–100%, restoring to 100% on hover when closed), **Always on top**, **Show while focused**, and **Sound alert**.
+
 ### Context recovery after compaction
 
 Toggle **Context recovery after compaction** (`上下文压缩后自动恢复`) in Regravity to take effect immediately — no **Apply changes** step or Antigravity restart is required:
@@ -104,9 +114,9 @@ Toggle **Context recovery after compaction** (`上下文压缩后自动恢复`) 
 
 Open **Google accounts** (`Google 账号`) or **Providers and models** (`供应商和模型`) in the left sidebar to enable them for Antigravity 2.37.0 on Windows x64:
 
-- **Google accounts & ChatGPT subscription** — For Google, sign in inside Antigravity, then click **Save current account** in Regravity. To add another Google account, click **Add Google account** to back up the current account and restart Antigravity into its sign-in screen, then sign in there. Regravity saves the new account automatically. Select a saved account with **Switch and restart**. For ChatGPT, sign in via your default browser or copy the sign-in link to another browser on the same PC. All Google accounts share the same local projects and conversation history. Under **Models**, select the ChatGPT models you want and apply once to switch between them in chat. To plan with Neon and execute with GPT, enable **Allow ChatGPT subscription models as Orchestrator executors** before applying (requires Orchestrator access on your Google account).
+- **Google accounts & ChatGPT subscription** — For Google, sign in inside Antigravity, then click **Save current account** in Regravity. To add another Google account, click **Add Google account** to back up the current account and restart Antigravity into its sign-in screen, then sign in there. Regravity saves the new account automatically. Saved accounts display subscription tier badges (`FREE`, `PRO`, `ULTRA`) and per-model-group remaining quotas with reset times so you can check availability before clicking **Switch and restart**. For ChatGPT, sign in via your default browser or copy the sign-in link to another browser on the same PC. All Google accounts share the same local projects and conversation history. Under **Models**, select the ChatGPT models you want and apply once to switch between them in chat. To plan with Neon and execute with GPT, enable **Allow ChatGPT subscription models as Orchestrator executors** before applying (requires Orchestrator access on your Google account).
 - **Custom OpenAI-compatible services** — Under **Providers → Custom services**, enter a name and API base URL, plus an API key if the service requires authentication (leave the key blank for unauthenticated endpoints), then choose **Chat Completions** (default) or **Responses** (local gateways such as Magpie can use loopback URLs like `http://127.0.0.1:3425/v1`). Under **Models**, fetch the service's list or add an exact model ID, pick model chips across services, click **Test selected** to batch-test chat and tool calls, and apply once. Open **Model settings** to edit display names, test a single model, or override the context window (blank uses the provider's value, defaulting to 8,192 tokens). To also use custom service models as Orchestrator executors, enable **Allow custom service models as Orchestrator executors** before applying and confirm the context window in **Model settings** (requires Orchestrator access on your Google account).
-- **Independent switches, Fast mode & privacy** — ChatGPT and each custom service have separate switches. A newly added service starts off and shows as pending once its first model is selected; click **Apply and restart** to activate the changes, or **Cancel changes** to discard them. Turning a provider off hides its models while keeping accounts, keys, selections, and your prior Orchestrator executor settings. For supported ChatGPT models, click the lightning bolt beside the model name to toggle **Fast mode** (outline = off, solid = on; hover for advertised speed; uses more subscription allowance; saved per account and model, independent of thinking effort). Use **Hide account details** in the header to mask sensitive info.
+- **Independent switches, Fast mode & privacy** — ChatGPT and each custom service have separate switches. A newly added service starts off and shows as pending once its first model is selected; click **Apply and restart** to activate the changes, or **Cancel changes** to discard them. Turning a provider off hides its models while keeping accounts, keys, selections, and your prior Orchestrator executor settings. For supported ChatGPT models, click the lightning bolt beside the model name to toggle **Fast mode** (outline = off, solid = on; hover for advertised speed; uses more subscription allowance; saved per account and model, independent of thinking effort). Use **Hide account details** (`隐私打码`) at the bottom of the left sidebar to mask installation paths, accounts, service URLs, session usage, sessions, and logs across the app.
 - **Data routing, account switching & cleanup** — Using a subscription model or custom service sends conversation history, relevant code, and tool results to OpenAI or the selected endpoint under its own account/key. Switching a ChatGPT account prompts for confirmation and takes effect without restarting (pending tool results return to the requesting account), whereas switching a Google account uses **Switch and restart**. Disabling the feature or restoring Antigravity preserves local entries and authorizations: remove ChatGPT in Regravity to disconnect it. Removing a saved Google account deletes Regravity’s local copy. Sign out in Antigravity to end the current Google session.
 
 <p align="center">
@@ -135,6 +145,13 @@ Open **Google accounts** (`Google 账号`) or **Providers and models** (`供应�
   </tr>
 </table>
 
+### Session usage & local sessions archive
+
+Both views live directly inside Regravity and read local Antigravity data in read-only mode — no client patching or restart is needed:
+
+- **Session usage** (`会话用量`) — Scans local conversation databases to summarize total tokens, cache hit rate, an activity heatmap, daily trends, and breakdowns by model and workspace.
+- **Sessions** (`会话管理`) — Full-text search across titles, messages, and code; workspace filtering and sorting (most recent, oldest, grouped by project, size, messages); conversation reader with collapsible thinking blocks, collapsed consecutive tool steps, and a **Show tools** toggle (also respected when copying or exporting `.md`); message and whole-session bookmarks with searchable notes; and single or batch cleanup to the Windows Recycle Bin.
+
 ## Updates & CLI
 
 ### Updates
@@ -156,6 +173,7 @@ The provider examples below also set the Antigravity interface to English. Repla
 | Apply Simplified Chinese | `.\regravity.exe apply --locale zh-CN` |
 | Keep English + session metrics | `.\regravity.exe apply --locale en --session-metrics` |
 | Keep English + effort slider | `.\regravity.exe apply --locale en --effort-slider` |
+| Keep English + floating status bar | `.\regravity.exe apply --locale en --floating-hud` |
 | Enable providers and models | `.\regravity.exe apply --locale en --account-models` |
 | Disable providers and models | `.\regravity.exe apply --locale en --account-models=false` |
 | Enable context recovery after compaction | `.\regravity.exe rehydrate --enable` |
