@@ -45,7 +45,7 @@ func seedTestSessionsDir(t *testing.T) (string, string) {
 	trA := strings.Join([]string{
 		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-03T09:50:00Z","content":"<USER_REQUEST>\nInitial draft\n</USER_REQUEST>"}`,
 		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-03T09:50:05Z","content":"<USER_REQUEST>\nPlease refactor the OAuth token refresh flow\n</USER_REQUEST>\n<ADDITIONAL_METADATA>noise</ADDITIONAL_METADATA>"}`,
-		`{"step_index":1,"type":"PLANNER_RESPONSE","created_at":"2026-12-03T09:51:00Z","model":"gemini-4-neon-high","content":"Use a single-flight mutex around token refresh so concurrent calls share one exchange.","tool_calls":[{"name":"read_file"},{"name":"edit_file"},{"name":"read_file"}]}`,
+		`{"step_index":1,"type":"PLANNER_RESPONSE","created_at":"2026-12-03T09:51:00Z","model":"gemini-4-neon-high","thinking":"Check concurrent refresh locking first.","content":"Use a single-flight mutex around token refresh so concurrent calls share one exchange.","tool_calls":[{"name":"read_file"},{"name":"edit_file"},{"name":"read_file"}]}`,
 		`{"step_index":2,"type":"GENERIC","created_at":"2026-12-03T09:51:01Z","content":"tool output ignored"}`,
 	}, "\n") + "\n"
 	if err := os.WriteFile(filepath.Join(logsA, "transcript_full.jsonl"), []byte(trA), 0o600); err != nil {
@@ -105,6 +105,18 @@ func TestListSearchSortAndDetail(t *testing.T) {
 		t.Fatalf("expected largest session first, got %s", bySize.Sessions[0].ID)
 	}
 
+	// Sort by oldest -> Session B (Dec 2) comes first
+	byOldest, err := svc.List("", "", "oldest", false)
+	if err != nil || byOldest.Sessions[0].ID != "bbbbbbbb-1111-2222-3333-444444444444" {
+		t.Fatalf("expected oldest session first, got %+v err=%v", byOldest, err)
+	}
+
+	// Sort by workspace -> regravity before web-app
+	byWs, err := svc.List("", "", "workspace", false)
+	if err != nil || byWs.Sessions[0].Workspace != "regravity" || byWs.Sessions[1].Workspace != "web-app" {
+		t.Fatalf("expected workspace order regravity -> web-app, got %+v err=%v", byWs, err)
+	}
+
 	// Full-text search inside assistant response
 	searched, err := svc.List("single-flight", "", "recent", false)
 	if err != nil {
@@ -139,6 +151,9 @@ func TestListSearchSortAndDetail(t *testing.T) {
 	}
 	if len(detail.Messages[1].ToolNames) != 2 || detail.Messages[1].ToolNames[0] != "read_file" || detail.Messages[1].ToolNames[1] != "edit_file" {
 		t.Fatalf("unexpected tool names: %v", detail.Messages[1].ToolNames)
+	}
+	if detail.Messages[1].Thinking != "Check concurrent refresh locking first." {
+		t.Fatalf("unexpected thinking content: %q", detail.Messages[1].Thinking)
 	}
 
 	// Invalid ID rejected
@@ -207,6 +222,28 @@ func TestBookmarksAndMarkdownExport(t *testing.T) {
 	after, _ := svc2.ListBookmarks("")
 	if len(after) != 0 {
 		t.Fatalf("expected 0 bookmarks after delete, got %d", len(after))
+	}
+
+	// Whole-session bookmark (stepIndex = -1)
+	sessBm, err := svc2.SaveBookmark(SaveBookmarkRequest{
+		SessionID:    "aaaaaaaa-1111-2222-3333-444444444444",
+		SessionTitle: "Auth Refactor Plan",
+		Workspace:    "regravity",
+		StepIndex:    -1,
+		Role:         "session",
+		Excerpt:      "Please refactor the OAuth token refresh flow",
+		Note:         "Master auth design",
+	})
+	if err != nil || sessBm.Role != "session" {
+		t.Fatalf("session bookmark failed: %+v err=%v", sessBm, err)
+	}
+	detailSess, err := svc2.GetDetail("aaaaaaaa-1111-2222-3333-444444444444")
+	if err != nil || !detailSess.SessionBookmarked || detailSess.SessionNote != "Master auth design" {
+		t.Fatalf("expected session bookmark on detail, got %+v err=%v", detailSess, err)
+	}
+	listSess, err := svc2.List("", "", "recent", false)
+	if err != nil || !listSess.Sessions[0].SessionBookmarked {
+		t.Fatalf("expected sessionBookmarked=true in summary, got %+v err=%v", listSess, err)
 	}
 }
 

@@ -233,6 +233,7 @@ export namespace sessions {
 	    timestampMs: number;
 	    model?: string;
 	    content: string;
+	    thinking?: string;
 	    toolNames?: string[];
 	    bookmarked?: boolean;
 	    bookmarkId?: string;
@@ -249,6 +250,7 @@ export namespace sessions {
 	        this.timestampMs = source["timestampMs"];
 	        this.model = source["model"];
 	        this.content = source["content"];
+	        this.thinking = source["thinking"];
 	        this.toolNames = source["toolNames"];
 	        this.bookmarked = source["bookmarked"];
 	        this.bookmarkId = source["bookmarkId"];
@@ -336,6 +338,9 @@ export namespace sessions {
 	    lastActiveMs: number;
 	    sizeBytes: number;
 	    messageCount: number;
+	    sessionBookmarked?: boolean;
+	    sessionBookmarkId?: string;
+	    sessionNote?: string;
 	    messages: Message[];
 	
 	    static createFrom(source: any = {}) {
@@ -350,6 +355,9 @@ export namespace sessions {
 	        this.lastActiveMs = source["lastActiveMs"];
 	        this.sizeBytes = source["sizeBytes"];
 	        this.messageCount = source["messageCount"];
+	        this.sessionBookmarked = source["sessionBookmarked"];
+	        this.sessionBookmarkId = source["sessionBookmarkId"];
+	        this.sessionNote = source["sessionNote"];
 	        this.messages = this.convertValues(source["messages"], Message);
 	    }
 	
@@ -380,6 +388,7 @@ export namespace sessions {
 	    messageCount: number;
 	    hasTranscript: boolean;
 	    bookmarkCount: number;
+	    sessionBookmarked?: boolean;
 	    snippet?: string;
 	    matchCount?: number;
 	
@@ -397,6 +406,7 @@ export namespace sessions {
 	        this.messageCount = source["messageCount"];
 	        this.hasTranscript = source["hasTranscript"];
 	        this.bookmarkCount = source["bookmarkCount"];
+	        this.sessionBookmarked = source["sessionBookmarked"];
 	        this.snippet = source["snippet"];
 	        this.matchCount = source["matchCount"];
 	    }

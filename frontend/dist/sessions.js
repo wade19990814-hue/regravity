@@ -4,6 +4,22 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   const el = id => document.getElementById(id);
   const panel = el('sessionsPanel');
   const recycleModal = el('sessionsRecycleModal');
+  const privacy = el('accountPrivacy');
+  const isMasked = () => Boolean(privacy?.checked);
+
+  function maskedWorkspace(ws) {
+    if (!ws || !isMasked()) return ws;
+    const all = listData?.workspaces || [];
+    const idx = all.indexOf(ws);
+    return label('工作区', 'Workspace') + ' ' + (idx >= 0 ? idx + 1 : 1);
+  }
+
+  function maskedSessionTitle(id, title, indexHint) {
+    if (!isMasked()) return title || id;
+    const items = listData?.sessions || [];
+    const idx = typeof indexHint === 'number' ? indexHint : items.findIndex(s => s.id === id);
+    return label('会话', 'Session') + ' ' + (idx >= 0 ? idx + 1 : 1);
+  }
 
   let active = false;
   let subView = 'all'; // 'all' | 'bookmarks'
@@ -18,6 +34,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   let cleanMode = false;
   const checkedIds = new Set();
   let editingStep = null;
+  let editingSessionNote = false;
   let editingBookmarkId = null;
   let pendingRecycleIds = [];
   let pendingJumpStep = null;
@@ -156,7 +173,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     for (const ws of workspaces) {
       const opt = document.createElement('option');
       opt.value = ws;
-      opt.textContent = ws;
+      opt.textContent = maskedWorkspace(ws);
       sel.append(opt);
     }
     sel.value = workspaces.includes(current) ? current : '';
@@ -229,7 +246,32 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }
 
     const frag = document.createDocumentFragment();
-    for (const item of items) {
+    const groupCounts = new Map();
+    if (sortBy === 'workspace') {
+      for (const it of items) {
+        const key = it.workspace || '';
+        groupCounts.set(key, (groupCounts.get(key) || 0) + 1);
+      }
+    }
+    let lastGroupKey = null;
+    for (let idx = 0; idx < items.length; idx++) {
+      const item = items[idx];
+      if (sortBy === 'workspace') {
+        const gKey = item.workspace || '';
+        if (gKey !== lastGroupKey) {
+          lastGroupKey = gKey;
+          const header = document.createElement('div');
+          header.className = 'session-group-header';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = gKey ? maskedWorkspace(gKey) : label('未归类', 'Unassigned');
+          const countSpan = document.createElement('span');
+          countSpan.className = 'session-group-count';
+          countSpan.textContent = String(groupCounts.get(gKey) || 0);
+          header.append(nameSpan, countSpan);
+          frag.append(header);
+        }
+      }
+      const displayTitle = maskedSessionTitle(item.id, item.title, idx);
       const row = document.createElement('div');
       row.className = 'session-item' + (item.id === selectedId ? ' is-selected' : '');
       row.dataset.sessionId = item.id;
@@ -242,7 +284,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         cb.type = 'checkbox';
         cb.className = 'session-check';
         cb.checked = checkedIds.has(item.id);
-        cb.setAttribute('aria-label', item.title || item.id);
+        cb.setAttribute('aria-label', displayTitle);
         cb.addEventListener('click', e => e.stopPropagation());
         cb.addEventListener('change', () => {
           if (cb.checked) checkedIds.add(item.id);
@@ -257,7 +299,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
 
       const titleRow = document.createElement('div');
       titleRow.className = 'session-item-title';
-      appendHighlighted(titleRow, item.title || item.id, query);
+      appendHighlighted(titleRow, displayTitle, isMasked() ? '' : query);
       body.append(titleRow);
 
       const meta = document.createElement('div');
@@ -265,7 +307,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       if (item.workspace) {
         const ws = document.createElement('span');
         ws.className = 'session-ws-pill';
-        ws.textContent = item.workspace;
+        ws.textContent = maskedWorkspace(item.workspace);
         meta.append(ws);
       }
       const timeSpan = document.createElement('span');
@@ -285,7 +327,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       }
       body.append(meta);
 
-      if (item.snippet) {
+      if (item.snippet && !isMasked()) {
         const snip = document.createElement('div');
         snip.className = 'session-item-snippet';
         appendHighlighted(snip, item.snippet, query);
@@ -297,6 +339,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         if (item.id !== selectedId) {
           selectedId = item.id;
           editingStep = null;
+          editingSessionNote = false;
           renderList();
           loadDetail(item.id);
         }
@@ -341,19 +384,93 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     emptyNode.classList.add('hidden');
     contentNode.classList.remove('hidden');
 
-    el('sessionDetailTitle').textContent = detailData.title || detailData.id;
+    el('sessionDetailTitle').textContent = maskedSessionTitle(detailData.id, detailData.title);
     const metaEl = el('sessionDetailMeta');
     if (metaEl) {
       const parts = [];
-      if (detailData.workspace) parts.push(detailData.workspace);
+      if (detailData.workspace) parts.push(maskedWorkspace(detailData.workspace));
       if (detailData.lastActiveMs) parts.push(formatTime(detailData.lastActiveMs));
       parts.push(formatBytes(detailData.sizeBytes));
       parts.push(label('$1 条消息', '$1 messages').replace('$1', String(detailData.messageCount || 0)));
       metaEl.textContent = parts.join(' · ');
     }
 
+    const bmSessionBtn = el('sessionBookmarkBtn');
+    if (bmSessionBtn) {
+      const saved = Boolean(detailData.sessionBookmarked);
+      bmSessionBtn.classList.toggle('is-saved', saved);
+      bmSessionBtn.textContent = saved
+        ? label('★ 已收藏', '★ Bookmarked')
+        : label('☆ 收藏会话', '☆ Bookmark session');
+    }
+
+    const bmBar = el('sessionBookmarkBar');
+    if (bmBar) {
+      if (editingSessionNote) {
+        bmBar.classList.remove('hidden');
+        const editor = document.createElement('div');
+        editor.className = 'session-note-editor';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'session-note-input';
+        input.value = detailData.sessionNote || '';
+        input.placeholder = label('为这个会话添加备注（可选）…', 'Add an optional note for this session…');
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-xs btn-primary';
+        saveBtn.textContent = label('保存收藏', 'Save');
+        saveBtn.addEventListener('click', () => saveWholeSessionBookmark(input.value));
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-xs btn-ghost';
+        cancelBtn.textContent = label('取消', 'Cancel');
+        cancelBtn.addEventListener('click', () => {
+          editingSessionNote = false;
+          renderDetail();
+        });
+        editor.append(input, saveBtn, cancelBtn);
+        if (detailData.sessionBookmarked && detailData.sessionBookmarkId) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-xs btn-danger-ghost';
+          delBtn.textContent = label('取消收藏', 'Remove');
+          delBtn.addEventListener('click', () => removeBookmark(detailData.sessionBookmarkId));
+          editor.append(delBtn);
+        }
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveBtn.click();
+          } else if (e.key === 'Escape') {
+            cancelBtn.click();
+          }
+        });
+        bmBar.replaceChildren(editor);
+      } else if (detailData.sessionBookmarked && detailData.sessionNote && !isMasked()) {
+        bmBar.classList.remove('hidden');
+        const noteView = document.createElement('div');
+        noteView.className = 'session-note-banner';
+        const noteTag = document.createElement('strong');
+        noteTag.textContent = label('会话备注：', 'Session note: ');
+        noteView.append(noteTag, document.createTextNode(detailData.sessionNote));
+        bmBar.replaceChildren(noteView);
+      } else {
+        bmBar.classList.add('hidden');
+        bmBar.replaceChildren();
+      }
+    }
+
     const stream = el('sessionMessages');
     if (!stream) return;
+    if (isMasked()) {
+      const masked = document.createElement('div');
+      masked.className = 'sessions-empty';
+      masked.textContent = label('详情已打码', 'Details hidden');
+      stream.replaceChildren(masked);
+      return;
+    }
     const msgs = detailData.messages || [];
     if (!msgs.length) {
       const noMsg = document.createElement('div');
@@ -363,8 +480,68 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       return;
     }
 
+    const showTools = Boolean(el('sessionShowTools')?.checked);
+    const showThinking = Boolean(el('sessionShowThinking')?.checked);
+    const hasVisibleThinking = m => showThinking && Boolean(m.thinking);
+    const isToolOnly = m => m.role === 'assistant' && !m.content && !hasVisibleThinking(m) && (m.toolNames && m.toolNames.length > 0) && !m.bookmarked && editingStep !== m.stepIndex;
+
     const frag = document.createDocumentFragment();
-    for (const msg of msgs) {
+    for (let i = 0; i < msgs.length; i++) {
+      if (isToolOnly(msgs[i])) {
+        const group = [];
+        while (i < msgs.length && isToolOnly(msgs[i])) {
+          group.push(msgs[i]);
+          i++;
+        }
+        i--;
+        if (!showTools) continue;
+        const counts = new Map();
+        for (const gm of group) {
+          for (const tName of (gm.toolNames || [])) {
+            counts.set(tName, (counts.get(tName) || 0) + 1);
+          }
+        }
+        const details = document.createElement('details');
+        details.className = 'session-tool-group';
+        const summary = document.createElement('summary');
+        summary.className = 'session-tool-group-summary';
+        const summaryText = document.createElement('span');
+        summaryText.textContent = label('执行了 $1 步工具调用', 'Ran $1 tool step(s)').replace('$1', String(group.length));
+        summary.append(summaryText);
+        const chipsWrap = document.createElement('span');
+        chipsWrap.className = 'session-tool-group-chips';
+        for (const [tName, cnt] of counts.entries()) {
+          const chip = document.createElement('code');
+          chip.className = 'session-tool-chip';
+          chip.textContent = cnt > 1 ? `${tName} ×${cnt}` : tName;
+          chipsWrap.append(chip);
+        }
+        summary.append(chipsWrap);
+        details.append(summary);
+
+        const inner = document.createElement('div');
+        inner.className = 'session-tool-group-list';
+        for (const gm of group) {
+          const row = document.createElement('div');
+          row.className = 'session-tool-group-item';
+          row.dataset.stepIndex = String(gm.stepIndex);
+          const left = document.createElement('span');
+          left.textContent = (gm.toolNames || []).join(', ');
+          const ts = document.createElement('span');
+          ts.className = 'session-msg-time';
+          ts.textContent = formatShortTime(gm.timestampMs);
+          row.append(left, ts);
+          inner.append(row);
+        }
+        details.append(inner);
+        frag.append(details);
+        continue;
+      }
+
+      const msg = msgs[i];
+      if (msg.role === 'assistant' && !msg.content && !hasVisibleThinking(msg) && !showTools && !msg.bookmarked && editingStep !== msg.stepIndex) {
+        continue;
+      }
       const card = document.createElement('article');
       card.className = 'session-msg is-' + msg.role + (msg.bookmarked ? ' is-bookmarked' : '');
       card.dataset.stepIndex = String(msg.stepIndex);
@@ -410,6 +587,19 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       head.append(bmBtn);
       card.append(head);
 
+      if (hasVisibleThinking(msg)) {
+        const thinkBox = document.createElement('details');
+        thinkBox.className = 'session-thinking';
+        const thinkSum = document.createElement('summary');
+        thinkSum.className = 'session-thinking-summary';
+        thinkSum.textContent = label('思考过程', 'Thinking');
+        const thinkBody = document.createElement('div');
+        thinkBody.className = 'session-thinking-body';
+        appendHighlighted(thinkBody, msg.thinking, query);
+        thinkBox.append(thinkSum, thinkBody);
+        card.append(thinkBox);
+      }
+
       if (msg.content) {
         const body = document.createElement('div');
         body.className = 'session-msg-body';
@@ -417,7 +607,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         card.append(body);
       }
 
-      if (msg.toolNames && msg.toolNames.length) {
+      if (showTools && msg.toolNames && msg.toolNames.length) {
         const tools = document.createElement('div');
         tools.className = 'session-tools-row';
         const lbl = document.createElement('span');
@@ -494,11 +684,15 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     if (pendingJumpStep !== null) {
       const targetStep = pendingJumpStep;
       pendingJumpStep = null;
-      const targetEl = stream.querySelector(`article[data-step-index="${targetStep}"]`);
-      if (targetEl) {
-        targetEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        targetEl.classList.add('is-jump-highlight');
-        setTimeout(() => targetEl.classList.remove('is-jump-highlight'), 1800);
+      if (targetStep < 0) {
+        stream.scrollTop = 0;
+      } else {
+        const targetEl = stream.querySelector(`article[data-step-index="${targetStep}"]`);
+        if (targetEl) {
+          targetEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          targetEl.classList.add('is-jump-highlight');
+          setTimeout(() => targetEl.classList.remove('is-jump-highlight'), 1800);
+        }
       }
     }
   }
@@ -517,7 +711,8 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }
 
     const frag = document.createDocumentFragment();
-    for (const bm of bookmarks) {
+    for (let bmIdx = 0; bmIdx < bookmarks.length; bmIdx++) {
+      const bm = bookmarks[bmIdx];
       const card = document.createElement('article');
       card.className = 'card bookmark-card';
 
@@ -527,14 +722,18 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       titleWrap.className = 'bookmark-meta-wrap';
       const title = document.createElement('div');
       title.className = 'bookmark-session-title';
-      appendHighlighted(title, bm.sessionTitle || bm.sessionId, bookmarkQuery);
+      appendHighlighted(title, isMasked() ? maskedSessionTitle(bm.sessionId, bm.sessionTitle, bmIdx) : (bm.sessionTitle || bm.sessionId), isMasked() ? '' : bookmarkQuery);
       titleWrap.append(title);
 
       const sub = document.createElement('div');
       sub.className = 'bookmark-sub';
       const subParts = [];
-      if (bm.workspace) subParts.push(bm.workspace);
-      subParts.push(bm.role === 'user' ? label('用户', 'User') : label('助手', 'Assistant'));
+      if (bm.workspace) subParts.push(maskedWorkspace(bm.workspace));
+      subParts.push(
+        bm.role === 'session' || bm.stepIndex < 0
+          ? label('整个会话', 'Whole session')
+          : (bm.role === 'user' ? label('用户', 'User') : label('助手', 'Assistant'))
+      );
       subParts.push(formatTime(bm.updatedAtMs || bm.createdAtMs));
       sub.textContent = subParts.join(' · ');
       titleWrap.append(sub);
@@ -576,7 +775,8 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       if (bm.note && editingBookmarkId !== bm.id) {
         const noteEl = document.createElement('div');
         noteEl.className = 'bookmark-note';
-        appendHighlighted(noteEl, bm.note, bookmarkQuery);
+        if (isMasked()) noteEl.textContent = label('详情已打码', 'Details hidden');
+        else appendHighlighted(noteEl, bm.note, bookmarkQuery);
         card.append(noteEl);
       }
 
@@ -627,7 +827,8 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       if (bm.excerpt) {
         const quote = document.createElement('blockquote');
         quote.className = 'bookmark-excerpt';
-        appendHighlighted(quote, bm.excerpt, bookmarkQuery);
+        if (isMasked()) quote.textContent = label('详情已打码', 'Details hidden');
+        else appendHighlighted(quote, bm.excerpt, bookmarkQuery);
         card.append(quote);
       }
 
@@ -728,6 +929,30 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }
   }
 
+  async function saveWholeSessionBookmark(note) {
+    const app = backend();
+    if (!app?.SaveSessionBookmark || !detailData) return;
+    try {
+      const firstUser = (detailData.messages || []).find(m => m.role === 'user' && m.content);
+      const excerpt = firstUser ? firstUser.content.trim() : (detailData.title || '');
+      await app.SaveSessionBookmark({
+        id: detailData.sessionBookmarkId || '',
+        sessionId: detailData.id,
+        sessionTitle: detailData.title,
+        workspace: detailData.workspace,
+        stepIndex: -1,
+        role: 'session',
+        excerpt,
+        note: note || '',
+      });
+      editingSessionNote = false;
+      setStatus(label('已保存收藏', 'Bookmark saved'), false);
+      await Promise.all([loadDetail(detailData.id), loadList(false)]);
+    } catch (err) {
+      setStatus(errorText(err), true);
+    }
+  }
+
   async function saveMessageBookmark(msg, note) {
     const app = backend();
     if (!app?.SaveSessionBookmark || !detailData) return;
@@ -757,6 +982,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     try {
       await app.DeleteSessionBookmark(bookmarkId);
       editingStep = null;
+      editingSessionNote = false;
       editingBookmarkId = null;
       setStatus(label('已移除收藏', 'Bookmark removed'), false);
       if (subView === 'bookmarks') await loadBookmarks();
@@ -770,7 +996,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   async function copyMarkdown() {
     const app = backend();
     if (!app?.GetSessionMarkdown || !selectedId) return;
-    const includeTools = Boolean(el('sessionExportTools')?.checked);
+    const includeTools = Boolean(el('sessionShowTools')?.checked);
     try {
       const md = await app.GetSessionMarkdown(selectedId, includeTools);
       await navigator.clipboard.writeText(md);
@@ -790,7 +1016,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   async function exportMarkdown() {
     const app = backend();
     if (!app?.ExportSessionMarkdown || !selectedId) return;
-    const includeTools = Boolean(el('sessionExportTools')?.checked);
+    const includeTools = Boolean(el('sessionShowTools')?.checked);
     try {
       const savedPath = await app.ExportSessionMarkdown(
         selectedId,
@@ -923,6 +1149,16 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     promptRecycle([...checkedIds]);
   });
 
+  el('sessionBookmarkBtn')?.addEventListener('click', () => {
+    if (!detailData) return;
+    editingSessionNote = !editingSessionNote;
+    renderDetail();
+    if (editingSessionNote) {
+      el('sessionBookmarkBar')?.querySelector('.session-note-input')?.focus();
+    }
+  });
+  el('sessionShowTools')?.addEventListener('change', () => renderDetail());
+  el('sessionShowThinking')?.addEventListener('change', () => renderDetail());
   el('sessionCopyMd')?.addEventListener('click', copyMarkdown);
   el('sessionExportMd')?.addEventListener('click', exportMarkdown);
   el('sessionRecycleOne')?.addEventListener('click', () => {
@@ -939,6 +1175,12 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     bookmarkQuery = e.target.value || '';
     clearTimeout(bmSearchTimer);
     bmSearchTimer = setTimeout(() => loadBookmarks(), 160);
+  });
+
+  privacy?.addEventListener('change', () => {
+    renderList();
+    renderDetail();
+    if (subView === 'bookmarks') renderBookmarks();
   });
 
   syncStaticPlaceholders();

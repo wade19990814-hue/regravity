@@ -88,6 +88,15 @@
       </nav>
 
       <div class="sidebar-footer">
+        <label class="sidebar-privacy-card" for="accountPrivacy">
+          <svg class="privacy-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.8 10s2.6-4.5 7.2-4.5S17.2 10 17.2 10s-2.6 4.5-7.2 4.5S2.8 10 2.8 10Z"/>
+            <circle cx="10" cy="10" r="2.2"/>
+            <line x1="3.5" y1="3.5" x2="16.5" y2="16.5"/>
+          </svg>
+          <span class="sidebar-privacy-label" data-en="Hide account details">隐私打码</span>
+          <input id="accountPrivacy" class="setting-switch sidebar-switch" type="checkbox" role="switch">
+        </label>
         <div class="lang-picker-wrap">
           <svg class="lang-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="10" cy="10" r="7"/>
@@ -258,7 +267,6 @@
         <div class="manager-header-bar">
           <div class="manager-heading">
             <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
-            <label class="privacy-control"><span data-en="Hide account details">隐私打码</span><input id="accountPrivacy" class="setting-switch" type="checkbox" role="switch"></label>
             <button type="button" class="btn-sm btn-ghost icon-btn hidden" id="modelRefresh" title="刷新状态" data-en-title="Refresh">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16.2 10a6.2 6.2 0 1 1-1.8-4.4"/>
@@ -491,6 +499,8 @@
               <select id="sessionsWorkspace" class="sessions-select" aria-label="工作区筛选"></select>
               <select id="sessionsSort" class="sessions-select" aria-label="排序方式">
                 <option value="recent" data-en="Most recent">最近活跃</option>
+                <option value="workspace" data-en="Group by project">按项目分组</option>
+                <option value="oldest" data-en="Oldest first">最早时间</option>
                 <option value="size" data-en="Largest size">占用空间</option>
                 <option value="messages" data-en="Most messages">消息数</option>
               </select>
@@ -516,15 +526,23 @@
                       <div class="session-detail-meta" id="sessionDetailMeta"></div>
                     </div>
                     <div class="session-detail-actions">
-                      <label class="session-tools-opt" title="导出时包含工具调用摘要" data-en-title="Include tool call summary when exporting">
-                        <input type="checkbox" id="sessionExportTools" />
-                        <span data-en="Include tools">含工具</span>
-                      </label>
+                      <button type="button" class="btn-xs btn-outline session-star-btn" id="sessionBookmarkBtn" data-en="☆ Bookmark session">☆ 收藏会话</button>
                       <button type="button" class="btn-xs btn-outline" id="sessionCopyMd" data-en="Copy Markdown">复制 Markdown</button>
                       <button type="button" class="btn-xs btn-primary" id="sessionExportMd" data-en="Export .md">导出 .md</button>
                       <button type="button" class="btn-xs btn-danger-ghost" id="sessionRecycleOne" data-en="Recycle">移入回收站</button>
                     </div>
                   </div>
+                  <div class="session-view-bar">
+                    <label class="session-filter-pill" title="控制预览和导出中是否显示工具调用" data-en-title="Show or hide tool calls in preview and export">
+                      <input type="checkbox" id="sessionShowTools" checked />
+                      <span data-en="Show tools">显示工具</span>
+                    </label>
+                    <label class="session-filter-pill" title="显示或隐藏模型的思考过程" data-en-title="Show or hide model thinking">
+                      <input type="checkbox" id="sessionShowThinking" />
+                      <span data-en="Show thinking">显示思考</span>
+                    </label>
+                  </div>
+                  <div class="session-bookmark-bar hidden" id="sessionBookmarkBar"></div>
                   <div class="session-messages" id="sessionMessages"></div>
                 </div>
               </div>

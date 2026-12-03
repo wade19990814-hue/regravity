@@ -387,7 +387,16 @@
   }
 
   const logPrivacy = document.getElementById('accountPrivacy');
-  logPrivacy.addEventListener('change', renderLogs);
+  function maskPathForPrivacy(rawPath) {
+    if (!rawPath || !logPrivacy.checked) return rawPath || '';
+    return String(rawPath)
+      .replace(/^[A-Za-z]:([\\/])Users\1[^\\/]+\1AppData\1Local(?=\1|$)/i, '%LOCALAPPDATA%')
+      .replace(/^[A-Za-z]:([\\/])Users\1[^\\/]+(?=\1|$)/i, '%USERPROFILE%');
+  }
+  logPrivacy.addEventListener('change', function () {
+    renderLogs();
+    renderStatus();
+  });
   function renderLogs() {
     const hidden = setupLanguage === 'zh-CN' ? '详情已打码' : fromEnglish('Details hidden');
     elBtnCopyLogs.disabled = operationLogs.length === 0;
@@ -497,10 +506,11 @@
 
     const missing = statusFailure?.kind === 'not-found';
     elBtnChangePath.classList.toggle('hidden', missing || statusFailure?.kind === 'disconnected');
-    elAppPathDisplay.textContent = st?.AppDir || (missing ? t('未检测到 Antigravity 安装位置') : '');
+    const visiblePath = maskPathForPrivacy(st?.AppDir);
+    elAppPathDisplay.textContent = visiblePath || (missing ? t('未检测到 Antigravity 安装位置') : '');
     elAppPathDisplay.classList.toggle('hidden', !elAppPathDisplay.textContent);
-    elAppPathDisplay.dir = st?.AppDir ? 'ltr' : 'auto';
-    elAppPathDisplay.title = st?.AppDir || '';
+    elAppPathDisplay.dir = visiblePath ? 'ltr' : 'auto';
+    elAppPathDisplay.title = visiblePath || '';
     elAppVersion.textContent = st?.AppVersion ? 'v' + st.AppVersion : t('版本未知');
 
     elStatusPill.className = 'status-pill hidden';

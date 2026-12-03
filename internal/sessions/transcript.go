@@ -28,6 +28,7 @@ type Message struct {
 	TimestampMs int64    `json:"timestampMs"`
 	Model       string   `json:"model,omitempty"`
 	Content     string   `json:"content"`
+	Thinking    string   `json:"thinking,omitempty"`
 	ToolNames   []string `json:"toolNames,omitempty"`
 	Bookmarked  bool     `json:"bookmarked,omitempty"`
 	BookmarkID  string   `json:"bookmarkId,omitempty"`
@@ -42,6 +43,7 @@ type rawTranscriptEntry struct {
 	CreatedAt string          `json:"created_at"`
 	Model     string          `json:"model"`
 	Content   string          `json:"content"`
+	Thinking  string          `json:"thinking"`
 	ToolCalls []rawToolCall   `json:"tool_calls"`
 	RawStep   json.RawMessage `json:"-"`
 }
@@ -178,6 +180,7 @@ func parseTranscriptFile(path string) (*parsedTranscript, error) {
 
 		case "PLANNER_RESPONSE":
 			text := strings.TrimSpace(strings.ReplaceAll(e.Content, "\r\n", "\n"))
+			thinking := strings.TrimSpace(strings.ReplaceAll(e.Thinking, "\r\n", "\n"))
 			var tools []string
 			seenTools := make(map[string]struct{})
 			for _, tc := range e.ToolCalls {
@@ -190,7 +193,7 @@ func parseTranscriptFile(path string) (*parsedTranscript, error) {
 					tools = append(tools, name)
 				}
 			}
-			if text == "" && len(tools) == 0 {
+			if text == "" && thinking == "" && len(tools) == 0 {
 				continue
 			}
 			out.Messages = append(out.Messages, Message{
@@ -199,6 +202,7 @@ func parseTranscriptFile(path string) (*parsedTranscript, error) {
 				TimestampMs: ts,
 				Model:       strings.TrimSpace(e.Model),
 				Content:     text,
+				Thinking:    thinking,
 				ToolNames:   tools,
 			})
 			if text != "" {

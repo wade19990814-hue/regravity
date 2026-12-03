@@ -39,8 +39,25 @@ const sessionDetails = {
       {
         stepIndex: 1,
         role: 'assistant',
+        timestampMs: Date.UTC(2026, 11, 3, 9, 50, 30),
+        model: 'gemini-4-neon-high',
+        content: '',
+        toolNames: ['run_command'],
+      },
+      {
+        stepIndex: 2,
+        role: 'assistant',
+        timestampMs: Date.UTC(2026, 11, 3, 9, 50, 40),
+        model: 'gemini-4-neon-high',
+        content: '',
+        toolNames: ['run_command'],
+      },
+      {
+        stepIndex: 3,
+        role: 'assistant',
         timestampMs: Date.UTC(2026, 11, 3, 9, 51),
         model: 'gemini-4-neon-high',
+        thinking: 'Verify single-flight mutex prevents parallel token exchange.',
         content: 'Use a single-flight mutex:\n```go\nmu.Lock()\n```\nDone.',
         toolNames: ['read_file', 'edit_file'],
       },
@@ -114,6 +131,8 @@ window.go = {
         if (workspace) list = list.filter(i => i.workspace === workspace);
         if (q) list = list.filter(i => i.title.toLowerCase().includes(q) || i.matchCount > 0);
         if (sortBy === 'size') list.sort((a, b) => b.sizeBytes - a.sizeBytes);
+        else if (sortBy === 'oldest') list.sort((a, b) => a.lastActiveMs - b.lastActiveMs);
+        else if (sortBy === 'workspace') list.sort((a, b) => (a.workspace || 'zzz').localeCompare(b.workspace || 'zzz'));
         else list.sort((a, b) => b.lastActiveMs - a.lastActiveMs);
         return {
           totalCount: sessionItems.length - recycledCalls.flat().length,
@@ -125,8 +144,12 @@ window.go = {
       },
       GetSessionDetail: async (id) => {
         const base = sessionDetails[id];
+        const sessBm = savedBookmarks.find(b => b.sessionId === id && b.stepIndex < 0);
         return {
           ...base,
+          sessionBookmarked: Boolean(sessBm),
+          sessionBookmarkId: sessBm ? sessBm.id : '',
+          sessionNote: sessBm ? sessBm.note : '',
           messages: base.messages.map(m => {
             const bm = savedBookmarks.find(b => b.sessionId === id && b.stepIndex === m.stepIndex);
             return bm ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note } : { ...m, bookmarked: false };
@@ -173,6 +196,37 @@ verify(async () => {
   check('both sessions render in list', byId('sessionsList').querySelectorAll('.session-item').length, 2);
   check('first session detail loads automatically', byId('sessionDetailTitle').textContent, 'Auth Refactor Plan');
   check('code block renders safely in detail', byId('sessionMessages').querySelectorAll('.session-code-block').length, 1);
+  check('consecutive tool-only steps collapse into 1 compact group', byId('sessionMessages').querySelectorAll('.session-tool-group').length, 1);
+  check('thinking block is hidden by default', byId('sessionMessages').querySelectorAll('.session-thinking').length, 0);
+
+  // Toggle tools off hides collapsed tool group and tool chips
+  byId('sessionShowTools').click();
+  await settle(30);
+  check('hiding tools removes tool groups', byId('sessionMessages').querySelectorAll('.session-tool-group').length, 0);
+  check('hiding tools removes tool chips', byId('sessionMessages').querySelectorAll('.session-tool-chip').length, 0);
+  byId('sessionShowTools').click();
+  await settle(30);
+
+  // Toggle thinking on reveals collapsible thinking block
+  byId('sessionShowThinking').click();
+  await settle(30);
+  check('showing thinking renders thinking block', byId('sessionMessages').querySelectorAll('.session-thinking').length, 1);
+  byId('sessionShowThinking').click();
+  await settle(30);
+
+  // Group by project renders group headers
+  byId('sessionsSort').value = 'workspace';
+  byId('sessionsSort').dispatchEvent(new Event('change'));
+  await settle(60);
+  check('project grouping renders 2 project headers', byId('sessionsList').querySelectorAll('.session-group-header').length, 2);
+
+  // Bookmark whole session from header button
+  byId('sessionBookmarkBtn').click();
+  await settle(30);
+  byId('sessionBookmarkBar').querySelector('.session-note-input').value = 'Core auth session';
+  byId('sessionBookmarkBar').querySelector('.btn-primary').click();
+  await settle(80);
+  check('whole session bookmark button switches to saved state', byId('sessionBookmarkBtn').classList.contains('is-saved'), true);
 
   // Sort by size puts larger session first
   byId('sessionsSort').value = 'size';
@@ -192,21 +246,21 @@ verify(async () => {
   await settle(260);
 
   // Bookmark a message with a note
-  const bmBtn = byId('sessionMessages').querySelector('article[data-step-index="1"] .session-bm-btn');
+  const bmBtn = byId('sessionMessages').querySelector('article[data-step-index="3"] .session-bm-btn');
   bmBtn.click();
   await settle(30);
   const noteInput = byId('sessionMessages').querySelector('.session-note-input');
   noteInput.value = 'Remember single-flight lock';
   byId('sessionMessages').querySelector('.session-note-editor .btn-primary').click();
   await settle(80);
-  check('bookmark count badge updates to 1', byId('sessionsBookmarkBadge').textContent, '1');
+  check('bookmark count badge updates to 2', byId('sessionsBookmarkBadge').textContent, '2');
   check('bookmark note banner renders in detail',
     byId('sessionMessages').textContent.includes('Remember single-flight lock'), true);
 
-  // Switch to Bookmarks sub-view and verify saved entry
+  // Switch to Bookmarks sub-view and verify saved entries
   byId('sessionsTabBookmarks').click();
   await settle(60);
-  check('bookmarks view shows 1 saved card', byId('sessionsBookmarkList').querySelectorAll('.bookmark-card').length, 1);
+  check('bookmarks view shows 2 saved cards', byId('sessionsBookmarkList').querySelectorAll('.bookmark-card').length, 2);
 
   // Jump back to original session
   byId('sessionsBookmarkList').querySelector('.bookmark-actions .btn-outline').click();
@@ -215,7 +269,7 @@ verify(async () => {
     byId('sessionsAllView').classList.contains('hidden'), false);
 
   // Export Markdown
-  byId('sessionExportTools').checked = true;
+  byId('sessionShowTools').checked = true;
   byId('sessionExportMd').click();
   await settle(60);
   check('export called with includeTools=true', exportedCalls.length === 1 && exportedCalls[0].includeTools === true, true);

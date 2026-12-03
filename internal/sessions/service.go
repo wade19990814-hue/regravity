@@ -19,16 +19,17 @@ import (
 
 // SessionSummary describes a single local Antigravity conversation for list and search views.
 type SessionSummary struct {
-	ID            string `json:"id"`
-	Title         string `json:"title"`
-	Workspace     string `json:"workspace"`
-	LastActiveMs  int64  `json:"lastActiveMs"`
-	SizeBytes     int64  `json:"sizeBytes"`
-	MessageCount  int    `json:"messageCount"`
-	HasTranscript bool   `json:"hasTranscript"`
-	BookmarkCount int    `json:"bookmarkCount"`
-	Snippet       string `json:"snippet,omitempty"`
-	MatchCount    int    `json:"matchCount,omitempty"`
+	ID                string `json:"id"`
+	Title             string `json:"title"`
+	Workspace         string `json:"workspace"`
+	LastActiveMs      int64  `json:"lastActiveMs"`
+	SizeBytes         int64  `json:"sizeBytes"`
+	MessageCount      int    `json:"messageCount"`
+	HasTranscript     bool   `json:"hasTranscript"`
+	BookmarkCount     int    `json:"bookmarkCount"`
+	SessionBookmarked bool   `json:"sessionBookmarked,omitempty"`
+	Snippet           string `json:"snippet,omitempty"`
+	MatchCount        int    `json:"matchCount,omitempty"`
 }
 
 // SessionListResult is returned by Service.List.
@@ -42,13 +43,16 @@ type SessionListResult struct {
 
 // SessionDetail holds full parsed messages for one conversation.
 type SessionDetail struct {
-	ID           string    `json:"id"`
-	Title        string    `json:"title"`
-	Workspace    string    `json:"workspace"`
-	LastActiveMs int64     `json:"lastActiveMs"`
-	SizeBytes    int64     `json:"sizeBytes"`
-	MessageCount int       `json:"messageCount"`
-	Messages     []Message `json:"messages"`
+	ID                string    `json:"id"`
+	Title             string    `json:"title"`
+	Workspace         string    `json:"workspace"`
+	LastActiveMs      int64     `json:"lastActiveMs"`
+	SizeBytes         int64     `json:"sizeBytes"`
+	MessageCount      int       `json:"messageCount"`
+	SessionBookmarked bool      `json:"sessionBookmarked,omitempty"`
+	SessionBookmarkID string    `json:"sessionBookmarkId,omitempty"`
+	SessionNote       string    `json:"sessionNote,omitempty"`
+	Messages          []Message `json:"messages"`
 }
 
 // RecycleFailure records a session that could not be moved to the Recycle Bin.
@@ -384,8 +388,12 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 
 	bookmarks := s.loadBookmarksLocked()
 	bmCounts := make(map[string]int)
+	sessionStarred := make(map[string]bool)
 	for _, b := range bookmarks {
 		bmCounts[b.SessionID]++
+		if b.StepIndex < 0 {
+			sessionStarred[b.SessionID] = true
+		}
 	}
 
 	ids := s.discoverSessionIDs()
@@ -452,16 +460,17 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 		}
 
 		result.Sessions = append(result.Sessions, SessionSummary{
-			ID:            id,
-			Title:         title,
-			Workspace:     ws,
-			LastActiveMs:  lastMs,
-			SizeBytes:     sizeBytes,
-			MessageCount:  tr.MessageCount,
-			HasTranscript: hasTr,
-			BookmarkCount: bmCounts[id],
-			Snippet:       snippet,
-			MatchCount:    matchCount,
+			ID:                id,
+			Title:             title,
+			Workspace:         ws,
+			LastActiveMs:      lastMs,
+			SizeBytes:         sizeBytes,
+			MessageCount:      tr.MessageCount,
+			HasTranscript:     hasTr,
+			BookmarkCount:     bmCounts[id],
+			SessionBookmarked: sessionStarred[id],
+			Snippet:           snippet,
+			MatchCount:        matchCount,
 		})
 	}
 
@@ -472,6 +481,25 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 	sort.Strings(result.Workspaces)
 
 	switch sortBy {
+	case "workspace":
+		sort.Slice(result.Sessions, func(i, j int) bool {
+			wi := strings.ToLower(result.Sessions[i].Workspace)
+			wj := strings.ToLower(result.Sessions[j].Workspace)
+			if (wi == "") != (wj == "") {
+				return wi != ""
+			}
+			if wi != wj {
+				return wi < wj
+			}
+			return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
+		})
+	case "oldest":
+		sort.Slice(result.Sessions, func(i, j int) bool {
+			if result.Sessions[i].LastActiveMs != result.Sessions[j].LastActiveMs {
+				return result.Sessions[i].LastActiveMs < result.Sessions[j].LastActiveMs
+			}
+			return result.Sessions[i].ID < result.Sessions[j].ID
+		})
 	case "size":
 		sort.Slice(result.Sessions, func(i, j int) bool {
 			if result.Sessions[i].SizeBytes != result.Sessions[j].SizeBytes {
@@ -531,9 +559,15 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 
 	bookmarks := s.loadBookmarksLocked()
 	byStep := make(map[int]Bookmark)
+	var sessionBm *Bookmark
 	for _, b := range bookmarks {
 		if b.SessionID == sessionID {
-			byStep[b.StepIndex] = b
+			if b.StepIndex < 0 {
+				copyBm := b
+				sessionBm = &copyBm
+			} else {
+				byStep[b.StepIndex] = b
+			}
 		}
 	}
 	for i := range messages {
@@ -556,7 +590,7 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 		lastMs = fsMtimeMs
 	}
 
-	return &SessionDetail{
+	detail := &SessionDetail{
 		ID:           sessionID,
 		Title:        title,
 		Workspace:    meta.Workspace,
@@ -564,7 +598,13 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 		SizeBytes:    sizeBytes,
 		MessageCount: len(messages),
 		Messages:     messages,
-	}, nil
+	}
+	if sessionBm != nil {
+		detail.SessionBookmarked = true
+		detail.SessionBookmarkID = sessionBm.ID
+		detail.SessionNote = sessionBm.Note
+	}
+	return detail, nil
 }
 
 // RenderMarkdown formats a session into clean, portable Markdown.

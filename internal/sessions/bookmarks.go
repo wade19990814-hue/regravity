@@ -134,8 +134,12 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 	}
 	note := strings.TrimSpace(req.Note)
 	role := strings.TrimSpace(req.Role)
-	if role != "user" && role != "assistant" {
-		role = "assistant"
+	if role != "user" && role != "assistant" && role != "session" {
+		if req.StepIndex < 0 {
+			role = "session"
+		} else {
+			role = "assistant"
+		}
 	}
 
 	s.mu.Lock()
