@@ -233,7 +233,12 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const titleLine = element('div', 'google-title-line');
     titleLine.append(element('bdi', 'account-name', name));
     if (quota?.tier) {
-      titleLine.append(element('span', 'tier-tag', quota.tier));
+      const tag = element('span', 'tier-tag', quota.tier);
+      const tierKey = String(quota.tier).trim().toLowerCase();
+      if (tierKey === 'ultra' || tierKey === 'pro' || tierKey === 'free') {
+        tag.dataset.tier = tierKey;
+      }
+      titleLine.append(tag);
     }
     who.append(titleLine);
     if (account.active && !account.saved) {
