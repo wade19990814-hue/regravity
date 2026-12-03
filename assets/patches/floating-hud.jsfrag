@@ -46,23 +46,29 @@
     const routePattern = /\/c\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:[/?#]|$)/i;
     const openUrlPattern = /^\/open\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
     const dismissUrlPattern = /^\/dismiss\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
-    const HUD_WIDTH = 396;
-    const HUD_COLLAPSED_WIDTH = 98;
+    const HUD_WIDTH = 392;
     const POLL_INTERVAL_MS = 3000;
     const RPC_TIMEOUT_MS = 2500;
     const VISIBILITY_INTERVAL_MS = 500;
     const SHOW_DEBOUNCE_MS = 600;
     const FINISHED_TTL_MS = 30 * 60 * 1000;
     const MAX_VISIBLE_ROWS = 5;
-    const SHADOW_Y = 20; // 6px top + 14px bottom shadow gutter
-    const COLLAPSED_CARD_HEIGHT = 36;
-    const SINGLE_CARD_HEIGHT = 44;
-    const MULTI_HEADER_HEIGHT = 28;
-    const ROW_HEIGHT = 36;
-    const OVERFLOW_HEIGHT = 22;
-    const MULTI_PADDING_Y = 10;
-    const SETTINGS_DRAWER_HEIGHT = 124;
+    // The transparent window keeps a gutter around the card for its shadow.
+    const SHADOW_X = 20; // 10px on each side
+    const SHADOW_Y = 20; // 6px top + 14px bottom
+    const SHADOW_TOP = 6;
+    const SHADOW_SIDE = 10;
+    const COLLAPSED_CARD_HEIGHT = 34;
+    const COLLAPSED_BASE_WIDTH = 30; // grip zone and inner padding
+    const COLLAPSED_GROUP_WIDTH = 38;
+    const SINGLE_CARD_HEIGHT = 54;
+    const MULTI_HEADER_HEIGHT = 36;
+    const ROW_HEIGHT = 46;
+    const OVERFLOW_HEIGHT = 26;
+    const MULTI_PADDING_Y = 8;
+    const SETTINGS_DRAWER_HEIGHT = 146;
     const STATE_PRIORITY = { waiting: 0, error: 1, running: 2, done: 3 };
+    const STATE_ORDER = ['waiting', 'running', 'error', 'done'];
 
     let hud = null;
     let hudSession = null;
@@ -231,10 +237,18 @@
         };
     }
 
-    function computeHudDimensions(visibleCount, extraCount, isCollapsed, isSettingsOpen) {
+    function countStates(rows) {
+        const counts = { waiting: 0, running: 0, error: 0, done: 0 };
+        for (const row of rows) {
+            if (Object.prototype.hasOwnProperty.call(counts, row?.state)) counts[row.state]++;
+        }
+        return counts;
+    }
+
+    function computeHudDimensions(visibleCount, extraCount, isCollapsed, isSettingsOpen, groupCount = 1) {
         if (isCollapsed) {
             return {
-                width: HUD_COLLAPSED_WIDTH,
+                width: SHADOW_X + COLLAPSED_BASE_WIDTH + Math.max(1, groupCount) * COLLAPSED_GROUP_WIDTH,
                 height: SHADOW_Y + COLLAPSED_CARD_HEIGHT,
             };
         }
@@ -337,18 +351,36 @@
         } catch {}
     }
 
-    function adjustXForWidthChange(prevPos, oldWidth, newWidth) {
-        if (!prevPos || oldWidth === newWidth) return prevPos;
+    function getWorkAreaFor(rect) {
         try {
-            const wa = screen?.getPrimaryDisplay?.()?.workArea;
-            if (wa && Number.isFinite(wa.x) && Number.isFinite(wa.width)) {
-                const center = prevPos.x + oldWidth / 2;
-                if (center > wa.x + wa.width / 2) {
-                    return { x: Math.round(prevPos.x + (oldWidth - newWidth)), y: Math.round(prevPos.y) };
-                }
+            const display = typeof screen?.getDisplayMatching === 'function'
+                ? screen.getDisplayMatching(rect)
+                : screen?.getPrimaryDisplay?.();
+            const wa = display?.workArea;
+            if (wa && Number.isFinite(wa.x) && Number.isFinite(wa.y) && Number.isFinite(wa.width) && Number.isFinite(wa.height)) {
+                return wa;
             }
         } catch {}
-        return prevPos;
+        return null;
+    }
+
+    // Keep the edge nearest to the screen edge in place when the HUD changes size,
+    // so a HUD parked at the bottom grows upwards and one at the right grows leftwards.
+    function anchorBounds(prev, width, height) {
+        if (!prev) return null;
+        const prevWidth = Number.isFinite(prev.width) ? prev.width : width;
+        const prevHeight = Number.isFinite(prev.height) ? prev.height : height;
+        let x = prev.x;
+        let y = prev.y;
+        const wa = getWorkAreaFor({ x: prev.x, y: prev.y, width: prevWidth, height: prevHeight });
+        if (wa) {
+            if (prev.x + prevWidth / 2 > wa.x + wa.width / 2) x = prev.x + prevWidth - width;
+            if (prev.y + prevHeight / 2 > wa.y + wa.height / 2) y = prev.y + prevHeight - height;
+            // Let only the transparent shadow gutter leave the work area.
+            x = Math.min(Math.max(x, wa.x - SHADOW_SIDE), wa.x + wa.width - width + SHADOW_SIDE);
+            y = Math.min(Math.max(y, wa.y - SHADOW_TOP), wa.y + wa.height - height + (SHADOW_Y - SHADOW_TOP));
+        }
+        return { x: Math.round(x), y: Math.round(y) };
     }
 
     function buildHtml() {
@@ -359,21 +391,30 @@
             waiting: labels.waiting || 'Needs approval',
             done: labels.done || 'Done',
             error: labels.error || 'Error',
-            hide: labels.hide || 'Hide until restart',
+            hide: labels.hide || 'Hide until something changes',
             settings: labels.settings || 'Settings',
             collapse: labels.collapse || 'Collapse',
             expand: labels.expand || 'Expand',
             dismiss: labels.dismiss || 'Dismiss',
+            clearFinished: labels.clearFinished || 'Clear finished',
             opacity: labels.opacity || 'Opacity',
             alwaysOnTop: labels.alwaysOnTop || 'Always on top',
-            alwaysVisible: labels.alwaysVisible || 'Show while focused',
+            alwaysVisible: labels.alwaysVisible || 'Show while Antigravity is active',
             sound: labels.sound || 'Sound alert',
         });
-        const gripSvg = '<svg viewBox="0 0 10 14" width="8" height="12" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="1.15"/><circle cx="7.5" cy="2.5" r="1.15"/><circle cx="2.5" cy="7" r="1.15"/><circle cx="7.5" cy="7" r="1.15"/><circle cx="2.5" cy="11.5" r="1.15"/><circle cx="7.5" cy="11.5" r="1.15"/></svg>';
-        const collapseSvg = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2.5" y1="6" x2="9.5" y2="6"/></svg>';
-        const expandSvg = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4.5 2.5 9.5 2.5 9.5 7.5"/><line x1="2.5" y1="9.5" x2="9.5" y2="2.5"/></svg>';
-        const gearSvg = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M13.2 8a5.2 5.2 0 0 0-.1-.9l1.2-.9-1.1-1.9-1.4.5a5.2 5.2 0 0 0-1.5-.9L10 2.4H7.9l-.3 1.5a5.2 5.2 0 0 0-1.5.9l-1.4-.5-1.1 1.9 1.2.9a5.2 5.2 0 0 0 0 1.8l-1.2.9 1.1 1.9 1.4-.5a5.2 5.2 0 0 0 1.5.9l.3 1.5H10l.3-1.5a5.2 5.2 0 0 0 1.5-.9l1.4.5 1.1-1.9-1.2-.9c.1-.3.1-.6.1-.9Z"/></svg>';
-        const closeSvg = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>';
+        const svg = (body, size = 12, extra = '') => '<svg viewBox="0 0 16 16" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + extra + '>' + body + '</svg>';
+        const gripSvg = '<svg viewBox="0 0 6 14" width="6" height="14" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="2.5" r="1.1"/><circle cx="4.5" cy="2.5" r="1.1"/><circle cx="1.5" cy="7" r="1.1"/><circle cx="4.5" cy="7" r="1.1"/><circle cx="1.5" cy="11.5" r="1.1"/><circle cx="4.5" cy="11.5" r="1.1"/></svg>';
+        const collapseSvg = svg('<path d="M4 8h8"/>');
+        const gearSvg = svg('<path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.6"/><circle cx="6" cy="11.5" r="1.6"/>', 13);
+        const closeSvg = svg('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>');
+        const clearSvg = svg('<path d="M12 4 4.7 11.3 1.5 8.1M14.5 6.6 9.7 11.4 9 10.7"/>', 13);
+        // Status icons are drawn with the state colour; glyphs inside use the panel colour.
+        const stateIcons = JSON.stringify({
+            running: '<svg class="spin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/><path d="M8 2.4A5.6 5.6 0 0 1 13.6 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+            waiting: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path class="glyph" d="M8 4.6v4.1" stroke-width="1.9" stroke-linecap="round"/><circle class="glyph-fill" cx="8" cy="11.4" r="1.1"/></svg>',
+            error: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path class="glyph" d="M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6" stroke-width="1.8" stroke-linecap="round"/></svg>',
+            done: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path class="glyph" d="M4.9 8.3l2.1 2.1 4.1-4.4" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        });
         return `<!DOCTYPE html>
 <html lang="${lang}" dir="${dir}">
 <head>
@@ -381,265 +422,271 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --surface: #18191d;
+    --border: rgba(255, 255, 255, 0.10);
+    --divider: rgba(255, 255, 255, 0.07);
+    --text: #eceef2;
+    --muted: #9ba1ac;
+    --faint: #6f7682;
+    --hover: rgba(255, 255, 255, 0.06);
+    --press: rgba(255, 255, 255, 0.10);
+    --glyph: #18191d;
+    --running: #6fa8ff;
+    --waiting: #f2b544;
+    --error: #f27a72;
+    --done: #4fc38c;
+    --accent: #6fa8ff;
+    --track: rgba(255, 255, 255, 0.16);
+    --shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.30);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .light {
+    --surface: #ffffff;
+    --border: rgba(17, 24, 39, 0.10);
+    --divider: rgba(17, 24, 39, 0.07);
+    --text: #15171c;
+    --muted: #5d6470;
+    --faint: #8b919b;
+    --hover: rgba(17, 24, 39, 0.045);
+    --press: rgba(17, 24, 39, 0.08);
+    --glyph: #ffffff;
+    --running: #1d6fe0;
+    --waiting: #c27a00;
+    --error: #d23c33;
+    --done: #1e8a52;
+    --accent: #1d6fe0;
+    --track: rgba(17, 24, 39, 0.14);
+    --shadow: 0 10px 24px rgba(15, 23, 42, 0.14), 0 2px 5px rgba(15, 23, 42, 0.07);
+  }
   html, body {
     width: 100%; height: 100%; overflow: hidden; background: transparent;
-    font: 12.5px/1.35 "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
-  body {
-    padding: 6px 10px 14px;
+  body { padding: 6px 10px 14px; }
+  button {
+    -webkit-app-region: no-drag; font: inherit; color: inherit; text-align: start;
+    border: 0; background: transparent; cursor: pointer;
   }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  svg { display: block; flex: none; }
+
   .panel {
     width: 100%; height: 100%;
-    border-radius: 13px;
+    border-radius: 12px;
     -webkit-app-region: drag;
-    background: #1b1f27;
-    color: #eef1f6;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.28);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
     display: flex; flex-direction: column;
     overflow: hidden;
   }
-  .panel.light {
-    background: #ffffff;
-    color: #181a1f;
-    border-color: rgba(15, 23, 42, 0.10);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14), 0 2px 5px rgba(15, 23, 42, 0.06);
-  }
-  .panel.single {
-    flex-direction: row;
-    align-items: center;
-    padding: 0 6px;
-    gap: 2px;
-  }
-  .panel.multi {
-    padding: 4px 5px 5px;
-  }
-  .panel.collapsed {
-    border-radius: 999px;
-    flex-direction: row;
-    align-items: center;
-    padding: 0 7px 0 6px;
-    gap: 4px;
-  }
+  .panel.single { flex-direction: row; align-items: center; padding: 0 6px 0 0; }
+  .panel.multi { padding: 0 4px 4px; }
+  .panel.collapsed { flex-direction: row; align-items: center; border-radius: 999px; padding: 0 4px 0 0; }
+
   .panel.single .top,
   .panel.collapsed .top,
   .panel.collapsed .list,
   .panel.collapsed .single-actions,
-  .panel.collapsed .single-grip,
   .panel.collapsed .more,
   .panel.collapsed .settings-drawer,
-  .panel.multi .single-grip,
+  .panel.multi .grip,
   .panel.multi .single-actions,
-  .panel.single .mini-pill,
-  .panel.multi .mini-pill { display: none; }
+  .panel.single .mini,
+  .panel.multi .mini { display: none; }
 
+  /* Header: the drag handle in list mode. */
   .top {
-    height: 28px;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 4px 4px 6px;
-    margin-bottom: 2px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    flex: none;
+    height: 36px; flex: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 0 2px 0 10px;
   }
-  .panel.light .top { border-bottom-color: rgba(15, 23, 42, 0.07); }
-  .top-left, .top-actions, .single-actions {
-    display: flex; align-items: center; gap: 3px;
-  }
-  .top-left { gap: 6px; min-width: 0; }
-  .brand {
-    font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
-    color: rgba(238, 241, 246, 0.65);
-  }
-  .panel.light .brand { color: #5c6370; }
-  .count-pill {
-    font-size: 10px; font-weight: 600;
-    padding: 0 5px; height: 15px; line-height: 15px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.10); color: rgba(238, 241, 246, 0.8);
-  }
-  .panel.light .count-pill { background: #eef1f6; color: #5c6370; }
-  .grip {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 14px; height: 22px; flex: none;
-    color: rgba(238, 241, 246, 0.32);
-    cursor: grab;
-  }
-  .panel.light .grip { color: rgba(24, 26, 31, 0.28); }
-  button {
-    -webkit-app-region: no-drag; font: inherit; color: inherit;
-    border: 0; background: transparent; cursor: pointer;
-  }
-  .icon-btn {
-    width: 21px; height: 21px; border-radius: 6px; flex: none;
-    display: inline-flex; align-items: center; justify-content: center;
-    color: rgba(238, 241, 246, 0.45);
-    transition: background-color 120ms ease, color 120ms ease;
-  }
-  .panel.light .icon-btn { color: rgba(24, 26, 31, 0.42); }
-  .icon-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
-  .panel.light .icon-btn:hover { background: rgba(15, 23, 42, 0.08); color: #181a1f; }
-  .icon-btn.is-active { background: rgba(59, 130, 246, 0.22); color: #7cc0ff; }
-  .panel.light .icon-btn.is-active { background: #e8f1ff; color: #0b57d0; }
-
-  .mini-pill {
-    display: flex; align-items: center; gap: 6px;
-    flex: 1; min-width: 0; height: 26px; padding: 0 5px; border-radius: 999px;
-    transition: background-color 120ms ease;
-  }
-  .mini-pill:hover { background: rgba(255, 255, 255, 0.08); }
-  .panel.light .mini-pill:hover { background: #f2f4f8; }
-  .mini-count { font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .mini-expand {
-    margin-inline-start: auto;
-    display: inline-flex; align-items: center; opacity: 0.55;
-  }
-
-  .list { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-  .panel.single .list { flex-direction: row; align-items: center; }
-  .row-wrap {
-    position: relative; display: flex; align-items: center;
-    flex: 1; min-width: 0;
-  }
-  .row {
-    height: 36px; padding: 0 7px; border-radius: 8px;
-    display: flex; align-items: center; gap: 6px;
-    flex: 1; min-width: 0;
-    transition: background-color 120ms ease;
-  }
-  .panel.single .row { height: 34px; padding: 0 5px; }
-  .row-wrap:hover .row { background: rgba(255, 255, 255, 0.08); }
-  .panel.light .row-wrap:hover .row { background: #f2f4f8; }
-
-  .badge {
+  .summary { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .sum {
     display: inline-flex; align-items: center; gap: 5px;
-    height: 20px; padding: 0 7px; border-radius: 999px;
-    font-size: 11px; font-weight: 600; flex: none; white-space: nowrap;
+    font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--muted);
   }
-  .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
-  .dot.running { background: #60a5fa; }
-  .dot.waiting { background: #fbbf24; }
-  .dot.done { background: #34d399; }
-  .dot.error { background: #f87171; }
-  .panel.light .dot.running { background: #1a73e8; }
-  .panel.light .dot.waiting { background: #e38b06; }
-  .panel.light .dot.done { background: #1f883d; }
-  .panel.light .dot.error { background: #dc2626; }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.42; transform: scale(0.82); }
+  .actions, .single-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+  .icon-btn {
+    width: 26px; height: 26px; border-radius: 7px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--faint);
+    transition: background-color 140ms var(--ease), color 140ms var(--ease), opacity 140ms var(--ease);
   }
-  .dot.running, .dot.waiting { animation: pulse 1.8s ease-in-out infinite; }
+  .icon-btn:hover { background: var(--hover); color: var(--text); }
+  .icon-btn:active { background: var(--press); }
+  .icon-btn.is-active { color: var(--accent); background: var(--hover); }
+  .icon-btn[hidden] { display: none; }
+  .single-actions .icon-btn { opacity: 0.7; }
+  .panel:hover .single-actions .icon-btn { opacity: 1; }
 
-  .badge.running { background: rgba(59, 130, 246, 0.18); color: #7cc0ff; }
-  .badge.waiting { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-  .badge.done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-  .badge.error { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-  .panel.light .badge.running { background: #e8f1ff; color: #0b57d0; }
-  .panel.light .badge.waiting { background: #fef3e2; color: #9a5700; }
-  .panel.light .badge.done { background: #e6f4ec; color: #166534; }
-  .panel.light .badge.error { background: #fdecec; color: #c62828; }
+  /* Grip: the drag handle in single-row and collapsed modes. */
+  .grip {
+    align-self: stretch; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; color: var(--faint); opacity: 0.55;
+    transition: opacity 140ms var(--ease);
+  }
+  .panel:hover .grip { opacity: 1; }
+  .panel.collapsed .grip { width: 16px; margin-inline-start: 4px; }
 
+  /* State icons */
+  .ico { width: 16px; height: 16px; flex: none; display: inline-flex; }
+  .ico svg { width: 100%; height: 100%; }
+  .ico.sm { width: 12px; height: 12px; }
+  .ico.running { color: var(--running); }
+  .ico.waiting { color: var(--waiting); }
+  .ico.error { color: var(--error); }
+  .ico.done { color: var(--done); }
+  .glyph { stroke: var(--glyph); }
+  .glyph-fill { fill: var(--glyph); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 900ms linear infinite; transform-origin: 50% 50%; }
+  .ico.waiting { border-radius: 50%; animation: halo 2.4s ease-out infinite; }
+  @keyframes halo {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--waiting) 45%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--waiting) 0%, transparent); }
+  }
+
+  /* Rows */
+  .list { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .row-wrap { position: relative; display: flex; min-width: 0; }
+  .row {
+    flex: 1; min-width: 0; height: 46px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 10px; border-radius: 8px;
+    transition: background-color 140ms var(--ease);
+  }
+  .panel.single .row-wrap { flex: 1; }
+  .panel.single .row { height: 42px; padding: 0 8px 0 2px; }
+  .row:hover { background: var(--hover); }
+  .row:active { background: var(--press); }
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .title {
     flex: 1; min-width: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 12.5px; font-weight: 500;
+    font-size: 13px; font-weight: 500; color: var(--text);
   }
   .elapsed {
-    font-size: 10.5px; font-variant-numeric: tabular-nums;
-    color: rgba(238, 241, 246, 0.50); flex: none;
+    flex: none; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
   }
-  .panel.light .elapsed { color: #7c8492; }
-  .ws {
-    max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 10.5px; font-weight: 500; flex: none;
-    padding: 1px 6px; border-radius: 5px;
-    background: rgba(255, 255, 255, 0.08); color: rgba(238, 241, 246, 0.68);
+  .meta {
+    display: flex; align-items: baseline; min-width: 0;
+    font-size: 12px; color: var(--muted); white-space: nowrap;
   }
-  .panel.light .ws { background: #eef1f6; color: #5c6370; }
+  .meta .st { flex: none; font-weight: 500; }
+  .meta .st.running { color: var(--running); }
+  .meta .st.waiting { color: var(--waiting); }
+  .meta .st.error { color: var(--error); }
+  .meta .st.done { color: var(--done); }
+  .meta .ws { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .meta .ws::before { content: "\\00b7"; padding: 0 6px; color: var(--faint); }
   .row-dismiss {
-    position: absolute; inset-inline-end: 5px;
-    width: 19px; height: 19px; border-radius: 5px;
-    display: none; align-items: center; justify-content: center;
-    background: #272d38; color: rgba(238, 241, 246, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    position: absolute; inset-inline-end: 8px; top: 50%;
+    width: 24px; height: 24px; margin-top: -12px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--faint); background: var(--surface);
+    opacity: 0; pointer-events: none;
+    transition: opacity 140ms var(--ease), color 140ms var(--ease), background-color 140ms var(--ease);
   }
-  .panel.light .row-dismiss {
-    background: #ffffff; color: #5c6370;
-    border-color: rgba(15, 23, 42, 0.12);
-  }
-  .row-wrap.dismissible:hover .row-dismiss { display: inline-flex; }
-  .row-dismiss:hover { color: #ef4444 !important; }
+  .row-wrap:hover .row-dismiss { opacity: 1; pointer-events: auto; }
+  .row-dismiss:hover { color: var(--text); background: var(--press); }
   .more {
-    height: 22px; line-height: 22px; padding: 0 8px;
-    font-size: 11px; color: rgba(238, 241, 246, 0.56); flex: none;
+    height: 26px; line-height: 26px; padding: 0 10px; flex: none;
+    font-size: 12px; color: var(--muted);
   }
-  .panel.light .more { color: #6b7280; }
+  .more[hidden] { display: none; }
 
+  /* Collapsed pill */
+  .mini {
+    display: flex; align-items: center; gap: 4px;
+    height: 26px; padding: 0 6px; border-radius: 999px; flex: 1; min-width: 0;
+    transition: background-color 140ms var(--ease);
+  }
+  .mini:hover { background: var(--hover); }
+  .group {
+    display: inline-flex; align-items: center; gap: 5px; min-width: 34px;
+    font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+
+  /* Settings */
   .settings-drawer {
     -webkit-app-region: no-drag;
-    margin-top: 5px;
-    padding: 8px 8px 4px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex; flex-direction: column; gap: 7px;
+    margin: 4px 6px 0; padding: 8px 4px 4px;
+    border-top: 1px solid var(--divider);
+    display: flex; flex-direction: column;
     flex: none;
   }
-  .panel.light .settings-drawer { border-top-color: rgba(15, 23, 42, 0.08); }
   .settings-drawer[hidden] { display: none; }
   .pref-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    height: 22px; font-size: 11.5px; color: rgba(238, 241, 246, 0.85);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 32px; font-size: 12px; color: var(--text); cursor: pointer;
   }
-  .panel.light .pref-row { color: #2c313a; }
-  .opacity-ctrl {
-    display: flex; align-items: center; gap: 7px;
-  }
+  .pref-row > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .opacity-ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
   .opacity-range {
-    width: 104px; height: 4px; accent-color: #3b82f6; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    width: 112px; height: 16px; background: transparent; cursor: pointer;
   }
+  .opacity-range::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) var(--fill, 100%), var(--track) var(--fill, 100%));
+  }
+  .opacity-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+    background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.12);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+  .opacity-range:focus-visible { outline: none; }
+  .opacity-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
   .opacity-val {
-    width: 34px; text-align: end; font-size: 11px; font-variant-numeric: tabular-nums;
-    color: rgba(238, 241, 246, 0.62);
+    width: 36px; text-align: end; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted);
   }
-  .panel.light .opacity-val { color: #5c6370; }
   .mini-switch {
-    appearance: none; -webkit-appearance: none;
-    width: 28px; height: 16px; border-radius: 999px; cursor: pointer;
-    background: rgba(255, 255, 255, 0.20); position: relative;
-    transition: background-color 140ms ease;
+    appearance: none; -webkit-appearance: none; flex: none;
+    width: 30px; height: 18px; border-radius: 999px; cursor: pointer;
+    background: var(--track); position: relative;
+    transition: background-color 160ms var(--ease);
   }
-  .panel.light .mini-switch { background: #cbd2dd; }
   .mini-switch::after {
     content: ""; position: absolute; top: 2px; left: 2px;
-    width: 12px; height: 12px; border-radius: 50%; background: #ffffff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
-    transition: transform 140ms ease;
+    width: 14px; height: 14px; border-radius: 50%; background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 160ms var(--ease);
   }
-  .mini-switch:checked { background: #2f81f7; }
+  .mini-switch:checked { background: var(--accent); }
   .mini-switch:checked::after { transform: translateX(12px); }
+  .mini-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [dir="rtl"] .mini-switch::after { left: auto; right: 2px; }
+  [dir="rtl"] .mini-switch:checked::after { transform: translateX(-12px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spin, .ico.waiting { animation: none; }
+    * { transition-duration: 0ms !important; }
+  }
 </style>
 </head>
 <body>
 <div class="panel single" id="panel">
   <div class="top">
-    <div class="top-left">
-      <span class="grip">${gripSvg}</span>
-      <span class="brand">Antigravity</span>
-      <span class="count-pill" id="countPill"></span>
-    </div>
-    <div class="top-actions">
+    <div class="summary" id="summary"></div>
+    <div class="actions">
+      <button type="button" class="icon-btn" id="clearBtn" data-action="/clear-finished" hidden>${clearSvg}</button>
       <button type="button" class="icon-btn" id="collapseBtn" data-action="/collapse/1">${collapseSvg}</button>
       <button type="button" class="icon-btn" id="settingsBtn" data-action="/settings/toggle">${gearSvg}</button>
       <button type="button" class="icon-btn" id="closeBtn" data-action="/hide">${closeSvg}</button>
     </div>
   </div>
 
-  <span class="grip single-grip">${gripSvg}</span>
-  <button type="button" class="mini-pill" id="miniPill" data-action="/collapse/0">
-    <span class="dot" id="miniDot"></span>
-    <span class="mini-count" id="miniCount"></span>
-    <span class="mini-expand">${expandSvg}</span>
-  </button>
+  <span class="grip">${gripSvg}</span>
+  <button type="button" class="mini" id="miniPill" data-action="/collapse/0"></button>
   <div class="list" id="list"></div>
   <div class="single-actions">
     <button type="button" class="icon-btn" id="singleCollapseBtn" data-action="/collapse/1">${collapseSvg}</button>
@@ -674,11 +721,12 @@
 <script>
 (() => {
   const L = ${uiLabels};
+  const ICONS = ${stateIcons};
+  const ORDER = ['waiting', 'running', 'error', 'done'];
   const panel = document.getElementById('panel');
-  const countPill = document.getElementById('countPill');
+  const summary = document.getElementById('summary');
   const miniPill = document.getElementById('miniPill');
-  const miniDot = document.getElementById('miniDot');
-  const miniCount = document.getElementById('miniCount');
+  const clearBtn = document.getElementById('clearBtn');
   const list = document.getElementById('list');
   const more = document.getElementById('more');
   const drawer = document.getElementById('settingsDrawer');
@@ -693,6 +741,7 @@
   document.getElementById('singleCloseBtn').title = L.hide;
   document.getElementById('collapseBtn').title = L.collapse;
   document.getElementById('singleCollapseBtn').title = L.collapse;
+  clearBtn.title = L.clearFinished;
   miniPill.title = L.expand;
   for (const b of settingsBtns) b.title = L.settings;
   document.getElementById('lblOpacity').textContent = L.opacity;
@@ -724,11 +773,10 @@
   function formatElapsed(since) {
     if (!since) return '';
     const sec = Math.max(0, Math.floor((Date.now() - since) / 1000));
-    if (sec < 60) return sec + 's';
     const min = Math.floor(sec / 60);
-    if (min < 60) return min + 'm ' + String(sec % 60).padStart(2, '0') + 's';
+    if (min < 60) return min + ':' + String(sec % 60).padStart(2, '0');
     const hr = Math.floor(min / 60);
-    return hr + 'h ' + String(min % 60).padStart(2, '0') + 'm';
+    return hr + ':' + String(min % 60).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
   }
 
   function refreshTimers() {
@@ -763,6 +811,18 @@
     } catch {}
   }
 
+  function icon(state, small) {
+    const el = document.createElement('span');
+    el.className = 'ico ' + state + (small ? ' sm' : '');
+    el.innerHTML = ICONS[state] || '';
+    return el;
+  }
+
+  function setRangeFill(pct) {
+    const span = 100 - 55;
+    opacityRange.style.setProperty('--fill', Math.round(((pct - 55) / span) * 100) + '%');
+  }
+
   panel.addEventListener('mouseenter', () => {
     if (currentOpacity < 1) {
       hoverActive = true;
@@ -783,6 +843,7 @@
     const pct = Number(opacityRange.value) || 100;
     currentOpacity = pct / 100;
     opacityVal.textContent = pct + '%';
+    setRangeFill(pct);
     clearTimeout(opacityTimer);
     signal('/pref?opacity=' + currentOpacity.toFixed(2));
   });
@@ -790,6 +851,7 @@
     const pct = Number(opacityRange.value) || 100;
     currentOpacity = pct / 100;
     opacityVal.textContent = pct + '%';
+    setRangeFill(pct);
     clearTimeout(opacityTimer);
     opacityTimer = setTimeout(() => signal('/pref?opacity=' + currentOpacity.toFixed(2)), 40);
   });
@@ -800,6 +862,7 @@
   window.agHudRender = (payload) => {
     const rows = Array.isArray(payload?.rows) ? payload.rows : [];
     const p = payload?.prefs || {};
+    const counts = payload?.counts || {};
     const isCollapsed = Boolean(p.collapsed);
     const isSettings = !isCollapsed && Boolean(payload?.settingsOpen);
     const isSingle = !isCollapsed && !isSettings && rows.length <= 1 && !payload?.moreText;
@@ -811,61 +874,78 @@
 
     drawer.hidden = !isSettings;
     for (const b of settingsBtns) b.classList.toggle('is-active', isSettings);
+    clearBtn.hidden = !((counts.done || 0) + (counts.error || 0) > 0 && (payload?.totalCount || 0) > 1);
 
     currentOpacity = Number(p.opacity) || 1;
     const pct = Math.round(currentOpacity * 100);
     if (!draggingOpacity) {
       opacityRange.value = String(pct);
       opacityVal.textContent = pct + '%';
+      setRangeFill(pct);
     }
     chkTop.checked = p.alwaysOnTop !== false;
     chkVisible.checked = Boolean(p.alwaysVisible);
     chkSound.checked = Boolean(p.soundEnabled);
 
-    const total = payload?.totalCount || rows.length || 0;
-    countPill.textContent = String(total || '');
-    miniCount.textContent = String(total || '');
-    const topState = rows[0]?.state || 'running';
-    miniDot.className = 'dot ' + topState;
+    // Per-state counts for the header and the collapsed pill.
+    summary.textContent = '';
+    miniPill.textContent = '';
+    for (const state of ORDER) {
+      const n = Number(counts[state]) || 0;
+      if (!n) continue;
+      const sum = document.createElement('span');
+      sum.className = 'sum';
+      sum.title = L[state] + ' ' + n;
+      sum.append(icon(state, true), document.createTextNode(String(n)));
+      summary.append(sum);
+      const group = document.createElement('span');
+      group.className = 'group';
+      group.append(icon(state, false), document.createTextNode(String(n)));
+      miniPill.append(group);
+    }
 
     list.textContent = '';
     activeRows = [];
     for (const row of rows) {
       const wrap = document.createElement('div');
       const canDismiss = row.state === 'done' || row.state === 'error';
-      wrap.className = 'row-wrap' + (canDismiss ? ' dismissible' : '');
+      wrap.className = 'row-wrap';
 
       const rowButton = document.createElement('button');
       rowButton.type = 'button';
       rowButton.className = 'row';
       rowButton.dataset.action = '/open/' + row.id;
 
-      const badge = document.createElement('span');
-      badge.className = 'badge ' + row.state;
-      const dot = document.createElement('span');
-      dot.className = 'dot ' + row.state;
-      const badgeText = document.createElement('span');
-      badgeText.textContent = L[row.state] || row.state;
-      badge.append(dot, badgeText);
-
+      const text = document.createElement('span');
+      text.className = 'text';
+      const line = document.createElement('span');
+      line.className = 'line';
       const title = document.createElement('span');
       title.className = 'title';
       title.textContent = row.title || '';
-      rowButton.append(badge, title);
-
+      rowButton.title = row.title || '';
+      line.append(title);
       if ((row.state === 'running' || row.state === 'waiting') && row.since) {
         const el = document.createElement('span');
         el.className = 'elapsed';
         el.textContent = formatElapsed(row.since);
         activeRows.push({ el, since: row.since });
-        rowButton.append(el);
+        line.append(el);
       }
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      const st = document.createElement('span');
+      st.className = 'st ' + row.state;
+      st.textContent = L[row.state] || row.state;
+      meta.append(st);
       if (row.workspace) {
         const ws = document.createElement('span');
         ws.className = 'ws';
         ws.textContent = row.workspace;
-        rowButton.append(ws);
+        meta.append(ws);
       }
+      text.append(line, meta);
+      rowButton.append(icon(row.state, false), text);
       wrap.append(rowButton);
 
       if (canDismiss) {
@@ -937,10 +1017,13 @@
         const moreText = extraCount > 0
             ? String(labels.more || '+{n} more').replace('{n}', String(extraCount))
             : '';
-        const dims = computeHudDimensions(visibleRows.length, extraCount, prefs.collapsed, settingsOpen);
+        const counts = countStates(currentRows);
+        const groupCount = STATE_ORDER.filter((state) => counts[state] > 0).length;
+        const dims = computeHudDimensions(visibleRows.length, extraCount, prefs.collapsed, settingsOpen, groupCount);
         return {
             dark: nativeTheme?.shouldUseDarkColors !== false,
             totalCount: currentRows.length,
+            counts,
             settingsOpen: !prefs.collapsed && settingsOpen,
             prefs: {
                 opacity: clampOpacity(prefs.opacity),
@@ -974,9 +1057,10 @@
         try {
             const existingBounds = typeof hud.getBounds === 'function' ? hud.getBounds() : null;
             const oldWidth = existingBounds?.width || payload.width;
+            const oldHeight = existingBounds?.height || payload.height;
             let pos = currentPos ?? existingBounds ?? getDefaultPosition(payload.width);
-            if (oldWidth !== payload.width) {
-                pos = adjustXForWidthChange(pos, oldWidth, payload.width);
+            if (oldWidth !== payload.width || oldHeight !== payload.height) {
+                pos = anchorBounds({ x: pos.x, y: pos.y, width: oldWidth, height: oldHeight }, payload.width, payload.height) ?? pos;
                 currentPos = pos;
                 savePersistedState();
             }
@@ -1065,8 +1149,21 @@
         syncVisibility();
     }
 
+    function clearFinished() {
+        if (sessionState.finished.size === 0) return;
+        sessionState.finished.clear();
+        currentRows = currentRows.filter((row) => row.state === 'running' || row.state === 'waiting');
+        if (currentRows.length === 0) settingsOpen = false;
+        pushRender();
+        syncVisibility();
+    }
+
     function handleHudAction(parsed) {
         try {
+            if (parsed.pathname === '/clear-finished') {
+                clearFinished();
+                return;
+            }
             if (parsed.pathname === '/hide') {
                 dismissed = true;
                 settingsOpen = false;
@@ -1310,6 +1407,8 @@
             if (result.alertTone) {
                 alertSeq++;
                 lastAlertTone = result.alertTone;
+                // A hidden HUD comes back when a session needs approval, finishes or fails.
+                dismissed = false;
             }
             const focusedApp = getFocusedAppWindow();
             if (focusedApp) clearViewedFinished(focusedApp);

@@ -465,6 +465,20 @@ async function test() {
         assert.equal(hud.resizable, false);
         sendAction('/collapse/0');
         assert.equal(hud.renders.at(-1).prefs.collapsed, false);
+        assert.equal(hud.renders.at(-1).settingsOpen, false, 'collapsing closes the settings drawer');
+
+        // A HUD parked near the bottom-left grows upwards and keeps its left edge.
+        const parked = { ...hud.getBounds(), x: 100, y: 900 };
+        hud.bounds = parked;
+        hud.emit('moved');
+        sendAction('/settings/toggle');
+        const grown = hud.getBounds();
+        assert.ok(grown.height > parked.height);
+        assert.equal(grown.x, parked.x, 'left-parked HUD keeps its left edge');
+        assert.equal(grown.y + grown.height, parked.y + parked.height, 'bottom-parked HUD keeps its bottom edge');
+        sendAction('/settings/toggle');
+        assert.equal(hud.getBounds().y, parked.y);
+        assert.deepEqual(hud.renders.at(-1).counts, { waiting: 0, running: 0, error: 0, done: 1 });
 
         // Per-row dismiss clears finished row and hides empty HUD.
         sendAction('/dismiss/' + idRunning);
@@ -484,12 +498,34 @@ async function test() {
         assert.equal(hud.isDestroyed(), false, 'before-quit must not destroy HUD');
         assert.ok(timers.size > 0, 'before-quit must not clear polling timers');
 
-        // Hide button hides until restart.
+        // Hide button hides until a session needs attention again.
         focusedWindow = null;
         sendAction('/hide');
         assert.equal(hud.isVisible(), false);
         await advance(1500);
         assert.equal(hud.isVisible(), false, 'dismissed HUD stays hidden');
+
+        const idLater = '66666666-6666-6666-6666-666666666666';
+        currentSummaries = {
+            ...currentSummaries,
+            [idLater]: {
+                annotations: { title: 'Approve migration' },
+                status: 'CASCADE_RUN_STATUS_IDLE',
+                waitingSteps: [{ stepIndex: 2 }],
+                lastModifiedTime: '2026-12-03T10:07:00Z',
+            },
+        };
+        await advance(3600);
+        assert.equal(hud.isVisible(), true, 'a new approval request brings the hidden HUD back');
+        assert.deepEqual(hud.renders.at(-1).rows.map(r => [r.id, r.state]), [[idLater, 'waiting']]);
+
+        // Clear finished removes every finished row at once.
+        currentSummaries[idLater] = { ...currentSummaries[idLater], waitingSteps: [] };
+        await advance(3000);
+        assert.deepEqual(hud.renders.at(-1).rows.map(r => [r.id, r.state]), [[idLater, 'done']]);
+        sendAction('/clear-finished');
+        assert.equal(hud.renders.at(-1).rows.length, 0);
+        assert.equal(hud.isVisible(), false, 'clearing the last finished row hides HUD');
 
         // (d) Destroy HUD when no local hub windows remain.
         localHubs = [];
