@@ -1,11 +1,41 @@
 const assert = require('node:assert/strict');
 const { mkdirSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
+const { runInNewContext } = require('node:vm');
 
 async function flushMicrotasks() {
     for (let i = 0; i < 12; i++) {
         await Promise.resolve();
     }
+}
+
+async function checkRendererClicks(html) {
+    const listeners = new Map();
+    const requests = [];
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+    runInNewContext(script, {
+        document: {
+            getElementById: (id) => ({
+                addEventListener: (type, fn) => listeners.set(id + ':' + type, fn),
+            }),
+        },
+        window: { addEventListener() {} },
+        setInterval() {},
+        fetch: async (action, init) => {
+            requests.push([action, init.method, init.headers['x-regravity-hud-action']]);
+        },
+    });
+
+    const click = listeners.get('panel:click');
+    click({ target: { closest: () => ({ dataset: { action: '/settings/toggle' } }) } });
+    click({ target: { closest: () => ({ dataset: { action: '/settings/toggle' } }) } });
+    click({ target: { closest: () => ({ dataset: { action: '/collapse/1' } }) } });
+    await flushMicrotasks();
+    assert.deepEqual(requests, [
+        ['/settings/toggle', 'POST', '1'],
+        ['/settings/toggle', 'POST', '1'],
+        ['/collapse/1', 'POST', '1'],
+    ]);
 }
 
 async function test() {
@@ -62,6 +92,25 @@ async function test() {
     const loadHubCalls = [];
     const appListeners = new Map();
     let focusedWindow = null;
+
+    const hudOrigin = 'https://regravity.invalid';
+    let hudRequestHandler;
+    const hudSession = {
+        protocol: {
+            handle(scheme, listener) {
+                assert.equal(scheme, 'https');
+                assert.equal(hudRequestHandler, undefined, 'register the HUD protocol only once');
+                hudRequestHandler = listener;
+            },
+        },
+    };
+    function sendAction(action) {
+        const response = hudRequestHandler(new Request(hudOrigin + action, {
+            method: 'POST',
+            headers: { 'x-regravity-hud-action': '1' },
+        }));
+        assert.equal(response.status, 204);
+    }
 
     const hubOrigin = 'https://127.0.0.1:51234';
     const hub1 = {
@@ -152,6 +201,7 @@ async function test() {
         }
         loadURL(url) {
             this.loadedUrl = url;
+            this.pageResponse = hudRequestHandler(new Request(url));
             this.emitWc('did-finish-load');
         }
         setAlwaysOnTop(flag, level) { this.alwaysOnTopCalls.push([flag, level]); }
@@ -251,6 +301,12 @@ async function test() {
                         },
                     },
                     BrowserWindow: FakeBrowserWindow,
+                    session: {
+                        fromPartition(name) {
+                            assert.equal(name, 'regravity-hud');
+                            return hudSession;
+                        },
+                    },
                     BaseWindow: { getFocusedWindow: () => focusedWindow },
                     screen: {
                         getAllDisplays: () => [{ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }],
@@ -278,6 +334,12 @@ async function test() {
         assert.equal(hud.options.focusable, false);
         assert.equal(hud.options.alwaysOnTop, true);
         assert.equal(hud.options.skipTaskbar, true);
+        assert.equal(hud.options.webPreferences.session, hudSession);
+        assert.equal(hud.loadedUrl, hudOrigin + '/');
+        assert.equal(hud.pageResponse.status, 200);
+        const page = await hud.pageResponse.text();
+        assert.match(page, /id="settingsBtn" data-action="\/settings\/toggle"/);
+        await checkRendererClicks(page);
         assert.equal(hud.showInactiveCount, 1);
         assert.equal(hud.isVisible(), true);
 
@@ -335,21 +397,20 @@ async function test() {
             ],
         );
 
-        // (e) Click / will-navigate handling: Electron 44 single-arg ({ url, preventDefault }) and legacy (event, url).
-        let badPrevented = false;
-        hud.emitWc('will-navigate', { url: 'https://evil.example/open/' + idError, preventDefault: () => { badPrevented = true; } });
-        assert.equal(badPrevented, true);
+        // Only POST actions from the HUD page can open a valid conversation.
+        const openPath = '/open/' + idError;
+        const openUrl = hudOrigin + openPath;
+        let navigationPrevented = false;
+        hud.emitWc('will-navigate', { url: openUrl, preventDefault: () => { navigationPrevented = true; } });
+        assert.equal(navigationPrevented, true);
+        assert.equal(hudRequestHandler(new Request(openUrl)).status, 403);
+        assert.equal(hudRequestHandler(new Request(openUrl, { method: 'POST' })).status, 403);
+        assert.equal(hudRequestHandler(new Request('https://other.example/')).status, 404);
+        sendAction('/open/not-a-uuid');
         assert.equal(hub1.scripts.length, 0);
 
-        let nonUuidPrevented = false;
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/open/not-a-uuid', preventDefault: () => { nonUuidPrevented = true; } });
-        assert.equal(nonUuidPrevented, true);
-        assert.equal(hub1.scripts.length, 0);
-
-        let openPrevented = false;
         hub1.minimized = true;
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/open/' + idError, preventDefault: () => { openPrevented = true; } });
-        assert.equal(openPrevented, true);
+        sendAction(openPath);
         assert.equal(hub1.restored, 1);
         assert.equal(hub1.focused, 1);
         assert.equal(appFocusCalls.length, 1);
@@ -368,8 +429,8 @@ async function test() {
         assert.equal(hud.isVisible(), true);
         assert.deepEqual(hud.renders.at(-1).rows.map(r => r.id), [idRunning]);
 
-        // (f) Preferences, hover opacity restore, settings drawer, collapse, and per-row dismiss (Electron 44 event.url).
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1', preventDefault: () => {} });
+        // (f) Preferences, hover opacity restore, settings drawer, collapse, and per-row dismiss.
+        sendAction('/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1');
         assert.equal(hud.opacityCalls.at(-1), 0.8);
         assert.equal(hud.alwaysOnTopCalls.at(-1)[0], false);
         assert.equal(hud.renders.at(-1).prefs.soundEnabled, true);
@@ -380,30 +441,33 @@ async function test() {
         assert.equal(hud.isVisible(), true, 'alwaysVisible keeps HUD shown while focused');
 
         // Hover restores opacity to 1.0, leave restores configured opacity.
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hover/1', preventDefault: () => {} });
+        sendAction('/hover/1');
         assert.equal(hud.opacityCalls.at(-1), 1);
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hover/0', preventDefault: () => {} });
+        sendAction('/hover/0');
         assert.equal(hud.opacityCalls.at(-1), 0.8);
 
         // Settings drawer expands height even when window starts non-resizable, and previews live opacity while open.
         const heightBeforeDrawer = hud.getBounds().height;
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hover/1', preventDefault: () => {} });
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/settings/toggle', preventDefault: () => {} });
+        sendAction('/hover/1');
+        sendAction('/settings/toggle');
         assert.equal(hud.renders.at(-1).settingsOpen, true);
         assert.ok(hud.getBounds().height > heightBeforeDrawer, 'settings drawer expands HUD height');
         assert.equal(hud.resizable, false, 'HUD restores resizable=false after programmatic resize');
         assert.equal(hud.opacityCalls.at(-1), 0.8, 'settings drawer previews configured opacity live');
+        sendAction('/settings/toggle');
+        assert.equal(hud.renders.at(-1).settingsOpen, false, 'clicking settings again closes the drawer');
+        sendAction('/settings/toggle');
+        assert.equal(hud.renders.at(-1).settingsOpen, true, 'the settings button keeps responding');
 
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/collapse/1', preventDefault: () => {} });
+        sendAction('/collapse/1');
         assert.equal(hud.renders.at(-1).prefs.collapsed, true);
         assert.ok(hud.getBounds().width < 150, 'collapsed mini-pill shrinks width');
         assert.equal(hud.resizable, false);
-        // Legacy 2-argument will-navigate(event, url) remains supported.
-        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/collapse/0');
+        sendAction('/collapse/0');
         assert.equal(hud.renders.at(-1).prefs.collapsed, false);
 
         // Per-row dismiss clears finished row and hides empty HUD.
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/dismiss/' + idRunning, preventDefault: () => {} });
+        sendAction('/dismiss/' + idRunning);
         assert.equal(hud.renders.at(-1).rows.length, 0);
         assert.equal(hud.isVisible(), false, 'dismissing last finished row hides HUD');
 
@@ -422,9 +486,7 @@ async function test() {
 
         // Hide button hides until restart.
         focusedWindow = null;
-        let hidePrevented = false;
-        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hide', preventDefault: () => { hidePrevented = true; } });
-        assert.equal(hidePrevented, true);
+        sendAction('/hide');
         assert.equal(hud.isVisible(), false);
         await advance(1500);
         assert.equal(hud.isVisible(), false, 'dismissed HUD stays hidden');

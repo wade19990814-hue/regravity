@@ -24,7 +24,7 @@
     } = utils ?? {};
     const { getLsBaseUrl, getLsCsrfToken } = languageServer ?? {};
     const { registerAuxWindow } = hubWindows ?? {};
-    const { app, BrowserWindow, BaseWindow, screen, nativeTheme } = electron ?? {};
+    const { app, BrowserWindow, BaseWindow, screen, nativeTheme, session } = electron ?? {};
 
     if (
         typeof getLocalHubWindows !== 'function' ||
@@ -41,6 +41,7 @@
     }
 
     const labels = HUD_LABELS_PLACEHOLDER;
+    const HUD_ORIGIN = 'https://regravity.invalid';
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const routePattern = /\/c\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:[/?#]|$)/i;
     const openUrlPattern = /^\/open\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
@@ -64,6 +65,7 @@
     const STATE_PRIORITY = { waiting: 0, error: 1, running: 2, done: 3 };
 
     let hud = null;
+    let hudSession = null;
     let hudReady = false;
     let dismissed = false;
     let started = false;
@@ -376,7 +378,7 @@
 <html lang="${lang}" dir="${dir}">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -464,9 +466,11 @@
     cursor: grab;
   }
   .panel.light .grip { color: rgba(24, 26, 31, 0.28); }
-  .icon-btn {
-    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none;
+  button {
+    -webkit-app-region: no-drag; font: inherit; color: inherit;
     border: 0; background: transparent; cursor: pointer;
+  }
+  .icon-btn {
     width: 21px; height: 21px; border-radius: 6px; flex: none;
     display: inline-flex; align-items: center; justify-content: center;
     color: rgba(238, 241, 246, 0.45);
@@ -479,7 +483,6 @@
   .panel.light .icon-btn.is-active { background: #e8f1ff; color: #0b57d0; }
 
   .mini-pill {
-    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none; color: inherit;
     display: flex; align-items: center; gap: 6px;
     flex: 1; min-width: 0; height: 26px; padding: 0 5px; border-radius: 999px;
     transition: background-color 120ms ease;
@@ -499,7 +502,6 @@
     flex: 1; min-width: 0;
   }
   .row {
-    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none; color: inherit;
     height: 36px; padding: 0 7px; border-radius: 8px;
     display: flex; align-items: center; gap: 6px;
     flex: 1; min-width: 0;
@@ -556,7 +558,6 @@
   }
   .panel.light .ws { background: #eef1f6; color: #5c6370; }
   .row-dismiss {
-    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none;
     position: absolute; inset-inline-end: 5px;
     width: 19px; height: 19px; border-radius: 5px;
     display: none; align-items: center; justify-content: center;
@@ -627,23 +628,23 @@
       <span class="count-pill" id="countPill"></span>
     </div>
     <div class="top-actions">
-      <a class="icon-btn" id="collapseBtn" href="https://regravity.invalid/collapse/1">${collapseSvg}</a>
-      <a class="icon-btn" id="settingsBtn" href="https://regravity.invalid/settings/toggle">${gearSvg}</a>
-      <a class="icon-btn" id="closeBtn" href="https://regravity.invalid/hide">${closeSvg}</a>
+      <button type="button" class="icon-btn" id="collapseBtn" data-action="/collapse/1">${collapseSvg}</button>
+      <button type="button" class="icon-btn" id="settingsBtn" data-action="/settings/toggle">${gearSvg}</button>
+      <button type="button" class="icon-btn" id="closeBtn" data-action="/hide">${closeSvg}</button>
     </div>
   </div>
 
   <span class="grip single-grip">${gripSvg}</span>
-  <a class="mini-pill" id="miniPill" href="https://regravity.invalid/collapse/0">
+  <button type="button" class="mini-pill" id="miniPill" data-action="/collapse/0">
     <span class="dot" id="miniDot"></span>
     <span class="mini-count" id="miniCount"></span>
     <span class="mini-expand">${expandSvg}</span>
-  </a>
+  </button>
   <div class="list" id="list"></div>
   <div class="single-actions">
-    <a class="icon-btn" id="singleCollapseBtn" href="https://regravity.invalid/collapse/1">${collapseSvg}</a>
-    <a class="icon-btn" id="singleSettingsBtn" href="https://regravity.invalid/settings/toggle">${gearSvg}</a>
-    <a class="icon-btn" id="singleCloseBtn" href="https://regravity.invalid/hide">${closeSvg}</a>
+    <button type="button" class="icon-btn" id="singleCollapseBtn" data-action="/collapse/1">${collapseSvg}</button>
+    <button type="button" class="icon-btn" id="singleSettingsBtn" data-action="/settings/toggle">${gearSvg}</button>
+    <button type="button" class="icon-btn" id="singleCloseBtn" data-action="/hide">${closeSvg}</button>
   </div>
 
   <div class="more" id="more" hidden></div>
@@ -705,10 +706,20 @@
   let currentOpacity = 1;
   let hoverActive = false;
   let draggingOpacity = false;
+  let pendingAction = Promise.resolve();
 
   function signal(pathAndQuery) {
-    try { window.location.href = 'https://regravity.invalid' + pathAndQuery; } catch {}
+    // Keep rapid clicks and preference changes in the order they were made.
+    pendingAction = pendingAction.then(() => fetch(pathAndQuery, {
+      method: 'POST',
+      headers: { 'x-regravity-hud-action': '1' },
+    })).catch(() => {});
   }
+
+  panel.addEventListener('click', (event) => {
+    const action = event.target.closest('button[data-action]')?.dataset.action;
+    if (action) signal(action);
+  });
 
   function formatElapsed(since) {
     if (!since) return '';
@@ -824,9 +835,10 @@
       const canDismiss = row.state === 'done' || row.state === 'error';
       wrap.className = 'row-wrap' + (canDismiss ? ' dismissible' : '');
 
-      const a = document.createElement('a');
-      a.className = 'row';
-      a.href = 'https://regravity.invalid/open/' + row.id;
+      const rowButton = document.createElement('button');
+      rowButton.type = 'button';
+      rowButton.className = 'row';
+      rowButton.dataset.action = '/open/' + row.id;
 
       const badge = document.createElement('span');
       badge.className = 'badge ' + row.state;
@@ -839,27 +851,28 @@
       const title = document.createElement('span');
       title.className = 'title';
       title.textContent = row.title || '';
-      a.append(badge, title);
+      rowButton.append(badge, title);
 
       if ((row.state === 'running' || row.state === 'waiting') && row.since) {
         const el = document.createElement('span');
         el.className = 'elapsed';
         el.textContent = formatElapsed(row.since);
         activeRows.push({ el, since: row.since });
-        a.append(el);
+        rowButton.append(el);
       }
       if (row.workspace) {
         const ws = document.createElement('span');
         ws.className = 'ws';
         ws.textContent = row.workspace;
-        a.append(ws);
+        rowButton.append(ws);
       }
-      wrap.append(a);
+      wrap.append(rowButton);
 
       if (canDismiss) {
-        const dismiss = document.createElement('a');
+        const dismiss = document.createElement('button');
+        dismiss.type = 'button';
         dismiss.className = 'row-dismiss';
-        dismiss.href = 'https://regravity.invalid/dismiss/' + row.id;
+        dismiss.dataset.action = '/dismiss/' + row.id;
         dismiss.title = L.dismiss;
         dismiss.innerHTML = '${closeSvg}';
         wrap.append(dismiss);
@@ -1052,13 +1065,8 @@
         syncVisibility();
     }
 
-    function handleHudNavigate(event, legacyUrl) {
+    function handleHudAction(parsed) {
         try {
-            event?.preventDefault?.();
-            const rawUrl = typeof event?.url === 'string' && event.url ? event.url : legacyUrl;
-            const parsed = new URL(rawUrl);
-            if (parsed.protocol !== 'https:' || parsed.hostname !== 'regravity.invalid') return;
-
             if (parsed.pathname === '/hide') {
                 dismissed = true;
                 settingsOpen = false;
@@ -1108,6 +1116,19 @@
         } catch {}
     }
 
+    function handleHudRequest(request) {
+        const url = new URL(request.url);
+        if (url.origin !== HUD_ORIGIN) return new Response(null, { status: 404 });
+        if (request.method === 'GET' && url.pathname === '/') {
+            return new Response(buildHtml(), { headers: { 'content-type': 'text/html; charset=utf-8' } });
+        }
+        if (request.method === 'POST' && request.headers.get('x-regravity-hud-action') === '1' && hudReady) {
+            handleHudAction(url);
+            return new Response(null, { status: 204 });
+        }
+        return new Response(null, { status: 403 });
+    }
+
     function destroyHud() {
         showPendingSince = 0;
         hudReady = false;
@@ -1131,6 +1152,13 @@
         hudReady = false;
         lastRenderedJson = '';
 
+        if (!hudSession) {
+            // Serve the page and its actions in the HUD's in-memory session only.
+            const isolatedSession = session.fromPartition('regravity-hud');
+            isolatedSession.protocol.handle('https', handleHudRequest);
+            hudSession = isolatedSession;
+        }
+
         const win = new BrowserWindow({
             x: pos.x,
             y: pos.y,
@@ -1145,7 +1173,7 @@
             show: false,
             hasShadow: false,
             webPreferences: {
-                partition: 'regravity-hud',
+                session: hudSession,
                 sandbox: true,
                 contextIsolation: true,
                 nodeIntegration: false,
@@ -1157,7 +1185,7 @@
         applyWindowPrefs(win);
         try {
             win.webContents?.setWindowOpenHandler?.(() => ({ action: 'deny' }));
-            win.webContents?.on?.('will-navigate', handleHudNavigate);
+            win.webContents?.on?.('will-navigate', (event) => event.preventDefault());
             win.webContents?.once?.('did-finish-load', () => {
                 if (hud !== win || win.isDestroyed?.()) return;
                 hudReady = true;
@@ -1182,7 +1210,7 @@
                     lastRenderedJson = '';
                 }
             });
-            win.loadURL?.('data:text/html;charset=utf-8,' + encodeURIComponent(buildHtml()));
+            win.loadURL?.(HUD_ORIGIN + '/');
         } catch {}
         return win;
     }
