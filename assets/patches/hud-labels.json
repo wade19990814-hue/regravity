@@ -6,7 +6,15 @@
     "error": "Error",
     "untitled": "Untitled conversation",
     "more": "+{n} more",
-    "hide": "Hide until restart"
+    "hide": "Hide until restart",
+    "settings": "Settings",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "dismiss": "Dismiss",
+    "opacity": "Opacity",
+    "alwaysOnTop": "Always on top",
+    "alwaysVisible": "Show while focused",
+    "sound": "Sound alert"
   },
   "zh-CN": {
     "running": "运行中",
@@ -15,7 +23,15 @@
     "error": "出错",
     "untitled": "未命名会话",
     "more": "另有 {n} 个",
-    "hide": "隐藏至重启"
+    "hide": "隐藏至重启",
+    "settings": "设置",
+    "collapse": "收起",
+    "expand": "展开",
+    "dismiss": "忽略",
+    "opacity": "透明度",
+    "alwaysOnTop": "总是置顶",
+    "alwaysVisible": "前台常驻显示",
+    "sound": "完成提示音"
   },
   "zh-Hant": {
     "running": "執行中",
@@ -24,7 +40,15 @@
     "error": "發生錯誤",
     "untitled": "未命名對話",
     "more": "另有 {n} 個",
-    "hide": "隱藏至重啟"
+    "hide": "隱藏至重啟",
+    "settings": "設定",
+    "collapse": "收合",
+    "expand": "展開",
+    "dismiss": "忽略",
+    "opacity": "透明度",
+    "alwaysOnTop": "永遠置頂",
+    "alwaysVisible": "前景常駐顯示",
+    "sound": "完成提示音"
   },
   "ja": {
     "running": "実行中",
@@ -33,7 +57,15 @@
     "error": "エラー",
     "untitled": "無題の会話",
     "more": "ほか {n} 件",
-    "hide": "再起動まで非表示"
+    "hide": "再起動まで非表示",
+    "settings": "設定",
+    "collapse": "折りたたむ",
+    "expand": "展開",
+    "dismiss": "消去",
+    "opacity": "不透明度",
+    "alwaysOnTop": "常に手前に表示",
+    "alwaysVisible": "前面でも表示",
+    "sound": "通知音"
   },
   "ko": {
     "running": "실행 중",
@@ -42,7 +74,15 @@
     "error": "오류",
     "untitled": "제목 없는 대화",
     "more": "외 {n}개",
-    "hide": "재시작할 때까지 숨기기"
+    "hide": "재시작할 때까지 숨기기",
+    "settings": "설정",
+    "collapse": "접기",
+    "expand": "펼치기",
+    "dismiss": "숨기기",
+    "opacity": "투명도",
+    "alwaysOnTop": "항상 위에 표시",
+    "alwaysVisible": "포커스 시 유지",
+    "sound": "알림음"
   },
   "de": {
     "running": "Läuft",
@@ -51,7 +91,15 @@
     "error": "Fehler",
     "untitled": "Unbenannte Unterhaltung",
     "more": "+{n} weitere",
-    "hide": "Bis zum Neustart ausblenden"
+    "hide": "Bis zum Neustart ausblenden",
+    "settings": "Einstellungen",
+    "collapse": "Einklappen",
+    "expand": "Ausklappen",
+    "dismiss": "Verwerfen",
+    "opacity": "Deckkraft",
+    "alwaysOnTop": "Immer im Vordergrund",
+    "alwaysVisible": "Im Fokus anzeigen",
+    "sound": "Hinweiston"
   },
   "es": {
     "running": "En curso",
@@ -60,7 +108,15 @@
     "error": "Error",
     "untitled": "Conversación sin título",
     "more": "+{n} más",
-    "hide": "Ocultar hasta reiniciar"
+    "hide": "Ocultar hasta reiniciar",
+    "settings": "Ajustes",
+    "collapse": "Contraer",
+    "expand": "Expandir",
+    "dismiss": "Descartar",
+    "opacity": "Opacidad",
+    "alwaysOnTop": "Siempre visible encima",
+    "alwaysVisible": "Mostrar en primer plano",
+    "sound": "Sonido de aviso"
   },
   "fr": {
     "running": "En cours",
@@ -69,7 +125,15 @@
     "error": "Erreur",
     "untitled": "Conversation sans titre",
     "more": "+{n} de plus",
-    "hide": "Masquer jusqu’au redémarrage"
+    "hide": "Masquer jusqu’au redémarrage",
+    "settings": "Paramètres",
+    "collapse": "Réduire",
+    "expand": "Développer",
+    "dismiss": "Ignorer",
+    "opacity": "Opacité",
+    "alwaysOnTop": "Toujours au premier plan",
+    "alwaysVisible": "Afficher au premier plan",
+    "sound": "Son de notification"
   },
   "pt-BR": {
     "running": "Em execução",
@@ -78,7 +142,15 @@
     "error": "Erro",
     "untitled": "Conversa sem título",
     "more": "+{n} mais",
-    "hide": "Ocultar até reiniciar"
+    "hide": "Ocultar até reiniciar",
+    "settings": "Configurações",
+    "collapse": "Recolher",
+    "expand": "Expandir",
+    "dismiss": "Dispensar",
+    "opacity": "Opacidade",
+    "alwaysOnTop": "Sempre no topo",
+    "alwaysVisible": "Manter em primeiro plano",
+    "sound": "Alerta sonoro"
   },
   "ru": {
     "running": "Выполняется",
@@ -87,7 +159,15 @@
     "error": "Ошибка",
     "untitled": "Безымянный диалог",
     "more": "ещё {n}",
-    "hide": "Скрыть до перезапуска"
+    "hide": "Скрыть до перезапуска",
+    "settings": "Настройки",
+    "collapse": "Свернуть",
+    "expand": "Развернуть",
+    "dismiss": "Скрыть",
+    "opacity": "Прозрачность",
+    "alwaysOnTop": "Поверх всех окон",
+    "alwaysVisible": "Показывать при фокусе",
+    "sound": "Звуковой сигнал"
   },
   "tr": {
     "running": "Çalışıyor",
@@ -96,7 +176,15 @@
     "error": "Hata",
     "untitled": "Başlıksız sohbet",
     "more": "+{n} daha",
-    "hide": "Yeniden başlatana kadar gizle"
+    "hide": "Yeniden başlatana kadar gizle",
+    "settings": "Ayarlar",
+    "collapse": "Daralt",
+    "expand": "Genişlet",
+    "dismiss": "Kapat",
+    "opacity": "Opaklık",
+    "alwaysOnTop": "Her zaman üstte",
+    "alwaysVisible": "Odaktayken göster",
+    "sound": "Sesli uyarı"
   },
   "vi": {
     "running": "Đang chạy",
@@ -105,7 +193,15 @@
     "error": "Lỗi",
     "untitled": "Cuộc trò chuyện chưa đặt tên",
     "more": "+{n} mục nữa",
-    "hide": "Ẩn đến khi khởi động lại"
+    "hide": "Ẩn đến khi khởi động lại",
+    "settings": "Cài đặt",
+    "collapse": "Thu gọn",
+    "expand": "Mở rộng",
+    "dismiss": "Bỏ qua",
+    "opacity": "Độ mờ",
+    "alwaysOnTop": "Luôn ở trên cùng",
+    "alwaysVisible": "Hiện cả khi đang mở",
+    "sound": "Âm báo"
   },
   "it": {
     "running": "In esecuzione",
@@ -114,7 +210,15 @@
     "error": "Errore",
     "untitled": "Conversazione senza titolo",
     "more": "+{n} altri",
-    "hide": "Nascondi fino al riavvio"
+    "hide": "Nascondi fino al riavvio",
+    "settings": "Impostazioni",
+    "collapse": "Comprimi",
+    "expand": "Espandi",
+    "dismiss": "Ignora",
+    "opacity": "Opacità",
+    "alwaysOnTop": "Sempre in primo piano",
+    "alwaysVisible": "Mostra quando attivo",
+    "sound": "Avviso sonoro"
   },
   "ar": {
     "running": "قيد التشغيل",
@@ -123,7 +227,15 @@
     "error": "خطأ",
     "untitled": "محادثة بلا عنوان",
     "more": "+{n} أخرى",
-    "hide": "إخفاء حتى إعادة التشغيل"
+    "hide": "إخفاء حتى إعادة التشغيل",
+    "settings": "الإعدادات",
+    "collapse": "طي",
+    "expand": "توسيع",
+    "dismiss": "تجاهل",
+    "opacity": "الشفافية",
+    "alwaysOnTop": "دائمًا في المقدمة",
+    "alwaysVisible": "إظهار عند التركيز",
+    "sound": "تنبيه صوتي"
   },
   "id": {
     "running": "Berjalan",
@@ -132,7 +244,15 @@
     "error": "Galat",
     "untitled": "Percakapan tanpa judul",
     "more": "+{n} lainnya",
-    "hide": "Sembunyikan hingga mulai ulang"
+    "hide": "Sembunyikan hingga mulai ulang",
+    "settings": "Pengaturan",
+    "collapse": "Ciutkan",
+    "expand": "Perluas",
+    "dismiss": "Abaikan",
+    "opacity": "Opasitas",
+    "alwaysOnTop": "Selalu di atas",
+    "alwaysVisible": "Tampilkan saat fokus",
+    "sound": "Suara notifikasi"
   },
   "pl": {
     "running": "Działa",
@@ -141,7 +261,15 @@
     "error": "Błąd",
     "untitled": "Rozmowa bez tytułu",
     "more": "+{n} więcej",
-    "hide": "Ukryj do restartu"
+    "hide": "Ukryj do restartu",
+    "settings": "Ustawienia",
+    "collapse": "Zwiń",
+    "expand": "Rozwiń",
+    "dismiss": "Odrzuć",
+    "opacity": "Przezroczystość",
+    "alwaysOnTop": "Zawsze na wierzchu",
+    "alwaysVisible": "Pokazuj przy fokusie",
+    "sound": "Dźwięk powiadomienia"
   },
   "cs": {
     "running": "Běží",
@@ -150,7 +278,15 @@
     "error": "Chyba",
     "untitled": "Nepojmenovaná konverzace",
     "more": "+{n} dalších",
-    "hide": "Skrýt do restartu"
+    "hide": "Skrýt do restartu",
+    "settings": "Nastavení",
+    "collapse": "Sbalit",
+    "expand": "Rozbalit",
+    "dismiss": "Skrýt",
+    "opacity": "Průhlednost",
+    "alwaysOnTop": "Vždy nahoře",
+    "alwaysVisible": "Zobrazit při fokusu",
+    "sound": "Zvukové upozornění"
   },
   "hu": {
     "running": "Fut",
@@ -159,7 +295,15 @@
     "error": "Hiba",
     "untitled": "Névtelen beszélgetés",
     "more": "+{n} további",
-    "hide": "Elrejtés újraindításig"
+    "hide": "Elrejtés újraindításig",
+    "settings": "Beállítások",
+    "collapse": "Összecsukás",
+    "expand": "Kibontás",
+    "dismiss": "Elvetés",
+    "opacity": "Átlátszóság",
+    "alwaysOnTop": "Mindig felül",
+    "alwaysVisible": "Megjelenítés fókuszban is",
+    "sound": "Hangjelzés"
   },
   "bg": {
     "running": "Изпълнява се",
@@ -168,6 +312,14 @@
     "error": "Грешка",
     "untitled": "Неозаглавен разговор",
     "more": "+{n} още",
-    "hide": "Скриване до рестартиране"
+    "hide": "Скриване до рестартиране",
+    "settings": "Настройки",
+    "collapse": "Свий",
+    "expand": "Разгъни",
+    "dismiss": "Скрий",
+    "opacity": "Прозрачност",
+    "alwaysOnTop": "Винаги отгоре",
+    "alwaysVisible": "Показвай при фокус",
+    "sound": "Звуков сигнал"
   }
 }

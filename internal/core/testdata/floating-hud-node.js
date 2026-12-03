@@ -102,6 +102,7 @@ async function test() {
             this.hideCount = 0;
             this.destroyCount = 0;
             this.alwaysOnTopCalls = [];
+            this.opacityCalls = [];
             this.bounds = { x: options.x ?? 0, y: options.y ?? 0, width: options.width, height: options.height };
             this.boundsHistory = [];
             this.listeners = new Map();
@@ -151,6 +152,7 @@ async function test() {
             this.emitWc('did-finish-load');
         }
         setAlwaysOnTop(flag, level) { this.alwaysOnTopCalls.push([flag, level]); }
+        setOpacity(v) { this.opacityCalls.push(v); }
         setBounds(b) { this.bounds = { ...b }; this.boundsHistory.push({ ...b }); }
         getBounds() { return { ...this.bounds }; }
         showInactive() { this.visible = true; this.showInactiveCount++; }
@@ -350,7 +352,49 @@ async function test() {
         assert.equal(hud.isVisible(), true);
         assert.deepEqual(hud.renders.at(-1).rows.map(r => r.id), [idRunning]);
 
+        // (f) Preferences, hover opacity restore, settings drawer, collapse, and per-row dismiss.
+        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1');
+        assert.equal(hud.opacityCalls.at(-1), 0.8);
+        assert.equal(hud.alwaysOnTopCalls.at(-1)[0], false);
+        assert.equal(hud.renders.at(-1).prefs.soundEnabled, true);
+
+        // With alwaysVisible=1, focusing hub keeps HUD visible.
+        focusedWindow = hub1;
+        await advance(600);
+        assert.equal(hud.isVisible(), true, 'alwaysVisible keeps HUD shown while focused');
+
+        // Hover restores opacity to 1.0, leave restores configured opacity.
+        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/hover/1');
+        assert.equal(hud.opacityCalls.at(-1), 1);
+        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/hover/0');
+        assert.equal(hud.opacityCalls.at(-1), 0.8);
+
+        // Settings drawer expands height, collapse shrinks width to mini-pill.
+        const heightBeforeDrawer = hud.getBounds().height;
+        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/settings/toggle');
+        assert.equal(hud.renders.at(-1).settingsOpen, true);
+        assert.ok(hud.getBounds().height > heightBeforeDrawer, 'settings drawer expands HUD height');
+
+        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/collapse/1');
+        assert.equal(hud.renders.at(-1).prefs.collapsed, true);
+        assert.ok(hud.getBounds().width < 150, 'collapsed mini-pill shrinks width');
+        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/collapse/0');
+        assert.equal(hud.renders.at(-1).prefs.collapsed, false);
+
+        // Per-row dismiss clears finished row and hides empty HUD.
+        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/dismiss/' + idRunning);
+        assert.equal(hud.renders.at(-1).rows.length, 0);
+        assert.equal(hud.isVisible(), false, 'dismissing last finished row hides HUD');
+
+        // Persisted state file stores preferences.
+        const savedPref = JSON.parse(readFileSync(join(userDataDir, 'regravity-floating-hud.json'), 'utf8'));
+        assert.equal(savedPref.opacity, 0.8);
+        assert.equal(savedPref.alwaysOnTop, false);
+        assert.equal(savedPref.alwaysVisible, true);
+        assert.equal(savedPref.soundEnabled, true);
+
         // Hide button hides until restart.
+        focusedWindow = null;
         let hidePrevented = false;
         hud.emitWc('will-navigate', { preventDefault: () => { hidePrevented = true; } }, 'https://regravity.invalid/hide');
         assert.equal(hidePrevented, true);

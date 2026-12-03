@@ -44,17 +44,23 @@
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const routePattern = /\/c\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:[/?#]|$)/i;
     const openUrlPattern = /^\/open\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
-    const HUD_WIDTH = 280;
+    const dismissUrlPattern = /^\/dismiss\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
+    const HUD_WIDTH = 396;
+    const HUD_COLLAPSED_WIDTH = 98;
     const POLL_INTERVAL_MS = 3000;
     const RPC_TIMEOUT_MS = 2500;
     const VISIBILITY_INTERVAL_MS = 500;
     const SHOW_DEBOUNCE_MS = 600;
     const FINISHED_TTL_MS = 30 * 60 * 1000;
     const MAX_VISIBLE_ROWS = 5;
-    const ROW_HEIGHT = 30;
-    const HEADER_HEIGHT = 20;
-    const OVERFLOW_HEIGHT = 20;
-    const PANEL_PADDING_Y = 12;
+    const SHADOW_Y = 20; // 6px top + 14px bottom shadow gutter
+    const COLLAPSED_CARD_HEIGHT = 36;
+    const SINGLE_CARD_HEIGHT = 44;
+    const MULTI_HEADER_HEIGHT = 28;
+    const ROW_HEIGHT = 36;
+    const OVERFLOW_HEIGHT = 22;
+    const MULTI_PADDING_Y = 10;
+    const SETTINGS_DRAWER_HEIGHT = 124;
     const STATE_PRIORITY = { waiting: 0, error: 1, running: 2, done: 3 };
 
     let hud = null;
@@ -68,15 +74,33 @@
     let lastRenderedJson = '';
     let currentPos = null;
     let ignoreMoved = false;
+    let settingsOpen = false;
+    let hovered = false;
+    let prefsLoaded = false;
+    let alertSeq = 0;
+    let lastAlertTone = '';
+    let prefs = {
+        opacity: 1,
+        alwaysOnTop: true,
+        alwaysVisible: false,
+        soundEnabled: false,
+        collapsed: false,
+    };
     let sessionState = {
         initialized: false,
-        active: new Map(),
+        active: new Map(), // id -> { state, since }
         finished: new Map(),
     };
     let currentRows = [];
 
     function cleanText(value) {
         return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+    }
+
+    function clampOpacity(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 1;
+        return Math.round(Math.max(0.55, Math.min(1, n)) * 100) / 100;
     }
 
     function extractWorkspaceName(entry) {
@@ -112,6 +136,7 @@
         const nextActive = new Map();
         const nextFinished = new Map();
         const rows = [];
+        let alertTone = '';
 
         const entries = summaries && typeof summaries === 'object' ? Object.entries(summaries) : [];
         const byId = new Map();
@@ -138,8 +163,15 @@
 
             if (waiting || running) {
                 const state = waiting ? 'waiting' : 'running';
-                nextActive.set(id, state);
-                rows.push({ id, state, title, workspace, lastModifiedMs });
+                const prevEntry = prevActive.get(id);
+                const prevState = typeof prevEntry === 'string' ? prevEntry : prevEntry?.state;
+                const prevSince = typeof prevEntry === 'object' && Number.isFinite(prevEntry?.since) ? prevEntry.since : 0;
+                const since = prevState === state && prevSince > 0 ? prevSince : now;
+                nextActive.set(id, { state, since });
+                if (prevInitialized && state === 'waiting' && prevState !== 'waiting') {
+                    alertTone = 'waiting';
+                }
+                rows.push({ id, state, title, workspace, lastModifiedMs, since });
                 continue;
             }
 
@@ -147,6 +179,7 @@
                 const state = entry?.latestExecutorTerminationReason === 'EXECUTOR_TERMINATION_REASON_ERROR'
                     ? 'error'
                     : 'done';
+                if (!alertTone) alertTone = state;
                 const item = { id, state, title, workspace, lastModifiedMs, finishedAt: now };
                 nextFinished.set(id, item);
             }
@@ -175,6 +208,7 @@
                 title: item.title,
                 workspace: item.workspace,
                 lastModifiedMs: item.lastModifiedMs,
+                since: 0,
             });
         }
 
@@ -186,6 +220,7 @@
 
         return {
             rows,
+            alertTone,
             nextState: {
                 initialized: true,
                 active: nextActive,
@@ -194,11 +229,28 @@
         };
     }
 
-    function computeHudHeight(visibleCount, extraCount) {
-        return PANEL_PADDING_Y + HEADER_HEIGHT + visibleCount * ROW_HEIGHT + (extraCount > 0 ? OVERFLOW_HEIGHT : 0);
+    function computeHudDimensions(visibleCount, extraCount, isCollapsed, isSettingsOpen) {
+        if (isCollapsed) {
+            return {
+                width: HUD_COLLAPSED_WIDTH,
+                height: SHADOW_Y + COLLAPSED_CARD_HEIGHT,
+            };
+        }
+        const drawer = isSettingsOpen ? SETTINGS_DRAWER_HEIGHT : 0;
+        if (visibleCount <= 1 && extraCount === 0 && !isSettingsOpen) {
+            return {
+                width: HUD_WIDTH,
+                height: SHADOW_Y + SINGLE_CARD_HEIGHT,
+            };
+        }
+        const rowsHeight = Math.max(1, visibleCount) * ROW_HEIGHT;
+        return {
+            width: HUD_WIDTH,
+            height: SHADOW_Y + MULTI_PADDING_Y + MULTI_HEADER_HEIGHT + rowsHeight + (extraCount > 0 ? OVERFLOW_HEIGHT : 0) + drawer,
+        };
     }
 
-    function getPositionFile() {
+    function getStateFile() {
         return path.join(app.getPath('userData'), 'regravity-floating-hud.json');
     }
 
@@ -224,45 +276,102 @@
             const wa = screen?.getPrimaryDisplay?.()?.workArea;
             if (wa && Number.isFinite(wa.x) && Number.isFinite(wa.y) && Number.isFinite(wa.width)) {
                 return {
-                    x: Math.round(wa.x + wa.width - width - 16),
-                    y: Math.round(wa.y + 16),
+                    x: Math.round(wa.x + wa.width - width - 12),
+                    y: Math.round(wa.y + 12),
                 };
             }
         } catch {}
         return { x: 16, y: 16 };
     }
 
-    function loadSavedPosition(width, height) {
+    function loadPersistedState(width, height) {
+        let savedPos = null;
         try {
-            const raw = fs.readFileSync(getPositionFile(), 'utf8');
+            const raw = fs.readFileSync(getStateFile(), 'utf8');
             const parsed = JSON.parse(raw);
-            if (isPositionOnDisplays(parsed?.x, parsed?.y, width, height)) {
-                return { x: Math.round(parsed.x), y: Math.round(parsed.y) };
+            if (!prefsLoaded) {
+                if (typeof parsed?.opacity === 'number') prefs.opacity = clampOpacity(parsed.opacity);
+                if (typeof parsed?.alwaysOnTop === 'boolean') prefs.alwaysOnTop = parsed.alwaysOnTop;
+                if (typeof parsed?.alwaysVisible === 'boolean') prefs.alwaysVisible = parsed.alwaysVisible;
+                if (typeof parsed?.soundEnabled === 'boolean') prefs.soundEnabled = parsed.soundEnabled;
+                if (typeof parsed?.collapsed === 'boolean') prefs.collapsed = parsed.collapsed;
+                prefsLoaded = true;
             }
-        } catch {}
-        return getDefaultPosition(width);
+            if (isPositionOnDisplays(parsed?.x, parsed?.y, width, height)) {
+                savedPos = { x: Math.round(parsed.x), y: Math.round(parsed.y) };
+            }
+        } catch {
+            prefsLoaded = true;
+        }
+        return savedPos ?? getDefaultPosition(width);
     }
 
-    function savePosition(x, y) {
-        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    function savePersistedState() {
         try {
-            const target = getPositionFile();
+            const target = getStateFile();
             const staged = target + '.tmp';
-            fs.writeFileSync(staged, JSON.stringify({ x: Math.round(x), y: Math.round(y) }), { mode: 0o600 });
+            const payload = {
+                x: currentPos && Number.isFinite(currentPos.x) ? Math.round(currentPos.x) : undefined,
+                y: currentPos && Number.isFinite(currentPos.y) ? Math.round(currentPos.y) : undefined,
+                opacity: clampOpacity(prefs.opacity),
+                alwaysOnTop: Boolean(prefs.alwaysOnTop),
+                alwaysVisible: Boolean(prefs.alwaysVisible),
+                soundEnabled: Boolean(prefs.soundEnabled),
+                collapsed: Boolean(prefs.collapsed),
+            };
+            fs.writeFileSync(staged, JSON.stringify(payload), { mode: 0o600 });
             fs.renameSync(staged, target);
         } catch {}
+    }
+
+    function applyWindowPrefs(win) {
+        if (!win || win.isDestroyed?.()) return;
+        try {
+            win.setAlwaysOnTop?.(Boolean(prefs.alwaysOnTop), 'floating');
+        } catch {}
+        try {
+            const effectiveOpacity = hovered || settingsOpen ? 1 : clampOpacity(prefs.opacity);
+            win.setOpacity?.(effectiveOpacity);
+        } catch {}
+    }
+
+    function adjustXForWidthChange(prevPos, oldWidth, newWidth) {
+        if (!prevPos || oldWidth === newWidth) return prevPos;
+        try {
+            const wa = screen?.getPrimaryDisplay?.()?.workArea;
+            if (wa && Number.isFinite(wa.x) && Number.isFinite(wa.width)) {
+                const center = prevPos.x + oldWidth / 2;
+                if (center > wa.x + wa.width / 2) {
+                    return { x: Math.round(prevPos.x + (oldWidth - newWidth)), y: Math.round(prevPos.y) };
+                }
+            }
+        } catch {}
+        return prevPos;
     }
 
     function buildHtml() {
         const lang = typeof labels.language === 'string' && labels.language ? labels.language : 'en';
         const dir = labels.dir === 'rtl' ? 'rtl' : 'ltr';
-        const stateLabels = JSON.stringify({
+        const uiLabels = JSON.stringify({
             running: labels.running || 'Running',
             waiting: labels.waiting || 'Needs approval',
             done: labels.done || 'Done',
             error: labels.error || 'Error',
+            hide: labels.hide || 'Hide until restart',
+            settings: labels.settings || 'Settings',
+            collapse: labels.collapse || 'Collapse',
+            expand: labels.expand || 'Expand',
+            dismiss: labels.dismiss || 'Dismiss',
+            opacity: labels.opacity || 'Opacity',
+            alwaysOnTop: labels.alwaysOnTop || 'Always on top',
+            alwaysVisible: labels.alwaysVisible || 'Show while focused',
+            sound: labels.sound || 'Sound alert',
         });
-        const hideTitle = JSON.stringify(labels.hide || 'Hide until restart');
+        const gripSvg = '<svg viewBox="0 0 10 14" width="8" height="12" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="2.5" r="1.15"/><circle cx="7.5" cy="2.5" r="1.15"/><circle cx="2.5" cy="7" r="1.15"/><circle cx="7.5" cy="7" r="1.15"/><circle cx="2.5" cy="11.5" r="1.15"/><circle cx="7.5" cy="11.5" r="1.15"/></svg>';
+        const collapseSvg = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2.5" y1="6" x2="9.5" y2="6"/></svg>';
+        const expandSvg = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4.5 2.5 9.5 2.5 9.5 7.5"/><line x1="2.5" y1="9.5" x2="9.5" y2="2.5"/></svg>';
+        const gearSvg = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M13.2 8a5.2 5.2 0 0 0-.1-.9l1.2-.9-1.1-1.9-1.4.5a5.2 5.2 0 0 0-1.5-.9L10 2.4H7.9l-.3 1.5a5.2 5.2 0 0 0-1.5.9l-1.4-.5-1.1 1.9 1.2.9a5.2 5.2 0 0 0 0 1.8l-1.2.9 1.1 1.9 1.4-.5a5.2 5.2 0 0 0 1.5.9l.3 1.5H10l.3-1.5a5.2 5.2 0 0 0 1.5-.9l1.4.5 1.1-1.9-1.2-.9c.1-.3.1-.6.1-.9Z"/></svg>';
+        const closeSvg = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>';
         return `<!DOCTYPE html>
 <html lang="${lang}" dir="${dir}">
 <head>
@@ -270,105 +379,480 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden; background: transparent;
+    font: 12.5px/1.35 "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  body {
+    padding: 6px 10px 14px;
+  }
   .panel {
-    width: 100%; height: 100%; padding: 6px 8px; border-radius: 12px;
+    width: 100%; height: 100%;
+    border-radius: 13px;
     -webkit-app-region: drag;
-    background: rgba(24, 24, 28, 0.88); color: #f4f4f6;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(14px);
+    background: #1b1f27;
+    color: #eef1f6;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.28);
     display: flex; flex-direction: column;
+    overflow: hidden;
   }
   .panel.light {
-    background: rgba(250, 250, 252, 0.92); color: #18181b;
-    border-color: rgba(0, 0, 0, 0.12);
+    background: #ffffff;
+    color: #181a1f;
+    border-color: rgba(15, 23, 42, 0.10);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14), 0 2px 5px rgba(15, 23, 42, 0.06);
   }
+  .panel.single {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 6px;
+    gap: 2px;
+  }
+  .panel.multi {
+    padding: 4px 5px 5px;
+  }
+  .panel.collapsed {
+    border-radius: 999px;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 7px 0 6px;
+    gap: 4px;
+  }
+  .panel.single .top,
+  .panel.collapsed .top,
+  .panel.collapsed .list,
+  .panel.collapsed .single-actions,
+  .panel.collapsed .single-grip,
+  .panel.collapsed .more,
+  .panel.collapsed .settings-drawer,
+  .panel.multi .single-grip,
+  .panel.multi .single-actions,
+  .panel.single .mini-pill,
+  .panel.multi .mini-pill { display: none; }
+
   .top {
-    height: 20px; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 4px 2px; font-size: 10px; opacity: 0.72;
+    height: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4px 4px 6px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    flex: none;
   }
-  .grip { letter-spacing: 2px; font-weight: 700; }
-  .close {
-    -webkit-app-region: no-drag; text-decoration: none; color: inherit;
-    width: 18px; height: 18px; border-radius: 6px;
+  .panel.light .top { border-bottom-color: rgba(15, 23, 42, 0.07); }
+  .top-left, .top-actions, .single-actions {
+    display: flex; align-items: center; gap: 3px;
+  }
+  .top-left { gap: 6px; min-width: 0; }
+  .brand {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
+    color: rgba(238, 241, 246, 0.65);
+  }
+  .panel.light .brand { color: #5c6370; }
+  .count-pill {
+    font-size: 10px; font-weight: 600;
+    padding: 0 5px; height: 15px; line-height: 15px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10); color: rgba(238, 241, 246, 0.8);
+  }
+  .panel.light .count-pill { background: #eef1f6; color: #5c6370; }
+  .grip {
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 13px; line-height: 1; opacity: 0.75;
+    width: 14px; height: 22px; flex: none;
+    color: rgba(238, 241, 246, 0.32);
+    cursor: grab;
   }
-  .close:hover { background: rgba(128, 128, 128, 0.25); opacity: 1; }
-  .list { display: flex; flex-direction: column; }
+  .panel.light .grip { color: rgba(24, 26, 31, 0.28); }
+  .icon-btn {
+    -webkit-app-region: no-drag; text-decoration: none;
+    border: 0; background: transparent; cursor: pointer;
+    width: 21px; height: 21px; border-radius: 6px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: rgba(238, 241, 246, 0.45);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .panel.light .icon-btn { color: rgba(24, 26, 31, 0.42); }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+  .panel.light .icon-btn:hover { background: rgba(15, 23, 42, 0.08); color: #181a1f; }
+  .icon-btn.is-active { background: rgba(59, 130, 246, 0.22); color: #7cc0ff; }
+  .panel.light .icon-btn.is-active { background: #e8f1ff; color: #0b57d0; }
+
+  .mini-pill {
+    -webkit-app-region: no-drag; text-decoration: none; color: inherit;
+    display: flex; align-items: center; gap: 6px;
+    flex: 1; min-width: 0; height: 26px; padding: 0 5px; border-radius: 999px;
+    transition: background-color 120ms ease;
+  }
+  .mini-pill:hover { background: rgba(255, 255, 255, 0.08); }
+  .panel.light .mini-pill:hover { background: #f2f4f8; }
+  .mini-count { font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .mini-expand {
+    margin-inline-start: auto;
+    display: inline-flex; align-items: center; opacity: 0.55;
+  }
+
+  .list { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .panel.single .list { flex-direction: row; align-items: center; }
+  .row-wrap {
+    position: relative; display: flex; align-items: center;
+    flex: 1; min-width: 0;
+  }
   .row {
     -webkit-app-region: no-drag; text-decoration: none; color: inherit;
-    height: 30px; padding: 0 6px; border-radius: 8px;
+    height: 36px; padding: 0 7px; border-radius: 8px;
     display: flex; align-items: center; gap: 6px;
+    flex: 1; min-width: 0;
+    transition: background-color 120ms ease;
   }
-  .row:hover { background: rgba(128, 128, 128, 0.18); }
-  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .dot.running { background: #3b82f6; }
-  .dot.waiting { background: #f59e0b; }
-  .dot.done { background: #10b981; }
-  .dot.error { background: #ef4444; }
-  .badge { font-size: 11px; font-weight: 600; flex-shrink: 0; }
-  .badge.running { color: #60a5fa; }
-  .badge.waiting { color: #fbbf24; }
-  .badge.done { color: #34d399; }
-  .badge.error { color: #f87171; }
-  .panel.light .badge.running { color: #2563eb; }
-  .panel.light .badge.waiting { color: #d97706; }
-  .panel.light .badge.done { color: #059669; }
-  .panel.light .badge.error { color: #dc2626; }
-  .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-  .ws { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; opacity: 0.6; flex-shrink: 0; }
-  .more { height: 20px; line-height: 20px; padding: 0 6px; font-size: 11px; opacity: 0.65; }
+  .panel.single .row { height: 34px; padding: 0 5px; }
+  .row-wrap:hover .row { background: rgba(255, 255, 255, 0.08); }
+  .panel.light .row-wrap:hover .row { background: #f2f4f8; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 20px; padding: 0 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; flex: none; white-space: nowrap;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .dot.running { background: #60a5fa; }
+  .dot.waiting { background: #fbbf24; }
+  .dot.done { background: #34d399; }
+  .dot.error { background: #f87171; }
+  .panel.light .dot.running { background: #1a73e8; }
+  .panel.light .dot.waiting { background: #e38b06; }
+  .panel.light .dot.done { background: #1f883d; }
+  .panel.light .dot.error { background: #dc2626; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.42; transform: scale(0.82); }
+  }
+  .dot.running, .dot.waiting { animation: pulse 1.8s ease-in-out infinite; }
+
+  .badge.running { background: rgba(59, 130, 246, 0.18); color: #7cc0ff; }
+  .badge.waiting { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+  .badge.done { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+  .badge.error { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+  .panel.light .badge.running { background: #e8f1ff; color: #0b57d0; }
+  .panel.light .badge.waiting { background: #fef3e2; color: #9a5700; }
+  .panel.light .badge.done { background: #e6f4ec; color: #166534; }
+  .panel.light .badge.error { background: #fdecec; color: #c62828; }
+
+  .title {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12.5px; font-weight: 500;
+  }
+  .elapsed {
+    font-size: 10.5px; font-variant-numeric: tabular-nums;
+    color: rgba(238, 241, 246, 0.50); flex: none;
+  }
+  .panel.light .elapsed { color: #7c8492; }
+  .ws {
+    max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 10.5px; font-weight: 500; flex: none;
+    padding: 1px 6px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08); color: rgba(238, 241, 246, 0.68);
+  }
+  .panel.light .ws { background: #eef1f6; color: #5c6370; }
+  .row-dismiss {
+    -webkit-app-region: no-drag; text-decoration: none;
+    position: absolute; inset-inline-end: 5px;
+    width: 19px; height: 19px; border-radius: 5px;
+    display: none; align-items: center; justify-content: center;
+    background: #272d38; color: rgba(238, 241, 246, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .panel.light .row-dismiss {
+    background: #ffffff; color: #5c6370;
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  .row-wrap.dismissible:hover .row-dismiss { display: inline-flex; }
+  .row-dismiss:hover { color: #ef4444 !important; }
+  .more {
+    height: 22px; line-height: 22px; padding: 0 8px;
+    font-size: 11px; color: rgba(238, 241, 246, 0.56); flex: none;
+  }
+  .panel.light .more { color: #6b7280; }
+
+  .settings-drawer {
+    -webkit-app-region: no-drag;
+    margin-top: 5px;
+    padding: 8px 8px 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex; flex-direction: column; gap: 7px;
+    flex: none;
+  }
+  .panel.light .settings-drawer { border-top-color: rgba(15, 23, 42, 0.08); }
+  .settings-drawer[hidden] { display: none; }
+  .pref-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    height: 22px; font-size: 11.5px; color: rgba(238, 241, 246, 0.85);
+  }
+  .panel.light .pref-row { color: #2c313a; }
+  .opacity-ctrl {
+    display: flex; align-items: center; gap: 7px;
+  }
+  .opacity-range {
+    width: 104px; height: 4px; accent-color: #3b82f6; cursor: pointer;
+  }
+  .opacity-val {
+    width: 34px; text-align: end; font-size: 11px; font-variant-numeric: tabular-nums;
+    color: rgba(238, 241, 246, 0.62);
+  }
+  .panel.light .opacity-val { color: #5c6370; }
+  .mini-switch {
+    appearance: none; -webkit-appearance: none;
+    width: 28px; height: 16px; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.20); position: relative;
+    transition: background-color 140ms ease;
+  }
+  .panel.light .mini-switch { background: #cbd2dd; }
+  .mini-switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 12px; height: 12px; border-radius: 50%; background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    transition: transform 140ms ease;
+  }
+  .mini-switch:checked { background: #2f81f7; }
+  .mini-switch:checked::after { transform: translateX(12px); }
 </style>
 </head>
 <body>
-<div class="panel" id="panel">
+<div class="panel single" id="panel">
   <div class="top">
-    <span class="grip">::</span>
-    <a class="close" id="closeBtn" href="https://regravity.invalid/hide">×</a>
+    <div class="top-left">
+      <span class="grip">${gripSvg}</span>
+      <span class="brand">Antigravity</span>
+      <span class="count-pill" id="countPill"></span>
+    </div>
+    <div class="top-actions">
+      <a class="icon-btn" id="collapseBtn" href="https://regravity.invalid/collapse/1">${collapseSvg}</a>
+      <a class="icon-btn" id="settingsBtn" href="https://regravity.invalid/settings/toggle">${gearSvg}</a>
+      <a class="icon-btn" id="closeBtn" href="https://regravity.invalid/hide">${closeSvg}</a>
+    </div>
   </div>
+
+  <span class="grip single-grip">${gripSvg}</span>
+  <a class="mini-pill" id="miniPill" href="https://regravity.invalid/collapse/0">
+    <span class="dot" id="miniDot"></span>
+    <span class="mini-count" id="miniCount"></span>
+    <span class="mini-expand">${expandSvg}</span>
+  </a>
   <div class="list" id="list"></div>
+  <div class="single-actions">
+    <a class="icon-btn" id="singleCollapseBtn" href="https://regravity.invalid/collapse/1">${collapseSvg}</a>
+    <a class="icon-btn" id="singleSettingsBtn" href="https://regravity.invalid/settings/toggle">${gearSvg}</a>
+    <a class="icon-btn" id="singleCloseBtn" href="https://regravity.invalid/hide">${closeSvg}</a>
+  </div>
+
   <div class="more" id="more" hidden></div>
+
+  <div class="settings-drawer" id="settingsDrawer" hidden>
+    <div class="pref-row">
+      <span id="lblOpacity"></span>
+      <div class="opacity-ctrl">
+        <input class="opacity-range" id="opacityRange" type="range" min="55" max="100" step="5" value="100">
+        <span class="opacity-val" id="opacityVal">100%</span>
+      </div>
+    </div>
+    <label class="pref-row">
+      <span id="lblTop"></span>
+      <input class="mini-switch" id="chkTop" type="checkbox" checked>
+    </label>
+    <label class="pref-row">
+      <span id="lblVisible"></span>
+      <input class="mini-switch" id="chkVisible" type="checkbox">
+    </label>
+    <label class="pref-row">
+      <span id="lblSound"></span>
+      <input class="mini-switch" id="chkSound" type="checkbox">
+    </label>
+  </div>
 </div>
 <script>
 (() => {
-  const STATE_LABELS = ${stateLabels};
-  const closeBtn = document.getElementById('closeBtn');
-  closeBtn.title = ${hideTitle};
+  const L = ${uiLabels};
   const panel = document.getElementById('panel');
+  const countPill = document.getElementById('countPill');
+  const miniPill = document.getElementById('miniPill');
+  const miniDot = document.getElementById('miniDot');
+  const miniCount = document.getElementById('miniCount');
   const list = document.getElementById('list');
   const more = document.getElementById('more');
+  const drawer = document.getElementById('settingsDrawer');
+  const opacityRange = document.getElementById('opacityRange');
+  const opacityVal = document.getElementById('opacityVal');
+  const chkTop = document.getElementById('chkTop');
+  const chkVisible = document.getElementById('chkVisible');
+  const chkSound = document.getElementById('chkSound');
+  const settingsBtns = [document.getElementById('settingsBtn'), document.getElementById('singleSettingsBtn')];
+
+  document.getElementById('closeBtn').title = L.hide;
+  document.getElementById('singleCloseBtn').title = L.hide;
+  document.getElementById('collapseBtn').title = L.collapse;
+  document.getElementById('singleCollapseBtn').title = L.collapse;
+  miniPill.title = L.expand;
+  for (const b of settingsBtns) b.title = L.settings;
+  document.getElementById('lblOpacity').textContent = L.opacity;
+  document.getElementById('lblTop').textContent = L.alwaysOnTop;
+  document.getElementById('lblVisible').textContent = L.alwaysVisible;
+  document.getElementById('lblSound').textContent = L.sound;
+
+  let activeRows = [];
+  let lastPlayedAlertSeq = 0;
+  let opacityTimer = null;
+
+  function signal(pathAndQuery) {
+    try { window.location.href = 'https://regravity.invalid' + pathAndQuery; } catch {}
+  }
+
+  function formatElapsed(since) {
+    if (!since) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - since) / 1000));
+    if (sec < 60) return sec + 's';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + 'm ' + String(sec % 60).padStart(2, '0') + 's';
+    const hr = Math.floor(min / 60);
+    return hr + 'h ' + String(min % 60).padStart(2, '0') + 'm';
+  }
+
+  function refreshTimers() {
+    for (const item of activeRows) {
+      if (item.el && item.since) item.el.textContent = formatElapsed(item.since);
+    }
+  }
+  setInterval(refreshTimers, 1000);
+
+  function playChime(tone) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      const notes = tone === 'waiting' ? [587.3, 784.0] : (tone === 'error' ? [440.0, 349.2] : [523.3, 659.3]);
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t0 = now + idx * 0.11;
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.08, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.24);
+      });
+      setTimeout(() => { try { ctx.close(); } catch {} }, 600);
+    } catch {}
+  }
+
+  panel.addEventListener('mouseenter', () => signal('/hover/1'));
+  panel.addEventListener('mouseleave', () => signal('/hover/0'));
+
+  opacityRange.addEventListener('input', () => {
+    const pct = Number(opacityRange.value) || 100;
+    opacityVal.textContent = pct + '%';
+    clearTimeout(opacityTimer);
+    opacityTimer = setTimeout(() => signal('/pref?opacity=' + (pct / 100).toFixed(2)), 40);
+  });
+  chkTop.addEventListener('change', () => signal('/pref?alwaysOnTop=' + (chkTop.checked ? '1' : '0')));
+  chkVisible.addEventListener('change', () => signal('/pref?alwaysVisible=' + (chkVisible.checked ? '1' : '0')));
+  chkSound.addEventListener('change', () => signal('/pref?soundEnabled=' + (chkSound.checked ? '1' : '0')));
+
   window.agHudRender = (payload) => {
-    panel.classList.toggle('light', !payload?.dark);
-    list.textContent = '';
     const rows = Array.isArray(payload?.rows) ? payload.rows : [];
+    const p = payload?.prefs || {};
+    const isCollapsed = Boolean(p.collapsed);
+    const isSettings = !isCollapsed && Boolean(payload?.settingsOpen);
+    const isSingle = !isCollapsed && !isSettings && rows.length <= 1 && !payload?.moreText;
+
+    panel.classList.toggle('light', !payload?.dark);
+    panel.classList.toggle('collapsed', isCollapsed);
+    panel.classList.toggle('single', isSingle);
+    panel.classList.toggle('multi', !isCollapsed && !isSingle);
+
+    drawer.hidden = !isSettings;
+    for (const b of settingsBtns) b.classList.toggle('is-active', isSettings);
+
+    const pct = Math.round((Number(p.opacity) || 1) * 100);
+    opacityRange.value = String(pct);
+    opacityVal.textContent = pct + '%';
+    chkTop.checked = p.alwaysOnTop !== false;
+    chkVisible.checked = Boolean(p.alwaysVisible);
+    chkSound.checked = Boolean(p.soundEnabled);
+
+    const total = payload?.totalCount || rows.length || 0;
+    countPill.textContent = String(total || '');
+    miniCount.textContent = String(total || '');
+    const topState = rows[0]?.state || 'running';
+    miniDot.className = 'dot ' + topState;
+
+    list.textContent = '';
+    activeRows = [];
     for (const row of rows) {
+      const wrap = document.createElement('div');
+      const canDismiss = row.state === 'done' || row.state === 'error';
+      wrap.className = 'row-wrap' + (canDismiss ? ' dismissible' : '');
+
       const a = document.createElement('a');
       a.className = 'row';
       a.href = 'https://regravity.invalid/open/' + row.id;
-      const dot = document.createElement('span');
-      dot.className = 'dot ' + row.state;
+
       const badge = document.createElement('span');
       badge.className = 'badge ' + row.state;
-      badge.textContent = STATE_LABELS[row.state] || row.state;
+      const dot = document.createElement('span');
+      dot.className = 'dot ' + row.state;
+      const badgeText = document.createElement('span');
+      badgeText.textContent = L[row.state] || row.state;
+      badge.append(dot, badgeText);
+
       const title = document.createElement('span');
       title.className = 'title';
       title.textContent = row.title || '';
-      a.append(dot, badge, title);
+      a.append(badge, title);
+
+      if ((row.state === 'running' || row.state === 'waiting') && row.since) {
+        const el = document.createElement('span');
+        el.className = 'elapsed';
+        el.textContent = formatElapsed(row.since);
+        activeRows.push({ el, since: row.since });
+        a.append(el);
+      }
       if (row.workspace) {
         const ws = document.createElement('span');
         ws.className = 'ws';
         ws.textContent = row.workspace;
         a.append(ws);
       }
-      list.append(a);
+      wrap.append(a);
+
+      if (canDismiss) {
+        const dismiss = document.createElement('a');
+        dismiss.className = 'row-dismiss';
+        dismiss.href = 'https://regravity.invalid/dismiss/' + row.id;
+        dismiss.title = L.dismiss;
+        dismiss.innerHTML = '${closeSvg}';
+        wrap.append(dismiss);
+      }
+      list.append(wrap);
     }
-    if (payload?.moreText) {
+
+    if (payload?.moreText && !isCollapsed) {
       more.textContent = payload.moreText;
       more.hidden = false;
     } else {
       more.textContent = '';
       more.hidden = true;
+    }
+
+    if (payload?.alertSeq && payload.alertSeq > lastPlayedAlertSeq) {
+      lastPlayedAlertSeq = payload.alertSeq;
+      if (p.soundEnabled && payload.alertTone) {
+        playChime(payload.alertTone);
+      }
     }
   };
 })();
@@ -413,16 +897,30 @@
         const moreText = extraCount > 0
             ? String(labels.more || '+{n} more').replace('{n}', String(extraCount))
             : '';
+        const dims = computeHudDimensions(visibleRows.length, extraCount, prefs.collapsed, settingsOpen);
         return {
             dark: nativeTheme?.shouldUseDarkColors !== false,
+            totalCount: currentRows.length,
+            settingsOpen: !prefs.collapsed && settingsOpen,
+            prefs: {
+                opacity: clampOpacity(prefs.opacity),
+                alwaysOnTop: Boolean(prefs.alwaysOnTop),
+                alwaysVisible: Boolean(prefs.alwaysVisible),
+                soundEnabled: Boolean(prefs.soundEnabled),
+                collapsed: Boolean(prefs.collapsed),
+            },
+            alertSeq,
+            alertTone: lastAlertTone,
             rows: visibleRows.map((row) => ({
                 id: row.id,
                 state: row.state,
                 title: row.title,
                 workspace: row.workspace,
+                since: row.since || 0,
             })),
             moreText,
-            height: computeHudHeight(visibleRows.length, extraCount),
+            width: dims.width,
+            height: dims.height,
         };
     }
 
@@ -433,18 +931,26 @@
         if (!force && encoded === lastRenderedJson) return;
         lastRenderedJson = encoded;
         try {
-            const pos = currentPos ?? (typeof hud.getBounds === 'function' ? hud.getBounds() : getDefaultPosition(HUD_WIDTH));
+            const existingBounds = typeof hud.getBounds === 'function' ? hud.getBounds() : null;
+            const oldWidth = existingBounds?.width || payload.width;
+            let pos = currentPos ?? existingBounds ?? getDefaultPosition(payload.width);
+            if (oldWidth !== payload.width) {
+                pos = adjustXForWidthChange(pos, oldWidth, payload.width);
+                currentPos = pos;
+                savePersistedState();
+            }
             ignoreMoved = true;
             hud.setBounds?.({
                 x: Math.round(pos.x),
                 y: Math.round(pos.y),
-                width: HUD_WIDTH,
+                width: payload.width,
                 height: payload.height,
             });
         } catch {
         } finally {
             ignoreMoved = false;
         }
+        applyWindowPrefs(hud);
         try {
             Promise.resolve(
                 hud.webContents?.executeJavaScript?.('window.agHudRender?.(' + encoded + ')'),
@@ -454,6 +960,7 @@
 
     function openConversation(id) {
         try {
+            settingsOpen = false;
             if (sessionState.finished.has(id)) {
                 sessionState.finished.delete(id);
                 currentRows = currentRows.filter((row) => row.id !== id);
@@ -494,8 +1001,18 @@
             }, 800);
         } catch {
         } finally {
+            pushRender();
             syncVisibility();
         }
+    }
+
+    function dismissRow(id) {
+        if (!sessionState.finished.has(id)) return;
+        sessionState.finished.delete(id);
+        currentRows = currentRows.filter((row) => row.id !== id);
+        if (currentRows.length === 0) settingsOpen = false;
+        pushRender();
+        syncVisibility();
     }
 
     function handleHudNavigate(event, targetUrl) {
@@ -503,10 +1020,47 @@
             event?.preventDefault?.();
             const parsed = new URL(targetUrl);
             if (parsed.protocol !== 'https:' || parsed.hostname !== 'regravity.invalid') return;
+
             if (parsed.pathname === '/hide') {
                 dismissed = true;
+                settingsOpen = false;
                 showPendingSince = 0;
                 if (hud && !hud.isDestroyed?.()) hud.hide?.();
+                return;
+            }
+            if (parsed.pathname === '/hover/1' || parsed.pathname === '/hover/0') {
+                hovered = parsed.pathname === '/hover/1';
+                applyWindowPrefs(hud);
+                return;
+            }
+            if (parsed.pathname === '/collapse/1' || parsed.pathname === '/collapse/0') {
+                prefs.collapsed = parsed.pathname === '/collapse/1';
+                if (prefs.collapsed) settingsOpen = false;
+                savePersistedState();
+                pushRender(true);
+                return;
+            }
+            if (parsed.pathname === '/settings/toggle') {
+                if (prefs.collapsed) prefs.collapsed = false;
+                settingsOpen = !settingsOpen;
+                pushRender(true);
+                return;
+            }
+            if (parsed.pathname === '/pref') {
+                const sp = parsed.searchParams;
+                if (sp.has('opacity')) prefs.opacity = clampOpacity(sp.get('opacity'));
+                if (sp.has('alwaysOnTop')) prefs.alwaysOnTop = sp.get('alwaysOnTop') === '1';
+                if (sp.has('alwaysVisible')) prefs.alwaysVisible = sp.get('alwaysVisible') === '1';
+                if (sp.has('soundEnabled')) prefs.soundEnabled = sp.get('soundEnabled') === '1';
+                savePersistedState();
+                applyWindowPrefs(hud);
+                pushRender(true);
+                syncVisibility();
+                return;
+            }
+            const dismissMatch = dismissUrlPattern.exec(parsed.pathname);
+            if (dismissMatch) {
+                dismissRow(dismissMatch[1].toLowerCase());
                 return;
             }
             const openMatch = openUrlPattern.exec(parsed.pathname);
@@ -519,6 +1073,8 @@
     function destroyHud() {
         showPendingSince = 0;
         hudReady = false;
+        settingsOpen = false;
+        hovered = false;
         lastRenderedJson = '';
         if (!hud) return;
         const target = hud;
@@ -530,8 +1086,9 @@
 
     function ensureHudWindow() {
         if (hud && !hud.isDestroyed?.()) return hud;
+        if (!prefsLoaded) loadPersistedState(HUD_WIDTH, SHADOW_Y + SINGLE_CARD_HEIGHT);
         const payload = buildRenderPayload();
-        const pos = currentPos ?? loadSavedPosition(HUD_WIDTH, payload.height);
+        const pos = currentPos ?? loadPersistedState(payload.width, payload.height);
         currentPos = pos;
         hudReady = false;
         lastRenderedJson = '';
@@ -539,14 +1096,14 @@
         const win = new BrowserWindow({
             x: pos.x,
             y: pos.y,
-            width: HUD_WIDTH,
+            width: payload.width,
             height: payload.height,
             frame: false,
             transparent: true,
             resizable: false,
             focusable: false,
             skipTaskbar: true,
-            alwaysOnTop: true,
+            alwaysOnTop: Boolean(prefs.alwaysOnTop),
             show: false,
             hasShadow: false,
             webPreferences: {
@@ -559,9 +1116,7 @@
         });
         registerAuxWindow(win);
         hud = win;
-        try {
-            win.setAlwaysOnTop?.(true, 'floating');
-        } catch {}
+        applyWindowPrefs(win);
         try {
             win.webContents?.setWindowOpenHandler?.(() => ({ action: 'deny' }));
             win.webContents?.on?.('will-navigate', handleHudNavigate);
@@ -576,7 +1131,7 @@
                     const b = win.getBounds?.();
                     if (b && Number.isFinite(b.x) && Number.isFinite(b.y)) {
                         currentPos = { x: Math.round(b.x), y: Math.round(b.y) };
-                        savePosition(currentPos.x, currentPos.y);
+                        savePersistedState();
                     }
                 } catch {}
             });
@@ -584,6 +1139,8 @@
                 if (hud === win) {
                     hud = null;
                     hudReady = false;
+                    settingsOpen = false;
+                    hovered = false;
                     lastRenderedJson = '';
                 }
             });
@@ -599,13 +1156,15 @@
                 destroyHud();
                 return;
             }
+            if (!prefsLoaded) loadPersistedState(HUD_WIDTH, SHADOW_Y + SINGLE_CARD_HEIGHT);
             const focusedApp = getFocusedAppWindow();
             if (focusedApp && clearViewedFinished(focusedApp)) {
                 pushRender();
             }
-            const shouldShow = !dismissed && currentRows.length > 0 && !focusedApp;
+            const shouldShow = !dismissed && currentRows.length > 0 && (prefs.alwaysVisible || !focusedApp);
             if (!shouldShow) {
                 showPendingSince = 0;
+                settingsOpen = false;
                 if (hud && !hud.isDestroyed?.() && hud.isVisible?.()) {
                     hud.hide?.();
                 }
@@ -682,6 +1241,10 @@
             const result = classifySessions(payload.trajectorySummaries, sessionState, Date.now());
             sessionState = result.nextState;
             currentRows = result.rows;
+            if (result.alertTone) {
+                alertSeq++;
+                lastAlertTone = result.alertTone;
+            }
             const focusedApp = getFocusedAppWindow();
             if (focusedApp) clearViewedFinished(focusedApp);
             pushRender();
