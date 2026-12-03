@@ -132,7 +132,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	s.progress("正在准备干净备份", p.CleanBackupPath)
 
 	source := p.AsarPath
-	if english || features.accountModels || installed.features.accountModels {
+	if english || installed.language == EnglishLocale || features.accountModels || installed.features.accountModels {
 		// Start with the verified original to remove previous locale changes,
 		// including the native menus and secondary windows.
 		source = p.CleanBackupPath

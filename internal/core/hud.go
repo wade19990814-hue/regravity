@@ -31,7 +31,7 @@ func (s *LocaleStore) addFloatingHud(patch *patchFragments, loc *Locale) error {
 	if selected["language"] == "" {
 		selected["language"] = loc.Language
 	}
-	if loc.Language == "ar" {
+	if loc.Dir == "rtl" {
 		selected["dir"] = "rtl"
 	} else {
 		selected["dir"] = "ltr"

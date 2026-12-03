@@ -62,6 +62,14 @@ func TestLanguagePackParity(t *testing.T) {
 	if err := json.Unmarshal(rawLabels, &metrics); err != nil {
 		t.Fatal(err)
 	}
+	rawHudLabels, err := fs.ReadFile(store.patchesFS, store.patchDir+"/hud-labels.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var hudLabels map[string]map[string]string
+	if err := json.Unmarshal(rawHudLabels, &hudLabels); err != nil {
+		t.Fatal(err)
+	}
 	reference, err := store.LoadLocale(DefaultLocale)
 	if err != nil {
 		t.Fatal(err)
@@ -87,6 +95,15 @@ func TestLanguagePackParity(t *testing.T) {
 				if label == "" {
 					t.Errorf("empty session metrics label %s", key)
 				}
+			}
+			checkKeys("floating status bar", hudLabels["en"], hudLabels[code])
+			for key, label := range hudLabels[code] {
+				if label == "" {
+					t.Errorf("empty floating status bar label %s", key)
+				}
+			}
+			if !strings.Contains(hudLabels[code]["more"], "{n}") {
+				t.Errorf("floating status bar label 'more' is missing {n} placeholder: %q", hudLabels[code]["more"])
 			}
 			checkKeys("text", reference.Text, loc.Text)
 			checkKeys("menu", reference.Menu, loc.Menu)

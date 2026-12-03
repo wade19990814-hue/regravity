@@ -21,6 +21,8 @@
         getLastFocusedLocalHubWindow,
         getHubWebContents,
         loadHubWindowUrl,
+        isLightTheme,
+        onHubWindowFocusChange,
     } = utils ?? {};
     const { getLsBaseUrl, getLsCsrfToken } = languageServer ?? {};
     const { registerAuxWindow } = hubWindows ?? {};
@@ -59,8 +61,8 @@
     const SHADOW_TOP = 6;
     const SHADOW_SIDE = 10;
     const COLLAPSED_CARD_HEIGHT = 34;
-    const COLLAPSED_BASE_WIDTH = 30; // grip zone and inner padding
-    const COLLAPSED_GROUP_WIDTH = 38;
+    const COLLAPSED_BASE_WIDTH = 40; // border, grip zone, and inner padding
+    const COLLAPSED_GROUP_WIDTH = 42;
     const SINGLE_CARD_HEIGHT = 54;
     const MULTI_HEADER_HEIGHT = 36;
     const ROW_HEIGHT = 46;
@@ -68,7 +70,9 @@
     const MULTI_PADDING_Y = 8;
     const SETTINGS_DRAWER_HEIGHT = 146;
     const STATE_PRIORITY = { waiting: 0, error: 1, running: 2, done: 3 };
+    const ALERT_PRIORITY = { waiting: 3, error: 2, done: 1 };
     const STATE_ORDER = ['waiting', 'running', 'error', 'done'];
+    const RECENT_ALERT_WINDOW_MS = 10_000;
 
     let hud = null;
     let hudSession = null;
@@ -78,15 +82,20 @@
     let polling = false;
     let pollTimer = null;
     let visibilityTimer = null;
+    let openFallbackTimer = null;
+    let unsubscribeHubFocus = null;
     let showPendingSince = 0;
     let lastRenderedJson = '';
     let currentPos = null;
+    let lastLogicalSize = null;
     let ignoreMoved = false;
     let settingsOpen = false;
     let hovered = false;
     let prefsLoaded = false;
     let alertSeq = 0;
     let lastAlertTone = '';
+    let lastAlertAt = 0;
+    let openSeq = 0;
     let prefs = {
         opacity: 1,
         alwaysOnTop: true,
@@ -144,7 +153,7 @@
         const nextActive = new Map();
         const nextFinished = new Map();
         const rows = [];
-        let alertTone = '';
+        const alertEvents = [];
 
         const entries = summaries && typeof summaries === 'object' ? Object.entries(summaries) : [];
         const byId = new Map();
@@ -177,17 +186,23 @@
                 const since = prevState === state && prevSince > 0 ? prevSince : now;
                 nextActive.set(id, { state, since });
                 if (prevInitialized && state === 'waiting' && prevState !== 'waiting') {
-                    alertTone = 'waiting';
+                    alertEvents.push({ id, tone: 'waiting' });
                 }
                 rows.push({ id, state, title, workspace, lastModifiedMs, since });
                 continue;
             }
 
             if (prevInitialized && prevActive.has(id)) {
-                const state = entry?.latestExecutorTerminationReason === 'EXECUTOR_TERMINATION_REASON_ERROR'
+                const reason = typeof entry?.latestExecutorTerminationReason === 'string'
+                    ? entry.latestExecutorTerminationReason
+                    : '';
+                if (status === 'CASCADE_RUN_STATUS_CANCELED' || /CANCEL/i.test(reason)) {
+                    continue;
+                }
+                const state = reason === 'EXECUTOR_TERMINATION_REASON_ERROR'
                     ? 'error'
                     : 'done';
-                if (!alertTone) alertTone = state;
+                alertEvents.push({ id, tone: state });
                 const item = { id, state, title, workspace, lastModifiedMs, finishedAt: now };
                 nextFinished.set(id, item);
             }
@@ -228,7 +243,7 @@
 
         return {
             rows,
-            alertTone,
+            alertEvents,
             nextState: {
                 initialized: true,
                 active: nextActive,
@@ -313,8 +328,11 @@
                 if (typeof parsed?.collapsed === 'boolean') prefs.collapsed = parsed.collapsed;
                 prefsLoaded = true;
             }
-            if (isPositionOnDisplays(parsed?.x, parsed?.y, width, height)) {
-                savedPos = { x: Math.round(parsed.x), y: Math.round(parsed.y) };
+            const savedWidth = Number.isFinite(parsed?.width) && parsed.width > 0 ? Math.round(parsed.width) : width;
+            const savedHeight = Number.isFinite(parsed?.height) && parsed.height > 0 ? Math.round(parsed.height) : height;
+            if (isPositionOnDisplays(parsed?.x, parsed?.y, savedWidth, savedHeight)) {
+                const base = { x: Math.round(parsed.x), y: Math.round(parsed.y), width: savedWidth, height: savedHeight };
+                savedPos = anchorBounds(base, width, height) ?? { x: base.x, y: base.y };
             }
         } catch {
             prefsLoaded = true;
@@ -329,6 +347,8 @@
             const payload = {
                 x: currentPos && Number.isFinite(currentPos.x) ? Math.round(currentPos.x) : undefined,
                 y: currentPos && Number.isFinite(currentPos.y) ? Math.round(currentPos.y) : undefined,
+                width: lastLogicalSize && Number.isFinite(lastLogicalSize.width) ? Math.round(lastLogicalSize.width) : undefined,
+                height: lastLogicalSize && Number.isFinite(lastLogicalSize.height) ? Math.round(lastLogicalSize.height) : undefined,
                 opacity: clampOpacity(prefs.opacity),
                 alwaysOnTop: Boolean(prefs.alwaysOnTop),
                 alwaysVisible: Boolean(prefs.alwaysVisible),
@@ -484,9 +504,9 @@
     display: flex; flex-direction: column;
     overflow: hidden;
   }
-  .panel.single { flex-direction: row; align-items: center; padding: 0 6px 0 0; }
+  .panel.single { flex-direction: row; align-items: center; padding-inline: 0 6px; }
   .panel.multi { padding: 0 4px 4px; }
-  .panel.collapsed { flex-direction: row; align-items: center; border-radius: 999px; padding: 0 4px 0 0; }
+  .panel.collapsed { flex-direction: row; align-items: center; border-radius: 999px; padding-inline: 0 4px; }
 
   .panel.single .top,
   .panel.collapsed .top,
@@ -503,7 +523,7 @@
   .top {
     height: 36px; flex: none;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 0 2px 0 10px;
+    padding-inline: 10px 2px;
   }
   .summary { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .sum {
@@ -563,7 +583,7 @@
     transition: background-color 140ms var(--ease);
   }
   .panel.single .row-wrap { flex: 1; }
-  .panel.single .row { height: 42px; padding: 0 8px 0 2px; }
+  .panel.single .row { height: 42px; padding-inline: 2px 8px; }
   .row:hover { background: var(--hover); }
   .row:active { background: var(--press); }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -637,6 +657,9 @@
   .opacity-range::-webkit-slider-runnable-track {
     height: 4px; border-radius: 999px;
     background: linear-gradient(to right, var(--accent) var(--fill, 100%), var(--track) var(--fill, 100%));
+  }
+  [dir="rtl"] .opacity-range::-webkit-slider-runnable-track {
+    background: linear-gradient(to left, var(--accent) var(--fill, 100%), var(--track) var(--fill, 100%));
   }
   .opacity-range::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
@@ -750,7 +773,7 @@
   document.getElementById('lblSound').textContent = L.sound;
 
   let activeRows = [];
-  let lastPlayedAlertSeq = 0;
+  let lastPlayedAlertSeq = ${lastAlertAt > 0 && Date.now() - lastAlertAt < RECENT_ALERT_WINDOW_MS ? 0 : alertSeq};
   let opacityTimer = null;
   let currentOpacity = 1;
   let hoverActive = false;
@@ -834,6 +857,9 @@
       hoverActive = false;
       signal('/hover/0');
     }
+  });
+  document.addEventListener?.('visibilitychange', () => {
+    if (document.hidden && hoverActive) hoverActive = false;
   });
 
   opacityRange.addEventListener('pointerdown', () => { draggingOpacity = true; });
@@ -993,22 +1019,29 @@
     }
 
     function clearViewedFinished(focusedWin) {
-        if (!focusedWin || sessionState.finished.size === 0) return false;
+        if (!focusedWin || sessionState.finished.size === 0) return null;
         try {
             const wc = getHubWebContents(focusedWin);
             const rawUrl = wc?.getURL?.();
-            if (!rawUrl) return false;
+            if (!rawUrl) return null;
             const pathname = new URL(rawUrl).pathname;
             const match = routePattern.exec(pathname);
-            if (!match) return false;
+            if (!match) return null;
             const id = match[1].toLowerCase();
-            if (!sessionState.finished.has(id)) return false;
+            if (!sessionState.finished.has(id)) return null;
             sessionState.finished.delete(id);
             currentRows = currentRows.filter((row) => row.id !== id);
-            return true;
+            return id;
         } catch {
-            return false;
+            return null;
         }
+    }
+
+    function isDarkTheme() {
+        try {
+            if (typeof isLightTheme === 'function') return !isLightTheme();
+        } catch {}
+        return nativeTheme?.shouldUseDarkColors !== false;
     }
 
     function buildRenderPayload() {
@@ -1021,7 +1054,7 @@
         const groupCount = STATE_ORDER.filter((state) => counts[state] > 0).length;
         const dims = computeHudDimensions(visibleRows.length, extraCount, prefs.collapsed, settingsOpen, groupCount);
         return {
-            dark: nativeTheme?.shouldUseDarkColors !== false,
+            dark: isDarkTheme(),
             totalCount: currentRows.length,
             counts,
             settingsOpen: !prefs.collapsed && settingsOpen,
@@ -1055,34 +1088,39 @@
         lastRenderedJson = encoded;
         let resized = false;
         try {
-            const existingBounds = typeof hud.getBounds === 'function' ? hud.getBounds() : null;
-            const oldWidth = existingBounds?.width || payload.width;
-            const oldHeight = existingBounds?.height || payload.height;
-            let pos = currentPos ?? existingBounds ?? getDefaultPosition(payload.width);
-            if (oldWidth !== payload.width || oldHeight !== payload.height) {
-                pos = anchorBounds({ x: pos.x, y: pos.y, width: oldWidth, height: oldHeight }, payload.width, payload.height) ?? pos;
-                currentPos = pos;
-                savePersistedState();
-            }
-            const nextBounds = {
-                x: Math.round(pos.x),
-                y: Math.round(pos.y),
-                width: payload.width,
-                height: payload.height,
-            };
-            resized = !existingBounds || existingBounds.width !== nextBounds.width || existingBounds.height !== nextBounds.height;
-            ignoreMoved = true;
-            if (resized) {
+            const prevSize = lastLogicalSize;
+            const oldWidth = prevSize?.width || payload.width;
+            const oldHeight = prevSize?.height || payload.height;
+            const sizeChanged = !prevSize || oldWidth !== payload.width || oldHeight !== payload.height;
+            if (sizeChanged) {
+                const existingBounds = typeof hud.getBounds === 'function' ? hud.getBounds() : null;
+                let pos = currentPos ?? existingBounds ?? getDefaultPosition(payload.width);
+                if (prevSize && (oldWidth !== payload.width || oldHeight !== payload.height)) {
+                    pos = anchorBounds({ x: pos.x, y: pos.y, width: oldWidth, height: oldHeight }, payload.width, payload.height) ?? pos;
+                    currentPos = pos;
+                }
+                lastLogicalSize = { width: payload.width, height: payload.height };
+                if (prevSize && (oldWidth !== payload.width || oldHeight !== payload.height)) {
+                    savePersistedState();
+                }
+                const nextBounds = {
+                    x: Math.round(pos.x),
+                    y: Math.round(pos.y),
+                    width: payload.width,
+                    height: payload.height,
+                };
+                resized = true;
+                ignoreMoved = true;
                 hud.setResizable?.(true);
                 hud.setMinimumSize?.(0, 0);
+                hud.setBounds?.(nextBounds);
             }
-            hud.setBounds?.(nextBounds);
         } catch {
         } finally {
             if (resized) {
                 try { hud.setResizable?.(false); } catch {}
+                ignoreMoved = false;
             }
-            ignoreMoved = false;
         }
         applyWindowPrefs(hud);
         try {
@@ -1092,22 +1130,28 @@
         } catch {}
     }
 
+    function validHttpOrigin(url) {
+        if (!url) return '';
+        if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+        return url.origin && url.origin !== 'null' ? url.origin : '';
+    }
+
     function openConversation(id) {
         try {
             settingsOpen = false;
+            const win = getLastFocusedLocalHubWindow?.() ?? getLocalHubWindows?.()[0];
+            if (!win || win.isDestroyed?.()) return;
+            const wc = getHubWebContents(win);
+            if (!wc || wc.isDestroyed?.()) return;
             if (sessionState.finished.has(id)) {
                 sessionState.finished.delete(id);
                 currentRows = currentRows.filter((row) => row.id !== id);
             }
-            const win = getLastFocusedLocalHubWindow?.() ?? getLocalHubWindows?.()[0];
-            if (!win || win.isDestroyed?.()) return;
             if (win.isMinimized?.()) win.restore?.();
             win.show?.();
             win.focus?.();
             app.focus?.({ steal: true });
 
-            const wc = getHubWebContents(win);
-            if (!wc || wc.isDestroyed?.()) return;
             const targetPath = '/c/' + id;
             let currentUrl = null;
             try {
@@ -1117,18 +1161,29 @@
                 syncVisibility();
                 return;
             }
+            const beforePathname = currentUrl?.pathname ?? '';
+            const seq = ++openSeq;
+            if (openFallbackTimer !== null) {
+                clearTimeout(openFallbackTimer);
+                openFallbackTimer = null;
+            }
             const navScript = '(() => { try { history.pushState(null, "", ' +
                 JSON.stringify(targetPath) +
                 '); window.dispatchEvent(new PopStateEvent("popstate", { state: null })); } catch {} })()';
             try {
                 Promise.resolve(wc.executeJavaScript(navScript)).catch(() => {});
             } catch {}
-            setTimeout(() => {
+            openFallbackTimer = setTimeout(() => {
+                openFallbackTimer = null;
                 try {
-                    if (win.isDestroyed?.() || wc.isDestroyed?.()) return;
-                    const after = new URL(wc.getURL());
-                    if (!after.pathname.toLowerCase().includes(id)) {
-                        const baseOrigin = currentUrl?.origin ?? after.origin;
+                    if (seq !== openSeq || win.isDestroyed?.() || wc.isDestroyed?.()) return;
+                    let after = null;
+                    try { after = new URL(wc.getURL()); } catch {}
+                    const afterPath = after?.pathname ?? '';
+                    if (afterPath === beforePathname && !afterPath.toLowerCase().includes(id)) {
+                        let lsOrigin = '';
+                        try { lsOrigin = validHttpOrigin(new URL(getLsBaseUrl())); } catch {}
+                        const baseOrigin = validHttpOrigin(currentUrl) || validHttpOrigin(after) || lsOrigin;
                         if (baseOrigin) loadHubWindowUrl(win, baseOrigin + targetPath);
                     }
                 } catch {}
@@ -1167,8 +1222,12 @@
             if (parsed.pathname === '/hide') {
                 dismissed = true;
                 settingsOpen = false;
+                hovered = false;
                 showPendingSince = 0;
-                if (hud && !hud.isDestroyed?.()) hud.hide?.();
+                if (hud && !hud.isDestroyed?.()) {
+                    applyWindowPrefs(hud);
+                    hud.hide?.();
+                }
                 return;
             }
             if (parsed.pathname === '/hover/1' || parsed.pathname === '/hover/0') {
@@ -1232,6 +1291,8 @@
         settingsOpen = false;
         hovered = false;
         lastRenderedJson = '';
+        lastLogicalSize = null;
+        lastAlertAt = 0;
         if (!hud) return;
         const target = hud;
         hud = null;
@@ -1246,12 +1307,23 @@
         const payload = buildRenderPayload();
         const pos = currentPos ?? loadPersistedState(payload.width, payload.height);
         currentPos = pos;
+        lastLogicalSize = { width: payload.width, height: payload.height };
         hudReady = false;
         lastRenderedJson = '';
 
         if (!hudSession) {
             // Serve the page and its actions in the HUD's in-memory session only.
             const isolatedSession = session.fromPartition('regravity-hud');
+            try {
+                for (const s of isolatedSession.getPreloadScripts?.() ?? []) {
+                    if (s?.id) isolatedSession.unregisterPreloadScript?.(s.id);
+                }
+                if ((isolatedSession.getPreloads?.().length ?? 0) > 0) {
+                    isolatedSession.setPreloads?.([]);
+                }
+                isolatedSession.setPermissionCheckHandler?.(() => false);
+                isolatedSession.setPermissionRequestHandler?.((_wc, _perm, cb) => cb(false));
+            } catch {}
             isolatedSession.protocol.handle('https', handleHudRequest);
             hudSession = isolatedSession;
         }
@@ -1283,10 +1355,14 @@
         try {
             win.webContents?.setWindowOpenHandler?.(() => ({ action: 'deny' }));
             win.webContents?.on?.('will-navigate', (event) => event.preventDefault());
+            win.webContents?.on?.('render-process-gone', () => {
+                if (hud === win) destroyHud();
+            });
             win.webContents?.once?.('did-finish-load', () => {
                 if (hud !== win || win.isDestroyed?.()) return;
                 hudReady = true;
                 pushRender(true);
+                syncVisibility();
             });
             win.on?.('moved', () => {
                 if (ignoreMoved || hud !== win || win.isDestroyed?.()) return;
@@ -1305,6 +1381,7 @@
                     settingsOpen = false;
                     hovered = false;
                     lastRenderedJson = '';
+                    lastLogicalSize = null;
                 }
             });
             win.loadURL?.(HUD_ORIGIN + '/');
@@ -1328,8 +1405,10 @@
             if (!shouldShow) {
                 showPendingSince = 0;
                 settingsOpen = false;
-                if (hud && !hud.isDestroyed?.() && hud.isVisible?.()) {
-                    hud.hide?.();
+                hovered = false;
+                if (hud && !hud.isDestroyed?.()) {
+                    applyWindowPrefs(hud);
+                    if (hud.isVisible?.()) hud.hide?.();
                 }
                 return;
             }
@@ -1337,9 +1416,18 @@
             if (!showPendingSince) showPendingSince = now;
             if (now - showPendingSince < SHOW_DEBOUNCE_MS) return;
             const win = ensureHudWindow();
+            if (!hudReady) return;
             pushRender();
             if (win && !win.isDestroyed?.() && !win.isVisible?.()) {
                 win.showInactive?.();
+            }
+            if (hovered && prefs.opacity < 1 && win && !win.isDestroyed?.() && win.isVisible?.()) {
+                const pt = screen?.getCursorScreenPoint?.();
+                const b = win.getBounds?.();
+                if (pt && b && (pt.x < b.x || pt.x >= b.x + b.width || pt.y < b.y || pt.y >= b.y + b.height)) {
+                    hovered = false;
+                    applyWindowPrefs(win);
+                }
             }
         } catch {}
     }
@@ -1401,17 +1489,30 @@
             if (!conn) return;
             const payload = await fetchTrajectories(conn);
             if (!payload || typeof payload !== 'object') return;
-            const result = classifySessions(payload.trajectorySummaries, sessionState, Date.now());
+            const now = Date.now();
+            const result = classifySessions(payload.trajectorySummaries, sessionState, now);
             sessionState = result.nextState;
             currentRows = result.rows;
-            if (result.alertTone) {
-                alertSeq++;
-                lastAlertTone = result.alertTone;
+            const focusedApp = getFocusedAppWindow();
+            const viewedClearedId = focusedApp ? clearViewedFinished(focusedApp) : null;
+            let effectiveAlertTone = '';
+            for (const ev of result.alertEvents) {
+                if (viewedClearedId && ev.id === viewedClearedId && (ev.tone === 'done' || ev.tone === 'error')) {
+                    continue;
+                }
+                if ((ALERT_PRIORITY[ev.tone] || 0) > (ALERT_PRIORITY[effectiveAlertTone] || 0)) {
+                    effectiveAlertTone = ev.tone;
+                }
+            }
+            if (effectiveAlertTone) {
                 // A hidden HUD comes back when a session needs approval, finishes or fails.
                 dismissed = false;
+                if (prefs.alwaysVisible || !focusedApp) {
+                    alertSeq++;
+                    lastAlertTone = effectiveAlertTone;
+                    lastAlertAt = now;
+                }
             }
-            const focusedApp = getFocusedAppWindow();
-            if (focusedApp) clearViewedFinished(focusedApp);
             pushRender();
             syncVisibility();
         } catch {
@@ -1424,6 +1525,9 @@
         if (started) return;
         started = true;
         try {
+            if (typeof onHubWindowFocusChange === 'function') {
+                unsubscribeHubFocus = onHubWindowFocusChange(() => { syncVisibility(); });
+            }
             app.on?.('will-quit', () => {
                 if (pollTimer !== null) {
                     clearInterval(pollTimer);
@@ -1432,6 +1536,14 @@
                 if (visibilityTimer !== null) {
                     clearInterval(visibilityTimer);
                     visibilityTimer = null;
+                }
+                if (openFallbackTimer !== null) {
+                    clearTimeout(openFallbackTimer);
+                    openFallbackTimer = null;
+                }
+                if (typeof unsubscribeHubFocus === 'function') {
+                    try { unsubscribeHubFocus(); } catch {}
+                    unsubscribeHubFocus = null;
                 }
                 destroyHud();
             });

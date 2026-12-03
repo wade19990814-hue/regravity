@@ -95,7 +95,20 @@ async function test() {
 
     const hudOrigin = 'https://regravity.invalid';
     let hudRequestHandler;
+    let unregisteredPreloads = [];
+    let permCheckHandler = null;
+    let permReqHandler = null;
+    let cursorPoint = { x: 0, y: 0 };
+    let lightTheme = false;
+    let hubFocusCallback = null;
+    let hubFocusUnsubscribed = false;
     const hudSession = {
+        getPreloadScripts: () => [{ id: 'guest-prompt-preload' }],
+        unregisterPreloadScript: (id) => unregisteredPreloads.push(id),
+        getPreloads: () => [],
+        setPreloads: () => {},
+        setPermissionCheckHandler: (fn) => { permCheckHandler = fn; },
+        setPermissionRequestHandler: (fn) => { permReqHandler = fn; },
         protocol: {
             handle(scheme, listener) {
                 assert.equal(scheme, 'https');
@@ -276,6 +289,11 @@ async function test() {
                     getLastFocusedLocalHubWindow: () => localHubs[0] ?? null,
                     getHubWebContents: (w) => w.wc,
                     loadHubWindowUrl: (w, url) => loadHubCalls.push([w, url]),
+                    isLightTheme: () => lightTheme,
+                    onHubWindowFocusChange: (cb) => {
+                        hubFocusCallback = cb;
+                        return () => { hubFocusUnsubscribed = true; };
+                    },
                 };
             }
             if (mod === './languageServer') {
@@ -311,6 +329,7 @@ async function test() {
                     screen: {
                         getAllDisplays: () => [{ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }],
                         getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }),
+                        getCursorScreenPoint: () => cursorPoint,
                     },
                     nativeTheme: { shouldUseDarkColors: true },
                 };
@@ -328,7 +347,12 @@ async function test() {
         assert.equal(hudInstances.length, 1, 'HUD should be created after 600ms debounce');
         const hud = hudInstances[0];
 
-        // (a) Aux window registration and window options.
+        // (a) Aux window registration, session hardening, and window options.
+        assert.deepEqual(unregisteredPreloads, ['guest-prompt-preload'], 'HUD session strips host guest preloads');
+        assert.equal(permCheckHandler?.(), false, 'HUD session denies permission checks');
+        let permAllowed = true;
+        permReqHandler?.(null, 'notifications', (v) => { permAllowed = v; });
+        assert.equal(permAllowed, false, 'HUD session denies permission requests');
         assert.equal(auxRegistered.length, 1);
         assert.equal(auxRegistered[0], hud);
         assert.equal(hud.options.focusable, false);
@@ -441,10 +465,28 @@ async function test() {
         assert.equal(hud.isVisible(), true, 'alwaysVisible keeps HUD shown while focused');
 
         // Hover restores opacity to 1.0, leave restores configured opacity.
+        cursorPoint = { x: hud.getBounds().x + 10, y: hud.getBounds().y + 10 };
         sendAction('/hover/1');
         assert.equal(hud.opacityCalls.at(-1), 1);
         sendAction('/hover/0');
         assert.equal(hud.opacityCalls.at(-1), 0.8);
+
+        // Windows HTCAPTION drag regions can swallow mouseleave; visibility check resets hover when cursor is outside bounds.
+        sendAction('/hover/1');
+        assert.equal(hud.opacityCalls.at(-1), 1);
+        cursorPoint = { x: 0, y: 0 };
+        await advance(500);
+        assert.equal(hud.opacityCalls.at(-1), 0.8, 'cursor outside HUD bounds clears stuck hover opacity');
+
+        // Fractional DPI rounding (+1px on getBounds) must not drift position on same-size renders.
+        const posBeforeDpi = { x: hud.getBounds().x, y: hud.getBounds().y };
+        hud.bounds = { ...hud.bounds, width: hud.bounds.width + 1, height: hud.bounds.height + 1 };
+        lightTheme = true;
+        await advance(3000);
+        assert.equal(hud.renders.at(-1).dark, false, 'HUD theme follows Antigravity isLightTheme()');
+        assert.equal(hud.getBounds().x, posBeforeDpi.x, 'fractional DPI rounding must not drift x');
+        assert.equal(hud.getBounds().y, posBeforeDpi.y, 'fractional DPI rounding must not drift y');
+        lightTheme = false;
 
         // Settings drawer expands height even when window starts non-resizable, and previews live opacity while open.
         const heightBeforeDrawer = hud.getBounds().height;
@@ -485,12 +527,13 @@ async function test() {
         assert.equal(hud.renders.at(-1).rows.length, 0);
         assert.equal(hud.isVisible(), false, 'dismissing last finished row hides HUD');
 
-        // Persisted state file stores preferences.
+        // Persisted state file stores preferences and logical dimensions.
         const savedPref = JSON.parse(readFileSync(join(userDataDir, 'regravity-floating-hud.json'), 'utf8'));
         assert.equal(savedPref.opacity, 0.8);
         assert.equal(savedPref.alwaysOnTop, false);
         assert.equal(savedPref.alwaysVisible, true);
         assert.equal(savedPref.soundEnabled, true);
+        assert.ok(savedPref.width > 0 && savedPref.height > 0, 'persisted state records logical dimensions');
 
         // (g) Cancelled before-quit (e.g. Confirm Quit -> Cancel) must not kill HUD or its timers.
         const beforeQuitEvent = { defaultPrevented: true, preventDefault() { this.defaultPrevented = true; } };
@@ -527,16 +570,54 @@ async function test() {
         assert.equal(hud.renders.at(-1).rows.length, 0);
         assert.equal(hud.isVisible(), false, 'clearing the last finished row hides HUD');
 
-        // (d) Destroy HUD when no local hub windows remain.
+        // Canceled session is not misclassified as done.
+        const idCanceled = '77777777-7777-7777-7777-777777777777';
+        currentSummaries = {
+            ...currentSummaries,
+            [idCanceled]: {
+                annotations: { title: 'Stopped by user' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                lastModifiedTime: '2026-12-03T10:08:00Z',
+            },
+        };
+        await advance(3000);
+        currentSummaries[idCanceled] = {
+            annotations: { title: 'Stopped by user' },
+            status: 'CASCADE_RUN_STATUS_CANCELED',
+            latestExecutorTerminationReason: 'EXECUTOR_TERMINATION_REASON_USER_CANCELED',
+            lastModifiedTime: '2026-12-03T10:09:00Z',
+        };
+        await advance(3000);
+        assert.equal(hud.renders.at(-1).rows.some(r => r.id === idCanceled), false, 'canceled session is not shown as done');
+
+        // Rapid openConversation clicks cancel the earlier 800ms fallback, and about:blank falls back to LS origin.
+        const idNavA = '88888888-8888-8888-8888-888888888888';
+        const idNavB = '99999999-9999-9999-9999-999999999999';
+        const prevLoadCount = loadHubCalls.length;
+        hub1.url = 'about:blank';
+        sendAction('/open/' + idNavA);
+        await advance(200);
+        sendAction('/open/' + idNavB);
+        await advance(900);
+        assert.equal(loadHubCalls.length, prevLoadCount + 1, 'earlier fallback timer is cancelled by newer click');
+        assert.equal(loadHubCalls.at(-1)[1], hubOrigin + '/c/' + idNavB, 'about:blank falls back to LS origin rather than "null"');
+        hub1.url = hubOrigin + '/c/' + idNavB;
+
+        // render-process-gone destroys the dead HUD window so it can be recreated cleanly.
+        hud.emitWc('render-process-gone');
+        assert.equal(hud.isDestroyed(), true, 'render-process-gone destroys dead HUD');
+
+        // (d) Destroy HUD immediately via onHubWindowFocusChange when no local hub windows remain.
         localHubs = [];
-        await advance(500);
+        hubFocusCallback?.();
         assert.equal(hud.destroyCount, 1);
         assert.equal(hud.isDestroyed(), true);
 
-        // (h) will-quit cleans up timers when Electron is actually exiting.
+        // (h) will-quit cleans up timers and focus subscription when Electron is actually exiting.
         assert.ok((appListeners.get('will-quit') || []).length > 0, 'expected will-quit cleanup handler');
         for (const fn of (appListeners.get('will-quit') || [])) fn();
         assert.equal(timers.size, 0, 'will-quit must clear all HUD timers');
+        assert.equal(hubFocusUnsubscribed, true, 'will-quit unsubscribes from hub focus changes');
     } finally {
         Date.now = realDateNow;
     }
