@@ -330,7 +330,7 @@
             win.setAlwaysOnTop?.(Boolean(prefs.alwaysOnTop), 'floating');
         } catch {}
         try {
-            const effectiveOpacity = hovered || settingsOpen ? 1 : clampOpacity(prefs.opacity);
+            const effectiveOpacity = !settingsOpen && hovered ? 1 : clampOpacity(prefs.opacity);
             win.setOpacity?.(effectiveOpacity);
         } catch {}
     }
@@ -465,7 +465,7 @@
   }
   .panel.light .grip { color: rgba(24, 26, 31, 0.28); }
   .icon-btn {
-    -webkit-app-region: no-drag; text-decoration: none;
+    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none;
     border: 0; background: transparent; cursor: pointer;
     width: 21px; height: 21px; border-radius: 6px; flex: none;
     display: inline-flex; align-items: center; justify-content: center;
@@ -479,7 +479,7 @@
   .panel.light .icon-btn.is-active { background: #e8f1ff; color: #0b57d0; }
 
   .mini-pill {
-    -webkit-app-region: no-drag; text-decoration: none; color: inherit;
+    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none; color: inherit;
     display: flex; align-items: center; gap: 6px;
     flex: 1; min-width: 0; height: 26px; padding: 0 5px; border-radius: 999px;
     transition: background-color 120ms ease;
@@ -499,7 +499,7 @@
     flex: 1; min-width: 0;
   }
   .row {
-    -webkit-app-region: no-drag; text-decoration: none; color: inherit;
+    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none; color: inherit;
     height: 36px; padding: 0 7px; border-radius: 8px;
     display: flex; align-items: center; gap: 6px;
     flex: 1; min-width: 0;
@@ -556,7 +556,7 @@
   }
   .panel.light .ws { background: #eef1f6; color: #5c6370; }
   .row-dismiss {
-    -webkit-app-region: no-drag; text-decoration: none;
+    -webkit-app-region: no-drag; -webkit-user-drag: none; text-decoration: none;
     position: absolute; inset-inline-end: 5px;
     width: 19px; height: 19px; border-radius: 5px;
     display: none; align-items: center; justify-content: center;
@@ -702,6 +702,9 @@
   let activeRows = [];
   let lastPlayedAlertSeq = 0;
   let opacityTimer = null;
+  let currentOpacity = 1;
+  let hoverActive = false;
+  let draggingOpacity = false;
 
   function signal(pathAndQuery) {
     try { window.location.href = 'https://regravity.invalid' + pathAndQuery; } catch {}
@@ -749,14 +752,35 @@
     } catch {}
   }
 
-  panel.addEventListener('mouseenter', () => signal('/hover/1'));
-  panel.addEventListener('mouseleave', () => signal('/hover/0'));
+  panel.addEventListener('mouseenter', () => {
+    if (currentOpacity < 1) {
+      hoverActive = true;
+      signal('/hover/1');
+    }
+  });
+  panel.addEventListener('mouseleave', () => {
+    if (hoverActive || currentOpacity < 1) {
+      hoverActive = false;
+      signal('/hover/0');
+    }
+  });
 
-  opacityRange.addEventListener('input', () => {
+  opacityRange.addEventListener('pointerdown', () => { draggingOpacity = true; });
+  window.addEventListener('pointerup', () => { draggingOpacity = false; });
+  opacityRange.addEventListener('change', () => {
+    draggingOpacity = false;
     const pct = Number(opacityRange.value) || 100;
+    currentOpacity = pct / 100;
     opacityVal.textContent = pct + '%';
     clearTimeout(opacityTimer);
-    opacityTimer = setTimeout(() => signal('/pref?opacity=' + (pct / 100).toFixed(2)), 40);
+    signal('/pref?opacity=' + currentOpacity.toFixed(2));
+  });
+  opacityRange.addEventListener('input', () => {
+    const pct = Number(opacityRange.value) || 100;
+    currentOpacity = pct / 100;
+    opacityVal.textContent = pct + '%';
+    clearTimeout(opacityTimer);
+    opacityTimer = setTimeout(() => signal('/pref?opacity=' + currentOpacity.toFixed(2)), 40);
   });
   chkTop.addEventListener('change', () => signal('/pref?alwaysOnTop=' + (chkTop.checked ? '1' : '0')));
   chkVisible.addEventListener('change', () => signal('/pref?alwaysVisible=' + (chkVisible.checked ? '1' : '0')));
@@ -777,9 +801,12 @@
     drawer.hidden = !isSettings;
     for (const b of settingsBtns) b.classList.toggle('is-active', isSettings);
 
-    const pct = Math.round((Number(p.opacity) || 1) * 100);
-    opacityRange.value = String(pct);
-    opacityVal.textContent = pct + '%';
+    currentOpacity = Number(p.opacity) || 1;
+    const pct = Math.round(currentOpacity * 100);
+    if (!draggingOpacity) {
+      opacityRange.value = String(pct);
+      opacityVal.textContent = pct + '%';
+    }
     chkTop.checked = p.alwaysOnTop !== false;
     chkVisible.checked = Boolean(p.alwaysVisible);
     chkSound.checked = Boolean(p.soundEnabled);
@@ -930,6 +957,7 @@
         const encoded = JSON.stringify(payload);
         if (!force && encoded === lastRenderedJson) return;
         lastRenderedJson = encoded;
+        let resized = false;
         try {
             const existingBounds = typeof hud.getBounds === 'function' ? hud.getBounds() : null;
             const oldWidth = existingBounds?.width || payload.width;
@@ -939,15 +967,24 @@
                 currentPos = pos;
                 savePersistedState();
             }
-            ignoreMoved = true;
-            hud.setBounds?.({
+            const nextBounds = {
                 x: Math.round(pos.x),
                 y: Math.round(pos.y),
                 width: payload.width,
                 height: payload.height,
-            });
+            };
+            resized = !existingBounds || existingBounds.width !== nextBounds.width || existingBounds.height !== nextBounds.height;
+            ignoreMoved = true;
+            if (resized) {
+                hud.setResizable?.(true);
+                hud.setMinimumSize?.(0, 0);
+            }
+            hud.setBounds?.(nextBounds);
         } catch {
         } finally {
+            if (resized) {
+                try { hud.setResizable?.(false); } catch {}
+            }
             ignoreMoved = false;
         }
         applyWindowPrefs(hud);
@@ -1015,10 +1052,11 @@
         syncVisibility();
     }
 
-    function handleHudNavigate(event, targetUrl) {
+    function handleHudNavigate(event, legacyUrl) {
         try {
             event?.preventDefault?.();
-            const parsed = new URL(targetUrl);
+            const rawUrl = typeof event?.url === 'string' && event.url ? event.url : legacyUrl;
+            const parsed = new URL(rawUrl);
             if (parsed.protocol !== 'https:' || parsed.hostname !== 'regravity.invalid') return;
 
             if (parsed.pathname === '/hide') {

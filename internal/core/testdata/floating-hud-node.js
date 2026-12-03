@@ -104,6 +104,8 @@ async function test() {
             this.destroyCount = 0;
             this.alwaysOnTopCalls = [];
             this.opacityCalls = [];
+            this.resizable = Boolean(options.resizable);
+            this.resizableCalls = [];
             this.bounds = { x: options.x ?? 0, y: options.y ?? 0, width: options.width, height: options.height };
             this.boundsHistory = [];
             this.listeners = new Map();
@@ -154,7 +156,17 @@ async function test() {
         }
         setAlwaysOnTop(flag, level) { this.alwaysOnTopCalls.push([flag, level]); }
         setOpacity(v) { this.opacityCalls.push(v); }
-        setBounds(b) { this.bounds = { ...b }; this.boundsHistory.push({ ...b }); }
+        setResizable(flag) { this.resizable = Boolean(flag); this.resizableCalls.push(Boolean(flag)); }
+        setMinimumSize() {}
+        setBounds(b) {
+            const sizeChanged = b.width !== this.bounds.width || b.height !== this.bounds.height;
+            if (sizeChanged && !this.resizable) {
+                this.bounds = { ...this.bounds, x: b.x, y: b.y };
+            } else {
+                this.bounds = { ...b };
+            }
+            this.boundsHistory.push({ ...this.bounds });
+        }
         getBounds() { return { ...this.bounds }; }
         showInactive() { this.visible = true; this.showInactiveCount++; }
         hide() { this.visible = false; this.hideCount++; }
@@ -323,20 +335,20 @@ async function test() {
             ],
         );
 
-        // (e) Click / will-navigate handling: invalid URLs ignored, valid /open/<id> focuses & navigates.
+        // (e) Click / will-navigate handling: Electron 44 single-arg ({ url, preventDefault }) and legacy (event, url).
         let badPrevented = false;
-        hud.emitWc('will-navigate', { preventDefault: () => { badPrevented = true; } }, 'https://evil.example/open/' + idError);
+        hud.emitWc('will-navigate', { url: 'https://evil.example/open/' + idError, preventDefault: () => { badPrevented = true; } });
         assert.equal(badPrevented, true);
         assert.equal(hub1.scripts.length, 0);
 
         let nonUuidPrevented = false;
-        hud.emitWc('will-navigate', { preventDefault: () => { nonUuidPrevented = true; } }, 'https://regravity.invalid/open/not-a-uuid');
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/open/not-a-uuid', preventDefault: () => { nonUuidPrevented = true; } });
         assert.equal(nonUuidPrevented, true);
         assert.equal(hub1.scripts.length, 0);
 
         let openPrevented = false;
         hub1.minimized = true;
-        hud.emitWc('will-navigate', { preventDefault: () => { openPrevented = true; } }, 'https://regravity.invalid/open/' + idError);
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/open/' + idError, preventDefault: () => { openPrevented = true; } });
         assert.equal(openPrevented, true);
         assert.equal(hub1.restored, 1);
         assert.equal(hub1.focused, 1);
@@ -356,8 +368,8 @@ async function test() {
         assert.equal(hud.isVisible(), true);
         assert.deepEqual(hud.renders.at(-1).rows.map(r => r.id), [idRunning]);
 
-        // (f) Preferences, hover opacity restore, settings drawer, collapse, and per-row dismiss.
-        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1');
+        // (f) Preferences, hover opacity restore, settings drawer, collapse, and per-row dismiss (Electron 44 event.url).
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1', preventDefault: () => {} });
         assert.equal(hud.opacityCalls.at(-1), 0.8);
         assert.equal(hud.alwaysOnTopCalls.at(-1)[0], false);
         assert.equal(hud.renders.at(-1).prefs.soundEnabled, true);
@@ -368,25 +380,30 @@ async function test() {
         assert.equal(hud.isVisible(), true, 'alwaysVisible keeps HUD shown while focused');
 
         // Hover restores opacity to 1.0, leave restores configured opacity.
-        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/hover/1');
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hover/1', preventDefault: () => {} });
         assert.equal(hud.opacityCalls.at(-1), 1);
-        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/hover/0');
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hover/0', preventDefault: () => {} });
         assert.equal(hud.opacityCalls.at(-1), 0.8);
 
-        // Settings drawer expands height, collapse shrinks width to mini-pill.
+        // Settings drawer expands height even when window starts non-resizable, and previews live opacity while open.
         const heightBeforeDrawer = hud.getBounds().height;
-        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/settings/toggle');
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hover/1', preventDefault: () => {} });
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/settings/toggle', preventDefault: () => {} });
         assert.equal(hud.renders.at(-1).settingsOpen, true);
         assert.ok(hud.getBounds().height > heightBeforeDrawer, 'settings drawer expands HUD height');
+        assert.equal(hud.resizable, false, 'HUD restores resizable=false after programmatic resize');
+        assert.equal(hud.opacityCalls.at(-1), 0.8, 'settings drawer previews configured opacity live');
 
-        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/collapse/1');
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/collapse/1', preventDefault: () => {} });
         assert.equal(hud.renders.at(-1).prefs.collapsed, true);
         assert.ok(hud.getBounds().width < 150, 'collapsed mini-pill shrinks width');
+        assert.equal(hud.resizable, false);
+        // Legacy 2-argument will-navigate(event, url) remains supported.
         hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/collapse/0');
         assert.equal(hud.renders.at(-1).prefs.collapsed, false);
 
         // Per-row dismiss clears finished row and hides empty HUD.
-        hud.emitWc('will-navigate', { preventDefault: () => {} }, 'https://regravity.invalid/dismiss/' + idRunning);
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/dismiss/' + idRunning, preventDefault: () => {} });
         assert.equal(hud.renders.at(-1).rows.length, 0);
         assert.equal(hud.isVisible(), false, 'dismissing last finished row hides HUD');
 
@@ -406,7 +423,7 @@ async function test() {
         // Hide button hides until restart.
         focusedWindow = null;
         let hidePrevented = false;
-        hud.emitWc('will-navigate', { preventDefault: () => { hidePrevented = true; } }, 'https://regravity.invalid/hide');
+        hud.emitWc('will-navigate', { url: 'https://regravity.invalid/hide', preventDefault: () => { hidePrevented = true; } });
         assert.equal(hidePrevented, true);
         assert.equal(hud.isVisible(), false);
         await advance(1500);
