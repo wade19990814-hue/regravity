@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Regravity</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('setupTheme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -594,6 +602,24 @@
             </div>
             <div class="card settings-card">
               <div class="features">
+                <div class="feature-setting static-row">
+                  <span class="feature-symbol rehydrate-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="10" cy="10" r="3.4"/>
+                      <path d="M10 3v1.8M10 15.2V17M3 10h1.8M15.2 10H17M5.05 5.05l1.27 1.27M13.68 13.68l1.27 1.27M14.95 5.05l-1.27 1.27M6.32 13.68l-1.27 1.27"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Appearance">外观主题</span>
+                    <span class="feature-desc" data-en="Follow Windows or force light or dark mode.">跟随系统，或固定为浅色或深色界面。</span>
+                  </span>
+                  <div class="usage-segmented theme-segmented" id="themeModeGroup" role="group" aria-label="外观主题">
+                    <button type="button" data-theme-value="system" aria-pressed="true" data-en="System">跟随系统</button>
+                    <button type="button" data-theme-value="light" aria-pressed="false" data-en="Light">浅色</button>
+                    <button type="button" data-theme-value="dark" aria-pressed="false" data-en="Dark">深色</button>
+                  </div>
+                </div>
+
                 <label class="feature-setting">
                   <span class="feature-symbol slider-symbol" aria-hidden="true">
                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">

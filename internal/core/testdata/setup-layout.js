@@ -1,7 +1,16 @@
 localStorage.setItem('autoCheckUpdates', 'off');
 localStorage.setItem('setupLanguage', 'zh-CN');
+localStorage.removeItem('setupTheme');
 let onProgress, cancelInstall;
-window.runtime = {EventsOn(event, handler) { if (event === 'progress') onProgress = handler; }};
+const themeCalls = [];
+const bgCalls = [];
+window.runtime = {
+  EventsOn(event, handler) { if (event === 'progress') onProgress = handler; },
+  WindowSetSystemDefaultTheme() { themeCalls.push('system'); },
+  WindowSetLightTheme() { themeCalls.push('light'); },
+  WindowSetDarkTheme() { themeCalls.push('dark'); },
+  WindowSetBackgroundColour(r, g, b, a) { bgCalls.push([r, g, b, a].join(',')); },
+};
 window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
@@ -56,6 +65,32 @@ verify(async () => {
   fits('pending language at minimum size', 664, 480, true);
 
   document.getElementById('navSettings').click();
+  // Theme selector switches light/dark/system, updates CSS tokens, and syncs native window theme.
+  const btnThemeSystem = document.querySelector('#themeModeGroup button[data-theme-value="system"]');
+  const btnThemeLight = document.querySelector('#themeModeGroup button[data-theme-value="light"]');
+  const btnThemeDark = document.querySelector('#themeModeGroup button[data-theme-value="dark"]');
+  check('theme defaults to system', btnThemeSystem.getAttribute('aria-pressed'), 'true');
+  check('system theme leaves data-theme unset', document.documentElement.dataset.theme || '', '');
+  btnThemeDark.click();
+  await settle();
+  check('dark theme sets data-theme', document.documentElement.dataset.theme, 'dark');
+  check('dark theme persists', localStorage.getItem('setupTheme'), 'dark');
+  check('dark theme applies dark canvas color', getComputedStyle(document.documentElement).backgroundColor, 'rgb(20, 22, 26)');
+  check('dark theme calls WindowSetDarkTheme', themeCalls.at(-1), 'dark');
+  check('dark theme syncs dark window background', bgCalls.at(-1), '20,22,26,255');
+  btnThemeLight.click();
+  await settle();
+  check('light theme sets data-theme', document.documentElement.dataset.theme, 'light');
+  check('light theme persists', localStorage.getItem('setupTheme'), 'light');
+  check('light theme applies light canvas color', getComputedStyle(document.documentElement).backgroundColor, 'rgb(245, 246, 249)');
+  check('light theme calls WindowSetLightTheme', themeCalls.at(-1), 'light');
+  check('light theme syncs light window background', bgCalls.at(-1), '245,246,249,255');
+  btnThemeSystem.click();
+  await settle();
+  check('system theme clears data-theme', document.documentElement.dataset.theme || '', '');
+  check('system theme persists', localStorage.getItem('setupTheme'), 'system');
+  check('system theme calls WindowSetSystemDefaultTheme', themeCalls.at(-1), 'system');
+
   document.getElementById('btnCheckUpdate').click();
   await settle();
   document.getElementById('btnInstallUpdate').click();

@@ -234,6 +234,62 @@
   var elBtnForceRetry = document.getElementById('btnForceRetry');
 
   var languageSelect = document.getElementById('setupLanguage');
+  var themeGroup = document.getElementById('themeModeGroup');
+  var setupTheme = 'system';
+  var darkMediaQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  try {
+    var savedTheme = localStorage.getItem('setupTheme');
+    if (savedTheme === 'system' || savedTheme === 'light' || savedTheme === 'dark') setupTheme = savedTheme;
+  } catch (err) { /* Keep system default when storage is unavailable. */ }
+
+  function syncNativeWindowTheme() {
+    var rt = window.runtime;
+    if (!rt) return;
+    var effectiveDark = setupTheme === 'dark' || (setupTheme === 'system' && Boolean(darkMediaQuery && darkMediaQuery.matches));
+    try {
+      if (setupTheme === 'dark') {
+        if (typeof rt.WindowSetDarkTheme === 'function') rt.WindowSetDarkTheme();
+      } else if (setupTheme === 'light') {
+        if (typeof rt.WindowSetLightTheme === 'function') rt.WindowSetLightTheme();
+      } else {
+        if (typeof rt.WindowSetSystemDefaultTheme === 'function') rt.WindowSetSystemDefaultTheme();
+      }
+      if (typeof rt.WindowSetBackgroundColour === 'function') {
+        if (effectiveDark) rt.WindowSetBackgroundColour(20, 22, 26, 255);
+        else rt.WindowSetBackgroundColour(245, 246, 249, 255);
+      }
+    } catch (err) { /* Ignore runtime theme errors in headless/browser tests. */ }
+  }
+
+  function applySetupTheme(mode, persist) {
+    setupTheme = (mode === 'light' || mode === 'dark') ? mode : 'system';
+    if (setupTheme === 'system') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = setupTheme;
+    if (themeGroup) {
+      Array.from(themeGroup.querySelectorAll('button[data-theme-value]')).forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.themeValue === setupTheme ? 'true' : 'false');
+      });
+    }
+    if (persist) {
+      try { localStorage.setItem('setupTheme', setupTheme); } catch (err) { /* Session only. */ }
+    }
+    syncNativeWindowTheme();
+  }
+
+  if (themeGroup) {
+    themeGroup.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('button[data-theme-value]') : null;
+      if (!btn || !themeGroup.contains(btn)) return;
+      applySetupTheme(btn.dataset.themeValue, true);
+    });
+  }
+  if (darkMediaQuery && typeof darkMediaQuery.addEventListener === 'function') {
+    darkMediaQuery.addEventListener('change', function () {
+      if (setupTheme === 'system') syncNativeWindowTheme();
+    });
+  }
+  applySetupTheme(setupTheme, false);
+
   var setupLanguage = 'zh-CN';
   try {
     var savedLanguage = localStorage.getItem('setupLanguage');
@@ -275,6 +331,7 @@
     languageSelect.value = setupLanguage;
     languageSelect.lang = setupLanguage;
     languageSelect.setAttribute('aria-label', setupLanguage === 'zh-CN' ? '设置窗口语言' : fromEnglish('Setup language'));
+    if (themeGroup) themeGroup.setAttribute('aria-label', setupLanguage === 'zh-CN' ? '外观主题' : fromEnglish('Appearance'));
     staticLabels.forEach(function (label) {
       label.element[label.attribute] = setupLanguage === 'zh-CN' ? label.chinese : fromEnglish(label.english);
     });
@@ -1047,6 +1104,7 @@
   });
 
   function setupWailsEvents() {
+    syncNativeWindowTheme();
     if (window.runtime && window.runtime.EventsOn) {
       window.runtime.EventsOn('progress', function (data) {
         if (!data || !isOperating) return;

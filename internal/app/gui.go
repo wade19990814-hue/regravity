@@ -70,6 +70,7 @@ func RunGUI(svc *core.Service) {
 			// The previous Windows release stored update preferences in this profile.
 			WebviewUserDataPath:  filepath.Join(profile, "antigravity-i18n.exe"),
 			WindowClassName:      guiWindowClass,
+			Theme:                windows.SystemDefault,
 			WebviewIsTransparent: false,
 			WindowIsTranslucent:  false,
 			DisableWindowIcon:    false,
