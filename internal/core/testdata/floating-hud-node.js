@@ -603,6 +603,14 @@ async function test() {
         assert.equal(loadHubCalls.at(-1)[1], hubOrigin + '/c/' + idNavB, 'about:blank falls back to LS origin rather than "null"');
         hub1.url = hubOrigin + '/c/' + idNavB;
 
+        // Clicking the already-open conversation must also cancel a pending fallback.
+        const loadsBeforeReclick = loadHubCalls.length;
+        sendAction('/open/' + idNavA);
+        await advance(200);
+        sendAction('/open/' + idNavB);
+        await advance(900);
+        assert.equal(loadHubCalls.length, loadsBeforeReclick, 'the older fallback must not navigate away from the current conversation');
+
         // render-process-gone destroys the dead HUD window so it can be recreated cleanly.
         hud.emitWc('render-process-gone');
         assert.equal(hud.isDestroyed(), true, 'render-process-gone destroys dead HUD');
