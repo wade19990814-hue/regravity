@@ -165,11 +165,13 @@
   var elNavGoogle = document.getElementById('navGoogle');
   var elOpenModels = document.getElementById('openModels');
   var elNavUsage = document.getElementById('navUsage');
+  var elNavSessions = document.getElementById('navSessions');
   var elNavSettings = document.getElementById('navSettings');
   var elGeneralPanel = document.getElementById('generalPanel');
   var elFeaturesPanel = document.getElementById('featuresPanel');
   var elModelsPanel = document.getElementById('modelsPanel');
   var elUsagePanel = document.getElementById('usagePanel');
+  var elSessionsPanel = document.getElementById('sessionsPanel');
   var elSettingsPanel = document.getElementById('settingsPanel');
   var elNavGeneralDot = document.getElementById('navGeneralDot');
   var elNavFeaturesDot = document.getElementById('navFeaturesDot');
@@ -275,6 +277,7 @@
     });
     accountsPanel.languageChanged();
     usagePanel.languageChanged();
+    sessionsPanel.languageChanged();
     renderUpdateNotice();
     renderLogs();
   }
@@ -302,10 +305,12 @@
     elNavGoogle.setAttribute('aria-selected', String(next === 'google'));
     elOpenModels.setAttribute('aria-selected', String(next === 'models'));
     elNavUsage.setAttribute('aria-selected', String(next === 'usage'));
+    elNavSessions.setAttribute('aria-selected', String(next === 'sessions'));
     elNavSettings.setAttribute('aria-selected', String(next === 'settings'));
     elGeneralPanel.classList.toggle('hidden', next !== 'general');
     elFeaturesPanel.classList.toggle('hidden', next !== 'features');
     elUsagePanel.classList.toggle('hidden', next !== 'usage');
+    elSessionsPanel.classList.toggle('hidden', next !== 'sessions');
     elSettingsPanel.classList.toggle('hidden', next !== 'settings');
     syncActionRowVisibility();
   }
@@ -322,6 +327,9 @@
     if (prev === 'usage' && target !== 'usage') {
       usagePanel.toggle(false);
     }
+    if (prev === 'sessions' && target !== 'sessions') {
+      sessionsPanel.toggle(false);
+    }
     if (target === 'models' || target === 'google') {
       applyNavState(target);
       accountsPanel.toggle(true, target === 'google' ? 'google' : 'providers', Boolean(forceLeave));
@@ -334,6 +342,9 @@
     if (target === 'usage') {
       usagePanel.toggle(true);
     }
+    if (target === 'sessions') {
+      sessionsPanel.toggle(true);
+    }
   }
 
   const accountsPanel = createAccountsPanel({
@@ -345,6 +356,12 @@
     }
   });
   const usagePanel = createUsagePanel({
+    backend,
+    label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
+    getLanguage: () => setupLanguage,
+    errorText
+  });
+  const sessionsPanel = createSessionsPanel({
     backend,
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
     getLanguage: () => setupLanguage,
@@ -404,7 +421,7 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
-    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
+    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSessions, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
       btn.disabled = operating;
     });
     if (operating) {
@@ -753,10 +770,11 @@
   elNavGoogle.addEventListener('click', function () { switchView('google'); });
   elOpenModels.addEventListener('click', function () { switchView('models'); });
   elNavUsage.addEventListener('click', function () { switchView('usage'); });
+  elNavSessions.addEventListener('click', function () { switchView('sessions'); });
   elNavSettings.addEventListener('click', function () { switchView('settings'); });
-  [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSettings].forEach(function (item, idx, list) {
+  [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSessions, elNavSettings].forEach(function (item, idx, list) {
     item.addEventListener('keydown', function (event) {
-      var targets = ['general', 'features', 'google', 'models', 'usage', 'settings'];
+      var targets = ['general', 'features', 'google', 'models', 'usage', 'sessions', 'settings'];
       var nextIdx = -1;
       if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIdx = (idx + 1) % list.length;
       else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIdx = (idx - 1 + list.length) % list.length;

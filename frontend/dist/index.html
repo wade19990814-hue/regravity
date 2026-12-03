@@ -67,6 +67,16 @@
           <span class="nav-label" data-en="Session usage">会话用量</span>
         </button>
 
+        <button type="button" class="nav-item" id="navSessions" role="tab" aria-selected="false" aria-controls="sessionsPanel">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5.5A2 2 0 0 1 6 3.5h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"/>
+            <line x1="7" y1="7.5" x2="13" y2="7.5"/>
+            <line x1="7" y1="10.5" x2="13" y2="10.5"/>
+            <line x1="7" y1="13.5" x2="10.5" y2="13.5"/>
+          </svg>
+          <span class="nav-label" data-en="Sessions">会话管理</span>
+        </button>
+
         <button type="button" class="nav-item" id="navSettings" role="tab" aria-selected="false" aria-controls="settingsPanel">
           <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="10" cy="10" r="2.6"/>
@@ -431,7 +441,98 @@
         </div>
       </section>
 
-      <!-- View 5: Settings -->
+      <!-- View 5: Local Sessions Archive -->
+      <section class="workspace-panel sessions-panel hidden" id="sessionsPanel" role="tabpanel" aria-labelledby="navSessions">
+        <div class="sessions-shell">
+          <div class="sessions-head">
+            <div class="sessions-head-title">
+              <h2 id="sessionsTitle" data-en="Sessions" tabindex="-1">会话管理</h2>
+              <span class="sessions-summary-pill" id="sessionsSummary"></span>
+            </div>
+            <div class="sessions-head-actions">
+              <div class="usage-segmented" role="tablist">
+                <button type="button" class="usage-seg-btn is-active" id="sessionsTabAll" role="tab" aria-selected="true" data-en="All sessions">全部会话</button>
+                <button type="button" class="usage-seg-btn" id="sessionsTabBookmarks" role="tab" aria-selected="false">
+                  <span data-en="Bookmarks">我的收藏</span>
+                  <span class="sessions-bm-count" id="sessionsBookmarkBadge"></span>
+                </button>
+              </div>
+              <button type="button" class="btn-sm btn-ghost" id="sessionsRefresh" data-en="Refresh">刷新</button>
+            </div>
+          </div>
+
+          <!-- Sub-view A: All sessions (master-detail) -->
+          <div class="sessions-all-view" id="sessionsAllView">
+            <div class="sessions-toolbar">
+              <div class="sessions-search-wrap">
+                <svg class="sessions-search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.5"/>
+                  <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+                </svg>
+                <input type="search" id="sessionsSearch" class="sessions-search-input" placeholder="搜索标题、对话内容或代码…" />
+              </div>
+              <select id="sessionsWorkspace" class="sessions-select" aria-label="工作区筛选"></select>
+              <select id="sessionsSort" class="sessions-select" aria-label="排序方式">
+                <option value="recent" data-en="Most recent">最近活跃</option>
+                <option value="size" data-en="Largest size">占用空间</option>
+                <option value="messages" data-en="Most messages">消息数</option>
+              </select>
+              <button type="button" class="btn-xs btn-outline sessions-clean-toggle" id="sessionsCleanToggle" aria-pressed="false" data-en="Batch cleanup">批量清理</button>
+            </div>
+
+            <div class="sessions-clean-bar hidden" id="sessionsCleanBar">
+              <span class="sessions-clean-info" id="sessionsCleanInfo"></span>
+              <div class="sessions-clean-actions">
+                <button type="button" class="btn-xs btn-ghost" id="sessionsSelectAll" data-en="Select all visible">全选当前列表</button>
+                <button type="button" class="btn-xs btn-danger-ghost" id="sessionsRecycleSelected" disabled data-en="Move to Recycle Bin">移入回收站</button>
+              </div>
+            </div>
+
+            <div class="sessions-split">
+              <div class="sessions-list-pane" id="sessionsList" role="listbox" aria-label="本地会话列表"></div>
+              <div class="sessions-detail-pane" id="sessionsDetail">
+                <div class="sessions-detail-empty" id="sessionsDetailEmpty" data-en="Select a session on the left to inspect, bookmark, or export Markdown">在左侧选择一个会话查看内容、收藏或导出 Markdown</div>
+                <div class="sessions-detail-content hidden" id="sessionsDetailContent">
+                  <div class="session-detail-head">
+                    <div class="session-detail-head-copy">
+                      <h3 class="session-detail-title" id="sessionDetailTitle"></h3>
+                      <div class="session-detail-meta" id="sessionDetailMeta"></div>
+                    </div>
+                    <div class="session-detail-actions">
+                      <label class="session-tools-opt" title="导出时包含工具调用摘要" data-en-title="Include tool call summary when exporting">
+                        <input type="checkbox" id="sessionExportTools" />
+                        <span data-en="Include tools">含工具</span>
+                      </label>
+                      <button type="button" class="btn-xs btn-outline" id="sessionCopyMd" data-en="Copy Markdown">复制 Markdown</button>
+                      <button type="button" class="btn-xs btn-primary" id="sessionExportMd" data-en="Export .md">导出 .md</button>
+                      <button type="button" class="btn-xs btn-danger-ghost" id="sessionRecycleOne" data-en="Recycle">移入回收站</button>
+                    </div>
+                  </div>
+                  <div class="session-messages" id="sessionMessages"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-view B: Saved bookmarks -->
+          <div class="sessions-bookmarks-view hidden" id="sessionsBookmarksView">
+            <div class="sessions-toolbar">
+              <div class="sessions-search-wrap">
+                <svg class="sessions-search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.5"/>
+                  <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+                </svg>
+                <input type="search" id="bookmarksSearch" class="sessions-search-input" placeholder="搜索收藏内容、备注或会话…" />
+              </div>
+            </div>
+            <div class="sessions-bookmark-list" id="sessionsBookmarkList"></div>
+          </div>
+
+          <p id="sessionsStatus" class="manager-notice sessions-status-line" role="status"></p>
+        </div>
+      </section>
+
+      <!-- View 6: Settings -->
       <section class="workspace-panel settings-panel hidden" id="settingsPanel" role="tabpanel" aria-labelledby="navSettings">
         <div class="panel-scroll">
           <div class="manager-heading">
@@ -640,12 +741,22 @@
     </div>
   </dialog>
 
+  <dialog class="modal-box" id="sessionsRecycleModal" aria-labelledby="sessionsRecycleTitle" aria-describedby="sessionsRecycleBody">
+    <h3 id="sessionsRecycleTitle" data-en="Move sessions to Recycle Bin?">移入系统回收站？</h3>
+    <p class="modal-desc" id="sessionsRecycleBody"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="btnSessionsRecycleCancel" autofocus data-en="Cancel">取消</button>
+      <button type="button" class="btn btn-danger" id="btnSessionsRecycleConfirm" data-en="Move to Recycle Bin">移入回收站</button>
+    </div>
+  </dialog>
+
   <div class="usage-tooltip hidden" id="usageTooltip" role="tooltip"></div>
 
   <script src="provider-diagnostics.js"></script>
   <script src="setup-locales.js"></script>
   <script src="accounts.js"></script>
   <script src="usage.js"></script>
+  <script src="sessions.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

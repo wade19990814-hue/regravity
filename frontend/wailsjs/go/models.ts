@@ -193,6 +193,253 @@ export namespace selfupdate {
 
 }
 
+export namespace sessions {
+	
+	export class Bookmark {
+	    id: string;
+	    sessionId: string;
+	    sessionTitle: string;
+	    workspace: string;
+	    stepIndex: number;
+	    role: string;
+	    excerpt: string;
+	    note: string;
+	    createdAtMs: number;
+	    updatedAtMs: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Bookmark(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.sessionId = source["sessionId"];
+	        this.sessionTitle = source["sessionTitle"];
+	        this.workspace = source["workspace"];
+	        this.stepIndex = source["stepIndex"];
+	        this.role = source["role"];
+	        this.excerpt = source["excerpt"];
+	        this.note = source["note"];
+	        this.createdAtMs = source["createdAtMs"];
+	        this.updatedAtMs = source["updatedAtMs"];
+	    }
+	}
+	export class Message {
+	    stepIndex: number;
+	    role: string;
+	    timestampMs: number;
+	    model?: string;
+	    content: string;
+	    toolNames?: string[];
+	    bookmarked?: boolean;
+	    bookmarkId?: string;
+	    note?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Message(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.stepIndex = source["stepIndex"];
+	        this.role = source["role"];
+	        this.timestampMs = source["timestampMs"];
+	        this.model = source["model"];
+	        this.content = source["content"];
+	        this.toolNames = source["toolNames"];
+	        this.bookmarked = source["bookmarked"];
+	        this.bookmarkId = source["bookmarkId"];
+	        this.note = source["note"];
+	    }
+	}
+	export class RecycleFailure {
+	    id: string;
+	    error: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new RecycleFailure(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.error = source["error"];
+	    }
+	}
+	export class RecycleResult {
+	    recycledIds: string[];
+	    freedBytes: number;
+	    failed?: RecycleFailure[];
+	
+	    static createFrom(source: any = {}) {
+	        return new RecycleResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.recycledIds = source["recycledIds"];
+	        this.freedBytes = source["freedBytes"];
+	        this.failed = this.convertValues(source["failed"], RecycleFailure);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class SaveBookmarkRequest {
+	    id?: string;
+	    sessionId: string;
+	    sessionTitle: string;
+	    workspace: string;
+	    stepIndex: number;
+	    role: string;
+	    excerpt: string;
+	    note: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SaveBookmarkRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.sessionId = source["sessionId"];
+	        this.sessionTitle = source["sessionTitle"];
+	        this.workspace = source["workspace"];
+	        this.stepIndex = source["stepIndex"];
+	        this.role = source["role"];
+	        this.excerpt = source["excerpt"];
+	        this.note = source["note"];
+	    }
+	}
+	export class SessionDetail {
+	    id: string;
+	    title: string;
+	    workspace: string;
+	    lastActiveMs: number;
+	    sizeBytes: number;
+	    messageCount: number;
+	    messages: Message[];
+	
+	    static createFrom(source: any = {}) {
+	        return new SessionDetail(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.workspace = source["workspace"];
+	        this.lastActiveMs = source["lastActiveMs"];
+	        this.sizeBytes = source["sizeBytes"];
+	        this.messageCount = source["messageCount"];
+	        this.messages = this.convertValues(source["messages"], Message);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class SessionSummary {
+	    id: string;
+	    title: string;
+	    workspace: string;
+	    lastActiveMs: number;
+	    sizeBytes: number;
+	    messageCount: number;
+	    hasTranscript: boolean;
+	    bookmarkCount: number;
+	    snippet?: string;
+	    matchCount?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new SessionSummary(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.workspace = source["workspace"];
+	        this.lastActiveMs = source["lastActiveMs"];
+	        this.sizeBytes = source["sizeBytes"];
+	        this.messageCount = source["messageCount"];
+	        this.hasTranscript = source["hasTranscript"];
+	        this.bookmarkCount = source["bookmarkCount"];
+	        this.snippet = source["snippet"];
+	        this.matchCount = source["matchCount"];
+	    }
+	}
+	export class SessionListResult {
+	    totalCount: number;
+	    totalSizeBytes: number;
+	    bookmarkCount: number;
+	    workspaces: string[];
+	    sessions: SessionSummary[];
+	
+	    static createFrom(source: any = {}) {
+	        return new SessionListResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.totalCount = source["totalCount"];
+	        this.totalSizeBytes = source["totalSizeBytes"];
+	        this.bookmarkCount = source["bookmarkCount"];
+	        this.workspaces = source["workspaces"];
+	        this.sessions = this.convertValues(source["sessions"], SessionSummary);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+
+}
+
 export namespace usage {
 	
 	export class ModelUsage {

@@ -214,6 +214,10 @@ func TestAutoUpdateInBrowser(t *testing.T) {
 	}
 }
 
+func TestSessionsPanelInBrowser(t *testing.T) {
+	runSetupBrowserChecks(t, "testdata/sessions.js")
+}
+
 func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	t.Helper()
 	html := readTestFile(t, "../../frontend/dist/index.html")
@@ -224,6 +228,7 @@ func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	html = strings.Replace(html, `<script src="setup-locales.js"></script>`, "<script>"+localeData+"</script>", 1)
 	html = strings.Replace(html, `<script src="accounts.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/accounts.js")+"</script>", 1)
 	html = strings.Replace(html, `<script src="usage.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/usage.js")+"</script>", 1)
+	html = strings.Replace(html, `<script src="sessions.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/sessions.js")+"</script>", 1)
 	app := readTestFile(t, "../../frontend/dist/app.js")
 	checks := strings.Join(setup, "\n") + "\n" + readTestFile(t, script)
 	scripts := "<script>" + checks + "</script><script>" + app + "</script>"

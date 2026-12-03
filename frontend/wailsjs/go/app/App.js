@@ -18,6 +18,14 @@ export function CheckForUpdate(arg1) {
   return window['go']['app']['App']['CheckForUpdate'](arg1);
 }
 
+export function DeleteSessionBookmark(arg1) {
+  return window['go']['app']['App']['DeleteSessionBookmark'](arg1);
+}
+
+export function ExportSessionMarkdown(arg1, arg2, arg3) {
+  return window['go']['app']['App']['ExportSessionMarkdown'](arg1, arg2, arg3);
+}
+
 export function GetCompactRehydrate() {
   return window['go']['app']['App']['GetCompactRehydrate']();
 }
@@ -36,6 +44,14 @@ export function GetLocales() {
 
 export function GetLogs() {
   return window['go']['app']['App']['GetLogs']();
+}
+
+export function GetSessionDetail(arg1) {
+  return window['go']['app']['App']['GetSessionDetail'](arg1);
+}
+
+export function GetSessionMarkdown(arg1, arg2) {
+  return window['go']['app']['App']['GetSessionMarkdown'](arg1, arg2);
 }
 
 export function GetStatus() {
@@ -58,6 +74,14 @@ export function LaunchAntigravity() {
   return window['go']['app']['App']['LaunchAntigravity']();
 }
 
+export function ListSessionBookmarks(arg1) {
+  return window['go']['app']['App']['ListSessionBookmarks'](arg1);
+}
+
+export function ListSessions(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['ListSessions'](arg1, arg2, arg3, arg4);
+}
+
 export function ModelAccountAction(arg1, arg2, arg3) {
   return window['go']['app']['App']['ModelAccountAction'](arg1, arg2, arg3);
 }
@@ -66,8 +90,16 @@ export function OpenReleases() {
   return window['go']['app']['App']['OpenReleases']();
 }
 
+export function RecycleSessions(arg1) {
+  return window['go']['app']['App']['RecycleSessions'](arg1);
+}
+
 export function RestoreLocale(arg1, arg2) {
   return window['go']['app']['App']['RestoreLocale'](arg1, arg2);
+}
+
+export function SaveSessionBookmark(arg1) {
+  return window['go']['app']['App']['SaveSessionBookmark'](arg1);
 }
 
 export function SelectAppDir(arg1) {

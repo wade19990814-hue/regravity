@@ -1,0 +1,259 @@
+package sessions
+
+import (
+	"database/sql"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func seedTestSessionsDir(t *testing.T) (string, string) {
+	t.Helper()
+	dataDir := t.TempDir()
+	bookmarksPath := filepath.Join(t.TempDir(), "session-bookmarks.json")
+
+	// Create conversation_summaries.db
+	sumDB, err := sql.Open("sqlite", filepath.Join(dataDir, "conversation_summaries.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = sumDB.Exec(`CREATE TABLE conversation_summaries (
+		conversation_id TEXT PRIMARY KEY,
+		title TEXT,
+		last_modified_time TEXT,
+		workspace_uris TEXT
+	)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = sumDB.Exec(`INSERT INTO conversation_summaries VALUES
+		('aaaaaaaa-1111-2222-3333-444444444444', 'Auth Refactor Plan', '2026-12-03T10:00:00Z', '["file:///D:/My_projects/regravity"]'),
+		('bbbbbbbb-1111-2222-3333-444444444444', 'CSS Grid Debugging', '2026-12-02T09:00:00Z', '["file:///D:/My_projects/web-app"]')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = sumDB.Close()
+
+	// Session A: has transcript_full.jsonl + duplicate step_index + conversations/*.db
+	logsA := filepath.Join(dataDir, "brain", "aaaaaaaa-1111-2222-3333-444444444444", ".system_generated", "logs")
+	if err := os.MkdirAll(logsA, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	trA := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-03T09:50:00Z","content":"<USER_REQUEST>\nInitial draft\n</USER_REQUEST>"}`,
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-03T09:50:05Z","content":"<USER_REQUEST>\nPlease refactor the OAuth token refresh flow\n</USER_REQUEST>\n<ADDITIONAL_METADATA>noise</ADDITIONAL_METADATA>"}`,
+		`{"step_index":1,"type":"PLANNER_RESPONSE","created_at":"2026-12-03T09:51:00Z","model":"gemini-4-neon-high","content":"Use a single-flight mutex around token refresh so concurrent calls share one exchange.","tool_calls":[{"name":"read_file"},{"name":"edit_file"},{"name":"read_file"}]}`,
+		`{"step_index":2,"type":"GENERIC","created_at":"2026-12-03T09:51:01Z","content":"tool output ignored"}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(logsA, "transcript_full.jsonl"), []byte(trA), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dataDir, "conversations"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dataDir, "conversations", "aaaaaaaa-1111-2222-3333-444444444444.db"), make([]byte, 4096), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// Session B: larger file on disk, only transcript.jsonl
+	logsB := filepath.Join(dataDir, "brain", "bbbbbbbb-1111-2222-3333-444444444444", ".system_generated", "logs")
+	if err := os.MkdirAll(logsB, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	trB := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-02T08:50:00Z","content":"<USER_REQUEST>\nWhy is sidebar overflow clipping?\n</USER_REQUEST>"}`,
+		`{"step_index":1,"type":"PLANNER_RESPONSE","created_at":"2026-12-02T08:55:00Z","model":"claude-sonnet","content":"Set min-height: 0 on the flex child so scrolling works inside the grid track."}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(logsB, "transcript.jsonl"), []byte(trB), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dataDir, "conversations", "bbbbbbbb-1111-2222-3333-444444444444.db"), make([]byte, 32768), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	return dataDir, bookmarksPath
+}
+
+func TestListSearchSortAndDetail(t *testing.T) {
+	dataDir, bmPath := seedTestSessionsDir(t)
+	svc := NewService(dataDir, bmPath)
+
+	// Default list (recent)
+	res, err := svc.List("", "", "recent", false)
+	if err != nil {
+		t.Fatalf("List: %v", err)
+	}
+	if res.TotalCount != 2 || len(res.Sessions) != 2 {
+		t.Fatalf("expected 2 sessions, got %+v", res)
+	}
+	if len(res.Workspaces) != 2 || res.Workspaces[0] != "regravity" || res.Workspaces[1] != "web-app" {
+		t.Fatalf("unexpected workspaces: %v", res.Workspaces)
+	}
+	if res.Sessions[0].Title != "Auth Refactor Plan" {
+		t.Fatalf("expected newest session first, got %q", res.Sessions[0].Title)
+	}
+
+	// Sort by size -> Session B (32KB) comes first
+	bySize, err := svc.List("", "", "size", false)
+	if err != nil {
+		t.Fatalf("List size: %v", err)
+	}
+	if bySize.Sessions[0].ID != "bbbbbbbb-1111-2222-3333-444444444444" {
+		t.Fatalf("expected largest session first, got %s", bySize.Sessions[0].ID)
+	}
+
+	// Full-text search inside assistant response
+	searched, err := svc.List("single-flight", "", "recent", false)
+	if err != nil {
+		t.Fatalf("List search: %v", err)
+	}
+	if len(searched.Sessions) != 1 || searched.Sessions[0].ID != "aaaaaaaa-1111-2222-3333-444444444444" {
+		t.Fatalf("expected search hit on session A, got %+v", searched.Sessions)
+	}
+	if !strings.Contains(strings.ToLower(searched.Sessions[0].Snippet), "single-flight") || searched.Sessions[0].MatchCount != 1 {
+		t.Fatalf("expected snippet with match, got snippet=%q count=%d", searched.Sessions[0].Snippet, searched.Sessions[0].MatchCount)
+	}
+
+	// Workspace filter
+	wsFiltered, err := svc.List("", "web-app", "recent", false)
+	if err != nil {
+		t.Fatalf("List workspace: %v", err)
+	}
+	if len(wsFiltered.Sessions) != 1 || wsFiltered.Sessions[0].Workspace != "web-app" {
+		t.Fatalf("expected web-app session only, got %+v", wsFiltered.Sessions)
+	}
+
+	// Detail parsing: deduplicated step_index 0, stripped metadata, deduped tool names
+	detail, err := svc.GetDetail("aaaaaaaa-1111-2222-3333-444444444444")
+	if err != nil {
+		t.Fatalf("GetDetail: %v", err)
+	}
+	if len(detail.Messages) != 2 {
+		t.Fatalf("expected 2 clean messages, got %d", len(detail.Messages))
+	}
+	if detail.Messages[0].Content != "Please refactor the OAuth token refresh flow" {
+		t.Fatalf("unexpected cleaned user content: %q", detail.Messages[0].Content)
+	}
+	if len(detail.Messages[1].ToolNames) != 2 || detail.Messages[1].ToolNames[0] != "read_file" || detail.Messages[1].ToolNames[1] != "edit_file" {
+		t.Fatalf("unexpected tool names: %v", detail.Messages[1].ToolNames)
+	}
+
+	// Invalid ID rejected
+	if _, err := svc.GetDetail("../escape"); err == nil {
+		t.Fatal("expected invalid session id error")
+	}
+}
+
+func TestBookmarksAndMarkdownExport(t *testing.T) {
+	dataDir, bmPath := seedTestSessionsDir(t)
+	svc := NewService(dataDir, bmPath)
+	fixedNow := time.Date(2026, 12, 3, 22, 0, 0, 0, time.UTC)
+	svc.now = func() time.Time { return fixedNow }
+
+	saved, err := svc.SaveBookmark(SaveBookmarkRequest{
+		SessionID:    "aaaaaaaa-1111-2222-3333-444444444444",
+		SessionTitle: "Auth Refactor Plan",
+		Workspace:    "regravity",
+		StepIndex:    1,
+		Role:         "assistant",
+		Excerpt:      "Use a single-flight mutex around token refresh",
+		Note:         "Key concurrency pattern for OAuth",
+	})
+	if err != nil || saved.ID == "" {
+		t.Fatalf("SaveBookmark: %v (%+v)", err, saved)
+	}
+
+	// Reload from disk in a fresh Service instance
+	svc2 := NewService(dataDir, bmPath)
+	list, err := svc2.ListBookmarks("concurrency")
+	if err != nil || len(list) != 1 || list[0].ID != saved.ID {
+		t.Fatalf("expected persisted bookmark, got %+v err=%v", list, err)
+	}
+
+	// Detail reflects bookmark state
+	detail, err := svc2.GetDetail("aaaaaaaa-1111-2222-3333-444444444444")
+	if err != nil {
+		t.Fatalf("GetDetail: %v", err)
+	}
+	if !detail.Messages[1].Bookmarked || detail.Messages[1].Note != "Key concurrency pattern for OAuth" {
+		t.Fatalf("expected bookmark attached to message 1: %+v", detail.Messages[1])
+	}
+
+	// Markdown export includes title, clean turns, optional tools, and bookmark note
+	md, err := svc2.RenderMarkdown("aaaaaaaa-1111-2222-3333-444444444444", true)
+	if err != nil {
+		t.Fatalf("RenderMarkdown: %v", err)
+	}
+	for _, want := range []string{
+		"# Auth Refactor Plan",
+		"## User",
+		"Please refactor the OAuth token refresh flow",
+		"## Assistant (`gemini-4-neon-high`)",
+		"single-flight mutex",
+		"Tools used: `read_file`, `edit_file`",
+		"**Bookmark note**: Key concurrency pattern for OAuth",
+	} {
+		if !strings.Contains(md, want) {
+			t.Fatalf("Markdown missing %q:\n%s", want, md)
+		}
+	}
+
+	if err := svc2.DeleteBookmark(saved.ID); err != nil {
+		t.Fatalf("DeleteBookmark: %v", err)
+	}
+	after, _ := svc2.ListBookmarks("")
+	if len(after) != 0 {
+		t.Fatalf("expected 0 bookmarks after delete, got %d", len(after))
+	}
+}
+
+func TestRecycleSessionsSafetyAndErrors(t *testing.T) {
+	dataDir, bmPath := seedTestSessionsDir(t)
+	svc := NewService(dataDir, bmPath)
+
+	var recycled [][]string
+	svc.recycleFn = func(paths []string) error {
+		for _, p := range paths {
+			if strings.Contains(p, "bbbbbbbb") {
+				return errors.New("file in use")
+			}
+		}
+		recycled = append(recycled, append([]string(nil), paths...))
+		for _, p := range paths {
+			_ = os.RemoveAll(p)
+		}
+		return nil
+	}
+
+	res, err := svc.RecycleSessions([]string{
+		"../bad-id",
+		"aaaaaaaa-1111-2222-3333-444444444444",
+		"bbbbbbbb-1111-2222-3333-444444444444",
+	})
+	if err != nil {
+		t.Fatalf("RecycleSessions: %v", err)
+	}
+	if len(res.RecycledIDs) != 1 || res.RecycledIDs[0] != "aaaaaaaa-1111-2222-3333-444444444444" {
+		t.Fatalf("unexpected recycled IDs: %+v", res.RecycledIDs)
+	}
+	if res.FreedBytes < 4096 {
+		t.Fatalf("expected FreedBytes >= 4096, got %d", res.FreedBytes)
+	}
+	if len(res.Failed) != 2 {
+		t.Fatalf("expected 2 failures (bad id + locked file), got %+v", res.Failed)
+	}
+	if len(recycled) != 1 || len(recycled[0]) < 2 {
+		t.Fatalf("expected both brain dir and db passed to recycleFn, got %v", recycled)
+	}
+
+	remaining, err := svc.List("", "", "recent", true)
+	if err != nil {
+		t.Fatalf("List after recycle: %v", err)
+	}
+	if remaining.TotalCount != 1 || remaining.Sessions[0].ID != "bbbbbbbb-1111-2222-3333-444444444444" {
+		t.Fatalf("expected only session B remaining, got %+v", remaining)
+	}
+}

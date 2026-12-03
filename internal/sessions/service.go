@@ -1,0 +1,705 @@
+package sessions
+
+import (
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	_ "modernc.org/sqlite"
+)
+
+// SessionSummary describes a single local Antigravity conversation for list and search views.
+type SessionSummary struct {
+	ID            string `json:"id"`
+	Title         string `json:"title"`
+	Workspace     string `json:"workspace"`
+	LastActiveMs  int64  `json:"lastActiveMs"`
+	SizeBytes     int64  `json:"sizeBytes"`
+	MessageCount  int    `json:"messageCount"`
+	HasTranscript bool   `json:"hasTranscript"`
+	BookmarkCount int    `json:"bookmarkCount"`
+	Snippet       string `json:"snippet,omitempty"`
+	MatchCount    int    `json:"matchCount,omitempty"`
+}
+
+// SessionListResult is returned by Service.List.
+type SessionListResult struct {
+	TotalCount     int              `json:"totalCount"`
+	TotalSizeBytes int64            `json:"totalSizeBytes"`
+	BookmarkCount  int              `json:"bookmarkCount"`
+	Workspaces     []string         `json:"workspaces"`
+	Sessions       []SessionSummary `json:"sessions"`
+}
+
+// SessionDetail holds full parsed messages for one conversation.
+type SessionDetail struct {
+	ID           string    `json:"id"`
+	Title        string    `json:"title"`
+	Workspace    string    `json:"workspace"`
+	LastActiveMs int64     `json:"lastActiveMs"`
+	SizeBytes    int64     `json:"sizeBytes"`
+	MessageCount int       `json:"messageCount"`
+	Messages     []Message `json:"messages"`
+}
+
+// RecycleFailure records a session that could not be moved to the Recycle Bin.
+type RecycleFailure struct {
+	ID    string `json:"id"`
+	Error string `json:"error"`
+}
+
+// RecycleResult summarizes a batch recycle operation.
+type RecycleResult struct {
+	RecycledIDs []string         `json:"recycledIds"`
+	FreedBytes  int64            `json:"freedBytes"`
+	Failed      []RecycleFailure `json:"failed,omitempty"`
+}
+
+type summaryMeta struct {
+	Title        string
+	Workspace    string
+	LastActiveMs int64
+}
+
+type cachedTranscript struct {
+	Path          string
+	Size          int64
+	MtimeMs       int64
+	MessageCount  int
+	FirstUserText string
+	LastActiveMs  int64
+	SearchText    string
+}
+
+// Service manages read-only indexing, search, Markdown export, bookmarks,
+// and safe Recycle Bin cleanup for local Antigravity sessions.
+type Service struct {
+	dataDir       string
+	bookmarksPath string
+	now           func() time.Time
+	recycleFn     func(paths []string) error
+
+	mu              sync.Mutex
+	transcriptCache map[string]cachedTranscript
+	metas           map[string]summaryMeta
+	lastMetaScan    time.Time
+	bookmarks       []Bookmark
+	bookmarksLoaded bool
+}
+
+// NewDefaultService points at ~/.gemini/antigravity and %LOCALAPPDATA%/Regravity/session-bookmarks.json.
+func NewDefaultService() (*Service, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		return nil, err
+	}
+	return NewService(
+		filepath.Join(home, ".gemini", "antigravity"),
+		filepath.Join(cacheDir, "Regravity", "session-bookmarks.json"),
+	), nil
+}
+
+// NewService creates a Service backed by explicit directories (used in tests).
+func NewService(dataDir, bookmarksPath string) *Service {
+	return &Service{
+		dataDir:         dataDir,
+		bookmarksPath:   bookmarksPath,
+		now:             time.Now,
+		recycleFn:       movePathsToRecycleBin,
+		transcriptCache: make(map[string]cachedTranscript),
+		metas:           make(map[string]summaryMeta),
+	}
+}
+
+func openReadOnlySQLite(path string) (*sql.DB, error) {
+	slashed := filepath.ToSlash(path)
+	if len(slashed) >= 2 && slashed[1] == ':' {
+		slashed = "/" + slashed
+	}
+	u := url.URL{Scheme: "file", Path: slashed}
+	dsn := u.String() + "?mode=ro&_pragma=busy_timeout(2000)"
+	return sql.Open("sqlite", dsn)
+}
+
+func readSummaries(dbPath string) map[string]summaryMeta {
+	out := make(map[string]summaryMeta)
+	if _, err := os.Stat(dbPath); err != nil {
+		return out
+	}
+	db, err := openReadOnlySQLite(dbPath)
+	if err != nil {
+		return out
+	}
+	defer db.Close()
+
+	rows, err := db.Query("SELECT conversation_id, title, last_modified_time, workspace_uris FROM conversation_summaries")
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var id, title, lastMod, workspaces sql.NullString
+		if err := rows.Scan(&id, &title, &lastMod, &workspaces); err != nil || !id.Valid || id.String == "" {
+			continue
+		}
+		out[id.String] = summaryMeta{
+			Title:        strings.TrimSpace(title.String),
+			Workspace:    decodeWorkspaceName(workspaces.String),
+			LastActiveMs: parseTimeMs(lastMod.String),
+		}
+	}
+	return out
+}
+
+func decodeWorkspaceName(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	var uris []string
+	if strings.HasPrefix(raw, "[") {
+		_ = json.Unmarshal([]byte(raw), &uris)
+	} else {
+		uris = []string{raw}
+	}
+	for _, item := range uris {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		if u, err := url.Parse(item); err == nil && u.Scheme == "file" {
+			p := u.Path
+			if decoded, err := url.PathUnescape(p); err == nil {
+				p = decoded
+			}
+			p = strings.TrimRight(p, "/\\")
+			if base := filepath.Base(p); base != "" && base != "." && base != "/" {
+				return base
+			}
+		}
+		trimmed := strings.TrimRight(item, "/\\")
+		if base := filepath.Base(trimmed); base != "" && base != "." && base != "/" {
+			return base
+		}
+	}
+	return ""
+}
+
+func dirSize(root string) int64 {
+	var total int64
+	_ = filepath.WalkDir(root, func(_ string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		if info, statErr := d.Info(); statErr == nil {
+			total += info.Size()
+		}
+		return nil
+	})
+	return total
+}
+
+func (s *Service) sessionArtifactPaths(id string) []string {
+	candidates := []string{
+		filepath.Join(s.dataDir, "brain", id),
+		filepath.Join(s.dataDir, "conversations", id+".db"),
+		filepath.Join(s.dataDir, "conversations", id+".db-wal"),
+		filepath.Join(s.dataDir, "conversations", id+".db-shm"),
+		filepath.Join(s.dataDir, "annotations", id+".pbtxt"),
+		filepath.Join(s.dataDir, "presence", id+".lock"),
+	}
+	var existing []string
+	for _, p := range candidates {
+		if _, err := os.Lstat(p); err == nil {
+			existing = append(existing, p)
+		}
+	}
+	return existing
+}
+
+func (s *Service) sessionSizeAndMtime(id string) (sizeBytes int64, latestMs int64) {
+	brainDir := filepath.Join(s.dataDir, "brain", id)
+	if info, err := os.Stat(brainDir); err == nil && info.IsDir() {
+		sizeBytes += dirSize(brainDir)
+		if ms := info.ModTime().UnixMilli(); ms > latestMs {
+			latestMs = ms
+		}
+	}
+	for _, rel := range []string{
+		filepath.Join("conversations", id+".db"),
+		filepath.Join("conversations", id+".db-wal"),
+		filepath.Join("conversations", id+".db-shm"),
+		filepath.Join("annotations", id+".pbtxt"),
+		filepath.Join("presence", id+".lock"),
+	} {
+		if info, err := os.Stat(filepath.Join(s.dataDir, rel)); err == nil && !info.IsDir() {
+			sizeBytes += info.Size()
+			if ms := info.ModTime().UnixMilli(); ms > latestMs {
+				latestMs = ms
+			}
+		}
+	}
+	return sizeBytes, latestMs
+}
+
+func (s *Service) discoverSessionIDs() []string {
+	seen := make(map[string]struct{})
+	if entries, err := os.ReadDir(filepath.Join(s.dataDir, "conversations")); err == nil {
+		for _, e := range entries {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".db") {
+				continue
+			}
+			id := strings.TrimSuffix(e.Name(), ".db")
+			if ValidateSessionID(id) == nil {
+				seen[id] = struct{}{}
+			}
+		}
+	}
+	if entries, err := os.ReadDir(filepath.Join(s.dataDir, "brain")); err == nil {
+		for _, e := range entries {
+			if !e.IsDir() {
+				continue
+			}
+			id := e.Name()
+			if ValidateSessionID(id) == nil {
+				seen[id] = struct{}{}
+			}
+		}
+	}
+	ids := make([]string, 0, len(seen))
+	for id := range seen {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	return ids
+}
+
+func (s *Service) getTranscriptSummaryLocked(id string, forceRefresh bool) (cachedTranscript, bool) {
+	trPath := transcriptPathFor(s.dataDir, id)
+	if trPath == "" {
+		delete(s.transcriptCache, id)
+		return cachedTranscript{}, false
+	}
+	info, err := os.Stat(trPath)
+	if err != nil {
+		delete(s.transcriptCache, id)
+		return cachedTranscript{}, false
+	}
+	if !forceRefresh {
+		if prev, ok := s.transcriptCache[id]; ok && prev.Path == trPath && prev.Size == info.Size() && prev.MtimeMs == info.ModTime().UnixMilli() {
+			return prev, true
+		}
+	}
+	parsed, err := parseTranscriptFile(trPath)
+	if err != nil {
+		return cachedTranscript{}, false
+	}
+	entry := cachedTranscript{
+		Path:          trPath,
+		Size:          info.Size(),
+		MtimeMs:       info.ModTime().UnixMilli(),
+		MessageCount:  len(parsed.Messages),
+		FirstUserText: parsed.FirstUserText,
+		LastActiveMs:  parsed.LastActivityMs,
+		SearchText:    parsed.SearchText,
+	}
+	s.transcriptCache[id] = entry
+	return entry, true
+}
+
+func fallbackTitle(firstUser, id string) string {
+	line := strings.TrimSpace(firstUser)
+	if idx := strings.IndexByte(line, '\n'); idx >= 0 {
+		line = strings.TrimSpace(line[:idx])
+	}
+	runes := []rune(line)
+	if len(runes) > 64 {
+		return strings.TrimSpace(string(runes[:63])) + "…"
+	}
+	if line != "" {
+		return line
+	}
+	if len(id) > 8 {
+		return id[:8]
+	}
+	return id
+}
+
+func extractSnippet(haystack, queryLower string) (snippet string, matchCount int) {
+	if queryLower == "" || haystack == "" {
+		return "", 0
+	}
+	firstIdx := strings.Index(haystack, queryLower)
+	if firstIdx < 0 {
+		return "", 0
+	}
+	matchCount = strings.Count(haystack, queryLower)
+
+	// Convert byte offset to rune window for safe UTF-8 slicing.
+	prefixRunes := len([]rune(haystack[:firstIdx]))
+	allRunes := []rune(haystack)
+	qRunes := len([]rune(queryLower))
+
+	start := prefixRunes - 36
+	if start < 0 {
+		start = 0
+	}
+	end := prefixRunes + qRunes + 72
+	if end > len(allRunes) {
+		end = len(allRunes)
+	}
+	window := strings.Join(strings.Fields(string(allRunes[start:end])), " ")
+	if start > 0 {
+		window = "…" + window
+	}
+	if end < len(allRunes) {
+		window = window + "…"
+	}
+	return window, matchCount
+}
+
+// List scans local Antigravity conversations and returns filtered, sorted summaries.
+func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*SessionListResult, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if forceRefresh || s.lastMetaScan.IsZero() || time.Since(s.lastMetaScan) > 2*time.Second {
+		s.metas = readSummaries(filepath.Join(s.dataDir, "conversation_summaries.db"))
+		s.lastMetaScan = time.Now()
+	}
+
+	bookmarks := s.loadBookmarksLocked()
+	bmCounts := make(map[string]int)
+	for _, b := range bookmarks {
+		bmCounts[b.SessionID]++
+	}
+
+	ids := s.discoverSessionIDs()
+	present := make(map[string]struct{}, len(ids))
+	for _, id := range ids {
+		present[id] = struct{}{}
+	}
+	for id := range s.transcriptCache {
+		if _, ok := present[id]; !ok {
+			delete(s.transcriptCache, id)
+		}
+	}
+
+	q := strings.ToLower(strings.TrimSpace(query))
+	wsFilter := strings.TrimSpace(workspace)
+	wsSet := make(map[string]struct{})
+
+	result := &SessionListResult{
+		BookmarkCount: len(bookmarks),
+		Sessions:      make([]SessionSummary, 0, len(ids)),
+	}
+
+	for _, id := range ids {
+		meta := s.metas[id]
+		sizeBytes, fsMtimeMs := s.sessionSizeAndMtime(id)
+		tr, hasTr := s.getTranscriptSummaryLocked(id, forceRefresh)
+
+		title := meta.Title
+		if title == "" {
+			title = fallbackTitle(tr.FirstUserText, id)
+		}
+		lastMs := meta.LastActiveMs
+		if tr.LastActiveMs > lastMs {
+			lastMs = tr.LastActiveMs
+		}
+		if lastMs == 0 {
+			lastMs = fsMtimeMs
+		}
+		ws := meta.Workspace
+		if ws != "" {
+			wsSet[ws] = struct{}{}
+		}
+
+		result.TotalCount++
+		result.TotalSizeBytes += sizeBytes
+
+		if wsFilter != "" && ws != wsFilter {
+			continue
+		}
+
+		var snippet string
+		matchCount := 0
+		if q != "" {
+			titleHit := strings.Contains(strings.ToLower(title), q) || strings.Contains(strings.ToLower(ws), q)
+			snip, cnt := extractSnippet(tr.SearchText, q)
+			if !titleHit && cnt == 0 {
+				continue
+			}
+			snippet = snip
+			matchCount = cnt
+			if titleHit && matchCount == 0 {
+				matchCount = 1
+			}
+		}
+
+		result.Sessions = append(result.Sessions, SessionSummary{
+			ID:            id,
+			Title:         title,
+			Workspace:     ws,
+			LastActiveMs:  lastMs,
+			SizeBytes:     sizeBytes,
+			MessageCount:  tr.MessageCount,
+			HasTranscript: hasTr,
+			BookmarkCount: bmCounts[id],
+			Snippet:       snippet,
+			MatchCount:    matchCount,
+		})
+	}
+
+	result.Workspaces = make([]string, 0, len(wsSet))
+	for ws := range wsSet {
+		result.Workspaces = append(result.Workspaces, ws)
+	}
+	sort.Strings(result.Workspaces)
+
+	switch sortBy {
+	case "size":
+		sort.Slice(result.Sessions, func(i, j int) bool {
+			if result.Sessions[i].SizeBytes != result.Sessions[j].SizeBytes {
+				return result.Sessions[i].SizeBytes > result.Sessions[j].SizeBytes
+			}
+			return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
+		})
+	case "messages":
+		sort.Slice(result.Sessions, func(i, j int) bool {
+			if result.Sessions[i].MessageCount != result.Sessions[j].MessageCount {
+				return result.Sessions[i].MessageCount > result.Sessions[j].MessageCount
+			}
+			return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
+		})
+	default:
+		sort.Slice(result.Sessions, func(i, j int) bool {
+			if result.Sessions[i].LastActiveMs != result.Sessions[j].LastActiveMs {
+				return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
+			}
+			return result.Sessions[i].ID < result.Sessions[j].ID
+		})
+	}
+
+	return result, nil
+}
+
+// GetDetail loads the full message stream and bookmark annotations for one session.
+func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
+	sessionID = strings.TrimSpace(sessionID)
+	if err := ValidateSessionID(sessionID); err != nil {
+		return nil, err
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.lastMetaScan.IsZero() {
+		s.metas = readSummaries(filepath.Join(s.dataDir, "conversation_summaries.db"))
+		s.lastMetaScan = time.Now()
+	}
+	meta := s.metas[sessionID]
+	sizeBytes, fsMtimeMs := s.sessionSizeAndMtime(sessionID)
+
+	trPath := transcriptPathFor(s.dataDir, sessionID)
+	var messages []Message
+	var firstUser string
+	var trLastMs int64
+	if trPath != "" {
+		parsed, err := parseTranscriptFile(trPath)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read transcript: %w", err)
+		}
+		messages = parsed.Messages
+		firstUser = parsed.FirstUserText
+		trLastMs = parsed.LastActivityMs
+	}
+
+	bookmarks := s.loadBookmarksLocked()
+	byStep := make(map[int]Bookmark)
+	for _, b := range bookmarks {
+		if b.SessionID == sessionID {
+			byStep[b.StepIndex] = b
+		}
+	}
+	for i := range messages {
+		if bm, ok := byStep[messages[i].StepIndex]; ok {
+			messages[i].Bookmarked = true
+			messages[i].BookmarkID = bm.ID
+			messages[i].Note = bm.Note
+		}
+	}
+
+	title := meta.Title
+	if title == "" {
+		title = fallbackTitle(firstUser, sessionID)
+	}
+	lastMs := meta.LastActiveMs
+	if trLastMs > lastMs {
+		lastMs = trLastMs
+	}
+	if lastMs == 0 {
+		lastMs = fsMtimeMs
+	}
+
+	return &SessionDetail{
+		ID:           sessionID,
+		Title:        title,
+		Workspace:    meta.Workspace,
+		LastActiveMs: lastMs,
+		SizeBytes:    sizeBytes,
+		MessageCount: len(messages),
+		Messages:     messages,
+	}, nil
+}
+
+// RenderMarkdown formats a session into clean, portable Markdown.
+func (s *Service) RenderMarkdown(sessionID string, includeTools bool) (string, error) {
+	detail, err := s.GetDetail(sessionID)
+	if err != nil {
+		return "", err
+	}
+	if len(detail.Messages) == 0 {
+		return "", errors.New("该会话暂无可导出的对话记录。")
+	}
+
+	var b strings.Builder
+	b.WriteString("# ")
+	b.WriteString(detail.Title)
+	b.WriteString("\n\n")
+	if detail.Workspace != "" {
+		b.WriteString("- **Workspace**: ")
+		b.WriteString(detail.Workspace)
+		b.WriteString("\n")
+	}
+	if detail.LastActiveMs > 0 {
+		b.WriteString("- **Last active**: ")
+		b.WriteString(time.UnixMilli(detail.LastActiveMs).Local().Format("2006-01-02 15:04"))
+		b.WriteString("\n")
+	}
+	b.WriteString("- **Session ID**: `")
+	b.WriteString(detail.ID)
+	b.WriteString("`\n\n---\n\n")
+
+	for _, msg := range detail.Messages {
+		if msg.Content == "" && (!includeTools || len(msg.ToolNames) == 0) {
+			continue
+		}
+		if msg.Role == "user" {
+			b.WriteString("## User")
+		} else {
+			b.WriteString("## Assistant")
+			if msg.Model != "" {
+				b.WriteString(" (`")
+				b.WriteString(msg.Model)
+				b.WriteString("`)")
+			}
+		}
+		if msg.TimestampMs > 0 {
+			b.WriteString(" · ")
+			b.WriteString(time.UnixMilli(msg.TimestampMs).Local().Format("2006-01-02 15:04:05"))
+		}
+		b.WriteString("\n\n")
+		if msg.Content != "" {
+			b.WriteString(msg.Content)
+			b.WriteString("\n\n")
+		}
+		if includeTools && len(msg.ToolNames) > 0 {
+			b.WriteString("> Tools used: `")
+			b.WriteString(strings.Join(msg.ToolNames, "`, `"))
+			b.WriteString("`\n\n")
+		}
+		if msg.Bookmarked && msg.Note != "" {
+			b.WriteString("> **Bookmark note**: ")
+			b.WriteString(msg.Note)
+			b.WriteString("\n\n")
+		}
+	}
+
+	return strings.TrimRight(b.String(), "\n") + "\n", nil
+}
+
+// RecycleSessions moves all local files belonging to the given session IDs to the Recycle Bin.
+func (s *Service) RecycleSessions(sessionIDs []string) (*RecycleResult, error) {
+	if len(sessionIDs) == 0 {
+		return nil, errors.New("请先选择要清理的会话。")
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	res := &RecycleResult{
+		RecycledIDs: make([]string, 0, len(sessionIDs)),
+	}
+	seen := make(map[string]struct{}, len(sessionIDs))
+	absDataDir, err := filepath.Abs(s.dataDir)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, rawID := range sessionIDs {
+		id := strings.TrimSpace(rawID)
+		if _, dup := seen[id]; dup {
+			continue
+		}
+		seen[id] = struct{}{}
+		if err := ValidateSessionID(id); err != nil {
+			res.Failed = append(res.Failed, RecycleFailure{ID: id, Error: err.Error()})
+			continue
+		}
+
+		paths := s.sessionArtifactPaths(id)
+		if len(paths) == 0 {
+			delete(s.transcriptCache, id)
+			res.RecycledIDs = append(res.RecycledIDs, id)
+			continue
+		}
+
+		// Verify strict containment under dataDir before invoking the shell recycle op.
+		safePaths := make([]string, 0, len(paths))
+		contained := true
+		for _, p := range paths {
+			absPath, absErr := filepath.Abs(p)
+			if absErr != nil {
+				contained = false
+				break
+			}
+			rel, relErr := filepath.Rel(absDataDir, absPath)
+			if relErr != nil || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
+				contained = false
+				break
+			}
+			safePaths = append(safePaths, absPath)
+		}
+		if !contained {
+			res.Failed = append(res.Failed, RecycleFailure{ID: id, Error: "unsafe session path"})
+			continue
+		}
+
+		sizeBefore, _ := s.sessionSizeAndMtime(id)
+		if err := s.recycleFn(safePaths); err != nil {
+			res.Failed = append(res.Failed, RecycleFailure{ID: id, Error: err.Error()})
+			continue
+		}
+		delete(s.transcriptCache, id)
+		res.RecycledIDs = append(res.RecycledIDs, id)
+		res.FreedBytes += sizeBefore
+	}
+
+	s.lastMetaScan = time.Time{}
+	return res, nil
+}
