@@ -53,6 +53,7 @@
     "开启": "On",
     "关闭": "Off",
     " · 思考强度滑块": " · Thinking effort slider: ",
+    " · 悬浮状态条": " · Floating status bar: ",
     " · 压缩防遗忘：": " · Post-compact memory aid: ",
     " · 强制退出": " · Force quit",
     "[完成] 已应用 ": "[Done] Applied ",
@@ -211,7 +212,9 @@
   var elLocaleNote = document.getElementById('localeNote');
   var elSessionMetrics = document.getElementById('sessionMetrics');
   var elEffortSlider = document.getElementById('effortSlider');
+  var elFloatingHud = document.getElementById('floatingHud');
   var elEffortSliderDetail = document.getElementById('effortSliderDetail');
+  var elFloatingHudDetail = document.getElementById('floatingHudDetail');
   var elSessionMetricsDetail = document.getElementById('sessionMetricsDetail');
   var elCompactRehydrate = document.getElementById('compactRehydrate');
   var elCompactRehydrateDetail = document.getElementById('compactRehydrateDetail');
@@ -425,7 +428,7 @@
   }
 
   function isCustomized(st) {
-    return !!(st && (st.AccountModels || st.SessionMetrics || st.EffortSlider || st.CurrentLanguage && st.CurrentLanguage !== 'en'));
+    return !!(st && (st.AccountModels || st.SessionMetrics || st.EffortSlider || st.FloatingHud || st.CurrentLanguage && st.CurrentLanguage !== 'en'));
   }
 
   function setStatus(st, selectInstalled) {
@@ -436,6 +439,7 @@
       selectedLocale = st.CurrentLanguage;
       elSessionMetrics.checked = Boolean(st.SessionMetrics);
       elEffortSlider.checked = Boolean(st.EffortSlider);
+      elFloatingHud.checked = Boolean(st.FloatingHud);
     }
     if (!compactRehydrateBusy) {
       elCompactRehydrate.checked = Boolean(st.CompactRehydrate);
@@ -527,12 +531,12 @@
     var pending = languageChanged && locales.find(function (loc) { return loc.code === selectedLocale; });
     const installed = pending && locales.find(loc => loc.code === currentStatus.CurrentLanguage);
     elPendingLanguage.textContent = pending ? (installed?.name || currentStatus.LocaleName || currentStatus.CurrentLanguage) + ' → ' + pending.name : '';
-    elEffortSlider.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
+    elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     elCompactRehydrate.disabled = isOperating || compactRehydrateBusy || !backend()?.SetCompactRehydrate;
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
-      elEffortSliderDetail.textContent = elSessionMetricsDetail.textContent = '';
-      elEffortSliderDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
+      elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
+      elEffortSliderDetail.dataset.state = elFloatingHudDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
       elActionHint.textContent = '';
       elNavGeneralDot.classList.add('hidden');
       elNavFeaturesDot.classList.add('hidden');
@@ -544,11 +548,12 @@
     }
     var metricsChanged = Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked;
     var sliderChanged = Boolean(currentStatus.EffortSlider) !== elEffortSlider.checked;
-    var hasChanges = languageChanged || metricsChanged || sliderChanged;
+    var hudChanged = Boolean(currentStatus.FloatingHud) !== elFloatingHud.checked;
+    var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged;
     var canReapply = !hasChanges && isCustomized(currentStatus);
 
     elNavGeneralDot.classList.toggle('hidden', !languageChanged);
-    elNavFeaturesDot.classList.toggle('hidden', !(metricsChanged || sliderChanged));
+    elNavFeaturesDot.classList.toggle('hidden', !(metricsChanged || sliderChanged || hudChanged));
 
     if (hasChanges) {
       elStatusPill.className = 'status-pill pending';
@@ -573,6 +578,10 @@
       ? (elEffortSlider.checked ? t('应用后开启') : t('应用后关闭'))
       : '';
     elEffortSliderDetail.dataset.state = sliderChanged ? 'pending' : '';
+    elFloatingHudDetail.textContent = hudChanged
+      ? (elFloatingHud.checked ? t('应用后开启') : t('应用后关闭'))
+      : '';
+    elFloatingHudDetail.dataset.state = hudChanged ? 'pending' : '';
     elSessionMetricsDetail.textContent = metricsChanged
       ? (elSessionMetrics.checked ? t('应用后开启') : t('应用后关闭'))
       : '';
@@ -640,11 +649,12 @@
 
     var metrics = elSessionMetrics.checked;
     var slider = elEffortSlider.checked;
-    if (code === 'en' && !metrics && !slider && !currentStatus.AccountModels) {
+    var hud = elFloatingHud.checked;
+    if (code === 'en' && !metrics && !slider && !hud && !currentStatus.AccountModels) {
       doRestore(false);
       return;
     }
-    runApply(app, code, metrics, slider, false);
+    runApply(app, code, metrics, slider, hud, false);
   }
 
   function showOperationError(title, err, retry, maskedDetail) {
@@ -659,20 +669,21 @@
     showMessage(title, maskedDetail ?? msg, true);
   }
 
-  async function runApply(app, code, metrics, slider, force) {
+  async function runApply(app, code, metrics, slider, hud, force) {
     setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
     appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
-      t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
+      t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
+      t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
 
     let result, failure;
     try {
-      result = await app.ApplyCustomization(code, metrics, slider, true, force);
+      result = await app.ApplyCustomization(code, metrics, slider, hud, true, force);
       appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
     } catch (err) {
       failure = err;
     }
     await refreshStatus().finally(() => setOperatingState(false));
-    if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, true));
+    if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, hud, true));
     else if (!result?.Relaunched) showMessage(t('已应用'), t('请手动打开 Antigravity。'));
   }
 
@@ -690,6 +701,7 @@
       selectedLocale = 'en';
       elSessionMetrics.checked = false;
       elEffortSlider.checked = false;
+      elFloatingHud.checked = false;
       appendLog('restore-complete', t('[完成] 已还原为官方英文'));
     } catch (err) {
       failure = err;
@@ -746,6 +758,7 @@
     selectedLocale = currentStatus.CurrentLanguage;
     elSessionMetrics.checked = Boolean(currentStatus.SessionMetrics);
     elEffortSlider.checked = Boolean(currentStatus.EffortSlider);
+    elFloatingHud.checked = Boolean(currentStatus.FloatingHud);
     renderChips();
   });
   elNavGeneral.addEventListener('click', function () { switchView('general'); });
@@ -786,6 +799,7 @@
   });
   elSessionMetrics.addEventListener('change', renderPrimaryLabel);
   elEffortSlider.addEventListener('change', renderPrimaryLabel);
+  elFloatingHud.addEventListener('change', renderPrimaryLabel);
   elCompactRehydrate.addEventListener('change', async function () {
     var app = backend();
     if (!app?.SetCompactRehydrate || compactRehydrateBusy) return;

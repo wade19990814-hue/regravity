@@ -50,6 +50,9 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	if opts.EffortSlider != nil {
 		features.effortSlider = *opts.EffortSlider
 	}
+	if opts.FloatingHud != nil {
+		features.floatingHud = *opts.FloatingHud
+	}
 	if opts.AccountModels != nil {
 		features.accountModels = *opts.AccountModels
 	}
@@ -85,6 +88,11 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 	if features.sessionMetrics {
 		if err := s.store.addSessionMetrics(&patch, locale); err != nil {
+			return nil, err
+		}
+	}
+	if features.floatingHud {
+		if err := s.store.addFloatingHud(&patch, locale); err != nil {
 			return nil, err
 		}
 	}

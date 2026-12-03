@@ -28,6 +28,7 @@ verify(async () => {
   byId('localeChips').querySelectorAll('button')[1].click();
   byId('sessionMetrics').click();
   byId('effortSlider').click();
+  byId('floatingHud').click();
   byId('compactRehydrate').click();
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
@@ -57,6 +58,7 @@ verify(async () => {
       for (const [id, key] of [
         ['sessionMetrics', 'Session metrics'],
         ['effortSlider', 'Thinking effort slider'],
+        ['floatingHud', 'Floating status bar'],
         ['compactRehydrate', 'Post-compact memory aid'],
       ]) {
         const control = byId(id);

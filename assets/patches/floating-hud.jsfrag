@@ -1,0 +1,723 @@
+(function installFloatingHud() {
+    let utils;
+    let languageServer;
+    let hubWindows;
+    let electron;
+    let fs;
+    let path;
+    try {
+        utils = require('./utils');
+        languageServer = require('./languageServer');
+        hubWindows = require('./hubWindows');
+        electron = require('electron');
+        fs = require('node:fs');
+        path = require('node:path');
+    } catch {
+        return;
+    }
+
+    const {
+        getLocalHubWindows,
+        getLastFocusedLocalHubWindow,
+        getHubWebContents,
+        loadHubWindowUrl,
+    } = utils ?? {};
+    const { getLsBaseUrl, getLsCsrfToken } = languageServer ?? {};
+    const { registerAuxWindow } = hubWindows ?? {};
+    const { app, BrowserWindow, BaseWindow, screen, nativeTheme } = electron ?? {};
+
+    if (
+        typeof getLocalHubWindows !== 'function' ||
+        typeof getLastFocusedLocalHubWindow !== 'function' ||
+        typeof getHubWebContents !== 'function' ||
+        typeof loadHubWindowUrl !== 'function' ||
+        typeof getLsBaseUrl !== 'function' ||
+        typeof getLsCsrfToken !== 'function' ||
+        typeof registerAuxWindow !== 'function' ||
+        !app ||
+        typeof BrowserWindow !== 'function'
+    ) {
+        return;
+    }
+
+    const labels = HUD_LABELS_PLACEHOLDER;
+    const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+    const routePattern = /\/c\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:[/?#]|$)/i;
+    const openUrlPattern = /^\/open\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
+    const HUD_WIDTH = 280;
+    const POLL_INTERVAL_MS = 3000;
+    const RPC_TIMEOUT_MS = 2500;
+    const VISIBILITY_INTERVAL_MS = 500;
+    const SHOW_DEBOUNCE_MS = 600;
+    const FINISHED_TTL_MS = 30 * 60 * 1000;
+    const MAX_VISIBLE_ROWS = 5;
+    const ROW_HEIGHT = 30;
+    const HEADER_HEIGHT = 20;
+    const OVERFLOW_HEIGHT = 20;
+    const PANEL_PADDING_Y = 12;
+    const STATE_PRIORITY = { waiting: 0, error: 1, running: 2, done: 3 };
+
+    let hud = null;
+    let hudReady = false;
+    let dismissed = false;
+    let started = false;
+    let polling = false;
+    let pollTimer = null;
+    let visibilityTimer = null;
+    let showPendingSince = 0;
+    let lastRenderedJson = '';
+    let currentPos = null;
+    let ignoreMoved = false;
+    let sessionState = {
+        initialized: false,
+        active: new Map(),
+        finished: new Map(),
+    };
+    let currentRows = [];
+
+    function cleanText(value) {
+        return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+    }
+
+    function extractWorkspaceName(entry) {
+        const list = Array.isArray(entry?.workspaces) ? entry.workspaces : [];
+        for (const ws of list) {
+            const raw = cleanText(ws?.workspaceFolderAbsoluteUri) || cleanText(ws?.gitRootAbsoluteUri);
+            if (!raw) continue;
+            try {
+                const parsed = new URL(raw);
+                const pathname = decodeURIComponent(parsed.pathname || '').replace(/[\\/]+$/, '');
+                const base = pathname.split(/[\\/]/).filter(Boolean).pop();
+                if (base) return base;
+            } catch {
+                const trimmed = raw.replace(/[\\/]+$/, '');
+                const base = trimmed.split(/[\\/]/).filter(Boolean).pop();
+                if (base) return base;
+            }
+        }
+        return '';
+    }
+
+    function parseModifiedMs(raw) {
+        if (typeof raw !== 'string' || !raw.trim()) return 0;
+        const ms = Date.parse(raw);
+        return Number.isFinite(ms) ? ms : 0;
+    }
+
+    function classifySessions(summaries, previous, now = Date.now()) {
+        const prevInitialized = Boolean(previous?.initialized);
+        const prevActive = previous?.active instanceof Map ? previous.active : new Map();
+        const prevFinished = previous?.finished instanceof Map ? previous.finished : new Map();
+
+        const nextActive = new Map();
+        const nextFinished = new Map();
+        const rows = [];
+
+        const entries = summaries && typeof summaries === 'object' ? Object.entries(summaries) : [];
+        const byId = new Map();
+        for (const [rawId, entry] of entries) {
+            if (typeof rawId !== 'string' || !idPattern.test(rawId) || !entry || typeof entry !== 'object') continue;
+            byId.set(rawId.toLowerCase(), entry);
+        }
+
+        for (const [id, entry] of byId.entries()) {
+            if (entry?.annotations?.archived === true) continue;
+            const title = cleanText(entry?.annotations?.title) || cleanText(entry?.summary) || labels.untitled;
+            const workspace = extractWorkspaceName(entry);
+            const lastModifiedMs = parseModifiedMs(entry?.lastModifiedTime);
+
+            const waiting = Array.isArray(entry?.waitingSteps) && entry.waitingSteps.length > 0;
+            const status = typeof entry?.status === 'string' ? entry.status : '';
+            const running = !waiting && (
+                status === 'CASCADE_RUN_STATUS_RUNNING' ||
+                status === 'CASCADE_RUN_STATUS_BUSY' ||
+                status === 'CASCADE_RUN_STATUS_CANCELING' ||
+                entry?.notFullyIdle === true ||
+                entry?.hasRunningSubagents === true
+            );
+
+            if (waiting || running) {
+                const state = waiting ? 'waiting' : 'running';
+                nextActive.set(id, state);
+                rows.push({ id, state, title, workspace, lastModifiedMs });
+                continue;
+            }
+
+            if (prevInitialized && prevActive.has(id)) {
+                const state = entry?.latestExecutorTerminationReason === 'EXECUTOR_TERMINATION_REASON_ERROR'
+                    ? 'error'
+                    : 'done';
+                const item = { id, state, title, workspace, lastModifiedMs, finishedAt: now };
+                nextFinished.set(id, item);
+            }
+        }
+
+        for (const [id, item] of prevFinished.entries()) {
+            if (nextActive.has(id) || nextFinished.has(id)) continue;
+            if (!item || now - item.finishedAt >= FINISHED_TTL_MS) continue;
+            const entry = byId.get(id);
+            if (entry?.annotations?.archived === true) continue;
+            const updated = entry
+                ? {
+                    ...item,
+                    title: cleanText(entry?.annotations?.title) || cleanText(entry?.summary) || item.title,
+                    workspace: extractWorkspaceName(entry) || item.workspace,
+                    lastModifiedMs: parseModifiedMs(entry?.lastModifiedTime) || item.lastModifiedMs,
+                }
+                : item;
+            nextFinished.set(id, updated);
+        }
+
+        for (const item of nextFinished.values()) {
+            rows.push({
+                id: item.id,
+                state: item.state,
+                title: item.title,
+                workspace: item.workspace,
+                lastModifiedMs: item.lastModifiedMs,
+            });
+        }
+
+        rows.sort((a, b) => {
+            const pDiff = (STATE_PRIORITY[a.state] ?? 9) - (STATE_PRIORITY[b.state] ?? 9);
+            if (pDiff !== 0) return pDiff;
+            return (b.lastModifiedMs || 0) - (a.lastModifiedMs || 0);
+        });
+
+        return {
+            rows,
+            nextState: {
+                initialized: true,
+                active: nextActive,
+                finished: nextFinished,
+            },
+        };
+    }
+
+    function computeHudHeight(visibleCount, extraCount) {
+        return PANEL_PADDING_Y + HEADER_HEIGHT + visibleCount * ROW_HEIGHT + (extraCount > 0 ? OVERFLOW_HEIGHT : 0);
+    }
+
+    function getPositionFile() {
+        return path.join(app.getPath('userData'), 'regravity-floating-hud.json');
+    }
+
+    function isPositionOnDisplays(x, y, width, height) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+        try {
+            const displays = screen?.getAllDisplays?.();
+            if (!Array.isArray(displays) || displays.length === 0) return true;
+            const cx = x + Math.floor(width / 2);
+            const cy = y + Math.floor(height / 2);
+            return displays.some((display) => {
+                const wa = display?.workArea;
+                if (!wa) return false;
+                return cx >= wa.x && cx < wa.x + wa.width && cy >= wa.y && cy < wa.y + wa.height;
+            });
+        } catch {
+            return true;
+        }
+    }
+
+    function getDefaultPosition(width) {
+        try {
+            const wa = screen?.getPrimaryDisplay?.()?.workArea;
+            if (wa && Number.isFinite(wa.x) && Number.isFinite(wa.y) && Number.isFinite(wa.width)) {
+                return {
+                    x: Math.round(wa.x + wa.width - width - 16),
+                    y: Math.round(wa.y + 16),
+                };
+            }
+        } catch {}
+        return { x: 16, y: 16 };
+    }
+
+    function loadSavedPosition(width, height) {
+        try {
+            const raw = fs.readFileSync(getPositionFile(), 'utf8');
+            const parsed = JSON.parse(raw);
+            if (isPositionOnDisplays(parsed?.x, parsed?.y, width, height)) {
+                return { x: Math.round(parsed.x), y: Math.round(parsed.y) };
+            }
+        } catch {}
+        return getDefaultPosition(width);
+    }
+
+    function savePosition(x, y) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        try {
+            const target = getPositionFile();
+            const staged = target + '.tmp';
+            fs.writeFileSync(staged, JSON.stringify({ x: Math.round(x), y: Math.round(y) }), { mode: 0o600 });
+            fs.renameSync(staged, target);
+        } catch {}
+    }
+
+    function buildHtml() {
+        const lang = typeof labels.language === 'string' && labels.language ? labels.language : 'en';
+        const dir = labels.dir === 'rtl' ? 'rtl' : 'ltr';
+        const stateLabels = JSON.stringify({
+            running: labels.running || 'Running',
+            waiting: labels.waiting || 'Needs approval',
+            done: labels.done || 'Done',
+            error: labels.error || 'Error',
+        });
+        const hideTitle = JSON.stringify(labels.hide || 'Hide until restart');
+        return `<!DOCTYPE html>
+<html lang="${lang}" dir="${dir}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; user-select: none; }
+  .panel {
+    width: 100%; height: 100%; padding: 6px 8px; border-radius: 12px;
+    -webkit-app-region: drag;
+    background: rgba(24, 24, 28, 0.88); color: #f4f4f6;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    display: flex; flex-direction: column;
+  }
+  .panel.light {
+    background: rgba(250, 250, 252, 0.92); color: #18181b;
+    border-color: rgba(0, 0, 0, 0.12);
+  }
+  .top {
+    height: 20px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4px 2px; font-size: 10px; opacity: 0.72;
+  }
+  .grip { letter-spacing: 2px; font-weight: 700; }
+  .close {
+    -webkit-app-region: no-drag; text-decoration: none; color: inherit;
+    width: 18px; height: 18px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; line-height: 1; opacity: 0.75;
+  }
+  .close:hover { background: rgba(128, 128, 128, 0.25); opacity: 1; }
+  .list { display: flex; flex-direction: column; }
+  .row {
+    -webkit-app-region: no-drag; text-decoration: none; color: inherit;
+    height: 30px; padding: 0 6px; border-radius: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .row:hover { background: rgba(128, 128, 128, 0.18); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot.running { background: #3b82f6; }
+  .dot.waiting { background: #f59e0b; }
+  .dot.done { background: #10b981; }
+  .dot.error { background: #ef4444; }
+  .badge { font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .badge.running { color: #60a5fa; }
+  .badge.waiting { color: #fbbf24; }
+  .badge.done { color: #34d399; }
+  .badge.error { color: #f87171; }
+  .panel.light .badge.running { color: #2563eb; }
+  .panel.light .badge.waiting { color: #d97706; }
+  .panel.light .badge.done { color: #059669; }
+  .panel.light .badge.error { color: #dc2626; }
+  .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .ws { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; opacity: 0.6; flex-shrink: 0; }
+  .more { height: 20px; line-height: 20px; padding: 0 6px; font-size: 11px; opacity: 0.65; }
+</style>
+</head>
+<body>
+<div class="panel" id="panel">
+  <div class="top">
+    <span class="grip">::</span>
+    <a class="close" id="closeBtn" href="https://regravity.invalid/hide">×</a>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="more" id="more" hidden></div>
+</div>
+<script>
+(() => {
+  const STATE_LABELS = ${stateLabels};
+  const closeBtn = document.getElementById('closeBtn');
+  closeBtn.title = ${hideTitle};
+  const panel = document.getElementById('panel');
+  const list = document.getElementById('list');
+  const more = document.getElementById('more');
+  window.agHudRender = (payload) => {
+    panel.classList.toggle('light', !payload?.dark);
+    list.textContent = '';
+    const rows = Array.isArray(payload?.rows) ? payload.rows : [];
+    for (const row of rows) {
+      const a = document.createElement('a');
+      a.className = 'row';
+      a.href = 'https://regravity.invalid/open/' + row.id;
+      const dot = document.createElement('span');
+      dot.className = 'dot ' + row.state;
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + row.state;
+      badge.textContent = STATE_LABELS[row.state] || row.state;
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = row.title || '';
+      a.append(dot, badge, title);
+      if (row.workspace) {
+        const ws = document.createElement('span');
+        ws.className = 'ws';
+        ws.textContent = row.workspace;
+        a.append(ws);
+      }
+      list.append(a);
+    }
+    if (payload?.moreText) {
+      more.textContent = payload.moreText;
+      more.hidden = false;
+    } else {
+      more.textContent = '';
+      more.hidden = true;
+    }
+  };
+})();
+</script>
+</body>
+</html>`;
+    }
+
+    function getFocusedAppWindow() {
+        try {
+            const focused = (typeof BaseWindow?.getFocusedWindow === 'function' ? BaseWindow.getFocusedWindow() : null)
+                ?? (typeof BrowserWindow?.getFocusedWindow === 'function' ? BrowserWindow.getFocusedWindow() : null);
+            if (!focused || focused.isDestroyed?.() || focused === hud) return null;
+            return focused;
+        } catch {
+            return null;
+        }
+    }
+
+    function clearViewedFinished(focusedWin) {
+        if (!focusedWin || sessionState.finished.size === 0) return false;
+        try {
+            const wc = getHubWebContents(focusedWin);
+            const rawUrl = wc?.getURL?.();
+            if (!rawUrl) return false;
+            const pathname = new URL(rawUrl).pathname;
+            const match = routePattern.exec(pathname);
+            if (!match) return false;
+            const id = match[1].toLowerCase();
+            if (!sessionState.finished.has(id)) return false;
+            sessionState.finished.delete(id);
+            currentRows = currentRows.filter((row) => row.id !== id);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function buildRenderPayload() {
+        const visibleRows = currentRows.slice(0, MAX_VISIBLE_ROWS);
+        const extraCount = Math.max(0, currentRows.length - visibleRows.length);
+        const moreText = extraCount > 0
+            ? String(labels.more || '+{n} more').replace('{n}', String(extraCount))
+            : '';
+        return {
+            dark: nativeTheme?.shouldUseDarkColors !== false,
+            rows: visibleRows.map((row) => ({
+                id: row.id,
+                state: row.state,
+                title: row.title,
+                workspace: row.workspace,
+            })),
+            moreText,
+            height: computeHudHeight(visibleRows.length, extraCount),
+        };
+    }
+
+    function pushRender(force = false) {
+        if (!hud || hud.isDestroyed?.() || !hudReady) return;
+        const payload = buildRenderPayload();
+        const encoded = JSON.stringify(payload);
+        if (!force && encoded === lastRenderedJson) return;
+        lastRenderedJson = encoded;
+        try {
+            const pos = currentPos ?? (typeof hud.getBounds === 'function' ? hud.getBounds() : getDefaultPosition(HUD_WIDTH));
+            ignoreMoved = true;
+            hud.setBounds?.({
+                x: Math.round(pos.x),
+                y: Math.round(pos.y),
+                width: HUD_WIDTH,
+                height: payload.height,
+            });
+        } catch {
+        } finally {
+            ignoreMoved = false;
+        }
+        try {
+            Promise.resolve(
+                hud.webContents?.executeJavaScript?.('window.agHudRender?.(' + encoded + ')'),
+            ).catch(() => {});
+        } catch {}
+    }
+
+    function openConversation(id) {
+        try {
+            if (sessionState.finished.has(id)) {
+                sessionState.finished.delete(id);
+                currentRows = currentRows.filter((row) => row.id !== id);
+            }
+            const win = getLastFocusedLocalHubWindow?.() ?? getLocalHubWindows?.()[0];
+            if (!win || win.isDestroyed?.()) return;
+            if (win.isMinimized?.()) win.restore?.();
+            win.show?.();
+            win.focus?.();
+            app.focus?.({ steal: true });
+
+            const wc = getHubWebContents(win);
+            if (!wc || wc.isDestroyed?.()) return;
+            const targetPath = '/c/' + id;
+            let currentUrl = null;
+            try {
+                currentUrl = new URL(wc.getURL());
+            } catch {}
+            if (currentUrl && new RegExp('/c/' + id + '(?:[/?#]|$)', 'i').test(currentUrl.pathname)) {
+                syncVisibility();
+                return;
+            }
+            const navScript = '(() => { try { history.pushState(null, "", ' +
+                JSON.stringify(targetPath) +
+                '); window.dispatchEvent(new PopStateEvent("popstate", { state: null })); } catch {} })()';
+            try {
+                Promise.resolve(wc.executeJavaScript(navScript)).catch(() => {});
+            } catch {}
+            setTimeout(() => {
+                try {
+                    if (win.isDestroyed?.() || wc.isDestroyed?.()) return;
+                    const after = new URL(wc.getURL());
+                    if (!after.pathname.toLowerCase().includes(id)) {
+                        const baseOrigin = currentUrl?.origin ?? after.origin;
+                        if (baseOrigin) loadHubWindowUrl(win, baseOrigin + targetPath);
+                    }
+                } catch {}
+            }, 800);
+        } catch {
+        } finally {
+            syncVisibility();
+        }
+    }
+
+    function handleHudNavigate(event, targetUrl) {
+        try {
+            event?.preventDefault?.();
+            const parsed = new URL(targetUrl);
+            if (parsed.protocol !== 'https:' || parsed.hostname !== 'regravity.invalid') return;
+            if (parsed.pathname === '/hide') {
+                dismissed = true;
+                showPendingSince = 0;
+                if (hud && !hud.isDestroyed?.()) hud.hide?.();
+                return;
+            }
+            const openMatch = openUrlPattern.exec(parsed.pathname);
+            if (openMatch) {
+                openConversation(openMatch[1].toLowerCase());
+            }
+        } catch {}
+    }
+
+    function destroyHud() {
+        showPendingSince = 0;
+        hudReady = false;
+        lastRenderedJson = '';
+        if (!hud) return;
+        const target = hud;
+        hud = null;
+        try {
+            if (!target.isDestroyed?.()) target.destroy?.();
+        } catch {}
+    }
+
+    function ensureHudWindow() {
+        if (hud && !hud.isDestroyed?.()) return hud;
+        const payload = buildRenderPayload();
+        const pos = currentPos ?? loadSavedPosition(HUD_WIDTH, payload.height);
+        currentPos = pos;
+        hudReady = false;
+        lastRenderedJson = '';
+
+        const win = new BrowserWindow({
+            x: pos.x,
+            y: pos.y,
+            width: HUD_WIDTH,
+            height: payload.height,
+            frame: false,
+            transparent: true,
+            resizable: false,
+            focusable: false,
+            skipTaskbar: true,
+            alwaysOnTop: true,
+            show: false,
+            hasShadow: false,
+            webPreferences: {
+                partition: 'regravity-hud',
+                sandbox: true,
+                contextIsolation: true,
+                nodeIntegration: false,
+                backgroundThrottling: false,
+            },
+        });
+        registerAuxWindow(win);
+        hud = win;
+        try {
+            win.setAlwaysOnTop?.(true, 'floating');
+        } catch {}
+        try {
+            win.webContents?.setWindowOpenHandler?.(() => ({ action: 'deny' }));
+            win.webContents?.on?.('will-navigate', handleHudNavigate);
+            win.webContents?.once?.('did-finish-load', () => {
+                if (hud !== win || win.isDestroyed?.()) return;
+                hudReady = true;
+                pushRender(true);
+            });
+            win.on?.('moved', () => {
+                if (ignoreMoved || hud !== win || win.isDestroyed?.()) return;
+                try {
+                    const b = win.getBounds?.();
+                    if (b && Number.isFinite(b.x) && Number.isFinite(b.y)) {
+                        currentPos = { x: Math.round(b.x), y: Math.round(b.y) };
+                        savePosition(currentPos.x, currentPos.y);
+                    }
+                } catch {}
+            });
+            win.on?.('closed', () => {
+                if (hud === win) {
+                    hud = null;
+                    hudReady = false;
+                    lastRenderedJson = '';
+                }
+            });
+            win.loadURL?.('data:text/html;charset=utf-8,' + encodeURIComponent(buildHtml()));
+        } catch {}
+        return win;
+    }
+
+    function syncVisibility() {
+        try {
+            const localHubs = getLocalHubWindows();
+            if (!Array.isArray(localHubs) || localHubs.length === 0) {
+                destroyHud();
+                return;
+            }
+            const focusedApp = getFocusedAppWindow();
+            if (focusedApp && clearViewedFinished(focusedApp)) {
+                pushRender();
+            }
+            const shouldShow = !dismissed && currentRows.length > 0 && !focusedApp;
+            if (!shouldShow) {
+                showPendingSince = 0;
+                if (hud && !hud.isDestroyed?.() && hud.isVisible?.()) {
+                    hud.hide?.();
+                }
+                return;
+            }
+            const now = Date.now();
+            if (!showPendingSince) showPendingSince = now;
+            if (now - showPendingSince < SHOW_DEBOUNCE_MS) return;
+            const win = ensureHudWindow();
+            pushRender();
+            if (win && !win.isDestroyed?.() && !win.isVisible?.()) {
+                win.showInactive?.();
+            }
+        } catch {}
+    }
+
+    function resolveLsConnection() {
+        try {
+            const base = new URL(getLsBaseUrl());
+            if (base.protocol !== 'https:' || base.hostname !== '127.0.0.1') return null;
+            const token = getLsCsrfToken();
+            if (!token) return null;
+            const localHubs = getLocalHubWindows();
+            if (!Array.isArray(localHubs) || localHubs.length === 0) return null;
+            for (const win of localHubs) {
+                const wc = getHubWebContents(win);
+                if (wc && !wc.isDestroyed?.() && wc.session?.fetch) {
+                    return { session: wc.session, origin: base.origin, token };
+                }
+            }
+            return null;
+        } catch {
+            return null;
+        }
+    }
+
+    async function fetchTrajectories(conn) {
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => { try { controller.abort(); } catch {} }, RPC_TIMEOUT_MS) : null;
+        try {
+            const init = {
+                method: 'POST',
+                redirect: 'error',
+                headers: {
+                    'content-type': 'application/json',
+                    'connect-protocol-version': '1',
+                    'x-codeium-csrf-token': conn.token,
+                },
+                body: JSON.stringify({ excludeSubtrajectories: true }),
+            };
+            if (controller) init.signal = controller.signal;
+            else if (typeof AbortSignal?.timeout === 'function') init.signal = AbortSignal.timeout(RPC_TIMEOUT_MS);
+            const response = await conn.session.fetch(
+                conn.origin + '/exa.language_server_pb.LanguageServerService/GetAllCascadeTrajectories',
+                init,
+            );
+            if (!response?.ok) return null;
+            return await response.json();
+        } catch {
+            return null;
+        } finally {
+            if (timer !== null) clearTimeout(timer);
+        }
+    }
+
+    async function pollOnce() {
+        if (polling) return;
+        polling = true;
+        try {
+            const conn = resolveLsConnection();
+            if (!conn) return;
+            const payload = await fetchTrajectories(conn);
+            if (!payload || typeof payload !== 'object') return;
+            const result = classifySessions(payload.trajectorySummaries, sessionState, Date.now());
+            sessionState = result.nextState;
+            currentRows = result.rows;
+            const focusedApp = getFocusedAppWindow();
+            if (focusedApp) clearViewedFinished(focusedApp);
+            pushRender();
+            syncVisibility();
+        } catch {
+        } finally {
+            polling = false;
+        }
+    }
+
+    function start() {
+        if (started) return;
+        started = true;
+        try {
+            app.on?.('before-quit', () => {
+                if (pollTimer !== null) {
+                    clearInterval(pollTimer);
+                    pollTimer = null;
+                }
+                if (visibilityTimer !== null) {
+                    clearInterval(visibilityTimer);
+                    visibilityTimer = null;
+                }
+                destroyHud();
+            });
+            pollTimer = setInterval(() => { void pollOnce(); }, POLL_INTERVAL_MS);
+            visibilityTimer = setInterval(syncVisibility, VISIBILITY_INTERVAL_MS);
+            void pollOnce();
+        } catch {}
+    }
+
+    try {
+        if (typeof app.whenReady === 'function') {
+            Promise.resolve(app.whenReady()).then(start).catch(() => {});
+        } else {
+            start();
+        }
+    } catch {}
+})();

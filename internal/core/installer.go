@@ -67,6 +67,7 @@ type archiveFeatures struct {
 	accountModels  bool
 	sessionMetrics bool
 	effortSlider   bool
+	floatingHud    bool
 }
 
 type archiveState struct {
@@ -109,6 +110,7 @@ func readArchiveLocale(arc *Archive, file *os.File) (code, name string, features
 	features.sessionMetrics = bytes.Contains(preload, []byte(sessionMetricsMarker)) ||
 		bytes.Contains(preload, []byte(legacySessionMetricsMarker))
 	features.effortSlider = bytes.Contains(preload, []byte(effortSliderMarker))
+	features.floatingHud = bytes.Contains(preload, []byte(floatingHudMarker))
 	m := archiveLocaleRe.FindSubmatch(preload)
 	if m == nil {
 		if features != (archiveFeatures{}) {
@@ -186,6 +188,7 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 		AccountModelsSupported:  checkAccountModelsSupport(p, installed, backupState),
 		SessionMetrics:          installed.features.sessionMetrics,
 		EffortSlider:            installed.features.effortSlider,
+		FloatingHud:             installed.features.floatingHud,
 		CompactRehydrate:        rehydrateEnabled,
 		CompactRehydrateRuntime: rehydrateRuntime,
 		HasCleanBackup:          backupState == cleanBackupValid,
