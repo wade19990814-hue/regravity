@@ -1157,16 +1157,16 @@
             try {
                 currentUrl = new URL(wc.getURL());
             } catch {}
-            if (currentUrl && new RegExp('/c/' + id + '(?:[/?#]|$)', 'i').test(currentUrl.pathname)) {
-                syncVisibility();
-                return;
-            }
-            const beforePathname = currentUrl?.pathname ?? '';
             const seq = ++openSeq;
             if (openFallbackTimer !== null) {
                 clearTimeout(openFallbackTimer);
                 openFallbackTimer = null;
             }
+            if (currentUrl && new RegExp('/c/' + id + '(?:[/?#]|$)', 'i').test(currentUrl.pathname)) {
+                syncVisibility();
+                return;
+            }
+            const beforePathname = currentUrl?.pathname ?? '';
             const navScript = '(() => { try { history.pushState(null, "", ' +
                 JSON.stringify(targetPath) +
                 '); window.dispatchEvent(new PopStateEvent("popstate", { state: null })); } catch {} })()';
