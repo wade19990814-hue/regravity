@@ -19,6 +19,7 @@ var patchMarkers = []string{
 	sessionMetricsMarker,
 	legacySessionMetricsMarker,
 	effortSliderMarker,
+	floatingHudMarker,
 	models.Marker,
 }
 

@@ -35,6 +35,7 @@ type Status struct {
 	AccountModelsSupported  bool
 	SessionMetrics          bool
 	EffortSlider            bool
+	FloatingHud             bool
 	CompactRehydrate        bool
 	CompactRehydrateRuntime string
 	HasCleanBackup          bool

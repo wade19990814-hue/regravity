@@ -134,6 +134,7 @@ export namespace core {
 	    AccountModelsSupported: boolean;
 	    SessionMetrics: boolean;
 	    EffortSlider: boolean;
+	    FloatingHud: boolean;
 	    CompactRehydrate: boolean;
 	    CompactRehydrateRuntime: string;
 	    HasCleanBackup: boolean;
@@ -159,6 +160,7 @@ export namespace core {
 	        this.AccountModelsSupported = source["AccountModelsSupported"];
 	        this.SessionMetrics = source["SessionMetrics"];
 	        this.EffortSlider = source["EffortSlider"];
+	        this.FloatingHud = source["FloatingHud"];
 	        this.CompactRehydrate = source["CompactRehydrate"];
 	        this.CompactRehydrateRuntime = source["CompactRehydrateRuntime"];
 	        this.HasCleanBackup = source["HasCleanBackup"];

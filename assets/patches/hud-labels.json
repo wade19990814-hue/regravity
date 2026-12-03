@@ -1,0 +1,173 @@
+{
+  "en": {
+    "running": "Running",
+    "waiting": "Needs approval",
+    "done": "Done",
+    "error": "Error",
+    "untitled": "Untitled conversation",
+    "more": "+{n} more",
+    "hide": "Hide until restart"
+  },
+  "zh-CN": {
+    "running": "运行中",
+    "waiting": "等待确认",
+    "done": "已完成",
+    "error": "出错",
+    "untitled": "未命名会话",
+    "more": "另有 {n} 个",
+    "hide": "隐藏至重启"
+  },
+  "zh-Hant": {
+    "running": "執行中",
+    "waiting": "等待確認",
+    "done": "已完成",
+    "error": "發生錯誤",
+    "untitled": "未命名對話",
+    "more": "另有 {n} 個",
+    "hide": "隱藏至重啟"
+  },
+  "ja": {
+    "running": "実行中",
+    "waiting": "承認待ち",
+    "done": "完了",
+    "error": "エラー",
+    "untitled": "無題の会話",
+    "more": "ほか {n} 件",
+    "hide": "再起動まで非表示"
+  },
+  "ko": {
+    "running": "실행 중",
+    "waiting": "확인 대기",
+    "done": "완료",
+    "error": "오류",
+    "untitled": "제목 없는 대화",
+    "more": "외 {n}개",
+    "hide": "재시작할 때까지 숨기기"
+  },
+  "de": {
+    "running": "Läuft",
+    "waiting": "Bestätigung nötig",
+    "done": "Fertig",
+    "error": "Fehler",
+    "untitled": "Unbenannte Unterhaltung",
+    "more": "+{n} weitere",
+    "hide": "Bis zum Neustart ausblenden"
+  },
+  "es": {
+    "running": "En curso",
+    "waiting": "Requiere aprobación",
+    "done": "Listo",
+    "error": "Error",
+    "untitled": "Conversación sin título",
+    "more": "+{n} más",
+    "hide": "Ocultar hasta reiniciar"
+  },
+  "fr": {
+    "running": "En cours",
+    "waiting": "Approbation requise",
+    "done": "Terminé",
+    "error": "Erreur",
+    "untitled": "Conversation sans titre",
+    "more": "+{n} de plus",
+    "hide": "Masquer jusqu’au redémarrage"
+  },
+  "pt-BR": {
+    "running": "Em execução",
+    "waiting": "Aguardando aprovação",
+    "done": "Concluído",
+    "error": "Erro",
+    "untitled": "Conversa sem título",
+    "more": "+{n} mais",
+    "hide": "Ocultar até reiniciar"
+  },
+  "ru": {
+    "running": "Выполняется",
+    "waiting": "Ждёт подтверждения",
+    "done": "Готово",
+    "error": "Ошибка",
+    "untitled": "Безымянный диалог",
+    "more": "ещё {n}",
+    "hide": "Скрыть до перезапуска"
+  },
+  "tr": {
+    "running": "Çalışıyor",
+    "waiting": "Onay bekliyor",
+    "done": "Tamamlandı",
+    "error": "Hata",
+    "untitled": "Başlıksız sohbet",
+    "more": "+{n} daha",
+    "hide": "Yeniden başlatana kadar gizle"
+  },
+  "vi": {
+    "running": "Đang chạy",
+    "waiting": "Cần xác nhận",
+    "done": "Xong",
+    "error": "Lỗi",
+    "untitled": "Cuộc trò chuyện chưa đặt tên",
+    "more": "+{n} mục nữa",
+    "hide": "Ẩn đến khi khởi động lại"
+  },
+  "it": {
+    "running": "In esecuzione",
+    "waiting": "In attesa di conferma",
+    "done": "Completato",
+    "error": "Errore",
+    "untitled": "Conversazione senza titolo",
+    "more": "+{n} altri",
+    "hide": "Nascondi fino al riavvio"
+  },
+  "ar": {
+    "running": "قيد التشغيل",
+    "waiting": "بانتظار الموافقة",
+    "done": "تم",
+    "error": "خطأ",
+    "untitled": "محادثة بلا عنوان",
+    "more": "+{n} أخرى",
+    "hide": "إخفاء حتى إعادة التشغيل"
+  },
+  "id": {
+    "running": "Berjalan",
+    "waiting": "Perlu persetujuan",
+    "done": "Selesai",
+    "error": "Galat",
+    "untitled": "Percakapan tanpa judul",
+    "more": "+{n} lainnya",
+    "hide": "Sembunyikan hingga mulai ulang"
+  },
+  "pl": {
+    "running": "Działa",
+    "waiting": "Wymaga zgody",
+    "done": "Gotowe",
+    "error": "Błąd",
+    "untitled": "Rozmowa bez tytułu",
+    "more": "+{n} więcej",
+    "hide": "Ukryj do restartu"
+  },
+  "cs": {
+    "running": "Běží",
+    "waiting": "Čeká na potvrzení",
+    "done": "Hotovo",
+    "error": "Chyba",
+    "untitled": "Nepojmenovaná konverzace",
+    "more": "+{n} dalších",
+    "hide": "Skrýt do restartu"
+  },
+  "hu": {
+    "running": "Fut",
+    "waiting": "Jóváhagyásra vár",
+    "done": "Kész",
+    "error": "Hiba",
+    "untitled": "Névtelen beszélgetés",
+    "more": "+{n} további",
+    "hide": "Elrejtés újraindításig"
+  },
+  "bg": {
+    "running": "Изпълнява се",
+    "waiting": "Чака потвърждение",
+    "done": "Готово",
+    "error": "Грешка",
+    "untitled": "Неозаглавен разговор",
+    "more": "+{n} още",
+    "hide": "Скриване до рестартиране"
+  }
+}

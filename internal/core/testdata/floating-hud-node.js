@@ -1,0 +1,374 @@
+const assert = require('node:assert/strict');
+const { mkdirSync, readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+async function flushMicrotasks() {
+    for (let i = 0; i < 12; i++) {
+        await Promise.resolve();
+    }
+}
+
+async function test() {
+    const tmpDir = process.argv[2];
+    const userDataDir = join(tmpDir, 'userData');
+    mkdirSync(userDataDir, { recursive: true });
+
+    let nowMs = 1_000_000;
+    const realDateNow = Date.now;
+    Date.now = () => nowMs;
+
+    let nextTimerId = 1;
+    const timers = new Map();
+    function fakeSetTimeout(fn, delay = 0) {
+        const id = nextTimerId++;
+        timers.set(id, { id, fn, runAt: nowMs + Math.max(0, delay), interval: null });
+        return id;
+    }
+    function fakeSetInterval(fn, delay = 0) {
+        const id = nextTimerId++;
+        const step = Math.max(1, delay);
+        timers.set(id, { id, fn, runAt: nowMs + step, interval: step });
+        return id;
+    }
+    function fakeClear(id) {
+        timers.delete(id);
+    }
+    async function advance(ms) {
+        const target = nowMs + ms;
+        while (true) {
+            let earliest = null;
+            for (const entry of timers.values()) {
+                if (entry.runAt <= target && (!earliest || entry.runAt < earliest.runAt)) {
+                    earliest = entry;
+                }
+            }
+            if (!earliest) break;
+            nowMs = earliest.runAt;
+            if (earliest.interval !== null) {
+                earliest.runAt = nowMs + earliest.interval;
+            } else {
+                timers.delete(earliest.id);
+            }
+            earliest.fn();
+            await flushMicrotasks();
+        }
+        nowMs = target;
+        await flushMicrotasks();
+    }
+
+    const hudInstances = [];
+    const auxRegistered = [];
+    const appFocusCalls = [];
+    const loadHubCalls = [];
+    let focusedWindow = null;
+
+    const hubOrigin = 'https://127.0.0.1:51234';
+    const hub1 = {
+        minimized: false,
+        shown: 0,
+        focused: 0,
+        restored: 0,
+        destroyed: false,
+        url: hubOrigin + '/c/00000000-0000-0000-0000-000000000000',
+        scripts: [],
+        isDestroyed() { return this.destroyed; },
+        isMinimized() { return this.minimized; },
+        restore() { this.minimized = false; this.restored++; },
+        show() { this.shown++; },
+        focus() { this.focused++; focusedWindow = this; },
+        wc: null,
+    };
+    hub1.wc = {
+        isDestroyed: () => hub1.destroyed,
+        getURL: () => hub1.url,
+        executeJavaScript: async (code) => {
+            hub1.scripts.push(code);
+        },
+        session: {
+            fetch: async () => ({
+                ok: true,
+                json: async () => ({ trajectorySummaries: currentSummaries }),
+            }),
+        },
+    };
+    let localHubs = [hub1];
+
+    class FakeBrowserWindow {
+        constructor(options) {
+            this.options = options;
+            this.visible = false;
+            this.destroyed = false;
+            this.showInactiveCount = 0;
+            this.hideCount = 0;
+            this.destroyCount = 0;
+            this.alwaysOnTopCalls = [];
+            this.bounds = { x: options.x ?? 0, y: options.y ?? 0, width: options.width, height: options.height };
+            this.boundsHistory = [];
+            this.listeners = new Map();
+            this.wcListeners = new Map();
+            this.execHistory = [];
+            this.renders = [];
+            this.windowOpenHandler = null;
+            this.loadedUrl = null;
+            this.webContents = {
+                setWindowOpenHandler: (fn) => { this.windowOpenHandler = fn; },
+                on: (ev, fn) => {
+                    if (!this.wcListeners.has(ev)) this.wcListeners.set(ev, []);
+                    this.wcListeners.get(ev).push(fn);
+                },
+                once: (ev, fn) => {
+                    if (!this.wcListeners.has(ev)) this.wcListeners.set(ev, []);
+                    this.wcListeners.get(ev).push((...args) => {
+                        const list = this.wcListeners.get(ev) || [];
+                        this.wcListeners.set(ev, list.filter(x => x !== wrapped));
+                        fn(...args);
+                    });
+                    const list = this.wcListeners.get(ev);
+                    const wrapped = list[list.length - 1];
+                },
+                executeJavaScript: async (code) => {
+                    this.execHistory.push(code);
+                    const prefix = 'window.agHudRender?.(';
+                    if (code.startsWith(prefix) && code.endsWith(')')) {
+                        this.renders.push(JSON.parse(code.slice(prefix.length, -1)));
+                    }
+                },
+            };
+            hudInstances.push(this);
+        }
+        on(ev, fn) {
+            if (!this.listeners.has(ev)) this.listeners.set(ev, []);
+            this.listeners.get(ev).push(fn);
+        }
+        emit(ev, ...args) {
+            for (const fn of [...(this.listeners.get(ev) || [])]) fn(...args);
+        }
+        emitWc(ev, ...args) {
+            for (const fn of [...(this.wcListeners.get(ev) || [])]) fn(...args);
+        }
+        loadURL(url) {
+            this.loadedUrl = url;
+            this.emitWc('did-finish-load');
+        }
+        setAlwaysOnTop(flag, level) { this.alwaysOnTopCalls.push([flag, level]); }
+        setBounds(b) { this.bounds = { ...b }; this.boundsHistory.push({ ...b }); }
+        getBounds() { return { ...this.bounds }; }
+        showInactive() { this.visible = true; this.showInactiveCount++; }
+        hide() { this.visible = false; this.hideCount++; }
+        isVisible() { return this.visible; }
+        isDestroyed() { return this.destroyed; }
+        destroy() {
+            this.destroyed = true;
+            this.visible = false;
+            this.destroyCount++;
+            this.emit('closed');
+        }
+    }
+
+    const idIdle = '11111111-1111-1111-1111-111111111111';
+    const idRunning = '22222222-2222-2222-2222-222222222222';
+    const idWaiting = '33333333-3333-3333-3333-333333333333';
+    const idArchived = '44444444-4444-4444-4444-444444444444';
+    const idError = '55555555-5555-5555-5555-555555555555';
+
+    let currentSummaries = {
+        [idIdle]: {
+            summary: 'Already idle at startup',
+            status: 'CASCADE_RUN_STATUS_IDLE',
+            lastModifiedTime: '2026-12-03T10:00:00Z',
+        },
+        [idRunning]: {
+            annotations: { title: 'Fix build' },
+            status: 'CASCADE_RUN_STATUS_RUNNING',
+            lastModifiedTime: '2026-12-03T10:01:00Z',
+            workspaces: [{ workspaceFolderAbsoluteUri: 'file:///D:/My_projects/regravity' }],
+        },
+        [idWaiting]: {
+            annotations: { title: 'Approve deploy' },
+            status: 'CASCADE_RUN_STATUS_IDLE',
+            waitingSteps: [{ stepIndex: 1 }],
+            lastModifiedTime: '2026-12-03T10:02:00Z',
+            workspaces: [{ workspaceFolderAbsoluteUri: 'file:///D:/work/demo%20app' }],
+        },
+        [idArchived]: {
+            annotations: { title: 'Archived active', archived: true },
+            status: 'CASCADE_RUN_STATUS_RUNNING',
+            lastModifiedTime: '2026-12-03T10:03:00Z',
+        },
+    };
+
+    try {
+        const allLabels = JSON.parse(readFileSync('../../assets/patches/hud-labels.json', 'utf8'));
+        const enLabels = { ...allLabels.en, language: 'en', dir: 'ltr' };
+        const rawFrag = readFileSync('../../assets/patches/floating-hud.jsfrag', 'utf8');
+        const src = rawFrag.replace('HUD_LABELS_PLACEHOLDER', JSON.stringify(enLabels));
+
+        const install = new Function('require', 'setInterval', 'setTimeout', 'clearInterval', 'clearTimeout', src);
+        install((mod) => {
+            if (mod === './utils') {
+                return {
+                    getLocalHubWindows: () => localHubs,
+                    getLastFocusedLocalHubWindow: () => localHubs[0] ?? null,
+                    getHubWebContents: (w) => w.wc,
+                    loadHubWindowUrl: (w, url) => loadHubCalls.push([w, url]),
+                };
+            }
+            if (mod === './languageServer') {
+                return {
+                    getLsBaseUrl: () => hubOrigin,
+                    getLsCsrfToken: () => 'csrf-token',
+                };
+            }
+            if (mod === './hubWindows') {
+                return {
+                    registerAuxWindow: (w) => auxRegistered.push(w),
+                };
+            }
+            if (mod === 'electron') {
+                return {
+                    app: {
+                        whenReady: () => Promise.resolve(),
+                        getPath: (name) => name === 'userData' ? userDataDir : tmpDir,
+                        focus: (opts) => appFocusCalls.push(opts),
+                        on: () => {},
+                    },
+                    BrowserWindow: FakeBrowserWindow,
+                    BaseWindow: { getFocusedWindow: () => focusedWindow },
+                    screen: {
+                        getAllDisplays: () => [{ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }],
+                        getPrimaryDisplay: () => ({ workArea: { x: 0, y: 0, width: 1920, height: 1080 } }),
+                    },
+                    nativeTheme: { shouldUseDarkColors: true },
+                };
+            }
+            return require(mod);
+        }, fakeSetInterval, fakeSetTimeout, fakeClear, fakeClear);
+
+        // Initial poll fires at t=0, debounce requires >= 600ms with no focused app window.
+        await flushMicrotasks();
+        assert.equal(hudInstances.length, 0, 'HUD is created lazily after debounce');
+
+        await advance(500);
+        assert.equal(hudInstances.length, 0, 'HUD stays hidden before 600ms debounce completes');
+        await advance(500);
+        assert.equal(hudInstances.length, 1, 'HUD should be created after 600ms debounce');
+        const hud = hudInstances[0];
+
+        // (a) Aux window registration and window options.
+        assert.equal(auxRegistered.length, 1);
+        assert.equal(auxRegistered[0], hud);
+        assert.equal(hud.options.focusable, false);
+        assert.equal(hud.options.alwaysOnTop, true);
+        assert.equal(hud.options.skipTaskbar, true);
+        assert.equal(hud.showInactiveCount, 1);
+        assert.equal(hud.isVisible(), true);
+
+        // (b) Classification & ordering: waiting before running, idle-at-start & archived skipped.
+        const firstRender = hud.renders.at(-1);
+        assert.ok(firstRender, 'expected initial render payload');
+        assert.deepEqual(
+            firstRender.rows.map(r => [r.id, r.state, r.title, r.workspace]),
+            [
+                [idWaiting, 'waiting', 'Approve deploy', 'demo app'],
+                [idRunning, 'running', 'Fix build', 'regravity'],
+            ],
+        );
+
+        // (c) Focusing hub hides the HUD; unfocusing shows it after debounce.
+        focusedWindow = hub1;
+        await advance(500);
+        assert.equal(hud.isVisible(), false, 'HUD must hide when hub is focused');
+
+        focusedWindow = null;
+        await advance(500);
+        assert.equal(hud.isVisible(), false, 'HUD waits for debounce before showing');
+        await advance(1000);
+        assert.equal(hud.isVisible(), true, 'HUD shows again after debounce');
+
+        // Transition running -> idle (done) and add new running -> error.
+        currentSummaries = {
+            [idIdle]: currentSummaries[idIdle],
+            [idRunning]: {
+                annotations: { title: 'Fix build' },
+                status: 'CASCADE_RUN_STATUS_IDLE',
+                lastModifiedTime: '2026-12-03T10:04:00Z',
+                workspaces: [{ workspaceFolderAbsoluteUri: 'file:///D:/My_projects/regravity' }],
+            },
+            [idError]: {
+                annotations: { title: 'Failing task' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                lastModifiedTime: '2026-12-03T10:05:00Z',
+            },
+        };
+        await advance(3000);
+        currentSummaries[idError] = {
+            annotations: { title: 'Failing task' },
+            status: 'CASCADE_RUN_STATUS_IDLE',
+            latestExecutorTerminationReason: 'EXECUTOR_TERMINATION_REASON_ERROR',
+            lastModifiedTime: '2026-12-03T10:06:00Z',
+        };
+        await advance(3000);
+        const finishedRender = hud.renders.at(-1);
+        assert.deepEqual(
+            finishedRender.rows.map(r => [r.id, r.state]),
+            [
+                [idError, 'error'],
+                [idRunning, 'done'],
+            ],
+        );
+
+        // (e) Click / will-navigate handling: invalid URLs ignored, valid /open/<id> focuses & navigates.
+        let badPrevented = false;
+        hud.emitWc('will-navigate', { preventDefault: () => { badPrevented = true; } }, 'https://evil.example/open/' + idError);
+        assert.equal(badPrevented, true);
+        assert.equal(hub1.scripts.length, 0);
+
+        let nonUuidPrevented = false;
+        hud.emitWc('will-navigate', { preventDefault: () => { nonUuidPrevented = true; } }, 'https://regravity.invalid/open/not-a-uuid');
+        assert.equal(nonUuidPrevented, true);
+        assert.equal(hub1.scripts.length, 0);
+
+        let openPrevented = false;
+        hub1.minimized = true;
+        hud.emitWc('will-navigate', { preventDefault: () => { openPrevented = true; } }, 'https://regravity.invalid/open/' + idError);
+        assert.equal(openPrevented, true);
+        assert.equal(hub1.restored, 1);
+        assert.equal(hub1.focused, 1);
+        assert.equal(appFocusCalls.length, 1);
+        assert.equal(hub1.scripts.length, 1);
+        assert.ok(hub1.scripts[0].includes('/c/' + idError), 'expected pushState script for target conversation');
+        assert.equal(hud.isVisible(), false, 'clicking a row hides HUD when hub focuses');
+
+        // Fallback loadHubWindowUrl fires if pathname did not update within 800ms.
+        await advance(800);
+        assert.equal(loadHubCalls.length, 1);
+        assert.equal(loadHubCalls[0][1], hubOrigin + '/c/' + idError);
+
+        // Unfocus again: idError was cleared by click, idRunning (done) remains.
+        focusedWindow = null;
+        await advance(1200);
+        assert.equal(hud.isVisible(), true);
+        assert.deepEqual(hud.renders.at(-1).rows.map(r => r.id), [idRunning]);
+
+        // Hide button hides until restart.
+        let hidePrevented = false;
+        hud.emitWc('will-navigate', { preventDefault: () => { hidePrevented = true; } }, 'https://regravity.invalid/hide');
+        assert.equal(hidePrevented, true);
+        assert.equal(hud.isVisible(), false);
+        await advance(1500);
+        assert.equal(hud.isVisible(), false, 'dismissed HUD stays hidden');
+
+        // (d) Destroy HUD when no local hub windows remain.
+        localHubs = [];
+        await advance(500);
+        assert.equal(hud.destroyCount, 1);
+        assert.equal(hud.isDestroyed(), true);
+    } finally {
+        Date.now = realDateNow;
+    }
+}
+
+test().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

@@ -32,6 +32,7 @@ Options:
   --locale <code>    Language pack to install (default: zh-CN)
   --session-metrics[=false] Enable or disable the session metrics indicator on apply
   --effort-slider[=false] Enable or disable the thinking effort slider on apply
+  --floating-hud[=false] Enable or disable the floating status bar on apply
   --account-models[=false] Enable or disable providers and models on apply
   --enable           Enable the post-compact recovery hook (with rehydrate)
   --disable          Disable the post-compact recovery hook (with rehydrate)
@@ -161,6 +162,8 @@ func parseArgs(args []string) (*parsedArgs, error) {
 			out.opts.SessionMetrics = &enabled
 		case arg == "--effort-slider":
 			out.opts.EffortSlider = new(true)
+		case arg == "--floating-hud":
+			out.opts.FloatingHud = new(true)
 		case arg == "--enable":
 			enabled := true
 			out.rehydrate = &enabled
@@ -191,6 +194,12 @@ func parseArgs(args []string) (*parsedArgs, error) {
 				return nil, errors.New("--effort-slider expects true or false")
 			}
 			out.opts.EffortSlider = &enabled
+		case strings.HasPrefix(arg, "--floating-hud="):
+			enabled, err := strconv.ParseBool(strings.TrimPrefix(arg, "--floating-hud="))
+			if err != nil {
+				return nil, errors.New("--floating-hud expects true or false")
+			}
+			out.opts.FloatingHud = &enabled
 		case strings.HasPrefix(arg, "--session-metrics="):
 			enabled, err := strconv.ParseBool(strings.TrimPrefix(arg, "--session-metrics="))
 			if err != nil {
@@ -227,6 +236,9 @@ func parseArgs(args []string) (*parsedArgs, error) {
 	}
 	if out.opts.EffortSlider != nil && cmd != "apply" {
 		return nil, errors.New("--effort-slider requires the apply command")
+	}
+	if out.opts.FloatingHud != nil && cmd != "apply" {
+		return nil, errors.New("--floating-hud requires the apply command")
 	}
 	if out.opts.AccountModels != nil && cmd != "apply" {
 		return nil, errors.New("--account-models requires apply")
@@ -266,7 +278,7 @@ func RunCLI(svc *core.Service, args []string) int {
 
 	switch cmd {
 	case "apply":
-		if sameLocale(opts.Locale, core.EnglishLocale) && opts.SessionMetrics == nil && opts.EffortSlider == nil && opts.AccountModels == nil {
+		if sameLocale(opts.Locale, core.EnglishLocale) && opts.SessionMetrics == nil && opts.EffortSlider == nil && opts.FloatingHud == nil && opts.AccountModels == nil {
 			return cliRestore(svc, opts, confirm)
 		}
 		return cliApply(svc, opts, confirm)
@@ -369,6 +381,11 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 		fmt.Println("Effort slider  : enabled")
 	} else {
 		fmt.Println("Effort slider  : disabled")
+	}
+	if status.FloatingHud {
+		fmt.Println("Floating HUD   : enabled")
+	} else {
+		fmt.Println("Floating HUD   : disabled")
 	}
 	if status.CompactRehydrate {
 		if status.CompactRehydrateRuntime != "" {

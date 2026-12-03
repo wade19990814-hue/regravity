@@ -28,7 +28,7 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	status, err := svc.GetStatus(p.AppDir)
-	if err != nil || status.CurrentLanguage != EnglishLocale || !status.AccountModels || !status.AccountModelsSupported || status.SessionMetrics || status.EffortSlider {
+	if err != nil || status.CurrentLanguage != EnglishLocale || !status.AccountModels || !status.AccountModelsSupported || status.SessionMetrics || status.EffortSlider || status.FloatingHud {
 		t.Fatalf("incorrect providers-only status: %+v, %v", status, err)
 	}
 	providersOnly.AccountModels = new(false)
@@ -38,7 +38,7 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 	if fileHash(t, p.AsarPath) != origHash {
 		t.Fatal("disabling the only feature did not restore the original archive")
 	}
-	opts := Options{AppDir: p.AppDir, Locale: DefaultLocale, SessionMetrics: new(true), EffortSlider: new(true), AccountModels: new(true)}
+	opts := Options{AppDir: p.AppDir, Locale: DefaultLocale, SessionMetrics: new(true), EffortSlider: new(true), FloatingHud: new(true), AccountModels: new(true)}
 	for i := 0; i < 3; i++ {
 		if i == 1 {
 			// Only the timestamped pristine archive survives this reapply.
@@ -58,7 +58,7 @@ func TestAccountModelsRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if st.AccountModels != (i != 2) || !st.AccountModelsSupported || !st.SessionMetrics || !st.EffortSlider || st.CurrentLanguage != opts.Locale {
+		if st.AccountModels != (i != 2) || !st.AccountModelsSupported || !st.SessionMetrics || !st.EffortSlider || !st.FloatingHud || st.CurrentLanguage != opts.Locale {
 			t.Fatalf("incorrect settings: %+v", st)
 		}
 		arc, err := ReadArchive(p.AsarPath)
