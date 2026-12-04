@@ -339,6 +339,8 @@ export namespace sessions {
 	    sizeBytes: number;
 	    messageCount: number;
 	    archived?: boolean;
+	    isSubagent?: boolean;
+	    agentName?: string;
 	    sessionBookmarked?: boolean;
 	    sessionBookmarkId?: string;
 	    sessionNote?: string;
@@ -357,6 +359,8 @@ export namespace sessions {
 	        this.sizeBytes = source["sizeBytes"];
 	        this.messageCount = source["messageCount"];
 	        this.archived = source["archived"];
+	        this.isSubagent = source["isSubagent"];
+	        this.agentName = source["agentName"];
 	        this.sessionBookmarked = source["sessionBookmarked"];
 	        this.sessionBookmarkId = source["sessionBookmarkId"];
 	        this.sessionNote = source["sessionNote"];
@@ -390,6 +394,8 @@ export namespace sessions {
 	    messageCount: number;
 	    hasTranscript: boolean;
 	    archived?: boolean;
+	    isSubagent?: boolean;
+	    agentName?: string;
 	    bookmarkCount: number;
 	    sessionBookmarked?: boolean;
 	    snippet?: string;
@@ -409,6 +415,8 @@ export namespace sessions {
 	        this.messageCount = source["messageCount"];
 	        this.hasTranscript = source["hasTranscript"];
 	        this.archived = source["archived"];
+	        this.isSubagent = source["isSubagent"];
+	        this.agentName = source["agentName"];
 	        this.bookmarkCount = source["bookmarkCount"];
 	        this.sessionBookmarked = source["sessionBookmarked"];
 	        this.snippet = source["snippet"];
@@ -418,6 +426,8 @@ export namespace sessions {
 	export class SessionListResult {
 	    totalCount: number;
 	    archivedCount?: number;
+	    subagentCount?: number;
+	    subagentSizeBytes?: number;
 	    totalSizeBytes: number;
 	    bookmarkCount: number;
 	    workspaces: string[];
@@ -431,6 +441,8 @@ export namespace sessions {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.totalCount = source["totalCount"];
 	        this.archivedCount = source["archivedCount"];
+	        this.subagentCount = source["subagentCount"];
+	        this.subagentSizeBytes = source["subagentSizeBytes"];
 	        this.totalSizeBytes = source["totalSizeBytes"];
 	        this.bookmarkCount = source["bookmarkCount"];
 	        this.workspaces = source["workspaces"];

@@ -345,3 +345,73 @@ func TestParseAnnotationArchived(t *testing.T) {
 		}
 	}
 }
+
+func TestSubagentMetadata(t *testing.T) {
+	dataDir := t.TempDir()
+	dbPath := filepath.Join(dataDir, "conversation_summaries.db")
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(`CREATE TABLE conversation_summaries (
+		conversation_id TEXT PRIMARY KEY,
+		title TEXT NOT NULL DEFAULT '',
+		last_modified_time TEXT NOT NULL DEFAULT '',
+		workspace_uris TEXT NOT NULL DEFAULT '',
+		parent_conversation_id TEXT NOT NULL DEFAULT '',
+		nesting_depth INTEGER NOT NULL DEFAULT 0,
+		agent_name TEXT NOT NULL DEFAULT ''
+	)`)
+	if err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	parentID := "aaaaaaaa-1111-2222-3333-444444444444"
+	subID := "ff07bb9e-fc60-47aa-957d-c4791db32500"
+	_, err = db.Exec(`INSERT INTO conversation_summaries VALUES
+		(?, 'Main Task', '2026-12-05T01:00:00Z', '["file:///D:/regravity"]', '', 0, ''),
+		(?, '', '2026-12-05T01:05:00Z', '["file:///D:/regravity"]', ?, 1, 'research')`,
+		parentID, subID, parentID)
+	db.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	convDir := filepath.Join(dataDir, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(convDir, parentID+".db"), make([]byte, 1024), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(convDir, subID+".db"), make([]byte, 2048), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	svc := NewService(dataDir, filepath.Join(t.TempDir(), "bookmarks.json"))
+	res, err := svc.List("", "", "recent", true)
+	if err != nil {
+		t.Fatalf("List: %v", err)
+	}
+	if res.TotalCount != 2 || res.SubagentCount != 1 || res.SubagentSizeBytes < 2048 {
+		t.Fatalf("unexpected subagent totals: %+v", res)
+	}
+	byID := make(map[string]SessionSummary, len(res.Sessions))
+	for _, s := range res.Sessions {
+		byID[s.ID] = s
+	}
+	if byID[parentID].IsSubagent {
+		t.Fatalf("expected parent session not to be marked as subagent")
+	}
+	if !byID[subID].IsSubagent || byID[subID].AgentName != "research" {
+		t.Fatalf("expected subagent metadata on %s, got %+v", subID, byID[subID])
+	}
+
+	detail, err := svc.GetDetail(subID)
+	if err != nil {
+		t.Fatalf("GetDetail: %v", err)
+	}
+	if !detail.IsSubagent || detail.AgentName != "research" {
+		t.Fatalf("expected detail subagent metadata, got %+v", detail)
+	}
+}

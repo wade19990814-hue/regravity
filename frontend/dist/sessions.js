@@ -59,6 +59,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   let query = '';
   let workspace = '';
   let archiveFilter = 'all'; // 'all' | 'active' | 'archived'
+  let showSubagents = false;
   let sortBy = 'recent';
   let bookmarkQuery = '';
   let cleanMode = false;
@@ -200,10 +201,17 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   }
 
   function getVisibleSessions() {
-    const items = listData?.sessions || [];
+    let items = listData?.sessions || [];
+    if (!showSubagents) items = items.filter(s => !s.isSubagent);
     if (archiveFilter === 'active') return items.filter(s => !s.archived);
     if (archiveFilter === 'archived') return items.filter(s => Boolean(s.archived));
     return items;
+  }
+
+  function subagentBadgeText(item) {
+    const base = label('子代理', 'Subagent');
+    const role = !isMasked() && item?.agentName ? item.agentName : '';
+    return role ? `${base} · ${role}` : base;
   }
 
   function renderHeaderStats() {
@@ -212,16 +220,19 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       if (!listData) {
         summary.textContent = '';
       } else {
-        const count = listData.totalCount || 0;
-        const archivedCount = listData.archivedCount || 0;
+        const hiddenSubs = showSubagents ? 0 : (listData.subagentCount || 0);
+        const hiddenSubBytes = showSubagents ? 0 : (listData.subagentSizeBytes || 0);
+        const count = Math.max(0, (listData.totalCount || 0) - hiddenSubs);
+        const totalBytes = Math.max(0, (listData.totalSizeBytes || 0) - hiddenSubBytes);
+        const archivedCount = Math.min(count, listData.archivedCount || 0);
         summary.textContent = archivedCount > 0
           ? label('$1 个会话（含 $2 已归档）· $3', '$1 sessions ($2 archived) · $3')
             .replace('$1', String(count))
             .replace('$2', String(archivedCount))
-            .replace('$3', formatBytes(listData.totalSizeBytes || 0))
+            .replace('$3', formatBytes(totalBytes))
           : label('$1 个会话 · $2', '$1 sessions · $2')
             .replace('$1', String(count))
-            .replace('$2', formatBytes(listData.totalSizeBytes || 0));
+            .replace('$2', formatBytes(totalBytes));
       }
     }
     const bmCount = el('sessionsBookmarkBadge');
@@ -387,6 +398,12 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         arch.textContent = label('已归档', 'Archived');
         meta.append(arch);
       }
+      if (item.isSubagent) {
+        const sub = document.createElement('span');
+        sub.className = 'session-subagent-pill';
+        sub.textContent = subagentBadgeText(item);
+        meta.append(sub);
+      }
       const timeSpan = document.createElement('span');
       timeSpan.textContent = formatShortTime(item.lastActiveMs);
       meta.append(timeSpan);
@@ -461,6 +478,12 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         arch.className = 'session-archived-pill';
         arch.textContent = label('已归档', 'Archived');
         metaEl.append(arch);
+      }
+      if (detailData.isSubagent) {
+        const sub = document.createElement('span');
+        sub.className = 'session-subagent-pill';
+        sub.textContent = subagentBadgeText(detailData);
+        metaEl.append(sub);
       }
       const parts = [];
       if (detailData.workspace) parts.push(maskedWorkspace(detailData.workspace));
@@ -863,6 +886,12 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       const res = await app.ListSessions(query, workspace, sortBy, Boolean(forceRefresh));
       if (seq !== listReqSeq) return;
       listData = res;
+      if (requestedId && selectedId === requestedId && !showSubagents &&
+        (res?.sessions || []).some(s => s.id === requestedId && s.isSubagent)) {
+        showSubagents = true;
+        const subCb = el('sessionsShowSubagents');
+        if (subCb) subCb.checked = true;
+      }
       const visible = getVisibleSessions();
       const visibleIds = new Set(visible.map(s => s.id));
       for (const id of [...checkedIds]) {
@@ -1161,6 +1190,22 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   el('sessionsSort')?.addEventListener('change', e => {
     sortBy = e.target.value || 'recent';
     loadList(false);
+  });
+
+  el('sessionsShowSubagents')?.addEventListener('change', e => {
+    showSubagents = Boolean(e.target.checked);
+    const visible = getVisibleSessions();
+    const visibleIds = new Set(visible.map(s => s.id));
+    for (const id of [...checkedIds]) {
+      if (!visibleIds.has(id)) checkedIds.delete(id);
+    }
+    if (selectedId && !visibleIds.has(selectedId)) {
+      selectedId = visible[0]?.id || '';
+      detailData = null;
+      if (selectedId) loadDetail(selectedId);
+      else renderDetail();
+    }
+    renderList();
   });
 
   el('sessionsCleanToggle')?.addEventListener('click', () => {

@@ -20,6 +20,18 @@ const sessionItems = [
     archived: true,
     bookmarkCount: 0,
   },
+  {
+    id: 'ff07bb9e-fc60-47aa-957d-c4791db32500',
+    title: 'ff07bb9e',
+    workspace: 'regravity',
+    lastActiveMs: Date.UTC(2026, 11, 3, 10, 5),
+    sizeBytes: 256 * 1024,
+    messageCount: 1,
+    hasTranscript: true,
+    isSubagent: true,
+    agentName: 'research',
+    bookmarkCount: 0,
+  },
 ];
 
 const sessionDetails = {
@@ -97,6 +109,24 @@ const sessionDetails = {
       },
     ],
   },
+  'ff07bb9e-fc60-47aa-957d-c4791db32500': {
+    id: 'ff07bb9e-fc60-47aa-957d-c4791db32500',
+    title: 'ff07bb9e',
+    workspace: 'regravity',
+    lastActiveMs: Date.UTC(2026, 11, 3, 10, 5),
+    sizeBytes: 256 * 1024,
+    messageCount: 1,
+    isSubagent: true,
+    agentName: 'research',
+    messages: [
+      {
+        stepIndex: 0,
+        role: 'user',
+        timestampMs: Date.UTC(2026, 11, 3, 10, 4),
+        content: 'Inspect internal packages for dead code.',
+      },
+    ],
+  },
 };
 
 let savedBookmarks = [];
@@ -145,7 +175,7 @@ window.go = {
       }),
       ListSessions: async (query, workspace, sortBy) => {
         const q = (query || '').trim().toLowerCase();
-        const available = hideUsageTargetFromSessions ? sessionItems.slice(0, 1) : sessionItems;
+        const available = hideUsageTargetFromSessions ? sessionItems.filter(s => s.id !== 'bbbbbbbb-1111-2222-3333-444444444444') : sessionItems;
         const allItems = extraCaseVariantSession ? [...available, extraCaseVariantSession] : available;
         let list = allItems.filter(item => !recycledCalls.flat().includes(item.id)).map(item => {
           const bmCount = savedBookmarks.filter(b => b.sessionId === item.id).length;
@@ -180,7 +210,9 @@ window.go = {
         return {
           totalCount: remainingAll.length,
           archivedCount: remainingAll.filter(item => item.archived).length,
-          totalSizeBytes: list.reduce((acc, s) => acc + s.sizeBytes, 0),
+          subagentCount: remainingAll.filter(item => item.isSubagent).length,
+          subagentSizeBytes: remainingAll.filter(item => item.isSubagent).reduce((acc, s) => acc + s.sizeBytes, 0),
+          totalSizeBytes: remainingAll.reduce((acc, s) => acc + s.sizeBytes, 0),
           bookmarkCount: savedBookmarks.length,
           workspaces: ['regravity', 'web-app'],
           sessions: list,
@@ -243,7 +275,21 @@ verify(async () => {
   check('sessions panel is visible', byId('sessionsPanel').classList.contains('hidden'), false);
   check('action row is hidden on sessions tab', byId('actionRow').classList.contains('hidden'), true);
   check('both sessions render in list', byId('sessionsList').querySelectorAll('.session-item').length, 2);
+  check('subagents are hidden by default', byId('sessionsList').querySelectorAll('.session-subagent-pill').length, 0);
   check('summary pill shows archived count', byId('sessionsSummary').textContent.includes('含 1 已归档'), true);
+
+  // Toggle Show subagents on -> reveals subagent row with badge, then toggling off hides it again.
+  byId('sessionsShowSubagents').click();
+  await settle(40);
+  check('enabling Show subagents reveals subagent session', byId('sessionsList').querySelectorAll('.session-item').length, 3);
+  check('subagent pill renders role name', byId('sessionsList').querySelector('.session-subagent-pill')?.textContent, '子代理 · research');
+  byId('sessionsList').querySelector('[data-session-id="ff07bb9e-fc60-47aa-957d-c4791db32500"]').click();
+  await settle(60);
+  check('subagent detail shows subagent pill', byId('sessionDetailMeta').querySelector('.session-subagent-pill')?.textContent, '子代理 · research');
+  byId('sessionsShowSubagents').click();
+  await settle(60);
+  check('disabling Show subagents hides subagent session again', byId('sessionsList').querySelectorAll('.session-item').length, 2);
+  check('disabling Show subagents moves selection to a visible session', byId('sessionDetailTitle').textContent, 'Auth Refactor Plan');
   check('archived badge renders on archived list item',
     byId('sessionsList').querySelectorAll('.session-item.is-archived .session-archived-pill').length, 1);
   check('first session detail loads automatically', byId('sessionDetailTitle').textContent, 'Auth Refactor Plan');

@@ -17,6 +17,8 @@ type ConversationSummary struct {
 	Title        string
 	Workspace    string
 	LastActiveMs int64
+	IsSubagent   bool
+	AgentName    string
 }
 
 // DefaultPaths returns ~/.gemini/antigravity and %LOCALAPPDATA%/Regravity/<cacheFile>.
@@ -56,21 +58,35 @@ func ReadConversationSummaries(dbPath string) map[string]ConversationSummary {
 	}
 	defer db.Close()
 
-	rows, err := db.Query("SELECT conversation_id, title, last_modified_time, workspace_uris FROM conversation_summaries")
+	hasSubagentCols := true
+	rows, err := db.Query("SELECT conversation_id, title, last_modified_time, workspace_uris, parent_conversation_id, nesting_depth, agent_name FROM conversation_summaries")
 	if err != nil {
-		return out
+		hasSubagentCols = false
+		rows, err = db.Query("SELECT conversation_id, title, last_modified_time, workspace_uris FROM conversation_summaries")
+		if err != nil {
+			return out
+		}
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var id, title, lastMod, workspaces sql.NullString
-		if err := rows.Scan(&id, &title, &lastMod, &workspaces); err != nil || !id.Valid || id.String == "" {
-			continue
+		var id, title, lastMod, workspaces, parentID, agentName sql.NullString
+		var nestingDepth sql.NullInt64
+		if hasSubagentCols {
+			if err := rows.Scan(&id, &title, &lastMod, &workspaces, &parentID, &nestingDepth, &agentName); err != nil || !id.Valid || id.String == "" {
+				continue
+			}
+		} else {
+			if err := rows.Scan(&id, &title, &lastMod, &workspaces); err != nil || !id.Valid || id.String == "" {
+				continue
+			}
 		}
 		out[id.String] = ConversationSummary{
 			Title:        strings.TrimSpace(title.String),
 			Workspace:    DecodeWorkspaceName(workspaces.String),
 			LastActiveMs: ParseTimeMs(lastMod.String),
+			IsSubagent:   strings.TrimSpace(parentID.String) != "" || nestingDepth.Int64 > 0,
+			AgentName:    strings.TrimSpace(agentName.String),
 		}
 	}
 	return out

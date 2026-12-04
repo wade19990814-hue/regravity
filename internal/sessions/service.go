@@ -25,6 +25,8 @@ type SessionSummary struct {
 	MessageCount      int    `json:"messageCount"`
 	HasTranscript     bool   `json:"hasTranscript"`
 	Archived          bool   `json:"archived,omitempty"`
+	IsSubagent        bool   `json:"isSubagent,omitempty"`
+	AgentName         string `json:"agentName,omitempty"`
 	BookmarkCount     int    `json:"bookmarkCount"`
 	SessionBookmarked bool   `json:"sessionBookmarked,omitempty"`
 	Snippet           string `json:"snippet,omitempty"`
@@ -33,12 +35,14 @@ type SessionSummary struct {
 
 // SessionListResult is returned by Service.List.
 type SessionListResult struct {
-	TotalCount     int              `json:"totalCount"`
-	ArchivedCount  int              `json:"archivedCount,omitempty"`
-	TotalSizeBytes int64            `json:"totalSizeBytes"`
-	BookmarkCount  int              `json:"bookmarkCount"`
-	Workspaces     []string         `json:"workspaces"`
-	Sessions       []SessionSummary `json:"sessions"`
+	TotalCount        int              `json:"totalCount"`
+	ArchivedCount     int              `json:"archivedCount,omitempty"`
+	SubagentCount     int              `json:"subagentCount,omitempty"`
+	SubagentSizeBytes int64            `json:"subagentSizeBytes,omitempty"`
+	TotalSizeBytes    int64            `json:"totalSizeBytes"`
+	BookmarkCount     int              `json:"bookmarkCount"`
+	Workspaces        []string         `json:"workspaces"`
+	Sessions          []SessionSummary `json:"sessions"`
 }
 
 // SessionDetail holds full parsed messages for one conversation.
@@ -50,6 +54,8 @@ type SessionDetail struct {
 	SizeBytes         int64     `json:"sizeBytes"`
 	MessageCount      int       `json:"messageCount"`
 	Archived          bool      `json:"archived,omitempty"`
+	IsSubagent        bool      `json:"isSubagent,omitempty"`
+	AgentName         string    `json:"agentName,omitempty"`
 	SessionBookmarked bool      `json:"sessionBookmarked,omitempty"`
 	SessionBookmarkID string    `json:"sessionBookmarkId,omitempty"`
 	SessionNote       string    `json:"sessionNote,omitempty"`
@@ -438,6 +444,10 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 		if archived {
 			result.ArchivedCount++
 		}
+		if meta.IsSubagent {
+			result.SubagentCount++
+			result.SubagentSizeBytes += sizeBytes
+		}
 		result.TotalSizeBytes += sizeBytes
 
 		if wsFilter != "" && ws != wsFilter {
@@ -468,6 +478,8 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 			MessageCount:      tr.MessageCount,
 			HasTranscript:     hasTr,
 			Archived:          archived,
+			IsSubagent:        meta.IsSubagent,
+			AgentName:         meta.AgentName,
 			BookmarkCount:     bmCounts[id],
 			SessionBookmarked: sessionStarred[id],
 			Snippet:           snippet,
@@ -574,6 +586,8 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 		SizeBytes:    sizeBytes,
 		MessageCount: len(messages),
 		Archived:     s.isSessionArchived(sessionID),
+		IsSubagent:   meta.IsSubagent,
+		AgentName:    meta.AgentName,
 		Messages:     messages,
 	}
 	if sessionBm != nil {

@@ -1933,6 +1933,15 @@ dialog.model-settings { width: min(720px, 94vw); }
   font-weight: 500;
   white-space: nowrap;
 }
+.session-subagent-pill {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--accent-soft, rgba(59, 130, 246, 0.12));
+  color: var(--accent, #2563eb);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
 .session-item.is-archived .session-item-title {
   color: var(--secondary);
 }
