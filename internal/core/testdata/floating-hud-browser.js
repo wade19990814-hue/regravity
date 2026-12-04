@@ -10,7 +10,7 @@ assert.ok(profileDir, 'expected temporary profile directory');
 
 const frag = readFileSync('../../assets/patches/floating-hud.jsfrag', 'utf8');
 const allLabels = JSON.parse(readFileSync('../../assets/patches/hud-labels.json', 'utf8'));
-const labels = { ...allLabels['zh-CN'], language: 'zh-CN', dir: 'ltr' };
+const labels = { ...allLabels.en, language: 'en', dir: 'ltr' };
 
 const buildStart = frag.indexOf('function buildHtml()');
 const buildEnd = frag.indexOf('function getFocusedAppWindow()');
@@ -51,7 +51,7 @@ async function main() {
         '--no-first-run',
         '--no-default-browser-check',
         '--force-device-scale-factor=1',
-        '--window-size=360,260',
+        '--window-size=400,420',
         '--remote-debugging-port=0',
         '--user-data-dir=' + join(profileDir, 'cdp-profile'),
         `http://127.0.0.1:${port}/`,
@@ -121,8 +121,9 @@ async function main() {
             await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rx, y: ry, button: 'left', buttons: 0, clickCount: 1 });
         };
 
+        const nonHoverActions = () => actions.filter((a) => !a.startsWith('/hover/'));
         const waitForActions = async (expectedCount) => {
-            for (let i = 0; i < 30 && actions.length < expectedCount; i++) {
+            for (let i = 0; i < 30 && nonHoverActions().length < expectedCount; i++) {
                 await new Promise((r) => setTimeout(r, 25));
             }
         };
@@ -136,6 +137,16 @@ async function main() {
         }
 
         const convoId = '11111111-1111-1111-1111-111111111111';
+
+        // 0. Live CSS invariants: pointer-driven drag only, never -webkit-app-region: drag.
+        const styleInvariants = await evalJs(`(() => ({
+            panelRegion: getComputedStyle(document.getElementById('panel')).webkitAppRegion,
+            anyNativeDrag: [...document.querySelectorAll('*')].some((el) => getComputedStyle(el).webkitAppRegion === 'drag'),
+            hasGrip: document.querySelector('.grip') !== null,
+        }))()`);
+        assert.equal(styleInvariants.panelRegion, 'no-drag', 'panel must declare -webkit-app-region: no-drag');
+        assert.equal(styleInvariants.anyNativeDrag, false, 'no element may use -webkit-app-region: drag');
+        assert.equal(styleInvariants.hasGrip, false, 'legacy grip handle must stay absent');
 
         // 1. Collapsed pill: real mouse click at center AND near outer edge must dispatch /collapse/0.
         const pillRect = await evalJs(`(() => {
@@ -194,11 +205,12 @@ async function main() {
         await waitForActions(1);
         assert.deepEqual(actions, ['/collapse/1'], 'hovered .single-actions collapse button must remain clickable');
 
-        // 3. Mid-click agHudRender must be deferred so button replacement never drops click.
+        // 3. Mid-click agHudRender must not capture pointer on pointerdown and must defer DOM replacement.
         actions.length = 0;
         const pressPt = singleRects.rowCenter;
         await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: Math.round(pressPt.x), y: Math.round(pressPt.y), button: 'none', buttons: 0 });
         await sendCdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: Math.round(pressPt.x), y: Math.round(pressPt.y), button: 'left', buttons: 1, clickCount: 1 });
+        assert.equal(await evalJs('document.getElementById("panel").hasPointerCapture(1)'), false, 'pointerdown must not capture pointer onto #panel');
         await evalJs(`window.agHudRender({
             dark: false,
             totalCount: 1,
@@ -206,22 +218,88 @@ async function main() {
             prefs: { opacity: 1, alwaysOnTop: true, collapsed: false },
             rows: [{ id: '${convoId}', state: 'done', title: 'Updated mid-click', workspace: 'regravity', durationMs: 5000 }],
         })`);
+        assert.equal(await evalJs('document.getElementById("panel").classList.contains("light")'), false, 'agHudRender stays deferred while pointer is pressed');
         await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: Math.round(pressPt.x), y: Math.round(pressPt.y), button: 'left', buttons: 0, clickCount: 1 });
         await waitForActions(1);
-        assert.deepEqual(actions, ['/open/' + convoId], 'poll render between mousePressed and mouseReleased must not drop row click');
+        assert.deepEqual(nonHoverActions(), ['/open/' + convoId], 'poll render between mousePressed and mouseReleased must not drop row click');
         await new Promise((r) => setTimeout(r, 30));
-        const updatedLight = await evalJs('document.getElementById("panel").classList.contains("light")');
-        assert.equal(updatedLight, true, 'deferred render applies right after click finishes');
+        assert.equal(await evalJs('document.getElementById("panel").classList.contains("light")'), true, 'deferred render applies right after click finishes');
 
-        // 4. Dragging >= 5px starts drag and suppresses trailing row click.
+        // 4. Movement < 5px stays a click; >= 5px captures pointer, starts drag, and suppresses trailing click.
         actions.length = 0;
         const dx = Math.round(pressPt.x);
         const dy = Math.round(pressPt.y);
         await sendCdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: dx, y: dy, button: 'left', buttons: 1, clickCount: 1 });
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dx + 2, y: dy + 2, button: 'left', buttons: 1 });
+        const subThreshold = await evalJs(`(() => {
+            const p = document.getElementById('panel');
+            return { captured: p.hasPointerCapture(1), dragging: p.classList.contains('is-dragging') };
+        })()`);
+        assert.deepEqual(subThreshold, { captured: false, dragging: false }, 'movement below 5px must not capture pointer or start drag');
+        assert.deepEqual(nonHoverActions(), [], 'movement below 5px must not emit drag start');
+
         await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dx + 20, y: dy, button: 'left', buttons: 1 });
+        await waitForActions(1);
+        const duringDrag = await evalJs(`(() => {
+            const p = document.getElementById('panel');
+            return { captured: p.hasPointerCapture(1), dragging: p.classList.contains('is-dragging') };
+        })()`);
+        assert.deepEqual(duringDrag, { captured: true, dragging: true }, 'crossing 5px captures pointer and marks .is-dragging');
         await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dx + 20, y: dy, button: 'left', buttons: 0, clickCount: 1 });
         await waitForActions(2);
-        assert.deepEqual(actions.filter((a) => !a.startsWith('/hover/')), ['/drag/start', '/drag/end'], 'dragging row must emit drag start/end without opening conversation');
+        const afterDrag = await evalJs(`(() => {
+            const p = document.getElementById('panel');
+            return { captured: p.hasPointerCapture(1), dragging: p.classList.contains('is-dragging') };
+        })()`);
+        assert.deepEqual(afterDrag, { captured: false, dragging: false }, 'pointer release clears drag state and capture');
+        assert.deepEqual(nonHoverActions(), ['/drag/start', '/drag/end'], 'dragging row must emit drag start/end without opening conversation');
+
+        // Let the 300ms post-drag click suppression window expire before testing header buttons.
+        await new Promise((r) => setTimeout(r, 320));
+
+        // 5. Multi-row rendering: singular/plural subagent status, frozen finished duration, header buttons, and no drag from icon buttons.
+        const multiState = await evalJs(`(() => {
+            window.agHudRender({
+                dark: false,
+                totalCount: 4,
+                counts: { waiting: 0, running: 3, error: 0, done: 1 },
+                prefs: { opacity: 1, alwaysOnTop: true, alwaysVisible: false, soundEnabled: false, collapsed: false },
+                rows: [
+                    { id: 'a', state: 'running', title: 'Main only', workspace: 'regravity', since: 0, durationMs: 0, subagents: 0 },
+                    { id: 'b', state: 'running', title: 'One subagent', workspace: 'regravity', since: 0, durationMs: 0, subagents: 1 },
+                    { id: 'c', state: 'running', title: 'Six subagents', workspace: 'regravity', since: 0, durationMs: 0, subagents: 6 },
+                    { id: 'd', state: 'done', title: 'Finished job', workspace: 'regravity', since: 0, durationMs: 108000, subagents: 0 },
+                ],
+            });
+            const s = document.getElementById('settingsBtn').getBoundingClientRect();
+            const c = document.getElementById('collapseBtn').getBoundingClientRect();
+            return {
+                statuses: [...document.querySelectorAll('#list .st')].map((el) => el.textContent),
+                finishedTimes: [...document.querySelectorAll('#list .is-finished')].map((el) => el.textContent),
+                settingsPt: { x: s.left + s.width / 2, y: s.top + s.height / 2 },
+                collapsePt: { x: c.left + c.width / 2, y: c.top + c.height / 2 },
+            };
+        })()`);
+        assert.deepEqual(multiState.statuses, ['Running', 'Running (1 subagent)', 'Running (6 subagents)', 'Done']);
+        assert.deepEqual(multiState.finishedTimes, ['1:48'], 'finished row retains formatted total duration');
+
+        actions.length = 0;
+        await mouseClick(multiState.settingsPt.x, multiState.settingsPt.y);
+        await waitForActions(1);
+        await mouseClick(multiState.settingsPt.x, multiState.settingsPt.y);
+        await waitForActions(2);
+        await mouseClick(multiState.collapsePt.x, multiState.collapsePt.y);
+        await waitForActions(3);
+        assert.deepEqual(nonHoverActions(), ['/settings/toggle', '/settings/toggle', '/collapse/1'], 'header buttons dispatch sequential actions');
+
+        actions.length = 0;
+        const ix = Math.round(multiState.settingsPt.x);
+        const iy = Math.round(multiState.settingsPt.y);
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: ix, y: iy, button: 'left', buttons: 1, clickCount: 1 });
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: ix + 30, y: iy, button: 'left', buttons: 1 });
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: ix + 30, y: iy, button: 'left', buttons: 0, clickCount: 1 });
+        await new Promise((r) => setTimeout(r, 40));
+        assert.equal(nonHoverActions().some((a) => a.startsWith('/drag/')), false, 'dragging from an icon button must not start a window drag');
     } finally {
         try { ws?.close(); } catch {}
         try { proc.kill(); } catch {}

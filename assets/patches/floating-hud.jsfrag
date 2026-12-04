@@ -917,7 +917,6 @@
       method: 'POST',
       headers: { 'x-regravity-hud-action': '1' },
     };
-    // Node vm HUD tests run without AbortSignal; guard both lookups.
     if (typeof AbortSignal === 'function' && typeof AbortSignal.timeout === 'function') {
       init.signal = AbortSignal.timeout(1500);
     }

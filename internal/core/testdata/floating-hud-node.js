@@ -1,179 +1,17 @@
 const assert = require('node:assert/strict');
 const { mkdirSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { runInNewContext } = require('node:vm');
+
+// Exercises the Electron main-process half of floating-hud.jsfrag: trajectory
+// classification and subagent rollup, BrowserWindow lifecycle and bounds math,
+// custom protocol security, Hub navigation IPC + fallback, and preference
+// persistence. Renderer DOM, CSS, and pointer interactions live in
+// floating-hud-browser.js where real Chromium layout and hit-testing run.
 
 async function flushMicrotasks() {
     for (let i = 0; i < 12; i++) {
         await Promise.resolve();
     }
-}
-
-async function checkRendererClicks(html) {
-    const listeners = new Map();
-    const requests = [];
-    const elements = new Map();
-    function makeEl(tag = 'div') {
-        let textVal = '';
-        const el = {
-            tag,
-            className: '',
-            get textContent() { return textVal; },
-            set textContent(v) { textVal = String(v); this.children = []; },
-            innerHTML: '',
-            title: '',
-            hidden: false,
-            value: '',
-            checked: false,
-            dataset: {},
-            children: [],
-            style: { setProperty() {} },
-            classList: {
-                _set: new Set(),
-                toggle(name, force) {
-                    if (force === undefined) {
-                        if (this._set.has(name)) this._set.delete(name);
-                        else this._set.add(name);
-                    } else if (force) this._set.add(name);
-                    else this._set.delete(name);
-                },
-                add(name) { this._set.add(name); },
-                remove(name) { this._set.delete(name); },
-                contains(name) { return this._set.has(name); },
-            },
-            capturedPointers: new Set(),
-            setPointerCapture(id) { this.capturedPointers.add(id); },
-            releasePointerCapture(id) { this.capturedPointers.delete(id); },
-            addEventListener(type, fn) {
-                if (el.id) listeners.set(el.id + ':' + type, fn);
-            },
-            append(...nodes) {
-                for (const n of nodes) el.children.push(n);
-            },
-        };
-        return el;
-    }
-    const winListeners = new Map();
-    const pendingTimeouts = [];
-    const win = {
-        addEventListener(type, fn) {
-            if (!winListeners.has(type)) winListeners.set(type, []);
-            winListeners.get(type).push(fn);
-        },
-    };
-    const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-    runInNewContext(script, {
-        document: {
-            getElementById: (id) => {
-                if (!elements.has(id)) {
-                    const el = makeEl();
-                    el.id = id;
-                    elements.set(id, el);
-                }
-                return elements.get(id);
-            },
-            createElement: (tag) => makeEl(tag),
-            createTextNode: (text) => ({ textContent: String(text) }),
-        },
-        window: win,
-        setInterval() {},
-        setTimeout(fn) { pendingTimeouts.push(fn); return pendingTimeouts.length; },
-        clearTimeout() {},
-        fetch: async (action, init) => {
-            requests.push([action, init.method, init.headers['x-regravity-hud-action']]);
-        },
-    });
-
-    const click = listeners.get('panel:click');
-    click({ target: { closest: () => ({ dataset: { action: '/settings/toggle' } }) } });
-    click({ target: { closest: () => ({ dataset: { action: '/settings/toggle' } }) } });
-    click({ target: { closest: () => ({ dataset: { action: '/collapse/1' } }) } });
-    await flushMicrotasks();
-    assert.deepEqual(requests, [
-        ['/settings/toggle', 'POST', '1'],
-        ['/settings/toggle', 'POST', '1'],
-        ['/collapse/1', 'POST', '1'],
-    ]);
-
-    // Normal click on a row or collapsed pill must NEVER call setPointerCapture on pointerdown,
-    // and must defer agHudRender until after pointerup + click complete.
-    requests.length = 0;
-    const panelEl = elements.get('panel');
-    const pDown = listeners.get('panel:pointerdown');
-    const pMove = (ev) => { for (const fn of winListeners.get('pointermove') || []) fn(ev); };
-    const pUp = (ev) => { for (const fn of winListeners.get('pointerup') || []) fn(ev); };
-    const rowTarget = { closest: (sel) => (sel.includes('button[data-action]') ? { dataset: { action: '/open/a' } } : null) };
-    pDown({ button: 0, pointerId: 10, screenX: 100, screenY: 100, target: rowTarget });
-    assert.equal(panelEl.capturedPointers.size, 0, 'pointerdown must not capture pointer onto #panel before drag threshold');
-    win.agHudRender({
-        dark: true,
-        totalCount: 1,
-        counts: { running: 1 },
-        prefs: { opacity: 1, alwaysOnTop: true, collapsed: true },
-        rows: [{ id: 'a', state: 'running', title: 'Mid-click render', workspace: '', since: 0, durationMs: 0, subagents: 0 }],
-    });
-    assert.equal(panelEl.classList.contains('collapsed'), false, 'agHudRender is deferred while pointer is pressed');
-    pUp({ pointerId: 10 });
-    click({ target: rowTarget, preventDefault() {}, stopPropagation() {} });
-    await flushMicrotasks();
-    assert.deepEqual(requests, [['/open/a', 'POST', '1']]);
-    while (pendingTimeouts.length) pendingTimeouts.shift()();
-    assert.equal(panelEl.classList.contains('collapsed'), true, 'deferred render flushes cleanly after click completes');
-
-    // Pressing and dragging >= 5px anywhere on the card captures the pointer, starts window drag, and suppresses the trailing click.
-    requests.length = 0;
-    pDown({ button: 0, pointerId: 1, screenX: 100, screenY: 100, target: rowTarget });
-    pMove({ pointerId: 1, buttons: 1, screenX: 102, screenY: 102 });
-    assert.equal(requests.length, 0, 'movement below 5px threshold must not start drag');
-    assert.equal(panelEl.capturedPointers.size, 0, 'movement below 5px threshold must not capture pointer');
-    pMove({ pointerId: 1, buttons: 1, screenX: 120, screenY: 100 });
-    await flushMicrotasks();
-    assert.equal(panelEl.capturedPointers.has(1), true, 'drag threshold captures pointer');
-    assert.deepEqual(requests, [['/drag/start', 'POST', '1']]);
-    assert.equal(panelEl.classList.contains('is-dragging'), true);
-    pUp({ pointerId: 1 });
-    assert.equal(panelEl.capturedPointers.size, 0, 'pointerup releases drag pointer capture');
-    click({ target: rowTarget, preventDefault() {}, stopPropagation() {} });
-    await flushMicrotasks();
-    assert.deepEqual(requests, [['/drag/start', 'POST', '1'], ['/drag/end', 'POST', '1']], 'trailing click after drag must be suppressed');
-    assert.equal(panelEl.classList.contains('is-dragging'), false);
-
-    // Pressing on an icon button must not start a window drag.
-    requests.length = 0;
-    const iconTarget = { closest: (sel) => (sel.includes('.icon-btn') ? {} : null) };
-    pDown({ button: 0, pointerId: 2, screenX: 200, screenY: 200, target: iconTarget });
-    pMove({ pointerId: 2, buttons: 1, screenX: 240, screenY: 200 });
-    pUp({ pointerId: 2 });
-    await flushMicrotasks();
-    assert.equal(requests.length, 0, 'icon buttons do not initiate window drag');
-
-    win.agHudRender({
-        dark: false,
-        totalCount: 4,
-        counts: { waiting: 0, running: 3, error: 0, done: 1 },
-        prefs: { opacity: 1, alwaysOnTop: true, alwaysVisible: false, soundEnabled: false, collapsed: false },
-        rows: [
-            { id: 'a', state: 'running', title: 'Main only', workspace: 'regravity', since: 0, durationMs: 0, subagents: 0 },
-            { id: 'b', state: 'running', title: 'One subagent', workspace: 'regravity', since: 0, durationMs: 0, subagents: 1 },
-            { id: 'c', state: 'running', title: 'Six subagents', workspace: 'regravity', since: 0, durationMs: 0, subagents: 6 },
-            { id: 'd', state: 'done', title: 'Finished job', workspace: 'regravity', since: 0, durationMs: 108000, subagents: 0 },
-        ],
-    });
-    const stLabels = [];
-    const finishedTimes = [];
-    function collectStatus(node) {
-        if (!node || typeof node !== 'object') return;
-        if (typeof node.className === 'string' && node.className.split(' ').includes('st')) {
-            stLabels.push(node.textContent);
-        }
-        if (typeof node.className === 'string' && node.className.includes('is-finished')) {
-            finishedTimes.push(node.textContent);
-        }
-        for (const child of node.children || []) collectStatus(child);
-    }
-    collectStatus(elements.get('list'));
-    assert.deepEqual(stLabels, ['Running', 'Running (1 subagent)', 'Running (6 subagents)', 'Done']);
-    assert.deepEqual(finishedTimes, ['1:48'], 'finished row retains formatted total duration');
 }
 
 async function test() {
@@ -512,11 +350,8 @@ async function test() {
         assert.equal(hud.loadedUrl, hudOrigin + '/');
         assert.equal(hud.pageResponse.status, 200);
         const page = await hud.pageResponse.text();
-        assert.match(page, /id="settingsBtn" data-action="\/settings\/toggle"/);
-        assert.match(page, /\.panel\s*\{[^}]*-webkit-app-region:\s*no-drag;/, 'panel uses pointer drag instead of native drag regions');
-        assert.equal(page.includes('-webkit-app-region: drag'), false, 'no native drag region that blocks click events');
-        assert.equal(page.includes('class="grip"'), false, 'left grip handle is removed');
-        await checkRendererClicks(page);
+        assert.equal(page.includes('HUD_LABELS_PLACEHOLDER'), false, 'HUD protocol response injects localized labels');
+        assert.equal(page.includes('window.agHudRender'), true, 'HUD protocol response serves the renderer entry point');
         assert.equal(hud.showInactiveCount, 1);
         assert.equal(hud.isVisible(), true);
 
