@@ -12,15 +12,48 @@ async function flushMicrotasks() {
 async function checkRendererClicks(html) {
     const listeners = new Map();
     const requests = [];
+    const elements = new Map();
+    function makeEl(tag = 'div') {
+        const el = {
+            tag,
+            className: '',
+            textContent: '',
+            innerHTML: '',
+            title: '',
+            hidden: false,
+            value: '',
+            checked: false,
+            dataset: {},
+            children: [],
+            style: { setProperty() {} },
+            classList: { toggle() {} },
+            addEventListener(type, fn) {
+                if (el.id) listeners.set(el.id + ':' + type, fn);
+            },
+            append(...nodes) {
+                for (const n of nodes) el.children.push(n);
+            },
+        };
+        return el;
+    }
+    const win = { addEventListener() {} };
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
     runInNewContext(script, {
         document: {
-            getElementById: (id) => ({
-                addEventListener: (type, fn) => listeners.set(id + ':' + type, fn),
-            }),
+            getElementById: (id) => {
+                if (!elements.has(id)) {
+                    const el = makeEl();
+                    el.id = id;
+                    elements.set(id, el);
+                }
+                return elements.get(id);
+            },
+            createElement: (tag) => makeEl(tag),
+            createTextNode: (text) => ({ textContent: String(text) }),
         },
-        window: { addEventListener() {} },
+        window: win,
         setInterval() {},
+        clearTimeout() {},
         fetch: async (action, init) => {
             requests.push([action, init.method, init.headers['x-regravity-hud-action']]);
         },
@@ -36,6 +69,28 @@ async function checkRendererClicks(html) {
         ['/settings/toggle', 'POST', '1'],
         ['/collapse/1', 'POST', '1'],
     ]);
+
+    win.agHudRender({
+        dark: false,
+        totalCount: 3,
+        counts: { waiting: 0, running: 3, error: 0, done: 0 },
+        prefs: { opacity: 1, alwaysOnTop: true, alwaysVisible: false, soundEnabled: false, collapsed: false },
+        rows: [
+            { id: 'a', state: 'running', title: 'Main only', workspace: 'regravity', since: 0, subagents: 0 },
+            { id: 'b', state: 'running', title: 'One subagent', workspace: 'regravity', since: 0, subagents: 1 },
+            { id: 'c', state: 'running', title: 'Six subagents', workspace: 'regravity', since: 0, subagents: 6 },
+        ],
+    });
+    const stLabels = [];
+    function collectStatus(node) {
+        if (!node || typeof node !== 'object') return;
+        if (typeof node.className === 'string' && node.className.split(' ').includes('st')) {
+            stLabels.push(node.textContent);
+        }
+        for (const child of node.children || []) collectStatus(child);
+    }
+    collectStatus(elements.get('list'));
+    assert.deepEqual(stLabels, ['Running', 'Running (1 subagent)', 'Running (6 subagents)']);
 }
 
 async function test() {
@@ -141,6 +196,7 @@ async function test() {
         focus() { this.focused++; focusedWindow = this; },
         wc: null,
     };
+    let lastFetchBody = null;
     hub1.wc = {
         isDestroyed: () => hub1.destroyed,
         getURL: () => hub1.url,
@@ -148,10 +204,13 @@ async function test() {
             hub1.scripts.push(code);
         },
         session: {
-            fetch: async () => ({
-                ok: true,
-                json: async () => ({ trajectorySummaries: currentSummaries }),
-            }),
+            fetch: async (_url, init) => {
+                lastFetchBody = init?.body ?? null;
+                return {
+                    ok: true,
+                    json: async () => ({ trajectorySummaries: currentSummaries }),
+                };
+            },
         },
     };
     let localHubs = [hub1];
@@ -589,6 +648,126 @@ async function test() {
         };
         await advance(3000);
         assert.equal(hud.renders.at(-1).rows.some(r => r.id === idCanceled), false, 'canceled session is not shown as done');
+
+        // Subagents keep an idle parent in running state (with count), roll up waiting, and never appear as separate rows.
+        assert.equal(lastFetchBody, '{}', 'HUD requests subtrajectories so running subagents are visible');
+        const idParent = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+        const idSub1 = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+        const idSub2 = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+        const idSubKilled = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+        const idSideQuestion = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
+        focusedWindow = null;
+        currentSummaries = {
+            [idParent]: {
+                annotations: { title: 'Agy 2.38.0 adapt' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                lastModifiedTime: '2026-12-03T10:10:00Z',
+                workspaces: [{ workspaceFolderAbsoluteUri: 'file:///D:/My_projects/regravity' }],
+            },
+            [idSideQuestion]: {
+                annotations: { title: 'Hidden side question' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                trajectoryType: 'CORTEX_TRAJECTORY_TYPE_SIDE_QUESTION',
+                lastModifiedTime: '2026-12-03T10:10:01Z',
+            },
+        };
+        await advance(3000);
+        const parentRowStart = hud.renders.at(-1).rows.find(r => r.id === idParent);
+        assert.ok(parentRowStart, 'parent starts running');
+        assert.equal(parentRowStart.state, 'running');
+        assert.equal(parentRowStart.subagents, 0);
+        assert.equal(hud.renders.at(-1).rows.some(r => r.id === idSideQuestion), false, 'side question is excluded');
+        const parentSince = parentRowStart.since;
+
+        // Main conversation becomes IDLE while 2 subagents (direct + nested) keep running and 1 killed subagent is ignored.
+        currentSummaries = {
+            [idParent]: {
+                annotations: { title: 'Agy 2.38.0 adapt' },
+                status: 'CASCADE_RUN_STATUS_IDLE',
+                lastModifiedTime: '2026-12-03T10:10:05Z',
+                workspaces: [{ workspaceFolderAbsoluteUri: 'file:///D:/My_projects/regravity' }],
+            },
+            [idSub1]: {
+                annotations: { title: 'Translator 1' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                trajectoryMetadata: { parentConversationId: idParent },
+                lastModifiedTime: '2026-12-03T10:10:08Z',
+            },
+            [idSub2]: {
+                annotations: { title: 'Nested Translator 2' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                trajectoryMetadata: { parentConversationId: idSub1, rootConversationId: idParent },
+                lastModifiedTime: '2026-12-03T10:10:09Z',
+            },
+            [idSubKilled]: {
+                annotations: { title: 'Killed Subagent' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                killed: true,
+                trajectoryMetadata: { parentConversationId: idParent },
+                lastModifiedTime: '2026-12-03T10:10:07Z',
+            },
+        };
+        await advance(3000);
+        const subRunningRender = hud.renders.at(-1);
+        assert.deepEqual(
+            subRunningRender.rows.map(r => [r.id, r.state, r.subagents]),
+            [[idParent, 'running', 2]],
+            'idle parent with 2 running subagents stays running with count 2 and hides subagent rows',
+        );
+        assert.equal(subRunningRender.rows[0].since, parentSince, 'elapsed timer stays continuous when handing off to subagents');
+        assert.deepEqual(subRunningRender.counts, { waiting: 0, running: 1, error: 0, done: 0 });
+
+        // Clicking the parent while subagents still run must not dismiss it.
+        sendAction('/open/' + idParent);
+        assert.equal(hud.renders.at(-1).rows.length, 1);
+        assert.equal(hud.renders.at(-1).rows[0].id, idParent);
+
+        // Subagent needing approval escalates parent to waiting and wakes a hidden HUD.
+        focusedWindow = null;
+        sendAction('/hide');
+        currentSummaries[idSub1] = {
+            ...currentSummaries[idSub1],
+            status: 'CASCADE_RUN_STATUS_IDLE',
+            waitingSteps: [{ stepIndex: 3 }],
+            lastModifiedTime: '2026-12-03T10:10:15Z',
+        };
+        await advance(3600);
+        assert.equal(hud.isVisible(), true, 'waiting subagent brings back hidden HUD');
+        assert.deepEqual(
+            hud.renders.at(-1).rows.map(r => [r.id, r.state, r.subagents]),
+            [[idParent, 'waiting', 0]],
+        );
+
+        // Once subagent 1 resumes and subagent 2 finishes, count drops to 1; when both finish, parent becomes done.
+        currentSummaries[idSub1] = {
+            ...currentSummaries[idSub1],
+            status: 'CASCADE_RUN_STATUS_RUNNING',
+            waitingSteps: [],
+            lastModifiedTime: '2026-12-03T10:10:20Z',
+        };
+        currentSummaries[idSub2] = {
+            ...currentSummaries[idSub2],
+            status: 'CASCADE_RUN_STATUS_IDLE',
+            lastModifiedTime: '2026-12-03T10:10:21Z',
+        };
+        await advance(3000);
+        assert.deepEqual(
+            hud.renders.at(-1).rows.map(r => [r.id, r.state, r.subagents]),
+            [[idParent, 'running', 1]],
+        );
+
+        currentSummaries[idSub1] = {
+            ...currentSummaries[idSub1],
+            status: 'CASCADE_RUN_STATUS_IDLE',
+            lastModifiedTime: '2026-12-03T10:10:25Z',
+        };
+        await advance(3000);
+        assert.deepEqual(
+            hud.renders.at(-1).rows.map(r => [r.id, r.state, r.subagents]),
+            [[idParent, 'done', 0]],
+            'parent transitions to done only after all subagents finish',
+        );
+        sendAction('/clear-finished');
 
         // Rapid openConversation clicks cancel the earlier 800ms fallback, and about:blank falls back to LS origin.
         const idNavA = '88888888-8888-8888-8888-888888888888';

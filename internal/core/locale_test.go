@@ -102,8 +102,10 @@ func TestLanguagePackParity(t *testing.T) {
 					t.Errorf("empty floating status bar label %s", key)
 				}
 			}
-			if !strings.Contains(hudLabels[code]["more"], "{n}") {
-				t.Errorf("floating status bar label 'more' is missing {n} placeholder: %q", hudLabels[code]["more"])
+			for _, key := range []string{"more", "runningSubagent", "runningSubagents"} {
+				if !strings.Contains(hudLabels[code][key], "{n}") {
+					t.Errorf("floating status bar label %q is missing {n} placeholder: %q", key, hudLabels[code][key])
+				}
 			}
 			checkKeys("text", reference.Text, loc.Text)
 			checkKeys("menu", reference.Menu, loc.Menu)

@@ -1,6 +1,8 @@
 {
   "en": {
     "running": "Running",
+    "runningSubagent": "Running ({n} subagent)",
+    "runningSubagents": "Running ({n} subagents)",
     "waiting": "Needs approval",
     "done": "Done",
     "error": "Error",
@@ -19,6 +21,8 @@
   },
   "zh-CN": {
     "running": "运行中",
+    "runningSubagent": "运行中（{n} 个子智能体）",
+    "runningSubagents": "运行中（{n} 个子智能体）",
     "waiting": "等待确认",
     "done": "已完成",
     "error": "出错",
@@ -37,6 +41,8 @@
   },
   "zh-Hant": {
     "running": "執行中",
+    "runningSubagent": "執行中（{n} 個子代理程式）",
+    "runningSubagents": "執行中（{n} 個子代理程式）",
     "waiting": "等待確認",
     "done": "已完成",
     "error": "發生錯誤",
@@ -55,6 +61,8 @@
   },
   "ja": {
     "running": "実行中",
+    "runningSubagent": "実行中（サブエージェント {n} 件）",
+    "runningSubagents": "実行中（サブエージェント {n} 件）",
     "waiting": "承認待ち",
     "done": "完了",
     "error": "エラー",
@@ -73,6 +81,8 @@
   },
   "ko": {
     "running": "실행 중",
+    "runningSubagent": "실행 중 (하위 에이전트 {n}개)",
+    "runningSubagents": "실행 중 (하위 에이전트 {n}개)",
     "waiting": "확인 대기",
     "done": "완료",
     "error": "오류",
@@ -91,6 +101,8 @@
   },
   "de": {
     "running": "Läuft",
+    "runningSubagent": "Läuft ({n} Subagent)",
+    "runningSubagents": "Läuft ({n} Subagenten)",
     "waiting": "Bestätigung nötig",
     "done": "Fertig",
     "error": "Fehler",
@@ -109,6 +121,8 @@
   },
   "es": {
     "running": "En curso",
+    "runningSubagent": "En curso ({n} subagente)",
+    "runningSubagents": "En curso ({n} subagentes)",
     "waiting": "Requiere aprobación",
     "done": "Listo",
     "error": "Error",
@@ -127,6 +141,8 @@
   },
   "fr": {
     "running": "En cours",
+    "runningSubagent": "En cours ({n} sous-agent)",
+    "runningSubagents": "En cours ({n} sous-agents)",
     "waiting": "Approbation requise",
     "done": "Terminé",
     "error": "Erreur",
@@ -145,6 +161,8 @@
   },
   "pt-BR": {
     "running": "Em execução",
+    "runningSubagent": "Em execução ({n} subagente)",
+    "runningSubagents": "Em execução ({n} subagentes)",
     "waiting": "Aguardando aprovação",
     "done": "Concluído",
     "error": "Erro",
@@ -163,6 +181,8 @@
   },
   "ru": {
     "running": "Выполняется",
+    "runningSubagent": "Выполняется ({n} субагент)",
+    "runningSubagents": "Выполняется (субагентов: {n})",
     "waiting": "Ждёт подтверждения",
     "done": "Готово",
     "error": "Ошибка",
@@ -181,6 +201,8 @@
   },
   "tr": {
     "running": "Çalışıyor",
+    "runningSubagent": "Çalışıyor ({n} alt ajan)",
+    "runningSubagents": "Çalışıyor ({n} alt ajan)",
     "waiting": "Onay bekliyor",
     "done": "Tamamlandı",
     "error": "Hata",
@@ -199,6 +221,8 @@
   },
   "vi": {
     "running": "Đang chạy",
+    "runningSubagent": "Đang chạy ({n} tác nhân phụ)",
+    "runningSubagents": "Đang chạy ({n} tác nhân phụ)",
     "waiting": "Cần xác nhận",
     "done": "Xong",
     "error": "Lỗi",
@@ -217,6 +241,8 @@
   },
   "it": {
     "running": "In esecuzione",
+    "runningSubagent": "In esecuzione ({n} sotto-agente)",
+    "runningSubagents": "In esecuzione ({n} sotto-agenti)",
     "waiting": "In attesa di conferma",
     "done": "Completato",
     "error": "Errore",
@@ -235,6 +261,8 @@
   },
   "ar": {
     "running": "قيد التشغيل",
+    "runningSubagent": "قيد التشغيل ({n} وكيل فرعي)",
+    "runningSubagents": "قيد التشغيل (وكلاء فرعيون: {n})",
     "waiting": "بانتظار الموافقة",
     "done": "تم",
     "error": "خطأ",
@@ -253,6 +281,8 @@
   },
   "id": {
     "running": "Berjalan",
+    "runningSubagent": "Berjalan ({n} subagen)",
+    "runningSubagents": "Berjalan ({n} subagen)",
     "waiting": "Perlu persetujuan",
     "done": "Selesai",
     "error": "Galat",
@@ -271,6 +301,8 @@
   },
   "pl": {
     "running": "Działa",
+    "runningSubagent": "Działa ({n} subagent)",
+    "runningSubagents": "Działa (subagenci: {n})",
     "waiting": "Wymaga zgody",
     "done": "Gotowe",
     "error": "Błąd",
@@ -289,6 +321,8 @@
   },
   "cs": {
     "running": "Běží",
+    "runningSubagent": "Běží ({n} podagent)",
+    "runningSubagents": "Běží (podagenti: {n})",
     "waiting": "Čeká na potvrzení",
     "done": "Hotovo",
     "error": "Chyba",
@@ -307,6 +341,8 @@
   },
   "hu": {
     "running": "Fut",
+    "runningSubagent": "Fut ({n} alügynök)",
+    "runningSubagents": "Fut ({n} alügynök)",
     "waiting": "Jóváhagyásra vár",
     "done": "Kész",
     "error": "Hiba",
@@ -325,6 +361,8 @@
   },
   "bg": {
     "running": "Изпълнява се",
+    "runningSubagent": "Изпълнява се ({n} подагент)",
+    "runningSubagents": "Изпълнява се ({n} подагенти)",
     "waiting": "Чака потвърждение",
     "done": "Готово",
     "error": "Грешка",

@@ -145,6 +145,68 @@
         return Number.isFinite(ms) ? ms : 0;
     }
 
+    function isEntryWaiting(entry) {
+        if (!entry || entry.killed === true) return false;
+        return Array.isArray(entry.waitingSteps) && entry.waitingSteps.length > 0;
+    }
+
+    function isEntryRunning(entry) {
+        if (!entry || entry.killed === true) return false;
+        const status = typeof entry.status === 'string' ? entry.status : '';
+        return (
+            status === 'CASCADE_RUN_STATUS_RUNNING' ||
+            status === 'CASCADE_RUN_STATUS_BUSY' ||
+            status === 'CASCADE_RUN_STATUS_CANCELING' ||
+            entry.notFullyIdle === true ||
+            entry.hasRunningSubagents === true
+        );
+    }
+
+    function getParentId(entry) {
+        const meta = entry?.trajectoryMetadata;
+        const parent = typeof meta?.parentConversationId === 'string' ? meta.parentConversationId.trim().toLowerCase() : '';
+        if (parent && idPattern.test(parent)) return parent;
+        const src = meta?.sourceMetadata;
+        if (src?.hideFromConversationList === true && typeof src?.tool?.conversationId === 'string') {
+            const toolParent = src.tool.conversationId.trim().toLowerCase();
+            if (toolParent && idPattern.test(toolParent)) return toolParent;
+        }
+        return '';
+    }
+
+    function isTopLevelEntry(entry) {
+        const meta = entry?.trajectoryMetadata;
+        if (getParentId(entry)) return false;
+        if (meta?.isBattleModeFork === true) return false;
+        if (meta?.sourceMetadata?.hideFromConversationList === true) return false;
+        const t = typeof entry?.trajectoryType === 'string' ? entry.trajectoryType : '';
+        if (t === 'CORTEX_TRAJECTORY_TYPE_SIDE_QUESTION' || t === 'CORTEX_TRAJECTORY_TYPE_COMMIT_MESSAGE_GENERATION') {
+            return false;
+        }
+        return true;
+    }
+
+    function resolveRootConversationId(startId, byId) {
+        const start = byId.get(startId);
+        const rootRaw = typeof start?.trajectoryMetadata?.rootConversationId === 'string'
+            ? start.trajectoryMetadata.rootConversationId.trim().toLowerCase()
+            : '';
+        if (rootRaw && rootRaw !== startId && idPattern.test(rootRaw)) {
+            const rootEntry = byId.get(rootRaw);
+            if (rootEntry && isTopLevelEntry(rootEntry)) return rootRaw;
+        }
+        const visited = new Set([startId]);
+        let cur = getParentId(start);
+        while (cur && !visited.has(cur)) {
+            visited.add(cur);
+            const parentEntry = byId.get(cur);
+            if (!parentEntry) return '';
+            if (isTopLevelEntry(parentEntry)) return cur;
+            cur = getParentId(parentEntry);
+        }
+        return '';
+    }
+
     function classifySessions(summaries, previous, now = Date.now()) {
         const prevInitialized = Boolean(previous?.initialized);
         const prevActive = previous?.active instanceof Map ? previous.active : new Map();
@@ -162,21 +224,39 @@
             byId.set(rawId.toLowerCase(), entry);
         }
 
+        // Roll up active/waiting subagent trajectories to their top-level conversation.
+        const runningSubagentsByRoot = new Map();
+        const waitingSubagentsByRoot = new Set();
+        const subagentModifiedByRoot = new Map();
         for (const [id, entry] of byId.entries()) {
+            if (isTopLevelEntry(entry) || entry?.killed === true) continue;
+            const subWaiting = isEntryWaiting(entry);
+            const subRunning = !subWaiting && isEntryRunning(entry);
+            if (!subWaiting && !subRunning) continue;
+            const rootId = resolveRootConversationId(id, byId);
+            if (!rootId) continue;
+            if (subWaiting) waitingSubagentsByRoot.add(rootId);
+            if (subRunning) {
+                runningSubagentsByRoot.set(rootId, (runningSubagentsByRoot.get(rootId) || 0) + 1);
+            }
+            const subMod = parseModifiedMs(entry?.lastModifiedTime);
+            if (subMod > (subagentModifiedByRoot.get(rootId) || 0)) {
+                subagentModifiedByRoot.set(rootId, subMod);
+            }
+        }
+
+        for (const [id, entry] of byId.entries()) {
+            if (!isTopLevelEntry(entry)) continue;
             if (entry?.annotations?.archived === true) continue;
             const title = cleanText(entry?.annotations?.title) || cleanText(entry?.summary) || labels.untitled;
             const workspace = extractWorkspaceName(entry);
-            const lastModifiedMs = parseModifiedMs(entry?.lastModifiedTime);
+            const lastModifiedMs = Math.max(parseModifiedMs(entry?.lastModifiedTime), subagentModifiedByRoot.get(id) || 0);
 
-            const waiting = Array.isArray(entry?.waitingSteps) && entry.waitingSteps.length > 0;
+            const killed = entry?.killed === true;
             const status = typeof entry?.status === 'string' ? entry.status : '';
-            const running = !waiting && (
-                status === 'CASCADE_RUN_STATUS_RUNNING' ||
-                status === 'CASCADE_RUN_STATUS_BUSY' ||
-                status === 'CASCADE_RUN_STATUS_CANCELING' ||
-                entry?.notFullyIdle === true ||
-                entry?.hasRunningSubagents === true
-            );
+            const subagentCount = killed ? 0 : (runningSubagentsByRoot.get(id) || 0);
+            const waiting = !killed && (isEntryWaiting(entry) || waitingSubagentsByRoot.has(id));
+            const running = !waiting && !killed && (isEntryRunning(entry) || subagentCount > 0);
 
             if (waiting || running) {
                 const state = waiting ? 'waiting' : 'running';
@@ -188,7 +268,15 @@
                 if (prevInitialized && state === 'waiting' && prevState !== 'waiting') {
                     alertEvents.push({ id, tone: 'waiting' });
                 }
-                rows.push({ id, state, title, workspace, lastModifiedMs, since });
+                rows.push({
+                    id,
+                    state,
+                    title,
+                    workspace,
+                    lastModifiedMs,
+                    since,
+                    subagents: state === 'running' ? subagentCount : 0,
+                });
                 continue;
             }
 
@@ -196,7 +284,7 @@
                 const reason = typeof entry?.latestExecutorTerminationReason === 'string'
                     ? entry.latestExecutorTerminationReason
                     : '';
-                if (status === 'CASCADE_RUN_STATUS_CANCELED' || /CANCEL/i.test(reason)) {
+                if (killed || status === 'CASCADE_RUN_STATUS_CANCELED' || /CANCEL/i.test(reason)) {
                     continue;
                 }
                 const state = reason === 'EXECUTOR_TERMINATION_REASON_ERROR'
@@ -232,6 +320,7 @@
                 workspace: item.workspace,
                 lastModifiedMs: item.lastModifiedMs,
                 since: 0,
+                subagents: 0,
             });
         }
 
@@ -408,6 +497,8 @@
         const dir = labels.dir === 'rtl' ? 'rtl' : 'ltr';
         const uiLabels = JSON.stringify({
             running: labels.running || 'Running',
+            runningSubagent: labels.runningSubagent || 'Running ({n} subagent)',
+            runningSubagents: labels.runningSubagents || 'Running ({n} subagents)',
             waiting: labels.waiting || 'Needs approval',
             done: labels.done || 'Done',
             error: labels.error || 'Error',
@@ -458,7 +549,7 @@
     --done: #4fc38c;
     --accent: #6fa8ff;
     --track: rgba(255, 255, 255, 0.16);
-    --shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.30);
+    --shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   .light {
@@ -477,7 +568,7 @@
     --done: #1e8a52;
     --accent: #1d6fe0;
     --track: rgba(17, 24, 39, 0.14);
-    --shadow: 0 10px 24px rgba(15, 23, 42, 0.14), 0 2px 5px rgba(15, 23, 42, 0.07);
+    --shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.07);
   }
   html, body {
     width: 100%; height: 100%; overflow: hidden; background: transparent;
@@ -962,7 +1053,12 @@
       meta.className = 'meta';
       const st = document.createElement('span');
       st.className = 'st ' + row.state;
-      st.textContent = L[row.state] || row.state;
+      if (row.state === 'running' && row.subagents > 0) {
+        const tpl = row.subagents === 1 ? L.runningSubagent : L.runningSubagents;
+        st.textContent = tpl ? String(tpl).replace('{n}', String(row.subagents)) : (L[row.state] || row.state);
+      } else {
+        st.textContent = L[row.state] || row.state;
+      }
       meta.append(st);
       if (row.workspace) {
         const ws = document.createElement('span');
@@ -1073,6 +1169,7 @@
                 title: row.title,
                 workspace: row.workspace,
                 since: row.since || 0,
+                subagents: row.subagents || 0,
             })),
             moreText,
             width: dims.width,
@@ -1464,7 +1561,7 @@
                     'connect-protocol-version': '1',
                     'x-codeium-csrf-token': conn.token,
                 },
-                body: JSON.stringify({ excludeSubtrajectories: true }),
+                body: '{}',
             };
             if (controller) init.signal = controller.signal;
             else if (typeof AbortSignal?.timeout === 'function') init.signal = AbortSignal.timeout(RPC_TIMEOUT_MS);
