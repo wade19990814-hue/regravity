@@ -29,6 +29,7 @@ const sessionItems = [
     messageCount: 1,
     hasTranscript: true,
     isSubagent: true,
+    archived: true,
     agentName: 'research',
     bookmarkCount: 0,
   },
@@ -239,6 +240,7 @@ window.go = {
           totalCount: remainingAll.length,
           archivedCount: remainingAll.filter(item => item.archived).length,
           subagentCount: remainingAll.filter(item => item.isSubagent).length,
+          subagentArchivedCount: remainingAll.filter(item => item.isSubagent && item.archived).length,
           subagentSizeBytes: remainingAll.filter(item => item.isSubagent).reduce((acc, s) => acc + s.sizeBytes, 0),
           totalSizeBytes: remainingAll.reduce((acc, s) => acc + s.sizeBytes, 0),
           bookmarkCount: savedBookmarks.length,
@@ -310,6 +312,7 @@ verify(async () => {
   byId('sessionsShowSubagents').click();
   await settle(40);
   check('enabling Show subagents reveals subagent session', byId('sessionsList').querySelectorAll('.session-item').length, 3);
+  check('summary includes both archives when subagents are shown', byId('sessionsSummary').textContent.includes('含 2 已归档'), true);
   check('subagent pill renders role name', byId('sessionsList').querySelector('.session-subagent-pill')?.textContent, '子代理 · research');
   byId('sessionsList').querySelector('[data-session-id="ff07bb9e-fc60-47aa-957d-c4791db32500"]').click();
   await settle(60);

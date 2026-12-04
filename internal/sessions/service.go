@@ -35,14 +35,15 @@ type SessionSummary struct {
 
 // SessionListResult is returned by Service.List.
 type SessionListResult struct {
-	TotalCount        int              `json:"totalCount"`
-	ArchivedCount     int              `json:"archivedCount,omitempty"`
-	SubagentCount     int              `json:"subagentCount,omitempty"`
-	SubagentSizeBytes int64            `json:"subagentSizeBytes,omitempty"`
-	TotalSizeBytes    int64            `json:"totalSizeBytes"`
-	BookmarkCount     int              `json:"bookmarkCount"`
-	Workspaces        []string         `json:"workspaces"`
-	Sessions          []SessionSummary `json:"sessions"`
+	TotalCount            int              `json:"totalCount"`
+	ArchivedCount         int              `json:"archivedCount,omitempty"`
+	SubagentCount         int              `json:"subagentCount,omitempty"`
+	SubagentArchivedCount int              `json:"subagentArchivedCount,omitempty"`
+	SubagentSizeBytes     int64            `json:"subagentSizeBytes,omitempty"`
+	TotalSizeBytes        int64            `json:"totalSizeBytes"`
+	BookmarkCount         int              `json:"bookmarkCount"`
+	Workspaces            []string         `json:"workspaces"`
+	Sessions              []SessionSummary `json:"sessions"`
 }
 
 // SessionDetail holds full parsed messages for one conversation.
@@ -446,6 +447,9 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 		}
 		if meta.IsSubagent {
 			result.SubagentCount++
+			if archived {
+				result.SubagentArchivedCount++
+			}
 			result.SubagentSizeBytes += sizeBytes
 		}
 		result.TotalSizeBytes += sizeBytes
