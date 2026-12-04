@@ -29,8 +29,8 @@ type Status struct {
 
 	// CurrentLanguage is the locale actually present in the archive, an
 	// authoritative answer rather than a recorded one.
-	CurrentLanguage        string
-	LocaleName             string
+	CurrentLanguage         string
+	LocaleName              string
 	AccountModels           bool
 	AccountModelsSupported  bool
 	SessionMetrics          bool
@@ -39,9 +39,9 @@ type Status struct {
 	CompactRehydrate        bool
 	CompactRehydrateRuntime string
 	HasCleanBackup          bool
-	CleanBackupStatus string
-	LastPatchedAt     *string
-	StateIsStale      bool
+	CleanBackupStatus       string
+	LastPatchedAt           *string
+	StateIsStale            bool
 }
 
 // ApplyResult describes what an apply run did.

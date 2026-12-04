@@ -1,0 +1,9 @@
+# Keep LF in the working tree on every platform so local builds embed the same
+# fragments as CI and gofmt does not report CRLF-only differences.
+* text=auto eol=lf
+
+*.asar binary
+*.exe binary
+*.ico binary
+*.png binary
+*.webp binary

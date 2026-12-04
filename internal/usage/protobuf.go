@@ -27,11 +27,11 @@ type parsedStepMetadata struct {
 }
 
 type parsedGenMetadata struct {
-	StepIndices           []int
-	ModelEnumNumeric      uint64
-	ModelEnumPlaceholder  string
-	ResponseModel         string
-	Usage                 *parsedUsage
+	StepIndices          []int
+	ModelEnumNumeric     uint64
+	ModelEnumPlaceholder string
+	ResponseModel        string
+	Usage                *parsedUsage
 }
 
 func varintToTokens(v uint64) uint64 {
@@ -132,16 +132,16 @@ func parseUsageProto(buf []byte) *parsedUsage {
 		return nil
 	}
 	var (
-		modelEnum        uint64
-		inputTokens      uint64
-		rawCombined      uint64
-		hasRawCombined   bool
-		cacheWrite       uint64
-		cacheRead        uint64
-		thinkingTokens   uint64
-		responseOutput   uint64
-		hasResponseOut   bool
-		sawRecognized    bool
+		modelEnum      uint64
+		inputTokens    uint64
+		rawCombined    uint64
+		hasRawCombined bool
+		cacheWrite     uint64
+		cacheRead      uint64
+		thinkingTokens uint64
+		responseOutput uint64
+		hasResponseOut bool
+		sawRecognized  bool
 	)
 	visitProtoFields(buf, func(fieldNum uint32, wireType byte, v uint64, _ []byte) {
 		if wireType != 0 {

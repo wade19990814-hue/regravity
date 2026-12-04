@@ -31,6 +31,19 @@ try {
         }
     }
 
+    Write-Host 'Running static checks'
+    $unformatted = @(& gofmt -l .)
+    if ($LASTEXITCODE -ne 0) { throw "gofmt failed ($LASTEXITCODE)." }
+    if ($unformatted) { throw "Run gofmt -w on: $($unformatted -join ', ')" }
+    $vetArgs = @('vet')
+    if ($Browser -or $Release) { $vetArgs += '-tags', 'browser' }
+    & go @vetArgs ./...
+    if ($LASTEXITCODE -ne 0) { throw "go vet failed ($LASTEXITCODE)." }
+    foreach ($script in Get-ChildItem -LiteralPath 'frontend/dist' -Filter '*.js' -File) {
+        & node --check $script.FullName
+        if ($LASTEXITCODE -ne 0) { throw "Syntax error in $($script.Name)." }
+    }
+
     Write-Host 'Running provider runtime tests'
     $nodeTests = @(Get-ChildItem -LiteralPath 'internal/models/test' -Filter '*.test.cjs' -File | ForEach-Object FullName)
     if (!$nodeTests) { throw 'No provider runtime tests found in internal/models/test.' }

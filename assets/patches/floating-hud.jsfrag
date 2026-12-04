@@ -632,6 +632,8 @@
   .actions {
     display: flex; align-items: center; gap: 1px; flex: none;
   }
+  /* The action strip overlays the card and must not take hits itself; only
+     its revealed .icon-btn children do, so presses elsewhere still start a drag. */
   .single-actions {
     position: absolute; inset-block: 1px; inset-inline-end: 1px;
     display: inline-flex; align-items: center; gap: 1px;
@@ -915,6 +917,7 @@
       method: 'POST',
       headers: { 'x-regravity-hud-action': '1' },
     };
+    // Node vm HUD tests run without AbortSignal; guard both lookups.
     if (typeof AbortSignal === 'function' && typeof AbortSignal.timeout === 'function') {
       init.signal = AbortSignal.timeout(1500);
     }
@@ -1499,6 +1502,8 @@
         } catch {}
     }
 
+    // Start from the cached currentPos and logical size rather than getBounds(),
+    // which reports inflated bounds on high-DPI Windows displays.
     function startDrag() {
         stopDrag(false);
         if (!hud || hud.isDestroyed?.()) return;
@@ -1657,6 +1662,9 @@
             hudSession = isolatedSession;
         }
 
+        // thickFrame and hasShadow stay off: either adds a native frame inset
+        // that grows the transparent window. The card shadow fades inside the
+        // SHADOW_X / SHADOW_Y gutter instead of enlarging the window.
         const win = new BrowserWindow({
             x: pos.x,
             y: pos.y,
@@ -1774,6 +1782,8 @@
         }
     }
 
+    // Request all trajectories ('{}', not excludeSubtrajectories) so running
+    // and waiting subagents can be rolled up onto their top-level conversation.
     async function fetchTrajectories(conn) {
         const controller = typeof AbortController === 'function' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => { try { controller.abort(); } catch {} }, RPC_TIMEOUT_MS) : null;

@@ -60,10 +60,10 @@ type ModelUsage struct {
 }
 
 type ConversationUsage struct {
-	ID           string       `json:"id"`
-	Title        string       `json:"title"`
-	Workspace    string       `json:"workspace"`
-	LastActiveMs int64        `json:"lastActiveMs"`
+	ID           string `json:"id"`
+	Title        string `json:"title"`
+	Workspace    string `json:"workspace"`
+	LastActiveMs int64  `json:"lastActiveMs"`
 	TokenTotals
 	Models []ModelUsage `json:"models"`
 }
