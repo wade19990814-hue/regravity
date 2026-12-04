@@ -218,6 +218,21 @@ func TestSessionsPanelInBrowser(t *testing.T) {
 	runSetupBrowserChecks(t, "testdata/sessions.js")
 }
 
+func TestFloatingHudInBrowser(t *testing.T) {
+	browser := engineTestBrowser(t)
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("Node is needed for the floating HUD CDP browser test")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, node, "testdata/floating-hud-browser.js", browser, t.TempDir())
+	hideWindow(cmd)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("floating HUD browser test: %v\n%s", err, output)
+	}
+}
+
 func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	t.Helper()
 	html := readTestFile(t, "../../frontend/dist/index.html")

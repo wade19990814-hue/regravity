@@ -45,7 +45,6 @@
     const labels = HUD_LABELS_PLACEHOLDER;
     const HUD_ORIGIN = 'https://regravity.invalid';
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-    const routePattern = /\/c\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:[/?#]|$)/i;
     const openUrlPattern = /^\/open\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
     const dismissUrlPattern = /^\/dismiss\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
     const SINGLE_HUD_WIDTH = 300;
@@ -612,7 +611,7 @@
   .panel.is-dragging, .panel.is-dragging * { cursor: grabbing !important; }
   .panel.single { flex-direction: row; align-items: center; padding-inline: 11px; }
   .panel.multi { padding: 0 4px 4px; }
-  .panel.collapsed { flex-direction: row; align-items: center; border-radius: 999px; padding-inline: 6px; }
+  .panel.collapsed { flex-direction: row; align-items: center; border-radius: 999px; padding: 0; }
 
   .panel.single .top,
   .panel.collapsed .top,
@@ -656,12 +655,20 @@
   [dir="rtl"] .single-actions {
     background: linear-gradient(to left, transparent 0%, var(--surface) 24%, var(--surface) 100%);
   }
+  .single-actions .icon-btn { pointer-events: none; }
   .panel.single:hover .single-actions,
   .panel.single:focus-within .single-actions {
-    opacity: 1; pointer-events: auto;
+    opacity: 1;
+  }
+  .panel.single:hover .single-actions .icon-btn,
+  .panel.single:focus-within .single-actions .icon-btn {
+    pointer-events: auto;
   }
   .panel.single.is-dragging .single-actions {
-    opacity: 0; pointer-events: none;
+    opacity: 0;
+  }
+  .panel.single.is-dragging .single-actions .icon-btn {
+    pointer-events: none;
   }
   .icon-btn {
     width: 24px; height: 24px; border-radius: 6px; flex: none;
@@ -752,7 +759,7 @@
   /* Collapsed pill */
   .mini {
     display: flex; align-items: center; justify-content: center; gap: 6px;
-    height: 26px; padding: 0 6px; border-radius: 999px; flex: 1; min-width: 0;
+    width: 100%; height: 100%; padding: 0 12px; border-radius: 999px; flex: 1; min-width: 0;
     transition: background-color 140ms var(--ease);
   }
   .mini:hover { background: var(--hover); }
@@ -903,6 +910,8 @@
   let currentOpacity = 1;
   let hoverActive = false;
   let draggingOpacity = false;
+  let pointerPressed = false;
+  let deferredPayload = null;
   let dragSession = null;
   let suppressClickUntil = 0;
   let pendingAction = Promise.resolve();
@@ -928,34 +937,51 @@
     pendingAction = pendingAction.then(() => postAction(pathAndQuery)).catch(() => {});
   }
 
-  function endPanelDrag() {
-    if (!dragSession) return;
-    const wasDragged = dragSession.dragged;
-    const pid = dragSession.pointerId;
-    dragSession = null;
-    try { panel.releasePointerCapture?.(pid); } catch {}
-    if (wasDragged) {
-      suppressClickUntil = Date.now() + 300;
-      panel.classList.remove?.('is-dragging');
-      signal('/drag/end');
+  function flushDeferredRender() {
+    if (pointerPressed || !deferredPayload) return;
+    const next = deferredPayload;
+    deferredPayload = null;
+    applyRender(next);
+  }
+
+  function endPointerInteraction() {
+    const wasPressed = pointerPressed;
+    pointerPressed = false;
+    if (dragSession) {
+      const wasDragged = dragSession.dragged;
+      const pid = dragSession.pointerId;
+      dragSession = null;
+      if (wasDragged) {
+        try { panel.releasePointerCapture?.(pid); } catch {}
+        suppressClickUntil = Date.now() + 300;
+        panel.classList.remove?.('is-dragging');
+        signal('/drag/end');
+      }
+    }
+    if (wasPressed && deferredPayload) {
+      setTimeout(flushDeferredRender, 0);
     }
   }
 
+  // Never call setPointerCapture on pointerdown: capturing onto #panel before
+  // movement exceeds the drag threshold retargets pointerup to #panel, which
+  // makes Chromium synthesize click on #panel instead of the clicked <button>.
   panel.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    if (event.target?.closest?.('.icon-btn, .row-dismiss, input, label, .settings-drawer')) return;
+    if (event.target?.closest?.('input, label, .settings-drawer')) return;
+    pointerPressed = true;
+    if (event.target?.closest?.('.icon-btn, .row-dismiss')) return;
     dragSession = {
       pointerId: event.pointerId,
       startX: event.screenX ?? event.clientX ?? 0,
       startY: event.screenY ?? event.clientY ?? 0,
       dragged: false,
     };
-    try { panel.setPointerCapture?.(event.pointerId); } catch {}
   });
-  panel.addEventListener('pointermove', (event) => {
+  window.addEventListener('pointermove', (event) => {
     if (!dragSession || event.pointerId !== dragSession.pointerId) return;
     if (typeof event.buttons === 'number' && (event.buttons & 1) === 0) {
-      endPanelDrag();
+      endPointerInteraction();
       return;
     }
     if (!dragSession.dragged) {
@@ -963,17 +989,18 @@
       const cy = event.screenY ?? event.clientY ?? 0;
       if (Math.hypot(cx - dragSession.startX, cy - dragSession.startY) >= 5) {
         dragSession.dragged = true;
+        try { panel.setPointerCapture?.(event.pointerId); } catch {}
         panel.classList.add?.('is-dragging');
         signal('/drag/start');
       }
     }
   });
-  panel.addEventListener('pointerup', (event) => {
-    if (dragSession && event.pointerId === dragSession.pointerId) endPanelDrag();
+  window.addEventListener('pointerup', (event) => {
+    if (!dragSession || event.pointerId === dragSession.pointerId) endPointerInteraction();
   });
-  panel.addEventListener('pointercancel', endPanelDrag);
-  panel.addEventListener('lostpointercapture', endPanelDrag);
-  window.addEventListener('blur', endPanelDrag);
+  window.addEventListener('pointercancel', endPointerInteraction);
+  panel.addEventListener('lostpointercapture', endPointerInteraction);
+  window.addEventListener('blur', endPointerInteraction);
 
   panel.addEventListener('click', (event) => {
     if (Date.now() < suppressClickUntil) {
@@ -981,7 +1008,8 @@
       event.stopPropagation?.();
       return;
     }
-    const action = event.target?.closest?.('button[data-action]')?.dataset.action;
+    const action = event.target?.closest?.('button[data-action]')?.dataset.action
+      || (panel.classList.contains('collapsed') ? '/collapse/0' : '');
     if (action) signal(action);
   });
 
@@ -1086,7 +1114,7 @@
   chkVisible.addEventListener('change', () => signal('/pref?alwaysVisible=' + (chkVisible.checked ? '1' : '0')));
   chkSound.addEventListener('change', () => signal('/pref?soundEnabled=' + (chkSound.checked ? '1' : '0')));
 
-  window.agHudRender = (payload) => {
+  function applyRender(payload) {
     const rows = Array.isArray(payload?.rows) ? payload.rows : [];
     const p = payload?.prefs || {};
     const counts = payload?.counts || {};
@@ -1215,6 +1243,17 @@
         playChime(payload.alertTone);
       }
     }
+  }
+
+  window.agHudRender = (payload) => {
+    // Defer destructive DOM rebuilds while a button press is in flight so
+    // replacing #miniPill or .row between pointerdown and pointerup never drops click.
+    if (pointerPressed) {
+      deferredPayload = payload;
+      return;
+    }
+    deferredPayload = null;
+    applyRender(payload);
   };
 })();
 </script>
@@ -1233,20 +1272,48 @@
         }
     }
 
+    function parseHubConversationUrl(rawUrl) {
+        if (typeof rawUrl !== 'string' || !rawUrl) return null;
+        try {
+            const parsed = new URL(rawUrl);
+            const match = /^\/c\/([^/?#]+)/i.exec(parsed.pathname);
+            if (!match) {
+                return { url: parsed, ids: [], focusedId: '', hasOverlay: false };
+            }
+            const ids = decodeURIComponent(match[1])
+                .split('+')
+                .map((part) => part.trim().toLowerCase())
+                .filter((part) => idPattern.test(part));
+            let rawFocused = parsed.searchParams.get('focused') || '';
+            if (rawFocused.startsWith('"') && rawFocused.endsWith('"')) {
+                rawFocused = rawFocused.slice(1, -1);
+            }
+            const candidate = rawFocused.trim().toLowerCase();
+            const focusedId = ids.includes(candidate) ? candidate : (ids[0] || '');
+            const settingsParam = (parsed.searchParams.get('settingsOpen') || '').toLowerCase();
+            const hasOverlay = settingsParam === 'true' || settingsParam === '1';
+            return { url: parsed, ids, focusedId, hasOverlay };
+        } catch {
+            return null;
+        }
+    }
+
     function clearViewedFinished(focusedWin) {
         if (!focusedWin || sessionState.finished.size === 0) return null;
         try {
             const wc = getHubWebContents(focusedWin);
-            const rawUrl = wc?.getURL?.();
-            if (!rawUrl) return null;
-            const pathname = new URL(rawUrl).pathname;
-            const match = routePattern.exec(pathname);
-            if (!match) return null;
-            const id = match[1].toLowerCase();
-            if (!sessionState.finished.has(id)) return null;
-            sessionState.finished.delete(id);
-            currentRows = currentRows.filter((row) => row.id !== id);
-            return id;
+            const info = parseHubConversationUrl(wc?.getURL?.());
+            if (!info || info.hasOverlay || info.ids.length === 0) return null;
+            let cleared = null;
+            for (const id of info.ids) {
+                if (!sessionState.finished.has(id)) continue;
+                sessionState.finished.delete(id);
+                cleared = id;
+            }
+            if (cleared) {
+                currentRows = currentRows.filter((row) => row.state === 'running' || row.state === 'waiting' || sessionState.finished.has(row.id));
+            }
+            return cleared;
         } catch {
             return null;
         }
@@ -1353,10 +1420,47 @@
         return url.origin && url.origin !== 'null' ? url.origin : '';
     }
 
+    function selectHubWindowForConversation(id) {
+        const rawLocal = getLocalHubWindows?.();
+        const localWins = Array.isArray(rawLocal) ? rawLocal.filter((w) => w && !w.isDestroyed?.()) : [];
+        const preferred = getLastFocusedLocalHubWindow?.();
+        const candidates = preferred && !preferred.isDestroyed?.()
+            ? [preferred, ...localWins.filter((w) => w !== preferred)]
+            : localWins;
+        for (const w of candidates) {
+            const info = parseHubConversationUrl(getHubWebContents(w)?.getURL?.());
+            if (info && info.ids.includes(id)) return w;
+        }
+        return candidates[0] ?? null;
+    }
+
+    function focusHubWindow(win, wc) {
+        if (win.isMinimized?.()) win.restore?.();
+        win.show?.();
+        win.focus?.();
+        app.focus?.({ steal: true });
+        if (
+            typeof win.isFocused === 'function' &&
+            !win.isFocused() &&
+            typeof win.setAlwaysOnTop === 'function' &&
+            !win.isAlwaysOnTop?.()
+        ) {
+            try {
+                win.setAlwaysOnTop(true);
+                win.show?.();
+                win.focus?.();
+            } catch {
+            } finally {
+                try { win.setAlwaysOnTop(false); } catch {}
+            }
+        }
+        try { wc?.focus?.(); } catch {}
+    }
+
     function openConversation(id) {
         try {
             settingsOpen = false;
-            const win = getLastFocusedLocalHubWindow?.() ?? getLocalHubWindows?.()[0];
+            const win = selectHubWindowForConversation(id);
             if (!win || win.isDestroyed?.()) return;
             const wc = getHubWebContents(win);
             if (!wc || wc.isDestroyed?.()) return;
@@ -1364,45 +1468,41 @@
                 sessionState.finished.delete(id);
                 currentRows = currentRows.filter((row) => row.id !== id);
             }
-            if (win.isMinimized?.()) win.restore?.();
-            win.show?.();
-            win.focus?.();
-            app.focus?.({ steal: true });
+            focusHubWindow(win, wc);
 
             const targetPath = '/c/' + id;
-            let currentUrl = null;
-            try {
-                currentUrl = new URL(wc.getURL());
-            } catch {}
+            const beforeRawUrl = wc.getURL?.() || '';
+            const currentInfo = parseHubConversationUrl(beforeRawUrl);
             const seq = ++openSeq;
             if (openFallbackTimer !== null) {
                 clearTimeout(openFallbackTimer);
                 openFallbackTimer = null;
             }
-            if (currentUrl && new RegExp('/c/' + id + '(?:[/?#]|$)', 'i').test(currentUrl.pathname)) {
+            if (currentInfo && currentInfo.ids.length === 1 && currentInfo.focusedId === id && !currentInfo.hasOverlay) {
                 syncVisibility();
                 return;
             }
-            const beforePathname = currentUrl?.pathname ?? '';
-            const navScript = '(() => { try { history.pushState(null, "", ' +
-                JSON.stringify(targetPath) +
-                '); window.dispatchEvent(new PopStateEvent("popstate", { state: null })); } catch {} })()';
+            // Trigger Antigravity's native NotificationService -> TanStack Router
+            // navigation instead of mutating history.pushState directly, which
+            // bypassed multi-pane layout state and masked failed transitions from
+            // the URL check below.
             try {
-                Promise.resolve(wc.executeJavaScript(navScript)).catch(() => {});
+                wc.send?.('notification:clicked', { cascadeId: id });
             } catch {}
             openFallbackTimer = setTimeout(() => {
                 openFallbackTimer = null;
                 try {
                     if (seq !== openSeq || win.isDestroyed?.() || wc.isDestroyed?.()) return;
-                    let after = null;
-                    try { after = new URL(wc.getURL()); } catch {}
-                    const afterPath = after?.pathname ?? '';
-                    if (afterPath === beforePathname && !afterPath.toLowerCase().includes(id)) {
-                        let lsOrigin = '';
-                        try { lsOrigin = validHttpOrigin(new URL(getLsBaseUrl())); } catch {}
-                        const baseOrigin = validHttpOrigin(currentUrl) || validHttpOrigin(after) || lsOrigin;
-                        if (baseOrigin) loadHubWindowUrl(win, baseOrigin + targetPath);
+                    const afterRawUrl = wc.getURL?.() || '';
+                    const afterInfo = parseHubConversationUrl(afterRawUrl);
+                    if (afterInfo && afterInfo.focusedId === id && !afterInfo.hasOverlay) return;
+                    if (afterRawUrl && afterRawUrl !== beforeRawUrl && /^\/battle\//i.test(afterInfo?.url?.pathname || '')) {
+                        return;
                     }
+                    let lsOrigin = '';
+                    try { lsOrigin = validHttpOrigin(new URL(getLsBaseUrl())); } catch {}
+                    const baseOrigin = validHttpOrigin(currentInfo?.url) || validHttpOrigin(afterInfo?.url) || lsOrigin;
+                    if (baseOrigin) loadHubWindowUrl(win, baseOrigin + targetPath);
                 } catch {}
             }, 800);
         } catch {
@@ -1565,7 +1665,7 @@
         if (request.method === 'GET' && url.pathname === '/') {
             return new Response(buildHtml(), { headers: { 'content-type': 'text/html; charset=utf-8' } });
         }
-        if (request.method === 'POST' && request.headers.get('x-regravity-hud-action') === '1' && hudReady) {
+        if (request.method === 'POST' && request.headers.get('x-regravity-hud-action') === '1' && hud && !hud.isDestroyed?.()) {
             handleHudAction(url);
             return new Response(null, { status: 204 });
         }
@@ -1786,10 +1886,10 @@
             sessionState = result.nextState;
             currentRows = result.rows;
             const focusedApp = getFocusedAppWindow();
-            const viewedClearedId = focusedApp ? clearViewedFinished(focusedApp) : null;
+            if (focusedApp) clearViewedFinished(focusedApp);
             let effectiveAlertTone = '';
             for (const ev of result.alertEvents) {
-                if (viewedClearedId && ev.id === viewedClearedId && (ev.tone === 'done' || ev.tone === 'error')) {
+                if ((ev.tone === 'done' || ev.tone === 'error') && !sessionState.finished.has(ev.id)) {
                     continue;
                 }
                 if ((ALERT_PRIORITY[ev.tone] || 0) > (ALERT_PRIORITY[effectiveAlertTone] || 0)) {

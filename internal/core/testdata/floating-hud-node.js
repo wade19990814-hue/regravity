@@ -14,10 +14,12 @@ async function checkRendererClicks(html) {
     const requests = [];
     const elements = new Map();
     function makeEl(tag = 'div') {
+        let textVal = '';
         const el = {
             tag,
             className: '',
-            textContent: '',
+            get textContent() { return textVal; },
+            set textContent(v) { textVal = String(v); this.children = []; },
             innerHTML: '',
             title: '',
             hidden: false,
@@ -39,8 +41,9 @@ async function checkRendererClicks(html) {
                 remove(name) { this._set.delete(name); },
                 contains(name) { return this._set.has(name); },
             },
-            setPointerCapture() {},
-            releasePointerCapture() {},
+            capturedPointers: new Set(),
+            setPointerCapture(id) { this.capturedPointers.add(id); },
+            releasePointerCapture(id) { this.capturedPointers.delete(id); },
             addEventListener(type, fn) {
                 if (el.id) listeners.set(el.id + ':' + type, fn);
             },
@@ -50,7 +53,14 @@ async function checkRendererClicks(html) {
         };
         return el;
     }
-    const win = { addEventListener() {} };
+    const winListeners = new Map();
+    const pendingTimeouts = [];
+    const win = {
+        addEventListener(type, fn) {
+            if (!winListeners.has(type)) winListeners.set(type, []);
+            winListeners.get(type).push(fn);
+        },
+    };
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
     runInNewContext(script, {
         document: {
@@ -67,6 +77,7 @@ async function checkRendererClicks(html) {
         },
         window: win,
         setInterval() {},
+        setTimeout(fn) { pendingTimeouts.push(fn); return pendingTimeouts.length; },
         clearTimeout() {},
         fetch: async (action, init) => {
             requests.push([action, init.method, init.headers['x-regravity-hud-action']]);
@@ -84,24 +95,48 @@ async function checkRendererClicks(html) {
         ['/collapse/1', 'POST', '1'],
     ]);
 
-    // Pressing and dragging >= 5px anywhere on the card starts window drag and suppresses the trailing click.
+    // Normal click on a row or collapsed pill must NEVER call setPointerCapture on pointerdown,
+    // and must defer agHudRender until after pointerup + click complete.
     requests.length = 0;
+    const panelEl = elements.get('panel');
     const pDown = listeners.get('panel:pointerdown');
-    const pMove = listeners.get('panel:pointermove');
-    const pUp = listeners.get('panel:pointerup');
+    const pMove = (ev) => { for (const fn of winListeners.get('pointermove') || []) fn(ev); };
+    const pUp = (ev) => { for (const fn of winListeners.get('pointerup') || []) fn(ev); };
     const rowTarget = { closest: (sel) => (sel.includes('button[data-action]') ? { dataset: { action: '/open/a' } } : null) };
+    pDown({ button: 0, pointerId: 10, screenX: 100, screenY: 100, target: rowTarget });
+    assert.equal(panelEl.capturedPointers.size, 0, 'pointerdown must not capture pointer onto #panel before drag threshold');
+    win.agHudRender({
+        dark: true,
+        totalCount: 1,
+        counts: { running: 1 },
+        prefs: { opacity: 1, alwaysOnTop: true, collapsed: true },
+        rows: [{ id: 'a', state: 'running', title: 'Mid-click render', workspace: '', since: 0, durationMs: 0, subagents: 0 }],
+    });
+    assert.equal(panelEl.classList.contains('collapsed'), false, 'agHudRender is deferred while pointer is pressed');
+    pUp({ pointerId: 10 });
+    click({ target: rowTarget, preventDefault() {}, stopPropagation() {} });
+    await flushMicrotasks();
+    assert.deepEqual(requests, [['/open/a', 'POST', '1']]);
+    while (pendingTimeouts.length) pendingTimeouts.shift()();
+    assert.equal(panelEl.classList.contains('collapsed'), true, 'deferred render flushes cleanly after click completes');
+
+    // Pressing and dragging >= 5px anywhere on the card captures the pointer, starts window drag, and suppresses the trailing click.
+    requests.length = 0;
     pDown({ button: 0, pointerId: 1, screenX: 100, screenY: 100, target: rowTarget });
     pMove({ pointerId: 1, buttons: 1, screenX: 102, screenY: 102 });
     assert.equal(requests.length, 0, 'movement below 5px threshold must not start drag');
+    assert.equal(panelEl.capturedPointers.size, 0, 'movement below 5px threshold must not capture pointer');
     pMove({ pointerId: 1, buttons: 1, screenX: 120, screenY: 100 });
     await flushMicrotasks();
+    assert.equal(panelEl.capturedPointers.has(1), true, 'drag threshold captures pointer');
     assert.deepEqual(requests, [['/drag/start', 'POST', '1']]);
-    assert.equal(elements.get('panel').classList.contains('is-dragging'), true);
+    assert.equal(panelEl.classList.contains('is-dragging'), true);
     pUp({ pointerId: 1 });
+    assert.equal(panelEl.capturedPointers.size, 0, 'pointerup releases drag pointer capture');
     click({ target: rowTarget, preventDefault() {}, stopPropagation() {} });
     await flushMicrotasks();
     assert.deepEqual(requests, [['/drag/start', 'POST', '1'], ['/drag/end', 'POST', '1']], 'trailing click after drag must be suppressed');
-    assert.equal(elements.get('panel').classList.contains('is-dragging'), false);
+    assert.equal(panelEl.classList.contains('is-dragging'), false);
 
     // Pressing on an icon button must not start a window drag.
     requests.length = 0;
@@ -236,7 +271,8 @@ async function test() {
         restored: 0,
         destroyed: false,
         url: hubOrigin + '/c/00000000-0000-0000-0000-000000000000',
-        scripts: [],
+        ipcMessages: [],
+        wcFocused: 0,
         isDestroyed() { return this.destroyed; },
         isMinimized() { return this.minimized; },
         restore() { this.minimized = false; this.restored++; },
@@ -248,8 +284,9 @@ async function test() {
     hub1.wc = {
         isDestroyed: () => hub1.destroyed,
         getURL: () => hub1.url,
-        executeJavaScript: async (code) => {
-            hub1.scripts.push(code);
+        focus: () => { hub1.wcFocused++; },
+        send: (channel, payload) => {
+            hub1.ipcMessages.push([channel, payload]);
         },
         session: {
             fetch: async (_url, init) => {
@@ -564,18 +601,22 @@ async function test() {
         assert.equal(hudRequestHandler(new Request(openUrl, { method: 'POST' })).status, 403);
         assert.equal(hudRequestHandler(new Request('https://other.example/')).status, 404);
         sendAction('/open/not-a-uuid');
-        assert.equal(hub1.scripts.length, 0);
+        assert.equal(hub1.ipcMessages.length, 0);
 
         hub1.minimized = true;
         sendAction(openPath);
         assert.equal(hub1.restored, 1);
         assert.equal(hub1.focused, 1);
+        assert.equal(hub1.wcFocused, 1);
         assert.equal(appFocusCalls.length, 1);
-        assert.equal(hub1.scripts.length, 1);
-        assert.ok(hub1.scripts[0].includes('/c/' + idError), 'expected pushState script for target conversation');
+        assert.deepEqual(
+            hub1.ipcMessages,
+            [['notification:clicked', { cascadeId: idError }]],
+            'expected native notification:clicked IPC for target conversation',
+        );
         assert.equal(hud.isVisible(), false, 'clicking a row hides HUD when hub focuses');
 
-        // Fallback loadHubWindowUrl fires if pathname did not update within 800ms.
+        // Fallback loadHubWindowUrl fires if router did not update URL within 800ms.
         await advance(800);
         assert.equal(loadHubCalls.length, 1);
         assert.equal(loadHubCalls[0][1], hubOrigin + '/c/' + idError);
@@ -865,6 +906,49 @@ async function test() {
         sendAction('/open/' + idNavB);
         await advance(900);
         assert.equal(loadHubCalls.length, loadsBeforeReclick, 'the older fallback must not navigate away from the current conversation');
+
+        // Settings overlay (/c/<id>?settingsOpen=true) must still send notification:clicked to dismiss the overlay.
+        hub1.url = hubOrigin + '/c/' + idNavB + '?settingsOpen=true';
+        const ipcBeforeOverlay = hub1.ipcMessages.length;
+        sendAction('/open/' + idNavB);
+        assert.equal(hub1.ipcMessages.length, ipcBeforeOverlay + 1, 'overlay on target conversation still triggers router navigation');
+        hub1.url = hubOrigin + '/c/' + idNavB;
+        await advance(900);
+        assert.equal(loadHubCalls.length, loadsBeforeReclick, 'router clearing settingsOpen satisfies fallback check');
+
+        // Multi-window selection prefers the Hub window already showing the conversation (including split panes),
+        // and raises windows blocked by the Windows foreground lock.
+        const topToggles = [];
+        const hub2 = {
+            minimized: false,
+            shown: 0,
+            focused: 0,
+            destroyed: false,
+            url: hubOrigin + '/c/' + idNavA + '+' + idNavB + '?focused=%22' + idNavB + '%22',
+            ipcMessages: [],
+            isDestroyed() { return this.destroyed; },
+            isMinimized() { return false; },
+            isFocused() { return false; },
+            isAlwaysOnTop() { return false; },
+            setAlwaysOnTop(v) { topToggles.push(v); },
+            show() { this.shown++; },
+            focus() { this.focused++; },
+            wc: {
+                isDestroyed: () => false,
+                getURL: () => hub2.url,
+                focus() {},
+                send: (ch, p) => hub2.ipcMessages.push([ch, p]),
+            },
+        };
+        hub1.url = hubOrigin + '/c/' + idIdle;
+        localHubs = [hub1, hub2];
+        sendAction('/open/' + idNavA);
+        assert.equal(hub2.shown >= 1 && hub2.focused >= 1, true, 'prefers Hub window that already contains target conversation');
+        assert.deepEqual(topToggles, [true, false], 'briefly toggles alwaysOnTop when OS blocks focus()');
+        assert.deepEqual(hub2.ipcMessages, [['notification:clicked', { cascadeId: idNavA }]], 'switches focused pane in split view');
+        hub2.url = hubOrigin + '/c/' + idNavA;
+        await advance(900);
+        localHubs = [hub1];
 
         // render-process-gone destroys the dead HUD window so it can be recreated cleanly.
         hud.emitWc('render-process-gone');
