@@ -121,7 +121,8 @@ async function main() {
             await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rx, y: ry, button: 'left', buttons: 0, clickCount: 1 });
         };
 
-        const nonHoverActions = () => actions.filter((a) => !a.startsWith('/hover/'));
+        // Input traces (/input/down) and drag keep-alives are telemetry, not user actions.
+        const nonHoverActions = () => actions.filter((a) => !a.startsWith('/input/') && !a.startsWith('/drag/alive'));
         const waitForActions = async (expectedCount) => {
             for (let i = 0; i < 30 && nonHoverActions().length < expectedCount; i++) {
                 await new Promise((r) => setTimeout(r, 25));
@@ -163,12 +164,16 @@ async function main() {
         actions.length = 0;
         await mouseClick(pillRect.left + pillRect.width / 2, pillRect.top + pillRect.height / 2);
         await waitForActions(1);
-        assert.deepEqual(actions, ['/collapse/0'], 'clicking center of collapsed pill must expand HUD');
+        for (let i = 0; i < 30 && !actions.some((a) => a.startsWith('/input/')); i++) {
+            await new Promise((r) => setTimeout(r, 25));
+        }
+        assert.deepEqual(nonHoverActions(), ['/collapse/0'], 'clicking center of collapsed pill must expand HUD');
+        assert.deepEqual(actions.filter((a) => a.startsWith('/input/')), ['/input/down?k=pill'], 'pointerdown is traced with its target kind');
 
         actions.length = 0;
         await mouseClick(pillRect.left + 4, pillRect.top + pillRect.height / 2);
         await waitForActions(1);
-        assert.deepEqual(actions, ['/collapse/0'], 'clicking outer rim of collapsed pill must also expand HUD');
+        assert.deepEqual(nonHoverActions(), ['/collapse/0'], 'clicking outer rim of collapsed pill must also expand HUD');
 
         // 2. Single-row card: center click, hovered gradient fade click-through, and action button click.
         const singleRects = await evalJs(`(() => {
@@ -192,18 +197,18 @@ async function main() {
         actions.length = 0;
         await mouseClick(singleRects.rowCenter.x, singleRects.rowCenter.y);
         await waitForActions(1);
-        assert.deepEqual(actions, ['/open/' + convoId], 'clicking single conversation row must open conversation');
+        assert.deepEqual(nonHoverActions(), ['/open/' + convoId], 'clicking single conversation row must open conversation');
 
         // Hover card so .single-actions fades in; gradient area must still click through to .row.
         actions.length = 0;
         await mouseClick(singleRects.fadeZone.x, singleRects.fadeZone.y);
         await waitForActions(1);
-        assert.deepEqual(actions, ['/open/' + convoId], 'hovered .single-actions gradient zone must pass clicks to .row');
+        assert.deepEqual(nonHoverActions(), ['/open/' + convoId], 'hovered .single-actions gradient zone must pass clicks to .row');
 
         actions.length = 0;
         await mouseClick(singleRects.collapseBtn.x, singleRects.collapseBtn.y);
         await waitForActions(1);
-        assert.deepEqual(actions, ['/collapse/1'], 'hovered .single-actions collapse button must remain clickable');
+        assert.deepEqual(nonHoverActions(), ['/collapse/1'], 'hovered .single-actions collapse button must remain clickable');
 
         // 3. Mid-click agHudRender must not capture pointer on pointerdown and must defer DOM replacement.
         actions.length = 0;
@@ -252,7 +257,7 @@ async function main() {
             return { captured: p.hasPointerCapture(1), dragging: p.classList.contains('is-dragging') };
         })()`);
         assert.deepEqual(afterDrag, { captured: false, dragging: false }, 'pointer release clears drag state and capture');
-        assert.deepEqual(nonHoverActions(), ['/drag/start', '/drag/end'], 'dragging row must emit drag start/end without opening conversation');
+        assert.deepEqual(nonHoverActions(), [`/drag/start?seq=1&ox=${dx}&oy=${dy}`, '/drag/end?seq=1'], 'dragging row must emit sequenced drag start (with grab offset) and end without opening conversation');
 
         // Let the 300ms post-drag click suppression window expire before testing header buttons.
         await new Promise((r) => setTimeout(r, 320));
@@ -300,6 +305,26 @@ async function main() {
         await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: ix + 30, y: iy, button: 'left', buttons: 0, clickCount: 1 });
         await new Promise((r) => setTimeout(r, 40));
         assert.equal(nonHoverActions().some((a) => a.startsWith('/drag/')), false, 'dragging from an icon button must not start a window drag');
+
+        // 6. Idle opacity is CSS-only: configured opacity at rest, full opacity on hover.
+        const panelCenter = await evalJs(`(() => {
+            window.agHudRender({
+                dark: true,
+                totalCount: 1,
+                counts: { running: 1 },
+                prefs: { opacity: 0.6, alwaysOnTop: true, collapsed: false },
+                rows: [{ id: '${convoId}', state: 'running', title: 'Opacity check', workspace: 'regravity', since: Date.now() }],
+            });
+            const r = document.getElementById('panel').getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        })()`);
+        const panelOpacity = () => evalJs('Number(getComputedStyle(document.getElementById("panel")).opacity)');
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1, button: 'none', buttons: 0 });
+        await new Promise((r) => setTimeout(r, 250));
+        assert.equal(await panelOpacity(), 0.6, 'idle card uses configured opacity');
+        await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: Math.round(panelCenter.x), y: Math.round(panelCenter.y), button: 'none', buttons: 0 });
+        await new Promise((r) => setTimeout(r, 250));
+        assert.equal(await panelOpacity(), 1, 'hovered card is fully opaque');
     } finally {
         try { ws?.close(); } catch {}
         try { proc.kill(); } catch {}

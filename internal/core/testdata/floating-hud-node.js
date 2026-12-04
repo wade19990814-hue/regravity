@@ -411,20 +411,42 @@ async function test() {
         assert.ok(finishedRender.rows[0].durationMs >= 3000, 'error row preserves total elapsed duration');
         assert.ok(finishedRender.rows[1].durationMs >= 3000, 'done row preserves total elapsed duration');
 
-        // Pointer drag moves the HUD window via screen cursor delta and persists the new position
+        // Pointer drag places the HUD at cursor - grab offset and persists the new position
         // without calling setPosition() (which inflates frameless windows on Windows high-DPI).
         assert.equal(hud.options.thickFrame, false, 'HUD disables Windows thickFrame to prevent resize-hit inset inflation');
         const dragStartBounds = { ...hud.getBounds() };
         cursorPoint = { x: dragStartBounds.x + 80, y: dragStartBounds.y + 20 };
-        sendAction('/drag/start');
+        sendAction('/drag/start?seq=1&ox=80&oy=20');
         cursorPoint = { x: dragStartBounds.x - 40, y: dragStartBounds.y + 120 };
         await advance(24);
-        sendAction('/drag/end');
+        sendAction('/drag/end?seq=1');
         assert.equal(hud.setPositionCalls || 0, 0, 'drag must use setBounds with fixed logical size instead of setPosition');
-        assert.equal(hud.getBounds().x, dragStartBounds.x - 120, 'drag updates window x by cursor delta');
-        assert.equal(hud.getBounds().y, dragStartBounds.y + 100, 'drag updates window y by cursor delta');
+        assert.equal(hud.getBounds().x, dragStartBounds.x - 120, 'drag places window x at cursor minus grab offset');
+        assert.equal(hud.getBounds().y, dragStartBounds.y + 100, 'drag places window y at cursor minus grab offset');
         assert.equal(hud.getBounds().width, dragStartBounds.width, 'drag preserves exact window width');
         assert.equal(hud.getBounds().height, dragStartBounds.height, 'drag preserves exact window height');
+
+        // Drag requests are unordered: a start arriving after its own end must not begin a drag.
+        const afterDragBounds = { ...hud.getBounds() };
+        sendAction('/drag/end?seq=2');
+        sendAction('/drag/start?seq=2&ox=10&oy=10');
+        cursorPoint = { x: 700, y: 500 };
+        await advance(24);
+        assert.deepEqual(hud.getBounds(), afterDragBounds, 'stale drag start after its end is ignored');
+
+        // A lost /drag/end cannot leave the window following the cursor: without /drag/alive pings it stops.
+        sendAction('/drag/start?seq=3&ox=10&oy=10');
+        await advance(1000);
+        sendAction('/drag/alive?seq=3');
+        await advance(1500);
+        assert.deepEqual(hud.getBounds(), { ...afterDragBounds, x: 690, y: 490 }, 'alive pings keep the drag running');
+        // The advances in these two drag checks add up to 6000ms so the 3s poll phase
+        // that later steps rely on stays unchanged.
+        await advance(3452);
+        cursorPoint = { x: 400, y: 300 };
+        await advance(24);
+        assert.equal(hud.getBounds().x, 690, 'drag stops after alive pings stop');
+        sendAction('/drag/end?seq=3');
 
         // Only POST actions from the HUD page can open a valid conversation.
         const openPath = '/open/' + idError;
@@ -462,9 +484,9 @@ async function test() {
         assert.equal(hud.isVisible(), true);
         assert.deepEqual(hud.renders.at(-1).rows.map(r => r.id), [idRunning]);
 
-        // (f) Preferences, hover opacity restore, settings drawer, collapse, and per-row dismiss.
+        // (f) Preferences, CSS-only opacity, settings drawer, collapse, and per-row dismiss.
         sendAction('/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1');
-        assert.equal(hud.opacityCalls.at(-1), 0.8);
+        assert.equal(hud.renders.at(-1).prefs.opacity, 0.8, 'opacity is sent to the page');
         assert.equal(hud.alwaysOnTopCalls.at(-1)[0], false);
         assert.equal(hud.renders.at(-1).prefs.soundEnabled, true);
 
@@ -473,19 +495,11 @@ async function test() {
         await advance(600);
         assert.equal(hud.isVisible(), true, 'alwaysVisible keeps HUD shown while focused');
 
-        // Hover restores opacity to 1.0, leave restores configured opacity.
-        cursorPoint = { x: hud.getBounds().x + 10, y: hud.getBounds().y + 10 };
-        sendAction('/hover/1');
-        assert.equal(hud.opacityCalls.at(-1), 1);
-        sendAction('/hover/0');
-        assert.equal(hud.opacityCalls.at(-1), 0.8);
-
-        // Windows HTCAPTION drag regions can swallow mouseleave; visibility check resets hover when cursor is outside bounds.
-        sendAction('/hover/1');
-        assert.equal(hud.opacityCalls.at(-1), 1);
-        cursorPoint = { x: 0, y: 0 };
-        await advance(500);
-        assert.equal(hud.opacityCalls.at(-1), 0.8, 'cursor outside HUD bounds clears stuck hover opacity');
+        // Same-preference renders must not re-assert topmost (no native window churn).
+        const onTopCallsBefore = hud.alwaysOnTopCalls.length;
+        sendAction('/settings/toggle');
+        sendAction('/settings/toggle');
+        assert.equal(hud.alwaysOnTopCalls.length, onTopCallsBefore, 'renders do not re-apply unchanged alwaysOnTop');
 
         // Fractional DPI rounding (+1px on getBounds) must not drift position on same-size renders.
         const posBeforeDpi = { x: hud.getBounds().x, y: hud.getBounds().y };
@@ -499,12 +513,11 @@ async function test() {
 
         // Settings drawer expands height even when window starts non-resizable, and previews live opacity while open.
         const heightBeforeDrawer = hud.getBounds().height;
-        sendAction('/hover/1');
         sendAction('/settings/toggle');
         assert.equal(hud.renders.at(-1).settingsOpen, true);
         assert.ok(hud.getBounds().height > heightBeforeDrawer, 'settings drawer expands HUD height');
         assert.equal(hud.resizable, false, 'HUD restores resizable=false after programmatic resize');
-        assert.equal(hud.opacityCalls.at(-1), 0.8, 'settings drawer previews configured opacity live');
+        assert.equal(hud.opacityCalls.length, 0, 'HUD never uses window-level setOpacity (WS_EX_LAYERED on Windows)');
         sendAction('/settings/toggle');
         assert.equal(hud.renders.at(-1).settingsOpen, false, 'clicking settings again closes the drawer');
         sendAction('/settings/toggle');

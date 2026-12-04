@@ -69,6 +69,10 @@
     const MULTI_PADDING_Y = 8;
     const SETTINGS_DRAWER_HEIGHT = 144;
     const DRAG_POLL_MS = 8;
+    // The page pings /drag/alive every 250ms while dragging; a lost /drag/end
+    // therefore cannot leave the window following the cursor.
+    const DRAG_ALIVE_TIMEOUT_MS = 2000;
+    const LOG_MAX_BYTES = 256 * 1024;
     const STATE_PRIORITY = { waiting: 0, error: 1, running: 2, done: 3 };
     const ALERT_PRIORITY = { waiting: 3, error: 2, done: 1 };
     const STATE_ORDER = ['waiting', 'running', 'error', 'done'];
@@ -90,8 +94,10 @@
     let lastLogicalSize = null;
     let ignoreMoved = false;
     let dragState = null;
+    let lastDragSeq = 0;
+    let renderPendingAfterDrag = false;
+    let appliedOnTop = null;
     let settingsOpen = false;
-    let hovered = false;
     let prefsLoaded = false;
     let alertSeq = 0;
     let lastAlertTone = '';
@@ -386,6 +392,29 @@
         return path.join(app.getPath('userData'), 'regravity-floating-hud.json');
     }
 
+    // Small local trace of HUD input and window changes (no titles or conversation
+    // IDs) so intermittent click and drag failures can be located afterwards.
+    function hudLog(message) {
+        try {
+            const file = path.join(app.getPath('userData'), 'regravity-floating-hud.log');
+            try {
+                if (fs.statSync(file).size > LOG_MAX_BYTES) fs.renameSync(file, file + '.old');
+            } catch {}
+            fs.appendFileSync(file, new Date().toISOString() + ' ' + message + '\n', { mode: 0o600 });
+        } catch {}
+    }
+
+    function describeBounds() {
+        try {
+            const b = hud?.getBounds?.();
+            const s = lastLogicalSize;
+            return 'bounds=' + (b ? b.x + ',' + b.y + ',' + b.width + 'x' + b.height : '-')
+                + ' logical=' + (s ? s.width + 'x' + s.height : '-');
+        } catch {
+            return '';
+        }
+    }
+
     function isPositionOnDisplays(x, y, width, height) {
         if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
         try {
@@ -462,14 +491,16 @@
         } catch {}
     }
 
-    function applyWindowPrefs(win) {
+    // Opacity is applied by the page (CSS) only. BrowserWindow.setOpacity() turns the
+    // transparent HUD into a WS_EX_LAYERED window on Windows and used to be re-applied
+    // on every hover. Topmost is re-asserted only when it changes or the HUD is shown.
+    function applyWindowPrefs(win, force = false) {
         if (!win || win.isDestroyed?.()) return;
+        const onTop = Boolean(prefs.alwaysOnTop);
+        if (!force && appliedOnTop === onTop) return;
         try {
-            win.setAlwaysOnTop?.(Boolean(prefs.alwaysOnTop), 'floating');
-        } catch {}
-        try {
-            const effectiveOpacity = !settingsOpen && hovered ? 1 : clampOpacity(prefs.opacity);
-            win.setOpacity?.(effectiveOpacity);
+            win.setAlwaysOnTop?.(onTop, 'floating');
+            appliedOnTop = onTop;
         } catch {}
     }
 
@@ -596,7 +627,12 @@
     box-shadow: var(--shadow);
     display: flex; flex-direction: column;
     overflow: hidden;
+    /* Idle opacity lives in CSS, not BrowserWindow.setOpacity(); hovering or
+       dragging shows the card fully, the open settings drawer previews it. */
+    opacity: var(--idle-opacity, 1);
+    transition: opacity 140ms var(--ease);
   }
+  .panel:hover:not(.settings-open), .panel.is-dragging { opacity: 1; }
   .panel.is-dragging, .panel.is-dragging * { cursor: grabbing !important; }
   .panel.single { flex-direction: row; align-items: center; padding-inline: 11px; }
   .panel.multi { padding: 0 4px 4px; }
@@ -904,11 +940,11 @@
   let lastPlayedAlertSeq = ${lastAlertAt > 0 && Date.now() - lastAlertAt < RECENT_ALERT_WINDOW_MS ? 0 : alertSeq};
   let opacityTimer = null;
   let currentOpacity = 1;
-  let hoverActive = false;
   let draggingOpacity = false;
   let pointerPressed = false;
   let deferredPayload = null;
   let dragSession = null;
+  let dragSeq = 0;
   let suppressClickUntil = 0;
   let pendingAction = Promise.resolve();
 
@@ -924,8 +960,8 @@
   }
 
   function signal(pathAndQuery) {
-    // Keep hover and drag telemetry out of the click queue so they never delay buttons.
-    if (pathAndQuery.startsWith('/hover/') || pathAndQuery.startsWith('/drag/')) {
+    // Keep input traces and drag telemetry out of the click queue so they never delay buttons.
+    if (pathAndQuery.startsWith('/input/') || pathAndQuery.startsWith('/drag/')) {
       void postAction(pathAndQuery);
       return;
     }
@@ -946,12 +982,14 @@
     if (dragSession) {
       const wasDragged = dragSession.dragged;
       const pid = dragSession.pointerId;
+      const seq = dragSession.seq;
+      clearInterval(dragSession.aliveTimer);
       dragSession = null;
       if (wasDragged) {
         try { panel.releasePointerCapture?.(pid); } catch {}
         suppressClickUntil = Date.now() + 300;
         panel.classList.remove?.('is-dragging');
-        signal('/drag/end');
+        signal('/drag/end?seq=' + seq);
       }
     }
     if (wasPressed && deferredPayload) {
@@ -964,14 +1002,26 @@
   // makes Chromium synthesize click on #panel instead of the clicked <button>.
   panel.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    if (event.target?.closest?.('input, label, .settings-drawer')) return;
+    const t = event.target;
+    const kind = t?.closest?.('input, label, .settings-drawer') ? 'settings'
+      : t?.closest?.('.icon-btn') ? 'button'
+      : t?.closest?.('.row-dismiss') ? 'dismiss'
+      : t?.closest?.('.row') ? 'row'
+      : t?.closest?.('.mini') ? 'pill' : 'panel';
+    signal('/input/down?k=' + kind);
+    if (kind === 'settings') return;
     pointerPressed = true;
-    if (event.target?.closest?.('.icon-btn, .row-dismiss')) return;
+    if (kind === 'button' || kind === 'dismiss') return;
     dragSession = {
       pointerId: event.pointerId,
       startX: event.screenX ?? event.clientX ?? 0,
       startY: event.screenY ?? event.clientY ?? 0,
+      // Grab offset inside the window; the main process places the window at cursor - offset.
+      offsetX: Math.round(event.clientX ?? 0),
+      offsetY: Math.round(event.clientY ?? 0),
       dragged: false,
+      seq: 0,
+      aliveTimer: null,
     };
   });
   window.addEventListener('pointermove', (event) => {
@@ -985,9 +1035,11 @@
       const cy = event.screenY ?? event.clientY ?? 0;
       if (Math.hypot(cx - dragSession.startX, cy - dragSession.startY) >= 5) {
         dragSession.dragged = true;
+        const seq = dragSession.seq = ++dragSeq;
         try { panel.setPointerCapture?.(event.pointerId); } catch {}
         panel.classList.add?.('is-dragging');
-        signal('/drag/start');
+        signal('/drag/start?seq=' + seq + '&ox=' + dragSession.offsetX + '&oy=' + dragSession.offsetY);
+        dragSession.aliveTimer = setInterval(() => signal('/drag/alive?seq=' + seq), 250);
       }
     }
   });
@@ -1071,21 +1123,9 @@
     opacityRange.style.setProperty('--fill', Math.round(((pct - 55) / span) * 100) + '%');
   }
 
-  panel.addEventListener('mouseenter', () => {
-    if (currentOpacity < 1) {
-      hoverActive = true;
-      signal('/hover/1');
-    }
-  });
-  panel.addEventListener('mouseleave', () => {
-    if (hoverActive || currentOpacity < 1) {
-      hoverActive = false;
-      signal('/hover/0');
-    }
-  });
-  document.addEventListener?.('visibilitychange', () => {
-    if (document.hidden && hoverActive) hoverActive = false;
-  });
+  function setIdleOpacity(value) {
+    panel.style.setProperty('--idle-opacity', String(value));
+  }
 
   function applyOpacityInput(immediate) {
     if (immediate) draggingOpacity = false;
@@ -1093,6 +1133,7 @@
     currentOpacity = pct / 100;
     opacityVal.textContent = pct + '%';
     setRangeFill(pct);
+    setIdleOpacity(currentOpacity);
     clearTimeout(opacityTimer);
     if (immediate) signal('/pref?opacity=' + currentOpacity.toFixed(2));
     else opacityTimer = setTimeout(() => signal('/pref?opacity=' + currentOpacity.toFixed(2)), 40);
@@ -1117,6 +1158,7 @@
     panel.classList.toggle('collapsed', isCollapsed);
     panel.classList.toggle('single', isSingle);
     panel.classList.toggle('multi', !isCollapsed && !isSingle);
+    panel.classList.toggle('settings-open', isSettings);
 
     drawer.hidden = !isSettings;
     for (const b of settingsBtns) b.classList.toggle('is-active', isSettings);
@@ -1128,6 +1170,7 @@
       opacityRange.value = String(pct);
       opacityVal.textContent = pct + '%';
       setRangeFill(pct);
+      setIdleOpacity(currentOpacity);
     }
     chkTop.checked = p.alwaysOnTop !== false;
     chkVisible.checked = Boolean(p.alwaysVisible);
@@ -1312,6 +1355,11 @@
 
     function pushRender(force = false) {
         if (!hud || hud.isDestroyed?.() || !hudReady) return;
+        // Never resize or re-render under an active drag; the drag owns the bounds.
+        if (dragState) {
+            renderPendingAfterDrag = true;
+            return;
+        }
         const payload = buildRenderPayload();
         const encoded = JSON.stringify(payload);
         if (!force && encoded === lastRenderedJson) return;
@@ -1338,6 +1386,7 @@
                     width: payload.width,
                     height: payload.height,
                 };
+                hudLog('resize ' + oldWidth + 'x' + oldHeight + ' -> ' + payload.width + 'x' + payload.height);
                 resized = true;
                 ignoreMoved = true;
                 hud.setResizable?.(true);
@@ -1474,7 +1523,11 @@
 
     function stepDrag() {
         if (!dragState || !hud || hud.isDestroyed?.()) {
-            stopDrag(false);
+            finishDrag('lost');
+            return;
+        }
+        if (Date.now() - dragState.aliveAt > DRAG_ALIVE_TIMEOUT_MS) {
+            finishDrag('timeout');
             return;
         }
         try {
@@ -1482,8 +1535,8 @@
             if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y)) return;
             const wa = getWorkAreaFor({ x: pt.x, y: pt.y, width: 1, height: 1 });
             const { x, y } = clampToWorkArea(
-                dragState.startWinX + (pt.x - dragState.startCursorX),
-                dragState.startWinY + (pt.y - dragState.startCursorY),
+                pt.x - dragState.offsetX,
+                pt.y - dragState.offsetY,
                 dragState.width, dragState.height, wa,
             );
             if (currentPos && currentPos.x === x && currentPos.y === y) return;
@@ -1501,27 +1554,29 @@
         } catch {}
     }
 
-    // Start from the cached currentPos and logical size rather than getBounds(),
-    // which reports inflated bounds on high-DPI Windows displays.
-    function startDrag() {
+    // The page sends the pointer's offset inside the window at pointerdown, so the
+    // window is placed at cursor - offset: no dependence on the time the request
+    // arrives, and no getBounds() (inflated on high-DPI Windows displays).
+    // Each drag carries a sequence number; a start that arrives after its own end
+    // (the requests are not ordered) or after a newer drag is ignored.
+    function startDrag(seq, offsetX, offsetY) {
+        if (!(seq > lastDragSeq)) return;
+        lastDragSeq = seq;
         stopDrag(false);
         if (!hud || hud.isDestroyed?.()) return;
-        try {
-            const pt = screen?.getCursorScreenPoint?.();
-            const b = hud.getBounds?.();
-            const startWinX = Number.isFinite(currentPos?.x) ? Math.round(currentPos.x) : (Number.isFinite(b?.x) ? Math.round(b.x) : NaN);
-            const startWinY = Number.isFinite(currentPos?.y) ? Math.round(currentPos.y) : (Number.isFinite(b?.y) ? Math.round(b.y) : NaN);
-            if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y) || !Number.isFinite(startWinX) || !Number.isFinite(startWinY)) return;
-            dragState = {
-                startCursorX: pt.x,
-                startCursorY: pt.y,
-                startWinX,
-                startWinY,
-                width: Math.round(lastLogicalSize?.width || b?.width || SINGLE_HUD_WIDTH),
-                height: Math.round(lastLogicalSize?.height || b?.height || (SHADOW_Y + SINGLE_CARD_HEIGHT)),
-                timer: setInterval(stepDrag, DRAG_POLL_MS),
-            };
-        } catch {}
+        const width = Math.round(lastLogicalSize?.width || SINGLE_HUD_WIDTH);
+        const height = Math.round(lastLogicalSize?.height || (SHADOW_Y + SINGLE_CARD_HEIGHT));
+        if (!(offsetX >= 0 && offsetX <= width && offsetY >= 0 && offsetY <= height)) return;
+        dragState = {
+            seq,
+            offsetX,
+            offsetY,
+            width,
+            height,
+            aliveAt: Date.now(),
+            timer: setInterval(stepDrag, DRAG_POLL_MS),
+        };
+        hudLog('drag start seq=' + seq + ' offset=' + offsetX + ',' + offsetY + ' ' + describeBounds());
     }
 
     function stopDrag(persist = true) {
@@ -1531,11 +1586,22 @@
         if (persist && currentPos) savePersistedState();
     }
 
+    function finishDrag(reason) {
+        if (!dragState) return;
+        const seq = dragState.seq;
+        stopDrag(true);
+        hudLog('drag stop seq=' + seq + ' reason=' + reason + ' ' + describeBounds());
+        if (renderPendingAfterDrag) {
+            renderPendingAfterDrag = false;
+            pushRender(true);
+        }
+    }
+
     function resetTransientState(clearWindowState = false) {
         stopDrag(false);
+        renderPendingAfterDrag = false;
         showPendingSince = 0;
         settingsOpen = false;
-        hovered = false;
         if (clearWindowState) {
             hudReady = false;
             lastRenderedJson = '';
@@ -1546,20 +1612,41 @@
     function hideHudWindow(onlyIfVisible = false) {
         resetTransientState(false);
         if (hud && !hud.isDestroyed?.()) {
-            applyWindowPrefs(hud);
-            if (!onlyIfVisible || hud.isVisible?.()) hud.hide?.();
+            const visible = Boolean(hud.isVisible?.());
+            if (!onlyIfVisible || visible) {
+                if (visible) hudLog('hide');
+                hud.hide?.();
+            }
         }
     }
 
     function handleHudAction(parsed) {
         try {
+            const num = (key) => {
+                const raw = parsed.searchParams.get(key);
+                return raw === null || raw === '' ? NaN : Number(raw);
+            };
+            if (parsed.pathname === '/input/down') {
+                const kind = /^[a-z]{1,12}$/.test(parsed.searchParams.get('k') || '') ? parsed.searchParams.get('k') : '?';
+                hudLog('down ' + kind + ' ' + describeBounds());
+                return;
+            }
+            if (parsed.pathname === '/drag/alive') {
+                if (dragState && dragState.seq === num('seq')) dragState.aliveAt = Date.now();
+                return;
+            }
+            hudLog('action ' + parsed.pathname.replace(/^\/(open|dismiss)\/.*/, '/$1/:id') + parsed.search);
             if (parsed.pathname === '/drag/start') {
-                startDrag();
+                startDrag(num('seq'), num('ox'), num('oy'));
                 return;
             }
             if (parsed.pathname === '/drag/end') {
-                stepDrag();
-                stopDrag(true);
+                const seq = num('seq');
+                if (seq > lastDragSeq) lastDragSeq = seq;
+                if (dragState && dragState.seq === seq) {
+                    stepDrag();
+                    finishDrag('end');
+                }
                 return;
             }
             if (parsed.pathname === '/clear-finished') {
@@ -1569,11 +1656,6 @@
             if (parsed.pathname === '/hide') {
                 dismissed = true;
                 hideHudWindow(false);
-                return;
-            }
-            if (parsed.pathname === '/hover/1' || parsed.pathname === '/hover/0') {
-                hovered = parsed.pathname === '/hover/1';
-                applyWindowPrefs(hud);
                 return;
             }
             if (parsed.pathname === '/collapse/1' || parsed.pathname === '/collapse/0') {
@@ -1627,6 +1709,7 @@
         resetTransientState(true);
         lastAlertAt = 0;
         if (!hud) return;
+        hudLog('destroy');
         const target = hud;
         hud = null;
         try {
@@ -1688,7 +1771,8 @@
         });
         registerAuxWindow(win);
         hud = win;
-        applyWindowPrefs(win);
+        appliedOnTop = Boolean(prefs.alwaysOnTop);
+        hudLog('create ' + payload.width + 'x' + payload.height + ' at ' + pos.x + ',' + pos.y);
         try {
             win.webContents?.setWindowOpenHandler?.(() => ({ action: 'deny' }));
             win.webContents?.on?.('will-navigate', (event) => event.preventDefault());
@@ -1747,16 +1831,10 @@
             const wasHidden = Boolean(win && !win.isDestroyed?.() && !win.isVisible?.());
             pushRender();
             if (wasHidden) {
+                applyWindowPrefs(win, true);
                 win.showInactive?.();
+                hudLog('show ' + describeBounds());
                 pushRender(true);
-            }
-            if (hovered && prefs.opacity < 1 && win && !win.isDestroyed?.() && win.isVisible?.()) {
-                const pt = screen?.getCursorScreenPoint?.();
-                const b = win.getBounds?.();
-                if (pt && b && (pt.x < b.x || pt.x >= b.x + b.width || pt.y < b.y || pt.y >= b.y + b.height)) {
-                    hovered = false;
-                    applyWindowPrefs(win);
-                }
             }
         } catch {}
     }
