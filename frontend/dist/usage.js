@@ -1,6 +1,6 @@
 'use strict';
 
-function createUsagePanel({ backend, label, getLanguage, errorText, onOpenSession }) {
+function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorText, onOpenSession }) {
   const el = id => document.getElementById(id);
   const panel = el('usagePanel');
   const tooltip = el('usageTooltip');
@@ -23,37 +23,24 @@ function createUsagePanel({ backend, label, getLanguage, errorText, onOpenSessio
     return new Intl.NumberFormat(getLanguage()).format(Math.round(n || 0));
   }
 
-  function formatCompact(n) {
+  function formatScaled(n, axis) {
     const val = Number(n || 0);
     if (!Number.isFinite(val) || val === 0) return '0';
     if (isZh()) {
-      const yi = getLanguage() === 'zh-Hant' ? ' 億' : ' 亿';
-      const wan = getLanguage() === 'zh-Hant' ? ' 萬' : ' 万';
-      if (val >= 1e8) return (val / 1e8).toFixed(val >= 1e9 ? 1 : 2) + yi;
-      if (val >= 1e4) return (val / 1e4).toFixed(1) + wan;
-      return formatExact(val);
+      const sp = axis ? '' : ' ';
+      const yi = sp + (getLanguage() === 'zh-Hant' ? '億' : '亿');
+      const wan = sp + (getLanguage() === 'zh-Hant' ? '萬' : '万');
+      if (val >= 1e8) return (val / 1e8).toFixed(axis ? (val >= 1e9 ? 0 : 1) : (val >= 1e9 ? 1 : 2)) + yi;
+      if (val >= 1e4) return (val / 1e4).toFixed(axis && val >= 1e5 ? 0 : 1) + wan;
+      return axis ? String(Math.round(val)) : formatExact(val);
     }
-    if (val >= 1e9) return (val / 1e9).toFixed(2) + 'B';
-    if (val >= 1e6) return (val / 1e6).toFixed(1) + 'M';
-    if (val >= 1e3) return (val / 1e3).toFixed(1) + 'K';
-    return formatExact(val);
+    if (val >= 1e9) return (val / 1e9).toFixed(axis ? 1 : 2) + 'B';
+    if (val >= 1e6) return (val / 1e6).toFixed(axis ? 0 : 1) + 'M';
+    if (val >= 1e3) return (val / 1e3).toFixed(axis ? 0 : 1) + 'K';
+    return axis ? String(Math.round(val)) : formatExact(val);
   }
-
-  function formatAxisTick(n) {
-    const val = Number(n || 0);
-    if (val === 0) return '0';
-    if (isZh()) {
-      const yi = getLanguage() === 'zh-Hant' ? '億' : '亿';
-      const wan = getLanguage() === 'zh-Hant' ? '萬' : '万';
-      if (val >= 1e8) return (val / 1e8).toFixed(val >= 1e9 ? 0 : 1) + yi;
-      if (val >= 1e4) return (val / 1e4).toFixed(val >= 1e5 ? 0 : 1) + wan;
-      return String(Math.round(val));
-    }
-    if (val >= 1e9) return (val / 1e9).toFixed(1) + 'B';
-    if (val >= 1e6) return (val / 1e6).toFixed(0) + 'M';
-    if (val >= 1e3) return (val / 1e3).toFixed(0) + 'K';
-    return String(Math.round(val));
-  }
+  const formatCompact = n => formatScaled(n, false);
+  const formatAxisTick = n => formatScaled(n, true);
 
   function formatDayLabel(isoDate) {
     const parts = (isoDate || '').split('-').map(Number);
@@ -74,13 +61,7 @@ function createUsagePanel({ backend, label, getLanguage, errorText, onOpenSessio
     return new Intl.DateTimeFormat(getLanguage(), { month: 'short' }).format(new Date(2026, monthIndex, 1));
   }
 
-  function formatTimestamp(ms) {
-    if (!ms) return '—';
-    const d = new Date(ms);
-    return new Intl.DateTimeFormat(getLanguage(), {
-      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
-    }).format(d);
-  }
+  const formatTimestamp = ms => formatShortTime(ms);
 
   function showTooltip(target, lines) {
     if (!tooltip) return;

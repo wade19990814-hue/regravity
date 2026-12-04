@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"path/filepath"
 	"sync"
 
@@ -27,7 +26,6 @@ type App struct {
 	appDir           string
 	mu               sync.Mutex
 	opMu             sync.Mutex
-	logs             []string
 	progress         func(stage, detail string)
 	offered          *selfupdate.Release
 	cancelDownload   context.CancelFunc
@@ -61,15 +59,6 @@ func (a *App) startup(ctx context.Context) {
 	// action taken before startup has already been set cannot go silent.
 	a.svc.Progress = a.progress
 	a.svc.Progress("就绪", "正在检测 Antigravity")
-}
-
-func (a *App) appendLog(msg string) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	a.logs = append(a.logs, msg)
-	if len(a.logs) > 400 {
-		a.logs = a.logs[len(a.logs)-400:]
-	}
 }
 
 func (a *App) currentDir() string {
@@ -145,26 +134,8 @@ func (a *App) SetAppDir(path string) (*core.Status, error) {
 	return st, nil
 }
 
-// ApplyLocale installs a language pack, replacing whatever patch is present.
-func (a *App) ApplyLocale(locale string, confirmed, force bool) (*core.ApplyResult, error) {
-	return a.applyCustomization(locale, nil, nil, nil, confirmed, force)
-}
-
 // ApplyCustomization installs a language pack with the selected features.
 func (a *App) ApplyCustomization(locale string, sessionMetrics, effortSlider, floatingHud, confirmed, force bool) (*core.ApplyResult, error) {
-	return a.applyCustomization(locale, &sessionMetrics, &effortSlider, &floatingHud, confirmed, force)
-}
-
-func (a *App) operationOptions(force bool) core.Options {
-	return core.Options{
-		AppDir:        a.currentDir(),
-		Restart:       true,
-		Force:         force,
-		RequireClosed: true,
-	}
-}
-
-func (a *App) applyCustomization(locale string, sessionMetrics, effortSlider, floatingHud *bool, confirmed, force bool) (*core.ApplyResult, error) {
 	if !confirmed {
 		return nil, errors.New(confirmationRequired)
 	}
@@ -174,19 +145,19 @@ func (a *App) applyCustomization(locale string, sessionMetrics, effortSlider, fl
 	defer a.opMu.Unlock()
 	opts := a.operationOptions(force)
 	opts.Locale = locale
-	opts.SessionMetrics = sessionMetrics
-	opts.EffortSlider = effortSlider
-	opts.FloatingHud = floatingHud
-	result, err := a.svc.ApplyLocale(opts)
-	for _, note := range a.svc.Notes() {
-		a.appendLog("note: " + note)
+	opts.SessionMetrics = &sessionMetrics
+	opts.EffortSlider = &effortSlider
+	opts.FloatingHud = &floatingHud
+	return a.svc.ApplyLocale(opts)
+}
+
+func (a *App) operationOptions(force bool) core.Options {
+	return core.Options{
+		AppDir:        a.currentDir(),
+		Restart:       true,
+		Force:         force,
+		RequireClosed: true,
 	}
-	if err != nil {
-		a.appendLog("error: " + err.Error())
-		return nil, err
-	}
-	a.appendLog(fmt.Sprintf("applied %s (%s)", result.LocaleName, result.Locale))
-	return result, nil
 }
 
 // RestoreLocale puts the official English build back. Restore stops the process
@@ -199,16 +170,7 @@ func (a *App) RestoreLocale(confirmed, force bool) (*core.RestoreResult, error) 
 		return nil, errors.New("正在执行另一项操作。")
 	}
 	defer a.opMu.Unlock()
-	result, err := a.svc.RestoreOfficial(a.operationOptions(force))
-	for _, note := range a.svc.Notes() {
-		a.appendLog("note: " + note)
-	}
-	if err != nil {
-		a.appendLog("error: " + err.Error())
-		return nil, err
-	}
-	a.appendLog("restored the official English build")
-	return result, nil
+	return a.svc.RestoreOfficial(a.operationOptions(force))
 }
 
 // LaunchAntigravity opens the selected installation.
@@ -232,26 +194,20 @@ func (a *App) SetCompactRehydrate(enabled bool) (*core.RehydrateStatus, error) {
 		return nil, errors.New("正在执行另一项操作。")
 	}
 	defer a.opMu.Unlock()
-	status, err := a.svc.SetRehydrateEnabled(enabled)
-	if err != nil {
-		a.appendLog("error: " + err.Error())
-		return nil, err
-	}
-	if status.Enabled {
-		a.appendLog(fmt.Sprintf("enabled context recovery hook (%s)", status.Runtime))
-	} else {
-		a.appendLog("disabled context recovery hook")
-	}
-	return status, nil
+	return a.svc.SetRehydrateEnabled(enabled)
 }
 
-// GetLogs returns the diagnostics collected in this session.
-func (a *App) GetLogs() []string {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	out := make([]string, len(a.logs))
-	copy(out, a.logs)
-	return out
+// GetUsageDashboard scans local Antigravity conversation databases read-only
+// and returns aggregated token statistics, activity heatmap, daily trend,
+// model breakdown, and recent conversations for the selected time range.
+func (a *App) GetUsageDashboard(rangeKey string, forceRefresh bool) (*tokenusage.Dashboard, error) {
+	a.usageOnce.Do(func() {
+		a.usageSvc, a.usageErr = tokenusage.NewDefaultService()
+	})
+	if a.usageErr != nil {
+		return nil, a.usageErr
+	}
+	return a.usageSvc.Query(rangeKey, forceRefresh)
 }
 
 func formatAppError(err error) any {

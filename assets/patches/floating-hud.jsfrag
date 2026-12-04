@@ -45,8 +45,7 @@
     const labels = HUD_LABELS_PLACEHOLDER;
     const HUD_ORIGIN = 'https://regravity.invalid';
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-    const openUrlPattern = /^\/open\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
-    const dismissUrlPattern = /^\/dismiss\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i;
+    const BOOL_PREFS = ['alwaysOnTop', 'alwaysVisible', 'soundEnabled', 'collapsed'];
     const SINGLE_HUD_WIDTH = 300;
     const HUD_WIDTH = 332;
     const POLL_INTERVAL_MS = 3000;
@@ -417,6 +416,12 @@
         return { x: 16, y: 16 };
     }
 
+    function serializePrefs() {
+        const out = { opacity: clampOpacity(prefs.opacity) };
+        for (const k of BOOL_PREFS) out[k] = Boolean(prefs[k]);
+        return out;
+    }
+
     function loadPersistedState(width, height) {
         let savedPos = null;
         try {
@@ -424,10 +429,9 @@
             const parsed = JSON.parse(raw);
             if (!prefsLoaded) {
                 if (typeof parsed?.opacity === 'number') prefs.opacity = clampOpacity(parsed.opacity);
-                if (typeof parsed?.alwaysOnTop === 'boolean') prefs.alwaysOnTop = parsed.alwaysOnTop;
-                if (typeof parsed?.alwaysVisible === 'boolean') prefs.alwaysVisible = parsed.alwaysVisible;
-                if (typeof parsed?.soundEnabled === 'boolean') prefs.soundEnabled = parsed.soundEnabled;
-                if (typeof parsed?.collapsed === 'boolean') prefs.collapsed = parsed.collapsed;
+                for (const k of BOOL_PREFS) {
+                    if (typeof parsed?.[k] === 'boolean') prefs[k] = parsed[k];
+                }
                 prefsLoaded = true;
             }
             const savedWidth = Number.isFinite(parsed?.width) && parsed.width > 0 ? Math.round(parsed.width) : width;
@@ -451,11 +455,7 @@
                 y: currentPos && Number.isFinite(currentPos.y) ? Math.round(currentPos.y) : undefined,
                 width: lastLogicalSize && Number.isFinite(lastLogicalSize.width) ? Math.round(lastLogicalSize.width) : undefined,
                 height: lastLogicalSize && Number.isFinite(lastLogicalSize.height) ? Math.round(lastLogicalSize.height) : undefined,
-                opacity: clampOpacity(prefs.opacity),
-                alwaysOnTop: Boolean(prefs.alwaysOnTop),
-                alwaysVisible: Boolean(prefs.alwaysVisible),
-                soundEnabled: Boolean(prefs.soundEnabled),
-                collapsed: Boolean(prefs.collapsed),
+                ...serializePrefs(),
             };
             fs.writeFileSync(staged, JSON.stringify(payload), { mode: 0o600 });
             fs.renameSync(staged, target);
@@ -486,6 +486,15 @@
         return null;
     }
 
+    // Let only the transparent shadow gutter leave the work area.
+    function clampToWorkArea(x, y, width, height, wa) {
+        if (!wa) return { x: Math.round(x), y: Math.round(y) };
+        return {
+            x: Math.round(Math.min(Math.max(x, wa.x - SHADOW_SIDE), wa.x + wa.width - width + SHADOW_SIDE)),
+            y: Math.round(Math.min(Math.max(y, wa.y - SHADOW_TOP), wa.y + wa.height - height + (SHADOW_Y - SHADOW_TOP))),
+        };
+    }
+
     // Keep the edge nearest to the screen edge in place when the HUD changes size,
     // so a HUD parked at the bottom grows upwards and one at the right grows leftwards.
     function anchorBounds(prev, width, height) {
@@ -498,34 +507,14 @@
         if (wa) {
             if (prev.x + prevWidth / 2 > wa.x + wa.width / 2) x = prev.x + prevWidth - width;
             if (prev.y + prevHeight / 2 > wa.y + wa.height / 2) y = prev.y + prevHeight - height;
-            // Let only the transparent shadow gutter leave the work area.
-            x = Math.min(Math.max(x, wa.x - SHADOW_SIDE), wa.x + wa.width - width + SHADOW_SIDE);
-            y = Math.min(Math.max(y, wa.y - SHADOW_TOP), wa.y + wa.height - height + (SHADOW_Y - SHADOW_TOP));
         }
-        return { x: Math.round(x), y: Math.round(y) };
+        return clampToWorkArea(x, y, width, height, wa);
     }
 
     function buildHtml() {
         const lang = typeof labels.language === 'string' && labels.language ? labels.language : 'en';
         const dir = labels.dir === 'rtl' ? 'rtl' : 'ltr';
-        const uiLabels = JSON.stringify({
-            running: labels.running || 'Running',
-            runningSubagent: labels.runningSubagent || 'Running ({n} subagent)',
-            runningSubagents: labels.runningSubagents || 'Running ({n} subagents)',
-            waiting: labels.waiting || 'Needs approval',
-            done: labels.done || 'Done',
-            error: labels.error || 'Error',
-            hide: labels.hide || 'Hide until something changes',
-            settings: labels.settings || 'Settings',
-            collapse: labels.collapse || 'Collapse',
-            expand: labels.expand || 'Expand',
-            dismiss: labels.dismiss || 'Dismiss',
-            clearFinished: labels.clearFinished || 'Clear finished',
-            opacity: labels.opacity || 'Opacity',
-            alwaysOnTop: labels.alwaysOnTop || 'Always on top',
-            alwaysVisible: labels.alwaysVisible || 'Show while Antigravity is active',
-            sound: labels.sound || 'Sound alert',
-        });
+        const uiLabels = JSON.stringify(labels);
         const svg = (body, size = 12, extra = '') => '<svg viewBox="0 0 16 16" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + extra + '>' + body + '</svg>';
         const collapseSvg = svg('<path d="M4 8h8"/>');
         const gearSvg = svg('<path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.6"/><circle cx="6" cy="11.5" r="1.6"/>', 13);
@@ -878,31 +867,36 @@
   const L = ${uiLabels};
   const ICONS = ${stateIcons};
   const ORDER = ['waiting', 'running', 'error', 'done'];
-  const panel = document.getElementById('panel');
-  const summary = document.getElementById('summary');
-  const miniPill = document.getElementById('miniPill');
-  const clearBtn = document.getElementById('clearBtn');
-  const list = document.getElementById('list');
-  const more = document.getElementById('more');
-  const drawer = document.getElementById('settingsDrawer');
-  const opacityRange = document.getElementById('opacityRange');
-  const opacityVal = document.getElementById('opacityVal');
-  const chkTop = document.getElementById('chkTop');
-  const chkVisible = document.getElementById('chkVisible');
-  const chkSound = document.getElementById('chkSound');
-  const settingsBtns = [document.getElementById('settingsBtn'), document.getElementById('singleSettingsBtn')];
+  const byId = id => document.getElementById(id);
+  const el = (tag, cls, text, ...kids) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    if (kids.length) n.append(...kids);
+    return n;
+  };
+  const panel = byId('panel');
+  const summary = byId('summary');
+  const miniPill = byId('miniPill');
+  const clearBtn = byId('clearBtn');
+  const list = byId('list');
+  const more = byId('more');
+  const drawer = byId('settingsDrawer');
+  const opacityRange = byId('opacityRange');
+  const opacityVal = byId('opacityVal');
+  const chkTop = byId('chkTop');
+  const chkVisible = byId('chkVisible');
+  const chkSound = byId('chkSound');
+  const settingsBtns = [byId('settingsBtn'), byId('singleSettingsBtn')];
 
-  document.getElementById('closeBtn').title = L.hide;
-  document.getElementById('singleCloseBtn').title = L.hide;
-  document.getElementById('collapseBtn').title = L.collapse;
-  document.getElementById('singleCollapseBtn').title = L.collapse;
-  clearBtn.title = L.clearFinished;
-  miniPill.title = L.expand;
-  for (const b of settingsBtns) b.title = L.settings;
-  document.getElementById('lblOpacity').textContent = L.opacity;
-  document.getElementById('lblTop').textContent = L.alwaysOnTop;
-  document.getElementById('lblVisible').textContent = L.alwaysVisible;
-  document.getElementById('lblSound').textContent = L.sound;
+  for (const [id, prop, key] of [
+    ['closeBtn', 'title', 'hide'], ['singleCloseBtn', 'title', 'hide'],
+    ['collapseBtn', 'title', 'collapse'], ['singleCollapseBtn', 'title', 'collapse'],
+    ['clearBtn', 'title', 'clearFinished'], ['miniPill', 'title', 'expand'],
+    ['settingsBtn', 'title', 'settings'], ['singleSettingsBtn', 'title', 'settings'],
+    ['lblOpacity', 'textContent', 'opacity'], ['lblTop', 'textContent', 'alwaysOnTop'],
+    ['lblVisible', 'textContent', 'alwaysVisible'], ['lblSound', 'textContent', 'sound'],
+  ]) byId(id)[prop] = L[key];
 
   let activeRows = [];
   let lastPlayedAlertSeq = ${lastAlertAt > 0 && Date.now() - lastAlertAt < RECENT_ALERT_WINDOW_MS ? 0 : alertSeq};
@@ -1091,28 +1085,23 @@
     if (document.hidden && hoverActive) hoverActive = false;
   });
 
+  function applyOpacityInput(immediate) {
+    if (immediate) draggingOpacity = false;
+    const pct = Number(opacityRange.value) || 100;
+    currentOpacity = pct / 100;
+    opacityVal.textContent = pct + '%';
+    setRangeFill(pct);
+    clearTimeout(opacityTimer);
+    if (immediate) signal('/pref?opacity=' + currentOpacity.toFixed(2));
+    else opacityTimer = setTimeout(() => signal('/pref?opacity=' + currentOpacity.toFixed(2)), 40);
+  }
   opacityRange.addEventListener('pointerdown', () => { draggingOpacity = true; });
   window.addEventListener('pointerup', () => { draggingOpacity = false; });
-  opacityRange.addEventListener('change', () => {
-    draggingOpacity = false;
-    const pct = Number(opacityRange.value) || 100;
-    currentOpacity = pct / 100;
-    opacityVal.textContent = pct + '%';
-    setRangeFill(pct);
-    clearTimeout(opacityTimer);
-    signal('/pref?opacity=' + currentOpacity.toFixed(2));
-  });
-  opacityRange.addEventListener('input', () => {
-    const pct = Number(opacityRange.value) || 100;
-    currentOpacity = pct / 100;
-    opacityVal.textContent = pct + '%';
-    setRangeFill(pct);
-    clearTimeout(opacityTimer);
-    opacityTimer = setTimeout(() => signal('/pref?opacity=' + currentOpacity.toFixed(2)), 40);
-  });
-  chkTop.addEventListener('change', () => signal('/pref?alwaysOnTop=' + (chkTop.checked ? '1' : '0')));
-  chkVisible.addEventListener('change', () => signal('/pref?alwaysVisible=' + (chkVisible.checked ? '1' : '0')));
-  chkSound.addEventListener('change', () => signal('/pref?soundEnabled=' + (chkSound.checked ? '1' : '0')));
+  opacityRange.addEventListener('change', () => applyOpacityInput(true));
+  opacityRange.addEventListener('input', () => applyOpacityInput(false));
+  for (const [chk, key] of [[chkTop, 'alwaysOnTop'], [chkVisible, 'alwaysVisible'], [chkSound, 'soundEnabled']]) {
+    chk.addEventListener('change', () => signal('/pref?' + key + '=' + (chk.checked ? '1' : '0')));
+  }
 
   function applyRender(payload) {
     const rows = Array.isArray(payload?.rows) ? payload.rows : [];
@@ -1148,79 +1137,40 @@
     for (const state of ORDER) {
       const n = Number(counts[state]) || 0;
       if (!n) continue;
-      const sum = document.createElement('span');
-      sum.className = 'sum';
+      const sum = el('span', 'sum', null, icon(state, true), document.createTextNode(String(n)));
       sum.title = L[state] + ' ' + n;
-      sum.append(icon(state, true), document.createTextNode(String(n)));
       summary.append(sum);
-      const group = document.createElement('span');
-      group.className = 'group';
-      group.append(icon(state, false), document.createTextNode(String(n)));
-      miniPill.append(group);
+      miniPill.append(el('span', 'group', null, icon(state, false), document.createTextNode(String(n))));
     }
 
     list.textContent = '';
     activeRows = [];
     for (const row of rows) {
-      const wrap = document.createElement('div');
       const canDismiss = row.state === 'done' || row.state === 'error';
-      wrap.className = 'row-wrap' + (canDismiss ? ' has-dismiss' : '');
-
-      const rowButton = document.createElement('button');
-      rowButton.type = 'button';
-      rowButton.className = 'row';
-      rowButton.dataset.action = '/open/' + row.id;
-
-      const text = document.createElement('span');
-      text.className = 'text';
-      const line = document.createElement('span');
-      line.className = 'line';
-      const title = document.createElement('span');
-      title.className = 'title';
-      title.textContent = row.title || '';
-      rowButton.title = row.title || '';
-      line.append(title);
-
-      const meta = document.createElement('span');
-      meta.className = 'meta';
-      const metaLeft = document.createElement('span');
-      metaLeft.className = 'meta-left';
-      const st = document.createElement('span');
-      st.className = 'st ' + row.state;
-      if (row.state === 'running' && row.subagents > 0) {
-        const tpl = row.subagents === 1 ? L.runningSubagent : L.runningSubagents;
-        st.textContent = tpl ? String(tpl).replace('{n}', String(row.subagents)) : (L[row.state] || row.state);
-      } else {
-        st.textContent = L[row.state] || row.state;
-      }
-      metaLeft.append(st);
-      if (row.workspace) {
-        const ws = document.createElement('span');
-        ws.className = 'ws';
-        ws.textContent = row.workspace;
-        metaLeft.append(ws);
-      }
-      meta.append(metaLeft);
+      const wrap = el('div', 'row-wrap' + (canDismiss ? ' has-dismiss' : ''));
+      const statusText = row.state === 'running' && row.subagents > 0
+        ? String((row.subagents === 1 ? L.runningSubagent : L.runningSubagents) || L[row.state] || row.state).replace('{n}', String(row.subagents))
+        : (L[row.state] || row.state);
+      const metaLeft = el('span', 'meta-left', null, el('span', 'st ' + row.state, statusText));
+      if (row.workspace) metaLeft.append(el('span', 'ws', row.workspace));
+      const meta = el('span', 'meta', null, metaLeft);
       if ((row.state === 'running' || row.state === 'waiting') && row.since) {
-        const el = document.createElement('span');
-        el.className = 'elapsed';
-        el.textContent = formatElapsed(row.since);
-        activeRows.push({ el, since: row.since });
-        meta.append(el);
+        const elapsedEl = el('span', 'elapsed', formatElapsed(row.since));
+        activeRows.push({ el: elapsedEl, since: row.since });
+        meta.append(elapsedEl);
       } else if (canDismiss && row.durationMs > 0) {
-        const el = document.createElement('span');
-        el.className = 'elapsed is-finished';
-        el.textContent = formatFinishedDuration(row.durationMs);
-        meta.append(el);
+        meta.append(el('span', 'elapsed is-finished', formatFinishedDuration(row.durationMs)));
       }
-      text.append(line, meta);
-      rowButton.append(icon(row.state, false), text);
+      const rowButton = el('button', 'row', null, icon(row.state, false),
+        el('span', 'text', null, el('span', 'line', null, el('span', 'title', row.title || '')), meta));
+      rowButton.type = 'button';
+      rowButton.dataset.action = '/open/' + row.id;
+      rowButton.title = row.title || '';
       wrap.append(rowButton);
 
       if (canDismiss) {
-        const dismiss = document.createElement('button');
+        const dismiss = el('button', 'row-dismiss');
         dismiss.type = 'button';
-        dismiss.className = 'row-dismiss';
         dismiss.dataset.action = '/dismiss/' + row.id;
         dismiss.title = L.dismiss;
         dismiss.innerHTML = '${closeSvg}';
@@ -1340,13 +1290,7 @@
             totalCount: currentRows.length,
             counts,
             settingsOpen: !prefs.collapsed && settingsOpen,
-            prefs: {
-                opacity: clampOpacity(prefs.opacity),
-                alwaysOnTop: Boolean(prefs.alwaysOnTop),
-                alwaysVisible: Boolean(prefs.alwaysVisible),
-                soundEnabled: Boolean(prefs.soundEnabled),
-                collapsed: Boolean(prefs.collapsed),
-            },
+            prefs: serializePrefs(),
             alertSeq,
             alertTone: lastAlertTone,
             rows: visibleRows.map((row) => ({
@@ -1379,14 +1323,13 @@
             if (sizeChanged) {
                 const existingBounds = typeof hud.getBounds === 'function' ? hud.getBounds() : null;
                 let pos = currentPos ?? existingBounds ?? getDefaultPosition(payload.width);
-                if (prevSize && (oldWidth !== payload.width || oldHeight !== payload.height)) {
+                const resizedFromPrev = Boolean(prevSize && (oldWidth !== payload.width || oldHeight !== payload.height));
+                if (resizedFromPrev) {
                     pos = anchorBounds({ x: pos.x, y: pos.y, width: oldWidth, height: oldHeight }, payload.width, payload.height) ?? pos;
                     currentPos = pos;
                 }
                 lastLogicalSize = { width: payload.width, height: payload.height };
-                if (prevSize && (oldWidth !== payload.width || oldHeight !== payload.height)) {
-                    savePersistedState();
-                }
+                if (resizedFromPrev) savePersistedState();
                 const nextBounds = {
                     x: Math.round(pos.x),
                     y: Math.round(pos.y),
@@ -1512,19 +1455,16 @@
         }
     }
 
-    function dismissRow(id) {
-        if (!sessionState.finished.has(id)) return;
-        sessionState.finished.delete(id);
-        currentRows = currentRows.filter((row) => row.id !== id);
-        if (currentRows.length === 0) settingsOpen = false;
-        pushRender();
-        syncVisibility();
-    }
-
-    function clearFinished() {
-        if (sessionState.finished.size === 0) return;
-        sessionState.finished.clear();
-        currentRows = currentRows.filter((row) => row.state === 'running' || row.state === 'waiting');
+    function clearFinished(id) {
+        if (id) {
+            if (!sessionState.finished.has(id)) return;
+            sessionState.finished.delete(id);
+            currentRows = currentRows.filter((row) => row.id !== id);
+        } else {
+            if (sessionState.finished.size === 0) return;
+            sessionState.finished.clear();
+            currentRows = currentRows.filter((row) => row.state === 'running' || row.state === 'waiting');
+        }
         if (currentRows.length === 0) settingsOpen = false;
         pushRender();
         syncVisibility();
@@ -1538,15 +1478,12 @@
         try {
             const pt = screen?.getCursorScreenPoint?.();
             if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y)) return;
-            let x = dragState.startWinX + (pt.x - dragState.startCursorX);
-            let y = dragState.startWinY + (pt.y - dragState.startCursorY);
             const wa = getWorkAreaFor({ x: pt.x, y: pt.y, width: 1, height: 1 });
-            if (wa) {
-                x = Math.min(Math.max(x, wa.x - SHADOW_SIDE), wa.x + wa.width - dragState.width + SHADOW_SIDE);
-                y = Math.min(Math.max(y, wa.y - SHADOW_TOP), wa.y + wa.height - dragState.height + (SHADOW_Y - SHADOW_TOP));
-            }
-            x = Math.round(x);
-            y = Math.round(y);
+            const { x, y } = clampToWorkArea(
+                dragState.startWinX + (pt.x - dragState.startCursorX),
+                dragState.startWinY + (pt.y - dragState.startCursorY),
+                dragState.width, dragState.height, wa,
+            );
             if (currentPos && currentPos.x === x && currentPos.y === y) return;
             currentPos = { x, y };
             ignoreMoved = true;
@@ -1590,6 +1527,26 @@
         if (persist && currentPos) savePersistedState();
     }
 
+    function resetTransientState(clearWindowState = false) {
+        stopDrag(false);
+        showPendingSince = 0;
+        settingsOpen = false;
+        hovered = false;
+        if (clearWindowState) {
+            hudReady = false;
+            lastRenderedJson = '';
+            lastLogicalSize = null;
+        }
+    }
+
+    function hideHudWindow(onlyIfVisible = false) {
+        resetTransientState(false);
+        if (hud && !hud.isDestroyed?.()) {
+            applyWindowPrefs(hud);
+            if (!onlyIfVisible || hud.isVisible?.()) hud.hide?.();
+        }
+    }
+
     function handleHudAction(parsed) {
         try {
             if (parsed.pathname === '/drag/start') {
@@ -1606,15 +1563,8 @@
                 return;
             }
             if (parsed.pathname === '/hide') {
-                stopDrag(false);
                 dismissed = true;
-                settingsOpen = false;
-                hovered = false;
-                showPendingSince = 0;
-                if (hud && !hud.isDestroyed?.()) {
-                    applyWindowPrefs(hud);
-                    hud.hide?.();
-                }
+                hideHudWindow(false);
                 return;
             }
             if (parsed.pathname === '/hover/1' || parsed.pathname === '/hover/0') {
@@ -1638,23 +1588,20 @@
             if (parsed.pathname === '/pref') {
                 const sp = parsed.searchParams;
                 if (sp.has('opacity')) prefs.opacity = clampOpacity(sp.get('opacity'));
-                if (sp.has('alwaysOnTop')) prefs.alwaysOnTop = sp.get('alwaysOnTop') === '1';
-                if (sp.has('alwaysVisible')) prefs.alwaysVisible = sp.get('alwaysVisible') === '1';
-                if (sp.has('soundEnabled')) prefs.soundEnabled = sp.get('soundEnabled') === '1';
+                for (const k of ['alwaysOnTop', 'alwaysVisible', 'soundEnabled']) {
+                    if (sp.has(k)) prefs[k] = sp.get(k) === '1';
+                }
                 savePersistedState();
                 applyWindowPrefs(hud);
                 pushRender(true);
                 syncVisibility();
                 return;
             }
-            const dismissMatch = dismissUrlPattern.exec(parsed.pathname);
-            if (dismissMatch) {
-                dismissRow(dismissMatch[1].toLowerCase());
-                return;
-            }
-            const openMatch = openUrlPattern.exec(parsed.pathname);
-            if (openMatch) {
-                openConversation(openMatch[1].toLowerCase());
+            const m = /^\/(open|dismiss)\/([^/]+)$/.exec(parsed.pathname);
+            if (m && idPattern.test(m[2])) {
+                const id = m[2].toLowerCase();
+                if (m[1] === 'dismiss') clearFinished(id);
+                else openConversation(id);
             }
         } catch {}
     }
@@ -1673,13 +1620,7 @@
     }
 
     function destroyHud() {
-        stopDrag(false);
-        showPendingSince = 0;
-        hudReady = false;
-        settingsOpen = false;
-        hovered = false;
-        lastRenderedJson = '';
-        lastLogicalSize = null;
+        resetTransientState(true);
         lastAlertAt = 0;
         if (!hud) return;
         const target = hud;
@@ -1766,11 +1707,7 @@
             win.on?.('closed', () => {
                 if (hud === win) {
                     hud = null;
-                    hudReady = false;
-                    settingsOpen = false;
-                    hovered = false;
-                    lastRenderedJson = '';
-                    lastLogicalSize = null;
+                    resetTransientState(true);
                 }
             });
             win.loadURL?.(HUD_ORIGIN + '/');
@@ -1792,14 +1729,7 @@
             }
             const shouldShow = !dismissed && currentRows.length > 0 && (prefs.alwaysVisible || !focusedApp);
             if (!shouldShow) {
-                stopDrag(false);
-                showPendingSince = 0;
-                settingsOpen = false;
-                hovered = false;
-                if (hud && !hud.isDestroyed?.()) {
-                    applyWindowPrefs(hud);
-                    if (hud.isVisible?.()) hud.hide?.();
-                }
+                hideHudWindow(true);
                 return;
             }
             const now = Date.now();
@@ -1921,18 +1851,9 @@
                 unsubscribeHubFocus = onHubWindowFocusChange(() => { syncVisibility(); });
             }
             app.on?.('will-quit', () => {
-                if (pollTimer !== null) {
-                    clearInterval(pollTimer);
-                    pollTimer = null;
-                }
-                if (visibilityTimer !== null) {
-                    clearInterval(visibilityTimer);
-                    visibilityTimer = null;
-                }
-                if (openFallbackTimer !== null) {
-                    clearTimeout(openFallbackTimer);
-                    openFallbackTimer = null;
-                }
+                clearInterval(pollTimer); pollTimer = null;
+                clearInterval(visibilityTimer); visibilityTimer = null;
+                clearTimeout(openFallbackTimer); openFallbackTimer = null;
                 if (typeof unsubscribeHubFocus === 'function') {
                     try { unsubscribeHubFocus(); } catch {}
                     unsubscribeHubFocus = null;

@@ -1,7 +1,14 @@
 'use strict';
 
-function createSessionsPanel({ backend, label, getLanguage, errorText }) {
+function createSessionsPanel({ backend, label, getLanguage, formatShortTime, copyText, errorText }) {
   const el = id => document.getElementById(id);
+  const mk = (tag, cls, text, ...kids) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    if (kids.length) n.append(...kids);
+    return n;
+  };
   const panel = el('sessionsPanel');
   const recycleModal = el('sessionsRecycleModal');
   const privacy = el('accountPrivacy');
@@ -88,12 +95,27 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }).format(d);
   }
 
-  function formatShortTime(ms) {
-    if (!ms) return '—';
-    const d = new Date(ms);
-    return new Intl.DateTimeFormat(getLanguage(), {
-      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-    }).format(d);
+  function createNoteEditor({ value, placeholder, saveText, onSave, onCancel, onRemove }) {
+    const editor = mk('div', 'session-note-editor');
+    const input = mk('input', 'session-note-input');
+    input.type = 'text';
+    input.value = value || '';
+    if (placeholder) input.placeholder = placeholder;
+    const mkBtn = (cls, text, fn) => {
+      const b = mk('button', cls, text);
+      b.type = 'button';
+      b.addEventListener('click', fn);
+      return b;
+    };
+    const saveBtn = mkBtn('btn-xs btn-primary', saveText, () => onSave(input.value));
+    const cancelBtn = mkBtn('btn-xs btn-ghost', label('取消', 'Cancel'), onCancel);
+    editor.append(input, saveBtn, cancelBtn);
+    if (onRemove) editor.append(mkBtn('btn-xs btn-danger-ghost', label('取消收藏', 'Remove'), onRemove));
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); saveBtn.click(); }
+      else if (e.key === 'Escape') cancelBtn.click();
+    });
+    return editor;
   }
 
   let lastStatusText = '';
@@ -415,23 +437,14 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     const contentNode = el('sessionsDetailContent');
     if (!emptyNode || !contentNode) return;
 
-    if (!selectedId) {
+    const emptyText = !selectedId
+      ? label('在左侧选择一个会话查看内容、收藏或导出 Markdown', 'Select a session on the left to inspect, bookmark, or export Markdown')
+      : (loadingDetail && (!detailData || detailData.id !== selectedId))
+        ? label('正在读取会话内容…', 'Loading conversation…')
+        : (!detailData ? label('无法加载该会话内容', 'Unable to load this session') : '');
+    if (emptyText) {
       emptyNode.classList.remove('hidden');
-      emptyNode.textContent = label('在左侧选择一个会话查看内容、收藏或导出 Markdown', 'Select a session on the left to inspect, bookmark, or export Markdown');
-      contentNode.classList.add('hidden');
-      return;
-    }
-
-    if (loadingDetail && (!detailData || detailData.id !== selectedId)) {
-      emptyNode.classList.remove('hidden');
-      emptyNode.textContent = label('正在读取会话内容…', 'Loading conversation…');
-      contentNode.classList.add('hidden');
-      return;
-    }
-
-    if (!detailData) {
-      emptyNode.classList.remove('hidden');
-      emptyNode.textContent = label('无法加载该会话内容', 'Unable to load this session');
+      emptyNode.textContent = emptyText;
       contentNode.classList.add('hidden');
       return;
     }
@@ -471,46 +484,14 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     if (bmBar) {
       if (editingSessionNote && !isMasked()) {
         bmBar.classList.remove('hidden');
-        const editor = document.createElement('div');
-        editor.className = 'session-note-editor';
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'session-note-input';
-        input.value = detailData.sessionNote || '';
-        input.placeholder = label('为这个会话添加备注（可选）…', 'Add an optional note for this session…');
-
-        const saveBtn = document.createElement('button');
-        saveBtn.type = 'button';
-        saveBtn.className = 'btn-xs btn-primary';
-        saveBtn.textContent = label('保存收藏', 'Save');
-        saveBtn.addEventListener('click', () => saveWholeSessionBookmark(input.value));
-
-        const cancelBtn = document.createElement('button');
-        cancelBtn.type = 'button';
-        cancelBtn.className = 'btn-xs btn-ghost';
-        cancelBtn.textContent = label('取消', 'Cancel');
-        cancelBtn.addEventListener('click', () => {
-          editingSessionNote = false;
-          renderDetail();
-        });
-        editor.append(input, saveBtn, cancelBtn);
-        if (detailData.sessionBookmarked && detailData.sessionBookmarkId) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn-xs btn-danger-ghost';
-          delBtn.textContent = label('取消收藏', 'Remove');
-          delBtn.addEventListener('click', () => removeBookmark(detailData.sessionBookmarkId));
-          editor.append(delBtn);
-        }
-        input.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            saveBtn.click();
-          } else if (e.key === 'Escape') {
-            cancelBtn.click();
-          }
-        });
-        bmBar.replaceChildren(editor);
+        bmBar.replaceChildren(createNoteEditor({
+          value: detailData.sessionNote,
+          placeholder: label('为这个会话添加备注（可选）…', 'Add an optional note for this session…'),
+          saveText: label('保存收藏', 'Save'),
+          onSave: val => saveWholeSessionBookmark(val),
+          onCancel: () => { editingSessionNote = false; renderDetail(); },
+          onRemove: detailData.sessionBookmarked && detailData.sessionBookmarkId ? () => removeBookmark(detailData.sessionBookmarkId) : null,
+        }));
       } else if (detailData.sessionBookmarked && detailData.sessionNote && !isMasked()) {
         bmBar.classList.remove('hidden');
         const noteView = document.createElement('div');
@@ -696,47 +677,14 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       }
 
       if (editingStep === msg.stepIndex) {
-        const editor = document.createElement('div');
-        editor.className = 'session-note-editor';
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'session-note-input';
-        input.value = msg.note || '';
-        input.placeholder = label('添加收藏备注（可选），方便以后搜索…', 'Add an optional note for quick search later…');
-
-        const saveBtn = document.createElement('button');
-        saveBtn.type = 'button';
-        saveBtn.className = 'btn-xs btn-primary';
-        saveBtn.textContent = label('保存收藏', 'Save');
-        saveBtn.addEventListener('click', () => saveMessageBookmark(msg, input.value));
-
-        const cancelBtn = document.createElement('button');
-        cancelBtn.type = 'button';
-        cancelBtn.className = 'btn-xs btn-ghost';
-        cancelBtn.textContent = label('取消', 'Cancel');
-        cancelBtn.addEventListener('click', () => {
-          editingStep = null;
-          renderDetail();
-        });
-
-        editor.append(input, saveBtn, cancelBtn);
-        if (msg.bookmarked && msg.bookmarkId) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn-xs btn-danger-ghost';
-          delBtn.textContent = label('取消收藏', 'Remove');
-          delBtn.addEventListener('click', () => removeBookmark(msg.bookmarkId));
-          editor.append(delBtn);
-        }
-        input.addEventListener('keydown', e => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            saveBtn.click();
-          } else if (e.key === 'Escape') {
-            cancelBtn.click();
-          }
-        });
-        card.append(editor);
+        card.append(createNoteEditor({
+          value: msg.note,
+          placeholder: label('添加收藏备注（可选），方便以后搜索…', 'Add an optional note for quick search later…'),
+          saveText: label('保存收藏', 'Save'),
+          onSave: val => saveMessageBookmark(msg, val),
+          onCancel: () => { editingStep = null; renderDetail(); },
+          onRemove: msg.bookmarked && msg.bookmarkId ? () => removeBookmark(msg.bookmarkId) : null,
+        }));
       }
 
       frag.append(card);
@@ -846,49 +794,27 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       }
 
       if (editingBookmarkId === bm.id && !isMasked()) {
-        const editor = document.createElement('div');
-        editor.className = 'session-note-editor';
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'session-note-input';
-        input.value = bm.note || '';
-        const saveBtn = document.createElement('button');
-        saveBtn.type = 'button';
-        saveBtn.className = 'btn-xs btn-primary';
-        saveBtn.textContent = label('保存', 'Save');
-        saveBtn.addEventListener('click', async () => {
-          const app = backend();
-          if (!app?.SaveSessionBookmark) return;
-          try {
-            await app.SaveSessionBookmark({
-              id: bm.id,
-              sessionId: bm.sessionId,
-              sessionTitle: bm.sessionTitle,
-              workspace: bm.workspace,
-              stepIndex: bm.stepIndex,
-              role: bm.role,
-              excerpt: bm.excerpt,
-              note: input.value,
-            });
-            editingBookmarkId = null;
-            await loadBookmarks();
-            if (selectedId === bm.sessionId && detailData && detailData.id === bm.sessionId) {
-              loadDetail(bm.sessionId);
+        card.append(createNoteEditor({
+          value: bm.note,
+          saveText: label('保存', 'Save'),
+          onSave: async val => {
+            const app = backend();
+            if (!app?.SaveSessionBookmark) return;
+            try {
+              await app.SaveSessionBookmark({
+                id: bm.id, sessionId: bm.sessionId, sessionTitle: bm.sessionTitle,
+                workspace: bm.workspace, stepIndex: bm.stepIndex, role: bm.role,
+                excerpt: bm.excerpt, note: val,
+              });
+              editingBookmarkId = null;
+              await loadBookmarks();
+              if (selectedId === bm.sessionId && detailData && detailData.id === bm.sessionId) loadDetail(bm.sessionId);
+            } catch (err) {
+              setStatus(errorText(err), true);
             }
-          } catch (err) {
-            setStatus(errorText(err), true);
-          }
-        });
-        const cancelBtn = document.createElement('button');
-        cancelBtn.type = 'button';
-        cancelBtn.className = 'btn-xs btn-ghost';
-        cancelBtn.textContent = label('取消', 'Cancel');
-        cancelBtn.addEventListener('click', () => {
-          editingBookmarkId = null;
-          renderBookmarks();
-        });
-        editor.append(input, saveBtn, cancelBtn);
-        card.append(editor);
+          },
+          onCancel: () => { editingBookmarkId = null; renderBookmarks(); },
+        }));
       }
 
       if (bm.excerpt) {
@@ -1019,24 +945,18 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }
   }
 
-  async function saveWholeSessionBookmark(note) {
+  async function saveDetailBookmark(fields, onClear) {
     const app = backend();
     if (!app?.SaveSessionBookmark || !detailData) return;
     const targetId = detailData.id;
     try {
-      const firstUser = (detailData.messages || []).find(m => m.role === 'user' && m.content);
-      const excerpt = firstUser ? firstUser.content.trim() : (detailData.title || '');
       await app.SaveSessionBookmark({
-        id: detailData.sessionBookmarkId || '',
         sessionId: targetId,
         sessionTitle: detailData.title,
         workspace: detailData.workspace,
-        stepIndex: -1,
-        role: 'session',
-        excerpt,
-        note: note || '',
+        ...fields,
       });
-      if (selectedId === targetId) editingSessionNote = false;
+      if (selectedId === targetId) onClear();
       setStatus(label('已保存收藏', 'Bookmark saved'), false);
       const tasks = [loadList(false)];
       if (selectedId === targetId) tasks.push(loadDetail(targetId));
@@ -1046,30 +966,25 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }
   }
 
-  async function saveMessageBookmark(msg, note) {
-    const app = backend();
-    if (!app?.SaveSessionBookmark || !detailData) return;
-    const targetId = detailData.id;
-    try {
-      const excerpt = (msg.content || '').trim() || (msg.toolNames || []).join(', ');
-      await app.SaveSessionBookmark({
-        id: msg.bookmarkId || '',
-        sessionId: targetId,
-        sessionTitle: detailData.title,
-        workspace: detailData.workspace,
-        stepIndex: msg.stepIndex,
-        role: msg.role,
-        excerpt,
-        note: note || '',
-      });
-      if (selectedId === targetId) editingStep = null;
-      setStatus(label('已保存收藏', 'Bookmark saved'), false);
-      const tasks = [loadList(false)];
-      if (selectedId === targetId) tasks.push(loadDetail(targetId));
-      await Promise.all(tasks);
-    } catch (err) {
-      setStatus(errorText(err), true);
-    }
+  function saveWholeSessionBookmark(note) {
+    const firstUser = (detailData?.messages || []).find(m => m.role === 'user' && m.content);
+    return saveDetailBookmark({
+      id: detailData?.sessionBookmarkId || '',
+      stepIndex: -1,
+      role: 'session',
+      excerpt: firstUser ? firstUser.content.trim() : (detailData?.title || ''),
+      note: note || '',
+    }, () => { editingSessionNote = false; });
+  }
+
+  function saveMessageBookmark(msg, note) {
+    return saveDetailBookmark({
+      id: msg.bookmarkId || '',
+      stepIndex: msg.stepIndex,
+      role: msg.role,
+      excerpt: (msg.content || '').trim() || (msg.toolNames || []).join(', '),
+      note: note || '',
+    }, () => { editingStep = null; });
   }
 
   async function removeBookmark(bookmarkId) {
@@ -1100,7 +1015,8 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     const includeTools = Boolean(el('sessionShowTools')?.checked);
     try {
       const md = await app.GetSessionMarkdown(selectedId, includeTools);
-      await navigator.clipboard.writeText(md);
+      const copied = copyText ? await copyText(md) : (await navigator.clipboard.writeText(md), true);
+      if (!copied) throw new Error(label('复制失败', 'Copy failed'));
       const btn = el('sessionCopyMd');
       if (btn) {
         const orig = label('复制 Markdown', 'Copy Markdown');

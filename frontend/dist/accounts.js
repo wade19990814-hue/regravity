@@ -92,9 +92,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const who = element('div', 'account-identity');
     const title = element('bdi', 'account-name', name);
     who.append(title);
-    if (google && googleManaged()) {
-      if (account.active && !account.saved) who.append(element('span', 'account-detail', label('未保存','Not saved')));
-    } else if (google && !privacy.checked && (account.active || identity)) {
+    if (google && !privacy.checked && (account.active || identity)) {
       const detail = identity ? [identity.name, profile].filter(part => part && part !== name).join(' · ')
         : label('暂无登录信息','Account information unavailable');
       if (detail) who.append(element('span', 'account-detail', detail));
@@ -109,24 +107,6 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     else if (!google && account.status !== 'unreadable') actions.append(actionButton(label('切换','Switch'),
       () => confirmAccount('switch', account.id,
         label('切换 ChatGPT 账号','Switch ChatGPT account'), switchNotice(name), label('切换','Switch'))));
-    if (google && googleManaged() && account.saved && !state.googleRecovery) {
-      if (!account.active) {
-        const sw = actionButton(label('切换并重启','Switch and restart'), () =>
-          confirmAccount('google-switch', account.id, label('切换并重启','Switch and restart'),
-            name + ' · ' + label('Antigravity 将重启以登录。所有 Google 账号共用本地项目和对话记录。','Antigravity will restart to sign in. All Google accounts use the same local projects and conversation history.'),
-            label('切换并重启','Switch and restart')));
-        sw.className = 'btn-sm btn-outline';
-        actions.append(sw);
-      }
-      const remove = actionButton(label('移除','Remove'), () =>
-        confirmAccount('google-remove', account.id,
-          label('移除 Google 账号','Remove Google account'),
-          name + ' · ' + label('仅从 Regravity 中移除此账号的本地保存记录，不会退出 Antigravity 当前登录。',
-            'Removes this account from Regravity only. Antigravity will stay signed in.'),
-          label('移除','Remove')));
-      remove.classList.add('danger-action');
-      actions.append(remove);
-    }
     if (!google) {
       if (account.active && account.status !== 'unreadable') actions.append(actionButton(label('重新授权','Reauthorize'), () => chooseLogin('login')));
       const remove = actionButton(label('移除','Remove'), () => {
@@ -456,44 +436,53 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('chatAccounts').replaceChildren(...(rows.length ? rows : [element('li', 'empty-row', empty)]));
   }
 
-  function syncChoice() {
+  function computeDraftState() {
     const installed = state?.selectedModels || [];
     const chosen = draft || new Set(installed);
-    const executor = el('executor');
-    executor.disabled = busy || !chosen.size || !providerEnabled('chatgpt');
-    executor.checked = chosen.size > 0 && (executorDraft ?? !!state?.executor);
     const installedCustom = state?.selectedCustom || [];
     const selected = customDraft || new Set(installedCustom);
     const supportsCustomExecutor = typeof state?.customExecutor === 'boolean';
     const services = state?.customServices || [];
-    const hasCustomCatalog = services.length > 0 || installedCustom.length > 0;
     const hasAnyCustom = services.some(service => hasSelectedModel(service, selected));
-    const hasEnabledCustom = services.some(service => providerEnabled(service.id) && hasSelectedModel(service, selected));
+    const executorChecked = chosen.size > 0 && (executorDraft ?? !!state?.executor);
+    const customExecutorChecked = supportsCustomExecutor && hasAnyCustom && (customExecutorDraft ?? !!state?.customExecutor);
+    const draftChanged = providerChanges.size > 0 ||
+      chosen.size !== installed.length || installed.some(id => !chosen.has(id)) ||
+      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id)) ||
+      executorChecked !== !!state?.executor ||
+      (supportsCustomExecutor && customExecutorChecked !== !!state?.customExecutor);
+    return { installed, chosen, installedCustom, selected, supportsCustomExecutor, services, hasAnyCustom, executorChecked, customExecutorChecked, draftChanged };
+  }
+
+  function syncChoice() {
+    const d = computeDraftState();
+    const executor = el('executor');
+    executor.disabled = busy || !d.chosen.size || !providerEnabled('chatgpt');
+    executor.checked = d.executorChecked;
+    const hasCustomCatalog = d.services.length > 0 || d.installedCustom.length > 0;
+    const hasEnabledCustom = d.services.some(service => providerEnabled(service.id) && hasSelectedModel(service, d.selected));
     const customExecutor = el('customExecutor');
-    hide(el('customExecutorRow'), !supportsCustomExecutor || !hasCustomCatalog);
-    hide(el('customExecutorUpdateNote'), supportsCustomExecutor || !hasCustomCatalog);
+    hide(el('customExecutorRow'), !d.supportsCustomExecutor || !hasCustomCatalog);
+    hide(el('customExecutorUpdateNote'), d.supportsCustomExecutor || !hasCustomCatalog);
     el('customExecutorReapply').disabled = busy;
-    customExecutor.disabled = busy || !supportsCustomExecutor || !!state?.customError || !hasEnabledCustom;
-    customExecutor.checked = supportsCustomExecutor && hasAnyCustom && (customExecutorDraft ?? !!state?.customExecutor);
+    customExecutor.disabled = busy || !d.supportsCustomExecutor || !!state?.customError || !hasEnabledCustom;
+    customExecutor.checked = d.customExecutorChecked;
     const customOutOfSync = customExecutorOutOfSync();
     const customStatus = el('customExecutorStatus');
     customStatus.textContent = customOutOfSync ? label('尚未生效','Not yet applied') : '';
     hide(customStatus, !customStatus.textContent);
-    const smallContext = supportsCustomExecutor && customExecutor.checked && services.some(service =>
+    const smallContext = d.supportsCustomExecutor && customExecutor.checked && d.services.some(service =>
       providerEnabled(service.id) && service.models.some(model =>
-        selected.has(model.id) && ((model.overrideContext ?? model.contextTokens ?? model.automaticContext ?? 8192) <= 8192)));
+        d.selected.has(model.id) && ((model.overrideContext ?? model.contextTokens ?? model.automaticContext ?? 8192) <= 8192)));
     hide(el('customExecutorContextNote'), !smallContext);
-    const draftChanged = providerChanges.size > 0 || chosen.size !== installed.length || installed.some(id => !chosen.has(id)) || executor.checked !== !!state?.executor ||
-      (supportsCustomExecutor && customExecutor.checked !== !!state?.customExecutor) ||
-      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id));
     const retry = online() && (providerOutOfSync('chatgpt') || state.customServices.some(service => providerOutOfSync(service.id)) || customOutOfSync);
     const settingsChanged = state?.contextChanged || state?.modelNamesChanged || state?.reasoningChanged;
-    const pending = draftChanged || settingsChanged || retry;
+    const pending = d.draftChanged || settingsChanged || retry;
     hide(el('modelApply'), !pending);
     el('pendingModel').textContent = providerChanges.size ? label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size :
-      (retry || settingsChanged) && !draftChanged ? label('尚未生效','Not yet applied') : pending ? label('已勾选','Selected') + ' · ' + (chosen.size + selected.size) : '';
-    el('modelSave').textContent = retry && !draftChanged ? label('重试并重启','Retry and restart') : label('应用并重启','Apply and restart');
-    el('modelDiscard').disabled = busy || !draftChanged;
+      (retry || settingsChanged) && !d.draftChanged ? label('尚未生效','Not yet applied') : pending ? label('已勾选','Selected') + ' · ' + (d.chosen.size + d.selected.size) : '';
+    el('modelSave').textContent = retry && !d.draftChanged ? label('重试并重启','Retry and restart') : label('应用并重启','Apply and restart');
+    el('modelDiscard').disabled = busy || !d.draftChanged;
     const needsModel = state?.customServices?.some(service => providerChanges.get(service.id) === true && !hasSelectedModel(service, customDraft));
     if (needsModel) el('pendingModel').textContent = label('请在「模型」中为待启用的服务至少勾选一个模型。','Select at least one model for each provider you want to enable.');
     hide(el('goToModelsTab'), !needsModel || tab === 'models');
@@ -1252,18 +1241,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     badge.dataset.state = st?.AccountModels ? 'on' : 'off';
   }
   function hasUnsavedDrafts() {
-    if (!visible() || !online()) return false;
-    const installed = state?.selectedModels || [];
-    const chosen = draft || new Set(installed);
-    const installedCustom = state?.selectedCustom || [];
-    const selected = customDraft || new Set(installedCustom);
-    const supportsCustomExecutor = typeof state?.customExecutor === 'boolean';
-    const executorChanged = chosen.size > 0 && (executorDraft ?? !!state?.executor) !== !!state?.executor;
-    const customExecutorChanged = supportsCustomExecutor && (customExecutorDraft ?? !!state?.customExecutor) !== !!state?.customExecutor;
-    return providerChanges.size > 0 ||
-      chosen.size !== installed.length || installed.some(id => !chosen.has(id)) ||
-      selected.size !== installedCustom.length || installedCustom.some(id => !selected.has(id)) ||
-      executorChanged || customExecutorChanged;
+    return visible() && online() && computeDraftState().draftChanged;
   }
   function toggle(open, nextMode = 'providers', resetDrafts = false) {
     const wasVisible = visible();

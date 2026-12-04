@@ -115,9 +115,7 @@ func (a *App) beforeClose(context.Context) bool {
 func (a *App) UpdateWindowReady() {
 	a.readyOnce.Do(func() {
 		go func() {
-			if err := selfupdate.WindowReady(core.Version); err != nil {
-				a.appendLog("更新清理：" + err.Error())
-			}
+			_ = selfupdate.WindowReady(core.Version)
 		}()
 	})
 }

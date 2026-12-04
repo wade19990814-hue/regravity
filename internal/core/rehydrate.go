@@ -82,49 +82,65 @@ func probeExecutable(name string, args ...string) bool {
 	return cmd.Run() == nil
 }
 
+type rehydrateProbe struct {
+	bin  string
+	args []string
+	cmd  string
+}
+
+type rehydrateRuntimeEntry struct {
+	name        string
+	scriptName  string
+	scriptBody  []byte
+	windowsOnly bool
+	probes      []rehydrateProbe
+}
+
+var rehydrateRuntimes = []rehydrateRuntimeEntry{
+	{
+		name:       "node",
+		scriptName: "regravity_compact_rehydrate.cjs",
+		scriptBody: rehydrateNodeScript,
+		probes: []rehydrateProbe{
+			{"node", []string{"--version"}, "node hooks/regravity_compact_rehydrate.cjs"},
+		},
+	},
+	{
+		name:       "python",
+		scriptName: "regravity_compact_rehydrate.py",
+		scriptBody: rehydratePythonScript,
+		probes: []rehydrateProbe{
+			{"python3", []string{"--version"}, "python3 hooks/regravity_compact_rehydrate.py"},
+			{"python", []string{"--version"}, "python hooks/regravity_compact_rehydrate.py"},
+			{"py", []string{"-3", "--version"}, "py -3 hooks/regravity_compact_rehydrate.py"},
+		},
+	},
+	{
+		name:        "powershell",
+		scriptName:  "regravity_compact_rehydrate.ps1",
+		scriptBody:  rehydratePowerShellScript,
+		windowsOnly: true,
+		probes: []rehydrateProbe{
+			{"pwsh", []string{"-NoProfile", "-Command", "exit 0"}, "pwsh -NoProfile -NonInteractive -File hooks/regravity_compact_rehydrate.ps1"},
+			{"powershell.exe", []string{"-NoProfile", "-Command", "exit 0"}, "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks/regravity_compact_rehydrate.ps1"},
+		},
+	},
+}
+
 func detectRehydrateRuntime() (*rehydrateRuntimeSpec, error) {
-	if probeExecutable("node", "--version") {
-		return &rehydrateRuntimeSpec{
-			name:       "node",
-			scriptName: "regravity_compact_rehydrate.cjs",
-			scriptBody: rehydrateNodeScript,
-			command:    "node hooks/regravity_compact_rehydrate.cjs",
-		}, nil
-	}
-	for _, candidate := range []struct {
-		bin  string
-		args []string
-		cmd  string
-	}{
-		{"python3", []string{"--version"}, "python3 hooks/regravity_compact_rehydrate.py"},
-		{"python", []string{"--version"}, "python hooks/regravity_compact_rehydrate.py"},
-		{"py", []string{"-3", "--version"}, "py -3 hooks/regravity_compact_rehydrate.py"},
-	} {
-		if probeExecutable(candidate.bin, candidate.args...) {
-			return &rehydrateRuntimeSpec{
-				name:       "python",
-				scriptName: "regravity_compact_rehydrate.py",
-				scriptBody: rehydratePythonScript,
-				command:    candidate.cmd,
-			}, nil
+	for _, rt := range rehydrateRuntimes {
+		if rt.windowsOnly && runtime.GOOS != "windows" {
+			continue
 		}
-	}
-	if runtime.GOOS == "windows" {
-		if probeExecutable("pwsh", "-NoProfile", "-Command", "exit 0") {
-			return &rehydrateRuntimeSpec{
-				name:       "powershell",
-				scriptName: "regravity_compact_rehydrate.ps1",
-				scriptBody: rehydratePowerShellScript,
-				command:    "pwsh -NoProfile -NonInteractive -File hooks/regravity_compact_rehydrate.ps1",
-			}, nil
-		}
-		if probeExecutable("powershell.exe", "-NoProfile", "-Command", "exit 0") {
-			return &rehydrateRuntimeSpec{
-				name:       "powershell",
-				scriptName: "regravity_compact_rehydrate.ps1",
-				scriptBody: rehydratePowerShellScript,
-				command:    "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks/regravity_compact_rehydrate.ps1",
-			}, nil
+		for _, p := range rt.probes {
+			if probeExecutable(p.bin, p.args...) {
+				return &rehydrateRuntimeSpec{
+					name:       rt.name,
+					scriptName: rt.scriptName,
+					scriptBody: rt.scriptBody,
+					command:    p.cmd,
+				}, nil
+			}
 		}
 	}
 	return nil, errors.New("no supported runtime (Node.js, Python, or PowerShell) found for context recovery hook")
@@ -149,52 +165,14 @@ func readHooksJSON(hooksPath string) (map[string]json.RawMessage, bool, error) {
 	return root, true, nil
 }
 
-func writeFileAtomically(targetPath string, content []byte, perm os.FileMode) error {
-	dir := filepath.Dir(targetPath)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(dir, ".regravity-tmp-*")
-	if err != nil {
-		return err
-	}
-	tmpPath := tmp.Name()
-	cleanup := true
-	defer func() {
-		if cleanup {
-			_ = os.Remove(tmpPath)
-		}
-	}()
-	if _, err := tmp.Write(content); err != nil {
-		_ = tmp.Close()
-		return err
-	}
-	if err := tmp.Chmod(perm); err != nil {
-		_ = tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	if err := os.Rename(tmpPath, targetPath); err != nil {
-		return err
-	}
-	cleanup = false
-	return nil
-}
-
 func inferRuntimeFromCommand(cmd string) (string, string) {
 	lower := strings.ToLower(strings.TrimSpace(cmd))
-	switch {
-	case strings.Contains(lower, "regravity_compact_rehydrate.cjs"):
-		return "node", "regravity_compact_rehydrate.cjs"
-	case strings.Contains(lower, "regravity_compact_rehydrate.py"):
-		return "python", "regravity_compact_rehydrate.py"
-	case strings.Contains(lower, "regravity_compact_rehydrate.ps1"):
-		return "powershell", "regravity_compact_rehydrate.ps1"
-	default:
-		return "", ""
+	for _, rt := range rehydrateRuntimes {
+		if strings.Contains(lower, rt.scriptName) {
+			return rt.name, rt.scriptName
+		}
 	}
+	return "", ""
 }
 
 // GetRehydrateStatus inspects ~/.gemini/config/hooks.json (or Service.HooksDir)
@@ -258,12 +236,6 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 		return nil, err
 	}
 
-	managedScripts := []string{
-		"regravity_compact_rehydrate.cjs",
-		"regravity_compact_rehydrate.py",
-		"regravity_compact_rehydrate.ps1",
-	}
-
 	if !enabled {
 		delete(root, RehydrateHookName)
 		if existed {
@@ -272,12 +244,12 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 				return nil, err
 			}
 			encoded = append(encoded, '\n')
-			if err := writeFileAtomically(hooksPath, encoded, 0o600); err != nil {
+			if err := writeBytesAtomically(hooksPath, encoded, 0o600); err != nil {
 				return nil, fmt.Errorf("cannot update %s: %w", hooksPath, err)
 			}
 		}
-		for _, name := range managedScripts {
-			_ = os.Remove(filepath.Join(hooksDir, name))
+		for _, rt := range rehydrateRuntimes {
+			_ = os.Remove(filepath.Join(hooksDir, rt.scriptName))
 		}
 		return &RehydrateStatus{Enabled: false, HooksPath: hooksPath}, nil
 	}
@@ -287,7 +259,7 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 		return nil, err
 	}
 	scriptPath := filepath.Join(hooksDir, spec.scriptName)
-	if err := writeFileAtomically(scriptPath, spec.scriptBody, 0o700); err != nil {
+	if err := writeBytesAtomically(scriptPath, spec.scriptBody, 0o700); err != nil {
 		return nil, fmt.Errorf("cannot write hook script %s: %w", scriptPath, err)
 	}
 	enabledFlag := true
@@ -308,12 +280,12 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 		return nil, err
 	}
 	encoded = append(encoded, '\n')
-	if err := writeFileAtomically(hooksPath, encoded, 0o600); err != nil {
+	if err := writeBytesAtomically(hooksPath, encoded, 0o600); err != nil {
 		return nil, fmt.Errorf("cannot write %s: %w", hooksPath, err)
 	}
-	for _, name := range managedScripts {
-		if name != spec.scriptName {
-			_ = os.Remove(filepath.Join(hooksDir, name))
+	for _, rt := range rehydrateRuntimes {
+		if rt.scriptName != spec.scriptName {
+			_ = os.Remove(filepath.Join(hooksDir, rt.scriptName))
 		}
 	}
 

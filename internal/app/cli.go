@@ -1,9 +1,11 @@
 package app
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"strconv"
 	"strings"
 
@@ -128,93 +130,113 @@ func parseArgs(args []string) (*parsedArgs, error) {
 
 	for i := 0; i < len(rest); i++ {
 		arg := rest[i]
-		switch {
-		case arg == "-h" || arg == "--help":
+		key, val, hasEq := strings.Cut(arg, "=")
+		nextVal := func(missing string) (string, error) {
+			if hasEq {
+				return val, nil
+			}
+			if i+1 >= len(rest) {
+				return "", errors.New(missing)
+			}
+			i++
+			return rest[i], nil
+		}
+		parseBool := func() (*bool, error) {
+			if !hasEq {
+				return new(true), nil
+			}
+			enabled, err := strconv.ParseBool(val)
+			if err != nil {
+				return nil, fmt.Errorf("%s expects true or false", key)
+			}
+			return &enabled, nil
+		}
+		switch key {
+		case "-h", "--help":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
 			return &parsedArgs{cmd: "help"}, nil
-		case arg == "-v" || arg == "--version":
+		case "-v", "--version":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
 			return &parsedArgs{cmd: "version"}, nil
-		case arg == "--app-dir":
-			if i+1 >= len(rest) {
-				return nil, errors.New("--app-dir needs a path")
+		case "--app-dir":
+			v, err := nextVal("--app-dir needs a path")
+			if err != nil {
+				return nil, err
 			}
-			i++
-			out.opts.AppDir = rest[i]
-		case arg == "--locale":
-			if i+1 >= len(rest) {
-				return nil, errors.New("--locale needs a language code")
+			out.opts.AppDir = v
+		case "--locale":
+			v, err := nextVal("--locale needs a language code")
+			if err != nil {
+				return nil, err
 			}
-			i++
-			out.opts.Locale = rest[i]
-		case arg == "--no-restart":
+			out.opts.Locale = v
+		case "--timeout":
+			v, err := nextVal("--timeout needs a number of milliseconds")
+			if err != nil {
+				return nil, err
+			}
+			ms, err := strconv.Atoi(v)
+			if err != nil || ms <= 0 {
+				return nil, errors.New("--timeout needs a positive integer number of milliseconds within the supported integer range")
+			}
+			out.opts.TimeoutMs = ms
+		case "--account-models":
+			b, err := parseBool()
+			if err != nil {
+				return nil, err
+			}
+			out.opts.AccountModels = b
+		case "--session-metrics":
+			b, err := parseBool()
+			if err != nil {
+				return nil, err
+			}
+			out.opts.SessionMetrics = b
+		case "--effort-slider":
+			b, err := parseBool()
+			if err != nil {
+				return nil, err
+			}
+			out.opts.EffortSlider = b
+		case "--floating-hud":
+			b, err := parseBool()
+			if err != nil {
+				return nil, err
+			}
+			out.opts.FloatingHud = b
+		case "--no-restart":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
 			out.opts.Restart = false
-		case arg == "--account-models" || strings.HasPrefix(arg, "--account-models="):
-			enabled := true
-			if arg != "--account-models" {
-				var err error
-				enabled, err = strconv.ParseBool(strings.TrimPrefix(arg, "--account-models="))
-				if err != nil {
-					return nil, errors.New("--account-models expects true or false")
-				}
+		case "--enable":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
 			}
-			out.opts.AccountModels = &enabled
-		case arg == "--session-metrics":
-			enabled := true
-			out.opts.SessionMetrics = &enabled
-		case arg == "--effort-slider":
-			out.opts.EffortSlider = new(true)
-		case arg == "--floating-hud":
-			out.opts.FloatingHud = new(true)
-		case arg == "--enable":
-			enabled := true
-			out.rehydrate = &enabled
-		case arg == "--disable":
-			enabled := false
-			out.rehydrate = &enabled
-		case arg == "--force":
+			out.rehydrate = new(true)
+		case "--disable":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
+			out.rehydrate = new(false)
+		case "--force":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
 			out.opts.Force = true
-		case arg == "--yes" || arg == "-y":
+		case "--yes", "-y":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
 			out.confirm = true
-		case arg == "--timeout":
-			if i+1 >= len(rest) {
-				return nil, errors.New("--timeout needs a number of milliseconds")
-			}
-			i++
-			ms, err := strconv.Atoi(rest[i])
-			if err != nil || ms <= 0 {
-				return nil, errors.New("--timeout needs a positive integer number of milliseconds within the supported integer range")
-			}
-			out.opts.TimeoutMs = ms
-		case strings.HasPrefix(arg, "--app-dir="):
-			out.opts.AppDir = strings.TrimPrefix(arg, "--app-dir=")
-		case strings.HasPrefix(arg, "--locale="):
-			out.opts.Locale = strings.TrimPrefix(arg, "--locale=")
-		case strings.HasPrefix(arg, "--effort-slider="):
-			enabled, err := strconv.ParseBool(strings.TrimPrefix(arg, "--effort-slider="))
-			if err != nil {
-				return nil, errors.New("--effort-slider expects true or false")
-			}
-			out.opts.EffortSlider = &enabled
-		case strings.HasPrefix(arg, "--floating-hud="):
-			enabled, err := strconv.ParseBool(strings.TrimPrefix(arg, "--floating-hud="))
-			if err != nil {
-				return nil, errors.New("--floating-hud expects true or false")
-			}
-			out.opts.FloatingHud = &enabled
-		case strings.HasPrefix(arg, "--session-metrics="):
-			enabled, err := strconv.ParseBool(strings.TrimPrefix(arg, "--session-metrics="))
-			if err != nil {
-				return nil, errors.New("--session-metrics expects true or false")
-			}
-			out.opts.SessionMetrics = &enabled
-		case strings.HasPrefix(arg, "--timeout="):
-			ms, err := strconv.Atoi(strings.TrimPrefix(arg, "--timeout="))
-			if err != nil || ms <= 0 {
-				return nil, errors.New("--timeout needs a positive integer number of milliseconds within the supported integer range")
-			}
-			out.opts.TimeoutMs = ms
-		case strings.HasPrefix(arg, "-"):
-			return nil, fmt.Errorf("unknown option %q", arg)
 		default:
+			if strings.HasPrefix(arg, "-") {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
 			return nil, fmt.Errorf("unexpected argument %q", arg)
 		}
 	}
@@ -296,9 +318,8 @@ func RunCLI(svc *core.Service, args []string) int {
 	case "gui":
 		RunGUI(svc)
 		return 0
-	default:
-		return fail(fmt.Sprintf("unknown command %q\n\n%s", cmd, usage))
 	}
+	return 0
 }
 
 func cliApply(svc *core.Service, opts core.Options, confirmed bool) int {
@@ -371,30 +392,14 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 		fmt.Printf(" (%s)", status.LocaleName)
 	}
 	fmt.Println()
-	if status.SessionMetrics {
-		fmt.Println("Session metrics: enabled")
-	} else {
-		fmt.Println("Session metrics: disabled")
-	}
+	fmt.Printf("Session metrics: %s\n", enabledLabel(status.SessionMetrics))
 	fmt.Printf("Accounts/models: %t\n", status.AccountModels)
-	if status.EffortSlider {
-		fmt.Println("Effort slider  : enabled")
+	fmt.Printf("Effort slider  : %s\n", enabledLabel(status.EffortSlider))
+	fmt.Printf("Floating HUD   : %s\n", enabledLabel(status.FloatingHud))
+	if status.CompactRehydrate && status.CompactRehydrateRuntime != "" {
+		fmt.Printf("Context hook   : enabled (%s)\n", status.CompactRehydrateRuntime)
 	} else {
-		fmt.Println("Effort slider  : disabled")
-	}
-	if status.FloatingHud {
-		fmt.Println("Floating HUD   : enabled")
-	} else {
-		fmt.Println("Floating HUD   : disabled")
-	}
-	if status.CompactRehydrate {
-		if status.CompactRehydrateRuntime != "" {
-			fmt.Printf("Context hook   : enabled (%s)\n", status.CompactRehydrateRuntime)
-		} else {
-			fmt.Println("Context hook   : enabled")
-		}
-	} else {
-		fmt.Println("Context hook   : disabled")
+		fmt.Printf("Context hook   : %s\n", enabledLabel(status.CompactRehydrate))
 	}
 	fmt.Printf("Clean backup  : %s (%s)\n", status.CleanBackupStatus, status.CleanBackupPath)
 	if status.LastPatchedAt != nil {
@@ -446,4 +451,44 @@ func cliLocales(svc *core.Service) int {
 			locale.Code, locale.Name, locale.EnglishName, locale.Translations, locale.Coverage)
 	}
 	return 0
+}
+
+func enabledLabel(on bool) string {
+	if on {
+		return "enabled"
+	}
+	return "disabled"
+}
+
+func displayLocales(svc *core.Service) []core.LocaleInfo {
+	locales, err := svc.DescribeLocales()
+	if err != nil {
+		return nil
+	}
+	return locales
+}
+
+func fail(msg string) int {
+	fmt.Fprintln(os.Stderr, "error:", msg)
+	return 1
+}
+
+// confirmShutdown asks before the tool closes a running application. Patching
+// app.asar requires the app to be closed, and doing that without asking would
+// discard unsaved work.
+func confirmShutdown(what string, force bool) bool {
+	fmt.Println(what)
+	if force {
+		fmt.Println("If Antigravity is running, it will be force-closed. Unsaved work may be lost.")
+	} else {
+		fmt.Println("If Antigravity is running, it will be asked to close. The operation stops if it stays open.")
+	}
+	fmt.Print("Continue? [y/N] ")
+	reader := bufio.NewReader(os.Stdin)
+	line, err := reader.ReadString('\n')
+	if err != nil && line == "" {
+		return false
+	}
+	answer := strings.ToLower(strings.TrimSpace(line))
+	return answer == "y" || answer == "yes"
 }

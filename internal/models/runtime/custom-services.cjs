@@ -1,5 +1,5 @@
 'use strict';
-const {providerError} = require('./diagnostics.cjs');
+const {providerError, atomicWrite} = require('./diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const {randomUUID, createHash, randomBytes} = require('node:crypto');
@@ -51,9 +51,7 @@ function customServices(directory, encryption, send) {
     catch (e) { if (e.code === 'ENOENT') return []; throw Error('自定义服务配置无法读取，原文件已保留。'); }
   }
   function save(rows) {
-    const tmp = file + '.' + randomUUID() + '.tmp';
-    try { fs.writeFileSync(tmp, JSON.stringify(rows), {flag:'wx',mode:0o600}); fs.renameSync(tmp,file); }
-    finally { fs.rmSync(tmp,{force:true}); }
+    atomicWrite(file, JSON.stringify(rows), { mode: 0o600 });
   }
   function find(rows, id) {
     const service = rows.find(s => s.id === id);

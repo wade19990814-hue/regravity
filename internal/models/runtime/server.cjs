@@ -1,8 +1,8 @@
 'use strict';
-const {providerError} = require('./diagnostics.cjs');
+const {providerError, atomicWrite} = require('./diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
-const { createHash, randomUUID } = require('node:crypto');
+const { createHash } = require('node:crypto');
 const zlib = require('node:zlib');
 
 const PATCH_VERSION = 1;
@@ -150,18 +150,8 @@ function prepareServer(original, root, profile, executor = '') {
   addExecutor(image, mode);
   const patchedHash = digest(image);
   fs.mkdirSync(dir, { recursive: true });
-  const temp = exe + '.' + randomUUID() + '.tmp';
-  const metaFile = path.join(dir, 'meta.json');
-  const metaTemp = metaFile + '.' + randomUUID() + '.tmp';
-  try {
-    fs.writeFileSync(temp, image, { flag: 'wx' });
-    fs.renameSync(temp, exe);
-    fs.writeFileSync(metaTemp, JSON.stringify({ patchVersion: PATCH_VERSION, sourceHash, mode, patchedHash }), { flag: 'wx' });
-    fs.renameSync(metaTemp, metaFile);
-  } finally {
-    fs.rmSync(temp, { force: true });
-    fs.rmSync(metaTemp, { force: true });
-  }
+  atomicWrite(exe, image);
+  atomicWrite(path.join(dir, 'meta.json'), JSON.stringify({ patchVersion: PATCH_VERSION, sourceHash, mode, patchedHash }));
   pruneOtherModes(root, mode);
   return exe;
 }

@@ -42,26 +42,19 @@ function agMountEffortSliders(labels) {
     }
     function findOptionGroup(node, depth = 6) {
         if (!node || depth < 0 || typeof node !== 'object') return null;
-        if (Array.isArray(node)) {
-            for (const child of node) {
+        const list = Array.isArray(node) ? node : (Array.isArray(node.props?.children) ? node.props.children : null);
+        if (list) {
+            for (const child of list) {
                 const found = findOptionGroup(child, depth - 1);
                 if (found) return found;
             }
-            if (node.filter(item => effortOption(item)).length > 1) return {radio: null, rows: node};
-            return null;
-        }
-        const children = node.props?.children;
-        if (Array.isArray(children)) {
-            for (const child of children) {
-                const found = findOptionGroup(child, depth - 1);
-                if (found) return found;
-            }
-            if (children.filter(item => effortOption(item)).length > 1) {
-                return {radio: typeof node.props?.value === 'string' ? node.props : null, rows: children};
+            if (list.filter(item => effortOption(item)).length > 1) {
+                const radio = !Array.isArray(node) && typeof node.props?.value === 'string' ? node.props : null;
+                return {radio, rows: list};
             }
             return null;
         }
-        return findOptionGroup(children, depth - 1);
+        return findOptionGroup(node.props?.children, depth - 1);
     }
     function selection(panel) {
         try {

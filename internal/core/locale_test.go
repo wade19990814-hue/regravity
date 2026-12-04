@@ -38,14 +38,16 @@ func TestPackedLocalesMatchSources(t *testing.T) {
 		t.Fatalf("packed metadata differs from the sources: %+v, %v", got, err)
 	}
 	for _, locale := range want {
-		name := source.localeDir + "/" + locale.Code + ".json"
-		raw, err := fs.ReadFile(assets, name)
+		wantLoc, err := source.LoadLocale(locale.Code)
 		if err != nil {
 			t.Fatal(err)
 		}
-		unpacked, err := fs.ReadFile(archive, name)
-		if err != nil || !bytes.Equal(raw, unpacked) {
-			t.Fatalf("packed dictionary differs from %s: %v", name, err)
+		gotLoc, err := packed.LoadLocale(locale.Code)
+		if err != nil {
+			t.Fatalf("load packed %s: %v", locale.Code, err)
+		}
+		if !reflect.DeepEqual(gotLoc, wantLoc) {
+			t.Fatalf("packed locale %s differs from source after round-trip", locale.Code)
 		}
 	}
 }

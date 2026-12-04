@@ -1,9 +1,8 @@
 package usage
 
 import (
-	"database/sql"
+	"cmp"
 	"encoding/json"
-	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -12,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	_ "modernc.org/sqlite"
+	"regravity/internal/agdata"
 )
 
 const cacheSchemaVersion = 1
@@ -110,12 +109,6 @@ type diskCache struct {
 	Entries map[string]cachedConversation `json:"entries"`
 }
 
-type conversationMeta struct {
-	Title        string
-	Workspace    string
-	LastActiveMs int64
-}
-
 type Service struct {
 	dataDir   string
 	cachePath string
@@ -123,24 +116,17 @@ type Service struct {
 
 	mu       sync.Mutex
 	entries  map[string]cachedConversation
-	metas    map[string]conversationMeta
+	metas    map[string]agdata.ConversationSummary
 	loaded   bool
 	lastScan time.Time
 }
 
 func NewDefaultService() (*Service, error) {
-	home, err := os.UserHomeDir()
+	dataDir, cachePath, err := agdata.DefaultPaths("usage-cache-v1.json")
 	if err != nil {
 		return nil, err
 	}
-	cacheDir, err := os.UserCacheDir()
-	if err != nil {
-		return nil, err
-	}
-	return NewService(
-		filepath.Join(home, ".gemini", "antigravity"),
-		filepath.Join(cacheDir, "Regravity", "usage-cache-v1.json"),
-	), nil
+	return NewService(dataDir, cachePath), nil
 }
 
 func NewService(dataDir, cachePath string) *Service {
@@ -149,7 +135,7 @@ func NewService(dataDir, cachePath string) *Service {
 		cachePath: cachePath,
 		now:       time.Now,
 		entries:   make(map[string]cachedConversation),
-		metas:     make(map[string]conversationMeta),
+		metas:     make(map[string]agdata.ConversationSummary),
 	}
 }
 
@@ -204,38 +190,14 @@ func (s *Service) loadDiskCache() {
 }
 
 func (s *Service) saveDiskCache() {
-	if s.cachePath == "" {
-		return
-	}
-	if err := os.MkdirAll(filepath.Dir(s.cachePath), 0o700); err != nil {
-		return
-	}
-	raw, err := json.Marshal(diskCache{
+	_ = agdata.WriteJSONAtomic(s.cachePath, diskCache{
 		Version: cacheSchemaVersion,
 		Entries: s.entries,
-	})
-	if err != nil {
-		return
-	}
-	tmp := s.cachePath + ".tmp"
-	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
-		return
-	}
-	_ = os.Rename(tmp, s.cachePath)
-}
-
-func openReadOnlySQLite(path string) (*sql.DB, error) {
-	slashed := filepath.ToSlash(path)
-	if len(slashed) >= 2 && slashed[1] == ':' {
-		slashed = "/" + slashed
-	}
-	u := url.URL{Scheme: "file", Path: slashed}
-	dsn := u.String() + "?mode=ro&_pragma=busy_timeout(2000)"
-	return sql.Open("sqlite", dsn)
+	}, false)
 }
 
 func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
-	s.metas = readConversationSummaries(filepath.Join(s.dataDir, "conversation_summaries.db"))
+	s.metas = agdata.ReadConversationSummaries(filepath.Join(s.dataDir, "conversation_summaries.db"))
 
 	convDir := filepath.Join(s.dataDir, "conversations")
 	dirEntries, err := os.ReadDir(convDir)
@@ -301,16 +263,7 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 	}
 
 	if len(jobs) > 0 {
-		workers := runtime.NumCPU()
-		if workers > 6 {
-			workers = 6
-		}
-		if workers < 2 {
-			workers = 2
-		}
-		if workers > len(jobs) {
-			workers = len(jobs)
-		}
+		workers := min(max(runtime.NumCPU(), 2), 6, len(jobs))
 
 		jobCh := make(chan scanJob, len(jobs))
 		for _, j := range jobs {
@@ -352,88 +305,6 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 	return scanned, cached
 }
 
-func readConversationSummaries(dbPath string) map[string]conversationMeta {
-	out := make(map[string]conversationMeta)
-	if _, err := os.Stat(dbPath); err != nil {
-		return out
-	}
-	db, err := openReadOnlySQLite(dbPath)
-	if err != nil {
-		return out
-	}
-	defer db.Close()
-
-	rows, err := db.Query("SELECT conversation_id, title, last_modified_time, workspace_uris FROM conversation_summaries")
-	if err != nil {
-		return out
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var id sql.NullString
-		var title sql.NullString
-		var lastMod sql.NullString
-		var workspaces sql.NullString
-		if err := rows.Scan(&id, &title, &lastMod, &workspaces); err != nil || !id.Valid || id.String == "" {
-			continue
-		}
-		meta := conversationMeta{
-			Title:        strings.TrimSpace(title.String),
-			Workspace:    decodeWorkspaceName(workspaces.String),
-			LastActiveMs: parseSummaryTimeMs(lastMod.String),
-		}
-		out[id.String] = meta
-	}
-	return out
-}
-
-func decodeWorkspaceName(raw string) string {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return ""
-	}
-	var uris []string
-	if strings.HasPrefix(raw, "[") {
-		_ = json.Unmarshal([]byte(raw), &uris)
-	} else {
-		uris = []string{raw}
-	}
-	for _, item := range uris {
-		item = strings.TrimSpace(item)
-		if item == "" {
-			continue
-		}
-		if u, err := url.Parse(item); err == nil && u.Scheme == "file" {
-			p := u.Path
-			if decoded, err := url.PathUnescape(p); err == nil {
-				p = decoded
-			}
-			p = strings.TrimRight(p, "/\\")
-			if base := filepath.Base(p); base != "" && base != "." && base != "/" {
-				return base
-			}
-		}
-		trimmed := strings.TrimRight(item, "/\\")
-		if base := filepath.Base(trimmed); base != "" && base != "." && base != "/" {
-			return base
-		}
-	}
-	return ""
-}
-
-func parseSummaryTimeMs(raw string) int64 {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return 0
-	}
-	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, "2006-01-02 15:04:05"} {
-		if t, err := time.Parse(layout, raw); err == nil {
-			return t.UnixMilli()
-		}
-	}
-	return 0
-}
-
 func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64) cachedConversation {
 	result := cachedConversation{
 		Fingerprint:  fp,
@@ -443,7 +314,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 		result.LastActiveMs = fp.DBMtimeMs
 	}
 
-	db, err := openReadOnlySQLite(dbPath)
+	db, err := agdata.OpenReadOnlySQLite(dbPath)
 	if err != nil {
 		return result
 	}
@@ -501,13 +372,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 			result.LastActiveMs = tsMs
 		}
 		day := time.UnixMilli(tsMs).Local().Format("2006-01-02")
-		key := bucketKey{day: day, model: model}
-		acc := buckets[key]
-		if acc == nil {
-			acc = &TokenTotals{}
-			buckets[key] = acc
-		}
-		acc.add(TokenTotals{
+		addTotals(buckets, bucketKey{day: day, model: model}, TokenTotals{
 			Input:      u.Input,
 			Thinking:   u.Thinking,
 			Output:     u.Output,
@@ -540,13 +405,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 				}
 			}
 			if gm.Usage != nil && gm.Usage.HasUsageData {
-				enumNum := gm.ModelEnumNumeric
-				if enumNum == 0 {
-					enumNum = gm.Usage.ModelEnum
-				}
-				if enumNum == 0 {
-					enumNum = stepFallbackEnum
-				}
+				enumNum := cmp.Or(gm.ModelEnumNumeric, gm.Usage.ModelEnum, stepFallbackEnum)
 				model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
 				addTurn(tsMs, model, gm.Usage)
 				for _, idx := range gm.StepIndices {
@@ -557,13 +416,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 			} else {
 				for _, idx := range gm.StepIndices {
 					if st, ok := steps[idx]; ok && !st.consumed && st.usage != nil && st.usage.HasUsageData {
-						enumNum := gm.ModelEnumNumeric
-						if enumNum == 0 {
-							enumNum = st.usage.ModelEnum
-						}
-						if enumNum == 0 {
-							enumNum = st.fallbackEnum
-						}
+						enumNum := cmp.Or(gm.ModelEnumNumeric, st.usage.ModelEnum, st.fallbackEnum)
 						model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
 						addTurn(st.tsMs, model, st.usage)
 						st.consumed = true
@@ -579,11 +432,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 		if st.consumed || st.usage == nil || !st.usage.HasUsageData {
 			continue
 		}
-		enumNum := st.usage.ModelEnum
-		if enumNum == 0 {
-			enumNum = st.fallbackEnum
-		}
-		model := resolveModelName("", "", enumNum)
+		model := resolveModelName("", "", cmp.Or(st.usage.ModelEnum, st.fallbackEnum))
 		addTurn(st.tsMs, model, st.usage)
 	}
 
@@ -606,22 +455,47 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 	return result
 }
 
+func addTotals[K comparable](m map[K]*TokenTotals, key K, delta TokenTotals) {
+	acc := m[key]
+	if acc == nil {
+		acc = &TokenTotals{}
+		m[key] = acc
+	}
+	acc.add(delta)
+}
+
+func sortedModelUsage(m map[string]*TokenTotals) []ModelUsage {
+	out := make([]ModelUsage, 0, len(m))
+	for model, totals := range m {
+		out = append(out, ModelUsage{Model: model, TokenTotals: *totals})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Total != out[j].Total {
+			return out[i].Total > out[j].Total
+		}
+		return out[i].Model < out[j].Model
+	})
+	return out
+}
+
 func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 	now := s.now().Local()
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 
+	var trendStart time.Time
 	var cutoffDay string
 	switch rangeKey {
 	case "today":
-		cutoffDay = today.Format("2006-01-02")
+		trendStart = today
 	case "7d":
-		cutoffDay = today.AddDate(0, 0, -6).Format("2006-01-02")
+		trendStart = today.AddDate(0, 0, -6)
 	case "30d":
-		cutoffDay = today.AddDate(0, 0, -29).Format("2006-01-02")
+		trendStart = today.AddDate(0, 0, -29)
 	case "month":
-		cutoffDay = time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, today.Location()).Format("2006-01-02")
-	case "all":
-		cutoffDay = ""
+		trendStart = time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, today.Location())
+	}
+	if !trendStart.IsZero() {
+		cutoffDay = trendStart.Format("2006-01-02")
 	}
 
 	activityByDay := make(map[string]*DailyActivity)
@@ -656,27 +530,9 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 
 			summary.add(b.TokenTotals)
 			convTotals.add(b.TokenTotals)
-
-			tr := trendByDay[b.Day]
-			if tr == nil {
-				tr = &TokenTotals{}
-				trendByDay[b.Day] = tr
-			}
-			tr.add(b.TokenTotals)
-
-			mm := modelMap[b.Model]
-			if mm == nil {
-				mm = &TokenTotals{}
-				modelMap[b.Model] = mm
-			}
-			mm.add(b.TokenTotals)
-
-			cm := convModels[b.Model]
-			if cm == nil {
-				cm = &TokenTotals{}
-				convModels[b.Model] = cm
-			}
-			cm.add(b.TokenTotals)
+			addTotals(trendByDay, b.Day, b.TokenTotals)
+			addTotals(modelMap, b.Model, b.TokenTotals)
+			addTotals(convModels, b.Model, b.TokenTotals)
 		}
 
 		if !matched {
@@ -692,23 +548,13 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 				title = id
 			}
 		}
-		models := make([]ModelUsage, 0, len(convModels))
-		for m, t := range convModels {
-			models = append(models, ModelUsage{Model: m, TokenTotals: *t})
-		}
-		sort.Slice(models, func(i, j int) bool {
-			if models[i].Total != models[j].Total {
-				return models[i].Total > models[j].Total
-			}
-			return models[i].Model < models[j].Model
-		})
 		conversations = append(conversations, ConversationUsage{
 			ID:           id,
 			Title:        title,
 			Workspace:    meta.Workspace,
 			LastActiveMs: entry.LastActiveMs,
 			TokenTotals:  convTotals,
-			Models:       models,
+			Models:       sortedModelUsage(convModels),
 		})
 	}
 
@@ -722,16 +568,7 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 		conversations = conversations[:200]
 	}
 
-	models := make([]ModelUsage, 0, len(modelMap))
-	for m, t := range modelMap {
-		models = append(models, ModelUsage{Model: m, TokenTotals: *t})
-	}
-	sort.Slice(models, func(i, j int) bool {
-		if models[i].Total != models[j].Total {
-			return models[i].Total > models[j].Total
-		}
-		return models[i].Model < models[j].Model
-	})
+	models := sortedModelUsage(modelMap)
 
 	// Build calendar-year activity grid (Jan 1 to Dec 31 of current year, aligned to Sunday-Saturday weeks).
 	yearStart := time.Date(today.Year(), time.January, 1, 0, 0, 0, 0, today.Location())
@@ -753,25 +590,12 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 	}
 
 	// Build continuous daily trend series for the selected range.
-	var trendStart time.Time
-	switch rangeKey {
-	case "today":
-		trendStart = today
-	case "7d":
-		trendStart = today.AddDate(0, 0, -6)
-	case "30d":
+	if trendStart.IsZero() {
 		trendStart = today.AddDate(0, 0, -29)
-	case "month":
-		trendStart = time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, today.Location())
-	case "all":
 		if earliestTrendDay != "" {
 			if parsed, err := time.ParseInLocation("2006-01-02", earliestTrendDay, today.Location()); err == nil {
 				trendStart = parsed
-			} else {
-				trendStart = today.AddDate(0, 0, -29)
 			}
-		} else {
-			trendStart = today.AddDate(0, 0, -29)
 		}
 	}
 	var trend []DailyTrend

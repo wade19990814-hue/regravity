@@ -1,6 +1,7 @@
 package core
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -96,7 +97,7 @@ func (t *fileTxn) rollback() []error {
 			continue
 		}
 		current, err := os.ReadFile(e.path)
-		if err == nil && string(current) == string(e.data) {
+		if err == nil && bytes.Equal(current, e.data) {
 			continue
 		}
 		if err := os.WriteFile(e.path, e.data, e.mode); err != nil {
@@ -226,4 +227,38 @@ func writeSafetyBackup(src, dst, expectedHash string) (err error) {
 		return errArchiveChanged
 	}
 	return out.Sync()
+}
+
+func writeBytesAtomically(targetPath string, content []byte, perm os.FileMode) error {
+	dir := filepath.Dir(targetPath)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(dir, ".regravity-tmp-*")
+	if err != nil {
+		return err
+	}
+	tmpPath := tmp.Name()
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmpPath)
+		}
+	}()
+	if _, err := tmp.Write(content); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(perm); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpPath, targetPath); err != nil {
+		return err
+	}
+	cleanup = false
+	return nil
 }

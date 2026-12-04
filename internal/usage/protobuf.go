@@ -269,60 +269,65 @@ func parseGenMetadataProto(buf []byte) parsedGenMetadata {
 	return out
 }
 
-var builtinModelEnums = map[string]string{
-	"246": "Gemini 2.5 Pro", "327": "Gemini 2.5 Pro", "331": "Gemini 2.5 Pro",
-	"281": "Claude Sonnet 4", "282": "Claude Sonnet 4",
-	"290": "Claude Opus 4", "291": "Claude Opus 4",
-	"312": "Gemini 2.5 Flash", "313": "Gemini 2.5 Flash", "329": "Gemini 2.5 Flash", "332": "Gemini 2.5 Flash",
-	"330": "Gemini 2.5 Flash Lite",
-	"333": "Claude Sonnet 4.5", "334": "Claude Sonnet 4.5",
-	"340": "Claude Haiku 4.5", "341": "Claude Haiku 4.5",
-	"342": "GPT-OSS 120B", "MODEL_OPENAI_GPT_OSS_120B_MEDIUM": "GPT-OSS 120B",
-	"1007": "Gemini 3 Pro", "MODEL_PLACEHOLDER_M7": "Gemini 3 Pro",
-	"1008": "Gemini 3 Pro", "MODEL_PLACEHOLDER_M8": "Gemini 3 Pro",
-	"1012": "Claude Opus 4.5", "MODEL_PLACEHOLDER_M12": "Claude Opus 4.5",
-	"1018": "Gemini 3 Flash", "MODEL_PLACEHOLDER_M18": "Gemini 3 Flash",
-	"1026": "Claude Opus 4.6", "MODEL_PLACEHOLDER_M26": "Claude Opus 4.6",
-	"1035": "Claude Sonnet 4.6", "MODEL_PLACEHOLDER_M35": "Claude Sonnet 4.6",
-	"1036": "Gemini 3.1 Pro", "MODEL_PLACEHOLDER_M36": "Gemini 3.1 Pro",
-	"1037": "Gemini 3.1 Pro", "MODEL_PLACEHOLDER_M37": "Gemini 3.1 Pro",
-	"1318": "Gemini 3.8 Flash", "1319": "Gemini 3.8 Flash", "1320": "Gemini 3.8 Flash",
-	"MODEL_PLACEHOLDER_M318": "Gemini 3.8 Flash", "MODEL_PLACEHOLDER_M319": "Gemini 3.8 Flash", "MODEL_PLACEHOLDER_M320": "Gemini 3.8 Flash",
-	"1322": "Gemini 3.8 Flash", "MODEL_PLACEHOLDER_M322": "Gemini 3.8 Flash",
-	"1400": "Claude Opus 5.5", "1401": "Claude Opus 5.5", "1402": "Claude Opus 5.5",
-	"MODEL_PLACEHOLDER_M400": "Claude Opus 5.5", "MODEL_PLACEHOLDER_M401": "Claude Opus 5.5", "MODEL_PLACEHOLDER_M402": "Claude Opus 5.5",
-	"1403": "Claude Sonnet 5.5", "1404": "Claude Sonnet 5.5", "1405": "Claude Sonnet 5.5",
-	"MODEL_PLACEHOLDER_M403": "Claude Sonnet 5.5", "MODEL_PLACEHOLDER_M404": "Claude Sonnet 5.5", "MODEL_PLACEHOLDER_M405": "Claude Sonnet 5.5",
-	"1417": "Gemini 4 Argon", "1418": "Gemini 4 Argon", "1419": "Gemini 4 Argon",
-	"MODEL_PLACEHOLDER_M417": "Gemini 4 Argon", "MODEL_PLACEHOLDER_M418": "Gemini 4 Argon", "MODEL_PLACEHOLDER_M419": "Gemini 4 Argon",
-	"1427": "Gemini 4 Carbon", "1670": "Gemini 4 Carbon",
-	"MODEL_PLACEHOLDER_M427": "Gemini 4 Carbon", "MODEL_PLACEHOLDER_M670": "Gemini 4 Carbon",
-	"1437": "Gemini 4 Neon", "1438": "Gemini 4 Neon",
-	"MODEL_PLACEHOLDER_M437": "Gemini 4 Neon", "MODEL_PLACEHOLDER_M438": "Gemini 4 Neon",
-	"1525": "Gemini 4 Hydrogen", "1526": "Gemini 4 Hydrogen", "1527": "Gemini 4 Hydrogen", "1528": "Gemini 4 Hydrogen",
-	"1530": "Gemini 4 Hydrogen", "1531": "Gemini 4 Hydrogen", "1578": "Gemini 4 Hydrogen",
-	"MODEL_PLACEHOLDER_M525": "Gemini 4 Hydrogen", "MODEL_PLACEHOLDER_M526": "Gemini 4 Hydrogen", "MODEL_PLACEHOLDER_M527": "Gemini 4 Hydrogen",
-	"MODEL_PLACEHOLDER_M528": "Gemini 4 Hydrogen", "MODEL_PLACEHOLDER_M530": "Gemini 4 Hydrogen", "MODEL_PLACEHOLDER_M531": "Gemini 4 Hydrogen",
-	"MODEL_PLACEHOLDER_M578": "Gemini 4 Hydrogen",
-	"1667": "Gemini Pro Orchestrator", "MODEL_PLACEHOLDER_M667": "Gemini Pro Orchestrator",
-	"1668": "Gemini Argon Orchestrator", "1681": "Gemini Argon Orchestrator",
-	"MODEL_PLACEHOLDER_M668": "Gemini Argon Orchestrator", "MODEL_PLACEHOLDER_M681": "Gemini Argon Orchestrator",
-	"1669": "Gemini Flash Worker", "MODEL_PLACEHOLDER_M669": "Gemini Flash Worker",
+var builtinModelEnums = map[uint64]string{
+	246: "Gemini 2.5 Pro", 327: "Gemini 2.5 Pro", 331: "Gemini 2.5 Pro",
+	281: "Claude Sonnet 4", 282: "Claude Sonnet 4",
+	290: "Claude Opus 4", 291: "Claude Opus 4",
+	312: "Gemini 2.5 Flash", 313: "Gemini 2.5 Flash", 329: "Gemini 2.5 Flash", 332: "Gemini 2.5 Flash",
+	330: "Gemini 2.5 Flash Lite",
+	333: "Claude Sonnet 4.5", 334: "Claude Sonnet 4.5",
+	340: "Claude Haiku 4.5", 341: "Claude Haiku 4.5",
+	342:  "GPT-OSS 120B",
+	1007: "Gemini 3 Pro", 1008: "Gemini 3 Pro",
+	1012: "Claude Opus 4.5",
+	1018: "Gemini 3 Flash",
+	1026: "Claude Opus 4.6",
+	1035: "Claude Sonnet 4.6",
+	1036: "Gemini 3.1 Pro", 1037: "Gemini 3.1 Pro",
+	1318: "Gemini 3.8 Flash", 1319: "Gemini 3.8 Flash", 1320: "Gemini 3.8 Flash", 1322: "Gemini 3.8 Flash",
+	1400: "Claude Opus 5.5", 1401: "Claude Opus 5.5", 1402: "Claude Opus 5.5",
+	1403: "Claude Sonnet 5.5", 1404: "Claude Sonnet 5.5", 1405: "Claude Sonnet 5.5",
+	1417: "Gemini 4 Argon", 1418: "Gemini 4 Argon", 1419: "Gemini 4 Argon",
+	1427: "Gemini 4 Carbon", 1670: "Gemini 4 Carbon",
+	1437: "Gemini 4 Neon", 1438: "Gemini 4 Neon",
+	1525: "Gemini 4 Hydrogen", 1526: "Gemini 4 Hydrogen", 1527: "Gemini 4 Hydrogen", 1528: "Gemini 4 Hydrogen",
+	1530: "Gemini 4 Hydrogen", 1531: "Gemini 4 Hydrogen", 1578: "Gemini 4 Hydrogen",
+	1667: "Gemini Pro Orchestrator",
+	1668: "Gemini Argon Orchestrator", 1681: "Gemini Argon Orchestrator",
+	1669: "Gemini Flash Worker",
+}
+
+func lookupModelEnumString(raw string) (string, bool) {
+	if raw == "" {
+		return "", false
+	}
+	if raw == "MODEL_OPENAI_GPT_OSS_120B_MEDIUM" {
+		return builtinModelEnums[342], true
+	}
+	if suffix, ok := strings.CutPrefix(raw, "MODEL_PLACEHOLDER_M"); ok {
+		if n, err := strconv.ParseUint(suffix, 10, 64); err == nil {
+			name, ok := builtinModelEnums[1000+n]
+			return name, ok
+		}
+	}
+	if n, err := strconv.ParseUint(raw, 10, 64); err == nil {
+		name, ok := builtinModelEnums[n]
+		return name, ok
+	}
+	return "", false
 }
 
 func resolveModelName(responseModel, placeholder string, numericEnum uint64) string {
-	if placeholder != "" {
-		if name, ok := builtinModelEnums[placeholder]; ok {
-			return name
-		}
+	if name, ok := lookupModelEnumString(placeholder); ok {
+		return name
 	}
 	if numericEnum > 0 {
-		if name, ok := builtinModelEnums[strconv.FormatUint(numericEnum, 10)]; ok {
+		if name, ok := builtinModelEnums[numericEnum]; ok {
 			return name
 		}
 	}
 	if responseModel != "" {
-		if name, ok := builtinModelEnums[responseModel]; ok {
+		if name, ok := lookupModelEnumString(responseModel); ok {
 			return name
 		}
 		return formatResponseModel(responseModel)

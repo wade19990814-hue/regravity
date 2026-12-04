@@ -5,6 +5,7 @@ const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const { once } = require('node:events');
 const { app } = require('electron');
+const { atomicWrite, readBody } = require('./diagnostics.cjs');
 
 async function startControl(directory, manage) {
   const key = randomBytes(32).toString('hex');
@@ -18,13 +19,8 @@ async function startControl(directory, manage) {
     res.setHeader('content-type', 'application/json');
     res.setHeader('cache-control', 'no-store');
     try {
-      let length = 0;
-      const chunks = [];
-      for await (const chunk of req) {
-        chunks.push(chunk); length += chunk.length;
-        if (length > 2 * 1024 * 1024) throw Error('Invalid account request.');
-      }
-      const { action, value } = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      const raw = await readBody(req, 2 * 1024 * 1024, 'Invalid account request.');
+      const { action, value } = JSON.parse(raw.toString('utf8'));
       const cancel = new AbortController();
       res.once('close', () => { if (!res.writableFinished) cancel.abort(); });
       if (res.destroyed) cancel.abort();
@@ -36,11 +32,8 @@ async function startControl(directory, manage) {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const config = JSON.stringify({ port: server.address().port, key });
-  const tmp = descriptor + '.' + process.pid;
-  try {
-    fs.writeFileSync(tmp, config, {mode: 0o600});
-    fs.renameSync(tmp, descriptor);
-  } catch (error) { server.close(); throw error; }
+  try { atomicWrite(descriptor, config, { mode: 0o600 }); }
+  catch (error) { server.close(); throw error; }
   app.once('will-quit', () => {
     server.close(); server.closeAllConnections();
     try { if (fs.readFileSync(descriptor, 'utf8') === config) fs.unlinkSync(descriptor); } catch {}

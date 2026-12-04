@@ -18,7 +18,6 @@
     "未检测到 Antigravity 安装位置": "Antigravity installation not found",
     "版本未知": "Unknown version",
     "官方英文": "Original English",
-    "当前语言：": "Current language: ",
     "打开 Antigravity": "Open Antigravity",
     " 干净备份状态：": " Backup status: ",
     "尚未创建": "Not created yet",
@@ -27,7 +26,6 @@
     "版本不匹配": "Version mismatch",
     "。": ".",
     " 状态文件与实际内容不一致，以 app.asar 的实际内容为准。": " The saved state differs from the installed archive. Showing the archive’s settings.",
-    "将切换为 ": "Switch to ",
     "应用后会重启 Antigravity": "Applying changes restarts Antigravity",
     "重新检测": "Detect again",
     "选择目录": "Choose folder",
@@ -77,7 +75,6 @@
     "无法访问剪贴板，请手动选择日志内容。": "Clipboard unavailable. Select the log text and copy it manually.",
     "发现新版本 ": "Update available: ",
     "检查更新": "Check for updates",
-    "更多操作，": "More actions, ",
     "更多操作": "More actions",
     "[更新] 无法保存检查时间：": "[Update] Could not save the check time: ",
     "GitHub 暂时限制了更新请求，请在 $1 后重试。": "GitHub has limited update requests. Try again after $1.",
@@ -117,7 +114,6 @@
     "无效的更新下载重定向": "Invalid update download redirect.",
     "GitHub 暂时限制了更新请求，请稍后重试，或打开发布页手动下载。": "GitHub has limited update requests. Try again later or download the update from Releases.",
     "无法比较当前工具与正式发布的版本号。": "Could not compare versions. Open Releases to download the latest version.",
-    "无法确认更新程序的文件大小。": "Could not verify the update size.",
     "获取的发布信息与正式版本不符。": "The release information does not match the expected version.",
     "该版本缺少 Windows 程序或 SHA-256 校验信息。": "The release is missing its Windows executable or checksum.",
     "发布附件的摘要格式无效。": "Invalid release checksum format.",
@@ -133,7 +129,6 @@
     "服务未返回模型列表，可手动添加模型 ID。": "The service did not return a model list. You can add model IDs manually.",
     "请输入有效的模型 ID。": "Enter a valid model ID.",
     "此备注已存在。": "This account label already exists.",
-    "请先打开 Windows 本地工作区，再切换 Google 账号。": "Open a local Windows workspace before switching Google accounts.",
     "本机已退出；无法确认远端撤销，请在 ChatGPT 设置中断开连接。": "Signed out on this device. To revoke access, disconnect in ChatGPT settings."
   };
   var diagnosticPatterns = [
@@ -261,10 +256,16 @@
     } catch (err) { /* Ignore runtime theme errors in headless/browser tests. */ }
   }
 
+  function syncResolvedTheme() {
+    var dark = setupTheme === 'dark' || (setupTheme === 'system' && Boolean(darkMediaQuery && darkMediaQuery.matches));
+    document.documentElement.dataset.resolvedTheme = dark ? 'dark' : 'light';
+  }
+
   function applySetupTheme(mode, persist) {
     setupTheme = (mode === 'light' || mode === 'dark') ? mode : 'system';
     if (setupTheme === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = setupTheme;
+    syncResolvedTheme();
     if (themeGroup) {
       Array.from(themeGroup.querySelectorAll('button[data-theme-value]')).forEach(function (btn) {
         btn.setAttribute('aria-pressed', btn.dataset.themeValue === setupTheme ? 'true' : 'false');
@@ -285,7 +286,10 @@
   }
   if (darkMediaQuery && typeof darkMediaQuery.addEventListener === 'function') {
     darkMediaQuery.addEventListener('change', function () {
-      if (setupTheme === 'system') syncNativeWindowTheme();
+      if (setupTheme === 'system') {
+        syncResolvedTheme();
+        syncNativeWindowTheme();
+      }
     });
   }
   applySetupTheme(setupTheme, false);
@@ -358,20 +362,22 @@
     elActionRow.classList.toggle('hidden', activeView !== 'general' && activeView !== 'features' && !isOperating);
   }
 
+  var navViews = [
+    ['general', elNavGeneral, elGeneralPanel],
+    ['features', elNavFeatures, elFeaturesPanel],
+    ['google', elNavGoogle, null],
+    ['models', elOpenModels, null],
+    ['usage', elNavUsage, elUsagePanel],
+    ['sessions', elNavSessions, elSessionsPanel],
+    ['settings', elNavSettings, elSettingsPanel],
+  ];
+
   function applyNavState(next) {
     activeView = next;
-    elNavGeneral.setAttribute('aria-selected', String(next === 'general'));
-    elNavFeatures.setAttribute('aria-selected', String(next === 'features'));
-    elNavGoogle.setAttribute('aria-selected', String(next === 'google'));
-    elOpenModels.setAttribute('aria-selected', String(next === 'models'));
-    elNavUsage.setAttribute('aria-selected', String(next === 'usage'));
-    elNavSessions.setAttribute('aria-selected', String(next === 'sessions'));
-    elNavSettings.setAttribute('aria-selected', String(next === 'settings'));
-    elGeneralPanel.classList.toggle('hidden', next !== 'general');
-    elFeaturesPanel.classList.toggle('hidden', next !== 'features');
-    elUsagePanel.classList.toggle('hidden', next !== 'usage');
-    elSessionsPanel.classList.toggle('hidden', next !== 'sessions');
-    elSettingsPanel.classList.toggle('hidden', next !== 'settings');
+    navViews.forEach(function (entry) {
+      entry[1].setAttribute('aria-selected', String(next === entry[0]));
+      if (entry[2]) entry[2].classList.toggle('hidden', next !== entry[0]);
+    });
     syncActionRowVisibility();
   }
 
@@ -415,10 +421,17 @@
       if (!open && (activeView === 'models' || activeView === 'google')) applyNavState('general');
     }
   });
+  function formatShortTime(ms) {
+    if (!ms) return '—';
+    return new Intl.DateTimeFormat(setupLanguage, {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    }).format(new Date(ms));
+  }
   const usagePanel = createUsagePanel({
     backend,
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
     getLanguage: () => setupLanguage,
+    formatShortTime,
     errorText,
     onOpenSession(sessionId) {
       if (!sessionId) return;
@@ -430,6 +443,8 @@
     backend,
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
     getLanguage: () => setupLanguage,
+    formatShortTime,
+    copyText,
     errorText
   });
   function errorText(err) {
@@ -663,18 +678,14 @@
     elBtnSecondaryAction.className = hasChanges ? 'btn btn-outline' : 'btn btn-primary';
     elActionHint.textContent = hasChanges ? t('应用后会重启 Antigravity') : '';
 
-    elEffortSliderDetail.textContent = sliderChanged
-      ? (elEffortSlider.checked ? t('应用后开启') : t('应用后关闭'))
-      : '';
-    elEffortSliderDetail.dataset.state = sliderChanged ? 'pending' : '';
-    elFloatingHudDetail.textContent = hudChanged
-      ? (elFloatingHud.checked ? t('应用后开启') : t('应用后关闭'))
-      : '';
-    elFloatingHudDetail.dataset.state = hudChanged ? 'pending' : '';
-    elSessionMetricsDetail.textContent = metricsChanged
-      ? (elSessionMetrics.checked ? t('应用后开启') : t('应用后关闭'))
-      : '';
-    elSessionMetricsDetail.dataset.state = metricsChanged ? 'pending' : '';
+    [
+      [elEffortSliderDetail, sliderChanged, elEffortSlider.checked],
+      [elFloatingHudDetail, hudChanged, elFloatingHud.checked],
+      [elSessionMetricsDetail, metricsChanged, elSessionMetrics.checked],
+    ].forEach(function ([node, changed, on]) {
+      node.textContent = changed ? (on ? t('应用后开启') : t('应用后关闭')) : '';
+      node.dataset.state = changed ? 'pending' : '';
+    });
     renderRehydrateDetail(elCompactRehydrate.checked);
   }
 
@@ -850,25 +861,18 @@
     elFloatingHud.checked = Boolean(currentStatus.FloatingHud);
     renderChips();
   });
-  elNavGeneral.addEventListener('click', function () { switchView('general'); });
-  elNavFeatures.addEventListener('click', function () { switchView('features'); });
-  elNavGoogle.addEventListener('click', function () { switchView('google'); });
-  elOpenModels.addEventListener('click', function () { switchView('models'); });
-  elNavUsage.addEventListener('click', function () { switchView('usage'); });
-  elNavSessions.addEventListener('click', function () { switchView('sessions'); });
-  elNavSettings.addEventListener('click', function () { switchView('settings'); });
-  [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSessions, elNavSettings].forEach(function (item, idx, list) {
+  navViews.forEach(function ([name, item], idx) {
+    item.addEventListener('click', function () { switchView(name); });
     item.addEventListener('keydown', function (event) {
-      var targets = ['general', 'features', 'google', 'models', 'usage', 'sessions', 'settings'];
       var nextIdx = -1;
-      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIdx = (idx + 1) % list.length;
-      else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIdx = (idx - 1 + list.length) % list.length;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIdx = (idx + 1) % navViews.length;
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIdx = (idx - 1 + navViews.length) % navViews.length;
       else if (event.key === 'Home') nextIdx = 0;
-      else if (event.key === 'End') nextIdx = list.length - 1;
+      else if (event.key === 'End') nextIdx = navViews.length - 1;
       if (nextIdx >= 0) {
         event.preventDefault();
-        list[nextIdx].focus();
-        switchView(targets[nextIdx]);
+        navViews[nextIdx][1].focus();
+        switchView(navViews[nextIdx][0]);
       }
     });
   });

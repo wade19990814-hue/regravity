@@ -2,11 +2,14 @@ package core
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -87,25 +90,25 @@ const (
 // large, and validation needs to see them deterministically ordered so error
 // messages are stable across runs.
 type Locale struct {
-	Language     string `json:"language"`
-	Name         string `json:"name"`
-	EnglishName  string `json:"englishName"`
-	HTMLLang     string `json:"htmlLang"`
-	ChromiumLang string `json:"chromiumLang"`
-	Dir          string `json:"dir"`
-	PluralLocale string `json:"pluralLocale"`
+	Language     string `json:"language,omitempty"`
+	Name         string `json:"name,omitempty"`
+	EnglishName  string `json:"englishName,omitempty"`
+	HTMLLang     string `json:"htmlLang,omitempty"`
+	ChromiumLang string `json:"chromiumLang,omitempty"`
+	Dir          string `json:"dir,omitempty"`
+	PluralLocale string `json:"pluralLocale,omitempty"`
 
-	Text                    map[string]string            `json:"text"`
-	Menu                    map[string]string            `json:"menu"`
-	Dialogs                 map[string]string            `json:"dialogs"`
-	Punctuation             map[string]string            `json:"punctuation"`
-	PunctuationSkipSuffixes []string                     `json:"punctuationSkipSuffixes"`
-	ValueMaps               map[string]map[string]string `json:"valueMaps"`
-	ValueRules              map[string][]ValueRule       `json:"valueRules"`
-	Patterns                []PatternRule                `json:"patterns"`
-	InlineMessages          []InlineMessage              `json:"inlineMessages"`
+	Text                    map[string]string            `json:"text,omitempty"`
+	Menu                    map[string]string            `json:"menu,omitempty"`
+	Dialogs                 map[string]string            `json:"dialogs,omitempty"`
+	Punctuation             map[string]string            `json:"punctuation,omitempty"`
+	PunctuationSkipSuffixes []string                     `json:"punctuationSkipSuffixes,omitempty"`
+	ValueMaps               map[string]map[string]string `json:"valueMaps,omitempty"`
+	ValueRules              map[string][]ValueRule       `json:"valueRules,omitempty"`
+	Patterns                []PatternRule                `json:"patterns,omitempty"`
+	InlineMessages          []InlineMessage              `json:"inlineMessages,omitempty"`
 
-	AllowSourceEqual []string `json:"allowSourceEqual"`
+	AllowSourceEqual []string `json:"allowSourceEqual,omitempty"`
 }
 
 // ValueRule is a valueRules entry: a regex plus the template it rewrites into.
@@ -288,25 +291,25 @@ func (s *LocaleStore) loadResolved(code string) (*Locale, error) {
 		return nil, fmt.Errorf("locale '%s' is not available: %w", resolved, err)
 	}
 	var loc Locale
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	if err := dec.Decode(&loc); err != nil {
-		return nil, fmt.Errorf("locale '%s' is not valid JSON: %w", resolved, err)
+	schema, err := s.loadPackedSchema()
+	if err != nil {
+		return nil, err
+	}
+	if schema != nil {
+		loc, err = decodePackedLocale(raw, schema)
+		if err != nil {
+			return nil, fmt.Errorf("locale '%s' is not valid packed JSON: %w", resolved, err)
+		}
+	} else {
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		if err := dec.Decode(&loc); err != nil {
+			return nil, fmt.Errorf("locale '%s' is not valid JSON: %w", resolved, err)
+		}
 	}
 	if err := validateLocale(resolved, &loc); err != nil {
 		return nil, err
 	}
 	return &loc, nil
-}
-
-func isPlainObject(v any) bool {
-	if v == nil {
-		return false
-	}
-	switch v.(type) {
-	case map[string]any:
-		return true
-	}
-	return false
 }
 
 // mapOptions tune validateStringMap for maps whose keys or values are allowed to
@@ -326,7 +329,7 @@ func validateStringMapOpts(code, label string, value map[string]string, opts map
 	if value == nil {
 		return fmt.Errorf("locale '%s': '%s' must be an object", code, label)
 	}
-	for _, key := range sortedKeys(value) {
+	for _, key := range slices.Sorted(maps.Keys(value)) {
 		if !opts.allowEmptyKey && key == "" {
 			return fmt.Errorf("locale '%s': '%s' contains an empty key", code, label)
 		}
@@ -339,15 +342,6 @@ func validateStringMapOpts(code, label string, value map[string]string, opts map
 		}
 	}
 	return nil
-}
-
-// countCaptureGroups counts capture groups in a pattern the way JavaScript
-// does: a pattern with no groups still counts as one for the fallback branch.
-// Go has no equivalent trick, so the count is derived from the syntax tree.
-func countCaptureGroups(pattern string) (int, error) {
-	// Counting needs no compilation: the count is structural, and an
-	// unparseable pattern is caught by regexp.Compile on the line below.
-	return jsCaptureGroups(pattern), nil
 }
 
 // validateTemplateGroups checks that every {n} placeholder in a template names a
@@ -380,15 +374,8 @@ func validatePluralTemplates(code, label string, rule *PatternRule, groupCount i
 	if entries == 0 {
 		return nil, fmt.Errorf("locale '%s': %s 'templates' is empty", code, label)
 	}
-	for _, category := range sortedMapKeys(rule.Templates) {
-		known := false
-		for _, c := range pluralCategories {
-			if c == category {
-				known = true
-				break
-			}
-		}
-		if !known && !exactPluralKeyRe.MatchString(category) {
+	for _, category := range slices.Sorted(maps.Keys(rule.Templates)) {
+		if !slices.Contains(pluralCategories, category) && !exactPluralKeyRe.MatchString(category) {
 			return nil, fmt.Errorf("locale '%s': %s has unknown plural form '%s'; use %s or =N",
 				code, label, category, strings.Join(pluralCategories, ", "))
 		}
@@ -411,7 +398,7 @@ func validatePluralTemplates(code, label string, rule *PatternRule, groupCount i
 	}
 
 	templates := make([]string, 0, len(rule.Templates))
-	for _, category := range sortedMapKeys(rule.Templates) {
+	for _, category := range slices.Sorted(maps.Keys(rule.Templates)) {
 		templates = append(templates, rule.Templates[category])
 	}
 	return templates, nil
@@ -523,7 +510,7 @@ func validateLocale(code string, loc *Locale) error {
 		return fmt.Errorf("locale '%s': 'englishName' must be a non-empty string", code)
 	}
 
-	if loc.Dir != "" && !containsString(writingDirections, loc.Dir) {
+	if loc.Dir != "" && !slices.Contains(writingDirections, loc.Dir) {
 		return fmt.Errorf("locale '%s': 'dir' must be one of %s", code, strings.Join(writingDirections, ", "))
 	}
 	primarySubtag := strings.ToLower(strings.SplitN(code, "-", 2)[0])
@@ -556,7 +543,7 @@ func validateLocale(code string, loc *Locale) error {
 	// another source key is looked up again. Walk each chain: it is safe when it
 	// leaves the dictionary or reaches a fixed point, and an error when it
 	// revisits a key, which would translate in a cycle forever.
-	for _, startKey := range sortedKeys(loc.Text) {
+	for _, startKey := range slices.Sorted(maps.Keys(loc.Text)) {
 		visited := map[string]bool{startKey: true}
 		value := loc.Text[startKey]
 		for {
@@ -613,7 +600,7 @@ func validateLocale(code string, loc *Locale) error {
 		}
 	}
 	if loc.ValueMaps != nil {
-		for _, name := range sortedMapKeys(loc.ValueMaps) {
+		for _, name := range slices.Sorted(maps.Keys(loc.ValueMaps)) {
 			if err := validateStringMapOpts(code, "valueMaps."+name, loc.ValueMaps[name], mapOptions{allowEmptyKey: true, allowEmptyValue: true}); err != nil {
 				return err
 			}
@@ -621,7 +608,7 @@ func validateLocale(code string, loc *Locale) error {
 	}
 
 	if loc.ValueRules != nil {
-		for _, name := range sortedMapKeys(loc.ValueRules) {
+		for _, name := range slices.Sorted(maps.Keys(loc.ValueRules)) {
 			rules := loc.ValueRules[name]
 			for index, rule := range rules {
 				label := fmt.Sprintf("value rule '%s' #%d", name, index+1)
@@ -634,11 +621,7 @@ func validateLocale(code string, loc *Locale) error {
 				if _, err := regexp.Compile(rule.Pattern); err != nil {
 					return fmt.Errorf("locale '%s': %s has an invalid regex: %v", code, label, err)
 				}
-				groupCount, err := countCaptureGroups(rule.Pattern)
-				if err != nil {
-					return fmt.Errorf("locale '%s': %s has an invalid regex: %v", code, label, err)
-				}
-				if err := validateTemplateGroups(code, label, rule.Template, groupCount); err != nil {
+				if err := validateTemplateGroups(code, label, rule.Template, jsCaptureGroups(rule.Pattern)); err != nil {
 					return err
 				}
 			}
@@ -684,10 +667,7 @@ func validateLocale(code string, loc *Locale) error {
 		if err != nil {
 			return fmt.Errorf("locale '%s': %s has an invalid regex: %v", code, label, err)
 		}
-		groupCount, err := countCaptureGroups(rule.Pattern)
-		if err != nil {
-			return fmt.Errorf("locale '%s': %s has an invalid regex: %v", code, label, err)
-		}
+		groupCount := jsCaptureGroups(rule.Pattern)
 		templates := []string{rule.Template}
 		if hasTemplates {
 			templates, err = validatePluralTemplates(code, label, rule, groupCount)
@@ -705,24 +685,15 @@ func validateLocale(code string, loc *Locale) error {
 		}
 
 		if rule.Replace != nil {
-			for _, capture := range sortedMapKeys(rule.Replace) {
+			for _, capture := range slices.Sorted(maps.Keys(rule.Replace)) {
 				idx, err := strconv.Atoi(capture)
 				if err != nil || idx < 1 || idx > groupCount {
 					return fmt.Errorf("locale '%s': %s has invalid replace capture '%s'", code, label, capture)
 				}
 				name := rule.Replace[capture]
-				known := false
-				if loc.ValueMaps != nil {
-					if _, ok := loc.ValueMaps[name]; ok {
-						known = true
-					}
-				}
-				if !known && loc.ValueRules != nil {
-					if _, ok := loc.ValueRules[name]; ok {
-						known = true
-					}
-				}
-				if !known {
+				_, inMaps := loc.ValueMaps[name]
+				_, inRules := loc.ValueRules[name]
+				if !inMaps && !inRules {
 					return fmt.Errorf("locale '%s': %s references unknown value map '%s'", code, label, name)
 				}
 			}
@@ -743,49 +714,57 @@ func validateLocale(code string, loc *Locale) error {
 func (s *LocaleStore) buildPreloadFragment(loc *Locale) (string, error) {
 	// The engine receives runtime locale data only. Native maps belong to the
 	// main process, while allowSourceEqual is metadata used only by reports.
-	// Both are dropped by marshalling the fields the engine reads.
-	renderer := struct {
-		Language                string                       `json:"language,omitempty"`
-		Name                    string                       `json:"name,omitempty"`
-		EnglishName             string                       `json:"englishName,omitempty"`
-		HTMLLang                string                       `json:"htmlLang,omitempty"`
-		ChromiumLang            string                       `json:"chromiumLang,omitempty"`
-		Dir                     string                       `json:"dir,omitempty"`
-		PluralLocale            string                       `json:"pluralLocale,omitempty"`
-		Text                    map[string]string            `json:"text,omitempty"`
-		Punctuation             map[string]string            `json:"punctuation,omitempty"`
-		PunctuationSkipSuffixes []string                     `json:"punctuationSkipSuffixes,omitempty"`
-		ValueMaps               map[string]map[string]string `json:"valueMaps,omitempty"`
-		ValueRules              map[string][]ValueRule       `json:"valueRules,omitempty"`
-		Patterns                []PatternRule                `json:"patterns,omitempty"`
-		InlineMessages          []InlineMessage              `json:"inlineMessages,omitempty"`
-	}{
-		Language:                loc.Language,
-		Name:                    loc.Name,
-		EnglishName:             loc.EnglishName,
-		HTMLLang:                loc.HTMLLang,
-		ChromiumLang:            loc.ChromiumLang,
-		Dir:                     loc.Dir,
-		PluralLocale:            loc.PluralLocale,
-		Text:                    loc.Text,
-		Punctuation:             loc.Punctuation,
-		PunctuationSkipSuffixes: loc.PunctuationSkipSuffixes,
-		ValueMaps:               loc.ValueMaps,
-		ValueRules:              loc.ValueRules,
-		Patterns:                loc.Patterns,
-		InlineMessages:          loc.InlineMessages,
-	}
+	renderer := *loc
+	renderer.Menu = nil
+	renderer.Dialogs = nil
+	renderer.AllowSourceEqual = nil
 	data, err := json.Marshal(renderer)
 	if err != nil {
 		return "", fmt.Errorf("cannot serialise locale data: %w", err)
 	}
-	// Replace once: the template may legitimately contain the placeholder text
-	// inside its own comments, and replacing all of them would corrupt those.
-	out, n := replaceFirst(string(s.engineFragment), localeDataPlaceholder, string(data))
-	if n == 0 {
-		return "", fmt.Errorf("the translation engine template has no %s", localeDataPlaceholder)
+	return renderTemplate(s.engineFragment, localeDataPlaceholder, string(data), "the translation engine template")
+}
+
+func (s *LocaleStore) loadFeatureLabels(file, feature string, loc *Locale, includeDir bool) (string, error) {
+	dictionary, err := fs.ReadFile(s.patchesFS, s.patchDir+"/"+file)
+	if err != nil {
+		return "", fmt.Errorf("cannot read %s labels: %w", feature, err)
+	}
+	var labels map[string]map[string]string
+	if err := json.Unmarshal(dictionary, &labels); err != nil {
+		return "", fmt.Errorf("cannot parse %s labels: %w", feature, err)
+	}
+	selected := labels[loc.Language]
+	if selected == nil {
+		return "", fmt.Errorf("no %s labels for %s", feature, loc.Language)
+	}
+	selected["language"] = cmp.Or(loc.HTMLLang, loc.Language)
+	if includeDir {
+		if loc.Dir == "rtl" {
+			selected["dir"] = "rtl"
+		} else {
+			selected["dir"] = "ltr"
+		}
+	}
+	data, err := json.Marshal(selected)
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
+
+func renderTemplate(tmpl []byte, placeholder, data, label string) (string, error) {
+	// Replace once: templates may legitimately mention the placeholder in comments.
+	out, n := replaceFirst(string(tmpl), placeholder, data)
+	if n != 1 {
+		return "", fmt.Errorf("%s has no %s", label, placeholder)
 	}
 	return out, nil
+}
+
+func appendToBlock(dst *string, fragment string) {
+	end := blockSentinels[0][1]
+	*dst = strings.Replace(*dst, end, fragment+"\n"+end, 1)
 }
 
 const effortSliderMarker = "function agMountEffortSliders("
@@ -793,22 +772,17 @@ const effortSliderMarker = "function agMountEffortSliders("
 func (s *LocaleStore) addEffortSlider(patch *patchFragments, loc *Locale) error {
 	labels := make(map[string]string)
 	for _, key := range []string{"Thinking effort", "Minimal", "Low", "Medium", "High", "Extra High", "Max"} {
-		label := loc.Text[key]
-		if label == "" {
-			label = key
-		}
-		labels[key] = label
+		labels[key] = cmp.Or(loc.Text[key], key)
 	}
 	data, err := json.Marshal(labels)
 	if err != nil {
 		return err
 	}
-	view, n := replaceFirst(string(s.effortSlider), "EFFORT_LABELS_PLACEHOLDER", string(data))
-	if n == 0 {
-		return fmt.Errorf("the effort slider template has no labels placeholder")
+	view, err := renderTemplate(s.effortSlider, "EFFORT_LABELS_PLACEHOLDER", string(data), "the effort slider template")
+	if err != nil {
+		return err
 	}
-	end := blockSentinels[0][1]
-	patch.preload = strings.Replace(patch.preload, end, view+"\n"+end, 1)
+	appendToBlock(&patch.preload, view)
 	return nil
 }
 
@@ -817,11 +791,7 @@ func (s *LocaleStore) buildMenuFragment(loc *Locale) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	out, n := replaceFirst(string(s.menuFragment), menuDataPlaceholder, string(data))
-	if n == 0 {
-		return "", fmt.Errorf("the menu template has no %s", menuDataPlaceholder)
-	}
-	return out, nil
+	return renderTemplate(s.menuFragment, menuDataPlaceholder, string(data), "the menu template")
 }
 
 func (s *LocaleStore) buildDialogFragment(loc *Locale) (string, error) {
@@ -829,36 +799,5 @@ func (s *LocaleStore) buildDialogFragment(loc *Locale) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	out, n := replaceFirst(string(s.dialogFragment), dialogDataPlaceholder, string(data))
-	if n == 0 {
-		return "", fmt.Errorf("the dialog template has no %s", dialogDataPlaceholder)
-	}
-	return out, nil
-}
-
-func containsString(list []string, want string) bool {
-	for _, v := range list {
-		if v == want {
-			return true
-		}
-	}
-	return false
-}
-
-func sortedKeys(m map[string]string) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
-}
-
-func sortedMapKeys[V any](m map[string]V) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
+	return renderTemplate(s.dialogFragment, dialogDataPlaceholder, string(data), "the dialog template")
 }

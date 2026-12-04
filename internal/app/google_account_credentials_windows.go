@@ -41,29 +41,66 @@ type googleNativeToken struct {
 	Expiry  time.Time `json:"expiry"`
 }
 
-func readGoogleToken(blob []byte, email string) (googleNativeToken, error) {
+func defaultGoogleNativeStore() (googleNativeStore, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return googleNativeStore{}, err
+	}
+	return googleNativeStore{
+		target:   nativeGoogleTarget,
+		fallback: filepath.Join(home, ".gemini", "jetski-standalone-oauth-token"),
+	}, nil
+}
+
+type googleJWTClaims struct {
+	Email string `json:"email"`
+	Aud   string `json:"aud"`
+}
+
+func decodeGoogleJWTClaims(idToken string) (googleJWTClaims, error) {
+	pieces := strings.Split(idToken, ".")
+	if len(pieces) != 3 {
+		return googleJWTClaims{}, errors.New("unrecognized identity data in the native authorization")
+	}
+	data, err := base64.RawURLEncoding.DecodeString(pieces[1])
+	if err != nil {
+		return googleJWTClaims{}, err
+	}
+	var claims googleJWTClaims
+	if err := json.Unmarshal(data, &claims); err != nil {
+		return googleJWTClaims{}, err
+	}
+	return claims, nil
+}
+
+func readGoogleTokenDetails(blob []byte, email string) (googleNativeToken, string, error) {
 	var value struct {
 		Token googleNativeToken `json:"token"`
 		ID    string            `json:"id_token"`
 	}
 	if json.Unmarshal(blob, &value) != nil || value.Token.Access == "" ||
 		value.Token.Refresh == "" || value.Token.Expiry.IsZero() {
-		return value.Token, errors.New("unrecognized native authorization")
+		return value.Token, "", errors.New("unrecognized native authorization")
 	}
 	if value.ID != "" {
 		// This checks consistency with the native session, not token authenticity.
-		pieces := strings.Split(value.ID, ".")
-		var claims struct{ Email string }
-		if len(pieces) != 3 {
-			return value.Token, errors.New("unrecognized identity data in the native authorization")
+		claims, err := decodeGoogleJWTClaims(value.ID)
+		if err != nil {
+			if strings.Contains(err.Error(), "unrecognized identity data") {
+				return value.Token, "", err
+			}
+			return value.Token, "", errors.New("native authorization disagrees with the running account")
 		}
-		data, err := base64.RawURLEncoding.DecodeString(pieces[1])
-		if err != nil || json.Unmarshal(data, &claims) != nil ||
-			(claims.Email != "" && !strings.EqualFold(claims.Email, email)) {
-			return value.Token, errors.New("native authorization disagrees with the running account")
+		if claims.Email != "" && !strings.EqualFold(claims.Email, email) {
+			return value.Token, "", errors.New("native authorization disagrees with the running account")
 		}
 	}
-	return value.Token, nil
+	return value.Token, value.ID, nil
+}
+
+func readGoogleToken(blob []byte, email string) (googleNativeToken, error) {
+	tok, _, err := readGoogleTokenDetails(blob, email)
+	return tok, err
 }
 
 func sameGoogleAuthorization(blob, expected []byte, email string) bool {

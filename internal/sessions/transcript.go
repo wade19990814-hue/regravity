@@ -9,7 +9,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
+
+	"regravity/internal/agdata"
 )
 
 var (
@@ -36,16 +37,13 @@ type Message struct {
 }
 
 type rawTranscriptEntry struct {
-	StepIndex int             `json:"step_index"`
-	Source    string          `json:"source"`
-	Type      string          `json:"type"`
-	Status    string          `json:"status"`
-	CreatedAt string          `json:"created_at"`
-	Model     string          `json:"model"`
-	Content   string          `json:"content"`
-	Thinking  string          `json:"thinking"`
-	ToolCalls []rawToolCall   `json:"tool_calls"`
-	RawStep   json.RawMessage `json:"-"`
+	StepIndex int           `json:"step_index"`
+	Type      string        `json:"type"`
+	CreatedAt string        `json:"created_at"`
+	Model     string        `json:"model"`
+	Content   string        `json:"content"`
+	Thinking  string        `json:"thinking"`
+	ToolCalls []rawToolCall `json:"tool_calls"`
 }
 
 type rawToolCall struct {
@@ -97,19 +95,6 @@ func cleanUserContent(raw string) string {
 	return strings.TrimSpace(body)
 }
 
-func parseTimeMs(raw string) int64 {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return 0
-	}
-	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, "2006-01-02 15:04:05"} {
-		if t, err := time.Parse(layout, raw); err == nil {
-			return t.UnixMilli()
-		}
-	}
-	return 0
-}
-
 func parseTranscriptFile(path string) (*parsedTranscript, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -118,14 +103,9 @@ func parseTranscriptFile(path string) (*parsedTranscript, error) {
 	defer f.Close()
 
 	// Deduplicate by step_index keeping the latest line in file order.
-	type indexedEntry struct {
-		entry rawTranscriptEntry
-		order int
-	}
-	byStep := make(map[int]indexedEntry)
+	byStep := make(map[int]rawTranscriptEntry)
 	var stepOrder []int
 	reader := bufio.NewReaderSize(f, 64*1024)
-	seq := 0
 
 	for {
 		line, readErr := reader.ReadBytes('\n')
@@ -138,8 +118,7 @@ func parseTranscriptFile(path string) (*parsedTranscript, error) {
 						if _, exists := byStep[e.StepIndex]; !exists {
 							stepOrder = append(stepOrder, e.StepIndex)
 						}
-						byStep[e.StepIndex] = indexedEntry{entry: e, order: seq}
-						seq++
+						byStep[e.StepIndex] = e
 					}
 				}
 			}
@@ -156,8 +135,8 @@ func parseTranscriptFile(path string) (*parsedTranscript, error) {
 	var searchParts []string
 
 	for _, stepIdx := range stepOrder {
-		e := byStep[stepIdx].entry
-		ts := parseTimeMs(e.CreatedAt)
+		e := byStep[stepIdx]
+		ts := agdata.ParseTimeMs(e.CreatedAt)
 		if ts > out.LastActivityMs {
 			out.LastActivityMs = ts
 		}

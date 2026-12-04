@@ -2,19 +2,16 @@
 
 const { randomUUID } = require('node:crypto');
 
-const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError } = require('./provider-wire.cjs');
+const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError, validateRequest, sseHeaders, parseToolArgs } = require('./provider-wire.cjs');
 
 function requestFor(connection, request, reasoningEffort) {
-  if (!connection?.model || typeof connection.model !== 'string') throw new Error('A model name is required');
+  validateRequest(connection, request);
   const payload = { model: connection.model, messages: messagesFor(request), stream: true };
   const config = request.generationConfig || {};
   if (config.temperature != null) payload.temperature = config.temperature;
   if (config.topP != null) payload.top_p = config.topP;
   if (config.maxOutputTokens != null) payload.max_tokens = config.maxOutputTokens;
   if (config.stopSequences?.length) payload.stop = config.stopSequences;
-  if (config.responseMimeType && config.responseMimeType !== 'text/plain') {
-    throw new Error('The selected provider does not support this response format');
-  }
 
   let tools = toolsFor(request);
   const calling = request.toolConfig?.functionCallingConfig;
@@ -29,9 +26,6 @@ function requestFor(connection, request, reasoningEffort) {
   }
   if (calling?.mode === 'ANY') payload.tool_choice = 'required';
   else if (calling?.mode === 'NONE') payload.tool_choice = 'none';
-  else if (calling?.mode && calling.mode !== 'AUTO') {
-    throw new Error(`Unsupported tool calling mode: ${calling.mode}`);
-  }
   return payload;
 }
 
@@ -45,16 +39,7 @@ function finishReasonFor(reason) {
 function toolParts(calls) {
   return [...calls.entries()].sort(([left], [right]) => left - right).map(([, call]) => {
     if (!call.name) throw new Error('The model returned a tool call without a name');
-    let args;
-    try {
-      args = JSON.parse(call.arguments || '{}');
-    } catch {
-      throw new Error(`The model returned invalid arguments for tool ${call.name}`);
-    }
-    if (!args || Array.isArray(args) || typeof args !== 'object') {
-      throw new Error(`The model returned non-object arguments for tool ${call.name}`);
-    }
-    return { functionCall: { id: call.id || `call_${randomUUID()}`, name: call.name, args } };
+    return { functionCall: { id: call.id || `call_${randomUUID()}`, name: call.name, args: parseToolArgs(call.name, call.arguments) } };
   });
 }
 
@@ -77,8 +62,7 @@ function rejectsStreamUsage(body) {
 async function generateChat({ connection, request, signal, onChunk, reasoningEffort, send = fetch }) {
   const url = normalizeBaseUrl(connection?.baseUrl) + '/chat/completions';
   const payload = requestFor(connection, request, reasoningEffort);
-  const headers = { 'content-type': 'application/json', accept: 'text/event-stream' };
-  if (connection.apiKey) headers.authorization = `Bearer ${connection.apiKey}`;
+  const headers = sseHeaders(connection.apiKey);
   const submit = () => send(url, {
     method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error',
   });

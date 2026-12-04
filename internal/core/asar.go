@@ -25,72 +25,33 @@ type asarIntegrity struct {
 	Blocks    []string `json:"blocks"`
 }
 
-// asarNode mirrors the JSON shape of an asar header entry. Nodes are
-// heterogeneous: file nodes carry size/offset/integrity, directory nodes carry
-// "files". A hand written checker both parses the tree and normalises an
-// offset that arrives as a number instead of a string.
-type asarNode struct {
-	Size      *int64
-	Offset    *string
-	Unpacked  *bool
-	Executed  bool
-	Link      *string
-	Integrity *asarIntegrity
-	Files     map[string]*asarNode
-}
+// asarOffset accepts either a JSON string or integer offset as written by @electron/asar.
+type asarOffset string
 
-func (n *asarNode) UnmarshalJSON(b []byte) error {
-	var raw map[string]json.RawMessage
-	if err := json.Unmarshal(b, &raw); err != nil {
-		return err
+func (o *asarOffset) UnmarshalJSON(b []byte) error {
+	var s string
+	if json.Unmarshal(b, &s) == nil {
+		*o = asarOffset(s)
+		return nil
 	}
-	if v, ok := raw["size"]; ok {
-		var s int64
-		if err := json.Unmarshal(v, &s); err == nil {
-			n.Size = &s
-		}
-	}
-	if v, ok := raw["offset"]; ok {
-		var o string
-		if err := json.Unmarshal(v, &o); err == nil {
-			n.Offset = &o
-		} else {
-			var num int64
-			if err := json.Unmarshal(v, &num); err == nil {
-				s := strconv.FormatInt(num, 10)
-				n.Offset = &s
-			}
-		}
-	}
-	if v, ok := raw["unpacked"]; ok {
-		var u bool
-		if err := json.Unmarshal(v, &u); err == nil {
-			n.Unpacked = &u
-		}
-	}
-	if v, ok := raw["executed"]; ok {
-		_ = json.Unmarshal(v, &n.Executed)
-	}
-	if v, ok := raw["link"]; ok {
-		var l string
-		if err := json.Unmarshal(v, &l); err == nil {
-			n.Link = &l
-		}
-	}
-	if v, ok := raw["integrity"]; ok {
-		var ig asarIntegrity
-		if err := json.Unmarshal(v, &ig); err == nil {
-			n.Integrity = &ig
-		}
-	}
-	if v, ok := raw["files"]; ok {
-		var files map[string]*asarNode
-		if err := json.Unmarshal(v, &files); err != nil {
-			return err
-		}
-		n.Files = files
+	var num int64
+	if json.Unmarshal(b, &num) == nil {
+		*o = asarOffset(strconv.FormatInt(num, 10))
+		return nil
 	}
 	return nil
+}
+
+// asarNode mirrors the JSON shape of an asar header entry. Nodes are
+// heterogeneous: file nodes carry size/offset/integrity, directory nodes carry
+// "files".
+type asarNode struct {
+	Size      *int64               `json:"size"`
+	Offset    *asarOffset          `json:"offset"`
+	Unpacked  *bool                `json:"unpacked"`
+	Link      *string              `json:"link"`
+	Integrity *asarIntegrity       `json:"integrity"`
+	Files     map[string]*asarNode `json:"files"`
 }
 
 // span records where a node's size, offset and integrity members sit inside
@@ -221,7 +182,7 @@ func packedOffset(node *asarNode, rel string, payloadSize int64) (int64, error) 
 	if node.Size == nil || node.Offset == nil {
 		return 0, fmt.Errorf("asar entry is incomplete: %s", rel)
 	}
-	off, err := strconv.ParseInt(*node.Offset, 10, 64)
+	off, err := strconv.ParseInt(string(*node.Offset), 10, 64)
 	if err != nil || off < 0 || *node.Size < 0 || off > payloadSize || *node.Size > payloadSize-off {
 		return 0, fmt.Errorf("asar entry lies outside the archive: %s", rel)
 	}
@@ -314,7 +275,7 @@ func (a *Archive) FileEntries() []string {
 			if c.Offset == nil {
 				continue
 			}
-			off, err := strconv.ParseInt(*c.Offset, 10, 64)
+			off, err := strconv.ParseInt(string(*c.Offset), 10, 64)
 			if err != nil {
 				continue
 			}
@@ -443,7 +404,7 @@ func (a *Archive) writePatched(in *os.File, destPath string, patches []Patch) er
 		}
 		var data []byte
 		size := *node.Size
-		sourceOff, _ := strconv.ParseInt(*node.Offset, 10, 64)
+		sourceOff, _ := strconv.ParseInt(string(*node.Offset), 10, 64)
 		changed := false
 		if d, ok := repl[rel]; ok {
 			data = d
@@ -535,37 +496,27 @@ func (a *Archive) spliceHeader(bodies []plannedBody) ([]byte, error) {
 		edits = append(edits, edit{start: r[0], end: r[1], text: text})
 	}
 
+	replaceInt := func(r [2]int, target int64) {
+		if r[0] < 0 {
+			return
+		}
+		raw := a.rawHeader[r[0]:r[1]]
+		if cur, ok := decodeJSONInt(raw); !ok || cur != target {
+			text := strconv.FormatInt(target, 10)
+			if len(raw) > 0 && raw[0] == '"' {
+				text = strconv.Quote(text)
+			}
+			add(r, text)
+		}
+	}
+
 	for _, b := range bodies {
 		sp, ok := spans[b.rel]
 		if !ok {
 			return nil, fmt.Errorf("asar header has no span for %s", b.rel)
 		}
-
-		// Offsets are JSON strings in asar; keep that representation so the
-		// document stays the shape Electron wrote.
-		if sp.offsetV[0] >= 0 {
-			raw := a.rawHeader[sp.offsetV[0]:sp.offsetV[1]]
-			quoted := len(raw) > 0 && raw[0] == byte('"')
-			if cur, _ := decodeJSONInt(raw); cur != b.newOff {
-				text := strconv.FormatInt(b.newOff, 10)
-				if quoted {
-					text = strconv.Quote(text)
-				}
-				add(sp.offsetV, text)
-			}
-		}
-
-		if sp.sizeV[0] >= 0 {
-			raw := a.rawHeader[sp.sizeV[0]:sp.sizeV[1]]
-			quoted := len(raw) > 0 && raw[0] == byte('"')
-			if cur, _ := decodeJSONInt(raw); cur != b.newSize {
-				text := strconv.FormatInt(b.newSize, 10)
-				if quoted {
-					text = strconv.Quote(text)
-				}
-				add(sp.sizeV, text)
-			}
-		}
+		replaceInt(sp.offsetV, b.newOff)
+		replaceInt(sp.sizeV, b.newSize)
 
 		if !b.changed {
 			// Untouched content keeps the hashes Electron computed when it
@@ -619,17 +570,16 @@ func pickleWrapJSON(doc []byte) []byte {
 // decodeJSONInt reads a JSON value that is either a number or a numeric string.
 func decodeJSONInt(b []byte) (int64, bool) {
 	var n int64
-	if err := json.Unmarshal(b, &n); err == nil {
+	if json.Unmarshal(b, &n) == nil {
 		return n, true
 	}
 	var s string
-	if err := json.Unmarshal(b, &s); err == nil {
-		v, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64)
-		if err == nil {
+	if json.Unmarshal(b, &s) == nil {
+		if v, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64); err == nil {
 			return v, true
 		}
 	}
-	return 0, true
+	return 0, false
 }
 
 // indexNodes walks the raw header JSON and records, for every asar node, the
@@ -637,7 +587,7 @@ func decodeJSONInt(b []byte) (int64, bool) {
 func indexNodes(raw []byte) map[string]*span {
 	p := headerParser{b: raw, spans: map[string]*span{}}
 	p.i = skipWS(raw, 0)
-	if p.i < len(raw) && raw[p.i] == byte('{') {
+	if p.i < len(raw) && raw[p.i] == '{' {
 		p.parseObject("", false)
 	}
 	return p.spans
@@ -649,34 +599,46 @@ type headerParser struct {
 	spans map[string]*span
 }
 
+func (p *headerParser) parseJSONObject(onMember func(key string, valStart int)) {
+	p.i++ // consume '{'
+	for {
+		p.i = skipWS(p.b, p.i)
+		if p.i < len(p.b) && p.b[p.i] == '}' {
+			p.i++
+			return
+		}
+		key, next := parseString(p.b, p.i)
+		if next < 0 {
+			return
+		}
+		p.i = skipWS(p.b, next)
+		if p.i < len(p.b) && p.b[p.i] == ':' {
+			p.i++
+		}
+		p.i = skipWS(p.b, p.i)
+		onMember(key, p.i)
+		p.i = skipWS(p.b, p.i)
+		if p.i < len(p.b) && p.b[p.i] == ',' {
+			p.i++
+			continue
+		}
+		if p.i < len(p.b) && p.b[p.i] == '}' {
+			p.i++
+		}
+		return
+	}
+}
+
 // parseObject consumes an object. path identifies the asar node the object
 // represents, or "" for the synthetic root that only holds "files".
-func (p *headerParser) parseObject(path string, isNode bool) int {
+func (p *headerParser) parseObject(path string, isNode bool) {
 	var sp *span
 	if isNode {
 		sp = &span{offsetV: noSpan(), sizeV: noSpan(), integrV: noSpan()}
 		p.spans[path] = sp
 	}
-	p.i++ // consume '{'
-	for {
-		p.i = skipWS(p.b, p.i)
-		if p.i < len(p.b) && p.b[p.i] == byte('}') {
-			p.i++
-			return p.i
-		}
-		key, next := parseString(p.b, p.i)
-		if next < 0 {
-			return p.i
-		}
-		p.i = skipWS(p.b, next)
-		if p.i < len(p.b) && p.b[p.i] == byte(':') {
-			p.i++
-		}
-		p.i = skipWS(p.b, p.i)
-		start := p.i
+	p.parseJSONObject(func(key string, start int) {
 		if key == "files" {
-			// Both node objects and the synthetic root hold a files map that
-			// must be descended into.
 			p.parseFilesMap(path)
 		} else {
 			p.i = skipValue(p.b, p.i)
@@ -691,71 +653,31 @@ func (p *headerParser) parseObject(path string, isNode bool) int {
 				sp.integrV = [2]int{start, p.i}
 			}
 		}
-		p.i = skipWS(p.b, p.i)
-		if p.i < len(p.b) && p.b[p.i] == byte(',') {
-			p.i++
-			continue
-		}
-		if p.i < len(p.b) && p.b[p.i] == byte('}') {
-			p.i++
-			return p.i
-		}
-		return p.i
-	}
+	})
 }
 
 // parseFilesMap consumes the object that maps child names to nodes.
 func (p *headerParser) parseFilesMap(parentPath string) {
-	if p.i >= len(p.b) || p.b[p.i] != byte('{') {
+	if p.i >= len(p.b) || p.b[p.i] != '{' {
 		p.i = skipValue(p.b, p.i)
 		return
 	}
-	p.i++ // consume '{'
-	for {
-		p.i = skipWS(p.b, p.i)
-		if p.i < len(p.b) && p.b[p.i] == byte('}') {
-			p.i++
-			return
-		}
-		key, next := parseString(p.b, p.i)
-		if next < 0 {
-			return
-		}
+	p.parseJSONObject(func(key string, _ int) {
 		childPath := key
 		if parentPath != "" {
 			childPath = parentPath + "/" + key
 		}
-		p.i = skipWS(p.b, next)
-		if p.i < len(p.b) && p.b[p.i] == byte(':') {
-			p.i++
-		}
-		p.i = skipWS(p.b, p.i)
-		if p.i < len(p.b) && p.b[p.i] == byte('{') {
+		if p.i < len(p.b) && p.b[p.i] == '{' {
 			p.parseObject(childPath, true)
 		} else {
 			p.i = skipValue(p.b, p.i)
 		}
-		p.i = skipWS(p.b, p.i)
-		if p.i < len(p.b) && p.b[p.i] == byte(',') {
-			p.i++
-			continue
-		}
-		if p.i < len(p.b) && p.b[p.i] == byte('}') {
-			p.i++
-			return
-		}
-		return
-	}
+	})
 }
 
 func skipWS(b []byte, i int) int {
-	for i < len(b) {
-		switch b[i] {
-		case ' ', '\t', '\n', '\r':
-			i++
-		default:
-			return i
-		}
+	for i < len(b) && (b[i] == ' ' || b[i] == '\t' || b[i] == '\n' || b[i] == '\r') {
+		i++
 	}
 	return i
 }
@@ -781,7 +703,7 @@ func skipValue(b []byte, i int) int {
 					return i + 1
 				}
 			} else if b[i] == '"' {
-				_, next := parseString(b, i)
+				next := scanStringEnd(b, i)
 				if next < 0 {
 					return len(b)
 				}
@@ -792,11 +714,10 @@ func skipValue(b []byte, i int) int {
 		}
 		return len(b)
 	case '"':
-		_, next := parseString(b, i)
-		if next < 0 {
-			return len(b)
+		if next := scanStringEnd(b, i); next >= 0 {
+			return next
 		}
-		return next
+		return len(b)
 	default:
 		for i < len(b) && b[i] != ',' && b[i] != '}' && b[i] != ']' {
 			i++
@@ -805,80 +726,32 @@ func skipValue(b []byte, i int) int {
 	}
 }
 
-// parseString decodes the JSON string starting at i and returns it plus the
-// index just past the closing quote, so the bytes consumed line up with what
-// was written. Paths with non-ASCII characters survive because bytes are copied
-// verbatim apart from escapes.
-func parseString(b []byte, i int) (string, int) {
-	if i >= len(b) || b[i] != byte('"') {
-		return "", -1
+func scanStringEnd(b []byte, i int) int {
+	if i >= len(b) || b[i] != '"' {
+		return -1
 	}
-	i++
-	var sb strings.Builder
-	for i < len(b) {
-		c := b[i]
-		if c == byte('"') {
-			return sb.String(), i + 1
-		}
-		if c != byte('\\') {
-			sb.WriteByte(c)
+	for i++; i < len(b); i++ {
+		if b[i] == '\\' {
 			i++
 			continue
 		}
-		i++
-		if i >= len(b) {
-			break
+		if b[i] == '"' {
+			return i + 1
 		}
-		switch b[i] {
-		case 'n':
-			sb.WriteByte('\n')
-		case 't':
-			sb.WriteByte('\t')
-		case 'r':
-			sb.WriteByte('\r')
-		case 'b':
-			sb.WriteByte('\b')
-		case 'f':
-			sb.WriteByte('\f')
-		case '/':
-			sb.WriteByte('/')
-		case '\\':
-			sb.WriteByte('\\')
-		case '"':
-			sb.WriteByte('"')
-		case 'u':
-			if i+4 < len(b) {
-				var r rune
-				ok := true
-				for k := 1; k <= 4; k++ {
-					d := hexDigit(b[i+k])
-					if d < 0 {
-						ok = false
-						break
-					}
-					r = r<<4 | rune(d)
-				}
-				if ok {
-					sb.WriteRune(r)
-					i += 4
-				}
-			}
-		default:
-			sb.WriteByte(b[i])
-		}
-		i++
-	}
-	return sb.String(), -1
-}
-
-func hexDigit(c byte) int {
-	switch {
-	case c >= '0' && c <= '9':
-		return int(c - '0')
-	case c >= 'a' && c <= 'f':
-		return int(c-'a') + 10
-	case c >= 'A' && c <= 'F':
-		return int(c-'A') + 10
 	}
 	return -1
+}
+
+// parseString decodes the JSON string starting at i and returns it plus the
+// index just past the closing quote.
+func parseString(b []byte, i int) (string, int) {
+	end := scanStringEnd(b, i)
+	if end < 0 {
+		return "", -1
+	}
+	var out string
+	if json.Unmarshal(b[i:end], &out) != nil {
+		return "", -1
+	}
+	return out, end
 }

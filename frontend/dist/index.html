@@ -9,6 +9,8 @@
       try {
         var t = localStorage.getItem('setupTheme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.resolvedTheme = dark ? 'dark' : 'light';
       } catch (e) {}
     })();
   </script>

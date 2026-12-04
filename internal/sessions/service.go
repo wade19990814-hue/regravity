@@ -1,12 +1,9 @@
 package sessions
 
 import (
-	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
-	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -14,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	_ "modernc.org/sqlite"
+	"regravity/internal/agdata"
 )
 
 // SessionSummary describes a single local Antigravity conversation for list and search views.
@@ -71,12 +68,6 @@ type RecycleResult struct {
 	Failed      []RecycleFailure `json:"failed,omitempty"`
 }
 
-type summaryMeta struct {
-	Title        string
-	Workspace    string
-	LastActiveMs int64
-}
-
 type cachedTranscript struct {
 	Path          string
 	Size          int64
@@ -97,7 +88,7 @@ type Service struct {
 
 	mu              sync.Mutex
 	transcriptCache map[string]cachedTranscript
-	metas           map[string]summaryMeta
+	metas           map[string]agdata.ConversationSummary
 	lastMetaScan    time.Time
 	bookmarks       []Bookmark
 	bookmarksLoaded bool
@@ -105,18 +96,11 @@ type Service struct {
 
 // NewDefaultService points at ~/.gemini/antigravity and %LOCALAPPDATA%/Regravity/session-bookmarks.json.
 func NewDefaultService() (*Service, error) {
-	home, err := os.UserHomeDir()
+	dataDir, cachePath, err := agdata.DefaultPaths("session-bookmarks.json")
 	if err != nil {
 		return nil, err
 	}
-	cacheDir, err := os.UserCacheDir()
-	if err != nil {
-		return nil, err
-	}
-	return NewService(
-		filepath.Join(home, ".gemini", "antigravity"),
-		filepath.Join(cacheDir, "Regravity", "session-bookmarks.json"),
-	), nil
+	return NewService(dataDir, cachePath), nil
 }
 
 // NewService creates a Service backed by explicit directories (used in tests).
@@ -127,83 +111,27 @@ func NewService(dataDir, bookmarksPath string) *Service {
 		now:             time.Now,
 		recycleFn:       movePathsToRecycleBin,
 		transcriptCache: make(map[string]cachedTranscript),
-		metas:           make(map[string]summaryMeta),
+		metas:           make(map[string]agdata.ConversationSummary),
 	}
 }
 
-func openReadOnlySQLite(path string) (*sql.DB, error) {
-	slashed := filepath.ToSlash(path)
-	if len(slashed) >= 2 && slashed[1] == ':' {
-		slashed = "/" + slashed
+func (s *Service) refreshSummariesLocked(force bool, ttl time.Duration) {
+	if force || s.lastMetaScan.IsZero() || (ttl > 0 && time.Since(s.lastMetaScan) > ttl) {
+		s.metas = agdata.ReadConversationSummaries(filepath.Join(s.dataDir, "conversation_summaries.db"))
+		s.lastMetaScan = time.Now()
 	}
-	u := url.URL{Scheme: "file", Path: slashed}
-	dsn := u.String() + "?mode=ro&_pragma=busy_timeout(2000)"
-	return sql.Open("sqlite", dsn)
 }
 
-func readSummaries(dbPath string) map[string]summaryMeta {
-	out := make(map[string]summaryMeta)
-	if _, err := os.Stat(dbPath); err != nil {
-		return out
+func resolveSessionTitleAndTime(meta agdata.ConversationSummary, firstUser, id string, trLastMs, fsMtimeMs int64) (string, int64) {
+	title := meta.Title
+	if title == "" {
+		title = fallbackTitle(firstUser, id)
 	}
-	db, err := openReadOnlySQLite(dbPath)
-	if err != nil {
-		return out
+	lastMs := max(meta.LastActiveMs, trLastMs)
+	if lastMs == 0 {
+		lastMs = fsMtimeMs
 	}
-	defer db.Close()
-
-	rows, err := db.Query("SELECT conversation_id, title, last_modified_time, workspace_uris FROM conversation_summaries")
-	if err != nil {
-		return out
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var id, title, lastMod, workspaces sql.NullString
-		if err := rows.Scan(&id, &title, &lastMod, &workspaces); err != nil || !id.Valid || id.String == "" {
-			continue
-		}
-		out[id.String] = summaryMeta{
-			Title:        strings.TrimSpace(title.String),
-			Workspace:    decodeWorkspaceName(workspaces.String),
-			LastActiveMs: parseTimeMs(lastMod.String),
-		}
-	}
-	return out
-}
-
-func decodeWorkspaceName(raw string) string {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return ""
-	}
-	var uris []string
-	if strings.HasPrefix(raw, "[") {
-		_ = json.Unmarshal([]byte(raw), &uris)
-	} else {
-		uris = []string{raw}
-	}
-	for _, item := range uris {
-		item = strings.TrimSpace(item)
-		if item == "" {
-			continue
-		}
-		if u, err := url.Parse(item); err == nil && u.Scheme == "file" {
-			p := u.Path
-			if decoded, err := url.PathUnescape(p); err == nil {
-				p = decoded
-			}
-			p = strings.TrimRight(p, "/\\")
-			if base := filepath.Base(p); base != "" && base != "." && base != "/" {
-				return base
-			}
-		}
-		trimmed := strings.TrimRight(item, "/\\")
-		if base := filepath.Base(trimmed); base != "" && base != "." && base != "/" {
-			return base
-		}
-	}
-	return ""
+	return title, lastMs
 }
 
 func dirSize(root string) int64 {
@@ -239,25 +167,18 @@ func (s *Service) sessionArtifactPaths(id string) []string {
 }
 
 func (s *Service) sessionSizeAndMtime(id string) (sizeBytes int64, latestMs int64) {
-	brainDir := filepath.Join(s.dataDir, "brain", id)
-	if info, err := os.Stat(brainDir); err == nil && info.IsDir() {
-		sizeBytes += dirSize(brainDir)
+	for _, p := range s.sessionArtifactPaths(id) {
+		info, err := os.Stat(p)
+		if err != nil {
+			continue
+		}
+		if info.IsDir() {
+			sizeBytes += dirSize(p)
+		} else {
+			sizeBytes += info.Size()
+		}
 		if ms := info.ModTime().UnixMilli(); ms > latestMs {
 			latestMs = ms
-		}
-	}
-	for _, rel := range []string{
-		filepath.Join("conversations", id+".db"),
-		filepath.Join("conversations", id+".db-wal"),
-		filepath.Join("conversations", id+".db-shm"),
-		filepath.Join("annotations", id+".pbtxt"),
-		filepath.Join("presence", id+".lock"),
-	} {
-		if info, err := os.Stat(filepath.Join(s.dataDir, rel)); err == nil && !info.IsDir() {
-			sizeBytes += info.Size()
-			if ms := info.ModTime().UnixMilli(); ms > latestMs {
-				latestMs = ms
-			}
 		}
 	}
 	return sizeBytes, latestMs
@@ -468,10 +389,7 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if forceRefresh || s.lastMetaScan.IsZero() || time.Since(s.lastMetaScan) > 2*time.Second {
-		s.metas = readSummaries(filepath.Join(s.dataDir, "conversation_summaries.db"))
-		s.lastMetaScan = time.Now()
-	}
+	s.refreshSummariesLocked(forceRefresh, 2*time.Second)
 
 	bookmarks := s.loadBookmarksLocked()
 	bmCounts := make(map[string]int)
@@ -509,17 +427,7 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 		sizeBytes, fsMtimeMs := s.sessionSizeAndMtime(id)
 		tr, hasTr := s.getTranscriptSummaryLocked(id, forceRefresh)
 
-		title := meta.Title
-		if title == "" {
-			title = fallbackTitle(tr.FirstUserText, id)
-		}
-		lastMs := meta.LastActiveMs
-		if tr.LastActiveMs > lastMs {
-			lastMs = tr.LastActiveMs
-		}
-		if lastMs == 0 {
-			lastMs = fsMtimeMs
-		}
+		title, lastMs := resolveSessionTitleAndTime(meta, tr.FirstUserText, id, tr.LastActiveMs, fsMtimeMs)
 		ws := meta.Workspace
 		if ws != "" {
 			wsSet[ws] = struct{}{}
@@ -572,48 +480,36 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 	}
 	sort.Strings(result.Workspaces)
 
-	switch sortBy {
-	case "workspace":
-		sort.Slice(result.Sessions, func(i, j int) bool {
-			wi := strings.ToLower(result.Sessions[i].Workspace)
-			wj := strings.ToLower(result.Sessions[j].Workspace)
-			if (wi == "") != (wj == "") {
-				return wi != ""
+	sort.Slice(result.Sessions, func(i, j int) bool {
+		a, b := result.Sessions[i], result.Sessions[j]
+		switch sortBy {
+		case "workspace":
+			wa, wb := strings.ToLower(a.Workspace), strings.ToLower(b.Workspace)
+			if (wa == "") != (wb == "") {
+				return wa != ""
 			}
-			if wi != wj {
-				return wi < wj
+			if wa != wb {
+				return wa < wb
 			}
-			return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
-		})
-	case "oldest":
-		sort.Slice(result.Sessions, func(i, j int) bool {
-			if result.Sessions[i].LastActiveMs != result.Sessions[j].LastActiveMs {
-				return result.Sessions[i].LastActiveMs < result.Sessions[j].LastActiveMs
+		case "oldest":
+			if a.LastActiveMs != b.LastActiveMs {
+				return a.LastActiveMs < b.LastActiveMs
 			}
-			return result.Sessions[i].ID < result.Sessions[j].ID
-		})
-	case "size":
-		sort.Slice(result.Sessions, func(i, j int) bool {
-			if result.Sessions[i].SizeBytes != result.Sessions[j].SizeBytes {
-				return result.Sessions[i].SizeBytes > result.Sessions[j].SizeBytes
+			return a.ID < b.ID
+		case "size":
+			if a.SizeBytes != b.SizeBytes {
+				return a.SizeBytes > b.SizeBytes
 			}
-			return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
-		})
-	case "messages":
-		sort.Slice(result.Sessions, func(i, j int) bool {
-			if result.Sessions[i].MessageCount != result.Sessions[j].MessageCount {
-				return result.Sessions[i].MessageCount > result.Sessions[j].MessageCount
+		case "messages":
+			if a.MessageCount != b.MessageCount {
+				return a.MessageCount > b.MessageCount
 			}
-			return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
-		})
-	default:
-		sort.Slice(result.Sessions, func(i, j int) bool {
-			if result.Sessions[i].LastActiveMs != result.Sessions[j].LastActiveMs {
-				return result.Sessions[i].LastActiveMs > result.Sessions[j].LastActiveMs
-			}
-			return result.Sessions[i].ID < result.Sessions[j].ID
-		})
-	}
+		}
+		if a.LastActiveMs != b.LastActiveMs {
+			return a.LastActiveMs > b.LastActiveMs
+		}
+		return a.ID < b.ID
+	})
 
 	return result, nil
 }
@@ -628,10 +524,7 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if s.lastMetaScan.IsZero() {
-		s.metas = readSummaries(filepath.Join(s.dataDir, "conversation_summaries.db"))
-		s.lastMetaScan = time.Now()
-	}
+	s.refreshSummariesLocked(false, 0)
 	meta := s.metas[sessionID]
 	sizeBytes, fsMtimeMs := s.sessionSizeAndMtime(sessionID)
 
@@ -670,17 +563,7 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 		}
 	}
 
-	title := meta.Title
-	if title == "" {
-		title = fallbackTitle(firstUser, sessionID)
-	}
-	lastMs := meta.LastActiveMs
-	if trLastMs > lastMs {
-		lastMs = trLastMs
-	}
-	if lastMs == 0 {
-		lastMs = fsMtimeMs
-	}
+	title, lastMs := resolveSessionTitleAndTime(meta, firstUser, sessionID, trLastMs, fsMtimeMs)
 
 	detail := &SessionDetail{
 		ID:           sessionID,
@@ -706,6 +589,11 @@ func (s *Service) RenderMarkdown(sessionID string, includeTools bool) (string, e
 	if err != nil {
 		return "", err
 	}
+	return RenderMarkdownDetail(detail, includeTools)
+}
+
+// RenderMarkdownDetail formats an already-loaded SessionDetail into clean, portable Markdown.
+func RenderMarkdownDetail(detail *SessionDetail, includeTools bool) (string, error) {
 	if len(detail.Messages) == 0 {
 		return "", errors.New("该会话暂无可导出的对话记录。")
 	}

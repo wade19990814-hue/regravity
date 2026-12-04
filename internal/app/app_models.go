@@ -39,25 +39,35 @@ func isGoogleAccountAction(action string) bool {
 	return false
 }
 
+func (a *App) requireSelectedDir(expected string) (string, error) {
+	dir := a.currentDir()
+	if dir == "" || !strings.EqualFold(filepath.Clean(dir), filepath.Clean(expected)) {
+		return "", accountError("installation_changed", "所选安装目录已更改。", "")
+	}
+	return dir, nil
+}
+
 // SetAccountModels applies just the provider setting to the selected installation.
 func (a *App) SetAccountModels(expected string, enabled, force bool) (*core.ApplyResult, error) {
 	if !a.opMu.TryLock() {
 		return nil, errors.New("正在执行另一项操作。")
 	}
 	defer a.opMu.Unlock()
-	opts := a.operationOptions(force)
-	if opts.AppDir == "" || !strings.EqualFold(filepath.Clean(expected), filepath.Clean(opts.AppDir)) {
-		return nil, accountError("installation_changed", "所选安装目录已更改。", "")
+	dir, err := a.requireSelectedDir(expected)
+	if err != nil {
+		return nil, err
 	}
+	opts := a.operationOptions(force)
+	opts.AppDir = dir
 	opts.PreserveLanguage = true
 	opts.AccountModels = &enabled
 	return a.svc.ApplyLocale(opts)
 }
 
 func (a *App) ModelAccountAction(expected, action, value string) (map[string]any, error) {
-	dir := a.currentDir()
-	if dir == "" || !strings.EqualFold(filepath.Clean(dir), filepath.Clean(expected)) {
-		return nil, accountError("installation_changed", "所选安装目录已更改。", "")
+	dir, err := a.requireSelectedDir(expected)
+	if err != nil {
+		return nil, err
 	}
 	if isGoogleAccountAction(action) {
 		return googleAccountAction(a.ctx, dir, action, value)
@@ -72,9 +82,9 @@ func (a *App) ModelAccountAction(expected, action, value string) (map[string]any
 // GetGoogleAccountQuotas returns cached or freshly queried quota summaries for
 // saved Google accounts. Pass an empty accountID to query all saved accounts.
 func (a *App) GetGoogleAccountQuotas(expected, accountID string, forceRefresh bool) (map[string]any, error) {
-	dir := a.currentDir()
-	if dir == "" || !strings.EqualFold(filepath.Clean(dir), filepath.Clean(expected)) {
-		return nil, accountError("installation_changed", "所选安装目录已更改。", "")
+	dir, err := a.requireSelectedDir(expected)
+	if err != nil {
+		return nil, err
 	}
 	return getGoogleAccountQuotas(a.ctx, dir, accountID, forceRefresh)
 }
@@ -91,7 +101,7 @@ func providerDirectory(dir string) (string, error) {
 func modelAccountAction(ctx context.Context, dir, action, value string) (map[string]any, error) {
 	switch action {
 	case "service-save", "service-remove", "service-list", "service-model", "service-model-settings", "service-test", "service-cancel-test":
-	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-add", "google-add-copy", "google-switch", "google-remove", "google-quit", "restart":
+	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-quit", "restart":
 	default:
 		return nil, errors.New("未知的账号操作。")
 	}

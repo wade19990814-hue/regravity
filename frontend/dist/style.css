@@ -43,7 +43,7 @@
   background: var(--canvas);
 }
 
-:root[data-theme="dark"] {
+:root[data-resolved-theme="dark"] {
   color-scheme: dark;
   --canvas: #14161a;
   --sidebar: #1a1d23;
@@ -83,50 +83,6 @@
   --tier-ultra-border: rgb(192 132 252 / 50%);
   --tier-ultra-bg: linear-gradient(135deg, rgb(147 51 234 / 28%) 0%, rgb(245 158 11 / 22%) 100%);
   --tier-ultra-ink: #e9d5ff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --canvas: #14161a;
-    --sidebar: #1a1d23;
-    --surface: #20242c;
-    --surface-hover: #272c36;
-    --ink: #eef1f6;
-    --secondary: #98a2b3;
-    --line: #2e3440;
-    --line-subtle: #282d37;
-    --fill: #2a303c;
-    --fill-hover: #343c4b;
-    --accent: #2f81f7;
-    --accent-hover: #4892ff;
-    --accent-soft: rgb(47 129 247 / 16%);
-    --accent-border: rgb(47 129 247 / 48%);
-    --accent-ink: #79b8ff;
-    --ok: #34d399;
-    --ok-soft: rgb(52 211 153 / 14%);
-    --warn: #fbbf24;
-    --warn-soft: rgb(251 191 36 / 14%);
-    --danger: #f87171;
-    --danger-hover: #ef5350;
-    --danger-soft: rgb(248 113 113 / 14%);
-    --switch-track: #464e5e;
-    --group-shadow: 0 1px 2px rgb(0 0 0 / 24%);
-    --modal-shadow: 0 20px 60px rgb(0 0 0 / 55%);
-    --backdrop: rgb(0 0 0 / 52%);
-    --heatmap-0: #272d38;
-    --heatmap-1: #163252;
-    --heatmap-2: #1d4f8a;
-    --heatmap-3: #256fd4;
-    --heatmap-4: #60a5fa;
-    --usage-thinking: #34d399;
-    --tier-pro-border: rgb(96 165 250 / 42%);
-    --tier-pro-bg: rgb(47 129 247 / 18%);
-    --tier-pro-ink: #79b8ff;
-    --tier-ultra-border: rgb(192 132 252 / 50%);
-    --tier-ultra-bg: linear-gradient(135deg, rgb(147 51 234 / 28%) 0%, rgb(245 158 11 / 22%) 100%);
-    --tier-ultra-ink: #e9d5ff;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -419,7 +375,7 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   box-shadow: var(--group-shadow);
 }
 
-.card-header-line, .app-meta, .locale-header, .action-row,
+.card-header-line, .app-meta, .action-row,
 .modal-actions, .progress-box, .progress-main, .group-section-head {
   display: flex;
   align-items: center;
@@ -509,7 +465,7 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   color: var(--ink);
 }
 
-.section-hint, .section-note, .setting-detail, .pending-language {
+.section-note, .setting-detail, .pending-language {
   font-size: 12.5px;
   color: var(--secondary);
 }
@@ -837,12 +793,6 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
   flex-direction: column;
   gap: 10px;
 }
-.manager-title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
 .manager-subtitle {
   font-size: 12.5px;
   color: var(--secondary);
@@ -858,7 +808,7 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
 .manager-heading { gap: 8px; min-height: 32px; }
 .manager-heading h2 { font-size: 18px; font-weight: 650; line-height: 1.25; margin-inline-end: auto; }
 .manager-heading h2:focus { outline: none; }
-.group-action, .row-action, .manager-tabs button {
+.row-action, .manager-tabs button {
   border: 0;
   background: transparent;
   color: var(--secondary);
@@ -905,9 +855,8 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 .group-head { gap: 8px; margin: 0 2px 8px; min-height: 28px; }
 .group-head h3 { font-size: 14px; font-weight: 650; }
 .group-action-btn { margin-inline-start: auto; }
-.group-action, .row-action { padding: 4px 8px; border-radius: 6px; color: var(--accent); font-size: 12.5px; font-weight: 500; }
-.group-action { margin-inline-start: auto; }
-.group-action:hover:enabled, .row-action:hover:enabled { background: var(--accent-soft); }
+.row-action { padding: 4px 8px; border-radius: 6px; color: var(--accent); font-size: 12.5px; font-weight: 500; }
+.row-action:hover:enabled { background: var(--accent-soft); }
 
 /* Unified provider & catalog cards */
 .provider-card, .catalog-card {
@@ -1169,7 +1118,7 @@ dialog.modal-box {
 dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 .modal-box h3 { font-size: 17px; font-weight: 650; }
 .modal-box p { margin-top: 10px; }
-.modal-desc, .modal-note { color: var(--secondary); line-height: 1.6; font-size: 13.5px; }
+.modal-desc { color: var(--secondary); line-height: 1.6; font-size: 13.5px; }
 .modal-actions { justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 .modal-actions .text-link { margin-inline-end: auto; }
 
@@ -1284,13 +1233,12 @@ dialog.model-settings { width: min(720px, 94vw); }
 @media (max-height: 560px) {
   .panel-scroll { padding: 14px 20px; gap: 12px; }
   .feature-setting { padding: 8px 0; }
-  .locale-block { padding: 10px 14px; }
   .chip { min-height: 27px; padding: 3px 9px; }
   .action-row { padding: 9px 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-item, .chip, .btn, .btn-sm, .setting-switch, .setting-switch::after, .quota-meter-fill { transition: none; }
+  .nav-item, .chip, .btn, .btn-sm, .setting-switch, .setting-switch::after { transition: none; }
   .spinner { animation: none; }
 }
 
@@ -2061,18 +2009,6 @@ dialog.model-settings { width: min(720px, 94vw); }
   padding: 3px 8px;
   font-size: 12px;
 }
-.session-tools-opt {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--secondary);
-  margin-inline-end: 2px;
-  cursor: pointer;
-}
-.session-tools-opt input {
-  accent-color: var(--accent);
-}
 .session-star-btn.is-saved {
   border-color: color-mix(in srgb, var(--warn) 48%, var(--line));
   background: var(--warn-soft);
@@ -2122,31 +2058,31 @@ dialog.model-settings { width: min(720px, 94vw); }
   accent-color: var(--accent);
   margin: 0;
 }
-.session-thinking {
-  border: 1px dashed var(--line);
+.session-thinking, .session-tool-group {
   border-radius: 8px;
   background: var(--surface);
   padding: 6px 10px;
 }
-.session-thinking-summary {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--secondary);
-  cursor: pointer;
-  list-style: none;
+.session-thinking { border: 1px dashed var(--line); }
+.session-tool-group { border: 1px solid var(--line-subtle); font-size: 12px; color: var(--secondary); }
+.session-thinking-summary, .session-tool-group-summary {
   display: flex;
   align-items: center;
-  gap: 6px;
+  cursor: pointer;
+  list-style: none;
 }
-.session-thinking-summary::-webkit-details-marker { display: none; }
-.session-thinking-summary::before {
+.session-thinking-summary { font-size: 11.5px; font-weight: 600; color: var(--secondary); gap: 6px; }
+.session-tool-group-summary { gap: 8px; flex-wrap: wrap; }
+.session-thinking-summary::-webkit-details-marker,
+.session-tool-group-summary::-webkit-details-marker { display: none; }
+.session-thinking-summary::before, .session-tool-group-summary::before {
   content: "▸";
   font-size: 10px;
+  color: var(--secondary);
   transition: transform 140ms ease;
 }
-.session-thinking[open] > .session-thinking-summary::before {
-  transform: rotate(90deg);
-}
+.session-thinking[open] > .session-thinking-summary::before,
+.session-tool-group[open] > .session-tool-group-summary::before { transform: rotate(90deg); }
 .session-thinking-body {
   margin-top: 6px;
   padding-top: 6px;
@@ -2156,33 +2092,6 @@ dialog.model-settings { width: min(720px, 94vw); }
   color: var(--secondary);
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.session-tool-group {
-  border: 1px solid var(--line-subtle);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 6px 10px;
-  font-size: 12px;
-  color: var(--secondary);
-}
-.session-tool-group-summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  cursor: pointer;
-  list-style: none;
-}
-.session-tool-group-summary::-webkit-details-marker { display: none; }
-.session-tool-group-summary::before {
-  content: "▸";
-  font-size: 10px;
-  color: var(--secondary);
-  transition: transform 140ms ease;
-}
-.session-tool-group[open] > .session-tool-group-summary::before {
-  transform: rotate(90deg);
 }
 .session-tool-group-chips {
   display: inline-flex;

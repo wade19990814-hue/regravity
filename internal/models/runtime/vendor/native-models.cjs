@@ -1,5 +1,5 @@
 'use strict';
-const {providerError} = require('../diagnostics.cjs');
+const {providerError, atomicWrite} = require('../diagnostics.cjs');
 const {iconDetailsFor} = require('../model-icons.cjs');
 
 // Registers saved external connections in the language server's model catalogue.
@@ -105,8 +105,7 @@ class SlotTable {
       changed = true;
     }
     if (changed && this.file) {
-      fs.writeFileSync(this.file + '.tmp', JSON.stringify(slots), { mode: 0o600 });
-      fs.renameSync(this.file + '.tmp', this.file);
+      atomicWrite(this.file, JSON.stringify(slots), { mode: 0o600 });
     }
     this.slots = slots;
     return Object.fromEntries(ids.map(id => [id, slots[id]]));

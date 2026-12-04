@@ -392,7 +392,8 @@ function main() {
     }
 
     if (opts.includeAsar && opts.appDir) {
-        const asarPath = path.join(opts.appDir, 'resources', 'app.asar');
+        const cleanBackup = path.join(opts.appDir, 'resources', 'app.asar.clean-backup');
+        const asarPath = fs.existsSync(cleanBackup) ? cleanBackup : path.join(opts.appDir, 'resources', 'app.asar');
         if (fs.existsSync(asarPath)) {
             for (const item of extractDistScriptsFromAsar(asarPath)) assets.push(item);
         }

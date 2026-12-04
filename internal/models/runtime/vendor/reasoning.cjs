@@ -50,11 +50,4 @@ function reasoningVariants(connection) {
   ];
 }
 
-function usesOpenAIResponses(connection, request, effort) {
-  if (connection?.authType === 'siwc') return true;
-  const official = new URL(connection.baseUrl).origin === 'https://api.openai.com';
-  return official && knownEfforts(connection.model).length > 0 &&
-    (effort !== undefined || request.tools?.length > 0);
-}
-
-module.exports = { customEfforts, reasoningVariants, usesOpenAIResponses, validEffort };
+module.exports = { customEfforts, reasoningVariants, validEffort };

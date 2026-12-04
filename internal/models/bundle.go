@@ -15,9 +15,6 @@ import (
 //go:embed runtime/*.cjs runtime/vendor
 var runtimeFiles embed.FS
 
-//go:embed google-onboarding.js
-var googleOnboarding string
-
 //go:embed fast-mode.js
 var fastMode string
 
@@ -30,10 +27,6 @@ func WithComposerModelReader(source string) string {
 
 func FastPreload(locale string) string {
 	return WithComposerModelReader(strings.Replace(fastMode, "__REGRAVITY_LOCALE__", strconv.Quote(locale), 1))
-}
-
-func OnboardingPreload(translatedLabel string) string {
-	return strings.Replace(googleOnboarding, "__GOOGLE_SIGN_IN_LABEL__", strconv.Quote(translatedLabel), 1)
 }
 
 const Marker = "/* regravity:accounts-and-models */"

@@ -1,5 +1,5 @@
 'use strict';
-const {providerError, text} = require('./diagnostics.cjs');
+const {providerError, atomicWrite} = require('./diagnostics.cjs');
 
 const { app, net, safeStorage, shell, clipboard, ipcMain, BrowserWindow, dialog } = require('electron');
 const fs = require('node:fs');
@@ -17,7 +17,7 @@ const { requestOpenAI } = require('./openai-network.cjs');
 const { startBridge } = require('./bridge.cjs');
 const {customServices, testModel} = require('./custom-services.cjs');
 const { selectModels, subscriptionModel, readSelection } = require('./model-selection.cjs');
-const { deliverChatGPT, isGoogleLogin } = require('./login-links.cjs');
+const { deliverChatGPT } = require('./login-links.cjs');
 
 const installKey = createHash('sha256').update(fs.realpathSync.native(path.dirname(process.resourcesPath)).toLowerCase()).digest('hex').slice(0, 24);
 const directory = path.join(process.env.LOCALAPPDATA, 'Regravity', 'models', installKey);
@@ -44,7 +44,7 @@ function connections() {
   });
 }
 const instanceId = randomUUID();
-let google, googleMode, googleDeadline, onboarding = false, googleDelivery = '';
+let google;
 let executor = false, runningExecutor = false, customExecutor = false, runningCustomExecutor = false;
 let runningModels = [], runningGoogle, isWsl, warning = '';
 const subscriptionExecutorActive = () => executor && subscriptionEnabled() && active.length > 0;
@@ -94,8 +94,7 @@ ipcMain.handle('regravity:speed', (event, group, enabled) => {
   const model = active.find(r => groupId(r) === group).model;
   const next = new Set(fastModels);
   if (enabled) next.add(model); else next.delete(model);
-  fs.writeFileSync(speedFile + '.tmp', JSON.stringify([...next]));
-  fs.renameSync(speedFile + '.tmp', speedFile);
+  atomicWrite(speedFile, JSON.stringify([...next]));
   fastModels = next;
   notifySpeed();
   return speedOptions();
@@ -115,12 +114,6 @@ const ready = app.whenReady().then(async () => {
   if (!app.hasSingleInstanceLock()) return;
   try {
     google = googleProfiles(directory);
-    // Google account switching is temporarily disabled for account security;
-    // keep stored profile metadata intact without entering copy/onboarding mode.
-    googleMode = undefined;
-    googleDeadline = 0;
-    onboarding = false;
-    googleDelivery = '';
   } catch { warn(providerError('google_config', {params:{path:directory}})); }
   accounts = createChatGPTAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
@@ -307,7 +300,6 @@ async function view(withGoogle = true) {
   catch { chatAccountsUnavailable = true; }
   const status = saved.find(row => row.active) || {};
   const observed = withGoogle ? await readGoogleIdentity() : undefined;
-  if (observed && googleMode) { googleMode = undefined; googleDelivery = ''; onboarding = false; }
   if (runningGoogle === 'desktop') google?.rememberIdentity(observed);
   const desktopProfile = (google?.list() || []).find(p => p.id === 'desktop') || { id: 'desktop', label: 'Antigravity', active: true };
   const profiles = [{ ...desktopProfile, active: true }];
@@ -329,11 +321,10 @@ async function view(withGoogle = true) {
     canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
-    selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery };
+    selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery: '' };
 }
 function writeSelection(rows, enableExecutor, ids, disabled, enableCustomExecutor = customExecutor) {
-  fs.writeFileSync(modelsFile + '.tmp', JSON.stringify({models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]}));
-  fs.renameSync(modelsFile + '.tmp', modelsFile);
+  atomicWrite(modelsFile, JSON.stringify({models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]}));
 }
 function removeService(id) {
   const service = services.list().find(service => service.id === id);
@@ -485,18 +476,4 @@ function launch(original, wsl) {
     return original;
   }
 }
-function googleWindowArgs(url) {
-  if (!onboarding || !/^https:\/\/127\.0\.0\.1:\d+\/$/.test(url)) return [];
-  onboarding = false;
-  return ['--regravity-google-onboarding=' + new URL(url).origin];
-}
-function copyGoogleLaunch(raw) {
-  if (!isGoogleLogin(raw)) return false;
-  if (googleMode === 'copy' && Date.now() < googleDeadline) {
-    try { clipboard.writeText(raw); googleDelivery = 'copied'; }
-    catch { googleDelivery = 'failed'; }
-  } else void shell.openExternal(raw).catch(() => { googleDelivery = 'failed'; });
-  record('google-login-link-' + googleDelivery);
-  return true;
-}
-module.exports = { endpoint, launch, googleWindowArgs, copyGoogleLaunch, get googleCopyMode() { return googleMode === 'copy'; } };
+module.exports = { endpoint, launch, googleCopyMode: false };

@@ -126,7 +126,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 
 	txn := &fileTxn{}
-	if err := s.ensureCleanBackup(p, installed.patched, installed.identity, initialHash, txn, ""); err != nil {
+	if err := s.ensureCleanBackup(p, installed.patched, installed.identity, initialHash, txn); err != nil {
 		return nil, txn.failWithRollback("preparing the clean backup", err)
 	}
 	s.progress("正在准备干净备份", p.CleanBackupPath)
@@ -159,28 +159,13 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		}
 		s.progress("设置已生效，无需写回", "")
 	} else {
-		backupPath = createUniqueBackupPath(p.ResourcesDir, fmt.Sprintf("app.asar.bak-%s", formatTimestamp()))
-		if err := writeSafetyBackup(p.AsarPath, backupPath, initialHash); err != nil {
+		var err error
+		backupPath, err = s.createSafetyBackup(p, "app.asar.bak", initialHash)
+		if err != nil {
 			return nil, txn.failWithRollback("creating a safety backup", err)
 		}
-		noteBackupAccumulation(s, p.ResourcesDir)
-		s.progress("已创建安全备份", backupPath)
-
 		s.progress("正在写回 app.asar", p.AsarPath)
-
-		if err := commitStagedFile(staged, p.AsarPath, func(candidate string) error {
-			running, err := s.appRunning(p)
-			if err != nil {
-				return err
-			}
-			if running {
-				return fmt.Errorf("Antigravity restarted during this operation. Close it and re-run")
-			}
-			if err := assertArchiveUnchanged(candidate, packedHash); err != nil {
-				return err
-			}
-			return assertArchiveUnchanged(p.AsarPath, initialHash)
-		}); err != nil {
+		if err := commitStagedFile(staged, p.AsarPath, s.archiveCommitVerifier(p, packedHash, initialHash)); err != nil {
 			return nil, txn.failWithRollback("installing the patched archive", err)
 		}
 	}
@@ -434,7 +419,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 		s.progress("正在定位干净备份", p.CleanBackupPath)
 	}
 	txn := &fileTxn{}
-	if err := s.ensureCleanBackup(p, currentPatched, expectedIdentity, initialHash, txn, ""); err != nil {
+	if err := s.ensureCleanBackup(p, currentPatched, expectedIdentity, initialHash, txn); err != nil {
 		return nil, txn.failWithRollback("locating a clean English archive", err)
 	}
 	if !currentPatched {
@@ -458,28 +443,12 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 		return nil, txn.failWithRollback("checking the installed archive", err)
 	}
 
-	backupPath := createUniqueBackupPath(p.ResourcesDir,
-		fmt.Sprintf("app.asar.bak-before-restore-%s", formatTimestamp()))
-	if err := writeSafetyBackup(p.AsarPath, backupPath, initialHash); err != nil {
+	backupPath, err := s.createSafetyBackup(p, "app.asar.bak-before-restore", initialHash)
+	if err != nil {
 		return nil, txn.failWithRollback("creating a safety backup", err)
 	}
-	noteBackupAccumulation(s, p.ResourcesDir)
-	s.progress("已创建安全备份", backupPath)
-
 	s.progress("正在写回 app.asar", p.AsarPath)
-	if err := atomicReplaceFile(p.CleanBackupPath, p.AsarPath, func(candidate string) error {
-		running, err := s.appRunning(p)
-		if err != nil {
-			return err
-		}
-		if running {
-			return fmt.Errorf("Antigravity restarted during this operation. Close it and re-run")
-		}
-		if err := assertArchiveUnchanged(candidate, backupHash); err != nil {
-			return err
-		}
-		return assertArchiveUnchanged(p.AsarPath, initialHash)
-	}); err != nil {
+	if err := atomicReplaceFile(p.CleanBackupPath, p.AsarPath, s.archiveCommitVerifier(p, backupHash, initialHash)); err != nil {
 		return nil, txn.failWithRollback("restoring the clean archive", err)
 	}
 
@@ -506,17 +475,43 @@ func (s *Service) relaunch(p *paths) bool {
 	return true
 }
 
+func (s *Service) createSafetyBackup(p *paths, prefix, initialHash string) (string, error) {
+	backupPath := createUniqueBackupPath(p.ResourcesDir, fmt.Sprintf("%s-%s", prefix, formatTimestamp()))
+	if err := writeSafetyBackup(p.AsarPath, backupPath, initialHash); err != nil {
+		return "", err
+	}
+	noteBackupAccumulation(s, p.ResourcesDir)
+	s.progress("已创建安全备份", backupPath)
+	return backupPath, nil
+}
+
+func (s *Service) archiveCommitVerifier(p *paths, candidateHash, initialHash string) func(string) error {
+	return func(candidate string) error {
+		running, err := s.appRunning(p)
+		if err != nil {
+			return err
+		}
+		if running {
+			return fmt.Errorf("Antigravity restarted during this operation. Close it and re-run")
+		}
+		if err := assertArchiveUnchanged(candidate, candidateHash); err != nil {
+			return err
+		}
+		return assertArchiveUnchanged(p.AsarPath, initialHash)
+	}
+}
+
 // An unpatched installation supplies the exact archive to restore, even if a
 // different clean build declares the same version.
-func (s *Service) ensureCleanBackup(p *paths, patched bool, identity *Identity, initialHash string, txn *fileTxn, requiredHash string) error {
+func (s *Service) ensureCleanBackup(p *paths, patched bool, identity *Identity, initialHash string, txn *fileTxn) error {
 	state := inspectCleanBackup(p.CleanBackupPath, identity)
 	source := p.AsarPath
 	if patched {
-		if state == cleanBackupValid && (requiredHash == "" || assertArchiveUnchanged(p.CleanBackupPath, requiredHash) == nil) {
+		if state == cleanBackupValid {
 			return nil
 		}
 		var err error
-		source, err = findPristineArchive(p.ResourcesDir, identity, requiredHash)
+		source, err = findPristineArchive(p.ResourcesDir, identity)
 		if err != nil {
 			return err
 		}
@@ -530,9 +525,6 @@ func (s *Service) ensureCleanBackup(p *paths, patched bool, identity *Identity, 
 	}
 
 	if err := txn.replace(source, p.CleanBackupPath, func(staged string) error {
-		if requiredHash != "" {
-			return assertArchiveUnchanged(staged, requiredHash)
-		}
 		if !patched {
 			if err := assertArchiveUnchanged(staged, initialHash); err != nil {
 				return err

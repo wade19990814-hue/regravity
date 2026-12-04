@@ -6,10 +6,6 @@ export function ApplyCustomization(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['app']['App']['ApplyCustomization'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-export function ApplyLocale(arg1, arg2, arg3) {
-  return window['go']['app']['App']['ApplyLocale'](arg1, arg2, arg3);
-}
-
 export function CancelUpdate() {
   return window['go']['app']['App']['CancelUpdate']();
 }
@@ -40,10 +36,6 @@ export function GetGoogleAccountQuotas(arg1, arg2, arg3) {
 
 export function GetLocales() {
   return window['go']['app']['App']['GetLocales']();
-}
-
-export function GetLogs() {
-  return window['go']['app']['App']['GetLogs']();
 }
 
 export function GetSessionDetail(arg1) {

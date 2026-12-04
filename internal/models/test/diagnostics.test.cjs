@@ -32,7 +32,7 @@ test('every provider message has text and the same named parameters in every set
     }
   }
   const folder = 'C:/User/{path}/$1';
-  assert.ok(diagnostics.format('ar', {key:'google_fallback', params:{path:folder}}).includes(folder));
+  assert.ok(diagnostics.format('ar', {key:'google_config', params:{path:folder}}).includes(folder));
 });
 
 test('chat uses the installed language and retains the subscription error code', async t => {

@@ -61,7 +61,7 @@ func (a *App) ExportSessionMarkdown(sessionID string, includeTools bool, dialogT
 	if err != nil {
 		return "", err
 	}
-	md, err := svc.RenderMarkdown(sessionID, includeTools)
+	md, err := sessions.RenderMarkdownDetail(detail, includeTools)
 	if err != nil {
 		return "", err
 	}

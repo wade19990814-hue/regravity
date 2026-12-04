@@ -1,9 +1,9 @@
 'use strict';
-const {providerError} = require('./diagnostics.cjs');
+const {providerError, atomicWrite} = require('./diagnostics.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomBytes, randomUUID } = require('node:crypto');
+const { randomBytes } = require('node:crypto');
 
 // Profile IDs select the native Google credential store. Antigravity owns the
 // workspace paths for every account.
@@ -20,9 +20,7 @@ function googleProfiles(directory) {
   }
   function save(data) {
     delete data.themeFrom; // An earlier version kept a separate theme per profile.
-    const tmp = file + '.' + randomUUID() + '.tmp';
-    try { fs.writeFileSync(tmp, JSON.stringify(data), { flag: 'wx' }); fs.renameSync(tmp, file); }
-    finally { fs.rmSync(tmp, { force: true }); }
+    atomicWrite(file, JSON.stringify(data));
   }
   function list() {
     const { active, entries, identities } = read();

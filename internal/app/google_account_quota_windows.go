@@ -4,8 +4,8 @@ package app
 
 import (
 	"bytes"
+	"cmp"
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -130,12 +130,8 @@ func getGoogleAccountQuotas(ctx context.Context, appDir, targetID string, forceR
 	// Best-effort read of currently active native credentials so the active
 	// account always gets the freshest token Antigravity has written.
 	var liveSnap googleSnapshot
-	if home, herr := os.UserHomeDir(); herr == nil {
-		store := googleNativeStore{
-			target:   nativeGoogleTarget,
-			fallback: filepath.Join(home, ".gemini", "jetski-standalone-oauth-token"),
-		}
-		if snap, serr := store.read(); serr == nil {
+	if store, serr := defaultGoogleNativeStore(); serr == nil {
+		if snap, rerr := store.read(); rerr == nil {
 			liveSnap = snap
 		}
 	}
@@ -243,22 +239,14 @@ func loadSavedGoogleAccounts(vault string) []savedGoogleEntry {
 }
 
 func extractGoogleTokenDetails(blob []byte, email string) (googleNativeToken, string, error) {
-	tok, err := readGoogleToken(blob, email)
-	if err != nil {
-		return tok, "", err
-	}
-	var wrapper struct {
-		ID string `json:"id_token"`
-	}
-	_ = json.Unmarshal(blob, &wrapper)
-	return tok, wrapper.ID, nil
+	return readGoogleTokenDetails(blob, email)
 }
 
 func preferNewerLiveToken(saved googleNativeToken, savedID string, liveBlob []byte, email string) (googleNativeToken, string) {
 	if len(liveBlob) == 0 {
 		return saved, savedID
 	}
-	liveTok, liveID, err := extractGoogleTokenDetails(liveBlob, email)
+	liveTok, liveID, err := readGoogleTokenDetails(liveBlob, email)
 	if err != nil || liveTok.Refresh != saved.Refresh || !liveTok.Expiry.After(saved.Expiry) {
 		return saved, savedID
 	}
@@ -269,18 +257,8 @@ func preferNewerLiveToken(saved googleNativeToken, savedID string, liveBlob []by
 }
 
 func extractAudienceFromIDToken(idToken string) string {
-	pieces := strings.Split(idToken, ".")
-	if len(pieces) != 3 {
-		return ""
-	}
-	data, err := base64.RawURLEncoding.DecodeString(pieces[1])
+	claims, err := decodeGoogleJWTClaims(idToken)
 	if err != nil {
-		return ""
-	}
-	var claims struct {
-		Aud string `json:"aud"`
-	}
-	if json.Unmarshal(data, &claims) != nil {
 		return ""
 	}
 	return strings.TrimSpace(claims.Aud)
@@ -605,6 +583,27 @@ func queryCloudCodeQuotaAt(ctx context.Context, client *http.Client, dailyBase, 
 	}, http.StatusOK, nil
 }
 
+func postCloudCodeJSON(ctx context.Context, client *http.Client, endpoint, accessToken, userAgent string, payload any) ([]byte, int, error) {
+	encoded, _ := json.Marshal(payload)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(encoded))
+	if err != nil {
+		return nil, 0, err
+	}
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", userAgent)
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, 0, errors.New("network_error")
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
+	if resp.StatusCode != http.StatusOK {
+		return nil, resp.StatusCode, fmt.Errorf("quota_http_%d", resp.StatusCode)
+	}
+	return body, http.StatusOK, nil
+}
+
 func fetchCloudCodeProjectMeta(ctx context.Context, client *http.Client, baseURL, accessToken string) (cloudCodeProjectMeta, int, error) {
 	payload := map[string]any{
 		"metadata": map[string]any{
@@ -616,30 +615,18 @@ func fetchCloudCodeProjectMeta(ctx context.Context, client *http.Client, baseURL
 			"pluginType":    "GEMINI",
 		},
 	}
-	encoded, _ := json.Marshal(payload)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(baseURL, "/")+"/v1internal:loadCodeAssist", bytes.NewReader(encoded))
+	body, status, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:loadCodeAssist", accessToken,
+		"antigravity/2.37.0 windows/amd64 google-api-nodejs-client/10.3.0", payload)
 	if err != nil {
-		return cloudCodeProjectMeta{}, 0, err
+		return cloudCodeProjectMeta{}, status, err
 	}
-	req.Header.Set("Authorization", "Bearer "+accessToken)
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "antigravity/2.37.0 windows/amd64 google-api-nodejs-client/10.3.0")
-	resp, err := client.Do(req)
-	if err != nil {
-		return cloudCodeProjectMeta{}, 0, errors.New("network_error")
-	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
-	if resp.StatusCode != http.StatusOK {
-		return cloudCodeProjectMeta{}, resp.StatusCode, fmt.Errorf("quota_http_%d", resp.StatusCode)
-	}
-	return parseLoadCodeAssistResponse(body), http.StatusOK, nil
+	return parseLoadCodeAssistResponse(body), status, nil
 }
 
 func parseLoadCodeAssistResponse(body []byte) cloudCodeProjectMeta {
 	var raw struct {
-		Project     any `json:"cloudaicompanionProject"`
-		PaidTier    *struct {
+		Project  any `json:"cloudaicompanionProject"`
+		PaidTier *struct {
 			ID   string `json:"id"`
 			Name string `json:"name"`
 		} `json:"paidTier"`
@@ -654,38 +641,26 @@ func parseLoadCodeAssistResponse(body []byte) cloudCodeProjectMeta {
 		return cloudCodeProjectMeta{}
 	}
 	var out cloudCodeProjectMeta
+	var proj string
 	switch v := raw.Project.(type) {
 	case string:
-		p := strings.TrimSpace(v)
-		if p != "" && p != "aicode-consumers" {
-			out.projectID = p
-		}
+		proj = strings.TrimSpace(v)
 	case map[string]any:
 		if id, ok := v["id"].(string); ok {
-			p := strings.TrimSpace(id)
-			if p != "" && p != "aicode-consumers" {
-				out.projectID = p
-			}
+			proj = strings.TrimSpace(id)
 		}
 	}
+	if proj != "" && proj != "aicode-consumers" {
+		out.projectID = proj
+	}
 	if raw.PaidTier != nil {
-		if strings.TrimSpace(raw.PaidTier.ID) != "" {
-			out.tier = strings.TrimSpace(raw.PaidTier.ID)
-		} else if strings.TrimSpace(raw.PaidTier.Name) != "" {
-			out.tier = strings.TrimSpace(raw.PaidTier.Name)
-		}
+		out.tier = cmp.Or(strings.TrimSpace(raw.PaidTier.ID), strings.TrimSpace(raw.PaidTier.Name))
 	}
 	if raw.CurrentTier != nil {
 		if out.tier == "" {
-			if strings.TrimSpace(raw.CurrentTier.ID) != "" {
-				out.tier = strings.TrimSpace(raw.CurrentTier.ID)
-			} else if strings.TrimSpace(raw.CurrentTier.Name) != "" {
-				out.tier = strings.TrimSpace(raw.CurrentTier.Name)
-			}
+			out.tier = cmp.Or(strings.TrimSpace(raw.CurrentTier.ID), strings.TrimSpace(raw.CurrentTier.Name))
 		}
-		if raw.CurrentTier.GcpManaged || raw.CurrentTier.UserProj {
-			out.isGcpTos = true
-		}
+		out.isGcpTos = raw.CurrentTier.GcpManaged || raw.CurrentTier.UserProj
 	}
 	return out
 }
@@ -712,24 +687,12 @@ func fetchCloudCodeQuotaSummary(ctx context.Context, client *http.Client, baseUR
 	if projectID != "" {
 		payload["project"] = projectID
 	}
-	encoded, _ := json.Marshal(payload)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(baseURL, "/")+"/v1internal:retrieveUserQuotaSummary", bytes.NewReader(encoded))
+	body, status, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:retrieveUserQuotaSummary", accessToken,
+		"antigravity/2.37.0 (aidev_client; os_type=windows; arch=amd64; cl=1003475615)", payload)
 	if err != nil {
-		return nil, 0, err
+		return nil, status, err
 	}
-	req.Header.Set("Authorization", "Bearer "+accessToken)
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "antigravity/2.37.0 (aidev_client; os_type=windows; arch=amd64; cl=1003475615)")
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, 0, errors.New("network_error")
-	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
-	if resp.StatusCode != http.StatusOK {
-		return nil, resp.StatusCode, fmt.Errorf("quota_http_%d", resp.StatusCode)
-	}
-	return parseQuotaSummaryResponse(body), http.StatusOK, nil
+	return parseQuotaSummaryResponse(body), status, nil
 }
 
 func parseQuotaSummaryResponse(body []byte) []GoogleQuotaWindow {
@@ -800,20 +763,7 @@ func isRetiredArgonBucket(id string) bool {
 }
 
 func canonicalizeQuotaBucket(lowerID, period, groupName string) (canonicalID, modelName string) {
-	switch lowerID {
-	case "gemini-5h", "gemini:5h":
-		return "gemini:5h", "Gemini"
-	case "gemini-weekly", "gemini:weekly":
-		return "gemini:weekly", "Gemini"
-	case "3p-5h", "claude:5h":
-		return "claude:5h", "Claude"
-	case "3p-weekly", "claude:weekly":
-		return "claude:weekly", "Claude"
-	case "gemini-carbon-wtu-weekly", "carbon:weekly":
-		return "carbon:weekly", "Gemini 4 Carbon"
-	}
-	key := strings.TrimSuffix(lowerID, period)
-	key = strings.TrimRight(key, ":-")
+	key := strings.TrimRight(strings.TrimSuffix(lowerID, period), ":-")
 	switch key {
 	case "3p", "claude":
 		modelName = "Claude"

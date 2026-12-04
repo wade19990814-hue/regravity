@@ -42,9 +42,8 @@
         return saved ?? 'auto';
     });
 
-    function readFields(bytes) {
-        const fields = new Map();
-        if (!(bytes instanceof Uint8Array)) return fields;
+    function walkProtobuf(bytes, onField) {
+        if (!(bytes instanceof Uint8Array)) return;
         let offset = 0;
         function varint() {
             let value = 0;
@@ -55,61 +54,48 @@
                 if (byte < 128) return value;
                 scale *= 128;
             }
-            throw new Error('Invalid generation metadata varint');
+            throw new Error('Invalid metadata varint');
         }
         while (offset < bytes.length) {
             const key = varint();
             const field = Math.floor(key / 8);
-            if (!Number.isSafeInteger(key) || field === 0) throw new Error('Invalid generation metadata field');
+            if (!Number.isSafeInteger(key) || field === 0) throw new Error('Invalid metadata field');
             const wire = key % 8;
             if (wire === 0) {
-                const value = varint();
-                if (Number.isSafeInteger(value)) fields.set(field, value);
+                onField(field, 0, varint());
                 continue;
             }
             const length = wire === 2 ? varint() : wire === 1 ? 8 : wire === 5 ? 4 : -1;
             const end = offset + length;
-            if (length < 0 || end > bytes.length) throw new Error('Invalid generation metadata length');
-            if (wire === 2) fields.set(field, bytes.subarray(offset, end));
+            if (length < 0 || end > bytes.length) throw new Error('Invalid metadata length');
+            if (wire === 2) onField(field, 2, bytes.subarray(offset, end));
             offset = end;
         }
+    }
+
+    function readFields(bytes) {
+        const fields = new Map();
+        walkProtobuf(bytes, (field, wire, value) => {
+            if (wire === 2 || Number.isSafeInteger(value)) fields.set(field, value);
+        });
         return fields;
     }
 
     function readRepeatedField(bytes, targetField) {
         const values = [];
-        if (!(bytes instanceof Uint8Array)) return values;
-        let offset = 0;
-        function varint() {
-            let value = 0;
-            let scale = 1;
-            for (let i = 0; i < 10 && offset < bytes.length; i++) {
-                const byte = bytes[offset++];
-                value += (byte & 127) * scale;
-                if (byte < 128) return value;
-                scale *= 128;
-            }
-            throw new Error('Invalid repeated metadata varint');
-        }
-        while (offset < bytes.length) {
-            const key = varint();
-            const field = Math.floor(key / 8);
-            if (!Number.isSafeInteger(key) || field === 0) throw new Error('Invalid repeated metadata field');
-            const wire = key % 8;
-            if (wire === 0) {
-                varint();
-                continue;
-            }
-            const length = wire === 2 ? varint() : wire === 1 ? 8 : wire === 5 ? 4 : -1;
-            const end = offset + length;
-            if (length < 0 || end > bytes.length) throw new Error('Invalid repeated metadata length');
-            if (wire === 2 && field === targetField) values.push(bytes.subarray(offset, end));
-            offset = end;
-        }
+        walkProtobuf(bytes, (field, wire, value) => {
+            if (wire === 2 && field === targetField) values.push(value);
+        });
         return values;
     }
 
     const utf8Decoder = new TextDecoder();
+
+    function finishBreakdown(system, conversation, items) {
+        if (system <= 0 && conversation <= 0) return null;
+        items.sort((a, b) => b.tokens - a.tokens);
+        return { system, conversation, items };
+    }
 
     function decodeContextBreakdown(bytes) {
         if (!(bytes instanceof Uint8Array) || !bytes.length) return null;
@@ -134,9 +120,7 @@
                     conversation += tokens;
                 }
             }
-            if (system <= 0 && conversation <= 0) return null;
-            items.sort((a, b) => b.tokens - a.tokens);
-            return { system, conversation, items };
+            return finishBreakdown(system, conversation, items);
         } catch {
             return null;
         }
@@ -159,9 +143,7 @@
                 if (name) items.push({ name, tokens });
             }
         }
-        if (system <= 0 && conversation <= 0) return null;
-        items.sort((a, b) => b.tokens - a.tokens);
-        return { system, conversation, items };
+        return finishBreakdown(system, conversation, items);
     }
 
     function protobufSeconds(bytes) {

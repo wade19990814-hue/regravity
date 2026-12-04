@@ -1,6 +1,6 @@
 'use strict';
 
-const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError } = require('./provider-wire.cjs');
+const { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError, validateRequest, sseHeaders, parseToolArgs } = require('./provider-wire.cjs');
 
 const { OPENAI_API_BASE_URL, chatGPTRequestError } = require('./siwc.cjs');
 
@@ -114,9 +114,6 @@ function inputFor(request) {
 // prompt cache and only the named tools may be called, as OpenAI recommends for caching.
 function toolFields(request, allowedTools) {
   const calling = request.toolConfig?.functionCallingConfig;
-  if (calling?.mode && !['AUTO', 'ANY', 'NONE'].includes(calling.mode)) {
-    throw new Error(`Unsupported tool calling mode: ${calling.mode}`);
-  }
   const tools = toolsFor(request).map(({ function: fn }) => ({ type: 'function', ...fn, strict: false }));
   let callable = allowedTools ?? tools.map(tool => tool.name);
   if (calling?.allowedFunctionNames?.length) {
@@ -141,11 +138,7 @@ function toolFields(request, allowedTools) {
 // `cache` carries the prompt-cache key, the callable tools when `request.tools` is a stable
 // superset, and a system-instruction update to append after the history.
 function requestFor(connection, request, effort, cache = {}) {
-  if (!connection?.model) throw new Error('A model name is required');
-  if (request.generationConfig?.responseMimeType &&
-      request.generationConfig.responseMimeType !== 'text/plain') {
-    throw new Error('The selected provider does not support this response format');
-  }
+  validateRequest(connection, request);
   const input = inputFor(request);
   if (cache.systemUpdate) input.push({ role: 'developer', content: cache.systemUpdate });
   const tools = toolFields(request, cache.allowedTools);
@@ -195,11 +188,7 @@ function toolParts(output) {
     }
     if (item.type !== 'function_call') throw new Error(`Unsupported OpenAI output item: ${item.type}`);
     if (!item.call_id || !item.name) throw new Error('OpenAI returned an incomplete function call');
-    const args = JSON.parse(item.arguments || '{}');
-    if (!args || Array.isArray(args) || typeof args !== 'object') {
-      throw new Error(`OpenAI returned non-object arguments for tool ${item.name}`);
-    }
-    const part = { functionCall: { id: item.call_id, name: item.name, args } };
+    const part = { functionCall: { id: item.call_id, name: item.name, args: parseToolArgs(item.name, item.arguments, 'OpenAI') } };
     part.thoughtSignature = signatureFor(item, prefix);
     prefix = [];
     parts.push(part);
@@ -232,9 +221,7 @@ async function generateResponses({ connection, request, signal, onChunk, reasoni
   const usesSubscription = connection?.authType === 'siwc';
   const url = (usesSubscription ? OPENAI_API_BASE_URL : normalizeBaseUrl(connection?.baseUrl)) + '/responses';
   const payload = requestFor(connection, request, reasoningEffort, cache);
-  const headers = { 'content-type': 'application/json', accept: 'text/event-stream' };
-  if (connection.apiKey) headers.authorization = `Bearer ${connection.apiKey}`;
-  if (usesSubscription && cache?.session) headers['session-id'] = cache.session;
+  const headers = sseHeaders(connection.apiKey, usesSubscription && cache?.session ? { 'session-id': cache.session } : undefined);
   const response = await send(url, {
     method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error',
   });

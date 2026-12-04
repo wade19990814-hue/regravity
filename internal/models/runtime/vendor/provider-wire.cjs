@@ -204,4 +204,34 @@ function responseChunk(parts, finishReason) {
   return { candidates: [candidate] };
 }
 
-module.exports = { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError };
+function validateRequest(connection, request) {
+  if (!connection?.model || typeof connection.model !== 'string') throw new Error('A model name is required');
+  if (request.generationConfig?.responseMimeType && request.generationConfig.responseMimeType !== 'text/plain') {
+    throw new Error('The selected provider does not support this response format');
+  }
+  const mode = request.toolConfig?.functionCallingConfig?.mode;
+  if (mode && !['AUTO', 'ANY', 'NONE'].includes(mode)) {
+    throw new Error(`Unsupported tool calling mode: ${mode}`);
+  }
+}
+
+function sseHeaders(apiKey, extra) {
+  const headers = { 'content-type': 'application/json', accept: 'text/event-stream', ...extra };
+  if (apiKey) headers.authorization = `Bearer ${apiKey}`;
+  return headers;
+}
+
+function parseToolArgs(name, raw, prefix = 'The model') {
+  let args;
+  try {
+    args = JSON.parse(raw || '{}');
+  } catch {
+    throw new Error(`${prefix} returned invalid arguments for tool ${name}`);
+  }
+  if (!args || Array.isArray(args) || typeof args !== 'object') {
+    throw new Error(`${prefix} returned non-object arguments for tool ${name}`);
+  }
+  return args;
+}
+
+module.exports = { normalizeBaseUrl, messagesFor, toolsFor, sseData, responseChunk, usageMetadata, httpError, validateRequest, sseHeaders, parseToolArgs };

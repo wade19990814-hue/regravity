@@ -1,5 +1,5 @@
 'use strict';
-const {providerError} = require('./diagnostics.cjs');
+const {providerError, readBody} = require('./diagnostics.cjs');
 
 const http = require('node:http');
 const { execFile } = require('node:child_process');
@@ -18,17 +18,6 @@ const generation = '/v1internal:streamGenerateContent';
 const nativeGet = /^\/v1internal(?:\/(?:agentPlugins(?:\/[\w-]+)?|buildWithGooglePlugins|cascadeNuxes|webDocsOptions|health)|:(?:getCodeAssistGlobalUserSetting|listAgents|listCloudAICompanionProjects|listInstances|listRemoteRepositories|marketplaces))$/;
 const drop = new Set(['host', 'connection', 'transfer-encoding', 'content-length',
   'accept-encoding', 'proxy-authorization', 'proxy-connection', 'keep-alive', 'upgrade', 'te', 'trailer']);
-
-async function bodyBytes(request) {
-  let size = 0;
-  const chunks = [];
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > 64 * 1024 * 1024) throw new Error('Request exceeds 64 MiB');
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
-}
 
 // Match the client end of this accepted connection against the Windows TCP
 // owner table. Keep the decision only for that socket and that child process.
@@ -67,7 +56,7 @@ async function startBridge({ official, connections, slots, generate, send, recor
         return;
       }
       let nativeModel;
-      let body = await bodyBytes(req);
+      let body = await readBody(req, 64 * 1024 * 1024, 'Request exceeds 64 MiB');
       if (pathname === generation) {
         const envelope = JSON.parse(body);
         const model = envelope.model ?? envelope.request?.model;

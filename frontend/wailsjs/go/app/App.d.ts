@@ -7,8 +7,6 @@ import {usage} from '../models';
 
 export function ApplyCustomization(arg1:string,arg2:boolean,arg3:boolean,arg4:boolean,arg5:boolean,arg6:boolean):Promise<core.ApplyResult>;
 
-export function ApplyLocale(arg1:string,arg2:boolean,arg3:boolean):Promise<core.ApplyResult>;
-
 export function CancelUpdate():Promise<void>;
 
 export function CheckForUpdate(arg1:boolean):Promise<app.UpdateCheckResult>;
@@ -24,8 +22,6 @@ export function GetDiagnostics():Promise<string>;
 export function GetGoogleAccountQuotas(arg1:string,arg2:string,arg3:boolean):Promise<Record<string, any>>;
 
 export function GetLocales():Promise<Array<core.LocaleInfo>>;
-
-export function GetLogs():Promise<Array<string>>;
 
 export function GetSessionDetail(arg1:string):Promise<sessions.SessionDetail>;
 

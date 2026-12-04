@@ -1,5 +1,5 @@
 'use strict';
-const {providerError} = require('../diagnostics.cjs');
+const {providerError, atomicWrite} = require('../diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -48,12 +48,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
     }
   }
   function writeIndex(index) {
-    fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-    const temp = `${indexFile}.${crypto.randomUUID()}.tmp`;
-    try {
-      fs.writeFileSync(temp, JSON.stringify(index), { flag: 'wx', mode: 0o600 });
-      fs.renameSync(temp, indexFile);
-    } finally { fs.rmSync(temp, { force: true }); }
+    atomicWrite(indexFile, JSON.stringify(index), { mode: 0o600, mkdir: 0o700 });
   }
   function requireAccount(index, id) {
     if (!index.ids.includes(id)) throw providerError('account_removed');

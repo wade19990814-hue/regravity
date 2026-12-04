@@ -95,14 +95,14 @@ func googleAccountAction(ctx context.Context, dir, action, id string) (map[strin
 		return nil, accountError("busy", "Another account operation is running.", "")
 	}
 	defer unlock()
-	home, err := os.UserHomeDir()
+	store, err := defaultGoogleNativeStore()
 	if err != nil {
 		return nil, err
 	}
 	err = core.WithGoogleAccountSwitch(dir, func(appDir string, running func() (bool, error), launch func() error) error {
 		p := googleAccountSwitch{
 			appDir: appDir, vault: vault, credentialEmail: googleCredentialEmail,
-			store: googleNativeStore{target: nativeGoogleTarget, fallback: filepath.Join(home, ".gemini", "jetski-standalone-oauth-token")},
+			store: store,
 			process: googleAccountProcess{running: running, stop: func() error { return requestGoogleAccountShutdown(ctx, appDir, running) }, launch: launch,
 				identity: func(ctx context.Context) (string, string, error) {
 					return readLocalGoogleIdentity(ctx, appDir)
@@ -188,19 +188,9 @@ func addGoogleAccountStatus(dir string, state map[string]any) {
 	}
 	rows, _ := state["google"].([]any)
 	saved := make([]map[string]any, 0)
-	entries, _ := os.ReadDir(vault)
-	for _, entry := range entries {
-		id, prefix := strings.CutPrefix(entry.Name(), "account-")
-		id, suffix := strings.CutSuffix(id, ".dpapi")
-		if entry.IsDir() || !prefix || !suffix || !googleAccountID.MatchString(id) {
-			continue
-		}
-		var account googleSavedAccount
-		if readProtectedGoogle(filepath.Join(vault, entry.Name()), &account) != nil || account.Email == "" || savedGoogleID(account.Email) != id {
-			continue
-		}
-		saved = append(saved, map[string]any{"id": id, "saved": true,
-			"identity": map[string]string{"email": account.Email}, "active": strings.EqualFold(activeEmail, account.Email)})
+	for _, entry := range loadSavedGoogleAccounts(vault) {
+		saved = append(saved, map[string]any{"id": entry.id, "saved": true,
+			"identity": map[string]string{"email": entry.account.Email}, "active": strings.EqualFold(activeEmail, entry.account.Email)})
 	}
 	sort.Slice(saved, func(i, j int) bool {
 		leftActive := saved[i]["active"] == true
@@ -291,6 +281,10 @@ func (p googleAccountSwitch) journalPath() string {
 	return filepath.Join(p.vault, "switch.dpapi")
 }
 
+func (p googleAccountSwitch) accountPath(id string) string {
+	return filepath.Join(p.vault, "account-"+id+".dpapi")
+}
+
 func (p googleAccountSwitch) run(ctx context.Context, action, label string) error {
 	var journal googleSwitchJournal
 	err := readProtectedGoogle(p.journalPath(), &journal)
@@ -298,7 +292,7 @@ func (p googleAccountSwitch) run(ctx context.Context, action, label string) erro
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("reading pending switch: %w", err)
 	}
-	account := filepath.Join(p.vault, "account-"+label+".dpapi")
+	account := p.accountPath(label)
 	switch action {
 	case "google-resume", "google-rollback", "google-abandon":
 		if !pending || !strings.EqualFold(journal.AppDir, p.appDir) {
@@ -308,20 +302,17 @@ func (p googleAccountSwitch) run(ctx context.Context, action, label string) erro
 			if journal.Restoring {
 				return errors.New("the previous login is being restored; use rollback")
 			}
-			if journal.Adding {
-				if journal.AwaitingExit {
-					return p.finishAddAfterExit(ctx, journal)
-				}
-				if journal.Applied {
-					return p.resumeAdd(ctx, journal)
-				}
-				return errors.New("the operation was interrupted; use rollback")
-			}
 			if journal.AwaitingExit {
 				return p.finishAfterExit(ctx, journal)
 			}
 			if !journal.Applied {
+				if journal.Adding {
+					return errors.New("the operation was interrupted; use rollback")
+				}
 				return errors.New("the write was interrupted; use rollback")
+			}
+			if journal.Adding {
+				return p.resumeAdd(ctx, journal)
 			}
 			return p.resume(ctx, journal)
 		}
@@ -377,8 +368,7 @@ func (p googleAccountSwitch) run(ctx context.Context, action, label string) erro
 }
 
 func (p googleAccountSwitch) saveAccount(account googleSavedAccount) error {
-	path := filepath.Join(p.vault, "account-"+savedGoogleID(account.Email)+".dpapi")
-	return saveProtectedGoogle(path, account)
+	return saveProtectedGoogle(p.accountPath(savedGoogleID(account.Email)), account)
 }
 
 func (p googleAccountSwitch) capture(ctx context.Context) (string, googleSavedAccount, error) {
@@ -427,8 +417,7 @@ func (p googleAccountSwitch) capture(ctx context.Context) (string, googleSavedAc
 
 func (p googleAccountSwitch) hasVerifiedAuthorization(email string, current googleSnapshot) bool {
 	var saved googleSavedAccount
-	path := filepath.Join(p.vault, "account-"+savedGoogleID(email)+".dpapi")
-	return readProtectedGoogle(path, &saved) == nil && saved.IdentityVerified && strings.EqualFold(saved.Email, email) &&
+	return readProtectedGoogle(p.accountPath(savedGoogleID(email)), &saved) == nil && saved.IdentityVerified && strings.EqualFold(saved.Email, email) &&
 		sameGoogleAuthorization(current.active(), saved.Credentials.active(), email)
 }
 
@@ -470,65 +459,7 @@ func (p googleAccountSwitch) startAdd(ctx context.Context) error {
 	if err := saveProtectedGoogle(p.journalPath(), journal); err != nil {
 		return fmt.Errorf("saving rollback data: %w", err)
 	}
-	return p.finishAddAfterExit(ctx, journal)
-}
-
-func (p googleAccountSwitch) finishAddAfterExit(ctx context.Context, journal googleSwitchJournal) error {
-	current := journal.Previous
-	if err := p.process.stop(); err != nil {
-		return err
-	}
-	afterExit, err := p.store.read()
-	if err != nil {
-		return errors.Join(err, p.process.launch())
-	}
-	if !sameSnapshot(afterExit, current.Credentials) {
-		if !sameGoogleAuthorization(afterExit.active(), current.Credentials.active(), current.Email) ||
-			afterExit.validate(current.Email) != nil {
-			return errors.Join(errors.New("native credentials changed during shutdown; add canceled"),
-				os.Remove(p.journalPath()), p.process.launch())
-		}
-		current.Credentials = afterExit
-		journal.Previous = current
-		if err := p.saveAccount(current); err != nil {
-			return errors.Join(err, p.process.launch())
-		}
-	}
-	journal.AwaitingExit = false
-	if err := saveProtectedGoogle(p.journalPath(), journal); err != nil {
-		return errors.Join(fmt.Errorf("saving rollback data: %w", err), p.process.launch())
-	}
-	if err := p.clearNative(); err != nil {
-		if restoreErr := p.rollback(journal); restoreErr != nil {
-			return errors.Join(fmt.Errorf("clearing native credentials: %w", err), fmt.Errorf("rollback is pending: %w", restoreErr))
-		}
-		return errors.Join(fmt.Errorf("clearing native credentials failed; previous credentials restored: %w", err), p.finishRollback())
-	}
-	journal.Applied = true
-	if err := saveProtectedGoogle(p.journalPath(), journal); err != nil {
-		if restoreErr := p.rollback(journal); restoreErr != nil {
-			return errors.Join(fmt.Errorf("saving rollback data: %w", err), fmt.Errorf("rollback is pending: %w", restoreErr))
-		}
-		return errors.Join(fmt.Errorf("saving rollback data failed; previous credentials restored: %w", err), p.finishRollback())
-	}
-	return p.resumeAdd(ctx, journal)
-}
-
-func (p googleAccountSwitch) clearNative() error {
-	if err := p.store.deleteSystem(); err != nil {
-		return err
-	}
-	if err := p.store.writeFallback(nil); err != nil {
-		return err
-	}
-	actual, err := p.store.read()
-	if err != nil {
-		return err
-	}
-	if actual.System != nil || actual.Fallback != nil {
-		return errors.New("native credentials could not be cleared")
-	}
-	return nil
+	return p.finishAfterExit(ctx, journal)
 }
 
 func (p googleAccountSwitch) resumeAdd(ctx context.Context, journal googleSwitchJournal) error {
@@ -626,17 +557,21 @@ func (p googleAccountSwitch) finishAfterExit(ctx context.Context, journal google
 	if err != nil {
 		return errors.Join(err, p.process.launch())
 	}
+	cancelOp := "switch"
+	if journal.Adding {
+		cancelOp = "add"
+	}
 	if !sameSnapshot(afterExit, current.Credentials) {
 		if current.Email == "" {
 			if afterExit.System != nil || afterExit.Fallback != nil {
-				return errors.Join(errors.New("native credentials changed during shutdown; switch canceled"),
+				return errors.Join(fmt.Errorf("native credentials changed during shutdown; %s canceled", cancelOp),
 					os.Remove(p.journalPath()), p.process.launch())
 			}
 		} else {
 			// The native client can persist a renewed token as it exits.
 			if !sameGoogleAuthorization(afterExit.active(), current.Credentials.active(), current.Email) ||
 				afterExit.validate(current.Email) != nil {
-				return errors.Join(errors.New("native credentials changed during shutdown; switch canceled"),
+				return errors.Join(fmt.Errorf("native credentials changed during shutdown; %s canceled", cancelOp),
 					os.Remove(p.journalPath()), p.process.launch())
 			}
 			current.Credentials = afterExit
@@ -645,7 +580,7 @@ func (p googleAccountSwitch) finishAfterExit(ctx context.Context, journal google
 	}
 	if current.Email != "" {
 		// Keep the latest native authorization when leaving a saved account.
-		savedPath := filepath.Join(p.vault, "account-"+savedGoogleID(current.Email)+".dpapi")
+		savedPath := p.accountPath(savedGoogleID(current.Email))
 		if _, err := os.Stat(savedPath); err == nil {
 			if err := p.saveAccount(current); err != nil {
 				return errors.Join(err, p.process.launch())
@@ -659,20 +594,31 @@ func (p googleAccountSwitch) finishAfterExit(ctx context.Context, journal google
 		return errors.Join(fmt.Errorf("saving rollback data: %w", err), p.process.launch())
 	}
 	if err := p.apply(&journal); err != nil {
-		if restoreErr := p.rollback(journal); restoreErr != nil {
-			return errors.Join(fmt.Errorf("writing native credentials: %w", err), fmt.Errorf("rollback is pending: %w", restoreErr))
+		opLabel, failLabel := "writing native credentials", "credential write failed"
+		if journal.Adding {
+			opLabel, failLabel = "clearing native credentials", "clearing native credentials failed"
 		}
-		return errors.Join(fmt.Errorf("credential write failed; previous credentials restored: %w", err), p.finishRollback())
+		if restoreErr := p.rollback(journal); restoreErr != nil {
+			return errors.Join(fmt.Errorf("%s: %w", opLabel, err), fmt.Errorf("rollback is pending: %w", restoreErr))
+		}
+		return errors.Join(fmt.Errorf("%s; previous credentials restored: %w", failLabel, err), p.finishRollback())
+	}
+	if journal.Adding {
+		return p.resumeAdd(ctx, journal)
 	}
 	return p.resume(ctx, journal)
 }
 
 func (p googleAccountSwitch) apply(journal *googleSwitchJournal) error {
 	target := journal.Target.Credentials
-	if err := p.store.writeSystem(target.System); err != nil {
+	if target.System == nil {
+		if err := p.store.deleteSystem(); err != nil {
+			return err
+		}
+	} else if err := p.store.writeSystem(target.System); err != nil {
 		return err
 	}
-	if target.Fallback != nil || journal.Previous.Credentials.Fallback != nil {
+	if journal.Adding || target.Fallback != nil || journal.Previous.Credentials.Fallback != nil {
 		if err := p.store.writeFallback(target.Fallback); err != nil {
 			return err
 		}
@@ -682,6 +628,9 @@ func (p googleAccountSwitch) apply(journal *googleSwitchJournal) error {
 		return err
 	}
 	if !sameSnapshot(actual, target) {
+		if journal.Adding {
+			return errors.New("native credentials could not be cleared")
+		}
 		return errors.New("the written credentials could not be verified")
 	}
 	applied := *journal

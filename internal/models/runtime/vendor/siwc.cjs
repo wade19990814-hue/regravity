@@ -1,5 +1,5 @@
 'use strict';
-const {providerError} = require('../diagnostics.cjs');
+const {providerError, atomicWrite} = require('../diagnostics.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -74,12 +74,7 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
   }
   function write(value) {
     storageReady();
-    fs.mkdirSync(path.dirname(storageFile), { recursive: true, mode: 0o700 });
-    const temp = `${storageFile}.${crypto.randomUUID()}.tmp`;
-    try {
-      fs.writeFileSync(temp, JSON.stringify({ version: 1, encrypted: Buffer.from(encryption.encrypt(JSON.stringify(value))).toString('base64') }), { flag: 'wx', mode: 0o600 });
-      fs.renameSync(temp, storageFile);
-    } finally { fs.rmSync(temp, { force: true }); }
+    atomicWrite(storageFile, JSON.stringify({ version: 1, encrypted: Buffer.from(encryption.encrypt(JSON.stringify(value))).toString('base64') }), { mode: 0o600, mkdir: 0o700 });
   }
   function getStatus() {
     const value = read();

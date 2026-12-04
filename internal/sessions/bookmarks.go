@@ -6,10 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
-	"time"
+
+	"regravity/internal/agdata"
 )
 
 const bookmarkSchemaVersion = 1
@@ -72,29 +72,10 @@ func (s *Service) loadBookmarksLocked() []Bookmark {
 }
 
 func (s *Service) saveBookmarksLocked() error {
-	if s.bookmarksPath == "" {
-		return nil
-	}
-	if err := os.MkdirAll(filepath.Dir(s.bookmarksPath), 0o700); err != nil {
-		return err
-	}
-	raw, err := json.MarshalIndent(bookmarkFile{
+	return agdata.WriteJSONAtomic(s.bookmarksPath, bookmarkFile{
 		Version:   bookmarkSchemaVersion,
 		Bookmarks: s.bookmarks,
-	}, "", "  ")
-	if err != nil {
-		return err
-	}
-	raw = append(raw, '\n')
-	tmp := s.bookmarksPath + ".tmp"
-	if err := os.WriteFile(tmp, raw, 0o600); err != nil {
-		return err
-	}
-	if err := os.Rename(tmp, s.bookmarksPath); err != nil {
-		_ = os.Remove(tmp)
-		return os.WriteFile(s.bookmarksPath, raw, 0o600)
-	}
-	return nil
+	}, true)
 }
 
 // ListBookmarks returns saved bookmarks sorted newest-first, optionally filtered by query.
@@ -128,8 +109,7 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 		return nil, err
 	}
 	excerpt := strings.TrimSpace(req.Excerpt)
-	if len([]rune(excerpt)) > 600 {
-		runes := []rune(excerpt)
+	if runes := []rune(excerpt); len(runes) > 600 {
 		excerpt = strings.TrimSpace(string(runes[:599])) + "…"
 	}
 	note := strings.TrimSpace(req.Note)
@@ -221,6 +201,3 @@ func (s *Service) DeleteBookmark(id string) error {
 	s.bookmarks = filtered
 	return s.saveBookmarksLocked()
 }
-
-// Ensure time import is used even if tests override now.
-var _ = time.Now
