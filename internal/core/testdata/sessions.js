@@ -17,6 +17,7 @@ const sessionItems = [
     sizeBytes: 512 * 1024,
     messageCount: 2,
     hasTranscript: true,
+    archived: true,
     bookmarkCount: 0,
   },
 ];
@@ -79,6 +80,7 @@ const sessionDetails = {
     lastActiveMs: Date.UTC(2026, 11, 2, 9, 0),
     sizeBytes: 512 * 1024,
     messageCount: 2,
+    archived: true,
     messages: [
       {
         stepIndex: 0,
@@ -154,8 +156,10 @@ window.go = {
           });
         }
         else list.sort((a, b) => b.lastActiveMs - a.lastActiveMs);
+        const remainingAll = allItems.filter(item => !recycledCalls.flat().includes(item.id));
         return {
-          totalCount: sessionItems.length - recycledCalls.flat().length,
+          totalCount: remainingAll.length,
+          archivedCount: remainingAll.filter(item => item.archived).length,
           totalSizeBytes: list.reduce((acc, s) => acc + s.sizeBytes, 0),
           bookmarkCount: savedBookmarks.length,
           workspaces: ['regravity', 'web-app'],
@@ -219,6 +223,9 @@ verify(async () => {
   check('sessions panel is visible', byId('sessionsPanel').classList.contains('hidden'), false);
   check('action row is hidden on sessions tab', byId('actionRow').classList.contains('hidden'), true);
   check('both sessions render in list', byId('sessionsList').querySelectorAll('.session-item').length, 2);
+  check('summary pill shows archived count', byId('sessionsSummary').textContent.includes('含 1 已归档'), true);
+  check('archived badge renders on archived list item',
+    byId('sessionsList').querySelectorAll('.session-item.is-archived .session-archived-pill').length, 1);
   check('first session detail loads automatically', byId('sessionDetailTitle').textContent, 'Auth Refactor Plan');
   check('code block renders safely in detail', byId('sessionMessages').querySelectorAll('.session-code-block').length, 1);
   check('consecutive tool-only steps collapse into 1 compact group', byId('sessionMessages').querySelectorAll('.session-tool-group').length, 1);
@@ -358,6 +365,8 @@ verify(async () => {
   await settle(60);
   check('detail switched to session B before delayed save resolves',
     byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
+  check('archived session detail shows archived badge',
+    Boolean(byId('sessionDetailMeta').querySelector('.session-archived-pill')), true);
   releaseSave();
   await settle(80);
   check('delayed bookmark save for session A does not overwrite session B detail',
@@ -365,12 +374,25 @@ verify(async () => {
   byId('sessionsList').querySelector('.session-item[data-session-id="aaaaaaaa-1111-2222-3333-444444444444"]').click();
   await settle(60);
 
-  // Batch cleanup moves selected session to Recycle Bin after confirmation
+  // Archive status filter narrows list to active or archived sessions and scopes Select All
+  byId('sessionsArchiveFilter').value = 'active';
+  byId('sessionsArchiveFilter').dispatchEvent(new Event('change'));
+  await settle(30);
+  check('active filter shows only active session', byId('sessionsList').querySelectorAll('.session-item').length, 1);
+  check('active filter shows session A',
+    byId('sessionsList').querySelector('.session-item').dataset.sessionId, 'aaaaaaaa-1111-2222-3333-444444444444');
+  byId('sessionsArchiveFilter').value = 'archived';
+  byId('sessionsArchiveFilter').dispatchEvent(new Event('change'));
+  await settle(30);
+  check('archived filter shows only archived session', byId('sessionsList').querySelectorAll('.session-item').length, 1);
+  check('archived filter shows session B',
+    byId('sessionsList').querySelector('.session-item').dataset.sessionId, 'bbbbbbbb-1111-2222-3333-444444444444');
+
+  // Batch cleanup while filtered to archived selects only visible archived session
   byId('sessionsCleanToggle').click();
   await settle(30);
   check('cleanup bar becomes visible', byId('sessionsCleanBar').classList.contains('hidden'), false);
-  const secondCheckbox = byId('sessionsList').querySelector('.session-item[data-session-id="bbbbbbbb-1111-2222-3333-444444444444"] .session-check');
-  secondCheckbox.click();
+  byId('sessionsSelectAll').click();
   await settle(30);
   byId('sessionsRecycleSelected').click();
   await settle(30);
@@ -379,6 +401,11 @@ verify(async () => {
   await settle(80);
   check('recycle backend invoked once for session B',
     recycledCalls.length === 1 && recycledCalls[0][0] === 'bbbbbbbb-1111-2222-3333-444444444444', true);
+  check('archived filter shows empty state after recycling archived session',
+    byId('sessionsList').querySelectorAll('.session-item').length, 0);
+  byId('sessionsArchiveFilter').value = 'all';
+  byId('sessionsArchiveFilter').dispatchEvent(new Event('change'));
+  await settle(30);
   check('remaining list drops to 1 session', byId('sessionsList').querySelectorAll('.session-item').length, 1);
 
   // English setup language translates panel labels cleanly
@@ -387,4 +414,6 @@ verify(async () => {
   await settle(40);
   check('sessions title switches to English', byId('sessionsTitle').textContent, 'Sessions');
   check('sessions refresh button switches to English', byId('sessionsRefresh').textContent, 'Refresh');
+  check('archive filter option switches to English',
+    byId('sessionsArchiveFilter').querySelector('option[value="archived"]').textContent, 'Archived only');
 });

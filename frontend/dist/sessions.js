@@ -51,6 +51,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   let detailData = null;
   let query = '';
   let workspace = '';
+  let archiveFilter = 'all'; // 'all' | 'active' | 'archived'
   let sortBy = 'recent';
   let bookmarkQuery = '';
   let cleanMode = false;
@@ -174,6 +175,13 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }
   }
 
+  function getVisibleSessions() {
+    const items = listData?.sessions || [];
+    if (archiveFilter === 'active') return items.filter(s => !s.archived);
+    if (archiveFilter === 'archived') return items.filter(s => Boolean(s.archived));
+    return items;
+  }
+
   function renderHeaderStats() {
     const summary = el('sessionsSummary');
     if (summary) {
@@ -181,9 +189,15 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         summary.textContent = '';
       } else {
         const count = listData.totalCount || 0;
-        summary.textContent = label('$1 个会话 · $2', '$1 sessions · $2')
-          .replace('$1', String(count))
-          .replace('$2', formatBytes(listData.totalSizeBytes || 0));
+        const archivedCount = listData.archivedCount || 0;
+        summary.textContent = archivedCount > 0
+          ? label('$1 个会话（含 $2 已归档）· $3', '$1 sessions ($2 archived) · $3')
+            .replace('$1', String(count))
+            .replace('$2', String(archivedCount))
+            .replace('$3', formatBytes(listData.totalSizeBytes || 0))
+          : label('$1 个会话 · $2', '$1 sessions · $2')
+            .replace('$1', String(count))
+            .replace('$2', formatBytes(listData.totalSizeBytes || 0));
       }
     }
     const bmCount = el('sessionsBookmarkBadge');
@@ -224,7 +238,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     bar.classList.toggle('hidden', !cleanMode);
     if (!cleanMode) return;
 
-    const visible = listData?.sessions || [];
+    const visible = getVisibleSessions();
     const sizeById = new Map(visible.map(s => [s.id, s.sizeBytes || 0]));
     let selectedBytes = 0;
     for (const id of checkedIds) {
@@ -257,7 +271,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     renderWorkspaceOptions();
     renderCleanBar();
 
-    const items = listData?.sessions || [];
+    const items = getVisibleSessions();
     if (loadingList && !listData) {
       container.replaceChildren();
       const empty = document.createElement('div');
@@ -271,7 +285,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       container.replaceChildren();
       const empty = document.createElement('div');
       empty.className = 'sessions-empty';
-      empty.textContent = query || workspace
+      empty.textContent = query || workspace || archiveFilter !== 'all'
         ? label('没有匹配的会话记录', 'No matching sessions found')
         : label('未找到本地 Antigravity 会话记录', 'No local Antigravity sessions found');
       container.append(empty);
@@ -306,7 +320,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       }
       const displayTitle = maskedSessionTitle(item.id, item.title);
       const row = document.createElement('div');
-      row.className = 'session-item' + (item.id === selectedId ? ' is-selected' : '');
+      row.className = 'session-item' + (item.id === selectedId ? ' is-selected' : '') + (item.archived ? ' is-archived' : '');
       row.dataset.sessionId = item.id;
       row.tabIndex = 0;
       row.setAttribute('role', 'option');
@@ -342,6 +356,12 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         ws.className = 'session-ws-pill';
         ws.textContent = maskedWorkspace(item.workspace);
         meta.append(ws);
+      }
+      if (item.archived) {
+        const arch = document.createElement('span');
+        arch.className = 'session-archived-pill';
+        arch.textContent = label('已归档', 'Archived');
+        meta.append(arch);
       }
       const timeSpan = document.createElement('span');
       timeSpan.textContent = formatShortTime(item.lastActiveMs);
@@ -420,12 +440,19 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     el('sessionDetailTitle').textContent = maskedSessionTitle(detailData.id, detailData.title);
     const metaEl = el('sessionDetailMeta');
     if (metaEl) {
+      metaEl.replaceChildren();
+      if (detailData.archived) {
+        const arch = document.createElement('span');
+        arch.className = 'session-archived-pill';
+        arch.textContent = label('已归档', 'Archived');
+        metaEl.append(arch);
+      }
       const parts = [];
       if (detailData.workspace) parts.push(maskedWorkspace(detailData.workspace));
       if (detailData.lastActiveMs) parts.push(formatTime(detailData.lastActiveMs));
       parts.push(formatBytes(detailData.sizeBytes));
       parts.push(label('$1 条消息', '$1 messages').replace('$1', String(detailData.messageCount || 0)));
-      metaEl.textContent = parts.join(' · ');
+      metaEl.append(document.createTextNode(parts.join(' · ')));
     }
 
     const bmSessionBtn = el('sessionBookmarkBtn');
@@ -908,15 +935,16 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       const res = await app.ListSessions(query, workspace, sortBy, Boolean(forceRefresh));
       if (seq !== listReqSeq) return;
       listData = res;
-      const visibleIds = new Set((res.sessions || []).map(s => s.id));
+      const visible = getVisibleSessions();
+      const visibleIds = new Set(visible.map(s => s.id));
       for (const id of [...checkedIds]) {
         if (!visibleIds.has(id)) checkedIds.delete(id);
       }
-      if (!selectedId && res.sessions && res.sessions.length > 0) {
-        selectedId = res.sessions[0].id;
+      if (!selectedId && visible.length > 0) {
+        selectedId = visible[0].id;
         loadDetail(selectedId);
-      } else if (selectedId && !visibleIds.has(selectedId) && !query && !workspace) {
-        selectedId = res.sessions?.[0]?.id || '';
+      } else if (selectedId && !visibleIds.has(selectedId) && !query && !workspace && archiveFilter === 'all') {
+        selectedId = visible[0]?.id || '';
         detailData = null;
         if (selectedId) loadDetail(selectedId);
         else renderDetail();
@@ -1181,6 +1209,15 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     loadList(false);
   });
 
+  el('sessionsArchiveFilter')?.addEventListener('change', e => {
+    archiveFilter = e.target.value || 'all';
+    const visibleIds = new Set(getVisibleSessions().map(s => s.id));
+    for (const id of [...checkedIds]) {
+      if (!visibleIds.has(id)) checkedIds.delete(id);
+    }
+    renderList();
+  });
+
   el('sessionsSort')?.addEventListener('change', e => {
     sortBy = e.target.value || 'recent';
     loadList(false);
@@ -1193,7 +1230,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   });
 
   el('sessionsSelectAll')?.addEventListener('click', () => {
-    const visible = listData?.sessions || [];
+    const visible = getVisibleSessions();
     const allSelected = visible.length > 0 && visible.every(s => checkedIds.has(s.id));
     if (allSelected) checkedIds.clear();
     else visible.forEach(s => checkedIds.add(s.id));

@@ -509,6 +509,11 @@
                 <input type="search" id="sessionsSearch" class="sessions-search-input" placeholder="搜索标题、对话内容或代码…" />
               </div>
               <select id="sessionsWorkspace" class="sessions-select" aria-label="工作区筛选"></select>
+              <select id="sessionsArchiveFilter" class="sessions-select" aria-label="归档状态筛选">
+                <option value="all" data-en="All statuses">全部状态</option>
+                <option value="active" data-en="Active only">仅未归档</option>
+                <option value="archived" data-en="Archived only">仅已归档</option>
+              </select>
               <select id="sessionsSort" class="sessions-select" aria-label="排序方式">
                 <option value="recent" data-en="Most recent">最近活跃</option>
                 <option value="workspace" data-en="Group by project">按项目分组</option>

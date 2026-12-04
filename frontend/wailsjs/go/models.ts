@@ -338,6 +338,7 @@ export namespace sessions {
 	    lastActiveMs: number;
 	    sizeBytes: number;
 	    messageCount: number;
+	    archived?: boolean;
 	    sessionBookmarked?: boolean;
 	    sessionBookmarkId?: string;
 	    sessionNote?: string;
@@ -355,6 +356,7 @@ export namespace sessions {
 	        this.lastActiveMs = source["lastActiveMs"];
 	        this.sizeBytes = source["sizeBytes"];
 	        this.messageCount = source["messageCount"];
+	        this.archived = source["archived"];
 	        this.sessionBookmarked = source["sessionBookmarked"];
 	        this.sessionBookmarkId = source["sessionBookmarkId"];
 	        this.sessionNote = source["sessionNote"];
@@ -387,6 +389,7 @@ export namespace sessions {
 	    sizeBytes: number;
 	    messageCount: number;
 	    hasTranscript: boolean;
+	    archived?: boolean;
 	    bookmarkCount: number;
 	    sessionBookmarked?: boolean;
 	    snippet?: string;
@@ -405,6 +408,7 @@ export namespace sessions {
 	        this.sizeBytes = source["sizeBytes"];
 	        this.messageCount = source["messageCount"];
 	        this.hasTranscript = source["hasTranscript"];
+	        this.archived = source["archived"];
 	        this.bookmarkCount = source["bookmarkCount"];
 	        this.sessionBookmarked = source["sessionBookmarked"];
 	        this.snippet = source["snippet"];
@@ -413,6 +417,7 @@ export namespace sessions {
 	}
 	export class SessionListResult {
 	    totalCount: number;
+	    archivedCount?: number;
 	    totalSizeBytes: number;
 	    bookmarkCount: number;
 	    workspaces: string[];
@@ -425,6 +430,7 @@ export namespace sessions {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.totalCount = source["totalCount"];
+	        this.archivedCount = source["archivedCount"];
 	        this.totalSizeBytes = source["totalSizeBytes"];
 	        this.bookmarkCount = source["bookmarkCount"];
 	        this.workspaces = source["workspaces"];

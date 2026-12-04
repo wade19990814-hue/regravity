@@ -73,6 +73,23 @@ func seedTestSessionsDir(t *testing.T) (string, string) {
 	if err := os.WriteFile(filepath.Join(dataDir, "conversations", "bbbbbbbb-1111-2222-3333-444444444444.db"), make([]byte, 32768), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Join(dataDir, "annotations"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(
+		filepath.Join(dataDir, "annotations", "aaaaaaaa-1111-2222-3333-444444444444.pbtxt"),
+		[]byte(`title: "Discuss archived:true parsing"  archived:false`),
+		0o600,
+	); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(
+		filepath.Join(dataDir, "annotations", "bbbbbbbb-1111-2222-3333-444444444444.pbtxt"),
+		[]byte(`title: "CSS Grid Debugging"  archived:true  archival_status_timestamp:{seconds:1796228489  nanos:49932000}`),
+		0o600,
+	); err != nil {
+		t.Fatal(err)
+	}
 
 	return dataDir, bookmarksPath
 }
@@ -86,8 +103,11 @@ func TestListSearchSortAndDetail(t *testing.T) {
 	if err != nil {
 		t.Fatalf("List: %v", err)
 	}
-	if res.TotalCount != 2 || len(res.Sessions) != 2 {
-		t.Fatalf("expected 2 sessions, got %+v", res)
+	if res.TotalCount != 2 || res.ArchivedCount != 1 || len(res.Sessions) != 2 {
+		t.Fatalf("expected 2 sessions (1 archived), got %+v", res)
+	}
+	if res.Sessions[0].Archived || !res.Sessions[1].Archived {
+		t.Fatalf("expected session A active and session B archived, got A=%v B=%v", res.Sessions[0].Archived, res.Sessions[1].Archived)
 	}
 	if len(res.Workspaces) != 2 || res.Workspaces[0] != "regravity" || res.Workspaces[1] != "web-app" {
 		t.Fatalf("unexpected workspaces: %v", res.Workspaces)
@@ -154,6 +174,15 @@ func TestListSearchSortAndDetail(t *testing.T) {
 	}
 	if detail.Messages[1].Thinking != "Check concurrent refresh locking first." {
 		t.Fatalf("unexpected thinking content: %q", detail.Messages[1].Thinking)
+	}
+
+	// Detail archived status
+	detailB, err := svc.GetDetail("bbbbbbbb-1111-2222-3333-444444444444")
+	if err != nil || !detailB.Archived {
+		t.Fatalf("expected session B detail archived=true, got %+v err=%v", detailB, err)
+	}
+	if detail.Archived {
+		t.Fatalf("expected session A detail archived=false, got true")
 	}
 
 	// Invalid ID rejected
@@ -292,5 +321,27 @@ func TestRecycleSessionsSafetyAndErrors(t *testing.T) {
 	}
 	if remaining.TotalCount != 1 || remaining.Sessions[0].ID != "bbbbbbbb-1111-2222-3333-444444444444" {
 		t.Fatalf("expected only session B remaining, got %+v", remaining)
+	}
+}
+
+func TestParseAnnotationArchived(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  string
+		want bool
+	}{
+		{"empty", "", false},
+		{"compact true", `title: "Hello"  archived:true  last_user_view_time:{seconds:1}`, true},
+		{"spaced true", "title: \"Hello\"\narchived: true\n", true},
+		{"false after title with archived:true", `title: "Fix \"archived:true\" bug"  archived:false`, false},
+		{"title only containing archived:true", `title: "archived:true"`, false},
+		{"comment ignored", "# archived: true\ntitle: \"x\"\n", false},
+		{"nested block ignored", `nested: { archived: true } title: "x"`, false},
+		{"last value wins", "archived: true\narchived: false\n", false},
+	}
+	for _, tc := range cases {
+		if got := parseAnnotationArchived(tc.raw); got != tc.want {
+			t.Errorf("%s: parseAnnotationArchived() = %v, want %v", tc.name, got, tc.want)
+		}
 	}
 }

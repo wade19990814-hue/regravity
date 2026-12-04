@@ -1972,6 +1972,18 @@ dialog.model-settings { width: min(720px, 94vw); }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.session-archived-pill {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.session-item.is-archived .session-item-title {
+  color: var(--secondary);
+}
 .session-size-tag {
   font-variant-numeric: tabular-nums;
 }
@@ -2025,6 +2037,10 @@ dialog.model-settings { width: min(720px, 94vw); }
   word-break: break-word;
 }
 .session-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 11.5px;
   color: var(--secondary);
   margin-top: 2px;

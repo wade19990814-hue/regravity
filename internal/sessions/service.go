@@ -26,6 +26,7 @@ type SessionSummary struct {
 	SizeBytes         int64  `json:"sizeBytes"`
 	MessageCount      int    `json:"messageCount"`
 	HasTranscript     bool   `json:"hasTranscript"`
+	Archived          bool   `json:"archived,omitempty"`
 	BookmarkCount     int    `json:"bookmarkCount"`
 	SessionBookmarked bool   `json:"sessionBookmarked,omitempty"`
 	Snippet           string `json:"snippet,omitempty"`
@@ -35,6 +36,7 @@ type SessionSummary struct {
 // SessionListResult is returned by Service.List.
 type SessionListResult struct {
 	TotalCount     int              `json:"totalCount"`
+	ArchivedCount  int              `json:"archivedCount,omitempty"`
 	TotalSizeBytes int64            `json:"totalSizeBytes"`
 	BookmarkCount  int              `json:"bookmarkCount"`
 	Workspaces     []string         `json:"workspaces"`
@@ -49,6 +51,7 @@ type SessionDetail struct {
 	LastActiveMs      int64     `json:"lastActiveMs"`
 	SizeBytes         int64     `json:"sizeBytes"`
 	MessageCount      int       `json:"messageCount"`
+	Archived          bool      `json:"archived,omitempty"`
 	SessionBookmarked bool      `json:"sessionBookmarked,omitempty"`
 	SessionBookmarkID string    `json:"sessionBookmarkId,omitempty"`
 	SessionNote       string    `json:"sessionNote,omitempty"`
@@ -260,6 +263,90 @@ func (s *Service) sessionSizeAndMtime(id string) (sizeBytes int64, latestMs int6
 	return sizeBytes, latestMs
 }
 
+func isIdentChar(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+// parseAnnotationArchived reads the top-level protobuf text field `archived: true|false`,
+// ignoring quoted string literals, comments, and nested message blocks.
+func parseAnnotationArchived(raw string) bool {
+	archived := false
+	depth := 0
+	for i := 0; i < len(raw); {
+		c := raw[i]
+		switch {
+		case c == '"' || c == '\'':
+			quote := c
+			i++
+			for i < len(raw) {
+				if raw[i] == '\\' && i+1 < len(raw) {
+					i += 2
+					continue
+				}
+				if raw[i] == quote {
+					i++
+					break
+				}
+				i++
+			}
+		case c == '#':
+			for i < len(raw) && raw[i] != '\n' {
+				i++
+			}
+		case c == '{' || c == '<':
+			depth++
+			i++
+		case c == '}' || c == '>':
+			if depth > 0 {
+				depth--
+			}
+			i++
+		case depth == 0 && isIdentChar(c):
+			start := i
+			for i < len(raw) && isIdentChar(raw[i]) {
+				i++
+			}
+			key := raw[start:i]
+			if key != "archived" {
+				continue
+			}
+			j := i
+			for j < len(raw) && (raw[j] == ' ' || raw[j] == '\t' || raw[j] == '\r' || raw[j] == '\n') {
+				j++
+			}
+			if j >= len(raw) || raw[j] != ':' {
+				continue
+			}
+			j++
+			for j < len(raw) && (raw[j] == ' ' || raw[j] == '\t' || raw[j] == '\r' || raw[j] == '\n') {
+				j++
+			}
+			valStart := j
+			for j < len(raw) && isIdentChar(raw[j]) {
+				j++
+			}
+			switch raw[valStart:j] {
+			case "true", "1":
+				archived = true
+			case "false", "0":
+				archived = false
+			}
+			i = j
+		default:
+			i++
+		}
+	}
+	return archived
+}
+
+func (s *Service) isSessionArchived(id string) bool {
+	raw, err := os.ReadFile(filepath.Join(s.dataDir, "annotations", id+".pbtxt"))
+	if err != nil {
+		return false
+	}
+	return parseAnnotationArchived(string(raw))
+}
+
 func (s *Service) discoverSessionIDs() []string {
 	seen := make(map[string]struct{})
 	if entries, err := os.ReadDir(filepath.Join(s.dataDir, "conversations")); err == nil {
@@ -418,6 +505,7 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 
 	for _, id := range ids {
 		meta := s.metas[id]
+		archived := s.isSessionArchived(id)
 		sizeBytes, fsMtimeMs := s.sessionSizeAndMtime(id)
 		tr, hasTr := s.getTranscriptSummaryLocked(id, forceRefresh)
 
@@ -438,6 +526,9 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 		}
 
 		result.TotalCount++
+		if archived {
+			result.ArchivedCount++
+		}
 		result.TotalSizeBytes += sizeBytes
 
 		if wsFilter != "" && ws != wsFilter {
@@ -467,6 +558,7 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 			SizeBytes:         sizeBytes,
 			MessageCount:      tr.MessageCount,
 			HasTranscript:     hasTr,
+			Archived:          archived,
 			BookmarkCount:     bmCounts[id],
 			SessionBookmarked: sessionStarred[id],
 			Snippet:           snippet,
@@ -597,6 +689,7 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 		LastActiveMs: lastMs,
 		SizeBytes:    sizeBytes,
 		MessageCount: len(messages),
+		Archived:     s.isSessionArchived(sessionID),
 		Messages:     messages,
 	}
 	if sessionBm != nil {
