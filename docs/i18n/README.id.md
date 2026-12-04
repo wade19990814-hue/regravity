@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Unduh rilis stabil untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Rilis di GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Diuji dengan Antigravity 2.37.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="Diuji dengan Antigravity 2.38.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Lisensi MIT"></a>
   </p>
   <p>
@@ -85,9 +85,9 @@ Mengaktifkan atau menonaktifkan **Pemulihan konteks setelah pemadatan** di Regra
 ### Penyedia dan model
 
 > [!IMPORTANT]
-> **Pergantian akun Google** dan **integrasi model eksternal** memerlukan build Antigravity yang telah terverifikasi (saat ini **2.37.0** di Windows x64). Setelah pembaruan Antigravity baru, kedua fitur ini mungkin sementara tidak tersedia hingga rilis Regravity yang sesuai hadir (terjemahan dan fitur tambahan lain umumnya tidak terpengaruh). Jika Anda bergantung pada keduanya, tunda pembaruan Antigravity hingga Regravity mendukung versi baru tersebut.
+> **Pergantian akun Google** dan **integrasi model eksternal** memerlukan build Antigravity yang telah terverifikasi (saat ini **2.38.0** di Windows x64). Setelah pembaruan Antigravity baru, kedua fitur ini mungkin sementara tidak tersedia hingga rilis Regravity yang sesuai hadir (terjemahan dan fitur tambahan lain umumnya tidak terpengaruh). Jika Anda bergantung pada keduanya, tunda pembaruan Antigravity hingga Regravity mendukung versi baru tersebut.
 
-Buka **Akun Google** atau **Penyedia dan model** di bilah sisi kiri Regravity dan aktifkan untuk Antigravity 2.37.0 di Windows x64:
+Buka **Akun Google** atau **Penyedia dan model** di bilah sisi kiri Regravity dan aktifkan untuk Antigravity 2.38.0 di Windows x64:
 
 - **Akun Google & langganan ChatGPT** — Masuk ke Google di Antigravity, lalu pilih **Simpan akun saat ini** di Regravity. Untuk menambahkan akun Google lain, pilih **Tambah akun Google** untuk mencadangkan akun saat ini dan memulai ulang Antigravity ke layar masuk, lalu masuk di sana; Regravity otomatis menyimpan akun baru. Akun tersimpan menampilkan lencana paket langganan (`FREE`, `PRO`, `ULTRA`) serta sisa kuota per kelompok model beserta waktu resetnya agar Anda dapat memeriksa ketersediaan sebelum mengklik **Beralih dan mulai ulang**. Untuk ChatGPT, masuk melalui peramban bawaan atau salin tautan ke peramban lain di komputer ini; semua akun Google berbagi proyek dan riwayat percakapan lokal. Pilih model ChatGPT di **Model** dan terapkan sekali untuk beralih di obrolan. Dengan akses Orchestrator di akun Google, aktifkan opsi eksekutor Orchestrator agar Neon merencanakan dan GPT mengeksekusi.
 - **Layanan khusus kompatibel OpenAI** — Di **Penyedia → Layanan kustom**, masukkan nama dan URL dasar API, serta kunci API jika layanan memerlukan autentikasi (biarkan kosong untuk layanan tanpa autentikasi), lalu pilih **Chat Completions** (bawaan) atau **Responses** (gateway lokal seperti Magpie dapat memakai `http://127.0.0.1:3425/v1`). Ambil daftar atau tambah ID model, pilih beberapa model, klik **Uji yang dipilih** untuk menguji obrolan dan pemanggilan alat secara massal lalu terapkan sekali; di **Pengaturan model** Anda dapat mengedit nama tampilan, menguji satu model, atau mengatur jendela konteks (bawaan 8.192 token). Dengan akses Orchestrator, Anda juga dapat mengaktifkan model layanan kustom sebagai eksekutor secara terpisah dan memastikan jendela konteks di **Pengaturan model**.

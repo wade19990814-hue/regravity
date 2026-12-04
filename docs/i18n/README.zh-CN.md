@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 发布记录"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="已验证适配 Antigravity App 2.37.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="已验证适配 Antigravity App 2.38.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT 许可证"></a>
   </p>
   <p>
@@ -118,9 +118,9 @@
 ### 供应商和模型
 
 > [!IMPORTANT]
-> **Google 账号切换** 与 **第三方模型接入** 依赖已校验的客户端版本（当前为 Windows x64 版 **Antigravity 2.37.0**）。Antigravity 发布新版本后、在 Regravity 适配版推出前，这两项功能可能暂时不受支持（界面翻译与其他增强通常不受影响）。如果日常强依赖账号切换或第三方模型，建议先等 Regravity 适配后再谨慎更新 Antigravity。
+> **Google 账号切换** 与 **第三方模型接入** 依赖已校验的客户端版本（当前为 Windows x64 版 **Antigravity 2.38.0**）。Antigravity 发布新版本后、在 Regravity 适配版推出前，这两项功能可能暂时不受支持（界面翻译与其他增强通常不受影响）。如果日常强依赖账号切换或第三方模型，建议先等 Regravity 适配后再谨慎更新 Antigravity。
 
-在左侧栏打开 **Google 账号** 或 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.37.0 启用对应功能：
+在左侧栏打开 **Google 账号** 或 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.38.0 启用对应功能：
 
 - **Google 多账号与 ChatGPT 订阅** — 在 Antigravity 内登录 Google 后，到 Regravity 点 **保存当前账号**。已保存账号会直接显示订阅等级徽章（`FREE`、`PRO`、`ULTRA`）以及各模型组剩余额度与重置时间，无需先切号即可查看可用余量，确认后点 **切换并重启** 即可切换。登录 ChatGPT 时，添加账号时可用默认浏览器登录，或复制链接到本机其他浏览器；所有 Google 账号共用本机原有的项目与对话记录。在 **模型** 中勾选订阅模型并应用重启后，即可在聊天菜单随时切换。如需 Neon 规划、GPT 执行，请在应用前勾选 **允许 Orchestrator 使用 ChatGPT 订阅模型执行任务**（需当前 Google 账号具备 Orchestrator 权限）。如需添加其他 Google 账号，点 **添加 Google 账号** 会先自动保存当前账号并重启 Antigravity 进入登录页，在客户端内登录后，Regravity 会自动保存新账号。
 - **自定义 OpenAI 兼容服务** — 在 **供应商 → 自定义服务** 填写名称和 API 地址，服务要求鉴权时再填写密钥（免鉴权服务可留空），协议默认 **Chat Completions**，也可选 **Responses**（本机网关支持回环地址，如 Magpie 的 `http://127.0.0.1:3425/v1`）。在 **模型** 页获取列表或手动添加模型 ID，跨服务多选标签并可点击 **测试已选模型** 批量检测聊天与工具调用，确认后一次应用即可在聊天切换；在 **模型设置** 中可自定义显示名称、测试单个模型或覆盖上下文长度（留空采用服务报告值，未报告时默认 8,192 tokens）。如需将自定义服务模型也用作 Orchestrator 执行模型，可在应用前独立勾选 **允许 Orchestrator 使用自定义服务模型执行任务**，并在 **模型设置** 中确认上下文长度（需当前 Google 账号具备 Orchestrator 权限）。

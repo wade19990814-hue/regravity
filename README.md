@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub Releases"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Tested with Antigravity App 2.37.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="Tested with Antigravity App 2.38.0">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT License"></a>
   </p>
   <p>
@@ -121,9 +121,9 @@ Toggle **Context recovery after compaction** (`上下文压缩后自动恢复`) 
 ### Providers and models
 
 > [!IMPORTANT]
-> Google account switching and external model integration require a verified Antigravity build (currently **2.37.0** on Windows x64). After a new Antigravity update, these two features may be temporarily unavailable until a matching Regravity release arrives (translations and other enhancements are usually unaffected). If you rely on them, hold off updating Antigravity until Regravity supports the new version.
+> Google account switching and external model integration require a verified Antigravity build (currently **2.38.0** on Windows x64). After a new Antigravity update, these two features may be temporarily unavailable until a matching Regravity release arrives (translations and other enhancements are usually unaffected). If you rely on them, hold off updating Antigravity until Regravity supports the new version.
 
-Open **Google accounts** (`Google 账号`) or **Providers and models** (`供应商和模型`) in the left sidebar to enable them for Antigravity 2.37.0 on Windows x64:
+Open **Google accounts** (`Google 账号`) or **Providers and models** (`供应商和模型`) in the left sidebar to enable them for Antigravity 2.38.0 on Windows x64:
 
 - **Google accounts & ChatGPT subscription** — For Google, sign in inside Antigravity, then click **Save current account** in Regravity. To add another Google account, click **Add Google account** to back up the current account and restart Antigravity into its sign-in screen, then sign in there. Regravity saves the new account automatically. Saved accounts display subscription tier badges (`FREE`, `PRO`, `ULTRA`) and per-model-group remaining quotas with reset times so you can check availability before clicking **Switch and restart**. For ChatGPT, sign in via your default browser or copy the sign-in link to another browser on the same PC. All Google accounts share the same local projects and conversation history. Under **Models**, select the ChatGPT models you want and apply once to switch between them in chat. To plan with Neon and execute with GPT, enable **Allow ChatGPT subscription models as Orchestrator executors** before applying (requires Orchestrator access on your Google account).
 - **Custom OpenAI-compatible services** — Under **Providers → Custom services**, enter a name and API base URL, plus an API key if the service requires authentication (leave the key blank for unauthenticated endpoints), then choose **Chat Completions** (default) or **Responses** (local gateways such as Magpie can use loopback URLs like `http://127.0.0.1:3425/v1`). Under **Models**, fetch the service's list or add an exact model ID, pick model chips across services, click **Test selected** to batch-test chat and tool calls, and apply once. Open **Model settings** to edit display names, test a single model, or override the context window (blank uses the provider's value, defaulting to 8,192 tokens). To also use custom service models as Orchestrator executors, enable **Allow custom service models as Orchestrator executors** before applying and confirm the context window in **Model settings** (requires Orchestrator access on your Google account).

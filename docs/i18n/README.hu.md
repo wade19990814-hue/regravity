@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="A stabil kiadás letöltése Windows x64 rendszerre"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Kiadások a GitHubon"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.37.0_tested-18181B?style=flat" alt="Antigravity 2.37.0 verzióval tesztelve">
+    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="Antigravity 2.38.0 verzióval tesztelve">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT-licenc"></a>
   </p>
   <p>
@@ -71,9 +71,9 @@ A **Kontextus-helyreállítás tömörítés után** kapcsoló a Regravity ablak
 ### Szolgáltatók és modellek
 
 > [!IMPORTANT]
-> A Google-fiókváltás és a külső modellek integrációja ellenőrzött Antigravity-kiadást igényel (jelenleg **2.37.0** Windows x64-en). Új Antigravity-frissítés után ez a két funkció átmenetileg elérhetetlenné válhat, amíg meg nem jelenik a hozzá illő Regravity-kiadás (a fordításokat és a többi bővítést ez általában nem érinti). Ha ezekre támaszkodik, halassza el az Antigravity frissítését, amíg a Regravity támogatja az új verziót.
+> A Google-fiókváltás és a külső modellek integrációja ellenőrzött Antigravity-kiadást igényel (jelenleg **2.38.0** Windows x64-en). Új Antigravity-frissítés után ez a két funkció átmenetileg elérhetetlenné válhat, amíg meg nem jelenik a hozzá illő Regravity-kiadás (a fordításokat és a többi bővítést ez általában nem érinti). Ha ezekre támaszkodik, halassza el az Antigravity frissítését, amíg a Regravity támogatja az új verziót.
 
-Nyissa meg a **Google-fiókok** vagy a **Szolgáltatók és modellek** részt a bal oldalsávon, és engedélyezze az Antigravity 2.37.0 Windows x64-es verziójához:
+Nyissa meg a **Google-fiókok** vagy a **Szolgáltatók és modellek** részt a bal oldalsávon, és engedélyezze az Antigravity 2.38.0 Windows x64-es verziójához:
 
 - **Google-fiókok és ChatGPT-előfizetés** — Jelentkezzen be a Google-fiókba az Antigravityben, majd a Regravityben válassza a **Jelenlegi fiók mentése** lehetőséget. További Google-fiók hozzáadásához válassza a **Google-fiók hozzáadása** lehetőséget az aktuális fiók mentéséhez és az Antigravity bejelentkezési képernyőre való újraindításához, majd jelentkezzen be ott — a Regravity automatikusan menti az új fiókot. A mentett fiókok megjelenítik az előfizetési szint jelvényeit (`FREE`, `PRO`, `ULTRA`) és a modellcsoportonként fennmaradó kereteket a megújulási idővel együtt, így a **Váltás és újraindítás** előtt ellenőrizheti a rendelkezésre állást. A ChatGPT-hez jelentkezzen be az alapértelmezett böngészőben, vagy másolja át a hivatkozást egy másik böngészőbe; minden Google-fiók ugyanazokat a helyi projekteket és előzményeket használja. A **Modellek** alatt válassza ki a ChatGPT-modelleket és alkalmazza egyszer. Orchestrator-hozzáféréssel engedélyezheti a GPT-végrehajtást (Neon tervezés + GPT végrehajtás).
 - **Egyéni OpenAI-kompatibilis szolgáltatások** — A **Szolgáltatók → Egyéni szolgáltatások** részben adja meg a nevet és az API-alapcímet, API-kulcsot pedig csak akkor, ha a szolgáltatás hitelesítést igényel (hitelesítés nélküli szolgáltatásoknál üresen hagyható), majd válassza a **Chat Completions** (alapértelmezett) vagy a **Responses** protokollt (helyi átjárók, pl. Magpie: `http://127.0.0.1:3425/v1`). Töltse le a listát vagy adjon meg modellazonosítót; a **Modellbeállítások** alatt tesztelheti a szöveg/eszköz visszajelzést és megadhatja a kontextusablakot (alapértelmezés: 8 192 token). Orchestrator-hozzáféréssel külön engedélyezheti az egyéni szolgáltatások modelljeit is végrehajtóként, és ellenőrizheti a kontextusablakot a **Modellbeállítások** alatt.

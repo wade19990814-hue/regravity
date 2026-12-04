@@ -111,6 +111,21 @@
   <div id="file-filter-empty" data-testid="file-tree-filter-empty">No matching files</div>
   <div data-testid="orchestrator-picker-default"><span id="default-orchestrator" class="truncate">Default (Gemini Pro)</span></div>
   <div data-testid="orchestrator-picker-row"><span class="truncate" id="user-orchestrator-row">Open</span></div>
+  <div data-testid="seasonal-touches-setting-row" style="display:flex;flex-direction:column">
+    <span id="seasonal-label">Seasonal touches</span>
+    <span id="seasonal-desc">Small holiday details through Jan 1</span>
+  </div>
+  <button id="holiday-dismiss" type="button" data-testid="holiday-frost-dismiss-button" aria-label="Hide Seasonal Touches"><span id="hide-snow">Hide snow</span></button>
+  <div role="tooltip" id="holiday-tooltip">Hide Seasonal Touches</div>
+  <div role="menuitem" id="app-version">Version 2.38.0</div>
+  <button id="banked-reset-action">Use banked reset (2 left)</button>
+  <button id="context-indicator" data-testid="context-usage-indicator" aria-label="Context window 42% full"></button>
+  <button type="button" data-decision-row="true" data-testid="inline-permission-scope-2">
+    <span><span><span id="perm-rule-option" class="break-words min-w-0">Yes, save rule for '<strong class="font-semibold text-foreground">npm test</strong>' in this conversation</span></span></span>
+  </button>
+  <button type="button" data-decision-row="true" data-testid="inline-permission-scope-3">
+    <span><span><span id="perm-download-option" class="break-words min-w-0">Yes, always allow downloads from <strong class="font-semibold text-foreground">example.com</strong></span></span></span>
+  </button>
   <script>
     const byId = id => document.getElementById(id);
     const text = id => byId(id).textContent;
@@ -135,6 +150,8 @@
     const commandPrefix = byId('vscode-filter').querySelector('code');
     const protocol = byId('protocol-label').querySelector('code');
     const deliverySettings = byId('delivery-settings');
+    const permRuleStrong = byId('perm-rule-option').querySelector('strong');
+    const permDownloadStrong = byId('perm-download-option').querySelector('strong');
     byId('queue-send').append('Queue Message', ' ', 'Enter');
     byId('queue-alternate').append('Send Immediately', ' (', 'Alt+Enter', ')');
     let settingsClicks = 0;
@@ -181,7 +198,12 @@
         'user-project': 'Review', 'user-conversation': 'General',
         'user-automation-name': 'Archive', 'user-automation-body': 'Open',
         'user-custom-model': 'Run', 'user-orchestrator-row': 'Open', 'file-name': 'Open',
-        'file-filter-empty': '没有匹配的文件', 'default-orchestrator': '默认（Gemini Pro）'
+        'file-filter-empty': '没有匹配的文件', 'default-orchestrator': '默认（Gemini Pro）',
+        'seasonal-label': '节日装饰', 'seasonal-desc': '1 月 1 日前显示节日小装饰',
+        'hide-snow': '隐藏飘雪', 'holiday-tooltip': '隐藏节日装饰',
+        'app-version': '版本 2.38.0', 'banked-reset-action': '使用留存重置（剩余 2 次）',
+        'perm-rule-option': '是，在此对话中保存“npm test”的规则',
+        'perm-download-option': '是，始终允许下载来源：example.com'
       })) check(id, text(id), expected);
       const credits = text('credits');
       check('translated credit threshold', credits.includes('at least'), false);
@@ -219,6 +241,10 @@
       byId('protocol-label').click();
       check('protocol checkbox still toggles', byId('protocol-choice').checked, true);
       check('delivery settings button retained', byId('delivery-settings') === deliverySettings, true);
+      check('holiday dismiss label', byId('holiday-dismiss').getAttribute('aria-label'), '隐藏节日装饰');
+      check('context indicator label', byId('context-indicator').getAttribute('aria-label'), '上下文窗口已用 42%');
+      check('permission rule strong node retained', byId('perm-rule-option').querySelector('strong') === permRuleStrong, true);
+      check('permission download strong node retained', byId('perm-download-option').querySelector('strong') === permDownloadStrong, true);
       deliverySettings.click();
       check('delivery settings handler retained', settingsClicks, 1);
 
