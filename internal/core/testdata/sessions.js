@@ -104,6 +104,7 @@ let exportedCalls = [];
 let recycledCalls = [];
 let saveBookmarkGate = null;
 let extraCaseVariantSession = null;
+let hideUsageTargetFromSessions = false;
 
 localStorage.setItem('autoCheckUpdates', 'off');
 
@@ -144,7 +145,8 @@ window.go = {
       }),
       ListSessions: async (query, workspace, sortBy) => {
         const q = (query || '').trim().toLowerCase();
-        const allItems = extraCaseVariantSession ? [...sessionItems, extraCaseVariantSession] : sessionItems;
+        const available = hideUsageTargetFromSessions ? sessionItems.slice(0, 1) : sessionItems;
+        const allItems = extraCaseVariantSession ? [...available, extraCaseVariantSession] : available;
         let list = allItems.filter(item => !recycledCalls.flat().includes(item.id)).map(item => {
           const bmCount = savedBookmarks.filter(b => b.sessionId === item.id).length;
           let snippet = '';
@@ -389,6 +391,23 @@ verify(async () => {
   await settle(80);
   check('delayed bookmark save for session A does not overwrite session B detail',
     byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
+
+  // An already-loaded usage row can outlive the local session.
+  byId('navUsage').click();
+  await settle(60);
+  if (!byId('usageConversations').querySelector('.usage-open-session-btn')) {
+    byId('usageConversations').querySelector('.usage-conv-row').click();
+  }
+  hideUsageTargetFromSessions = true;
+  byId('usageConversations').querySelector('.usage-open-session-btn').click();
+  await settle(80);
+  check('a missing usage target does not select an unrelated session',
+    Boolean(byId('sessionsList').querySelector('.session-item.is-selected')), false);
+  check('a missing usage target shows an unavailable message',
+    byId('sessionsStatus').textContent.includes('无法加载该会话内容'), true);
+  hideUsageTargetFromSessions = false;
+  byId('sessionsRefresh').click();
+  await settle(60);
   byId('sessionsList').querySelector('.session-item[data-session-id="aaaaaaaa-1111-2222-3333-444444444444"]').click();
   await settle(60);
 

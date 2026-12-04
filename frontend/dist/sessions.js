@@ -923,7 +923,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
     }
   }
 
-  async function loadList(forceRefresh) {
+  async function loadList(forceRefresh, requestedId = '') {
     const app = backend();
     if (!app?.ListSessions) return;
     const seq = ++listReqSeq;
@@ -942,7 +942,17 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       for (const id of [...checkedIds]) {
         if (!visibleIds.has(id)) checkedIds.delete(id);
       }
-      if (!selectedId && visible.length > 0) {
+      if (requestedId && selectedId === requestedId) {
+        if (visibleIds.has(requestedId)) {
+          loadDetail(requestedId);
+        } else {
+          selectedId = '';
+          pendingScrollSelected = false;
+          loadingDetail = false;
+          renderDetail();
+          setStatus(label('无法加载该会话内容', 'Unable to load this session'), true);
+        }
+      } else if (!selectedId && visible.length > 0) {
         selectedId = visible[0].id;
         loadDetail(selectedId);
       } else if (selectedId && !visibleIds.has(selectedId) && !query && !workspace && archiveFilter === 'all') {
@@ -961,6 +971,11 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       }
     } catch (err) {
       if (seq !== listReqSeq) return;
+      if (requestedId && selectedId === requestedId) {
+        loadingDetail = false;
+        pendingScrollSelected = false;
+        renderDetail();
+      }
       setStatus(errorText(err), true);
     } finally {
       if (seq === listReqSeq) {
@@ -1300,8 +1315,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         if (pendingOpenId) {
           const target = pendingOpenId;
           pendingOpenId = '';
-          loadList(false);
-          loadDetail(target);
+          loadList(false, target);
         } else {
           if (subView === 'bookmarks') loadBookmarks();
           loadList(!listData);
@@ -1313,7 +1327,11 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       selectedId = id;
       editingStep = null;
       editingSessionNote = false;
+      detailReqSeq++;
+      detailData = null;
+      loadingDetail = true;
       pendingScrollSelected = true;
+      renderDetail();
       if (query) {
         query = '';
         const search = el('sessionsSearch');
@@ -1332,8 +1350,7 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       switchSubView('all');
       if (active) {
         pendingOpenId = '';
-        loadList(false);
-        loadDetail(id);
+        loadList(false, id);
       } else {
         pendingOpenId = id;
       }
