@@ -43,11 +43,12 @@ const Marker = "/* regravity:accounts-and-models */"
 var HostModuleFiles = []string{"dist/lsDefaults.js", "dist/languageServer.js"}
 
 const languageServerEndpointSetup = "\n    const models = lsDefaults_1.regravityModels;\n    const endpoint = await models.endpoint(lsDefaults_1.LS_CLOUD_CODE_ENDPOINT, wsl);"
+const languageServerShutdownGuard = "if (_intentionalTermination) {\n        throw new Error('Language server startup aborted during shutdown');\n    }"
 
 // Antigravity 2.38.0 loads shell and WSL environments with Promise.all before
 // checking _intentionalTermination; 2.37.0 and earlier awaited shellEnvReads directly.
 var languageServerEndpointAnchors = []string{
-	"if (_intentionalTermination) {\n        throw new Error('Language server startup aborted during shutdown');\n    }",
+	languageServerShutdownGuard,
 	"const loginShellEnv = await shellEnvReads.take();",
 }
 
@@ -157,7 +158,12 @@ func HostModule(file, source, locale string) (string, error) {
 		if anchor == "" {
 			return "", fmt.Errorf("unsupported Antigravity module %s", file)
 		}
-		changes = append([][2]string{{anchor, anchor + languageServerEndpointSetup}}, languageServerChanges...)
+		replacement := anchor + languageServerEndpointSetup
+		if anchor == languageServerShutdownGuard {
+			// A quit can arrive while the provider bridge is starting.
+			replacement += "\n    " + languageServerShutdownGuard
+		}
+		changes = append([][2]string{{anchor, replacement}}, languageServerChanges...)
 	default:
 		return "", fmt.Errorf("unexpected model integration file %s", file)
 	}

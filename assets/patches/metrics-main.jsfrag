@@ -143,30 +143,20 @@
     }
 
     function extractRpcContextBreakdown(windowMeta) {
-        const container = windowMeta?.tokenBreakdown
-            ?? windowMeta?.contextWindowBreakdown
-            ?? windowMeta?.breakdown
-            ?? windowMeta;
-        const sections = container?.sections;
-        if (!Array.isArray(sections) || !sections.length) return null;
+        const groups = windowMeta?.tokenBreakdown?.groups;
+        if (!Array.isArray(groups)) return null;
         let system = 0;
         let conversation = 0;
         const items = [];
-        for (const section of sections) {
-            if (!section || typeof section !== 'object') continue;
-            const tokens = parseWholeNumber(section.tokens ?? section.tokenCount ?? section.estimatedTokens);
+        for (const group of groups) {
+            const tokens = parseWholeNumber(group?.numTokens);
             if (tokens === null || tokens <= 0) continue;
-            const name = typeof section.name === 'string' ? section.name.trim()
-                : (typeof section.label === 'string' ? section.label.trim() : '');
-            const cat = section.category;
-            const isChatCat = cat === 7 || cat === 'CHAT_MESSAGES' || cat === 'CONTEXT_WINDOW_CATEGORY_CHAT_MESSAGES'
-                || name === 'Chat Messages';
-            const isStatic = section.isStatic === true || (section.isStatic !== false && !isChatCat);
-            if (isStatic) {
-                system += tokens;
-                if (name) items.push({ name, tokens });
-            } else {
+            if (group.type === 'TOKEN_TYPE_CHAT_MESSAGES' || group.type === 7) {
                 conversation += tokens;
+            } else {
+                system += tokens;
+                const name = typeof group.name === 'string' ? group.name.trim() : '';
+                if (name) items.push({ name, tokens });
             }
         }
         if (system <= 0 && conversation <= 0) return null;
@@ -405,7 +395,7 @@
             const limit = parseWholeNumber(windowMeta?.maxContextTokens);
             const contextBreakdown = extractRpcContextBreakdown(windowMeta);
             const { totalInput, cacheRate } = readRpcInputUsage(usage);
-            const used = estimated ?? totalInput;
+            const used = estimated ?? parseWholeNumber(windowMeta?.tokenBreakdown?.totalTokens) ?? totalInput;
             const contextSample = (used !== null || cacheRate !== null)
                 ? { used, limit: limit !== null && limit > 0 ? limit : null, cacheRate, contextBreakdown }
                 : null;
@@ -477,17 +467,18 @@
     function mergeMetricSources(primary, fallback) {
         if (!primary) return fallback;
         if (!fallback) return primary;
+        // Keep context counts, limits, and breakdown together. SQLite may hold an earlier turn.
+        const context = primary.used !== null ? primary : fallback;
         const merged = {
-            used: primary.used ?? fallback.used,
-            limit: primary.limit ?? fallback.limit,
+            used: context.used,
+            limit: context.limit,
             speed: primary.speed ?? fallback.speed,
             streamingSpeed: primary.streamingSpeed ?? fallback.streamingSpeed,
             overallSpeed: primary.overallSpeed ?? fallback.overallSpeed,
             cacheRate: primary.cacheRate ?? fallback.cacheRate,
             firstToken: primary.firstToken ?? fallback.firstToken,
         };
-        const breakdown = primary.contextBreakdown ?? fallback.contextBreakdown;
-        if (breakdown) merged.contextBreakdown = breakdown;
+        if (context.contextBreakdown) merged.contextBreakdown = context.contextBreakdown;
         return merged;
     }
 
@@ -500,7 +491,7 @@
         const task = (async () => {
             const conn = resolveLsConnection(event);
             const rpcResult = conn ? await fetchRpcMetrics(conn, normalizedId, hint) : null;
-            const needSqlite = !rpcResult || !rpcResult.contextBreakdown || Object.values(rpcResult).some(value => value === null);
+            const needSqlite = !rpcResult || Object.values(rpcResult).some(value => value === null);
             let sqliteResult = null;
             if (needSqlite) {
                 try {
