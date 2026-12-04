@@ -7,12 +7,13 @@
     const footerSelector = '.agy-composer-footer';
     const modelSelector = '[data-testid="model-selector-trigger"]';
     const fastSelector = '[data-regravity-fast]';
+    const cancelSelector = '[data-testid="input-cancel-button"]';
     const mainView = '[data-testid="conversation-view"][data-cascade-id]';
     const sideView = ':is([data-testid="side-question-tab-conversation"], [data-testid="subagent-tab-conversation"])[data-cascade-id]';
     const sideContent = ':is([data-testid="side-question-tab-content"], [data-media-drop-scope="subpane"])';
     const sideScope = ':is([data-testid="side-question-tab-content"], [data-testid="side-question-tab-composer"], [data-side-panel-composer], [data-media-drop-scope="subpane"])';
     const sideTab = ':is([data-active-tab-id^="side_question__"], [data-active-tab-id^="subagent_convo__"])';
-    const scopeSelector = [footerSelector, modelSelector, fastSelector, mainView, sideView, sideScope, sideTab, '[data-testid="conversation-header"], nav, header, [role="toolbar"]'].join(', ');
+    const scopeSelector = [footerSelector, modelSelector, fastSelector, cancelSelector, mainView, sideView, sideScope, sideTab, '[data-testid="conversation-header"], nav, header, [role="toolbar"]'].join(', ');
     const views = new Map();
     const anchorVisibility = new Map();
     let lastPath = '';
@@ -40,7 +41,11 @@
     let refreshTimer = 0;
     let layoutFrame = 0;
     let activeDetail = null;
+    let activityQuotaTimer = 0;
     const quotaTtlMs = 60000;
+    const activeQuotaTtlMs = 15000;
+    const postTurnQuotaGapMs = 3000;
+    const postTurnDebounceMs = 800;
     const minInlineFooterWidth = 320;
     const pillModeChannel = 'regravity:metrics-pill-mode';
     let pillMode = 'auto';
@@ -673,15 +678,69 @@
 
     let sharedQuotaSeq = 0;
 
+    function anyViewGenerating() {
+        for (const [anchor, view] of views) {
+            if (view.generating || (anchor.matches(footerSelector) && anchor.querySelector(cancelSelector))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function anyViewShowsQuota() {
+        if (activeDetail) return true;
+        if (pillMode === 'compact') return false;
+        for (const [anchor, view] of views) {
+            if (anchor.matches(footerSelector) && view.modelLabel && anchor.clientWidth >= minInlineFooterWidth) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function hasDueQuotaReset(quotaData, now) {
+        for (const group of quotaData?.groups ?? []) {
+            for (const bucket of group.buckets ?? []) {
+                if (!Number.isFinite(bucket.fraction) || bucket.fraction >= 1 || !bucket.reset) continue;
+                const resetMs = Date.parse(bucket.reset);
+                if (Number.isFinite(resetMs) && now >= resetMs + 2000 && sharedQuota.attemptedAt < resetMs + 2000) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function scheduleActivityQuotaRefresh() {
+        if (document.hidden || activityQuotaTimer || !anyViewShowsQuota()) return;
+        const elapsed = sharedQuota.attemptedAt > 0 ? Date.now() - sharedQuota.attemptedAt : postTurnQuotaGapMs;
+        const delay = Math.max(postTurnDebounceMs, postTurnQuotaGapMs - elapsed);
+        activityQuotaTimer = setTimeout(() => {
+            activityQuotaTimer = 0;
+            if (document.hidden || !anyViewShowsQuota()) return;
+            void fetchSharedQuota(true);
+        }, delay);
+    }
+
     async function fetchSharedQuota(force = false) {
         const now = Date.now();
-        if (!force && sharedQuota.attemptedAt > 0 && now - sharedQuota.attemptedAt < quotaTtlMs) {
+        const ttl = anyViewGenerating() ? activeQuotaTtlMs : quotaTtlMs;
+        if (
+            !force &&
+            sharedQuota.attemptedAt > 0 &&
+            now - sharedQuota.attemptedAt < ttl &&
+            !(now - sharedQuota.attemptedAt >= activeQuotaTtlMs && hasDueQuotaReset(sharedQuota.data, now))
+        ) {
             return sharedQuota.data;
         }
         if (!force && sharedQuota.inflight) return sharedQuota.inflight;
+        if (force && activityQuotaTimer) {
+            clearTimeout(activityQuotaTimer);
+            activityQuotaTimer = 0;
+        }
         sharedQuota.attemptedAt = now;
         const seq = ++sharedQuotaSeq;
-        const request = ipcRenderer.invoke('regravity:model-quota')
+        const request = ipcRenderer.invoke('regravity:model-quota', Boolean(force))
             .then((raw) => {
                 const normalized = normalizeQuotaPayload(raw);
                 if (normalized && seq === sharedQuotaSeq) {
@@ -700,6 +759,10 @@
             for (const [anchor, view] of views) {
                 updateInlineQuotaContent(view);
                 fitInlinePill(anchor, view);
+            }
+            if (activeDetail && views.get(activeDetail.anchor) === activeDetail) {
+                renderQuota(activeDetail.quotaBody, result, activeDetail.modelLabel, activeDetail.modelId);
+                activeDetail.position();
             }
         }
         return result;
@@ -853,6 +916,9 @@
             pillToggle,
             modelLabel: activeModelLabel(anchor),
             inlineQuotaSig: '',
+            generating: Boolean(anchor.matches(footerSelector) && anchor.querySelector(cancelSelector)),
+            hasInitialMetrics: false,
+            metricTurnSig: '',
             close,
             position,
             destroy,
@@ -899,7 +965,7 @@
             if (epoch !== quotaEpoch) return;
             renderQuota(quotaBody, normalized, view.modelLabel, view.modelId);
             position();
-            quotaTimer = setTimeout(() => refreshQuota(epoch), quotaTtlMs);
+            quotaTimer = setTimeout(() => refreshQuota(epoch), activeQuotaTtlMs);
         }
         function position() {
             const rectangle = button.getBoundingClientRect();
@@ -1071,6 +1137,22 @@
         updateInlineSpeedContent(view, metrics);
         updateInlineQuotaContent(view);
         fitInlinePill(view.anchor, view);
+
+        if (metrics) {
+            const turnSig = [
+                metrics.used ?? '',
+                metrics.streamingSpeed ?? '',
+                metrics.overallSpeed ?? '',
+                metrics.firstToken ?? '',
+            ].join(':');
+            if (!view.hasInitialMetrics) {
+                view.hasInitialMetrics = true;
+                view.metricTurnSig = turnSig;
+            } else if (turnSig !== view.metricTurnSig) {
+                view.metricTurnSig = turnSig;
+                scheduleActivityQuotaRefresh();
+            }
+        }
     }
 
     const sampleInterval = 2000;
@@ -1153,8 +1235,17 @@
             if (before !== view.button && (view.button.parentElement !== slot.parent || view.button.nextElementSibling !== before)) {
                 slot.parent.insertBefore(view.button, before);
             }
-            if (anchor.matches(footerSelector) && view.modelLabel && anchor.clientWidth >= minInlineFooterWidth) {
-                needsInlineQuota = true;
+            if (anchor.matches(footerSelector)) {
+                const nowGenerating = Boolean(anchor.querySelector(cancelSelector));
+                if (view.generating && !nowGenerating) {
+                    view.sample = null;
+                    requests.delete((view.id || '') + '|' + (view.modelLabel || ''));
+                    scheduleActivityQuotaRefresh();
+                }
+                view.generating = nowGenerating;
+                if (view.modelLabel && anchor.clientWidth >= minInlineFooterWidth) {
+                    needsInlineQuota = true;
+                }
             }
             fitInlinePill(anchor, view);
             sample(anchor, view);
@@ -1239,6 +1330,15 @@
                 if (view.modelId !== (modelIds.get(anchor.querySelector(modelSelector)) || '')) {
                     scheduleRefresh();
                     return;
+                }
+                if (anchor.matches(footerSelector)) {
+                    const nowGenerating = Boolean(anchor.querySelector(cancelSelector));
+                    if (view.generating && !nowGenerating) {
+                        view.sample = null;
+                        requests.delete((view.id || '') + '|' + (view.modelLabel || ''));
+                        scheduleActivityQuotaRefresh();
+                    }
+                    view.generating = nowGenerating;
                 }
                 sample(anchor, view);
                 if (anchor.matches(footerSelector) && view.modelLabel && anchor.clientWidth >= minInlineFooterWidth) {

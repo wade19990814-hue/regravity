@@ -50,7 +50,7 @@
       4: { used: 4000, limit: 10000, speed: 44, streamingSpeed: null, overallSpeed: null, cacheRate: 0.25, firstToken: 2 },
       6: { used: 2500, limit: 10000, speed: 30, streamingSpeed: 64.2, overallSpeed: 30, cacheRate: 0.4, firstToken: 0.8 },
     };
-    let quotaCalls = 0, metricCalls = 0;
+    let quotaCalls = 0, lastQuotaForce = null, metricCalls = 0;
     let storedPillMode = 'auto';
     const savedPillModes = [];
     let quotaReply = {
@@ -98,6 +98,7 @@
         }
         if (channel === 'regravity:model-quota') {
           quotaCalls++;
+          lastQuotaForce = Boolean(id);
           return quotaReply;
         }
         metricCalls++;
@@ -342,9 +343,16 @@
 
       Object.assign(metricsByID[1], { speed: 19, streamingSpeed: 42, overallSpeed: 19, used: 40681, limit: 512000 });
       metricsByID[2].used = 999;
+      quotaReply.groups[1].buckets[1].fraction = 0.08;
+      const quotaCallsBeforeTurnEnd = quotaCalls;
       document.querySelector('[data-testid="input-cancel-button"]').remove();
       await settle(4100);
       check('generation end refreshes speed', visibleValues('left')[0], '42 tok/s');
+      check('generation end triggers live quota refresh without waiting for 60s TTL',
+        quotaCalls > quotaCallsBeforeTurnEnd && lastQuotaForce === true, true);
+      check('inline quota pill updates immediately when turn consumes quota',
+        control('left').querySelector('.ai18n-pill-quota-item').dataset.tone + ':' +
+        control('left').querySelector('.ai18n-pill-quota-item bdi').textContent, 'critical:8%');
       check('large token counts use decimal thousands', contextText('left'), '≈7.9% · 40.7k / 512k tokens');
       check('hover exposes the full token counts', detail.querySelector('.ai18n-ctx-summary').title, '40,681 / 512,000 tokens');
       check('small token counts stay exact', contextText('right'), '≈999 tokens');

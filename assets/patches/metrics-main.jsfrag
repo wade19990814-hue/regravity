@@ -542,15 +542,34 @@
     }
 
     // Use the host's local session and certificate trust, just as the Hub does.
-    // Keep only in-flight requests: the LS owns the account-aware quota cache.
+    // Pass forceRefresh: true to bypass the LS's multi-minute retrieveUserQuotaSummaryCache,
+    // with a short per-account cooldown so multiple windows share the refreshed LS cache.
+    const manualQuotaFreshMs = 3000;
+    const autoQuotaFreshMs = 12000;
     let pendingQuota;
-    ipcMain.handle('regravity:model-quota', async (event) => {
+    let lastQuotaFresh = { origin: '', token: '', at: 0 };
+    ipcMain.handle('regravity:model-quota', async (event, force = false) => {
         if (!isLocalHubTopFrame(event)) return null;
         const conn = resolveLsConnection(event);
         if (!conn) return null;
-        if (pendingQuota?.origin === conn.origin && pendingQuota.token === conn.token) return pendingQuota.result;
-        const result = readQuota(conn);
-        pendingQuota = { origin: conn.origin, token: conn.token, result };
+        const now = Date.now();
+        const sameAccount = lastQuotaFresh.origin === conn.origin && lastQuotaFresh.token === conn.token;
+        const freshThreshold = force ? manualQuotaFreshMs : autoQuotaFreshMs;
+        const forceUpstream = !sameAccount || now - lastQuotaFresh.at >= freshThreshold;
+        if (
+            pendingQuota?.origin === conn.origin &&
+            pendingQuota.token === conn.token &&
+            (pendingQuota.forceUpstream || !forceUpstream)
+        ) {
+            return pendingQuota.result;
+        }
+        const result = readQuota(conn, forceUpstream).then((data) => {
+            if (forceUpstream && data && data.groups.length > 0) {
+                lastQuotaFresh = { origin: conn.origin, token: conn.token, at: Date.now() };
+            }
+            return data;
+        });
+        pendingQuota = { origin: conn.origin, token: conn.token, forceUpstream, result };
         try {
             return await result;
         } finally {
@@ -558,9 +577,10 @@
         }
     });
 
-    async function readQuota(conn) {
+    async function readQuota(conn, forceRefresh = false) {
+        const summaryReq = forceRefresh ? { forceRefresh: true } : {};
         const [summaryPayload, statusPayload] = await Promise.all([
-            callLsRpc(conn, 'RetrieveUserQuotaSummary', {}, 8000),
+            callLsRpc(conn, 'RetrieveUserQuotaSummary', summaryReq, 8000),
             callLsRpc(conn, 'GetUserStatus', {}, 5000),
         ]);
         const summary = summaryPayload?.response;

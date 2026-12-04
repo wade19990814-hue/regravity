@@ -85,7 +85,7 @@ async function test() {
         assert.equal(readFileSync(join(home, 'regravity-metrics-pill-mode'), 'utf8'), 'auto');
 
         // 1. Quota security, deduplication, retired Argon filtering, and GetUserStatus enrichment.
-        const calls = { summary: 0, status: 0 };
+        const calls = { summary: 0, status: 0, summaryBodies: [] };
         let replySummary;
         let replyStatus;
         const quotaSession = {
@@ -94,6 +94,7 @@ async function test() {
                 assert.equal(options.headers['x-codeium-csrf-token'], 'fixture');
                 if (url === origin + '/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary') {
                     calls.summary++;
+                    calls.summaryBodies.push(JSON.parse(options.body));
                     return new Promise(resolve => { replySummary = resolve; });
                 }
                 if (url === origin + '/exa.language_server_pb.LanguageServerService/GetUserStatus') {
@@ -164,11 +165,13 @@ async function test() {
         assert.equal(quotaData.groups[0].buckets[0].reset, '2026-11-25T12:00:00Z');
         assert.equal(quotaData.models.length, 1);
         assert.equal(quotaData.models[0].fraction, 0.75);
+        assert.deepEqual(calls.summaryBodies[0], { forceRefresh: true }, 'initial quota fetch bypasses stale LS cache');
 
         const failed = quota(hub);
         replySummary({ ok: false });
         replyStatus({ ok: false });
         assert.equal(await failed, null);
+        assert.deepEqual(calls.summaryBodies[1], {}, 'immediate repeat within cooldown reuses fresh LS cache');
 
         const empty = quota(hub);
         replySummary({ ok: true, json: async () => ({ response: {} }) });
