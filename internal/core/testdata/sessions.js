@@ -391,23 +391,6 @@ verify(async () => {
   await settle(80);
   check('delayed bookmark save for session A does not overwrite session B detail',
     byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
-
-  // An already-loaded usage row can outlive the local session.
-  byId('navUsage').click();
-  await settle(60);
-  if (!byId('usageConversations').querySelector('.usage-open-session-btn')) {
-    byId('usageConversations').querySelector('.usage-conv-row').click();
-  }
-  hideUsageTargetFromSessions = true;
-  byId('usageConversations').querySelector('.usage-open-session-btn').click();
-  await settle(80);
-  check('a missing usage target does not select an unrelated session',
-    Boolean(byId('sessionsList').querySelector('.session-item.is-selected')), false);
-  check('a missing usage target shows an unavailable message',
-    byId('sessionsStatus').textContent.includes('无法加载该会话内容'), true);
-  hideUsageTargetFromSessions = false;
-  byId('sessionsRefresh').click();
-  await settle(60);
   byId('sessionsList').querySelector('.session-item[data-session-id="aaaaaaaa-1111-2222-3333-444444444444"]').click();
   await settle(60);
 
@@ -428,6 +411,26 @@ verify(async () => {
   check('jumping from usage resets archive filter to all', byId('sessionsArchiveFilter').value, 'all');
   check('jumping from usage selects and loads target session B',
     byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
+
+  // An already-loaded usage row can outlive the local session.
+  byId('navUsage').click();
+  await settle(60);
+  if (!byId('usageConversations').querySelector('.usage-open-session-btn')) {
+    byId('usageConversations').querySelector('.usage-conv-row').click();
+    await settle(30);
+  }
+  hideUsageTargetFromSessions = true;
+  byId('usageConversations').querySelector('.usage-open-session-btn').click();
+  await settle(80);
+  check('a missing usage target does not select an unrelated session',
+    Boolean(byId('sessionsList').querySelector('.session-item.is-selected')), false);
+  check('a missing usage target hides unrelated session detail',
+    byId('sessionsDetailContent').classList.contains('hidden'), true);
+  check('a missing usage target shows an unavailable message',
+    byId('sessionsStatus').textContent.includes('无法加载该会话内容'), true);
+  hideUsageTargetFromSessions = false;
+  byId('sessionsRefresh').click();
+  await settle(60);
   byId('sessionsList').querySelector('.session-item[data-session-id="aaaaaaaa-1111-2222-3333-444444444444"]').click();
   await settle(60);
 
