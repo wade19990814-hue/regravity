@@ -170,8 +170,8 @@
 
       check('left pane usage', progress('left'), '10%');
       check('right pane missing a context limit', contextText('right') + '|' + visibleValues('right')[0], '≈2k tokens|22 tok/s');
-      check('three-item performance grid centers first fallback metric',
-        detailFor('right').querySelector('.ai18n-perf-item:not([hidden])').getAttribute('data-span'), 'full');
+      check('three-item performance grid uses three columns',
+        detailFor('right').querySelector('.ai18n-perf-grid').getAttribute('data-cols'), '3');
       check('side question uses its own data', progress('side'), '30%');
       check('read-only subagent uses its own data', progress('subagent'), '40%');
       check('read-only subagent ring stays in its toolbar', control('subagent').parentElement.tagName, 'NAV');
@@ -263,6 +263,12 @@
       check('quota ring reflects percentage', geminiRows[1].querySelector('.ai18n-quota-ring').style.getPropertyValue('--ai18n-quota-pct'), '93.4%');
       check('active model group is highlighted', groups[1].getAttribute('data-active-group'), 'true');
       check('inactive model group is not highlighted', groups[0].hasAttribute('data-active-group'), false);
+      check('active and inactive quota group names align vertically',
+        Math.round(groups[0].querySelector('.ai18n-quota-group-name span').getBoundingClientRect().left),
+        Math.round(groups[1].querySelector('.ai18n-quota-group-name span').getBoundingClientRect().left));
+      check('quota group names align with quota section heading',
+        Math.round(groups[0].querySelector('.ai18n-quota-group-name span').getBoundingClientRect().left),
+        Math.round(detail.querySelector('.ai18n-quota-head').getBoundingClientRect().left));
       const resetTitle = geminiRows[0].querySelector('bdi').title;
       check('reset tooltip includes relative countdown and exact time',
         resetTitle.startsWith('重置时间 · ') && resetTitle.includes('小时后') && resetTitle.includes('('), true);
@@ -347,6 +353,10 @@
       right.dataset.cascadeId = '50000000-0000-0000-0000-000000000000';
       await settle(100);
       check('switch clears measurements from the old conversation', contextText('right') + '|' + visibleValues('right').join('|'), '—|—|—|—');
+      check('empty conversation hides context section', detailFor('right').querySelector('.ai18n-ctx-section').hidden, true);
+      check('empty conversation hides performance section', detailFor('right').querySelector('.ai18n-perf-section').hidden, true);
+      check('empty conversation moves pill toggle into quota header',
+        detailFor('right').querySelector('.ai18n-pill-toggle').parentElement.className, 'ai18n-quota-head-row');
       check('a conversation without data still has a quota control', control('right').hidden, false);
       check('switching conversations keeps the ring after the model picker', control('right').previousElementSibling.dataset.testid,
         'model-selector-trigger');
@@ -355,6 +365,10 @@
       control('right').click();
       await settle(30);
       check('new chat without an ID can open quota', detailFor('right').querySelector('.ai18n-quota-group-name').textContent, 'Gemini');
+      check('new chat hides empty context and perf sections leaving quota without top divider',
+        getComputedStyle(detailFor('right').querySelector('.ai18n-quota')).borderTopWidth, '0px');
+      check('pill toggle survives quota refresh in new chat',
+        Boolean(detailFor('right').querySelector('.ai18n-quota-head-row .ai18n-pill-toggle')), true);
 
       let finishOld;
       quotaReply = new Promise(resolve => { finishOld = resolve; });

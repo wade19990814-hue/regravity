@@ -370,8 +370,9 @@
             '  border: 1px solid color-mix(in srgb, currentColor 11%, transparent);',
             '  box-shadow: 0 12px 32px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 6%); font: inherit; font-size: 12px; line-height: 1.45; }',
             '.ai18n-usage-section { padding: 13px 16px; }',
+            '.ai18n-usage-section[hidden] { display: none; }',
             '.ai18n-usage-section.is-compact { padding: 11px 16px; }',
-            '.ai18n-usage-section + .ai18n-usage-section { border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent); }',
+            '.ai18n-usage-section:not([hidden]) ~ .ai18n-usage-section:not([hidden]) { border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent); }',
             '.ai18n-usage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 7px; }',
             '.ai18n-usage-kicker { margin: 0; font-size: 12px; font-weight: 400;',
             '  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); }',
@@ -435,22 +436,23 @@
             '.ai18n-ctx-sub-val { flex: none; text-align: end; }',
             '.ai18n-perf-grid { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));',
             '  gap: 10px 14px; text-align: center; }',
+            '.ai18n-perf-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; }',
             '.ai18n-perf-item { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }',
             '.ai18n-perf-item[hidden] { display: none; }',
-            '.ai18n-perf-item[data-span="full"] { grid-column: 1 / -1; }',
             '.ai18n-perf-item dt { font-size: 11.5px; line-height: 1.35;',
             '  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); }',
             '.ai18n-perf-item dd { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 500;',
             '  font-variant-numeric: tabular-nums; }',
-            '.ai18n-quota-head { margin: 0 0 9px; font-size: 12px; font-weight: 400;',
+            '.ai18n-quota-head-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 9px; }',
+            '.ai18n-quota-head { margin: 0; font-size: 12px; font-weight: 400;',
             '  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); }',
             '.ai18n-quota-empty { font-size: 12px; color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); }',
             '.ai18n-quota-groups { display: flex; flex-direction: column; gap: 11px; }',
             '.ai18n-quota-group-name { display: flex; align-items: center; margin: 0 0 5px; font-size: 13px;',
             '  font-weight: 500; line-height: 1.35; }',
             '.ai18n-quota-group[data-active-group="true"] .ai18n-quota-group-name { font-weight: 600; }',
-            '.ai18n-quota-group[data-active-group="true"] .ai18n-quota-group-name::before { content: ""; display: inline-block;',
-            '  inline-size: 6px; block-size: 6px; flex: none; margin-inline-end: 6px; border-radius: 50%;',
+            '.ai18n-quota-group[data-active-group="true"] .ai18n-quota-group-name::after { content: ""; display: inline-block;',
+            '  inline-size: 6px; block-size: 6px; flex: none; margin-inline-start: 6px; border-radius: 50%;',
             '  background: light-dark(#1a7f37, #3fb950); }',
             '.ai18n-quota-rows { display: flex; flex-direction: column; gap: 5px; }',
             '.ai18n-quota-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;',
@@ -505,15 +507,12 @@
     }
 
     function renderQuota(container, quotaData, modelLabel, modelId) {
-        const heading = document.createElement('p');
-        heading.className = 'ai18n-quota-head';
-        heading.textContent = labels.quota;
         const groups = (quotaData?.groups ?? []).filter(group => (group.buckets ?? []).length > 0);
         if (!groups.length) {
             const empty = document.createElement('div');
             empty.className = 'ai18n-quota-empty';
             empty.textContent = labels.quotaUnavailable;
-            container.replaceChildren(heading, empty);
+            container.replaceChildren(empty);
             return;
         }
         const activeMatch = matchQuotaForModel(quotaData, modelLabel, modelId);
@@ -585,7 +584,7 @@
             groupEl.append(rowsEl);
             list.append(groupEl);
         }
-        container.replaceChildren(heading, list);
+        container.replaceChildren(list);
     }
 
     function updateInlineQuotaContent(view) {
@@ -786,7 +785,7 @@
         button.setAttribute('aria-describedby', detail.id);
         button.setAttribute('aria-expanded', 'false');
         const contextSection = document.createElement('section');
-        contextSection.className = 'ai18n-usage-section';
+        contextSection.className = 'ai18n-usage-section ai18n-ctx-section';
         const head = document.createElement('div');
         head.className = 'ai18n-usage-head';
         const title = document.createElement('p');
@@ -898,7 +897,7 @@
         contextSection.append(head, ctxSummary, meter, breakdown);
 
         const perfSection = document.createElement('section');
-        perfSection.className = 'ai18n-usage-section is-compact';
+        perfSection.className = 'ai18n-usage-section is-compact ai18n-perf-section';
         const perfGrid = document.createElement('dl');
         perfGrid.className = 'ai18n-perf-grid';
         const rowSpecs = [
@@ -930,6 +929,15 @@
         const quota = document.createElement('section');
         quota.className = 'ai18n-usage-section is-compact ai18n-quota';
         quota.setAttribute('aria-label', labels.quota);
+        const quotaHeadRow = document.createElement('div');
+        quotaHeadRow.className = 'ai18n-quota-head-row';
+        const quotaHeading = document.createElement('p');
+        quotaHeading.className = 'ai18n-quota-head';
+        quotaHeading.textContent = labels.quota;
+        quotaHeadRow.append(quotaHeading);
+        const quotaBody = document.createElement('div');
+        quotaBody.className = 'ai18n-quota-body';
+        quota.append(quotaHeadRow, quotaBody);
         detail.append(contextSection, perfSection, quota);
         document.body.append(detail);
 
@@ -960,6 +968,8 @@
             anchor,
             button,
             detail,
+            contextSection,
+            head,
             ctxSummary,
             ctxPct,
             ctxTokens,
@@ -974,8 +984,11 @@
             freeVal,
             subList,
             breakdownSig: '',
+            perfSection,
             perfGrid,
             rows,
+            quotaHeadRow,
+            quotaBody,
             quotaPill,
             speedPill,
             pillToggle,
@@ -1009,15 +1022,12 @@
             if (activeDetail && activeDetail !== view) activeDetail.close();
             if (detail.matches(':popover-open')) return;
             if (sharedQuota.data) {
-                renderQuota(quota, sharedQuota.data, view.modelLabel, view.modelId);
+                renderQuota(quotaBody, sharedQuota.data, view.modelLabel, view.modelId);
             } else {
-                const heading = document.createElement('p');
-                heading.className = 'ai18n-quota-head';
-                heading.textContent = labels.quota;
                 const loading = document.createElement('div');
                 loading.className = 'ai18n-quota-empty';
                 loading.textContent = labels.loadingQuota;
-                quota.replaceChildren(heading, loading);
+                quotaBody.replaceChildren(loading);
             }
             detail.showPopover({ source: button });
             activeDetail = view;
@@ -1037,7 +1047,7 @@
                     fitInlinePill(paneAnchor, paneView);
                 }
             }
-            renderQuota(quota, normalized, view.modelLabel, view.modelId);
+            renderQuota(quotaBody, normalized, view.modelLabel, view.modelId);
             position();
             quotaTimer = setTimeout(() => refreshQuota(epoch), quotaTtlMs);
         }
@@ -1159,9 +1169,14 @@
             view.sysBtn.setAttribute('aria-expanded', 'false');
             view.subList.hidden = true;
         }
+        const hasContext = Number.isFinite(used);
+        if (view.contextSection.hidden !== !hasContext) view.contextSection.hidden = !hasContext;
+        const toggleHost = hasContext ? view.head : view.quotaHeadRow;
+        if (view.pillToggle.parentElement !== toggleHost) toggleHost.append(view.pillToggle);
+
         let context = '—';
         let fullCount = '';
-        if (Number.isFinite(used)) {
+        if (hasContext) {
             const unit = ' ' + labels.tokenUnit;
             if (knownLimit) {
                 const pctText = '≈' + percent.format(usedRatio);
@@ -1189,9 +1204,15 @@
         const streamingText = hasStreaming ? decimal.format(metrics.streamingSpeed) + ' tok/s' : '—';
         const hasOverall = Number.isFinite(metrics?.overallSpeed);
         const overallText = hasOverall ? decimal.format(metrics.overallSpeed) + ' tok/s' : '—';
+        const hasFallbackSpeed = Number.isFinite(metrics?.speed);
+        const hasCache = Number.isFinite(metrics?.cacheRate);
+        const hasFirstToken = Number.isFinite(metrics?.firstToken);
+        const hasPerf = hasStreaming || hasOverall || hasFallbackSpeed || hasCache || hasFirstToken;
+        if (view.perfSection.hidden !== !hasPerf) view.perfSection.hidden = !hasPerf;
+
         const showFallbackSpeed = !hasStreaming && !hasOverall;
-        const cache = Number.isFinite(metrics?.cacheRate) ? percent.format(metrics.cacheRate) : '—';
-        const firstToken = Number.isFinite(metrics?.firstToken) ? decimal.format(metrics.firstToken) + ' s' : '—';
+        const cache = hasCache ? percent.format(metrics.cacheRate) : '—';
+        const firstToken = hasFirstToken ? decimal.format(metrics.firstToken) + ' s' : '—';
 
         setRowValue(view.rows.speed, speedText, showFallbackSpeed);
         setRowValue(view.rows.streamingSpeed, streamingText, hasStreaming);
@@ -1199,12 +1220,11 @@
         setRowValue(view.rows.cache, cache, true);
         setRowValue(view.rows.firstToken, firstToken, true);
 
-        const visiblePerf = Object.values(view.rows).filter(r => !r.item.hidden);
-        for (let i = 0; i < visiblePerf.length; i++) {
-            const full = visiblePerf.length % 2 === 1 && i === 0;
-            if (full) visiblePerf[i].item.setAttribute('data-span', 'full');
-            else visiblePerf[i].item.removeAttribute('data-span');
-        }
+        const visiblePerfCount = Object.values(view.rows).filter(r => !r.item.hidden).length;
+        if (visiblePerfCount === 3) view.perfGrid.setAttribute('data-cols', '3');
+        else view.perfGrid.removeAttribute('data-cols');
+
+        if (activeDetail === view) view.position();
 
         updateInlineSpeedContent(view, metrics);
         updateInlineQuotaContent(view);
@@ -1282,7 +1302,7 @@
                 view.modelId = modelId;
                 updateInlineQuotaContent(view);
                 if (activeDetail === view && sharedQuota.data) {
-                    renderQuota(view.detail.querySelector('.ai18n-quota'), sharedQuota.data, view.modelLabel, view.modelId);
+                    renderQuota(view.quotaBody, sharedQuota.data, view.modelLabel, view.modelId);
                 }
             }
             // Resolve the sibling after stale conversation controls have been removed.
