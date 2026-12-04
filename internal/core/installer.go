@@ -24,6 +24,10 @@ import (
 // successful apply or restore. app.asar.clean-backup is kept separately.
 const keepSafetyBackups = 3
 
+// Only rotate snapshots with names produced by createSafetyBackup. The
+// broader restore search still accepts manually named copies.
+var generatedSafetyBackupName = regexp.MustCompile(`^app\.asar\.bak-(?:before-restore-)?[0-9]{8}-[0-9]{6}(?:-[1-9][0-9]*)?$`)
+
 // hashArchive returns the SHA-256 of a file, which is how changes to app.asar are
 // detected across an operation. An automatic app update would otherwise swap the
 // archive out from under a patch in progress.
@@ -415,7 +419,13 @@ func createUniqueBackupPath(resourcesDir, fileName string) string {
 // A failure is reported as a note and never fails the completed operation.
 func (s *Service) pruneSafetyBackups(resourcesDir, keepPath string) {
 	names, err := listSafetyBackups(resourcesDir)
-	if err != nil || len(names) <= keepSafetyBackups {
+	if err != nil {
+		return
+	}
+	names = slices.DeleteFunc(names, func(name string) bool {
+		return !generatedSafetyBackupName.MatchString(name)
+	})
+	if len(names) <= keepSafetyBackups {
 		return
 	}
 	keepName := filepath.Base(keepPath)
