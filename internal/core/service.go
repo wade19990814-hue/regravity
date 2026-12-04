@@ -1,6 +1,10 @@
 package core
 
-import "errors"
+import (
+	"errors"
+
+	"regravity/internal/recycle"
+)
 
 // ErrAntigravityRunning reports an installation that requires the user's choice.
 var ErrAntigravityRunning = errors.New("Antigravity is running. Exit it and retry")
@@ -40,11 +44,13 @@ type Service struct {
 	stopApp    func(*paths, bool, int) (bool, error)
 	appRunning func(*paths) (bool, error)
 	launchApp  func(*paths) error
+	// recycleFiles retires old safety backups; tests delete them instead.
+	recycleFiles func([]string) error
 }
 
 // NewService builds the service around the embedded locale pack.
 func NewService(store *LocaleStore) *Service {
-	return &Service{store: store, stopApp: stopAntigravity, appRunning: isAntigravityRunning, launchApp: launchAntigravity}
+	return &Service{store: store, stopApp: stopAntigravity, appRunning: isAntigravityRunning, launchApp: launchAntigravity, recycleFiles: recycle.MoveToRecycleBin}
 }
 
 // Notes returns warnings accumulated by the last operation.

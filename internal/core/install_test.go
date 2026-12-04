@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -19,6 +20,14 @@ func newTestService(t *testing.T) *Service {
 	svc := NewService(store)
 	svc.stopApp = func(*paths, bool, int) (bool, error) { return false, nil }
 	svc.appRunning = func(*paths) (bool, error) { return false, nil }
+	svc.recycleFiles = func(paths []string) error {
+		for _, path := range paths {
+			if err := os.Remove(path); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	return svc
 }
 
@@ -406,5 +415,71 @@ func TestLegacyInstallationLock(t *testing.T) {
 	}
 	if _, err := svc.RestoreOfficial(opts); !errors.Is(err, errInstallBusy) {
 		t.Fatalf("restore during old operation: %v", err)
+	}
+}
+
+func TestPruneSafetyBackups(t *testing.T) {
+	p := fixtureInstall(t, syntheticAsar)
+	svc := newTestService(t)
+	var recycled []string
+	svc.recycleFiles = func(paths []string) error {
+		recycled = append(recycled, paths...)
+		for _, path := range paths {
+			if err := os.Remove(path); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+
+	// Pre-populate two older timestamped backups (including a restore snapshot)
+	// so stamp ordering across both naming schemes is exercised alongside same-second
+	// backups created below.
+	oldApply := filepath.Join(p.ResourcesDir, "app.asar.bak-20260101-010101")
+	oldRestore := filepath.Join(p.ResourcesDir, "app.asar.bak-before-restore-20260102-020202")
+	for _, old := range []string{oldApply, oldRestore} {
+		if err := os.WriteFile(old, []byte("old"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	first, err := svc.ApplyLocale(Options{AppDir: p.AppDir, Locale: "zh-CN"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(recycled) != 0 {
+		t.Fatalf("pruned before exceeding threshold: %v", recycled)
+	}
+
+	second, err := svc.ApplyLocale(Options{AppDir: p.AppDir, Locale: "ja"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := svc.RestoreOfficial(Options{AppDir: p.AppDir})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.Contains(recycled, oldApply) || !slices.Contains(recycled, oldRestore) {
+		t.Fatalf("expected older backups to be recycled, got %v", recycled)
+	}
+	remaining, err := filepath.Glob(filepath.Join(p.ResourcesDir, "app.asar.bak-*"))
+	if err != nil || len(remaining) != keepSafetyBackups {
+		t.Fatalf("expected %d safety backups remaining, got %v (err=%v)", keepSafetyBackups, remaining, err)
+	}
+	for _, want := range []string{first.BackupPath, second.BackupPath, restored.BackupPath, p.CleanBackupPath} {
+		if !fileExists(want) {
+			t.Fatalf("expected %s to remain on disk", want)
+		}
+	}
+
+	// A Recycle Bin failure must surface as a warning note without failing apply.
+	svc.recycleFiles = func([]string) error { return errors.New("recycle bin unavailable") }
+	if _, err := svc.ApplyLocale(Options{AppDir: p.AppDir, Locale: "zh-CN"}); err != nil {
+		t.Fatalf("apply failed when pruning could not recycle: %v", err)
+	}
+	notes := strings.Join(svc.Notes(), "\n")
+	if !strings.Contains(notes, "Could not move") {
+		t.Fatalf("expected warning note on recycle failure, got %q", notes)
 	}
 }

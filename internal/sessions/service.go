@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"regravity/internal/agdata"
+	"regravity/internal/recycle"
 )
 
 // SessionSummary describes a single local Antigravity conversation for list and search views.
@@ -109,7 +110,7 @@ func NewService(dataDir, bookmarksPath string) *Service {
 		dataDir:         dataDir,
 		bookmarksPath:   bookmarksPath,
 		now:             time.Now,
-		recycleFn:       movePathsToRecycleBin,
+		recycleFn:       recycle.MoveToRecycleBin,
 		transcriptCache: make(map[string]cachedTranscript),
 		metas:           make(map[string]agdata.ConversationSummary),
 	}

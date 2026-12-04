@@ -11,16 +11,18 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
 	"regravity/internal/models"
 )
 
-// backupNoteThreshold is how many timestamped backups accumulate before the tool
-// starts pointing out that they can be pruned.
-const backupNoteThreshold = 5
+// keepSafetyBackups is how many timestamped safety backups survive a
+// successful apply or restore. app.asar.clean-backup is kept separately.
+const keepSafetyBackups = 3
 
 // hashArchive returns the SHA-256 of a file, which is how changes to app.asar are
 // detected across an operation. An automatic app update would otherwise swap the
@@ -307,14 +309,61 @@ func inspectCleanBackup(path string, expectedIdentity *Identity) string {
 	return cleanBackupValid
 }
 
-// backupStampRe extracts the yyyyMMdd-HHmmss stamp from a backup name.
-var backupStampRe = regexp.MustCompile(`\d{8}-\d{6}`)
+// backupStampRe extracts the yyyyMMdd-HHmmss stamp and optional collision
+// suffix (-1, -2, ...) from a backup name.
+var backupStampRe = regexp.MustCompile(`(\d{8}-\d{6})(?:-(\d+))?`)
 
-func backupStamp(name string) string {
-	if m := backupStampRe.FindString(name); m != "" {
-		return m
+type backupEntry struct {
+	name    string
+	stamp   string
+	seq     int
+	modTime time.Time
+}
+
+// listSafetyBackups returns app.asar.bak-* names in resourcesDir ordered newest
+// first. Because restore writes bak-before-restore-<stamp> alongside
+// bak-<stamp>, ordering uses the embedded timestamp first, then modification
+// time and collision suffix for backups created within the same second.
+func listSafetyBackups(resourcesDir string) ([]string, error) {
+	dirEntries, err := os.ReadDir(resourcesDir)
+	if err != nil {
+		return nil, err
 	}
-	return ""
+	var backups []backupEntry
+	for _, e := range dirEntries {
+		if e.IsDir() || !strings.HasPrefix(e.Name(), "app.asar.bak-") {
+			continue
+		}
+		entry := backupEntry{name: e.Name()}
+		if m := backupStampRe.FindStringSubmatch(entry.name); m != nil {
+			entry.stamp = m[1]
+			if m[2] != "" {
+				entry.seq, _ = strconv.Atoi(m[2])
+			}
+		}
+		if info, infoErr := e.Info(); infoErr == nil {
+			entry.modTime = info.ModTime()
+		}
+		backups = append(backups, entry)
+	}
+	sort.Slice(backups, func(i, j int) bool {
+		a, b := backups[i], backups[j]
+		if a.stamp != b.stamp {
+			return a.stamp > b.stamp
+		}
+		if !a.modTime.Equal(b.modTime) {
+			return a.modTime.After(b.modTime)
+		}
+		if a.seq != b.seq {
+			return a.seq > b.seq
+		}
+		return a.name > b.name
+	})
+	names := make([]string, len(backups))
+	for i, b := range backups {
+		names[i] = b.name
+	}
+	return names, nil
 }
 
 // findPristineArchive looks for an unpatched archive among the timestamped
@@ -323,31 +372,14 @@ func backupStamp(name string) string {
 // Installs that were patched by an older version, or had their clean backup
 // deleted, can still hold a pristine copy in app.asar.bak-*. Each candidate is
 // verified rather than trusted by name, since some backups were themselves taken
-// after patching.
+// after patching. The newest clean archive is preferred because an older one can
+// belong to a previous Antigravity release and would silently downgrade app.asar
+// out of sync with app.asar.unpacked and the native modules.
 func findPristineArchive(resourcesDir string, expectedIdentity *Identity) (string, error) {
-	entries, err := os.ReadDir(resourcesDir)
+	names, err := listSafetyBackups(resourcesDir)
 	if err != nil {
 		return "", err
 	}
-	var names []string
-	for _, e := range entries {
-		if e.IsDir() {
-			continue
-		}
-		if strings.HasPrefix(e.Name(), "app.asar.bak-") {
-			names = append(names, e.Name())
-		}
-	}
-	// Backup names embed yyyyMMdd-HHmmss, but a restore also writes
-	// bak-before-restore-<stamp> names, so ordering by the whole file name would
-	// interleave the two schemes. Sort by the stamp itself, newest first: the
-	// newest clean archive is preferred because an older one can belong to a
-	// previous Antigravity release and would silently downgrade app.asar out of
-	// sync with app.asar.unpacked and the native modules.
-	sort.Slice(names, func(i, j int) bool {
-		return backupStamp(names[j]) < backupStamp(names[i])
-	})
-
 	for _, name := range names {
 		candidate := filepath.Join(resourcesDir, name)
 		if inspectCleanBackup(candidate, expectedIdentity) == cleanBackupValid {
@@ -376,25 +408,40 @@ func createUniqueBackupPath(resourcesDir, fileName string) string {
 	return candidate
 }
 
-// noteBackupAccumulation points out that timestamped snapshots grow with every
-// run and can be pruned once the install proves itself. The clean backup is what
-// restore actually needs.
-func noteBackupAccumulation(s *Service, resourcesDir string) {
-	entries, err := os.ReadDir(resourcesDir)
-	if err != nil {
+// pruneSafetyBackups moves all but the newest keepSafetyBackups timestamped
+// backups to the Recycle Bin, always preserving keepPath when set. Call it only
+// after the operation has committed: ensureCleanBackup has then verified
+// app.asar.clean-backup, which restore uses before falling back to these copies.
+// A failure is reported as a note and never fails the completed operation.
+func (s *Service) pruneSafetyBackups(resourcesDir, keepPath string) {
+	names, err := listSafetyBackups(resourcesDir)
+	if err != nil || len(names) <= keepSafetyBackups {
 		return
 	}
-	count := 0
-	for _, e := range entries {
-		if !e.IsDir() && strings.HasPrefix(e.Name(), "app.asar.bak-") {
-			count++
+	keepName := filepath.Base(keepPath)
+	quota := keepSafetyBackups
+	if keepPath != "" && slices.Contains(names, keepName) {
+		quota--
+	}
+	old := make([]string, 0, len(names)-keepSafetyBackups)
+	for _, name := range names {
+		if name == keepName {
+			continue
 		}
+		if quota > 0 {
+			quota--
+			continue
+		}
+		old = append(old, filepath.Join(resourcesDir, name))
 	}
-	if count > backupNoteThreshold {
-		// Informational only: nothing is pruned automatically, because these are
-		// the user's safety copies.
+	if len(old) == 0 {
+		return
+	}
+	if err := s.recycleFiles(old); err != nil {
 		s.notes = append(s.notes, fmt.Sprintf(
-			"Found %d timestamped backups in %s. They accumulate on every apply and can be deleted "+
-				"once you trust the install; app.asar.clean-backup is the one restore needs.", count, resourcesDir))
+			"Could not move %d older safety backups in %s to the Recycle Bin: %v", len(old), resourcesDir, err))
+		return
 	}
+	s.notes = append(s.notes, fmt.Sprintf(
+		"Moved %d older safety backups to the Recycle Bin; kept the newest %d and app.asar.clean-backup.", len(old), keepSafetyBackups))
 }

@@ -171,6 +171,9 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 
 	writeState(p, locale.Language)
+	if backupPath != "" {
+		s.pruneSafetyBackups(p.ResourcesDir, backupPath)
+	}
 
 	result := &ApplyResult{
 		Locale:      locale.Language,
@@ -453,6 +456,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 	}
 
 	writeState(p, EnglishLocale)
+	s.pruneSafetyBackups(p.ResourcesDir, backupPath)
 
 	result := &RestoreResult{
 		BackupPath: backupPath,
@@ -480,7 +484,6 @@ func (s *Service) createSafetyBackup(p *paths, prefix, initialHash string) (stri
 	if err := writeSafetyBackup(p.AsarPath, backupPath, initialHash); err != nil {
 		return "", err
 	}
-	noteBackupAccumulation(s, p.ResourcesDir)
 	s.progress("已创建安全备份", backupPath)
 	return backupPath, nil
 }

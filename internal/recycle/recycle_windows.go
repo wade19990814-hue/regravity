@@ -1,6 +1,6 @@
 //go:build windows
 
-package sessions
+package recycle
 
 import (
 	"fmt"
@@ -35,8 +35,8 @@ type shFileOpStruct struct {
 	lpszProgressTitle     *uint16
 }
 
-// movePathsToRecycleBin sends one or more existing paths to the Windows Recycle Bin.
-func movePathsToRecycleBin(paths []string) error {
+// MoveToRecycleBin sends one or more existing paths to the Windows Recycle Bin.
+func MoveToRecycleBin(paths []string) error {
 	if len(paths) == 0 {
 		return nil
 	}
