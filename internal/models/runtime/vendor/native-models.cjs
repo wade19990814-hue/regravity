@@ -1,5 +1,6 @@
 'use strict';
 const {providerError} = require('../diagnostics.cjs');
+const {iconDetailsFor} = require('../model-icons.cjs');
 
 // Registers saved external connections in the language server's model catalogue.
 // Each connection becomes one group of models (one per reasoning effort), each bound to a
@@ -52,7 +53,8 @@ function variantsFor(connection) {
   const outputTokens = outputTokensFor(connection, contextWindow);
   // A service reports its total window. Leave room for the reply when computing
   // the host's history-compaction threshold.
-  const base = { connectionId: connection.id, contextTokens: isCustom ? contextWindow - outputTokens : contextWindow, outputTokens };
+  const iconDetails = iconDetailsFor(connection);
+  const base = { connectionId: connection.id, contextTokens: isCustom ? contextWindow - outputTokens : contextWindow, outputTokens, iconDetails };
   if (!efforts.length) return { group, label, efforts, variants: [{ id: group, label, ...base }] };
   const preferred = !isCustom && connection.defaultEffort === 'ultra' ? 'max' : connection.defaultEffort;
   const priorities = isCustom ? [preferred, 'medium'] : ['medium', preferred];
@@ -117,7 +119,7 @@ function placeholderNumber(value) {
 }
 
 function catalogueEntry(variant, slot) {
-  return {
+  const entry = {
     displayName: variant.label,
     model: `MODEL_PLACEHOLDER_M${slot}`,
     apiProvider: 'API_PROVIDER_GOOGLE_GEMINI',
@@ -128,6 +130,8 @@ function catalogueEntry(variant, slot) {
     maxTokens: variant.contextTokens + Math.max(variant.outputTokens, HOST_OUTPUT_RESERVE),
     maxOutputTokens: variant.outputTokens,
   };
+  if (variant.iconDetails) entry.iconDetails = variant.iconDetails;
+  return entry;
 }
 
 // Adds the external models to a fetchAvailableModels response. Connections whose ids clash

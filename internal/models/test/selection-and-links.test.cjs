@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const {selectModels, subscriptionModel} = require('../runtime/model-selection.cjs');
 const {deliverChatGPT, isGoogleLogin} = require('../runtime/login-links.cjs');
 const {SlotTable, injectCatalogue, resolveVariant, subscriptionPickerLabels} = require('../runtime/vendor/native-models.cjs');
+const {MODEL_ICONS} = require('../runtime/model-icons.cjs');
 
 test('label-only pickers identify subscription variants only when the served catalogue is unambiguous', () => {
   const group = 'regravity-chatgpt-123456abcdef';
@@ -104,4 +105,28 @@ test('copy writes only the authorization link and never launches a browser', asy
     assert.equal(isGoogleLogin(other), false);
     await assert.rejects(deliverChatGPT(other, 'copy', deps));
   }
+});
+
+test('subscription catalogue entries carry adaptive OpenAI iconDetails while custom services omit them', () => {
+  const dataUriRe = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+=*$/;
+  for (const [key, icon] of Object.entries(MODEL_ICONS)) {
+    for (const field of ['uri', 'darkUri']) {
+      if (icon[field] === undefined) continue;
+      assert.match(icon[field], dataUriRe, `${key}.${field} must be a compact base64 SVG data URI`);
+      const svg = Buffer.from(icon[field].slice(icon[field].indexOf(',') + 1), 'base64').toString('utf8');
+      assert.ok(svg.startsWith('<svg') && svg.includes('viewBox="0 0 24 24"'), `${key}.${field} must be a 24x24 SVG`);
+      assert.equal(svg.includes('currentColor'), false, `${key}.${field} must resolve currentColor for <img> rendering`);
+    }
+  }
+  for (const key of ['openai', 'glm', 'kimi', 'grok']) {
+    assert.ok(MODEL_ICONS[key].uri && MODEL_ICONS[key].darkUri && MODEL_ICONS[key].uri !== MODEL_ICONS[key].darkUri,
+      `${key} must provide distinct light and dark URIs`);
+  }
+  const sub = {id: '11111111-1111-1111-1111-111111111111', model: 'gpt-6.2-sol', authType: 'siwc', reasoningEfforts: ['low', 'high']};
+  const custom = {id: '22222222-2222-2222-2222-222222222222', model: 'deepseek-r1', authType: 'custom', reasoningEfforts: []};
+  const merged = injectCatalogue({models: {}, agentModelSorts: [{groups: [{modelIds: []}]}]}, [sub, custom], new SlotTable());
+  const subEntry = merged.catalogue.models['regravity-chatgpt-111111111111-high'];
+  const customEntry = merged.catalogue.models['regravity-custom-222222222222'];
+  assert.deepEqual(subEntry.iconDetails, MODEL_ICONS.openai);
+  assert.equal(Object.hasOwn(customEntry, 'iconDetails'), false);
 });
