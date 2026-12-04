@@ -230,6 +230,7 @@ func launchAntigravity(p *paths) error {
 		return fmt.Errorf("Antigravity.exe was not found in %s", p.AppDir)
 	}
 	cmd := exec.Command(exe)
+	cmd.Dir = p.AppDir
 	if err := cmd.Start(); err != nil {
 		return err
 	}

@@ -61,6 +61,8 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
   let editingBookmarkId = null;
   let pendingRecycleIds = [];
   let pendingJumpStep = null;
+  let pendingOpenId = '';
+  let pendingScrollSelected = false;
   let loadingList = false;
   let loadingDetail = false;
   let listReqSeq = 0;
@@ -950,6 +952,13 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
         else renderDetail();
       }
       renderList();
+      if (pendingScrollSelected && selectedId) {
+        pendingScrollSelected = false;
+        const selEl = el('sessionsList')?.querySelector('.session-item.is-selected');
+        if (selEl && typeof selEl.scrollIntoView === 'function') {
+          selEl.scrollIntoView({ block: 'nearest' });
+        }
+      }
     } catch (err) {
       if (seq !== listReqSeq) return;
       setStatus(errorText(err), true);
@@ -1288,8 +1297,45 @@ function createSessionsPanel({ backend, label, getLanguage, errorText }) {
       active = Boolean(open);
       if (active) {
         syncStaticPlaceholders();
-        if (subView === 'bookmarks') loadBookmarks();
-        loadList(!listData);
+        if (pendingOpenId) {
+          const target = pendingOpenId;
+          pendingOpenId = '';
+          loadList(false);
+          loadDetail(target);
+        } else {
+          if (subView === 'bookmarks') loadBookmarks();
+          loadList(!listData);
+        }
+      }
+    },
+    openSession(id) {
+      if (!id) return;
+      selectedId = id;
+      editingStep = null;
+      editingSessionNote = false;
+      pendingScrollSelected = true;
+      if (query) {
+        query = '';
+        const search = el('sessionsSearch');
+        if (search) search.value = '';
+      }
+      if (workspace) {
+        workspace = '';
+        const wsSel = el('sessionsWorkspace');
+        if (wsSel) wsSel.value = '';
+      }
+      if (archiveFilter !== 'all') {
+        archiveFilter = 'all';
+        const archSel = el('sessionsArchiveFilter');
+        if (archSel) archSel.value = 'all';
+      }
+      switchSubView('all');
+      if (active) {
+        pendingOpenId = '';
+        loadList(false);
+        loadDetail(id);
+      } else {
+        pendingOpenId = id;
       }
     },
     languageChanged() {

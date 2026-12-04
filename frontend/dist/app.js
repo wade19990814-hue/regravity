@@ -419,7 +419,12 @@
     backend,
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
     getLanguage: () => setupLanguage,
-    errorText
+    errorText,
+    onOpenSession(sessionId) {
+      if (!sessionId) return;
+      sessionsPanel.openSession(sessionId);
+      switchView('sessions');
+    }
   });
   const sessionsPanel = createSessionsPanel({
     backend,

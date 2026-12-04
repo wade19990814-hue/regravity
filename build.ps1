@@ -53,7 +53,11 @@ if ($Target -in @('all', 'gui')) {
         if (!$goBin) { $goBin = Join-Path ((& $go env GOPATH).Split([IO.Path]::PathSeparator)[0]) 'bin' }
         $wails = Get-Command (Join-Path $goBin 'wails.exe') -CommandType Application -ErrorAction Stop
     }
-    & $wails.Source build -clean -tags $buildTags -ldflags $ldflags
+    $binDir = Join-Path $PSScriptRoot 'build\bin'
+    if (Test-Path -LiteralPath $binDir) {
+        Get-ChildItem -LiteralPath $binDir -Force | Remove-Item -Recurse -Force
+    }
+    & $wails.Source build -tags $buildTags -ldflags $ldflags
     if ($LASTEXITCODE -ne 0) { throw "wails build failed with exit code $LASTEXITCODE" }
     $gui = Join-Path $PSScriptRoot 'build\bin\regravity.exe'
     $resourceVersion = (Get-Item -LiteralPath $gui).VersionInfo

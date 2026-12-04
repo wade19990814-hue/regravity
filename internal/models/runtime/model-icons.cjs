@@ -34,10 +34,73 @@ const MODEL_ICONS = Object.freeze({
   mistral: colorIcon("<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3.428 3.4h3.429v3.428H3.428V3.4zm13.714 0h3.43v3.428h-3.43V3.4z\" fill=\"gold\"></path><path d=\"M3.428 6.828h6.857v3.429H3.429V6.828zm10.286 0h6.857v3.429h-6.857V6.828z\" fill=\"#FFAF00\"></path><path d=\"M3.428 10.258h17.144v3.428H3.428v-3.428z\" fill=\"#FF8205\"></path><path d=\"M3.428 13.686h3.429v3.428H3.428v-3.428zm6.858 0h3.429v3.428h-3.429v-3.428zm6.856 0h3.43v3.428h-3.43v-3.428z\" fill=\"#FA500F\"></path><path d=\"M0 17.114h10.286v3.429H0v-3.429zm13.714 0H24v3.429H13.714v-3.429z\" fill=\"#E10500\"></path></svg>"),
 });
 
-// Currently wired for ChatGPT subscription models only; other major vendor icons are
-// pre-registered in MODEL_ICONS for future custom-service icon support.
+const MODEL_ID_MATCHERS = [
+  ['deepseek', /(?:^|[\s/:._-])deepseek(?:$|[\s/:._-\d])/i],
+  ['qwen', /(?:^|[\s/:._-])(qwen\d*|qwq)(?:$|[\s/:._-\d])/i],
+  ['glm', /(?:^|[\s/:._-])(chatglm|codegeex|glm|zhipu|z-ai)(?:$|[\s/:._-\d])/i],
+  ['kimi', /(?:^|[\s/:._-])(kimi|moonshot)(?:$|[\s/:._-\d])/i],
+  ['minimax', /(?:^|[\s/:._-])(minimax|abab)(?:$|[\s/:._-\d])/i],
+  ['doubao', /(?:^|[\s/:._-])(doubao|bytedance)(?:$|[\s/:._-\d])/i],
+  ['grok', /(?:^|[\s/:._-])(grok|x-ai|xai)(?:$|[\s/:._-\d])/i],
+  ['meta', /(?:^|[\s/:._-])(meta-llama|llama\d*)(?:$|[\s/:._-\d])/i],
+  ['mistral', /(?:^|[\s/:._-])(mistral|mixtral|pixtral|ministral|codestral|devstral|magistral)(?:$|[\s/:._-\d])/i],
+  ['openai', /(?:^|[\s/:._-])(openai|chatgpt|gpt|o[134])(?:$|[\s/:._-\d])/i],
+];
+
+const HOST_MATCHERS = [
+  ['deepseek', /(?:^|\.)deepseek\.com$/i],
+  ['qwen', /(?:^|\.)(?:dashscope|dashscope-intl)\.aliyuncs\.com$/i],
+  ['glm', /(?:^|\.)(?:bigmodel\.cn|z\.ai)$/i],
+  ['kimi', /(?:^|\.)moonshot\.(?:cn|ai)$/i],
+  ['minimax', /(?:^|\.)(?:minimax\.io|minimaxi\.com)$/i],
+  ['doubao', /(?:^|\.)(?:volces\.com|volcengine\.com)$/i],
+  ['grok', /(?:^|\.)x\.ai$/i],
+  ['mistral', /(?:^|\.)mistral\.ai$/i],
+  ['openai', /(?:^|\.)openai\.com$/i],
+];
+
+const SERVICE_NAME_MATCHERS = [
+  ['deepseek', /(?:^|[^a-z0-9])deepseek(?:$|[^a-z0-9])/i],
+  ['qwen', /(?:(?:^|[^a-z0-9])qwen(?:$|[^a-z0-9])|通义|千问)/i],
+  ['glm', /(?:(?:^|[^a-z0-9])(?:glm|zhipu)(?:$|[^a-z0-9])|智谱)/i],
+  ['kimi', /(?:(?:^|[^a-z0-9])(?:kimi|moonshot)(?:$|[^a-z0-9])|月之暗面)/i],
+  ['minimax', /(?:^|[^a-z0-9])minimax(?:$|[^a-z0-9])/i],
+  ['doubao', /(?:(?:^|[^a-z0-9])doubao(?:$|[^a-z0-9])|豆包)/i],
+  ['grok', /(?:^|[^a-z0-9])(?:grok|xai|x\.ai)(?:$|[^a-z0-9])/i],
+  ['mistral', /(?:^|[^a-z0-9])mistral(?:$|[^a-z0-9])/i],
+  ['openai', /(?:^|[^a-z0-9])openai(?:$|[^a-z0-9])/i],
+];
+
+function matchIconKey(text, matchers) {
+  if (typeof text !== 'string' || !text.trim()) return undefined;
+  for (const [key, pattern] of matchers) {
+    if (pattern.test(text)) return key;
+  }
+  return undefined;
+}
+
+function hostOf(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
+  try {
+    return new URL(rawUrl).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function customIconKeyFor(connection) {
+  return (
+    matchIconKey(connection?.model, MODEL_ID_MATCHERS) ||
+    matchIconKey(hostOf(connection?.baseUrl), HOST_MATCHERS) ||
+    matchIconKey(connection?.serviceName, SERVICE_NAME_MATCHERS)
+  );
+}
+
 function iconDetailsFor(connection) {
-  if (connection?.authType === 'custom') return undefined;
+  if (connection?.authType === 'custom') {
+    const key = customIconKeyFor(connection);
+    return key ? { ...MODEL_ICONS[key] } : undefined;
+  }
   return { ...MODEL_ICONS.openai };
 }
 

@@ -21,10 +21,31 @@ verify(async () => {
   }
   await settle(220);
   const byId = id => document.getElementById(id);
-  const providerKeys = new Set([...createAccountsPanel.toString().matchAll(/\blabel\(\s*'[^']*',\s*'([^']+)'\s*\)/g)].map(match => match[1]));
-  for (const id of ['modelsPanel','modelSettings','serviceDialog','loginDialog','removeDialog']) {
-    for (const node of byId(id).querySelectorAll('[data-en],[data-en-title]')) providerKeys.add(node.dataset.en || node.dataset.enTitle);
+  const allUiKeys = new Set();
+  const extractLabels = src => {
+    for (const match of src.matchAll(/\blabel\(\s*'(?:\\'|[^'])*',\s*'((?:\\'|[^'])+)'\s*\)/g)) {
+      allUiKeys.add(match[1].replace(/\\'/g, "'"));
+    }
+  };
+  extractLabels(createAccountsPanel.toString());
+  extractLabels(createSessionsPanel.toString());
+  extractLabels(createUsagePanel.toString());
+  for (const node of document.querySelectorAll('[data-en],[data-en-title]')) {
+    if (node.dataset.en) allUiKeys.add(node.dataset.en);
+    if (node.dataset.enTitle) allUiKeys.add(node.dataset.enTitle);
   }
+  const appScript = [...document.scripts].map(s => s.textContent || '').find(s => s.includes('var englishMessages'));
+  check('app.js script found for translation audit', Boolean(appScript), true);
+  if (appScript) {
+    const emMatch = appScript.match(/var englishMessages\s*=\s*(\{[\s\S]*?\n  \});/);
+    if (emMatch) Object.values(new Function('return ' + emMatch[1])()).forEach(v => allUiKeys.add(v));
+    const dpMatch = appScript.match(/var diagnosticPatterns\s*=\s*(\[[\s\S]*?\n  \]);/);
+    if (dpMatch) new Function('return ' + dpMatch[1])().forEach(([, repl]) => allUiKeys.add(repl));
+    for (const match of appScript.matchAll(/\bfromEnglish\(\s*'((?:\\'|[^'])+)'\s*\)/g)) {
+      allUiKeys.add(match[1].replace(/\\'/g, "'"));
+    }
+  }
+  const placeholdersOf = text => [...new Set(String(text || '').match(/\$\d+/g) || [])].sort().join(',');
   byId('localeChips').querySelectorAll('button')[1].click();
   byId('sessionMetrics').click();
   byId('effortSlider').click();
@@ -53,7 +74,9 @@ verify(async () => {
     check('pending selection survives', byId('pendingLanguage').textContent.includes('Tiếng Việt'), true);
     if (option.value !== 'zh-CN' && option.value !== 'en') {
       const dictionary = setupMessages[option.value];
-      check('provider strings missing in ' + option.value,[...providerKeys].filter(key => !dictionary[key]?.trim()).join(', '),'');
+      check('setup strings missing in ' + option.value, [...allUiKeys].filter(key => !dictionary[key]?.trim()).join(', '), '');
+      check('placeholder mismatches in ' + option.value,
+        Object.entries(dictionary).filter(([key, val]) => placeholdersOf(key) !== placeholdersOf(val)).map(([key]) => key).join(', '), '');
       check('localized service form',byId('serviceForm').querySelector('[data-en="API key"]').textContent,dictionary['API key']);
       for (const [id, key] of [
         ['sessionMetrics', 'Session metrics'],

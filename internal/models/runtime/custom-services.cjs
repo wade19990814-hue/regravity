@@ -62,7 +62,7 @@ function customServices(directory, encryption, send) {
   }
   function models(service) {
     return [...new Set([...service.catalogue,...service.manual])].map(model => ({
-      id:modelId(service.id,model), model, serviceId:service.id, serviceName:service.name,
+      id:modelId(service.id,model), model, serviceId:service.id, serviceName:service.name, baseUrl:service.baseUrl,
       authType:'custom',
       reasoningEfforts: Object.hasOwn(service.reasoning || {}, model) ? service.reasoning[model] : customEfforts(model),
       defaultEffort: Object.hasOwn(service.reasoningDefaults || {}, model) ? service.reasoningDefaults[model] : undefined,

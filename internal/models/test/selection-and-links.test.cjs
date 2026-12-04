@@ -107,7 +107,7 @@ test('copy writes only the authorization link and never launches a browser', asy
   }
 });
 
-test('subscription catalogue entries carry adaptive OpenAI iconDetails while custom services omit them', () => {
+test('catalogue entries resolve adaptive vendor iconDetails for subscription and custom models', () => {
   const dataUriRe = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+=*$/;
   for (const [key, icon] of Object.entries(MODEL_ICONS)) {
     for (const field of ['uri', 'darkUri']) {
@@ -123,10 +123,20 @@ test('subscription catalogue entries carry adaptive OpenAI iconDetails while cus
       `${key} must provide distinct light and dark URIs`);
   }
   const sub = {id: '11111111-1111-1111-1111-111111111111', model: 'gpt-6.2-sol', authType: 'siwc', reasoningEfforts: ['low', 'high']};
-  const custom = {id: '22222222-2222-2222-2222-222222222222', model: 'deepseek-r1', authType: 'custom', reasoningEfforts: []};
-  const merged = injectCatalogue({models: {}, agentModelSorts: [{groups: [{modelIds: []}]}]}, [sub, custom], new SlotTable());
-  const subEntry = merged.catalogue.models['regravity-chatgpt-111111111111-high'];
-  const customEntry = merged.catalogue.models['regravity-custom-222222222222'];
-  assert.deepEqual(subEntry.iconDetails, MODEL_ICONS.openai);
-  assert.equal(Object.hasOwn(customEntry, 'iconDetails'), false);
+  const customDeepSeek = {id: '22222222-2222-2222-2222-222222222222', model: 'deepseek/deepseek-r1', serviceName: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', authType: 'custom', reasoningEfforts: []};
+  const customQwen = {id: '33333333-3333-3333-3333-333333333333', model: 'qwen3-coder-plus', authType: 'custom', reasoningEfforts: []};
+  const customArkEndpoint = {id: '44444444-4444-4444-4444-444444444444', model: 'ep-20260101-abc123', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', authType: 'custom', reasoningEfforts: []};
+  const customNamedKimi = {id: '55555555-5555-5555-5555-555555555555', model: 'prod-deployment', serviceName: '月之暗面代理', baseUrl: 'https://proxy.example.com/v1', authType: 'custom', reasoningEfforts: []};
+  const customUnknown = {id: '66666666-6666-6666-6666-666666666666', model: 'my-internal-model', serviceName: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', authType: 'custom', reasoningEfforts: []};
+  const merged = injectCatalogue(
+    {models: {}, agentModelSorts: [{groups: [{modelIds: []}]}]},
+    [sub, customDeepSeek, customQwen, customArkEndpoint, customNamedKimi, customUnknown],
+    new SlotTable(),
+  );
+  assert.deepEqual(merged.catalogue.models['regravity-chatgpt-111111111111-high'].iconDetails, MODEL_ICONS.openai);
+  assert.deepEqual(merged.catalogue.models['regravity-custom-222222222222'].iconDetails, MODEL_ICONS.deepseek);
+  assert.deepEqual(merged.catalogue.models['regravity-custom-333333333333'].iconDetails, MODEL_ICONS.qwen);
+  assert.deepEqual(merged.catalogue.models['regravity-custom-444444444444'].iconDetails, MODEL_ICONS.doubao);
+  assert.deepEqual(merged.catalogue.models['regravity-custom-555555555555'].iconDetails, MODEL_ICONS.kimi);
+  assert.equal(Object.hasOwn(merged.catalogue.models['regravity-custom-666666666666'], 'iconDetails'), false);
 });

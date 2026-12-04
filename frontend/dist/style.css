@@ -1432,6 +1432,10 @@ dialog.model-settings { width: min(720px, 94vw); }
 }
 .usage-conv-model-name { font-weight: 550; color: var(--ink); }
 .usage-conv-model-stats { color: var(--secondary); font-variant-numeric: tabular-nums; }
+.usage-conv-actions {
+  display: flex; justify-content: flex-end;
+  padding-top: 5px; margin-top: 2px; border-top: 1px solid var(--line-subtle);
+}
 .usage-status-line { margin-top: 4px; }
 
 /* Dark floating tooltip matching heatmap style */

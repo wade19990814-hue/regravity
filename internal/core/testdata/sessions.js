@@ -124,6 +124,24 @@ window.go = {
         HasCleanBackup: true,
       }),
       GetAccountModelsState: async () => ({ enabled: false }),
+      GetUsageDashboard: async () => ({
+        range: '30d',
+        summary: { input: 1000, thinking: 500, output: 300, cacheRead: 200, cacheWrite: 0, cache: 200, total: 2000, turns: 4, conversations: 2 },
+        activity: [],
+        trend: [],
+        models: [],
+        conversations: [
+          {
+            id: 'bbbbbbbb-1111-2222-3333-444444444444',
+            title: 'CSS Grid Debugging',
+            workspace: 'web-app',
+            lastActiveMs: Date.UTC(2026, 11, 2, 9, 0),
+            input: 600, thinking: 300, output: 200, cacheRead: 100, cacheWrite: 0, cache: 100, total: 1200, turns: 2,
+            models: [{ model: 'claude-sonnet', input: 600, thinking: 300, output: 200, cacheRead: 100, cacheWrite: 0, cache: 100, total: 1200, turns: 2 }],
+          },
+        ],
+        meta: { scannedCount: 2, cachedCount: 0, durationMs: 5 },
+      }),
       ListSessions: async (query, workspace, sortBy) => {
         const q = (query || '').trim().toLowerCase();
         const allItems = extraCaseVariantSession ? [...sessionItems, extraCaseVariantSession] : sessionItems;
@@ -370,6 +388,26 @@ verify(async () => {
   releaseSave();
   await settle(80);
   check('delayed bookmark save for session A does not overwrite session B detail',
+    byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
+  byId('sessionsList').querySelector('.session-item[data-session-id="aaaaaaaa-1111-2222-3333-444444444444"]').click();
+  await settle(60);
+
+  // Jumping from Session Usage opens the target session directly in Sessions (clearing active filters)
+  byId('sessionsArchiveFilter').value = 'active';
+  byId('sessionsArchiveFilter').dispatchEvent(new Event('change'));
+  await settle(20);
+  byId('navUsage').click();
+  await settle(60);
+  byId('usageConversations').querySelector('.usage-conv-row').click();
+  await settle(30);
+  const openFromUsage = byId('usageConversations').querySelector('.usage-open-session-btn');
+  check('usage expanded conversation renders Open session button', Boolean(openFromUsage), true);
+  openFromUsage.click();
+  await settle(80);
+  check('clicking Open session from usage switches to Sessions panel',
+    byId('sessionsPanel').classList.contains('hidden'), false);
+  check('jumping from usage resets archive filter to all', byId('sessionsArchiveFilter').value, 'all');
+  check('jumping from usage selects and loads target session B',
     byId('sessionDetailTitle').textContent, 'CSS Grid Debugging');
   byId('sessionsList').querySelector('.session-item[data-session-id="aaaaaaaa-1111-2222-3333-444444444444"]').click();
   await settle(60);

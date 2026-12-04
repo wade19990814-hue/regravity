@@ -1,6 +1,6 @@
 'use strict';
 
-function createUsagePanel({ backend, label, getLanguage, errorText }) {
+function createUsagePanel({ backend, label, getLanguage, errorText, onOpenSession }) {
   const el = id => document.getElementById(id);
   const panel = el('usagePanel');
   const tooltip = el('usageTooltip');
@@ -486,10 +486,10 @@ function createUsagePanel({ backend, label, getLanguage, errorText }) {
       };
       li.append(btn);
 
-      if (isExpanded && conv.models?.length) {
+      if (isExpanded && (conv.models?.length || (onOpenSession && conv.id))) {
         const detail = document.createElement('div');
         detail.className = 'usage-conv-detail';
-        for (const m of conv.models) {
+        for (const m of (conv.models || [])) {
           const row = document.createElement('div');
           row.className = 'usage-conv-model-row';
           const name = document.createElement('span');
@@ -504,6 +504,17 @@ function createUsagePanel({ backend, label, getLanguage, errorText }) {
             label('缓存', 'Cache') + ' ' + formatCompact(m.cache);
           row.append(name, stats);
           detail.append(row);
+        }
+        if (onOpenSession && conv.id) {
+          const actions = document.createElement('div');
+          actions.className = 'usage-conv-actions';
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn-xs btn-outline usage-open-session-btn';
+          openBtn.textContent = label('查看原会话', 'Open session');
+          openBtn.addEventListener('click', () => onOpenSession(conv.id));
+          actions.append(openBtn);
+          detail.append(actions);
         }
         li.append(detail);
       }
