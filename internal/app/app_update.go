@@ -89,25 +89,38 @@ func (a *App) CancelUpdate() {
 	}
 }
 
-func (a *App) beforeClose(context.Context) bool {
+func (a *App) beforeClose(ctx context.Context) bool {
 	a.mu.Lock()
-	defer a.mu.Unlock()
 	if a.installing {
 		if a.cancelDownload != nil {
 			a.closeAfterUpdate = true
 			a.cancelDownload()
 		}
+		a.mu.Unlock()
 		return true
 	}
 	if !a.closing {
 		if !a.opMu.TryLock() {
+			a.mu.Unlock()
 			return true
 		}
 		// Keep new archive operations out during window teardown.
 		a.closing = true
 	}
-	if a.cancelWindow != nil {
-		a.cancelWindow()
+	statePath := a.windowStatePath
+	prevState := a.windowState
+	readMetrics := a.readWindowMetrics
+	cancelWindow := a.cancelWindow
+	a.mu.Unlock()
+
+	if statePath != "" && readMetrics != nil {
+		w, h, maximized, minimized := readMetrics(ctx)
+		if next, ok := nextWindowState(prevState, w, h, maximized, minimized); ok {
+			_ = saveWindowState(statePath, next)
+		}
+	}
+	if cancelWindow != nil {
+		cancelWindow()
 	}
 	return false
 }

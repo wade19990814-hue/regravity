@@ -70,8 +70,24 @@ const sessionDetails = {
         role: 'assistant',
         timestampMs: Date.UTC(2026, 11, 3, 9, 51),
         model: 'gemini-4-neon-high',
-        thinking: 'Verify single-flight mutex prevents parallel token exchange.',
-        content: 'Use a single-flight mutex:\n```go\nmu.Lock()\n```\nDone.',
+        thinking: 'Verify **single-flight** mutex prevents `parallel_token_exchange` races.',
+        content: [
+          '## Refactor Summary',
+          'Use a **single-flight** mutex for `foo_bar_baz` and check [docs](https://example.com/docs) plus [gui.go](file:///D:/regravity/internal/app/gui.go).',
+          'Ignore unsafe [xss](javascript:alert(1)) and literal <scr' + 'ipt>alert(1)</scr' + 'ipt> tags.',
+          '1. **输出位置与命名**：默认另存为 `output.pdf`',
+          '2. ~~old step~~ replaced by *new step*',
+          '- [x] Add lock',
+          '- [ ] Run tests',
+          '> Quoted **note**',
+          '| Step | Status |',
+          '| --- | :---: |',
+          '| Lock | **OK** |',
+          '```go',
+          'mu.Lock()',
+          '```',
+          'Done.',
+        ].join('\n'),
         toolNames: ['read_file', 'edit_file'],
       },
       {
@@ -138,7 +154,19 @@ let hideUsageTargetFromSessions = false;
 
 localStorage.setItem('autoCheckUpdates', 'off');
 
-window.runtime = { EventsOn() {} };
+let openedUrls = [];
+let copiedTexts = [];
+try {
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async text => { copiedTexts.push(text); } },
+    configurable: true,
+  });
+} catch {}
+window.runtime = {
+  EventsOn() {},
+  BrowserOpenURL(url) { openedUrls.push(url); },
+  ClipboardSetText(text) { copiedTexts.push(text); return true; },
+};
 window.go = {
   app: {
     App: {
@@ -294,6 +322,36 @@ verify(async () => {
     byId('sessionsList').querySelectorAll('.session-item.is-archived .session-archived-pill').length, 1);
   check('first session detail loads automatically', byId('sessionDetailTitle').textContent, 'Auth Refactor Plan');
   check('code block renders safely in detail', byId('sessionMessages').querySelectorAll('.session-code-block').length, 1);
+  check('code block renders language badge', byId('sessionMessages').querySelector('.session-code-lang')?.textContent, 'go');
+  check('markdown heading renders in detail', byId('sessionMessages').querySelector('.md-h2')?.textContent, 'Refactor Summary');
+  check('markdown bold around CJK punctuation renders cleanly',
+    [...byId('sessionMessages').querySelectorAll('strong')].some(el => el.textContent === '输出位置与命名'), true);
+  check('markdown italic renders cleanly without breaking snake_case',
+    [...byId('sessionMessages').querySelectorAll('em')].map(el => el.textContent).join(','), 'new step');
+  check('markdown inline code renders cleanly',
+    [...byId('sessionMessages').querySelectorAll('.md-inline-code')].some(el => el.textContent === 'foo_bar_baz'), true);
+  check('markdown strikethrough renders', byId('sessionMessages').querySelector('.md-del')?.textContent, 'old step');
+  check('markdown ordered and unordered lists render',
+    byId('sessionMessages').querySelectorAll('.md-ol .md-li').length === 2 &&
+    byId('sessionMessages').querySelectorAll('.md-ul .md-task-li').length === 2, true);
+  check('markdown checked task item renders', byId('sessionMessages').querySelectorAll('.md-task-box.is-checked').length, 1);
+  check('markdown blockquote renders', byId('sessionMessages').querySelectorAll('.md-quote').length, 1);
+  check('markdown table renders header and body cells',
+    byId('sessionMessages').querySelectorAll('.md-table thead th').length === 2 &&
+    byId('sessionMessages').querySelectorAll('.md-table tbody td').length === 2, true);
+  check('markdown file link renders as safe file pill',
+    byId('sessionMessages').querySelector('.md-file-ref')?.textContent, 'gui.go');
+  check('unsafe javascript link and script tag are neutralized',
+    byId('sessionMessages').querySelectorAll('a[href^="javascript:"], script, img').length, 0);
+  const extLink = byId('sessionMessages').querySelector('a.md-link');
+  check('markdown external https link renders', extLink?.getAttribute('href'), 'https://example.com/docs');
+  extLink?.click();
+  check('clicking external link invokes BrowserOpenURL', openedUrls[0], 'https://example.com/docs');
+  const codeCopyBtn = byId('sessionMessages').querySelector('.session-code-copy');
+  check('code block renders copy button', Boolean(codeCopyBtn), true);
+  codeCopyBtn?.click();
+  await settle(20);
+  check('clicking code copy button copies code text', copiedTexts.includes('mu.Lock()'), true);
   check('consecutive tool-only steps collapse into 1 compact group', byId('sessionMessages').querySelectorAll('.session-tool-group').length, 1);
   check('thinking block is hidden by default', byId('sessionMessages').querySelectorAll('.session-thinking').length, 0);
   check('thinking-only assistant step does not render blank card when thinking is hidden',
@@ -311,6 +369,9 @@ verify(async () => {
   byId('sessionShowThinking').click();
   await settle(30);
   check('showing thinking renders both thinking blocks', byId('sessionMessages').querySelectorAll('.session-thinking').length, 2);
+  check('thinking block renders markdown bold and inline code',
+    Boolean(byId('sessionMessages').querySelector('.session-thinking-body strong')) &&
+    byId('sessionMessages').querySelector('.session-thinking-body .md-inline-code')?.textContent === 'parallel_token_exchange', true);
   byId('sessionShowThinking').click();
   await settle(30);
 
@@ -355,6 +416,8 @@ verify(async () => {
   await settle(260);
   check('full-text search narrows to 1 session', byId('sessionsList').querySelectorAll('.session-item').length, 1);
   check('search snippet highlights hit', byId('sessionsList').querySelectorAll('.session-hit').length > 0, true);
+  check('search highlights hit inside formatted markdown',
+    byId('sessionMessages').querySelectorAll('strong .session-hit').length > 0, true);
   byId('sessionsSearch').value = '';
   byId('sessionsSearch').dispatchEvent(new Event('input'));
   await settle(260);
@@ -375,6 +438,9 @@ verify(async () => {
   byId('sessionsTabBookmarks').click();
   await settle(60);
   check('bookmarks view shows 2 saved cards', byId('sessionsBookmarkList').querySelectorAll('.bookmark-card').length, 2);
+  check('bookmark excerpt renders markdown formatting',
+    Boolean(byId('sessionsBookmarkList').querySelector('.bookmark-excerpt strong')) &&
+    Boolean(byId('sessionsBookmarkList').querySelector('.bookmark-excerpt .session-code-block')), true);
 
   // Jump back to original session
   byId('sessionsBookmarkList').querySelector('.bookmark-actions .btn-outline').click();

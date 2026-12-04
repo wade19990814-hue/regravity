@@ -20,25 +20,28 @@ const confirmationRequired = "请先确认是否继续。"
 // App binds the Go core to the Wails frontend. The GUI only reaches the core
 // through this type, so a window click and a CLI command perform the same work.
 type App struct {
-	ctx              context.Context
-	cancelWindow     context.CancelFunc
-	svc              *core.Service
-	appDir           string
-	mu               sync.Mutex
-	opMu             sync.Mutex
-	progress         func(stage, detail string)
-	offered          *selfupdate.Release
-	cancelDownload   context.CancelFunc
-	installing       bool
-	closeAfterUpdate bool
-	closing          bool
-	readyOnce        sync.Once
-	usageOnce        sync.Once
-	usageSvc         *tokenusage.Service
-	usageErr         error
-	sessionsOnce     sync.Once
-	sessionsSvc      *sessions.Service
-	sessionsErr      error
+	ctx               context.Context
+	cancelWindow      context.CancelFunc
+	svc               *core.Service
+	appDir            string
+	mu                sync.Mutex
+	opMu              sync.Mutex
+	progress          func(stage, detail string)
+	offered           *selfupdate.Release
+	cancelDownload    context.CancelFunc
+	installing        bool
+	closeAfterUpdate  bool
+	closing           bool
+	readyOnce         sync.Once
+	usageOnce         sync.Once
+	usageSvc          *tokenusage.Service
+	usageErr          error
+	sessionsOnce      sync.Once
+	sessionsSvc       *sessions.Service
+	sessionsErr       error
+	windowStatePath   string
+	windowState       windowState
+	readWindowMetrics func(context.Context) (width, height int, maximized, minimized bool)
 }
 
 // NewApp builds the GUI application around the shared locale store.

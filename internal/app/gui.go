@@ -3,6 +3,7 @@
 package app
 
 import (
+	"context"
 	"fmt"
 	"io/fs"
 	"os"
@@ -16,6 +17,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
+	wailsRuntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 const guiHelp = "  gui        Open the graphical interface (default when no command is given)\n"
@@ -49,13 +51,29 @@ func RunGUI(svc *core.Service) {
 		fmt.Fprintln(os.Stderr, "error locating the settings directory:", err)
 		os.Exit(1)
 	}
+	statePath := defaultWindowStatePath()
+	winState := loadWindowState(statePath)
+	startState := options.Normal
+	if winState.Maximized {
+		startState = options.Maximised
+	}
+
 	app := NewApp(svc, initialDir)
+	app.windowStatePath = statePath
+	app.windowState = winState
+	app.readWindowMetrics = func(ctx context.Context) (int, int, bool, bool) {
+		minimized := wailsRuntime.WindowIsMinimised(ctx)
+		maximized := wailsRuntime.WindowIsMaximised(ctx)
+		w, h := wailsRuntime.WindowGetSize(ctx)
+		return w, h, maximized, minimized
+	}
 	if err := wails.Run(&options.App{
-		Title:     "Regravity",
-		Width:     980,
-		Height:    700,
-		MinWidth:  760,
-		MinHeight: 560,
+		Title:            "Regravity",
+		Width:            winState.Width,
+		Height:           winState.Height,
+		MinWidth:         minWindowWidth,
+		MinHeight:        minWindowHeight,
+		WindowStartState: startState,
 		AssetServer: &assetserver.Options{
 			Assets: distFS,
 		},
