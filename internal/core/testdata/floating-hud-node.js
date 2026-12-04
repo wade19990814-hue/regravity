@@ -328,6 +328,12 @@ async function test() {
         setOpacity(v) { this.opacityCalls.push(v); }
         setResizable(flag) { this.resizable = Boolean(flag); this.resizableCalls.push(Boolean(flag)); }
         setMinimumSize() {}
+        setPosition(x, y) {
+            this.setPositionCalls = (this.setPositionCalls || 0) + 1;
+            // Simulate Electron 44 Windows DPI / resize-hit inset inflation on setPosition().
+            this.bounds = { x, y, width: this.bounds.width + 16, height: this.bounds.height + 16 };
+            this.boundsHistory.push({ ...this.bounds });
+        }
         setBounds(b) {
             const sizeChanged = b.width !== this.bounds.width || b.height !== this.bounds.height;
             if (sizeChanged && !this.resizable) {
@@ -533,15 +539,20 @@ async function test() {
         assert.ok(finishedRender.rows[0].durationMs >= 3000, 'error row preserves total elapsed duration');
         assert.ok(finishedRender.rows[1].durationMs >= 3000, 'done row preserves total elapsed duration');
 
-        // Pointer drag moves the HUD window via screen cursor delta and persists the new position.
+        // Pointer drag moves the HUD window via screen cursor delta and persists the new position
+        // without calling setPosition() (which inflates frameless windows on Windows high-DPI).
+        assert.equal(hud.options.thickFrame, false, 'HUD disables Windows thickFrame to prevent resize-hit inset inflation');
         const dragStartBounds = { ...hud.getBounds() };
         cursorPoint = { x: dragStartBounds.x + 80, y: dragStartBounds.y + 20 };
         sendAction('/drag/start');
         cursorPoint = { x: dragStartBounds.x - 40, y: dragStartBounds.y + 120 };
         await advance(24);
         sendAction('/drag/end');
+        assert.equal(hud.setPositionCalls || 0, 0, 'drag must use setBounds with fixed logical size instead of setPosition');
         assert.equal(hud.getBounds().x, dragStartBounds.x - 120, 'drag updates window x by cursor delta');
         assert.equal(hud.getBounds().y, dragStartBounds.y + 100, 'drag updates window y by cursor delta');
+        assert.equal(hud.getBounds().width, dragStartBounds.width, 'drag preserves exact window width');
+        assert.equal(hud.getBounds().height, dragStartBounds.height, 'drag preserves exact window height');
 
         // Only POST actions from the HUD page can open a valid conversation.
         const openPath = '/open/' + idError;

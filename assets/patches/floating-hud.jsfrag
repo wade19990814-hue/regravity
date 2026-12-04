@@ -1451,11 +1451,11 @@
             currentPos = { x, y };
             ignoreMoved = true;
             try {
-                if (typeof hud.setPosition === 'function') {
-                    hud.setPosition(x, y);
-                } else {
-                    hud.setBounds?.({ x, y, width: dragState.width, height: dragState.height });
-                }
+                // Never call setPosition() on Windows frameless transparent windows:
+                // Electron's setPosition() reads getBounds() and writes it back into
+                // SetBounds(), compounding resize-hit / DPI inset inflation on every
+                // drag tick (electron#51244 / electron#10862).
+                hud.setBounds?.({ x, y, width: dragState.width, height: dragState.height });
             } finally {
                 ignoreMoved = false;
             }
@@ -1468,14 +1468,16 @@
         try {
             const pt = screen?.getCursorScreenPoint?.();
             const b = hud.getBounds?.();
-            if (!pt || !b || !Number.isFinite(pt.x) || !Number.isFinite(pt.y) || !Number.isFinite(b.x) || !Number.isFinite(b.y)) return;
+            const startWinX = Number.isFinite(currentPos?.x) ? Math.round(currentPos.x) : (Number.isFinite(b?.x) ? Math.round(b.x) : NaN);
+            const startWinY = Number.isFinite(currentPos?.y) ? Math.round(currentPos.y) : (Number.isFinite(b?.y) ? Math.round(b.y) : NaN);
+            if (!pt || !Number.isFinite(pt.x) || !Number.isFinite(pt.y) || !Number.isFinite(startWinX) || !Number.isFinite(startWinY)) return;
             dragState = {
                 startCursorX: pt.x,
                 startCursorY: pt.y,
-                startWinX: Math.round(b.x),
-                startWinY: Math.round(b.y),
-                width: lastLogicalSize?.width || Math.round(b.width),
-                height: lastLogicalSize?.height || Math.round(b.height),
+                startWinX,
+                startWinY,
+                width: Math.round(lastLogicalSize?.width || b?.width || SINGLE_HUD_WIDTH),
+                height: Math.round(lastLogicalSize?.height || b?.height || (SHADOW_Y + SINGLE_CARD_HEIGHT)),
                 timer: setInterval(stepDrag, DRAG_POLL_MS),
             };
         } catch {}
@@ -1621,6 +1623,7 @@
             height: payload.height,
             frame: false,
             transparent: true,
+            thickFrame: false,
             resizable: false,
             focusable: false,
             skipTaskbar: true,
@@ -1651,7 +1654,7 @@
                 syncVisibility();
             });
             win.on?.('moved', () => {
-                if (ignoreMoved || hud !== win || win.isDestroyed?.()) return;
+                if (ignoreMoved || dragState || hud !== win || win.isDestroyed?.()) return;
                 try {
                     const b = win.getBounds?.();
                     if (b && Number.isFinite(b.x) && Number.isFinite(b.y)) {
