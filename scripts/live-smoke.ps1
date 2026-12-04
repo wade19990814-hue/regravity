@@ -11,10 +11,10 @@ param(
 # recorded tool version. Run it only when restarting Antigravity is acceptable.
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
+$outDir = Join-Path ([IO.Path]::GetTempPath()) ("regravity-smoke-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 Push-Location -LiteralPath $repo
 try {
     $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
-    $outDir = Join-Path $repo 'build/generated/smoke'
     [void][IO.Directory]::CreateDirectory($outDir)
     $exe = Join-Path $outDir 'regravity.exe'
 
@@ -71,5 +71,6 @@ Manual checks in the relaunched app:
   5. Provider models (if enabled) appear in the model picker and answer a short prompt.
 '@
 } finally {
+    if (Test-Path -LiteralPath $outDir) { Remove-Item -LiteralPath $outDir -Recurse -Force -ErrorAction SilentlyContinue }
     Pop-Location
 }
