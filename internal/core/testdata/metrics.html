@@ -118,20 +118,29 @@
       const control = (id) => document.querySelector('#' + id + ' .ai18n-usage-control');
       const progress = (id) => control(id)?.style.getPropertyValue('--ai18n-context-used');
       const detailFor = (id) => document.getElementById(control(id).getAttribute('aria-describedby'));
+      const contextText = (id) => {
+        const d = detailFor(id);
+        const pct = d.querySelector('.ai18n-ctx-pct');
+        const tok = d.querySelector('.ai18n-ctx-tokens');
+        return pct.hidden ? tok.textContent : pct.textContent + ' · ' + tok.textContent;
+      };
       const visibleValues = (id) => [...detailFor(id).querySelectorAll('dd:not([hidden])')].map(el => el.textContent);
       const visibleLabels = (id) => [...detailFor(id).querySelectorAll('dt:not([hidden])')].map(el => el.textContent);
       await settle(200);
       if (document.documentElement.lang === 'ar') {
         control('left').dispatchEvent(new PointerEvent('pointerenter'));
         await settle(300);
-        const table = detailFor('left').querySelector('table');
-        const row = table.rows[2];
-        const model = row.cells[0];
-        const weeklyBalance = table.rows[1].cells[2].firstChild;
-        check('Arabic table direction', getComputedStyle(table).direction, 'rtl');
-        check('model column is on the right', model.getBoundingClientRect().left > row.cells[1].getBoundingClientRect().left, true);
-        check('Claude model label', model.textContent, 'Claude');
-        check('model name direction', getComputedStyle(model).direction, 'ltr');
+        const quota = detailFor('left').querySelector('.ai18n-quota');
+        const groups = quota.querySelectorAll('.ai18n-quota-group');
+        const claudeName = groups[1].querySelector('.ai18n-quota-group-name span');
+        const firstRow = groups[0].querySelectorAll('.ai18n-quota-row')[1];
+        const weeklyLabel = firstRow.querySelector('.ai18n-quota-label');
+        const weeklyReading = firstRow.querySelector('.ai18n-quota-reading');
+        const weeklyBalance = weeklyReading.querySelector('bdi');
+        check('Arabic quota direction', getComputedStyle(quota).direction, 'rtl');
+        check('period label is on the right in RTL', weeklyLabel.getBoundingClientRect().left > weeklyReading.getBoundingClientRect().left, true);
+        check('Claude model label', claudeName.textContent, 'Claude');
+        check('model name direction', getComputedStyle(claudeName).direction, 'ltr');
         check('isolated percentage', weeklyBalance.tagName, 'BDI');
         check('percentage direction', getComputedStyle(weeklyBalance).direction, 'ltr');
         check('percentage uses the Arabic number format', weeklyBalance.textContent,
@@ -160,7 +169,9 @@
       check('unrelated visibility changes do not sample metrics', metricCalls, calls);
 
       check('left pane usage', progress('left'), '10%');
-      check('right pane missing a context limit', visibleValues('right').slice(0, 2).join('|'), '≈2k tokens|22 tok/s');
+      check('right pane missing a context limit', contextText('right') + '|' + visibleValues('right')[0], '≈2k tokens|22 tok/s');
+      check('three-item performance grid centers first fallback metric',
+        detailFor('right').querySelector('.ai18n-perf-item:not([hidden])').getAttribute('data-span'), 'full');
       check('side question uses its own data', progress('side'), '30%');
       check('read-only subagent uses its own data', progress('subagent'), '40%');
       check('read-only subagent ring stays in its toolbar', control('subagent').parentElement.tagName, 'NAV');
@@ -232,31 +243,30 @@
       check('no popover on a brief pointer pass', detail.matches(':popover-open'), false);
       await settle(270);
       check('details open on hover', detail.matches(':popover-open'), true);
-      const table = detail.querySelector('.ai18n-quota table');
-      const rowText = row => [...row.cells].map(cell => cell.textContent).join('|');
-      check('retired Argon group is filtered leaving header + two active groups', table.rows.length, 3);
-      check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度|5小时|每周');
-      check('quota is available while generating', rowText(table.rows[1]), 'Gemini|100%|93.4%');
-      check('100% quota cell omits inline countdown', Boolean(table.rows[1].cells[1].querySelector('.ai18n-quota-reset')), false);
-      check('periods align across groups and depleted quota shows inline short countdown',
-        table.rows[2].cells[0].textContent + '|' + table.rows[2].cells[1].firstChild.textContent + '|' + table.rows[2].cells[2].textContent,
+      const groups = [...detail.querySelectorAll('.ai18n-quota-group')];
+      check('retired Argon group is filtered leaving two active groups', groups.length, 2);
+      check('quota section heading renders', detail.querySelector('.ai18n-quota-head').textContent, '模型剩余额度');
+      const geminiRows = [...groups[0].querySelectorAll('.ai18n-quota-row')];
+      const claudeRows = [...groups[1].querySelectorAll('.ai18n-quota-row')];
+      check('Gemini group name and periods sort 5h before weekly',
+        groups[0].querySelector('.ai18n-quota-group-name').textContent + '|' +
+        geminiRows.map(r => r.querySelector('.ai18n-quota-label').textContent.replace(/\s/g, '') + ':' + r.querySelector('bdi').textContent).join('|'),
+        'Gemini|5小时:100%|每周:93.4%');
+      check('100% quota row omits inline countdown', Boolean(geminiRows[0].querySelector('.ai18n-quota-reset')), false);
+      check('Claude group shows depleted 5h quota with localized reset countdown and missing weekly dash',
+        groups[1].querySelector('.ai18n-quota-group-name').textContent + '|' +
+        claudeRows[0].querySelector('bdi').textContent + '|' +
+        claudeRows[1].querySelector('bdi').textContent,
         'Claude|0%|—');
-      check('inline short reset countdown renders for <100% bucket with future reset',
-        table.rows[2].cells[1].querySelector('.ai18n-quota-reset')?.textContent, '3h');
-      check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
-      check('inactive group row is not highlighted', table.rows[1].hasAttribute('data-active-group'), false);
-      const labelLeft = cell => {
-        const range = document.createRange();
-        range.selectNodeContents(cell.firstChild);
-        return Math.round(range.getBoundingClientRect().left);
-      };
-      check('active and inactive quota group names align vertically',
-        labelLeft(table.rows[1].cells[0]), labelLeft(table.rows[2].cells[0]));
-      const resetTitle = table.rows[1].cells[1].firstChild.title;
+      check('inline localized reset countdown renders for <100% bucket with future reset',
+        claudeRows[0].querySelector('.ai18n-quota-reset')?.textContent, '3小时后重置');
+      check('quota ring reflects percentage', geminiRows[1].querySelector('.ai18n-quota-ring').style.getPropertyValue('--ai18n-quota-pct'), '93.4%');
+      check('active model group is highlighted', groups[1].getAttribute('data-active-group'), 'true');
+      check('inactive model group is not highlighted', groups[0].hasAttribute('data-active-group'), false);
+      const resetTitle = geminiRows[0].querySelector('bdi').title;
       check('reset tooltip includes relative countdown and exact time',
         resetTitle.startsWith('重置时间 · ') && resetTitle.includes('小时后') && resetTitle.includes('('), true);
-      check('quota section fits compactly with inline countdowns', table.offsetHeight <= 96, true);
-      // Segmented context meter + breakdown + collapsible static sub-items.
+      // Segmented context meter + vertical breakdown + collapsible static sub-items + right-edge alignment.
       const bdBox = detail.querySelector('.ai18n-ctx-breakdown');
       check('context breakdown is visible when breakdown data exists', bdBox.hidden, false);
       check('segmented meter shows system segment', detail.querySelector('.ai18n-meter-sys').style.width, '3%');
@@ -267,14 +277,17 @@
       sysBtn.click();
       check('clicking system breakdown expands static sub-items', subBox.hidden, false);
       check('static sub-items list individual components', subBox.querySelectorAll('.ai18n-ctx-sub-row').length, 2);
+      const valRights = [...bdBox.querySelectorAll('.ai18n-ctx-val, .ai18n-ctx-sub-val')].map(el => Math.round(el.getBoundingClientRect().right));
+      check('all context breakdown numbers align on the right edge', valRights.every(r => Math.abs(r - valRights[0]) <= 1), true);
       sysBtn.click();
       check('clicking again collapses static sub-items', subBox.hidden, true);
       check('left pane shows streaming and overall speed rows without redundant average speed', visibleLabels('left').join('|'),
-        '上下文已用|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
-      check('left pane values reflect streaming and overall speeds and cache', visibleValues('left').join('|'),
+        '流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
+      check('left pane context and performance values reflect streaming and overall speeds and cache',
+        contextText('left') + '|' + visibleValues('left').join('|'),
         '≈10% · 1k / 10k tokens|28.5 tok/s|19 tok/s|50%|0.35 s');
       check('medium pane also shows streaming and overall speed rows', visibleLabels('medium').join('|'),
-        '上下文已用|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
+        '流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
 
       const leftPicker = document.querySelector('#left [data-testid="model-selector-trigger"]');
       leftPicker.setAttribute('data-model-label', 'Claude Sonnet 5.5');
@@ -283,7 +296,7 @@
       check('a custom alias matching a native model has no inline quota',
         control('left').querySelector('.ai18n-pill-quota').hidden, true);
       check('a custom alias does not highlight a Google quota group',
-        !!detail.querySelector('.ai18n-quota tbody tr[data-active-group="true"]'), false);
+        !!detail.querySelector('.ai18n-quota-group[data-active-group="true"]'), false);
       delete leftPicker.dataset.fixtureModelId;
       leftPicker.removeAttribute('data-model-label');
       leftPicker.textContent = 'GPT-6.2 Sol Medium';
@@ -291,14 +304,14 @@
       check('ChatGPT model label does not fall back to Google Claude quota',
         control('left').querySelector('.ai18n-pill-quota').hidden, true);
       check('ChatGPT model label does not highlight Claude group',
-        !!detail.querySelector('.ai18n-quota tbody tr[data-active-group="true"]'), false);
-      // Switching model to Orchestrator (Neon) switches inline quota and active table group to Gemini.
+        !!detail.querySelector('.ai18n-quota-group[data-active-group="true"]'), false);
+      // Switching model to Orchestrator (Neon) switches inline quota and active group to Gemini.
       leftPicker.textContent = 'Orchestrator (Neon)';
       await settle(100);
       check('orchestrator neon maps to Gemini pool inline',
         control('left').querySelector('.ai18n-pill-quota-item').dataset.tone, 'high');
-      check('orchestrator neon highlights Gemini row in open popover',
-        detail.querySelector('.ai18n-quota tbody tr').getAttribute('data-active-group'), 'true');
+      check('orchestrator neon highlights Gemini group in open popover',
+        detail.querySelector('.ai18n-quota-group').getAttribute('data-active-group'), 'true');
 
       control('left').dispatchEvent(new PointerEvent('pointerleave'));
       detail.dispatchEvent(new PointerEvent('pointerenter'));
@@ -325,15 +338,15 @@
       metricsByID[2].used = 999;
       document.querySelector('[data-testid="input-cancel-button"]').remove();
       await settle(4100);
-      check('generation end refreshes speed', visibleValues('left')[1], '42 tok/s');
-      check('large token counts use decimal thousands', visibleValues('left')[0], '≈7.9% · 40.7k / 512k tokens');
-      check('hover exposes the full token counts', detail.querySelector('dd').title, '40,681 / 512,000 tokens');
-      check('small token counts stay exact', visibleValues('right')[0], '≈999 tokens');
+      check('generation end refreshes speed', visibleValues('left')[0], '42 tok/s');
+      check('large token counts use decimal thousands', contextText('left'), '≈7.9% · 40.7k / 512k tokens');
+      check('hover exposes the full token counts', detail.querySelector('.ai18n-ctx-summary').title, '40,681 / 512,000 tokens');
+      check('small token counts stay exact', contextText('right'), '≈999 tokens');
 
       const right = document.getElementById('right');
       right.dataset.cascadeId = '50000000-0000-0000-0000-000000000000';
       await settle(100);
-      check('switch clears measurements from the old conversation', visibleValues('right').join('|'), '—|—|—|—');
+      check('switch clears measurements from the old conversation', contextText('right') + '|' + visibleValues('right').join('|'), '—|—|—|—');
       check('a conversation without data still has a quota control', control('right').hidden, false);
       check('switching conversations keeps the ring after the model picker', control('right').previousElementSibling.dataset.testid,
         'model-selector-trigger');
@@ -341,7 +354,7 @@
       await settle(100);
       control('right').click();
       await settle(30);
-      check('new chat without an ID can open quota', detailFor('right').querySelector('.ai18n-quota tbody th').textContent, 'Gemini');
+      check('new chat without an ID can open quota', detailFor('right').querySelector('.ai18n-quota-group-name').textContent, 'Gemini');
 
       let finishOld;
       quotaReply = new Promise(resolve => { finishOld = resolve; });
@@ -351,9 +364,9 @@
       await settle(30);
       finishOld([{ name: 'old response', buckets: [] }]);
       await settle(30);
-      check('a late response does not overwrite the active panel', detailFor('right').querySelector('.ai18n-quota').textContent,
+      check('a late response does not overwrite the active panel', detailFor('right').querySelector('.ai18n-quota-empty').textContent,
         '暂无额度数据');
-      check('quota failure preserves conversation metrics', visibleValues('left')[1], '42 tok/s');
+      check('quota failure preserves conversation metrics', visibleValues('left')[0], '42 tok/s');
       right.hidden = true;
       await settle(100);
       check('hidden panes release their ring', Boolean(control('right')), false);
