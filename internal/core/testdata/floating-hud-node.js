@@ -26,7 +26,21 @@ async function checkRendererClicks(html) {
             dataset: {},
             children: [],
             style: { setProperty() {} },
-            classList: { toggle() {} },
+            classList: {
+                _set: new Set(),
+                toggle(name, force) {
+                    if (force === undefined) {
+                        if (this._set.has(name)) this._set.delete(name);
+                        else this._set.add(name);
+                    } else if (force) this._set.add(name);
+                    else this._set.delete(name);
+                },
+                add(name) { this._set.add(name); },
+                remove(name) { this._set.delete(name); },
+                contains(name) { return this._set.has(name); },
+            },
+            setPointerCapture() {},
+            releasePointerCapture() {},
             addEventListener(type, fn) {
                 if (el.id) listeners.set(el.id + ':' + type, fn);
             },
@@ -70,27 +84,61 @@ async function checkRendererClicks(html) {
         ['/collapse/1', 'POST', '1'],
     ]);
 
+    // Pressing and dragging >= 5px anywhere on the card starts window drag and suppresses the trailing click.
+    requests.length = 0;
+    const pDown = listeners.get('panel:pointerdown');
+    const pMove = listeners.get('panel:pointermove');
+    const pUp = listeners.get('panel:pointerup');
+    const rowTarget = { closest: (sel) => (sel.includes('button[data-action]') ? { dataset: { action: '/open/a' } } : null) };
+    pDown({ button: 0, pointerId: 1, screenX: 100, screenY: 100, target: rowTarget });
+    pMove({ pointerId: 1, buttons: 1, screenX: 102, screenY: 102 });
+    assert.equal(requests.length, 0, 'movement below 5px threshold must not start drag');
+    pMove({ pointerId: 1, buttons: 1, screenX: 120, screenY: 100 });
+    await flushMicrotasks();
+    assert.deepEqual(requests, [['/drag/start', 'POST', '1']]);
+    assert.equal(elements.get('panel').classList.contains('is-dragging'), true);
+    pUp({ pointerId: 1 });
+    click({ target: rowTarget, preventDefault() {}, stopPropagation() {} });
+    await flushMicrotasks();
+    assert.deepEqual(requests, [['/drag/start', 'POST', '1'], ['/drag/end', 'POST', '1']], 'trailing click after drag must be suppressed');
+    assert.equal(elements.get('panel').classList.contains('is-dragging'), false);
+
+    // Pressing on an icon button must not start a window drag.
+    requests.length = 0;
+    const iconTarget = { closest: (sel) => (sel.includes('.icon-btn') ? {} : null) };
+    pDown({ button: 0, pointerId: 2, screenX: 200, screenY: 200, target: iconTarget });
+    pMove({ pointerId: 2, buttons: 1, screenX: 240, screenY: 200 });
+    pUp({ pointerId: 2 });
+    await flushMicrotasks();
+    assert.equal(requests.length, 0, 'icon buttons do not initiate window drag');
+
     win.agHudRender({
         dark: false,
-        totalCount: 3,
-        counts: { waiting: 0, running: 3, error: 0, done: 0 },
+        totalCount: 4,
+        counts: { waiting: 0, running: 3, error: 0, done: 1 },
         prefs: { opacity: 1, alwaysOnTop: true, alwaysVisible: false, soundEnabled: false, collapsed: false },
         rows: [
-            { id: 'a', state: 'running', title: 'Main only', workspace: 'regravity', since: 0, subagents: 0 },
-            { id: 'b', state: 'running', title: 'One subagent', workspace: 'regravity', since: 0, subagents: 1 },
-            { id: 'c', state: 'running', title: 'Six subagents', workspace: 'regravity', since: 0, subagents: 6 },
+            { id: 'a', state: 'running', title: 'Main only', workspace: 'regravity', since: 0, durationMs: 0, subagents: 0 },
+            { id: 'b', state: 'running', title: 'One subagent', workspace: 'regravity', since: 0, durationMs: 0, subagents: 1 },
+            { id: 'c', state: 'running', title: 'Six subagents', workspace: 'regravity', since: 0, durationMs: 0, subagents: 6 },
+            { id: 'd', state: 'done', title: 'Finished job', workspace: 'regravity', since: 0, durationMs: 108000, subagents: 0 },
         ],
     });
     const stLabels = [];
+    const finishedTimes = [];
     function collectStatus(node) {
         if (!node || typeof node !== 'object') return;
         if (typeof node.className === 'string' && node.className.split(' ').includes('st')) {
             stLabels.push(node.textContent);
         }
+        if (typeof node.className === 'string' && node.className.includes('is-finished')) {
+            finishedTimes.push(node.textContent);
+        }
         for (const child of node.children || []) collectStatus(child);
     }
     collectStatus(elements.get('list'));
-    assert.deepEqual(stLabels, ['Running', 'Running (1 subagent)', 'Running (6 subagents)']);
+    assert.deepEqual(stLabels, ['Running', 'Running (1 subagent)', 'Running (6 subagents)', 'Done']);
+    assert.deepEqual(finishedTimes, ['1:48'], 'finished row retains formatted total duration');
 }
 
 async function test() {
@@ -422,13 +470,12 @@ async function test() {
         assert.equal(hud.pageResponse.status, 200);
         const page = await hud.pageResponse.text();
         assert.match(page, /id="settingsBtn" data-action="\/settings\/toggle"/);
-        assert.match(page, /\.panel\s*\{[^}]*-webkit-app-region:\s*no-drag;/, 'panel itself must not be a drag region');
-        assert.match(page, /\.grip\s*\{[^}]*-webkit-app-region:\s*drag;/, 'grip is the dedicated drag handle in single/collapsed modes');
-        assert.match(page, /\.summary\s*\{[^}]*-webkit-app-region:\s*drag;/, 'summary is the dedicated drag handle in multi mode');
+        assert.match(page, /\.panel\s*\{[^}]*-webkit-app-region:\s*no-drag;/, 'panel uses pointer drag instead of native drag regions');
+        assert.equal(page.includes('-webkit-app-region: drag'), false, 'no native drag region that blocks click events');
+        assert.equal(page.includes('class="grip"'), false, 'left grip handle is removed');
         await checkRendererClicks(page);
         assert.equal(hud.showInactiveCount, 1);
         assert.equal(hud.isVisible(), true);
-        assert.equal(hud.renders.at(-1).refreshDrag, true, 'showing HUD refreshes Windows draggable regions');
 
         // (b) Classification & ordering: waiting before running, idle-at-start & archived skipped.
         const firstRender = hud.renders.at(-1);
@@ -451,7 +498,6 @@ async function test() {
         assert.equal(hud.isVisible(), false, 'HUD waits for debounce before showing');
         await advance(1000);
         assert.equal(hud.isVisible(), true, 'HUD shows again after debounce');
-        assert.equal(hud.renders.at(-1).refreshDrag, true, 're-showing HUD after hide flushes draggable regions');
 
         // Transition running -> idle (done) and add new running -> error.
         currentSummaries = {
@@ -484,6 +530,18 @@ async function test() {
                 [idRunning, 'done'],
             ],
         );
+        assert.ok(finishedRender.rows[0].durationMs >= 3000, 'error row preserves total elapsed duration');
+        assert.ok(finishedRender.rows[1].durationMs >= 3000, 'done row preserves total elapsed duration');
+
+        // Pointer drag moves the HUD window via screen cursor delta and persists the new position.
+        const dragStartBounds = { ...hud.getBounds() };
+        cursorPoint = { x: dragStartBounds.x + 80, y: dragStartBounds.y + 20 };
+        sendAction('/drag/start');
+        cursorPoint = { x: dragStartBounds.x - 40, y: dragStartBounds.y + 120 };
+        await advance(24);
+        sendAction('/drag/end');
+        assert.equal(hud.getBounds().x, dragStartBounds.x - 120, 'drag updates window x by cursor delta');
+        assert.equal(hud.getBounds().y, dragStartBounds.y + 100, 'drag updates window y by cursor delta');
 
         // Only POST actions from the HUD page can open a valid conversation.
         const openPath = '/open/' + idError;
@@ -772,6 +830,8 @@ async function test() {
             [[idParent, 'done', 0]],
             'parent transitions to done only after all subagents finish',
         );
+        assert.ok(hud.renders.at(-1).rows[0].durationMs >= 12000,
+            'finished parent retains full run duration across subagent and waiting transitions');
         sendAction('/clear-finished');
 
         // Rapid openConversation clicks cancel the earlier 800ms fallback, and about:blank falls back to LS origin.
