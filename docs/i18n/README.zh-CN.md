@@ -117,6 +117,9 @@
 
 ### 供应商和模型
 
+> [!IMPORTANT]
+> **Google 账号切换** 与 **第三方模型接入** 依赖已校验的客户端版本（当前为 Windows x64 版 **Antigravity 2.37.0**）。Antigravity 发布新版本后、在 Regravity 适配版推出前，这两项功能可能暂时不受支持（界面翻译与其他增强通常不受影响）。如果日常强依赖账号切换或第三方模型，建议先等 Regravity 适配后再谨慎更新 Antigravity。
+
 在左侧栏打开 **Google 账号** 或 **供应商和模型**，即可为 Windows x64 版 Antigravity 2.37.0 启用对应功能：
 
 - **Google 多账号与 ChatGPT 订阅** — 在 Antigravity 内登录 Google 后，到 Regravity 点 **保存当前账号**。已保存账号会直接显示订阅等级徽章（`FREE`、`PRO`、`ULTRA`）以及各模型组剩余额度与重置时间，无需先切号即可查看可用余量，确认后点 **切换并重启** 即可切换。登录 ChatGPT 时，添加账号时可用默认浏览器登录，或复制链接到本机其他浏览器；所有 Google 账号共用本机原有的项目与对话记录。在 **模型** 中勾选订阅模型并应用重启后，即可在聊天菜单随时切换。如需 Neon 规划、GPT 执行，请在应用前勾选 **允许 Orchestrator 使用 ChatGPT 订阅模型执行任务**（需当前 Google 账号具备 Orchestrator 权限）。如需添加其他 Google 账号，点 **添加 Google 账号** 会先自动保存当前账号并重启 Antigravity 进入登录页，在客户端内登录后，Regravity 会自动保存新账号。
@@ -174,7 +177,7 @@
 
 ### 更新说明
 
-- **Antigravity 更新后** — 若翻译或增强组件消失，请先核对顶部已验证的客户端版本，再重新打开工具应用设置即可。
+- **Antigravity 更新后** — 若翻译或增强组件消失，请先核对顶部已验证的客户端版本，再重新打开工具应用设置即可。注意：**Google 账号切换** 与 **第三方模型接入** 在 Antigravity 新版本发布后、Regravity 适配版推出前可能暂时不受支持；依赖这两项功能时建议谨慎更新 Antigravity。
 - **工具自动检查更新** — 启动时根据上次检查结果决定是否查询 GitHub，成功后至少间隔 6 小时再查。左侧 **设置** 出现蓝点表示有新版本，点开可查看更新说明并就地更新重启。可在 **设置** 中关闭自动检查，或随时点击 **检查更新** 手动检查。
 
 如果工具内无法更新，请下载新版 [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)，退出 Regravity 后替换原 EXE。原有设置会保留。

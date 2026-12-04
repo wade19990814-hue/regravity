@@ -38,7 +38,7 @@ Pokud model nabízí více úrovní uvažování, objeví se v nabídce modelu p
 
 ## Aktualizace a obnovení
 
-- Pokud aktualizace Regravity mění překlady nebo doplňkové funkce, klikněte na **Použít znovu**, aby se změny projevily. Pokud aktualizace Antigravity přepíše překlad, ověřte kompatibilitu a změny znovu použijte.
+- Pokud aktualizace Regravity mění překlady nebo doplňkové funkce, klikněte na **Použít znovu**, aby se změny projevily. Pokud aktualizace Antigravity přepíše překlad, ověřte kompatibilitu a změny znovu použijte. Mějte na paměti, že přepínání účtů Google a externí modely mohou zůstat v novější verzi Antigravity nedostupné, dokud nevyjde odpovídající aktualizace Regravity — pokud na nich závisíte, aktualizaci Antigravity odložte.
 - Modrá tečka u položky **Nastavení** v levém postranním panelu upozorňuje na nové vydání — otevřete ji pro zobrazení poznámek k vydání a přímou aktualizaci. Automatické kontroly lze přepínat v **Nastavení** a ruční tlačítko **Zkontrolovat aktualizace** je vždy k dispozici. Pokud aktualizace v aplikaci není dostupná, stáhněte [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), ukončete Regravity a nahraďte starý spustitelný soubor. Nastavení zůstane zachováno.
 - Chcete-li obnovit původní oficiální verzi, zavřete Antigravity, v levém postranním panelu otevřete **Nastavení**, klikněte na **Obnovit původní verzi** a potvrďte.
 
@@ -69,6 +69,9 @@ Přepnutí volby **Obnovení kontextu po komprimaci** v Regravity se projeví ok
 - **Skrytí citlivých údajů a volitelné zapnutí** — Běžné tajné údaje (Bearer tokeny, API klíče, soukromé klíče apod.) se před vložením automaticky začerní a velikost výstupu je omezena (výchozí 16 KB). Nechte volbu vypnutou, pokud vám stačí nativní komprimace; zapněte ji, pokud dlouhé chaty zapomínají počáteční omezení nebo znovu hledají nedávno upravené soubory.
 
 ### Poskytovatelé a modely
+
+> [!IMPORTANT]
+> Přepínání účtů Google a integrace externích modelů vyžadují ověřené sestavení Antigravity (aktuálně **2.37.0** pro Windows x64). Po nové aktualizaci Antigravity mohou být tyto dvě funkce dočasně nedostupné, dokud nevyjde odpovídající vydání Regravity (překlady a další vylepšení obvykle zůstávají funkční). Pokud na nich závisíte, odložte aktualizaci Antigravity, dokud Regravity novou verzi nepodpoří.
 
 Otevřete **Účty Google** nebo **Poskytovatelé a modely** v levém postranním panelu a zapněte funkci pro Antigravity 2.37.0 na Windows x64:
 

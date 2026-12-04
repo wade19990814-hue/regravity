@@ -59,7 +59,7 @@ Với mô hình hỗ trợ điều chỉnh mức suy luận, thanh trượt xu�
 
 ## Cập nhật và khôi phục
 
-- Nếu bản cập nhật Regravity thay đổi bản dịch hoặc tính năng bổ sung, nhấn **Áp dụng lại** để áp dụng các thay đổi. Nếu bản dịch hoặc tính năng bổ sung biến mất sau khi cập nhật Antigravity, hãy kiểm tra phiên bản được hỗ trợ rồi áp dụng lại cài đặt.
+- Nếu bản cập nhật Regravity thay đổi bản dịch hoặc tính năng bổ sung, nhấn **Áp dụng lại** để áp dụng các thay đổi. Nếu bản dịch hoặc tính năng bổ sung biến mất sau khi cập nhật Antigravity, hãy kiểm tra phiên bản được hỗ trợ rồi áp dụng lại cài đặt. Lưu ý rằng tính năng chuyển đổi tài khoản Google và mô hình bên ngoài có thể tạm thời không khả dụng trên phiên bản Antigravity mới hơn cho đến khi có bản cập nhật Regravity tương ứng — hãy tạm hoãn cập nhật Antigravity nếu bạn phụ thuộc vào chúng.
 - Dấu chấm xanh trên mục **Cài đặt** ở thanh bên trái báo có bản phát hành mới; mở ra để xem ghi chú cập nhật và cập nhật trực tiếp. Bạn có thể bật/tắt kiểm tra tự động trong **Cài đặt** và luôn có nút **Kiểm tra các bản cập nhật** thủ công. Nếu không thể cập nhật trong ứng dụng, hãy tải [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), thoát Regravity rồi thay tệp thực thi cũ. Cài đặt hiện tại sẽ được giữ lại.
 - Để khôi phục bản gốc chính thức, hãy thoát Antigravity, mở **Cài đặt** ở thanh bên trái, nhấn **Khôi phục bản gốc** rồi xác nhận.
 
@@ -91,6 +91,9 @@ Bật hoặc tắt **Khôi phục ngữ cảnh sau khi nén** trong Regravity s�
 - **Tự ẩn thông tin nhạy cảm và tùy chọn bật** — Tự động che các khóa/token phổ biến (Bearer token, API key, khóa riêng…) trước khi chèn và giới hạn dung lượng (mặc định 16 KB). Bạn có thể để tắt nếu cơ chế nén mặc định đã đủ ổn; chỉ cần bật khi hội thoại dài hay quên ràng buộc ban đầu hoặc phải tìm lại tệp.
 
 ### Nhà cung cấp và mô hình
+
+> [!IMPORTANT]
+> **Chuyển đổi tài khoản Google** và **tích hợp mô hình bên ngoài** yêu cầu bản dựng Antigravity đã được kiểm chứng (hiện là **2.37.0** trên Windows x64). Sau khi Antigravity phát hành bản cập nhật mới, hai tính năng này có thể tạm thời không khả dụng cho đến khi có bản phát hành Regravity tương ứng (bản dịch và các tính năng bổ sung khác thường không bị ảnh hưởng). Nếu bạn phụ thuộc vào chúng, hãy tạm hoãn cập nhật Antigravity cho đến khi Regravity hỗ trợ phiên bản mới.
 
 Mở **Tài khoản Google** hoặc **Nhà cung cấp và mô hình** ở thanh bên trái của Regravity và bật tính năng cho Antigravity 2.37.0 trên Windows x64:
 

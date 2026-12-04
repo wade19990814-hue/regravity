@@ -38,7 +38,7 @@ Jeśli model obsługuje kilka poziomów rozumowania, nad informacją o wykorzyst
 
 ## Aktualizacje i przywracanie
 
-- Jeśli aktualizacja Regravity zmienia tłumaczenia lub dodatkowe funkcje, kliknij **Zastosuj ponownie**, aby wczytać zmiany. Jeśli aktualizacja Antigravity usunie zmiany, sprawdź zgodność i zastosuj ustawienia ponownie.
+- Jeśli aktualizacja Regravity zmienia tłumaczenia lub dodatkowe funkcje, kliknij **Zastosuj ponownie**, aby wczytać zmiany. Jeśli aktualizacja Antigravity usunie zmiany, sprawdź zgodność i zastosuj ustawienia ponownie. Pamiętaj, że przełączanie kont Google i zewnętrzne modele mogą pozostać niedostępne w nowszej wersji Antigravity do czasu wydania pasującej aktualizacji Regravity — wstrzymaj się z aktualizacją Antigravity, jeśli z nich korzystasz.
 - Niebieska kropka przy zakładce **Ustawienia** na lewym pasku bocznym oznacza dostępną aktualizację — otwórz ją, aby sprawdzić opis wydania i zaktualizować program na miejscu. Automatyczne sprawdzanie można przełączać w **Ustawieniach**, a ręczny przycisk **Sprawdź aktualizacje** jest zawsze dostępny. Jeśli aktualizacja z poziomu programu jest niedostępna, pobierz [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), zamknij Regravity i zastąp stary plik wykonywalny. Ustawienia zostaną zachowane.
 - Aby przywrócić oryginalną wersję aplikacji, zamknij Antigravity, otwórz **Ustawienia** na lewym pasku bocznym, kliknij **Przywróć oryginał** i potwierdź.
 
@@ -69,6 +69,9 @@ Przełączenie opcji **Przywracanie kontekstu po kompresji** w Regravity działa
 - **Maskowanie sekretów i dobrowolność** — Popularne klucze i tokeny (Bearer, klucze API, klucze prywatne itp.) są automatycznie maskowane przed wstrzyknięciem, a rozmiar jest ograniczony (domyślnie 16 KB). Pozostaw opcję wyłączoną, jeśli wbudowana kompresja wystarcza; włącz ją, gdy długie rozmowy gubią początkowe wymagania lub ponownie szukają edytowanych plików.
 
 ### Dostawcy i modele
+
+> [!IMPORTANT]
+> Przełączanie kont Google i integracja zewnętrznych modeli wymagają zweryfikowanej kompilacji Antigravity (obecnie **2.37.0** dla Windows x64). Po nowej aktualizacji Antigravity te dwie funkcje mogą być tymczasowo niedostępne do czasu wydania pasującej wersji Regravity (tłumaczenia i pozostałe ulepszenia zwykle działają bez zmian). Jeśli z nich korzystasz, wstrzymaj się z aktualizacją Antigravity, dopóki Regravity nie obsłuży nowej wersji.
 
 Otwórz **Konta Google** lub **Dostawcy i modele** na lewym pasku bocznym i włącz tę funkcję dla Antigravity 2.37.0 w systemie Windows x64:
 

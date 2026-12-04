@@ -59,7 +59,7 @@ Düşünme düzeyini destekleyen modellerde kaydırıcı, model menüsünde **Ku
 
 ## Güncelleme ve geri yükleme
 
-- Regravity güncellemesi çevirileri veya ek özellikleri değiştiriyorsa değişiklikleri kullanmak için **Yeniden uygula** düğmesine tıklayın. Antigravity güncellemesinden sonra çeviriler veya ek özellikler kaybolursa desteklenen sürümü kontrol edip ayarlarınızı yeniden uygulayın.
+- Regravity güncellemesi çevirileri veya ek özellikleri değiştiriyorsa değişiklikleri kullanmak için **Yeniden uygula** düğmesine tıklayın. Antigravity güncellemesinden sonra çeviriler veya ek özellikler kaybolursa desteklenen sürümü kontrol edip ayarlarınızı yeniden uygulayın. Uyumlu bir Regravity güncellemesi yayınlanana kadar yeni bir Antigravity sürümünde Google hesabı değiştirme ve harici modeller kullanılamayabilir; bunlara ihtiyaç duyuyorsanız Antigravity’yi güncellemeyi erteleyin.
 - Sol kenar çubuğundaki **Ayarlar** öğesinde mavi nokta görünüyorsa yeni sürüm vardır; sürüm notlarını incelemek ve yerinde güncellemek için açın. Otomatik kontrolü **Ayarlar** bölümünden açıp kapatabilir, **Güncellemeleri kontrol edin** ile istediğiniz zaman elle kontrol edebilirsiniz. Uygulama içinden güncelleme yapamıyorsanız [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) dosyasını indirin, Regravity’yi kapatın ve eski dosyayı değiştirin. Ayarlarınız korunur.
 - Orijinal sürüme dönmek için Antigravity’yi kapatın, sol kenar çubuğundan **Ayarlar** bölümünü açın, **Orijinali geri yükle** düğmesine tıklayıp onaylayın.
 
@@ -91,6 +91,9 @@ Regravity’de **Sıkıştırma sonrası bağlam kurtarma** anahtarını açtı�
 - **Gizli bilgi maskeleme ve isteğe bağlı kullanım** — Enjeksiyon öncesinde yaygın kimlik bilgilerini (Bearer belirteçleri, API anahtarları, özel anahtarlar vb.) maskeler ve çıktı boyutunu sınırlar (varsayılan 16 KB). Yerleşik sıkıştırma sizin için yeterliyse kapalı bırakabilir; uzun sohbetlerde erken kısıtlar unutuluyorsa açabilirsiniz.
 
 ### Sağlayıcılar ve modeller
+
+> [!IMPORTANT]
+> Google hesabı değiştirme ve harici model entegrasyonu doğrulanmış bir Antigravity sürümü gerektirir (şu anda Windows x64 üzerinde **2.37.0**). Yeni bir Antigravity güncellemesinin ardından, uyumlu bir Regravity sürümü yayınlanana kadar bu iki özellik geçici olarak kullanılamayabilir (çeviriler ve diğer geliştirmeler genellikle etkilenmez). Bunlara ihtiyaç duyuyorsanız, Regravity yeni sürümü destekleyene kadar Antigravity’yi güncellemeyi erteleyin.
 
 Windows x64 için Antigravity 2.37.0 kurulumunda özelliği etkinleştirmek için sol kenar çubuğundan **Google hesapları** veya **Sağlayıcılar ve modeller** bölümünü açın:
 

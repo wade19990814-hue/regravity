@@ -120,6 +120,9 @@ Schalte **Kontextwiederherstellung nach Komprimierung** (`上下文压缩后自�
 
 ### Anbieter und Modelle
 
+> [!IMPORTANT]
+> **Google-Kontowechsel** und **externe Modellintegration** erfordern einen verifizierten Antigravity-Build (derzeit **2.37.0** unter Windows x64). Nach einem neuen Antigravity-Update können diese beiden Funktionen vorübergehend nicht verfügbar sein, bis eine passende Regravity-Version erscheint (Übersetzungen und andere Erweiterungen sind in der Regel nicht betroffen). Wenn Sie darauf angewiesen sind, warten Sie mit dem Antigravity-Update, bis Regravity die neue Version unterstützt.
+
 Öffnen Sie **Google-Konten** (`Google 账号`) oder **Anbieter und Modelle** (`供应商和模型`) in der linken Seitenleiste, um die Funktion für Antigravity 2.37.0 unter Windows x64 zu aktivieren:
 
 - **Google-Konten & ChatGPT-Abo** — Melden Sie sich in Antigravity bei Google an und wählen Sie in Regravity **Aktuelles Konto speichern**. Um ein weiteres Google-Konto hinzuzufügen, wählen Sie **Google-Konto hinzufügen**, um das aktuelle Konto zu sichern und Antigravity in den Anmeldebildschirm neu zu starten; melden Sie sich dort an. Regravity speichert das neue Konto automatisch. Gespeicherte Konten zeigen Abo-Stufen-Badges (`FREE`, `PRO`, `ULTRA`) sowie verbleibende Kontingente je Modellgruppe samt Rücksetzzeiten an, sodass Sie die Verfügbarkeit vor **Wechseln und neu starten** prüfen können. Für ChatGPT gilt: melden Sie sich im Standardbrowser an oder kopieren Sie den Link in einen anderen Browser auf diesem PC. Alle Google-Konten teilen sich lokale Projekte und Gesprächsverläufe. Wählen Sie unter **Modelle** gewünschte ChatGPT-Modelle und wenden Sie die Auswahl an. Für Planung mit Neon und Ausführung mit GPT aktivieren Sie vorab die Orchestrator-Option (erfordert Orchestrator-Zugriff im Google-Konto).
@@ -177,7 +180,7 @@ Beide Ansichten sind direkt in Regravity integriert und lesen lokale Antigravity
 
 ### Updates
 
-- **Nach einem Antigravity-Update** — Falls Übersetzung oder Erweiterungen verschwinden, prüfen Sie oben die getestete Version und wenden Sie Ihre Einstellungen erneut an.
+- **Nach einem Antigravity-Update** — Falls Übersetzung oder Erweiterungen verschwinden, prüfen Sie oben die getestete Version und wenden Sie Ihre Einstellungen erneut an. Beachten Sie, dass der Google-Kontowechsel und externe Modelle auf einer neueren Antigravity-Version erst wieder verfügbar sein können, sobald ein passendes Regravity-Update erscheint — warten Sie mit dem Antigravity-Update, wenn Sie darauf angewiesen sind.
 - **Automatische Tool-Updates** — Beim Start entscheidet das Tool anhand des vorherigen Ergebnisses, ob GitHub kontaktiert wird, und wartet nach einer erfolgreichen Prüfung mindestens 6 Stunden. Ein blauer Punkt bei **Einstellungen** (`设置`) in der linken Seitenleiste weist auf eine neue Version hin; öffnen Sie den Bereich, um die Hinweise einzusehen und direkt zu aktualisieren. Die automatische Prüfung lässt sich unter **Einstellungen** (`设置`) umschalten, während **Nach Updates suchen** (`检查更新`) jederzeit manuell verfügbar bleibt.
 
 Falls das Update in Regravity nicht verfügbar ist, laden Sie [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) herunter. Beenden Sie Regravity und ersetzen Sie die alte Datei. Ihre Einstellungen bleiben erhalten.

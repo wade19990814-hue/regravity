@@ -120,6 +120,9 @@
 
 ### 供應商與模型
 
+> [!IMPORTANT]
+> **Google 帳號切換** 與 **第三方模型接入** 仰賴已驗證的用戶端版本（目前為 Windows x64 版 **Antigravity 2.37.0**）。Antigravity 推出新版本後、在對應的 Regravity 更新釋出前，這兩項功能可能暫時無法使用（介面翻譯與其他增強通常不受影響）。若日常仰賴帳號切換或第三方模型，建議等 Regravity 支援新版本後再更新 Antigravity。
+
 在左側欄開啟 **Google 帳號**（`Google 账号`）或 **供應商與模型**（`供应商和模型`），即可為 Windows x64 版 Antigravity 2.37.0 啟用此功能：
 
 - **Google 多帳號與 ChatGPT 訂閱** — 在 Antigravity 內登入 Google 後，到 Regravity 點選 **儲存目前帳號**。若要新增其他 Google 帳號，點選 **新增 Google 帳號** 會先自動備份目前帳號並重新啟動 Antigravity 進入登入畫面，在用戶端內登入後，Regravity 會自動儲存新帳號。已儲存帳號會直接顯示訂閱等級徽章（`FREE`、`PRO`、`ULTRA`）以及各模型群組的剩餘額度與重設時間，方便在點選 **切換並重新啟動** 前先確認可用餘量。登入 ChatGPT 時，可在預設瀏覽器登入，或複製連結至本機其他瀏覽器；所有 Google 帳號共用本機原有的專案與對話紀錄。在 **模型** 中勾選訂閱模型並套用重啟後，即可在聊天選單切換。若 Google 帳號具備 Orchestrator 權限，可在套用前勾選允許 Orchestrator 使用 ChatGPT 訂閱模型，以 Neon 規劃、GPT 執行。
@@ -177,7 +180,7 @@
 
 ### 更新說明
 
-- **Antigravity 更新後** — 若翻譯或增強元件消失，請先對照頂端已驗證的用戶端版本，再重新開啟工具套用設定即可。
+- **Antigravity 更新後** — 若翻譯或增強元件消失，請先對照頂端已驗證的用戶端版本，再重新開啟工具套用設定即可。請注意，**Google 帳號切換** 與 **第三方模型接入** 在 Antigravity 更新至新版後、對應的 Regravity 更新釋出前可能暫時無法使用；若仰賴這兩項功能，建議暫緩更新 Antigravity。
 - **工具自動檢查更新** — 啟動時依上次檢查結果決定是否查詢 GitHub，成功後至少間隔 6 小時再查。左側 **設定**（`设置`）出現藍點表示有新版本，點開可查看更新說明並就地下載重啟。可在 **設定**（`设置`）中切換自動檢查，或隨時手動點選 **檢查更新**（`检查更新`）。
 
 如果無法在工具內更新，請下載新版 [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)，關閉 Regravity 後取代原本的執行檔。原有設定會保留。

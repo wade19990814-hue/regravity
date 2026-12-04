@@ -301,8 +301,10 @@
         <div class="manager-gate-wrap hidden" id="modelGateWrap">
           <div class="manager-gate card" id="modelGate">
             <p id="gateMessage"></p>
+            <p class="gate-detail hidden" id="gateDetail"></p>
             <button type="button" class="btn btn-primary" id="modelEnable" data-en="Enable on this installation">为此安装启用</button>
             <button type="button" class="btn btn-primary hidden" id="modelLaunch" data-en="Open Antigravity">打开 Antigravity</button>
+            <button type="button" class="btn btn-outline hidden" id="modelCheckUpdate" data-en="Check for updates">检查更新</button>
           </div>
         </div>
 
@@ -342,6 +344,8 @@
                 </div>
                 <ul id="serviceAccounts" class="managed-list account-list"></ul>
               </section>
+
+              <p class="models-compat-note" id="modelsCompatNote" data-en="Account switching and external models require a supported Antigravity build. Wait for a matching Regravity update before updating Antigravity.">账号切换与第三方模型需匹配已适配的 Antigravity 版本；如依赖此功能，建议待 Regravity 适配后再更新 Antigravity。</p>
             </div>
 
             <div id="modelsView" class="manager-view hidden" role="tabpanel" aria-labelledby="modelsTab">

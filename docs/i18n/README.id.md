@@ -52,7 +52,7 @@ Pada model yang mendukungnya, penggeser muncul di atas informasi penggunaan dala
 
 ## Pembaruan dan pemulihan
 
-- Jika pembaruan Regravity mengubah terjemahan atau fitur tambahan, klik **Terapkan ulang** untuk menggunakan perubahan tersebut. Jika pembaruan Antigravity menghapus perubahan, periksa kompatibilitasnya lalu terapkan ulang.
+- Jika pembaruan Regravity mengubah terjemahan atau fitur tambahan, klik **Terapkan ulang** untuk menggunakan perubahan tersebut. Jika pembaruan Antigravity menghapus perubahan, periksa kompatibilitasnya lalu terapkan ulang. Perlu dicatat bahwa pergantian akun Google dan model eksternal mungkin sementara tidak tersedia pada versi Antigravity yang lebih baru hingga pembaruan Regravity yang sesuai dirilis — tunda pembaruan Antigravity jika Anda bergantung pada keduanya.
 - Titik biru pada **Pengaturan** di bilah sisi kiri menandakan ada rilis baru; buka untuk membaca catatan rilis dan memperbarui langsung. Pemeriksaan otomatis dapat diaktifkan atau dinonaktifkan di **Pengaturan**, dan tombol **Periksa pembaruan** selalu tersedia secara manual. Jika pembaruan dari dalam aplikasi tidak tersedia, unduh [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), tutup Regravity, lalu ganti file aplikasi yang lama. Pengaturan Anda tetap tersimpan.
 - Untuk memulihkan versi resmi asli, keluar dari Antigravity, buka **Pengaturan** di bilah sisi kiri, klik **Pulihkan versi asli**, lalu konfirmasi.
 
@@ -83,6 +83,9 @@ Mengaktifkan atau menonaktifkan **Pemulihan konteks setelah pemadatan** di Regra
 - **Penyamaran rahasia & opsional** — Kredensial umum (seperti token Bearer, kunci API, dan kunci privat) otomatis disamarkan sebelum disisipkan dan ukuran keluaran dibatasi (bawaan 16 KB). Biarkan nonaktif jika pemadatan bawaan sudah cukup stabil; aktifkan jika obrolan panjang sering melupakan batasan awal atau mencari ulang berkas yang baru diedit.
 
 ### Penyedia dan model
+
+> [!IMPORTANT]
+> **Pergantian akun Google** dan **integrasi model eksternal** memerlukan build Antigravity yang telah terverifikasi (saat ini **2.37.0** di Windows x64). Setelah pembaruan Antigravity baru, kedua fitur ini mungkin sementara tidak tersedia hingga rilis Regravity yang sesuai hadir (terjemahan dan fitur tambahan lain umumnya tidak terpengaruh). Jika Anda bergantung pada keduanya, tunda pembaruan Antigravity hingga Regravity mendukung versi baru tersebut.
 
 Buka **Akun Google** atau **Penyedia dan model** di bilah sisi kiri Regravity dan aktifkan untuk Antigravity 2.37.0 di Windows x64:
 

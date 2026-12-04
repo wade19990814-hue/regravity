@@ -38,7 +38,7 @@ Ha a modell több gondolkodási szintet támogat, a modell menüjében megjeleni
 
 ## Frissítés és visszaállítás
 
-- Ha a Regravity frissítése módosítja a fordítást vagy a kiegészítő funkciókat, a változások használatához kattintson az **Ismételt alkalmazás** gombra. Ha az Antigravity frissítése felülírja a fordítást, ellenőrizze a kompatibilitást, majd alkalmazza újra a beállításokat.
+- Ha a Regravity frissítése módosítja a fordítást vagy a kiegészítő funkciókat, a változások használatához kattintson az **Ismételt alkalmazás** gombra. Ha az Antigravity frissítése felülírja a fordítást, ellenőrizze a kompatibilitást, majd alkalmazza újra a beállításokat. Vegye figyelembe, hogy a Google-fiókváltás és a külső modellek egy újabb Antigravity-verzión a hozzá illő Regravity-frissítés megjelenéséig elérhetetlenek maradhatnak — ha ezekre támaszkodik, halassza el az Antigravity frissítését.
 - A bal oldalsávon lévő **Beállítások** pont melletti kék pötty új kiadást jelez — megnyitva megtekintheti a kiadási megjegyzéseket és helyben frissíthet. Az automatikus ellenőrzés a **Beállítások** részben kapcsolható ki-be, a kézi **Frissítések keresése** gomb pedig mindig elérhető. Ha az alkalmazáson belüli frissítés nem érhető el, töltse le a(z) [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) fájlt, zárja be a Regravityt, és cserélje le a régi futtatható fájlt. A beállítások megmaradnak.
 - Az eredeti hivatalos verzió visszaállításához zárja be az Antigravityt, nyissa meg a **Beállítások** pontot a bal oldalsávon, kattintson az **Eredeti verzió visszaállítása** gombra, majd erősítse meg.
 
@@ -69,6 +69,9 @@ A **Kontextus-helyreállítás tömörítés után** kapcsoló a Regravity ablak
 - **Automatikus kitakarás és opcionális használat** — A gyakori titkos adatokat (Bearer tokenek, API-kulcsok, privát kulcsok stb.) beszúrás előtt automatikusan kitakarja, a méretet pedig korlátozza (alapértelmezésben 16 KB). Hagyd kikapcsolva, ha a beépített tömörítés elegendő; kapcsold be, ha a hosszú beszélgetések hajlamosak elfelejteni a korai megkötéseket vagy újra keresni a fájlokat.
 
 ### Szolgáltatók és modellek
+
+> [!IMPORTANT]
+> A Google-fiókváltás és a külső modellek integrációja ellenőrzött Antigravity-kiadást igényel (jelenleg **2.37.0** Windows x64-en). Új Antigravity-frissítés után ez a két funkció átmenetileg elérhetetlenné válhat, amíg meg nem jelenik a hozzá illő Regravity-kiadás (a fordításokat és a többi bővítést ez általában nem érinti). Ha ezekre támaszkodik, halassza el az Antigravity frissítését, amíg a Regravity támogatja az új verziót.
 
 Nyissa meg a **Google-fiókok** vagy a **Szolgáltatók és modellek** részt a bal oldalsávon, és engedélyezze az Antigravity 2.37.0 Windows x64-es verziójához:
 

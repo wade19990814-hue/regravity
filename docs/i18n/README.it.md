@@ -52,7 +52,7 @@ Nei modelli compatibili il cursore compare sopra la voce relativa all’utilizzo
 
 ## Aggiornamenti e ripristino
 
-- Se un aggiornamento di Regravity modifica traduzioni o funzioni aggiuntive, premi **Applica di nuovo** per applicare le novità. Se un aggiornamento di Antigravity rimuove le personalizzazioni, controlla la compatibilità e riapplica le impostazioni.
+- Se un aggiornamento di Regravity modifica traduzioni o funzioni aggiuntive, premi **Applica di nuovo** per applicare le novità. Se un aggiornamento di Antigravity rimuove le personalizzazioni, controlla la compatibilità e riapplica le impostazioni. Tieni presente che il cambio account Google e i modelli esterni potrebbero restare non disponibili su una nuova versione di Antigravity fino al rilascio di un aggiornamento compatibile di Regravity: rimanda l’aggiornamento di Antigravity se fai affidamento su di essi.
 - Un punto blu su **Impostazioni** nella barra laterale sinistra segnala un aggiornamento: aprilo per consultare le note di rilascio e aggiornare direttamente. Puoi attivare o disattivare i controlli automatici in **Impostazioni**, dove **Controlla gli aggiornamenti** è sempre disponibile manualmente. Se non riesci ad aggiornare dall’app, scarica [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), chiudi Regravity e sostituisci il vecchio eseguibile. Le impostazioni verranno conservate.
 - Per ripristinare la versione originale ufficiale, esci da Antigravity, apri **Impostazioni** nella barra laterale sinistra, seleziona **Ripristina versione originale** e conferma.
 
@@ -84,6 +84,9 @@ Attivando o disattivando **Ripristino contesto dopo compattazione** in Regravity
 - **Oscuramento segreti e uso facoltativo** — Prima dell’iniezione oscura automaticamente credenziali comuni (token Bearer, chiavi API, chiavi private, ecc.) e limita la dimensione (16 KB predefiniti). Lascialo disattivato se la compattazione nativa ti basta; attivalo se le chat lunghe perdono vincoli iniziali o cercano di nuovo file già modificati.
 
 ### Fornitori e modelli
+
+> [!IMPORTANT]
+> Il cambio account Google e l’integrazione di modelli esterni richiedono una build verificata di Antigravity (attualmente **2.37.0** su Windows x64). Dopo un nuovo aggiornamento di Antigravity, queste due funzioni possono risultare temporaneamente non disponibili finché non viene rilasciata una versione compatibile di Regravity (traduzioni e altri miglioramenti di solito non sono interessati). Se fai affidamento su queste funzioni, rimanda l’aggiornamento di Antigravity finché Regravity non supporta la nuova versione.
 
 Apri **Account Google** o **Fornitori e modelli** nella barra laterale sinistra per attivare la funzione per Antigravity 2.37.0 su Windows x64:
 

@@ -1106,7 +1106,19 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 .manager-notice { margin-top: 8px; }
 .manager-notice[data-state="error"] { color: var(--danger); }
 .manager-gate { padding: 16px; }
+.manager-gate .gate-detail {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
 .manager-gate button { margin-top: 10px; }
+.models-compat-note {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--secondary);
+}
 
 /* Settings panel */
 .about-hero-card {

@@ -896,6 +896,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     hide(el('modelEnable'), (enabled && !needsUpdate()) || !supported);
     el('modelEnable').textContent = needsUpdate() ? label('重新应用','Reapply') : label('为此安装启用','Enable on this installation');
     hide(el('modelLaunch'), !enabled || !state?.offline || !!googleRecovery);
+    const unsupported = !!st && !enabled && !supported;
+    hide(el('gateDetail'), !unsupported);
+    el('gateDetail').textContent = unsupported
+      ? label('账号切换与第三方模型需等待 Regravity 适配此 Antigravity 版本，界面翻译与其他增强功能不受影响。',
+        'Account switching and external models need a Regravity update to support this Antigravity build. Translations and other features still work.')
+      : '';
+    hide(el('modelCheckUpdate'), !unsupported);
     el('modelsTitle').textContent = mode === 'google'
       ? label('Google 账号','Google accounts')
       : label('供应商和模型','Providers and models');
@@ -908,7 +915,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       : needsUpdate() ? label('重新应用设置以更新供应商和模型功能。','Reapply settings to update providers and models.')
       : state?.offline ? label('打开所选安装的 Antigravity 后即可管理账号。','Open the selected Antigravity installation to manage accounts.')
       : label('正在连接 Antigravity…','Connecting to Antigravity…');
-    for (const id of ['modelEnable','modelDisable','modelRefresh','modelLaunch','btnChangePath']) el(id).disabled = busy;
+    for (const id of ['modelEnable','modelDisable','modelRefresh','modelLaunch','modelCheckUpdate','btnChangePath']) el(id).disabled = busy;
     el('modelList').disabled = busy || !state?.sharing;
     syncChoice();
   }
@@ -1283,6 +1290,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   el('goToModelsTab').onclick = () => { el('modelsTab').focus(); view('models', true); };
   for (const [id, action] of [['modelEnable','enable'], ['modelDisable','disable'], ['modelLaunch','launch'],
     ['modelList','list']]) el(id).onclick = () => run(action);
+  el('modelCheckUpdate').onclick = () => {
+    el('navSettings')?.click();
+    el('btnCheckUpdate')?.click();
+  };
   el('modelRefresh').onclick = () => {
     run('status').then(() => {
       if (mode === 'google' && visible() && online() && googleManaged()) loadGoogleQuotas('', true);

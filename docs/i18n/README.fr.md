@@ -120,6 +120,9 @@ Activez ou désactivez **Restauration du contexte après compaction** (`上下�
 
 ### Fournisseurs et modèles
 
+> [!IMPORTANT]
+> Le **changement de compte Google** et l’**intégration de modèles externes** nécessitent une version vérifiée d’Antigravity (actuellement **2.37.0** sous Windows x64). Après une nouvelle mise à jour d’Antigravity, ces deux fonctions peuvent être temporairement indisponibles jusqu’à la sortie d’une version compatible de Regravity (les traductions et autres améliorations ne sont généralement pas affectées). Si vous en dépendez, différez la mise à jour d’Antigravity jusqu’à ce que Regravity prenne en charge la nouvelle version.
+
 Ouvrez **Comptes Google** (`Google 账号`) ou **Fournisseurs et modèles** (`供应商和模型`) dans la barre latérale gauche pour activer la fonction pour Antigravity 2.37.0 sous Windows x64 :
 
 - **Comptes Google et abonnement ChatGPT** — Connectez-vous à Google dans Antigravity, puis cliquez sur **Enregistrer le compte actuel** dans Regravity. Pour ajouter un autre compte Google, cliquez sur **Ajouter un compte Google** afin de sauvegarder le compte actuel et redémarrer Antigravity sur son écran de connexion, puis connectez-vous. Regravity enregistre automatiquement le nouveau compte. Les comptes enregistrés affichent des badges de niveau d’abonnement (`FREE`, `PRO`, `ULTRA`) ainsi que les quotas restants par groupe de modèles avec les heures de réinitialisation, vous permettant de vérifier la disponibilité avant de cliquer sur **Changer et redémarrer**. Pour ChatGPT, connectez-vous via le navigateur par défaut ou copiez le lien vers un autre navigateur de cet ordinateur ; tous les comptes Google partagent les projets et l’historique locaux. Dans **Modèles**, cochez les modèles ChatGPT souhaités et appliquez une fois pour les choisir dans le chat. Pour planifier avec Neon et exécuter avec GPT, activez l’option d’exécuteur Orchestrator avant d’appliquer (nécessite l’accès Orchestrator sur votre compte Google).
@@ -177,7 +180,7 @@ Les deux vues sont intégrées directement dans Regravity et lisent les données
 
 ### Mises à jour
 
-- **Après une mise à jour d’Antigravity** — Si la traduction ou les options disparaissent, vérifiez la version prise en charge en haut de cette page puis réappliquez vos réglages.
+- **Après une mise à jour d’Antigravity** — Si la traduction ou les options disparaissent, vérifiez la version prise en charge en haut de cette page puis réappliquez vos réglages. Notez que le changement de compte Google et les modèles externes peuvent rester indisponibles sur une version plus récente d’Antigravity jusqu’à la sortie d’une mise à jour compatible de Regravity — différez la mise à jour d’Antigravity si vous en dépendez.
 - **Mises à jour automatiques** — Au démarrage, l’outil s’appuie sur la vérification précédente pour décider de contacter GitHub et attend au moins 6 heures après un succès. Un point bleu sur **Paramètres** (`设置`) dans la barre latérale gauche signale une nouvelle version ; ouvrez cette vue pour consulter les notes de version et mettre à jour sur place. Les vérifications automatiques peuvent être activées ou désactivées dans **Paramètres** (`设置`), tandis que **Vérifier les mises à jour** (`检查更新`) reste toujours accessible manuellement.
 
 Si la mise à jour intégrée est indisponible, téléchargez [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), quittez Regravity et remplacez l’ancien exécutable. Vos réglages seront conservés.

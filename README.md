@@ -120,6 +120,9 @@ Toggle **Context recovery after compaction** (`上下文压缩后自动恢复`) 
 
 ### Providers and models
 
+> [!IMPORTANT]
+> Google account switching and external model integration require a verified Antigravity build (currently **2.37.0** on Windows x64). After a new Antigravity update, these two features may be temporarily unavailable until a matching Regravity release arrives (translations and other enhancements are usually unaffected). If you rely on them, hold off updating Antigravity until Regravity supports the new version.
+
 Open **Google accounts** (`Google 账号`) or **Providers and models** (`供应商和模型`) in the left sidebar to enable them for Antigravity 2.37.0 on Windows x64:
 
 - **Google accounts & ChatGPT subscription** — For Google, sign in inside Antigravity, then click **Save current account** in Regravity. To add another Google account, click **Add Google account** to back up the current account and restart Antigravity into its sign-in screen, then sign in there. Regravity saves the new account automatically. Saved accounts display subscription tier badges (`FREE`, `PRO`, `ULTRA`) and per-model-group remaining quotas with reset times so you can check availability before clicking **Switch and restart**. For ChatGPT, sign in via your default browser or copy the sign-in link to another browser on the same PC. All Google accounts share the same local projects and conversation history. Under **Models**, select the ChatGPT models you want and apply once to switch between them in chat. To plan with Neon and execute with GPT, enable **Allow ChatGPT subscription models as Orchestrator executors** before applying (requires Orchestrator access on your Google account).
@@ -177,7 +180,7 @@ Both views live directly inside Regravity and read local Antigravity data in rea
 
 ### Updates
 
-- **After an Antigravity update** — If translations or controls disappear, verify the tested client version at the top of this page, reopen the tool, and apply your settings again.
+- **After an Antigravity update** — If translations or controls disappear, verify the tested client version at the top of this page, reopen the tool, and apply your settings again. Note that Google account switching and external models may remain unavailable on a newer Antigravity version until a matching Regravity update is released — hold off updating Antigravity if you rely on them.
 - **Tool auto-updates** — At startup, the tool uses the previous check result to decide whether to contact GitHub and waits at least 6 hours after a successful check. A blue dot on **Settings** (`设置`) in the left sidebar indicates a new release; open it to inspect notes and update in place. Automatic checks can be toggled in **Settings** (`设置`), with **Check for updates** (`检查更新`) always available manually.
 
 If the in-app update is unavailable, download [`regravity.exe`](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), close Regravity, and replace the old executable. Your settings carry over.
