@@ -15,7 +15,10 @@
     "cache": "Cache hit rate",
     "firstToken": "Time to first token",
     "pillAuto": "Auto expand",
-    "pillCompact": "Ring only"
+    "pillCompact": "Ring only",
+    "ctxSystem": "System & tools",
+    "ctxChat": "Chat",
+    "ctxFree": "Free"
   },
   "zh-CN": {
     "quota": "模型剩余额度",
@@ -33,7 +36,10 @@
     "cache": "缓存命中率",
     "firstToken": "首 token 延迟",
     "pillAuto": "自动展开",
-    "pillCompact": "极简圆环"
+    "pillCompact": "极简圆环",
+    "ctxSystem": "说明与工具",
+    "ctxChat": "对话",
+    "ctxFree": "剩余"
   },
   "zh-Hant": {
     "quota": "模型剩餘額度",
@@ -51,7 +57,10 @@
     "cache": "快取命中率",
     "firstToken": "首 token 延遲",
     "pillAuto": "自動展開",
-    "pillCompact": "極簡圓環"
+    "pillCompact": "極簡圓環",
+    "ctxSystem": "說明與工具",
+    "ctxChat": "對話",
+    "ctxFree": "剩餘"
   },
   "ja": {
     "quota": "モデルの残り利用枠",
@@ -69,7 +78,10 @@
     "cache": "キャッシュヒット率",
     "firstToken": "最初のトークンまでの時間",
     "pillAuto": "自動展開",
-    "pillCompact": "リングのみ"
+    "pillCompact": "リングのみ",
+    "ctxSystem": "指示とツール",
+    "ctxChat": "会話",
+    "ctxFree": "空き"
   },
   "ko": {
     "quota": "모델별 남은 한도",
@@ -87,7 +99,10 @@
     "cache": "캐시 적중률",
     "firstToken": "첫 토큰 지연 시간",
     "pillAuto": "자동 확장",
-    "pillCompact": "링만 표시"
+    "pillCompact": "링만 표시",
+    "ctxSystem": "지침 및 도구",
+    "ctxChat": "대화",
+    "ctxFree": "여유"
   },
   "de": {
     "quota": "Verbleibendes Modellkontingent",
@@ -105,7 +120,10 @@
     "cache": "Cache-Trefferrate",
     "firstToken": "Zeit bis zum ersten Token",
     "pillAuto": "Automatisch",
-    "pillCompact": "Nur Ring"
+    "pillCompact": "Nur Ring",
+    "ctxSystem": "System & Tools",
+    "ctxChat": "Chat",
+    "ctxFree": "Frei"
   },
   "es": {
     "quota": "Cuota restante por modelo",
@@ -123,7 +141,10 @@
     "cache": "Tasa de aciertos de caché",
     "firstToken": "Tiempo hasta el primer token",
     "pillAuto": "Automático",
-    "pillCompact": "Solo anillo"
+    "pillCompact": "Solo anillo",
+    "ctxSystem": "Sistema y herr.",
+    "ctxChat": "Chat",
+    "ctxFree": "Libre"
   },
   "fr": {
     "quota": "Quota restant par modèle",
@@ -141,7 +162,10 @@
     "cache": "Taux de réussite du cache",
     "firstToken": "Délai avant le premier jeton",
     "pillAuto": "Auto",
-    "pillCompact": "Anneau seul"
+    "pillCompact": "Anneau seul",
+    "ctxSystem": "Système & outils",
+    "ctxChat": "Chat",
+    "ctxFree": "Libre"
   },
   "pt-BR": {
     "quota": "Cota restante por modelo",
@@ -159,7 +183,10 @@
     "cache": "Taxa de acertos do cache",
     "firstToken": "Tempo até o primeiro token",
     "pillAuto": "Automático",
-    "pillCompact": "Só anel"
+    "pillCompact": "Só anel",
+    "ctxSystem": "Sistema e ferr.",
+    "ctxChat": "Chat",
+    "ctxFree": "Livre"
   },
   "ru": {
     "quota": "Остаток квоты по моделям",
@@ -177,7 +204,10 @@
     "cache": "Доля попаданий в кеш",
     "firstToken": "Время до первого токена",
     "pillAuto": "Авто",
-    "pillCompact": "Только кольцо"
+    "pillCompact": "Только кольцо",
+    "ctxSystem": "Система и инстр.",
+    "ctxChat": "Чат",
+    "ctxFree": "Свободно"
   },
   "tr": {
     "quota": "Kalan model kotası",
@@ -195,7 +225,10 @@
     "cache": "Önbellek isabet oranı",
     "firstToken": "İlk tokene kadar geçen süre",
     "pillAuto": "Otomatik",
-    "pillCompact": "Yalnızca halka"
+    "pillCompact": "Yalnızca halka",
+    "ctxSystem": "Sistem ve araçlar",
+    "ctxChat": "Sohbet",
+    "ctxFree": "Boş"
   },
   "vi": {
     "quota": "Hạn mức mô hình còn lại",
@@ -213,7 +246,10 @@
     "cache": "Tỷ lệ trúng bộ nhớ đệm",
     "firstToken": "Thời gian đến token đầu tiên",
     "pillAuto": "Tự mở rộng",
-    "pillCompact": "Chỉ vòng tròn"
+    "pillCompact": "Chỉ vòng tròn",
+    "ctxSystem": "Hệ thống & công cụ",
+    "ctxChat": "Trò chuyện",
+    "ctxFree": "Còn lại"
   },
   "it": {
     "quota": "Quota residua del modello",
@@ -231,7 +267,10 @@
     "cache": "Percentuale di riscontri nella cache",
     "firstToken": "Tempo al primo token",
     "pillAuto": "Automatico",
-    "pillCompact": "Solo anello"
+    "pillCompact": "Solo anello",
+    "ctxSystem": "Sistema e strum.",
+    "ctxChat": "Chat",
+    "ctxFree": "Libero"
   },
   "ar": {
     "quota": "حصة النموذج المتبقية",
@@ -249,7 +288,10 @@
     "cache": "معدل إصابة ذاكرة التخزين المؤقت",
     "firstToken": "زمن ظهور أول رمز",
     "pillAuto": "تلقائي",
-    "pillCompact": "الحلقة فقط"
+    "pillCompact": "الحلقة فقط",
+    "ctxSystem": "النظام والأدوات",
+    "ctxChat": "المحادثة",
+    "ctxFree": "المتبقي"
   },
   "id": {
     "quota": "Sisa kuota model",
@@ -267,7 +309,10 @@
     "cache": "Rasio hit cache",
     "firstToken": "Waktu hingga token pertama",
     "pillAuto": "Otomatis",
-    "pillCompact": "Cincin saja"
+    "pillCompact": "Cincin saja",
+    "ctxSystem": "Sistem & alat",
+    "ctxChat": "Obrolan",
+    "ctxFree": "Tersisa"
   },
   "pl": {
     "quota": "Pozostały limit modelu",
@@ -285,7 +330,10 @@
     "cache": "Odsetek trafień w pamięci podręcznej",
     "firstToken": "Czas do pierwszego tokena",
     "pillAuto": "Automatycznie",
-    "pillCompact": "Tylko pierścień"
+    "pillCompact": "Tylko pierścień",
+    "ctxSystem": "System i narzędzia",
+    "ctxChat": "Czat",
+    "ctxFree": "Wolne"
   },
   "cs": {
     "quota": "Zbývající kvóta modelu",
@@ -303,7 +351,10 @@
     "cache": "Podíl zásahů do mezipaměti",
     "firstToken": "Čas do prvního tokenu",
     "pillAuto": "Automaticky",
-    "pillCompact": "Jen kroužek"
+    "pillCompact": "Jen kroužek",
+    "ctxSystem": "Systém a nástroje",
+    "ctxChat": "Chat",
+    "ctxFree": "Volné"
   },
   "hu": {
     "quota": "Fennmaradó modellkeret",
@@ -321,7 +372,10 @@
     "cache": "Gyorsítótár-találati arány",
     "firstToken": "Az első tokenig eltelt idő",
     "pillAuto": "Automatikus",
-    "pillCompact": "Csak gyűrű"
+    "pillCompact": "Csak gyűrű",
+    "ctxSystem": "Rendszer és eszk.",
+    "ctxChat": "Csevegés",
+    "ctxFree": "Szabad"
   },
   "bg": {
     "quota": "Оставаща квота на модела",
@@ -339,6 +393,9 @@
     "cache": "Дял на попаденията в кеша",
     "firstToken": "Време до първия токен",
     "pillAuto": "Автоматично",
-    "pillCompact": "Само пръстен"
+    "pillCompact": "Само пръстен",
+    "ctxSystem": "Система и инстр.",
+    "ctxChat": "Чат",
+    "ctxFree": "Свободни"
   }
 }

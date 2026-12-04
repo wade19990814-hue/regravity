@@ -41,7 +41,10 @@
   <script>
     const futureReset = new Date(Date.now() + 3 * 3600 * 1000).toISOString();
     const metricsByID = {
-      1: { used: 1000, limit: 10000, speed: 11, streamingSpeed: 28.5, overallSpeed: 19, cacheRate: 0.5, firstToken: 0.35 },
+      1: {
+        used: 1000, limit: 10000, speed: 11, streamingSpeed: 28.5, overallSpeed: 19, cacheRate: 0.5, firstToken: 0.35,
+        contextBreakdown: { system: 300, conversation: 700, items: [{ name: 'Tools', tokens: 200 }, { name: 'System Prompt', tokens: 100 }] },
+      },
       2: { used: 2000, limit: null, speed: 22, streamingSpeed: null, overallSpeed: null, cacheRate: 0.1, firstToken: null },
       3: { used: 3000, limit: 10000, speed: 33, streamingSpeed: null, overallSpeed: null, cacheRate: 0, firstToken: 1 },
       4: { used: 4000, limit: 10000, speed: 44, streamingSpeed: null, overallSpeed: null, cacheRate: 0.25, firstToken: 2 },
@@ -234,7 +237,12 @@
       check('retired Argon group is filtered leaving header + two active groups', table.rows.length, 3);
       check('periods sort 5h before weekly with compact localized headings', rowText(table.rows[0]).replace(/\s/g, ''), '模型剩余额度|5小时|每周');
       check('quota is available while generating', rowText(table.rows[1]), 'Gemini|100%|93.4%');
-      check('periods align across groups and missing values differ from zero', rowText(table.rows[2]), 'Claude|0%|—');
+      check('100% quota cell omits inline countdown', Boolean(table.rows[1].cells[1].querySelector('.ai18n-quota-reset')), false);
+      check('periods align across groups and depleted quota shows inline short countdown',
+        table.rows[2].cells[0].textContent + '|' + table.rows[2].cells[1].firstChild.textContent + '|' + table.rows[2].cells[2].textContent,
+        'Claude|0%|—');
+      check('inline short reset countdown renders for <100% bucket with future reset',
+        table.rows[2].cells[1].querySelector('.ai18n-quota-reset')?.textContent, '3h');
       check('active model group row is highlighted', table.rows[2].getAttribute('data-active-group'), 'true');
       check('inactive group row is not highlighted', table.rows[1].hasAttribute('data-active-group'), false);
       const labelLeft = cell => {
@@ -247,7 +255,20 @@
       const resetTitle = table.rows[1].cells[1].firstChild.title;
       check('reset tooltip includes relative countdown and exact time',
         resetTitle.startsWith('重置时间 · ') && resetTitle.includes('小时后') && resetTitle.includes('('), true);
-      check('quota section fits within four lines', table.offsetHeight <= 80, true);
+      check('quota section fits compactly with inline countdowns', table.offsetHeight <= 96, true);
+      // Segmented context meter + breakdown + collapsible static sub-items.
+      const bdBox = detail.querySelector('.ai18n-ctx-breakdown');
+      check('context breakdown is visible when breakdown data exists', bdBox.hidden, false);
+      check('segmented meter shows system segment', detail.querySelector('.ai18n-meter-sys').style.width, '3%');
+      check('segmented meter shows chat segment', detail.querySelector('.ai18n-meter-chat').style.width, '7%');
+      const sysBtn = bdBox.querySelector('.ai18n-ctx-sys-btn');
+      const subBox = bdBox.querySelector('.ai18n-ctx-sub');
+      check('static sub-items start collapsed', subBox.hidden, true);
+      sysBtn.click();
+      check('clicking system breakdown expands static sub-items', subBox.hidden, false);
+      check('static sub-items list individual components', subBox.querySelectorAll('.ai18n-ctx-sub-row').length, 2);
+      sysBtn.click();
+      check('clicking again collapses static sub-items', subBox.hidden, true);
       check('left pane shows streaming and overall speed rows without redundant average speed', visibleLabels('left').join('|'),
         '上下文已用|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
       check('left pane values reflect streaming and overall speeds and cache', visibleValues('left').join('|'),

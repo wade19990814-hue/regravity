@@ -179,6 +179,22 @@
             : labels.resets + ' · ' + exact;
     }
 
+    function formatShortCountdown(iso) {
+        if (typeof iso !== 'string' || !iso) return '';
+        const targetMs = Date.parse(iso);
+        if (!Number.isFinite(targetMs)) return '';
+        const deltaMs = targetMs - Date.now();
+        if (deltaMs <= 0) return '';
+        const totalMin = Math.ceil(deltaMs / 60000);
+        if (totalMin < 1) return '<1m';
+        const days = Math.floor(totalMin / 1440);
+        const hrs = Math.floor((totalMin % 1440) / 60);
+        const mins = totalMin % 60;
+        if (days > 0) return hrs > 0 ? days + 'd ' + hrs + 'h' : days + 'd';
+        if (hrs > 0) return mins > 0 ? hrs + 'h ' + mins + 'm' : hrs + 'h';
+        return mins + 'm';
+    }
+
     function expandAliases(label, models) {
         const keys = new Set(normalizeModelKeys(label));
         if (Array.isArray(models) && keys.size) {
@@ -352,21 +368,52 @@
             '  transition: background-color 120ms ease, color 120ms ease; }',
             '.ai18n-pill-toggle:hover { color: inherit; background: color-mix(in srgb, currentColor 11%, transparent); }',
             '.ai18n-pill-toggle:focus-visible { outline: 1px solid var(--vscode-focusBorder, Highlight); }',
-            '.ai18n-usage-meter { height: 5px; margin: 7px 0 12px; overflow: hidden; border-radius: 999px;',
+            '.ai18n-usage-meter { display: flex; gap: 1px; height: 5px; margin: 7px 0 8px; overflow: hidden; border-radius: 999px;',
             '  background: color-mix(in srgb, currentColor 10%, transparent); }',
-            '.ai18n-usage-meter span { display: block; height: 100%; border-radius: inherit;',
-            '  background: light-dark(#1a73e8, #669df6); transition: width 180ms ease; }',
-            '.ai18n-usage-meter[data-tone="medium"] span { background: light-dark(#bf8700, #e3b341); }',
-            '.ai18n-usage-meter[data-tone="critical"] span { background: light-dark(#cf222e, #f85149); }',
+            '.ai18n-usage-meter[hidden] { display: none; }',
+            '.ai18n-usage-meter span { display: block; height: 100%; transition: width 180ms ease; }',
+            '.ai18n-usage-meter span[hidden] { display: none; }',
+            '.ai18n-meter-sys { background: light-dark(#526074, #8b9bb4); border-start-start-radius: 999px; border-end-start-radius: 999px; }',
+            '.ai18n-meter-chat { background: light-dark(#1a73e8, #669df6); border-start-end-radius: 999px; border-end-end-radius: 999px; }',
+            '.ai18n-meter-sys[hidden] + .ai18n-meter-chat { border-radius: 999px; }',
+            '.ai18n-usage-meter[data-tone="medium"] .ai18n-meter-chat { background: light-dark(#bf8700, #e3b341); }',
+            '.ai18n-usage-meter[data-tone="critical"] .ai18n-meter-chat { background: light-dark(#cf222e, #f85149); }',
+            '.ai18n-ctx-breakdown { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 11px;',
+            '  font-size: 11px; line-height: 1.35; color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit));',
+            '  font-variant-numeric: tabular-nums; }',
+            '.ai18n-ctx-breakdown[hidden] { display: none; }',
+            '.ai18n-ctx-breakdown + dl { margin-top: 0; }',
+            '.ai18n-usage-meter:not([hidden]) + .ai18n-ctx-breakdown[hidden] + dl { margin-top: 4px; }',
+            '.ai18n-ctx-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }',
+            '.ai18n-ctx-sys-btn { padding: 1px 4px; margin-inline-start: -4px; border: 0; border-radius: 4px; background: transparent;',
+            '  color: inherit; font: inherit; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }',
+            '.ai18n-ctx-sys-btn:hover { background: color-mix(in srgb, currentColor 8%, transparent); color: var(--vscode-foreground, CanvasText); }',
+            '.ai18n-ctx-sys-btn:focus-visible { outline: 1px solid var(--vscode-focusBorder, Highlight); }',
+            '.ai18n-ctx-caret { display: inline-block; font-size: 9px; line-height: 1; opacity: 0.7; transition: transform 120ms ease; }',
+            '.ai18n-ctx-sys-btn[aria-expanded="true"] .ai18n-ctx-caret { transform: rotate(180deg); }',
+            '.ai18n-ctx-dot { inline-size: 6px; block-size: 6px; border-radius: 50%; flex: none; }',
+            '.ai18n-ctx-dot.is-sys { background: light-dark(#526074, #8b9bb4); }',
+            '.ai18n-ctx-dot.is-chat { background: light-dark(#1a73e8, #669df6); }',
+            '.ai18n-ctx-breakdown[data-tone="medium"] .ai18n-ctx-dot.is-chat { background: light-dark(#bf8700, #e3b341); }',
+            '.ai18n-ctx-breakdown[data-tone="critical"] .ai18n-ctx-dot.is-chat { background: light-dark(#cf222e, #f85149); }',
+            '.ai18n-ctx-dot.is-free { background: color-mix(in srgb, currentColor 22%, transparent); }',
+            '.ai18n-ctx-val { font-weight: 500; color: var(--vscode-editorWidget-foreground, var(--foreground, CanvasText)); }',
+            '.ai18n-ctx-sub { flex: 1 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px;',
+            '  margin-top: 4px; padding: 6px 8px; border-radius: 7px;',
+            '  background: color-mix(in srgb, currentColor 5%, transparent); font-size: 10.5px; }',
+            '.ai18n-ctx-sub[hidden] { display: none; }',
+            '.ai18n-ctx-sub-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }',
+            '.ai18n-ctx-sub-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.85; }',
+            '.ai18n-ctx-sub-val { flex: none; font-weight: 500; color: var(--vscode-editorWidget-foreground, var(--foreground, CanvasText)); }',
             '.ai18n-usage-detail dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto;',
             '  gap: 6px 20px; align-items: baseline; }',
             '.ai18n-usage-detail dt { color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); }',
             '.ai18n-usage-detail dd { margin: 0; text-align: end; font-weight: 500; font-variant-numeric: tabular-nums; }',
             '.ai18n-usage-detail :is(dt, dd)[hidden] { display: none; }',
-            '.ai18n-usage-meter[hidden] + dl { margin-top: 8px; }',
+            '.ai18n-usage-meter[hidden] + .ai18n-ctx-breakdown + dl { margin-top: 8px; }',
             '.ai18n-quota { margin-top: 12px; padding-top: 11px; border-top: 1px solid color-mix(in srgb, currentColor 11%, transparent); }',
             '.ai18n-quota table { width: 100%; border-collapse: collapse; font: inherit; font-variant-numeric: tabular-nums; }',
-            '.ai18n-quota :is(th, td) { border: 0; padding: 5px 0 0; padding-inline-start: 14px; text-align: end; font-weight: 500; }',
+            '.ai18n-quota :is(th, td) { border: 0; padding: 6px 0 0; padding-inline-start: 14px; text-align: end; font-weight: 500; vertical-align: top; }',
             '.ai18n-quota th:first-child { padding-inline-start: 0; text-align: start; font-weight: normal; }',
             '.ai18n-quota thead th { padding-top: 0; padding-bottom: 2px; font-size: 11px; font-weight: 500; color: var(--vscode-descriptionForeground, inherit); }',
             '.ai18n-quota thead th:first-child { font-size: 12px; color: inherit; font-weight: 600; }',
@@ -377,6 +424,8 @@
             '.ai18n-quota bdi[data-tone="medium"] { color: light-dark(#9a6700, #e3b341); }',
             '.ai18n-quota bdi[data-tone="low"] { color: light-dark(#bc4c00, #f0883e); }',
             '.ai18n-quota bdi[data-tone="critical"] { color: light-dark(#cf222e, #f85149); font-weight: 600; }',
+            '.ai18n-quota-reset { display: block; margin-top: 1px; font-size: 10px; line-height: 1.25; font-weight: 400;',
+            '  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit)); opacity: 0.76; }',
         ].join('\n');
         document.head.appendChild(style);
     }
@@ -462,6 +511,17 @@
                 if (tooltip) balance.title = tooltip;
                 if (cell.hasChildNodes()) cell.append(' / ');
                 cell.append(balance);
+                if (Number.isFinite(bucket.fraction) && bucket.fraction < 1 && bucket.reset) {
+                    const shortCd = formatShortCountdown(bucket.reset);
+                    if (shortCd) {
+                        const resetEl = document.createElement('span');
+                        resetEl.className = 'ai18n-quota-reset';
+                        resetEl.dir = 'ltr';
+                        resetEl.textContent = shortCd;
+                        if (tooltip) resetEl.title = tooltip;
+                        cell.append(resetEl);
+                    }
+                }
             }
             for (const cell of cells.values()) if (!cell.hasChildNodes()) cell.textContent = '—';
         }
@@ -684,8 +744,60 @@
         const meter = document.createElement('div');
         meter.className = 'ai18n-usage-meter';
         meter.setAttribute('aria-hidden', 'true');
+        const fillSys = document.createElement('span');
+        fillSys.className = 'ai18n-meter-sys';
+        fillSys.hidden = true;
         const fill = document.createElement('span');
-        meter.append(fill);
+        fill.className = 'ai18n-meter-chat';
+        meter.append(fillSys, fill);
+
+        const breakdown = document.createElement('div');
+        breakdown.className = 'ai18n-ctx-breakdown';
+        breakdown.hidden = true;
+        const sysBtn = document.createElement('button');
+        sysBtn.type = 'button';
+        sysBtn.className = 'ai18n-ctx-item ai18n-ctx-sys-btn';
+        sysBtn.setAttribute('aria-expanded', 'false');
+        const sysDot = document.createElement('span');
+        sysDot.className = 'ai18n-ctx-dot is-sys';
+        const sysLbl = document.createElement('span');
+        sysLbl.textContent = labels.ctxSystem || 'System & tools';
+        const sysVal = document.createElement('span');
+        sysVal.className = 'ai18n-ctx-val';
+        sysVal.dir = 'ltr';
+        const sysCaret = document.createElement('span');
+        sysCaret.className = 'ai18n-ctx-caret';
+        sysCaret.setAttribute('aria-hidden', 'true');
+        sysCaret.textContent = '▾';
+        sysBtn.append(sysDot, sysLbl, sysVal, sysCaret);
+
+        const chatItem = document.createElement('span');
+        chatItem.className = 'ai18n-ctx-item';
+        const chatDot = document.createElement('span');
+        chatDot.className = 'ai18n-ctx-dot is-chat';
+        const chatLbl = document.createElement('span');
+        chatLbl.textContent = labels.ctxChat || 'Chat';
+        const chatVal = document.createElement('span');
+        chatVal.className = 'ai18n-ctx-val';
+        chatVal.dir = 'ltr';
+        chatItem.append(chatDot, chatLbl, chatVal);
+
+        const freeItem = document.createElement('span');
+        freeItem.className = 'ai18n-ctx-item';
+        const freeDot = document.createElement('span');
+        freeDot.className = 'ai18n-ctx-dot is-free';
+        const freeLbl = document.createElement('span');
+        freeLbl.textContent = labels.ctxFree || 'Free';
+        const freeVal = document.createElement('span');
+        freeVal.className = 'ai18n-ctx-val';
+        freeVal.dir = 'ltr';
+        freeItem.append(freeDot, freeLbl, freeVal);
+
+        const subList = document.createElement('div');
+        subList.className = 'ai18n-ctx-sub';
+        subList.hidden = true;
+        breakdown.append(sysBtn, chatItem, freeItem, subList);
+
         const contextList = document.createElement('dl');
         const list = document.createElement('dl');
         const rowSpecs = [
@@ -712,8 +824,17 @@
         const quota = document.createElement('section');
         quota.className = 'ai18n-quota';
         quota.setAttribute('aria-label', labels.quota);
-        detail.append(head, contextList, meter, list, quota);
+        detail.append(head, contextList, meter, breakdown, list, quota);
         document.body.append(detail);
+
+        sysBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (!subList.childElementCount) return;
+            const expanded = sysBtn.getAttribute('aria-expanded') === 'true';
+            sysBtn.setAttribute('aria-expanded', String(!expanded));
+            subList.hidden = expanded;
+            if (activeDetail === view) position();
+        });
 
         let hoverTimer;
         let leaveTimer;
@@ -734,7 +855,16 @@
             button,
             detail,
             meter,
+            fillSys,
             fill,
+            breakdown,
+            sysBtn,
+            sysVal,
+            sysCaret,
+            chatVal,
+            freeVal,
+            subList,
+            breakdownSig: '',
             rows,
             quotaPill,
             speedPill,
@@ -849,10 +979,69 @@
         const progress = Math.max(0, Math.min(1, usedRatio)) * 100 + '%';
         view.button.style.setProperty('--ai18n-context-used', progress);
         if (view.meter.hidden !== !knownLimit) view.meter.hidden = !knownLimit;
-        view.fill.style.width = progress;
-        if (usedRatio >= 0.9) view.meter.setAttribute('data-tone', 'critical');
-        else if (usedRatio >= 0.75) view.meter.setAttribute('data-tone', 'medium');
-        else view.meter.removeAttribute('data-tone');
+        const tone = usedRatio >= 0.9 ? 'critical' : (usedRatio >= 0.75 ? 'medium' : '');
+        if (tone) {
+            view.meter.setAttribute('data-tone', tone);
+            view.breakdown.setAttribute('data-tone', tone);
+        } else {
+            view.meter.removeAttribute('data-tone');
+            view.breakdown.removeAttribute('data-tone');
+        }
+        const bd = metrics?.contextBreakdown;
+        const hasBreakdown = knownLimit && bd && (Number(bd.system) > 0 || Number(bd.conversation) > 0);
+        if (hasBreakdown) {
+            const sysTokens = Math.max(0, Number(bd.system) || 0);
+            const chatTokens = Math.max(0, Number(bd.conversation) || 0);
+            const freeTokens = Math.max(0, limit - used);
+            const clampedUsed = Math.max(0, Math.min(1, usedRatio));
+            const sysShare = Math.min(clampedUsed, sysTokens / limit);
+            const chatShare = Math.max(0, clampedUsed - sysShare);
+            view.fillSys.hidden = sysShare <= 0;
+            view.fillSys.style.width = (sysShare * 100) + '%';
+            view.fill.style.width = (chatShare * 100) + '%';
+            view.breakdown.hidden = false;
+            view.sysVal.textContent = tokenCount(sysTokens);
+            view.chatVal.textContent = tokenCount(chatTokens);
+            view.freeVal.textContent = tokenCount(freeTokens);
+            const items = Array.isArray(bd.items) ? bd.items.filter(it => it && it.name && it.tokens > 0) : [];
+            const sig = items.map(it => it.name + ':' + it.tokens).join('|');
+            if (view.breakdownSig !== sig) {
+                view.breakdownSig = sig;
+                view.sysCaret.hidden = items.length === 0;
+                view.sysBtn.disabled = items.length === 0;
+                view.sysBtn.title = items.length
+                    ? items.map(it => it.name + ': ' + tokenCount(it.tokens)).join(' · ')
+                    : '';
+                if (!items.length) {
+                    view.sysBtn.setAttribute('aria-expanded', 'false');
+                    view.subList.hidden = true;
+                    view.subList.replaceChildren();
+                } else {
+                    const frag = document.createDocumentFragment();
+                    for (const it of items) {
+                        const row = document.createElement('div');
+                        row.className = 'ai18n-ctx-sub-row';
+                        const nameEl = document.createElement('span');
+                        nameEl.className = 'ai18n-ctx-sub-name';
+                        nameEl.textContent = it.name;
+                        const valEl = document.createElement('span');
+                        valEl.className = 'ai18n-ctx-sub-val';
+                        valEl.dir = 'ltr';
+                        valEl.textContent = tokenCount(it.tokens);
+                        row.append(nameEl, valEl);
+                        frag.append(row);
+                    }
+                    view.subList.replaceChildren(frag);
+                }
+            }
+        } else {
+            view.fillSys.hidden = true;
+            view.fillSys.style.width = '0%';
+            view.fill.style.width = progress;
+            view.breakdown.hidden = true;
+            view.sysBtn.setAttribute('aria-expanded', 'false');
+            view.subList.hidden = true;
+        }
         let context = '—';
         let fullCount = '';
         if (Number.isFinite(used)) {

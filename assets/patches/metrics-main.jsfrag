@@ -76,6 +76,104 @@
         return fields;
     }
 
+    function readRepeatedField(bytes, targetField) {
+        const values = [];
+        if (!(bytes instanceof Uint8Array)) return values;
+        let offset = 0;
+        function varint() {
+            let value = 0;
+            let scale = 1;
+            for (let i = 0; i < 10 && offset < bytes.length; i++) {
+                const byte = bytes[offset++];
+                value += (byte & 127) * scale;
+                if (byte < 128) return value;
+                scale *= 128;
+            }
+            throw new Error('Invalid repeated metadata varint');
+        }
+        while (offset < bytes.length) {
+            const key = varint();
+            const field = Math.floor(key / 8);
+            if (!Number.isSafeInteger(key) || field === 0) throw new Error('Invalid repeated metadata field');
+            const wire = key % 8;
+            if (wire === 0) {
+                varint();
+                continue;
+            }
+            const length = wire === 2 ? varint() : wire === 1 ? 8 : wire === 5 ? 4 : -1;
+            const end = offset + length;
+            if (length < 0 || end > bytes.length) throw new Error('Invalid repeated metadata length');
+            if (wire === 2 && field === targetField) values.push(bytes.subarray(offset, end));
+            offset = end;
+        }
+        return values;
+    }
+
+    const utf8Decoder = new TextDecoder();
+
+    function decodeContextBreakdown(bytes) {
+        if (!(bytes instanceof Uint8Array) || !bytes.length) return null;
+        try {
+            const sections = readRepeatedField(bytes, 1);
+            if (!sections.length) return null;
+            let system = 0;
+            let conversation = 0;
+            const items = [];
+            for (const raw of sections) {
+                const section = readFields(raw);
+                const tokens = section.get(4);
+                if (!Number.isSafeInteger(tokens) || tokens <= 0) continue;
+                const nameBytes = section.get(1);
+                const name = nameBytes instanceof Uint8Array ? utf8Decoder.decode(nameBytes).trim() : '';
+                const category = section.get(2);
+                const isStatic = section.get(3) === 1 || (section.get(3) !== 0 && category !== 7 && name !== 'Chat Messages');
+                if (isStatic) {
+                    system += tokens;
+                    if (name) items.push({ name, tokens });
+                } else {
+                    conversation += tokens;
+                }
+            }
+            if (system <= 0 && conversation <= 0) return null;
+            items.sort((a, b) => b.tokens - a.tokens);
+            return { system, conversation, items };
+        } catch {
+            return null;
+        }
+    }
+
+    function extractRpcContextBreakdown(windowMeta) {
+        const container = windowMeta?.tokenBreakdown
+            ?? windowMeta?.contextWindowBreakdown
+            ?? windowMeta?.breakdown
+            ?? windowMeta;
+        const sections = container?.sections;
+        if (!Array.isArray(sections) || !sections.length) return null;
+        let system = 0;
+        let conversation = 0;
+        const items = [];
+        for (const section of sections) {
+            if (!section || typeof section !== 'object') continue;
+            const tokens = parseWholeNumber(section.tokens ?? section.tokenCount ?? section.estimatedTokens);
+            if (tokens === null || tokens <= 0) continue;
+            const name = typeof section.name === 'string' ? section.name.trim()
+                : (typeof section.label === 'string' ? section.label.trim() : '');
+            const cat = section.category;
+            const isChatCat = cat === 7 || cat === 'CHAT_MESSAGES' || cat === 'CONTEXT_WINDOW_CATEGORY_CHAT_MESSAGES'
+                || name === 'Chat Messages';
+            const isStatic = section.isStatic === true || (section.isStatic !== false && !isChatCat);
+            if (isStatic) {
+                system += tokens;
+                if (name) items.push({ name, tokens });
+            } else {
+                conversation += tokens;
+            }
+        }
+        if (system <= 0 && conversation <= 0) return null;
+        items.sort((a, b) => b.tokens - a.tokens);
+        return { system, conversation, items };
+    }
+
     function protobufSeconds(bytes) {
         if (!(bytes instanceof Uint8Array)) return null;
         const parts = readFields(bytes);
@@ -152,6 +250,7 @@
         const inputCounts = [usage.get(2), usage.get(4), cached].filter(Number.isSafeInteger);
         const totalInput = inputCounts.length ? inputCounts.reduce((sum, count) => sum + count, 0) : null;
         const estimatedUsed = window.get(1);
+        const contextBreakdown = decodeContextBreakdown(window.get(3));
         const used = Number.isSafeInteger(estimatedUsed) ? estimatedUsed : totalInput;
         const limit = window.get(4);
         const stream = protobufSeconds(call.get(12));
@@ -161,7 +260,7 @@
         const validOutput = typeof output === 'number' && output > 0;
         const speed = validOutput && elapsed !== null && elapsed > 0 ? output / elapsed : null;
         const streamingSpeed = validOutput && stream !== null && stream >= minStreamingSeconds ? output / stream : null;
-        return {
+        const result = {
             used: Number.isSafeInteger(used) ? used : null,
             limit: typeof limit === 'number' && limit > 0 ? limit : null,
             speed,
@@ -171,6 +270,8 @@
                 ? (Number.isSafeInteger(cached) ? cached : 0) / totalInput : null,
             firstToken,
         };
+        if (contextBreakdown) result.contextBreakdown = contextBreakdown;
+        return result;
     }
 
     async function latestSqliteMetrics(id) {
@@ -302,10 +403,11 @@
             const windowMeta = meta.chatStartMetadata?.contextWindowMetadata;
             const estimated = parseWholeNumber(windowMeta?.estimatedTokensUsed);
             const limit = parseWholeNumber(windowMeta?.maxContextTokens);
+            const contextBreakdown = extractRpcContextBreakdown(windowMeta);
             const { totalInput, cacheRate } = readRpcInputUsage(usage);
             const used = estimated ?? totalInput;
             const contextSample = (used !== null || cacheRate !== null)
-                ? { used, limit: limit !== null && limit > 0 ? limit : null, cacheRate }
+                ? { used, limit: limit !== null && limit > 0 ? limit : null, cacheRate, contextBreakdown }
                 : null;
 
             const inFlight = Boolean(row.isStreaming || row.status === 'streaming');
@@ -338,7 +440,7 @@
         const context = matchedContext ?? fallbackContext;
         const timing = matchedTextSpeed ?? matchedToolSpeed ?? fallbackSpeed;
         if (!context && !timing) return null;
-        return {
+        const result = {
             used: context?.used ?? null,
             limit: context?.limit ?? null,
             speed: timing?.speed ?? null,
@@ -347,6 +449,8 @@
             cacheRate: context?.cacheRate ?? null,
             firstToken: timing?.firstToken ?? null,
         };
+        if (context?.contextBreakdown) result.contextBreakdown = context.contextBreakdown;
+        return result;
     }
 
     async function fetchRpcMetrics(conn, id, modelHint) {
@@ -373,7 +477,7 @@
     function mergeMetricSources(primary, fallback) {
         if (!primary) return fallback;
         if (!fallback) return primary;
-        return {
+        const merged = {
             used: primary.used ?? fallback.used,
             limit: primary.limit ?? fallback.limit,
             speed: primary.speed ?? fallback.speed,
@@ -382,6 +486,9 @@
             cacheRate: primary.cacheRate ?? fallback.cacheRate,
             firstToken: primary.firstToken ?? fallback.firstToken,
         };
+        const breakdown = primary.contextBreakdown ?? fallback.contextBreakdown;
+        if (breakdown) merged.contextBreakdown = breakdown;
+        return merged;
     }
 
     ipcMain.handle('regravity:session-metrics', async (event, id, modelHint) => {
@@ -393,7 +500,7 @@
         const task = (async () => {
             const conn = resolveLsConnection(event);
             const rpcResult = conn ? await fetchRpcMetrics(conn, normalizedId, hint) : null;
-            const needSqlite = !rpcResult || Object.values(rpcResult).some(value => value === null);
+            const needSqlite = !rpcResult || !rpcResult.contextBreakdown || Object.values(rpcResult).some(value => value === null);
             let sqliteResult = null;
             if (needSqlite) {
                 try {

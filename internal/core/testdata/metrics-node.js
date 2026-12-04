@@ -21,9 +21,22 @@ function message(field, ...values) {
     return Buffer.concat([varint(field * 8 + 2), varint(body.length), body]);
 }
 
-function generation(output, { estimatedUsed, includeFirstToken = true } = {}) {
+function stringField(field, value) {
+    const body = Buffer.from(value, 'utf8');
+    return Buffer.concat([varint(field * 8 + 2), varint(body.length), body]);
+}
+
+function generation(output, { estimatedUsed, includeFirstToken = true, breakdown } = {}) {
     const window = [scalar(4, 10000)];
     if (estimatedUsed !== undefined) window.push(scalar(1, estimatedUsed));
+    if (Array.isArray(breakdown) && breakdown.length) {
+        const sections = breakdown.map(sec => {
+            const parts = [stringField(1, sec.name), scalar(2, sec.category ?? 1), scalar(4, sec.tokens)];
+            if (sec.isStatic) parts.push(scalar(3, 1));
+            return message(1, ...parts);
+        });
+        window.push(message(3, ...sections));
+    }
     const call = [
         message(4, scalar(2, 200), scalar(3, output), scalar(4, 600), scalar(5, 800)),
         message(9, message(10, ...window)),
@@ -289,6 +302,27 @@ async function test() {
         };
         const fallbackMetrics = await handle(failingHub, id, 'Gemini 4 Neon');
         assert.deepEqual(fallbackMetrics, updated);
+
+        // 5. SQLite context window breakdown decoding (static instructions/tools vs conversation).
+        insert.run(6, generation(1400, {
+            estimatedUsed: 4200,
+            breakdown: [
+                { name: 'System Prompt', category: 1, isStatic: true, tokens: 300 },
+                { name: 'Tools', category: 2, isStatic: true, tokens: 900 },
+                { name: 'Rules', category: 3, isStatic: true, tokens: 400 },
+                { name: 'Chat Messages', category: 7, isStatic: false, tokens: 2600 },
+            ],
+        }));
+        const withBreakdown = await handle(event, id);
+        assert.deepEqual(withBreakdown.contextBreakdown, {
+            system: 1600,
+            conversation: 2600,
+            items: [
+                { name: 'Tools', tokens: 900 },
+                { name: 'Rules', tokens: 400 },
+                { name: 'System Prompt', tokens: 300 },
+            ],
+        });
     } finally {
         db.close();
     }
