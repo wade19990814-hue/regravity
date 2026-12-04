@@ -587,7 +587,7 @@
   .panel {
     width: 100%; height: 100%;
     border-radius: 12px;
-    -webkit-app-region: drag;
+    -webkit-app-region: no-drag;
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
@@ -610,19 +610,26 @@
   .panel.single .mini,
   .panel.multi .mini { display: none; }
 
-  /* Header: the drag handle in list mode. */
+  /* Header: only the summary area drags; action buttons stay outside drag regions. */
   .top {
     height: 36px; flex: none;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding-inline: 10px 2px;
   }
-  .summary { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .summary {
+    flex: 1; align-self: stretch;
+    display: flex; align-items: center; gap: 12px; min-width: 0;
+    -webkit-app-region: drag; cursor: grab;
+  }
   .sum {
     display: inline-flex; align-items: center; gap: 5px;
     font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
-  .actions, .single-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+  .actions, .single-actions {
+    display: flex; align-items: center; gap: 2px; flex: none;
+    -webkit-app-region: no-drag;
+  }
   .icon-btn {
     width: 26px; height: 26px; border-radius: 7px; flex: none;
     display: inline-flex; align-items: center; justify-content: center;
@@ -636,11 +643,12 @@
   .single-actions .icon-btn { opacity: 0.7; }
   .panel:hover .single-actions .icon-btn { opacity: 1; }
 
-  /* Grip: the drag handle in single-row and collapsed modes. */
+  /* Grip: the dedicated drag handle in single-row and collapsed modes. */
   .grip {
     align-self: stretch; flex: none;
     display: inline-flex; align-items: center; justify-content: center;
-    width: 18px; color: var(--faint); opacity: 0.55;
+    width: 20px; color: var(--faint); opacity: 0.55;
+    -webkit-app-region: drag; cursor: grab;
     transition: opacity 140ms var(--ease);
   }
   .panel:hover .grip { opacity: 1; }
@@ -869,14 +877,44 @@
   let currentOpacity = 1;
   let hoverActive = false;
   let draggingOpacity = false;
+  let lastMode = 'single';
+  let dragRefreshFrame = 0;
   let pendingAction = Promise.resolve();
 
-  function signal(pathAndQuery) {
-    // Keep rapid clicks and preference changes in the order they were made.
-    pendingAction = pendingAction.then(() => fetch(pathAndQuery, {
+  function postAction(pathAndQuery) {
+    const init = {
       method: 'POST',
       headers: { 'x-regravity-hud-action': '1' },
-    })).catch(() => {});
+    };
+    if (typeof AbortSignal === 'function' && typeof AbortSignal.timeout === 'function') {
+      init.signal = AbortSignal.timeout(1500);
+    }
+    return fetch(pathAndQuery, init).catch(() => {});
+  }
+
+  function signal(pathAndQuery) {
+    // Keep hover telemetry out of the click queue so it can never delay buttons.
+    if (pathAndQuery.startsWith('/hover/')) {
+      void postAction(pathAndQuery);
+      return;
+    }
+    // Keep rapid clicks and preference changes in the order they were made.
+    pendingAction = pendingAction.then(() => postAction(pathAndQuery)).catch(() => {});
+  }
+
+  function flushDragRegions() {
+    if (typeof requestAnimationFrame !== 'function') return;
+    if (dragRefreshFrame) cancelAnimationFrame(dragRefreshFrame);
+    dragRefreshFrame = requestAnimationFrame(() => {
+      dragRefreshFrame = 0;
+      const handles = [document.querySelector?.('.grip'), summary];
+      for (const h of handles) {
+        if (!h || !h.style) continue;
+        h.style.webkitAppRegion = 'no-drag';
+        void h.offsetWidth;
+        h.style.webkitAppRegion = '';
+      }
+    });
   }
 
   panel.addEventListener('click', (event) => {
@@ -983,11 +1021,15 @@
     const isCollapsed = Boolean(p.collapsed);
     const isSettings = !isCollapsed && Boolean(payload?.settingsOpen);
     const isSingle = !isCollapsed && !isSettings && rows.length <= 1 && !payload?.moreText;
+    const nextMode = isCollapsed ? 'collapsed' : (isSingle ? 'single' : 'multi');
+    const modeChanged = nextMode !== lastMode;
+    lastMode = nextMode;
 
     panel.classList.toggle('light', !payload?.dark);
     panel.classList.toggle('collapsed', isCollapsed);
     panel.classList.toggle('single', isSingle);
     panel.classList.toggle('multi', !isCollapsed && !isSingle);
+    if (modeChanged || payload?.refreshDrag) flushDragRegions();
 
     drawer.hidden = !isSettings;
     for (const b of settingsBtns) b.classList.toggle('is-active', isSettings);
@@ -1177,12 +1219,13 @@
         };
     }
 
-    function pushRender(force = false) {
+    function pushRender(force = false, refreshDrag = false) {
         if (!hud || hud.isDestroyed?.() || !hudReady) return;
         const payload = buildRenderPayload();
-        const encoded = JSON.stringify(payload);
-        if (!force && encoded === lastRenderedJson) return;
-        lastRenderedJson = encoded;
+        const baseEncoded = JSON.stringify(payload);
+        if (!force && !refreshDrag && baseEncoded === lastRenderedJson) return;
+        lastRenderedJson = baseEncoded;
+        const encoded = refreshDrag ? JSON.stringify({ ...payload, refreshDrag: true }) : baseEncoded;
         let resized = false;
         try {
             const prevSize = lastLogicalSize;
@@ -1514,9 +1557,12 @@
             if (now - showPendingSince < SHOW_DEBOUNCE_MS) return;
             const win = ensureHudWindow();
             if (!hudReady) return;
+            const wasHidden = Boolean(win && !win.isDestroyed?.() && !win.isVisible?.());
             pushRender();
-            if (win && !win.isDestroyed?.() && !win.isVisible?.()) {
+            if (wasHidden) {
                 win.showInactive?.();
+                // Re-commit draggable regions on the visible Win32 window after hide/show.
+                pushRender(true, true);
             }
             if (hovered && prefs.opacity < 1 && win && !win.isDestroyed?.() && win.isVisible?.()) {
                 const pt = screen?.getCursorScreenPoint?.();

@@ -422,9 +422,13 @@ async function test() {
         assert.equal(hud.pageResponse.status, 200);
         const page = await hud.pageResponse.text();
         assert.match(page, /id="settingsBtn" data-action="\/settings\/toggle"/);
+        assert.match(page, /\.panel\s*\{[^}]*-webkit-app-region:\s*no-drag;/, 'panel itself must not be a drag region');
+        assert.match(page, /\.grip\s*\{[^}]*-webkit-app-region:\s*drag;/, 'grip is the dedicated drag handle in single/collapsed modes');
+        assert.match(page, /\.summary\s*\{[^}]*-webkit-app-region:\s*drag;/, 'summary is the dedicated drag handle in multi mode');
         await checkRendererClicks(page);
         assert.equal(hud.showInactiveCount, 1);
         assert.equal(hud.isVisible(), true);
+        assert.equal(hud.renders.at(-1).refreshDrag, true, 'showing HUD refreshes Windows draggable regions');
 
         // (b) Classification & ordering: waiting before running, idle-at-start & archived skipped.
         const firstRender = hud.renders.at(-1);
@@ -447,6 +451,7 @@ async function test() {
         assert.equal(hud.isVisible(), false, 'HUD waits for debounce before showing');
         await advance(1000);
         assert.equal(hud.isVisible(), true, 'HUD shows again after debounce');
+        assert.equal(hud.renders.at(-1).refreshDrag, true, 're-showing HUD after hide flushes draggable regions');
 
         // Transition running -> idle (done) and add new running -> error.
         currentSummaries = {
