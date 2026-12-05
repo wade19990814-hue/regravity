@@ -100,6 +100,7 @@
     let settingsOpen = false;
     let prefsLoaded = false;
     let alertSeq = 0;
+    let deliveredAlertSeq = 0;
     let lastAlertTone = '';
     let lastAlertAt = 0;
     let openSeq = 0;
@@ -937,7 +938,7 @@
   ]) byId(id)[prop] = L[key];
 
   let activeRows = [];
-  let lastPlayedAlertSeq = ${lastAlertAt > 0 && Date.now() - lastAlertAt < RECENT_ALERT_WINDOW_MS ? 0 : alertSeq};
+  let lastPlayedAlertSeq = ${alertSeq > deliveredAlertSeq && lastAlertAt > 0 && Date.now() - lastAlertAt < RECENT_ALERT_WINDOW_MS ? deliveredAlertSeq : alertSeq};
   let opacityTimer = null;
   let currentOpacity = 1;
   let draggingOpacity = false;
@@ -1401,6 +1402,7 @@
             }
         }
         applyWindowPrefs(hud);
+        if (payload.alertSeq > deliveredAlertSeq) deliveredAlertSeq = payload.alertSeq;
         try {
             Promise.resolve(
                 hud.webContents?.executeJavaScript?.('window.agHudRender?.(' + encoded + ')'),
@@ -1605,19 +1607,16 @@
         if (clearWindowState) {
             hudReady = false;
             lastRenderedJson = '';
-            lastLogicalSize = null;
+            appliedOnTop = null;
         }
     }
 
-    function hideHudWindow(onlyIfVisible = false) {
-        resetTransientState(false);
-        if (hud && !hud.isDestroyed?.()) {
-            const visible = Boolean(hud.isVisible?.());
-            if (!onlyIfVisible || visible) {
-                if (visible) hudLog('hide');
-                hud.hide?.();
-            }
-        }
+    // Destroy the window on hide instead of calling BrowserWindow.hide().
+    // On Windows, hiding a transparent focusable:false BrowserWindow and later
+    // showing it via showInactive() at the same size leaves pointer clicks dead
+    // until a resize happens; a freshly created window handles input reliably.
+    function hideHudWindow() {
+        destroyHud({ keepAlert: true, reason: 'hide' });
     }
 
     function handleHudAction(parsed) {
@@ -1655,7 +1654,7 @@
             }
             if (parsed.pathname === '/hide') {
                 dismissed = true;
-                hideHudWindow(false);
+                hideHudWindow();
                 return;
             }
             if (parsed.pathname === '/collapse/1' || parsed.pathname === '/collapse/0') {
@@ -1705,11 +1704,16 @@
         return new Response(null, { status: 403 });
     }
 
-    function destroyHud() {
+    function destroyHud(opts = {}) {
+        const keepAlert = Boolean(opts.keepAlert);
+        const reason = opts.reason || 'destroy';
         resetTransientState(true);
-        lastAlertAt = 0;
+        if (!keepAlert) {
+            lastAlertAt = 0;
+            lastLogicalSize = null;
+        }
         if (!hud) return;
-        hudLog('destroy');
+        hudLog(reason);
         const target = hud;
         hud = null;
         try {
@@ -1721,9 +1725,15 @@
         if (hud && !hud.isDestroyed?.()) return hud;
         if (!prefsLoaded) loadPersistedState(SINGLE_HUD_WIDTH, SHADOW_Y + SINGLE_CARD_HEIGHT);
         const payload = buildRenderPayload();
-        const pos = currentPos ?? loadPersistedState(payload.width, payload.height);
+        let pos = currentPos ?? loadPersistedState(payload.width, payload.height);
+        const prevSize = lastLogicalSize;
+        const sizeChanged = Boolean(prevSize && (prevSize.width !== payload.width || prevSize.height !== payload.height));
+        if (sizeChanged) {
+            pos = anchorBounds({ x: pos.x, y: pos.y, width: prevSize.width, height: prevSize.height }, payload.width, payload.height) ?? pos;
+        }
         currentPos = pos;
         lastLogicalSize = { width: payload.width, height: payload.height };
+        if (sizeChanged) savePersistedState();
         hudReady = false;
         lastRenderedJson = '';
 
@@ -1820,7 +1830,7 @@
             }
             const shouldShow = !dismissed && currentRows.length > 0 && (prefs.alwaysVisible || !focusedApp);
             if (!shouldShow) {
-                hideHudWindow(true);
+                hideHudWindow();
                 return;
             }
             const now = Date.now();
@@ -1831,8 +1841,8 @@
             const wasHidden = Boolean(win && !win.isDestroyed?.() && !win.isVisible?.());
             pushRender();
             if (wasHidden) {
-                applyWindowPrefs(win, true);
                 win.showInactive?.();
+                applyWindowPrefs(win, true);
                 hudLog('show ' + describeBounds());
                 pushRender(true);
             }

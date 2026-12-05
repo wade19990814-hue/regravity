@@ -333,7 +333,7 @@ async function test() {
         assert.equal(hudInstances.length, 0, 'HUD stays hidden before 600ms debounce completes');
         await advance(500);
         assert.equal(hudInstances.length, 1, 'HUD should be created after 600ms debounce');
-        const hud = hudInstances[0];
+        let hud = hudInstances[0];
 
         // (a) Aux window registration, session hardening, and window options.
         assert.deepEqual(unregisteredPreloads, ['guest-prompt-preload'], 'HUD session strips host guest preloads');
@@ -366,16 +366,20 @@ async function test() {
             ],
         );
 
-        // (c) Focusing hub hides the HUD; unfocusing shows it after debounce.
+        // (c) Focusing hub destroys the HUD (never BrowserWindow.hide()); unfocusing recreates it after debounce.
         focusedWindow = hub1;
         await advance(500);
         assert.equal(hud.isVisible(), false, 'HUD must hide when hub is focused');
+        assert.equal(hud.isDestroyed(), true, 'hiding HUD destroys the window instead of reusing a hidden HWND');
+        assert.equal(hud.hideCount, 0, 'HUD never calls BrowserWindow.hide()');
 
         focusedWindow = null;
         await advance(500);
-        assert.equal(hud.isVisible(), false, 'HUD waits for debounce before showing');
+        assert.equal(hudInstances.length, 1, 'HUD waits for debounce before recreating');
         await advance(1000);
-        assert.equal(hud.isVisible(), true, 'HUD shows again after debounce');
+        assert.equal(hudInstances.length, 2, 'HUD recreates a fresh window after debounce');
+        hud = hudInstances.at(-1);
+        assert.equal(hud.isVisible(), true, 'recreated HUD shows again after debounce');
 
         // Transition running -> idle (done) and add new running -> error.
         currentSummaries = {
@@ -460,6 +464,7 @@ async function test() {
         sendAction('/open/not-a-uuid');
         assert.equal(hub1.ipcMessages.length, 0);
 
+        const boundsBeforeClickHide = { ...hud.getBounds() };
         hub1.minimized = true;
         sendAction(openPath);
         assert.equal(hub1.restored, 1);
@@ -471,18 +476,30 @@ async function test() {
             [['notification:clicked', { cascadeId: idError }]],
             'expected native notification:clicked IPC for target conversation',
         );
-        assert.equal(hud.isVisible(), false, 'clicking a row hides HUD when hub focuses');
+        assert.equal(hud.isDestroyed(), true, 'clicking a row destroys HUD when hub focuses');
 
         // Fallback loadHubWindowUrl fires if router did not update URL within 800ms.
         await advance(800);
         assert.equal(loadHubCalls.length, 1);
         assert.equal(loadHubCalls[0][1], hubOrigin + '/c/' + idError);
 
-        // Unfocus again: idError was cleared by click, idRunning (done) remains.
+        // Unfocus again: idError was cleared by click, idRunning (done) remains on a fresh HUD.
+        const countBeforeReopen = hudInstances.length;
         focusedWindow = null;
         await advance(1200);
+        assert.equal(hudInstances.length, countBeforeReopen + 1, 'unfocusing recreates a fresh HUD window');
+        hud = hudInstances.at(-1);
         assert.equal(hud.isVisible(), true);
         assert.deepEqual(hud.renders.at(-1).rows.map(r => r.id), [idRunning]);
+        // Shrinking from 2 rows (332x148) to 1 row (300x66) across hide/recreate keeps left edge anchored (x < midpoint).
+        assert.equal(hud.getBounds().x, boundsBeforeClickHide.x, 'recreated HUD anchors position across size change while hidden');
+        // No new alert fired while hidden, so the recreated page must not replay the previous chime.
+        const reopenedHtml = await hud.pageResponse.text();
+        assert.equal(
+            reopenedHtml.includes('let lastPlayedAlertSeq = ' + hud.renders.at(-1).alertSeq + ';'),
+            true,
+            'recreated HUD does not replay an already-delivered alert chime',
+        );
 
         // (f) Preferences, CSS-only opacity, settings drawer, collapse, and per-row dismiss.
         sendAction('/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1');
@@ -544,10 +561,16 @@ async function test() {
         assert.equal(hud.getBounds().y, parked.y);
         assert.deepEqual(hud.renders.at(-1).counts, { waiting: 0, running: 0, error: 0, done: 1 });
 
-        // Per-row dismiss clears finished row and hides empty HUD.
+        // (g) Cancelled before-quit (e.g. Confirm Quit -> Cancel) must not kill a live HUD or its timers.
+        const beforeQuitEvent = { defaultPrevented: true, preventDefault() { this.defaultPrevented = true; } };
+        for (const fn of (appListeners.get('before-quit') || [])) fn(beforeQuitEvent);
+        assert.equal(hud.isDestroyed(), false, 'before-quit must not destroy HUD');
+        assert.ok(timers.size > 0, 'before-quit must not clear polling timers');
+
+        // Per-row dismiss clears finished row and destroys empty HUD.
         sendAction('/dismiss/' + idRunning);
         assert.equal(hud.renders.at(-1).rows.length, 0);
-        assert.equal(hud.isVisible(), false, 'dismissing last finished row hides HUD');
+        assert.equal(hud.isDestroyed(), true, 'dismissing last finished row destroys HUD');
 
         // Persisted state file stores preferences and logical dimensions.
         const savedPref = JSON.parse(readFileSync(join(userDataDir, 'regravity-floating-hud.json'), 'utf8'));
@@ -557,19 +580,8 @@ async function test() {
         assert.equal(savedPref.soundEnabled, true);
         assert.ok(savedPref.width > 0 && savedPref.height > 0, 'persisted state records logical dimensions');
 
-        // (g) Cancelled before-quit (e.g. Confirm Quit -> Cancel) must not kill HUD or its timers.
-        const beforeQuitEvent = { defaultPrevented: true, preventDefault() { this.defaultPrevented = true; } };
-        for (const fn of (appListeners.get('before-quit') || [])) fn(beforeQuitEvent);
-        assert.equal(hud.isDestroyed(), false, 'before-quit must not destroy HUD');
-        assert.ok(timers.size > 0, 'before-quit must not clear polling timers');
-
-        // Hide button hides until a session needs attention again.
+        // A new approval request while HUD is absent creates a fresh window and delivers its alert chime.
         focusedWindow = null;
-        sendAction('/hide');
-        assert.equal(hud.isVisible(), false);
-        await advance(1500);
-        assert.equal(hud.isVisible(), false, 'dismissed HUD stays hidden');
-
         const idLater = '66666666-6666-6666-6666-666666666666';
         currentSummaries = {
             ...currentSummaries,
@@ -581,16 +593,32 @@ async function test() {
             },
         };
         await advance(3600);
+        hud = hudInstances.at(-1);
         assert.equal(hud.isVisible(), true, 'a new approval request brings the hidden HUD back');
         assert.deepEqual(hud.renders.at(-1).rows.map(r => [r.id, r.state]), [[idLater, 'waiting']]);
+        const alertHtml = await hud.pageResponse.text();
+        assert.equal(
+            alertHtml.includes('let lastPlayedAlertSeq = ' + (hud.renders.at(-1).alertSeq - 1) + ';'),
+            true,
+            'fresh HUD created for a new alert initializes lastPlayedAlertSeq so the chime plays once',
+        );
 
-        // Clear finished removes every finished row at once.
+        // Hide button destroys the HUD until a session needs attention again.
+        const countBeforeHideBtn = hudInstances.length;
+        sendAction('/hide');
+        assert.equal(hud.isDestroyed(), true);
+        await advance(1500);
+        assert.equal(hudInstances.length, countBeforeHideBtn, 'dismissed HUD stays hidden');
+
+        // Transitioning waiting -> done wakes the dismissed HUD, and clear-finished destroys it.
         currentSummaries[idLater] = { ...currentSummaries[idLater], waitingSteps: [] };
         await advance(3000);
+        hud = hudInstances.at(-1);
+        assert.equal(hud.isVisible(), true, 'finished task wakes dismissed HUD');
         assert.deepEqual(hud.renders.at(-1).rows.map(r => [r.id, r.state]), [[idLater, 'done']]);
         sendAction('/clear-finished');
         assert.equal(hud.renders.at(-1).rows.length, 0);
-        assert.equal(hud.isVisible(), false, 'clearing the last finished row hides HUD');
+        assert.equal(hud.isDestroyed(), true, 'clearing the last finished row destroys HUD');
 
         // Canceled session is not misclassified as done.
         const idCanceled = '77777777-7777-7777-7777-777777777777';
@@ -603,6 +631,8 @@ async function test() {
             },
         };
         await advance(3000);
+        hud = hudInstances.at(-1);
+        assert.equal(hud.isVisible(), true);
         currentSummaries[idCanceled] = {
             annotations: { title: 'Stopped by user' },
             status: 'CASCADE_RUN_STATUS_CANCELED',
@@ -611,6 +641,7 @@ async function test() {
         };
         await advance(3000);
         assert.equal(hud.renders.at(-1).rows.some(r => r.id === idCanceled), false, 'canceled session is not shown as done');
+        assert.equal(hud.isDestroyed(), true, 'empty HUD after cancel is destroyed');
 
         // Subagents keep an idle parent in running state (with count), roll up waiting, and never appear as separate rows.
         assert.equal(lastFetchBody, '{}', 'HUD requests subtrajectories so running subagents are visible');
@@ -635,6 +666,7 @@ async function test() {
             },
         };
         await advance(3000);
+        hud = hudInstances.at(-1);
         const parentRowStart = hud.renders.at(-1).rows.find(r => r.id === idParent);
         assert.ok(parentRowStart, 'parent starts running');
         assert.equal(parentRowStart.state, 'running');
@@ -695,6 +727,7 @@ async function test() {
             lastModifiedTime: '2026-12-03T10:10:15Z',
         };
         await advance(3600);
+        hud = hudInstances.at(-1);
         assert.equal(hud.isVisible(), true, 'waiting subagent brings back hidden HUD');
         assert.deepEqual(
             hud.renders.at(-1).rows.map(r => [r.id, r.state, r.subagents]),
@@ -732,7 +765,6 @@ async function test() {
         );
         assert.ok(hud.renders.at(-1).rows[0].durationMs >= 12000,
             'finished parent retains full run duration across subagent and waiting transitions');
-        sendAction('/clear-finished');
 
         // Rapid openConversation clicks cancel the earlier 800ms fallback, and about:blank falls back to LS origin.
         const idNavA = '88888888-8888-8888-8888-888888888888';
@@ -799,14 +831,20 @@ async function test() {
         localHubs = [hub1];
 
         // render-process-gone destroys the dead HUD window so it can be recreated cleanly.
-        hud.emitWc('render-process-gone');
-        assert.equal(hud.isDestroyed(), true, 'render-process-gone destroys dead HUD');
+        const deadHud = hud;
+        deadHud.emitWc('render-process-gone');
+        assert.equal(deadHud.isDestroyed(), true, 'render-process-gone destroys dead HUD');
+        await advance(1200);
+        hud = hudInstances.at(-1);
+        assert.notEqual(hud, deadHud, 'a fresh HUD is created after render-process-gone');
+        assert.equal(hud.isVisible(), true);
 
         // (d) Destroy HUD immediately via onHubWindowFocusChange when no local hub windows remain.
         localHubs = [];
         hubFocusCallback?.();
         assert.equal(hud.destroyCount, 1);
         assert.equal(hud.isDestroyed(), true);
+        assert.equal(hudInstances.every((w) => w.hideCount === 0), true, 'HUD never calls BrowserWindow.hide() across its lifetime');
 
         // (h) will-quit cleans up timers and focus subscription when Electron is actually exiting.
         assert.ok((appListeners.get('will-quit') || []).length > 0, 'expected will-quit cleanup handler');

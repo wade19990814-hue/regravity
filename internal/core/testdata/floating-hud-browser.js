@@ -16,8 +16,9 @@ const buildStart = frag.indexOf('function buildHtml()');
 const buildEnd = frag.indexOf('function getFocusedAppWindow()');
 assert.ok(buildStart > 0 && buildEnd > buildStart, 'expected buildHtml() in floating-hud.jsfrag');
 const buildFnSrc = frag.slice(buildStart, buildEnd).replace('HUD_LABELS_PLACEHOLDER', JSON.stringify(labels));
-const html = (new Function('labels', 'alertSeq', 'lastAlertAt', 'RECENT_ALERT_WINDOW_MS', buildFnSrc + '; return buildHtml();'))(
+const html = (new Function('labels', 'alertSeq', 'deliveredAlertSeq', 'lastAlertAt', 'RECENT_ALERT_WINDOW_MS', buildFnSrc + '; return buildHtml();'))(
     labels,
+    0,
     0,
     0,
     10_000,
