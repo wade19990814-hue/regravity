@@ -427,6 +427,7 @@ export namespace sessions {
 	    totalCount: number;
 	    archivedCount?: number;
 	    subagentCount?: number;
+	    subagentArchivedCount?: number;
 	    subagentSizeBytes?: number;
 	    totalSizeBytes: number;
 	    bookmarkCount: number;
@@ -442,6 +443,7 @@ export namespace sessions {
 	        this.totalCount = source["totalCount"];
 	        this.archivedCount = source["archivedCount"];
 	        this.subagentCount = source["subagentCount"];
+	        this.subagentArchivedCount = source["subagentArchivedCount"];
 	        this.subagentSizeBytes = source["subagentSizeBytes"];
 	        this.totalSizeBytes = source["totalSizeBytes"];
 	        this.bookmarkCount = source["bookmarkCount"];

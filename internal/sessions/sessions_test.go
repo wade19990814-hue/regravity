@@ -388,12 +388,20 @@ func TestSubagentMetadata(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	annotationDir := filepath.Join(dataDir, "annotations")
+	if err := os.MkdirAll(annotationDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(annotationDir, subID+".pbtxt"), []byte("archived: true"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
 	svc := NewService(dataDir, filepath.Join(t.TempDir(), "bookmarks.json"))
 	res, err := svc.List("", "", "recent", true)
 	if err != nil {
 		t.Fatalf("List: %v", err)
 	}
-	if res.TotalCount != 2 || res.SubagentCount != 1 || res.SubagentSizeBytes < 2048 {
+	if res.TotalCount != 2 || res.SubagentCount != 1 || res.ArchivedCount != 1 || res.SubagentArchivedCount != 1 || res.SubagentSizeBytes < 2048 {
 		t.Fatalf("unexpected subagent totals: %+v", res)
 	}
 	byID := make(map[string]SessionSummary, len(res.Sessions))
