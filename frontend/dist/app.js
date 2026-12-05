@@ -1061,6 +1061,25 @@
     checkOnStartup();
   });
 
+  function selectReleaseNotesForLanguage(raw, lang) {
+    var normalized = String(raw || '').replace(/\r\n?/g, '\n').trim();
+    if (!normalized) return '';
+    var zhMatch = /^##[ \t]+中文(?:更新说明)?[ \t]*$/m.exec(normalized);
+    var enMatch = /^##[ \t]+English(?:[ \t]+Release Notes)?[ \t]*$/im.exec(normalized);
+    if (!zhMatch || !enMatch) return normalized;
+    var isZh = lang === 'zh-CN' || lang === 'zh-Hant';
+    var sections = [
+      { key: 'zh', start: zhMatch.index, bodyStart: zhMatch.index + zhMatch[0].length },
+      { key: 'en', start: enMatch.index, bodyStart: enMatch.index + enMatch[0].length }
+    ].sort(function (a, b) { return a.start - b.start; });
+    var want = isZh ? 'zh' : 'en';
+    var idx = sections[0].key === want ? 0 : 1;
+    var bodyEnd = idx + 1 < sections.length ? sections[idx + 1].start : normalized.length;
+    var body = normalized.slice(sections[idx].bodyStart, bodyEnd).trim();
+    body = body.replace(/(?:\n+^---+\s*)+$/m, '').trim();
+    return body || normalized;
+  }
+
   elCheckUpdate.addEventListener('click', async function () {
     var app = backend();
     if (!app || isOperating) return;
@@ -1077,7 +1096,8 @@
       offeredVersion = release.version;
       document.getElementById('updateTitle').textContent = t('发现新版本 ') + release.version;
       document.getElementById('updateSummary').textContent = t('当前版本 ') + elAppVersionBadge.textContent + t('。更新后将重新打开本工具。');
-      document.getElementById('updateNotes').textContent = t(release.notes);
+      var notesText = selectReleaseNotesForLanguage(t(release.notes), setupLanguage);
+      sessionsPanel.renderMarkdown(document.getElementById('updateNotes'), notesText);
       elUpdateModal.showModal();
     } catch (err) {
       showUpdateError(t('检查更新失败'), err);

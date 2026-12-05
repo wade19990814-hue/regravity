@@ -1142,18 +1142,43 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 .modal-actions { justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 .modal-actions .text-link { margin-inline-end: auto; }
 
+dialog.modal-box#updateModal {
+  width: min(580px, 92vw);
+}
 .log-content, .update-notes {
-  max-height: 32vh;
   margin-top: 10px;
   overflow: auto;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: var(--canvas);
   border: 1px solid var(--line);
-  padding: 10px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
-.log-content { font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace; }
+.log-content {
+  max-height: 32vh;
+  padding: 10px;
+  white-space: pre-wrap;
+  font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace;
+}
+.update-notes {
+  max-height: 46vh;
+  padding: 14px 16px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.update-notes.md-root {
+  gap: 8px;
+}
+.update-notes p {
+  margin-top: 0;
+}
+.update-notes .md-h3 {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.update-notes .md-h3:first-child {
+  margin-top: 0;
+}
 
 .alias-field { display: grid; gap: 5px; margin-top: 14px; font-size: 13px; }
 .alias-field input, .alias-field select, .service-manual input {

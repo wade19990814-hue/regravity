@@ -1925,5 +1925,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       renderDetail();
       if (subView === 'bookmarks') renderBookmarks();
     },
+    renderMarkdown(container, text, term) {
+      renderRichContent(container, text, term || '');
+    },
   };
 }

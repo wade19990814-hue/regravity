@@ -35,14 +35,40 @@ verify(async () => {
   await settle(170);
 
   if (scenario === 'api-cooldown') {
-    const notes = '## 中文\n修复滑块显示。\n\n## English\nFixed slider rendering.';
+    const notes = [
+      '## 中文更新说明',
+      '### 新功能',
+      '- **滑块修复**：已修复 `effortSlider` 显示并忽略 <scr' + 'ipt>alert(1)</scr' + 'ipt>。',
+      '',
+      '---',
+      '',
+      '## English Release Notes',
+      '### New Features',
+      '- **Slider fix**: Fixed `effortSlider` rendering.',
+    ].join('\n');
     manual();
     await settle();
     check('manual check consults the release page during a cached API cooldown', publicOnly, true);
     finish({release:{available:true, version:'v4.2.2', notes}});
     await settle();
     check('update can be installed immediately', byId('updateModal').open, true);
-    check('public release notes appear in the modal', byId('updateNotes').textContent, notes);
+    check('Chinese UI renders Chinese release notes as Markdown',
+      byId('updateNotes').querySelector('.md-h3')?.textContent === '新功能' &&
+      byId('updateNotes').querySelector('strong')?.textContent === '滑块修复' &&
+      byId('updateNotes').querySelector('.md-inline-code')?.textContent === 'effortSlider', true);
+    check('Chinese UI excludes English release notes section',
+      byId('updateNotes').textContent.includes('Fixed effortSlider rendering'), false);
+    check('release notes neutralize raw HTML script tags',
+      byId('updateNotes').querySelectorAll('script').length, 0);
+    byId('btnLater').click();
+    byId('setupLanguage').value = 'en';
+    byId('setupLanguage').dispatchEvent(new Event('change'));
+    await settle(20);
+    manual();
+    await settle();
+    check('English UI renders English release notes section only',
+      byId('updateNotes').querySelector('.md-h3')?.textContent === 'New Features' &&
+      byId('updateNotes').textContent.includes('滑块修复') === false, true);
     check('API cooldown survives a public check', snapshot().retryAt, start + hour);
     byId('btnInstallUpdate').click();
     await settle();
