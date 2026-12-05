@@ -12,7 +12,105 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
   let data = null;
   let loading = false;
   let reqSeq = 0;
+  let convQuery = '';
+  let convWorkspace = '';
+  let convModel = '';
+  let convSort = 'recent';
+  let convShowSubagents = false;
   const expandedConvs = new Set();
+  const maskedWorkspaceIndex = new Map();
+
+  function maskedWorkspace(ws) {
+    if (!ws || !privacy?.checked) return ws;
+    const key = String(ws).toLowerCase();
+    if (!maskedWorkspaceIndex.has(key)) {
+      for (const c of (data?.conversations || [])) {
+        if (c?.workspace) {
+          const k = String(c.workspace).toLowerCase();
+          if (!maskedWorkspaceIndex.has(k)) maskedWorkspaceIndex.set(k, maskedWorkspaceIndex.size + 1);
+        }
+      }
+      if (!maskedWorkspaceIndex.has(key)) {
+        maskedWorkspaceIndex.set(key, maskedWorkspaceIndex.size + 1);
+      }
+    }
+    return label('工作区', 'Workspace') + ' ' + maskedWorkspaceIndex.get(key);
+  }
+
+  function convModelEntry(conv, modelName) {
+    if (!modelName) return null;
+    return (conv?.models || []).find(m => m.model === modelName) || null;
+  }
+
+  function convMetricTotal(conv) {
+    if (convModel) return convModelEntry(conv, convModel)?.total || 0;
+    return conv?.total || 0;
+  }
+
+  function convMetricTurns(conv) {
+    if (convModel) return convModelEntry(conv, convModel)?.turns || 0;
+    return conv?.turns || 0;
+  }
+
+  function syncConvPlaceholders() {
+    const search = el('usageConvSearch');
+    if (search) search.placeholder = label('搜索会话标题…', 'Search conversation titles…');
+  }
+
+  function renderConversationFilters() {
+    const items = data?.conversations || [];
+    const wsSel = el('usageConvWorkspace');
+    if (wsSel) {
+      const wsSet = [];
+      const seen = new Set();
+      for (const c of items) {
+        if (c.workspace && !seen.has(c.workspace)) {
+          seen.add(c.workspace);
+          wsSet.push(c.workspace);
+        }
+      }
+      wsSet.sort((a, b) => a.localeCompare(b));
+      const cur = convWorkspace;
+      wsSel.replaceChildren();
+      const allOpt = document.createElement('option');
+      allOpt.value = '';
+      allOpt.textContent = label('全部工作区', 'All workspaces');
+      wsSel.append(allOpt);
+      for (const ws of wsSet) {
+        const opt = document.createElement('option');
+        opt.value = ws;
+        opt.textContent = maskedWorkspace(ws);
+        wsSel.append(opt);
+      }
+      wsSel.value = seen.has(cur) ? cur : '';
+      convWorkspace = wsSel.value;
+    }
+
+    const modelSel = el('usageConvModel');
+    if (modelSel) {
+      const totalsByModel = new Map();
+      for (const c of items) {
+        for (const m of (c.models || [])) {
+          if (m.model) totalsByModel.set(m.model, (totalsByModel.get(m.model) || 0) + (m.total || 0));
+        }
+      }
+      const models = [...totalsByModel.keys()].sort((a, b) => (totalsByModel.get(b) - totalsByModel.get(a)) || a.localeCompare(b));
+      const cur = convModel;
+      modelSel.replaceChildren();
+      const allOpt = document.createElement('option');
+      allOpt.value = '';
+      allOpt.textContent = label('全部模型', 'All models');
+      modelSel.append(allOpt);
+      for (const name of models) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        modelSel.append(opt);
+      }
+      modelSel.value = totalsByModel.has(cur) ? cur : '';
+      convModel = modelSel.value;
+    }
+  }
 
   const isZh = () => {
     const lang = getLanguage();
@@ -416,18 +514,63 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
 
   function renderConversations() {
     const list = el('usageConversations');
+    const summaryEl = el('usageConvSummary');
     if (!list) return;
-    const items = data?.conversations || [];
-    if (!items.length) {
+    renderConversationFilters();
+
+    const rawItems = data?.conversations || [];
+    const masked = !!privacy?.checked;
+    const baseItems = convShowSubagents ? rawItems : rawItems.filter(c => !c.isSubagent);
+    const needle = masked ? '' : convQuery.trim().toLowerCase();
+    const isFiltered = Boolean(needle || convWorkspace || convModel);
+
+    let items = baseItems;
+    if (convWorkspace) items = items.filter(c => c.workspace === convWorkspace);
+    if (convModel) items = items.filter(c => Boolean(convModelEntry(c, convModel)));
+    if (needle) {
+      items = items.filter(c =>
+        String(c.title || '').toLowerCase().includes(needle) ||
+        String(c.workspace || '').toLowerCase().includes(needle)
+      );
+    }
+
+    items = [...items].sort((a, b) => {
+      if (convSort === 'tokens') {
+        return (convMetricTotal(b) - convMetricTotal(a)) || ((b.lastActiveMs || 0) - (a.lastActiveMs || 0));
+      }
+      if (convSort === 'turns') {
+        return (convMetricTurns(b) - convMetricTurns(a)) || (convMetricTotal(b) - convMetricTotal(a));
+      }
+      return ((b.lastActiveMs || 0) - (a.lastActiveMs || 0)) || (convMetricTotal(b) - convMetricTotal(a));
+    });
+
+    if (summaryEl) {
+      if (isFiltered) {
+        const filteredTotal = items.reduce((acc, c) => acc + convMetricTotal(c), 0);
+        summaryEl.textContent = label('$1 / $2 条 · 合计 $3', '$1 / $2 shown · $3 total')
+          .replace('$1', String(items.length))
+          .replace('$2', String(baseItems.length))
+          .replace('$3', formatCompact(filteredTotal));
+      } else {
+        summaryEl.textContent = '';
+      }
+    }
+
+    if (!rawItems.length) {
       list.replaceChildren(makeEmpty(label('当前时间范围内暂无会话记录。', 'No conversations in the selected range.')));
       return;
     }
+    if (!items.length) {
+      list.replaceChildren(makeEmpty(label('没有匹配的会话记录。', 'No matching conversations.')));
+      return;
+    }
 
-    const masked = !!privacy?.checked;
     list.replaceChildren(...items.map((conv, index) => {
       const li = document.createElement('li');
       li.className = 'usage-conv-item';
       const isExpanded = expandedConvs.has(conv.id);
+      const displayTotal = convMetricTotal(conv);
+      const displayTurns = convMetricTurns(conv);
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -441,19 +584,26 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       title.textContent = masked ? label('会话', 'Conversation') + ' #' + (index + 1) : conv.title;
       const meta = document.createElement('span');
       meta.className = 'usage-conv-meta';
+      if (conv.isSubagent) {
+        const sub = document.createElement('span');
+        sub.className = 'session-subagent-pill';
+        const subBase = label('子代理', 'Subagent');
+        sub.textContent = !masked && conv.agentName ? `${subBase} · ${conv.agentName}` : subBase;
+        meta.append(sub);
+      }
       const parts = [];
-      if (conv.workspace && !masked) parts.push(conv.workspace);
+      if (conv.workspace) parts.push(masked ? maskedWorkspace(conv.workspace) : conv.workspace);
       parts.push(formatTimestamp(conv.lastActiveMs));
-      parts.push(formatExact(conv.turns) + ' ' + label('轮', 'turns'));
-      meta.textContent = parts.join(' · ');
+      parts.push(formatExact(displayTurns) + ' ' + label('轮', 'turns'));
+      meta.append(document.createTextNode(parts.join(' · ')));
       left.append(title, meta);
 
       const right = document.createElement('div');
       right.className = 'usage-conv-right';
       const total = document.createElement('span');
       total.className = 'usage-conv-total';
-      total.textContent = formatCompact(conv.total);
-      total.title = formatExact(conv.total);
+      total.textContent = formatCompact(displayTotal);
+      total.title = formatExact(displayTotal);
       const chev = document.createElement('span');
       chev.className = 'usage-conv-chevron' + (isExpanded ? ' expanded' : '');
       chev.setAttribute('aria-hidden', 'true');
@@ -472,7 +622,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
         detail.className = 'usage-conv-detail';
         for (const m of (conv.models || [])) {
           const row = document.createElement('div');
-          row.className = 'usage-conv-model-row';
+          row.className = 'usage-conv-model-row' + (convModel && m.model === convModel ? ' is-matched' : '');
           const name = document.createElement('span');
           name.className = 'usage-conv-model-name';
           name.textContent = m.model + ' · ' + formatExact(m.turns) + ' ' + label('轮', 'turns');
@@ -615,6 +765,27 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     });
   });
 
+  el('usageConvSearch')?.addEventListener('input', e => {
+    convQuery = e.target.value || '';
+    if (data) renderConversations();
+  });
+  el('usageConvWorkspace')?.addEventListener('change', e => {
+    convWorkspace = e.target.value || '';
+    if (data) renderConversations();
+  });
+  el('usageConvModel')?.addEventListener('change', e => {
+    convModel = e.target.value || '';
+    if (data) renderConversations();
+  });
+  el('usageConvSort')?.addEventListener('change', e => {
+    convSort = e.target.value || 'recent';
+    if (data) renderConversations();
+  });
+  el('usageShowSubagents')?.addEventListener('change', e => {
+    convShowSubagents = Boolean(e.target.checked);
+    if (data) renderConversations();
+  });
+
   el('usageRefresh')?.addEventListener('click', () => {
     if (!loading) load(true);
   });
@@ -622,6 +793,8 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
   privacy?.addEventListener('change', () => {
     if (active && data) renderConversations();
   });
+
+  syncConvPlaceholders();
 
   panel?.addEventListener('scroll', hideTooltip, { passive: true });
   let resizeTimer = 0;
@@ -640,9 +813,13 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     toggle(open) {
       active = Boolean(open);
       hideTooltip();
-      if (active) load(false);
+      if (active) {
+        syncConvPlaceholders();
+        load(false);
+      }
     },
     languageChanged() {
+      syncConvPlaceholders();
       if (data) renderAll();
     }
   };

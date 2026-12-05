@@ -171,3 +171,72 @@ func TestScannerReadsSQLiteAndCachesIncrementally(t *testing.T) {
 		t.Fatalf("unexpected today summary: %+v", dashToday.Summary)
 	}
 }
+
+func TestScannerPopulatesSubagentMetadata(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 5, 10, 0, 0, 0, time.Local)
+
+	sumDB, err := sql.Open("sqlite", filepath.Join(root, "conversation_summaries.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = sumDB.Exec(`CREATE TABLE conversation_summaries (
+		conversation_id TEXT PRIMARY KEY,
+		title TEXT,
+		last_modified_time TEXT,
+		workspace_uris TEXT,
+		parent_conversation_id TEXT,
+		nesting_depth INTEGER,
+		agent_name TEXT
+	)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = sumDB.Exec(`INSERT INTO conversation_summaries VALUES
+		('main-1', 'Main Session', ?, '["file:///D:/My_projects/regravity"]', '', 0, ''),
+		('sub-1', '', ?, '["file:///D:/My_projects/regravity"]', 'main-1', 1, 'research')`,
+		now.Format(time.RFC3339), now.Add(-time.Minute).Format(time.RFC3339))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = sumDB.Close()
+
+	for _, id := range []string{"main-1", "sub-1"} {
+		db, err := sql.Open("sqlite", filepath.Join(convDir, id+".db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+			CREATE TABLE gen_metadata (id INTEGER PRIMARY KEY, data BLOB);`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		usageBlob := makeUsageProto(1437, 1000, 400, 0, 500, 100, 0, false)
+		metaBlob := append(encodeBytesField(1, makeTimestampProto(now)), encodeBytesField(9, usageBlob)...)
+		if _, err := db.Exec(`INSERT INTO steps VALUES (1, 15, ?)`, metaBlob); err != nil {
+			t.Fatal(err)
+		}
+		_ = db.Close()
+	}
+
+	svc := NewService(root, filepath.Join(t.TempDir(), "usage-cache.json"))
+	svc.now = func() time.Time { return now }
+	dash, err := svc.Query("30d", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := make(map[string]ConversationUsage, len(dash.Conversations))
+	for _, c := range dash.Conversations {
+		byID[c.ID] = c
+	}
+	if byID["main-1"].IsSubagent || byID["main-1"].AgentName != "" {
+		t.Fatalf("main conversation unexpectedly marked subagent: %+v", byID["main-1"])
+	}
+	if !byID["sub-1"].IsSubagent || byID["sub-1"].AgentName != "research" {
+		t.Fatalf("subagent metadata missing: %+v", byID["sub-1"])
+	}
+}

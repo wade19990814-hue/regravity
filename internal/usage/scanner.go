@@ -64,6 +64,8 @@ type ConversationUsage struct {
 	Title        string `json:"title"`
 	Workspace    string `json:"workspace"`
 	LastActiveMs int64  `json:"lastActiveMs"`
+	IsSubagent   bool   `json:"isSubagent,omitempty"`
+	AgentName    string `json:"agentName,omitempty"`
 	TokenTotals
 	Models []ModelUsage `json:"models"`
 }
@@ -553,6 +555,8 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 			Title:        title,
 			Workspace:    meta.Workspace,
 			LastActiveMs: entry.LastActiveMs,
+			IsSubagent:   meta.IsSubagent,
+			AgentName:    meta.AgentName,
 			TokenTotals:  convTotals,
 			Models:       sortedModelUsage(convModels),
 		})

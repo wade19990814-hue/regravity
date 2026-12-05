@@ -507,6 +507,8 @@ export namespace usage {
 	    title: string;
 	    workspace: string;
 	    lastActiveMs: number;
+	    isSubagent?: boolean;
+	    agentName?: string;
 	    input: number;
 	    thinking: number;
 	    output: number;
@@ -527,6 +529,8 @@ export namespace usage {
 	        this.title = source["title"];
 	        this.workspace = source["workspace"];
 	        this.lastActiveMs = source["lastActiveMs"];
+	        this.isSubagent = source["isSubagent"];
+	        this.agentName = source["agentName"];
 	        this.input = source["input"];
 	        this.thinking = source["thinking"];
 	        this.output = source["output"];

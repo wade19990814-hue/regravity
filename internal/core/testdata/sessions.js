@@ -199,6 +199,27 @@ window.go = {
             input: 600, thinking: 300, output: 200, cacheRead: 100, cacheWrite: 0, cache: 100, total: 1200, turns: 2,
             models: [{ model: 'claude-sonnet', input: 600, thinking: 300, output: 200, cacheRead: 100, cacheWrite: 0, cache: 100, total: 1200, turns: 2 }],
           },
+          {
+            id: 'aaaaaaaa-1111-2222-3333-444444444444',
+            title: 'Auth Refactor Plan',
+            workspace: 'regravity',
+            lastActiveMs: Date.UTC(2026, 11, 1, 8, 0),
+            input: 3000, thinking: 1200, output: 800, cacheRead: 500, cacheWrite: 0, cache: 500, total: 5500, turns: 9,
+            models: [
+              { model: 'gemini-4-neon-high', input: 2800, thinking: 1100, output: 700, cacheRead: 400, cacheWrite: 0, cache: 400, total: 5000, turns: 8 },
+              { model: 'claude-sonnet', input: 200, thinking: 100, output: 100, cacheRead: 100, cacheWrite: 0, cache: 100, total: 500, turns: 1 },
+            ],
+          },
+          {
+            id: 'ff07bb9e-fc60-47aa-957d-c4791db32500',
+            title: 'ff07bb9e',
+            workspace: 'regravity',
+            lastActiveMs: Date.UTC(2026, 11, 3, 10, 5),
+            isSubagent: true,
+            agentName: 'research',
+            input: 200, thinking: 50, output: 50, cacheRead: 0, cacheWrite: 0, cache: 0, total: 300, turns: 1,
+            models: [{ model: 'gemini-4-neon-high', input: 200, thinking: 50, output: 50, cacheRead: 0, cacheWrite: 0, cache: 0, total: 300, turns: 1 }],
+          },
         ],
         meta: { scannedCount: 2, cachedCount: 0, durationMs: 5 },
       }),
@@ -515,6 +536,57 @@ verify(async () => {
   await settle(20);
   byId('navUsage').click();
   await settle(60);
+
+  // Recent Conversations filters, sorting, model subtotal, and subagent toggle
+  check('usage recent conversations hide subagents by default',
+    byId('usageConversations').querySelectorAll('.usage-conv-item').length, 2);
+  check('usage recent summary pill stays empty when unfiltered',
+    byId('usageConvSummary').textContent, '');
+  byId('usageShowSubagents').click();
+  await settle(20);
+  check('enabling usage Show subagents reveals subagent conversation',
+    byId('usageConversations').querySelectorAll('.usage-conv-item').length, 3);
+  check('usage subagent row shows subagent badge',
+    byId('usageConversations').querySelector('.session-subagent-pill')?.textContent, '子代理 · research');
+  byId('usageShowSubagents').click();
+  await settle(20);
+
+  byId('usageConvSort').value = 'tokens';
+  byId('usageConvSort').dispatchEvent(new Event('change'));
+  await settle(20);
+  check('sorting usage conversations by tokens puts highest consumer first',
+    byId('usageConversations').querySelector('.usage-conv-title')?.textContent, 'Auth Refactor Plan');
+
+  byId('usageConvModel').value = 'claude-sonnet';
+  byId('usageConvModel').dispatchEvent(new Event('change'));
+  await settle(20);
+  check('filtering by model sorts by that model usage and shows subtotal',
+    byId('usageConversations').querySelector('.usage-conv-title')?.textContent === 'CSS Grid Debugging' &&
+    byId('usageConvSummary').textContent.includes('2 / 2'), true);
+
+  byId('usageConvWorkspace').value = 'regravity';
+  byId('usageConvWorkspace').dispatchEvent(new Event('change'));
+  await settle(20);
+  check('workspace filter narrows recent conversations to 1 match',
+    byId('usageConversations').querySelectorAll('.usage-conv-item').length, 1);
+
+  byId('usageConvSearch').value = 'no-such-title';
+  byId('usageConvSearch').dispatchEvent(new Event('input'));
+  await settle(20);
+  check('non-matching title search shows empty filter state',
+    byId('usageConversations').querySelectorAll('.usage-conv-item').length, 0);
+
+  // Reset usage filters before testing Open session jump
+  byId('usageConvSearch').value = '';
+  byId('usageConvSearch').dispatchEvent(new Event('input'));
+  byId('usageConvWorkspace').value = '';
+  byId('usageConvWorkspace').dispatchEvent(new Event('change'));
+  byId('usageConvModel').value = '';
+  byId('usageConvModel').dispatchEvent(new Event('change'));
+  byId('usageConvSort').value = 'recent';
+  byId('usageConvSort').dispatchEvent(new Event('change'));
+  await settle(20);
+
   byId('usageConversations').querySelector('.usage-conv-row').click();
   await settle(30);
   const openFromUsage = byId('usageConversations').querySelector('.usage-open-session-btn');
