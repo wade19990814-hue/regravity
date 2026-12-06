@@ -275,6 +275,12 @@ downloadDone:
 	}
 	_, _ = io.Copy(io.Discard, ulResp.Body)
 	ulResp.Body.Close()
+	if ulResp.StatusCode < http.StatusOK || ulResp.StatusCode >= http.StatusMultipleChoices {
+		result.Error = fmt.Sprintf("Upload failed (HTTP %d)", ulResp.StatusCode)
+		result.DurationMs = time.Since(started).Milliseconds()
+		emit(SpeedTestProgress{Stage: "error", Percent: 100})
+		return result, nil
+	}
 
 	result.UploadBytes = ulReader.sent
 	result.UploadMbps = calcMbps(ulReader.sent, time.Since(ulStart))
