@@ -162,12 +162,14 @@
   var elOpenModels = document.getElementById('openModels');
   var elNavUsage = document.getElementById('navUsage');
   var elNavSessions = document.getElementById('navSessions');
+  var elNavNetcheck = document.getElementById('navNetcheck');
   var elNavSettings = document.getElementById('navSettings');
   var elGeneralPanel = document.getElementById('generalPanel');
   var elFeaturesPanel = document.getElementById('featuresPanel');
   var elModelsPanel = document.getElementById('modelsPanel');
   var elUsagePanel = document.getElementById('usagePanel');
   var elSessionsPanel = document.getElementById('sessionsPanel');
+  var elNetcheckPanel = document.getElementById('netcheckPanel');
   var elSettingsPanel = document.getElementById('settingsPanel');
   var elNavGeneralDot = document.getElementById('navGeneralDot');
   var elNavFeaturesDot = document.getElementById('navFeaturesDot');
@@ -342,6 +344,7 @@
     accountsPanel.languageChanged();
     usagePanel.languageChanged();
     sessionsPanel.languageChanged();
+    netcheckPanel.languageChanged();
     renderUpdateNotice();
     renderLogs();
   }
@@ -369,6 +372,7 @@
     ['models', elOpenModels, null],
     ['usage', elNavUsage, elUsagePanel],
     ['sessions', elNavSessions, elSessionsPanel],
+    ['netcheck', elNavNetcheck, elNetcheckPanel],
     ['settings', elNavSettings, elSettingsPanel],
   ];
 
@@ -396,6 +400,9 @@
     if (prev === 'sessions' && target !== 'sessions') {
       sessionsPanel.toggle(false);
     }
+    if (prev === 'netcheck' && target !== 'netcheck') {
+      netcheckPanel.toggle(false);
+    }
     if (target === 'models' || target === 'google') {
       applyNavState(target);
       accountsPanel.toggle(true, target === 'google' ? 'google' : 'providers', Boolean(forceLeave));
@@ -410,6 +417,9 @@
     }
     if (target === 'sessions') {
       sessionsPanel.toggle(true);
+    }
+    if (target === 'netcheck') {
+      netcheckPanel.toggle(true);
     }
   }
 
@@ -447,6 +457,13 @@
     copyText,
     errorText
   });
+  const netcheckPanel = createNetcheckPanel({
+    backend,
+    label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
+    copyText,
+    isPrivacyOn: () => Boolean(document.getElementById('accountPrivacy')?.checked),
+    errorText
+  });
   function errorText(err) {
     if (!err) return t('未知错误');
     if (err.key) return providerDiagnostics.format(setupLanguage, err) || err.detail || err.key;
@@ -473,6 +490,7 @@
   logPrivacy.addEventListener('change', function () {
     renderLogs();
     renderStatus();
+    netcheckPanel.privacyChanged();
   });
   function renderLogs() {
     const hidden = setupLanguage === 'zh-CN' ? '详情已打码' : fromEnglish('Details hidden');
@@ -510,7 +528,7 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
-    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSessions, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
+    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSessions, elNavNetcheck, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
       btn.disabled = operating;
     });
     if (operating) {

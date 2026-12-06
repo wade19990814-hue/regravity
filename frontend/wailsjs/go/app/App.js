@@ -6,6 +6,10 @@ export function ApplyCustomization(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['app']['App']['ApplyCustomization'](arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
+export function CancelSpeedTest() {
+  return window['go']['app']['App']['CancelSpeedTest']();
+}
+
 export function CancelUpdate() {
   return window['go']['app']['App']['CancelUpdate']();
 }
@@ -36,6 +40,10 @@ export function GetGoogleAccountQuotas(arg1, arg2, arg3) {
 
 export function GetLocales() {
   return window['go']['app']['App']['GetLocales']();
+}
+
+export function GetNetworkEnv() {
+  return window['go']['app']['App']['GetNetworkEnv']();
 }
 
 export function GetSessionDetail(arg1) {
@@ -90,6 +98,14 @@ export function RestoreLocale(arg1, arg2) {
   return window['go']['app']['App']['RestoreLocale'](arg1, arg2);
 }
 
+export function RunNetworkCheck(arg1, arg2) {
+  return window['go']['app']['App']['RunNetworkCheck'](arg1, arg2);
+}
+
+export function RunSingleNetworkProbe(arg1, arg2) {
+  return window['go']['app']['App']['RunSingleNetworkProbe'](arg1, arg2);
+}
+
 export function SaveSessionBookmark(arg1) {
   return window['go']['app']['App']['SaveSessionBookmark'](arg1);
 }
@@ -108,6 +124,10 @@ export function SetAppDir(arg1) {
 
 export function SetCompactRehydrate(arg1) {
   return window['go']['app']['App']['SetCompactRehydrate'](arg1);
+}
+
+export function StartSpeedTest(arg1) {
+  return window['go']['app']['App']['StartSpeedTest'](arg1);
 }
 
 export function UpdateWindowReady() {

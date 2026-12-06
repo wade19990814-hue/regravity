@@ -376,7 +376,8 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   margin-inline: auto;
 }
 
-#usagePanel > .panel-scroll > * {
+#usagePanel > .panel-scroll > *,
+#netcheckPanel > .panel-scroll > * {
   max-width: var(--page-wide-max);
   width: 100%;
   margin-inline: auto;
@@ -1288,10 +1289,10 @@ dialog.model-settings { width: min(720px, 94vw); }
 }
 
 @media (max-height: 560px) {
-  .app-sidebar { padding: 12px 10px 10px; gap: 10px; }
-  .side-nav { gap: 2px; }
-  .nav-item { padding: 6px 9px; font-size: 13px; }
-  .sidebar-footer { padding-top: 8px; gap: 5px; }
+  .app-sidebar { padding: 10px 10px 8px; gap: 8px; }
+  .side-nav { gap: 1px; }
+  .nav-item { padding: 5px 9px; font-size: 13px; }
+  .sidebar-footer { padding-top: 6px; gap: 4px; }
   .panel-scroll { padding: 14px 20px; gap: 12px; }
   .feature-setting { padding: 8px 0; }
   .chip { min-height: 27px; padding: 3px 9px; font-size: 13px; }
@@ -1323,7 +1324,8 @@ dialog.model-settings { width: min(720px, 94vw); }
   white-space: nowrap;
 }
 .usage-segmented button[aria-pressed="true"],
-.usage-segmented button[aria-selected="true"] {
+.usage-segmented button[aria-selected="true"],
+.usage-segmented button[aria-checked="true"] {
   background: var(--surface); color: var(--accent); font-weight: 600;
   box-shadow: 0 1px 2px rgb(0 0 0 / 7%);
 }
@@ -2727,5 +2729,347 @@ dialog.model-settings { width: min(720px, 94vw); }
   .sessions-split {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(150px, 38%) minmax(0, 1fr);
+  }
+}
+
+/* Network diagnostics panel (2-card minimal layout) */
+#netcheckPanel .panel-scroll {
+  padding: 18px 24px;
+  gap: 12px;
+}
+.netcheck-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.netcheck-hero-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.netcheck-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.netcheck-verdict-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.netcheck-verdict-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line);
+  flex: none;
+}
+.netcheck-verdict-dot.ok { background: var(--ok); }
+.netcheck-verdict-dot.warn { background: var(--warn); }
+.netcheck-verdict-dot.blocked { background: var(--danger); }
+.netcheck-verdict-dot.busy { background: var(--accent); }
+.netcheck-verdict-text {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.netcheck-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.netcheck-meta-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.netcheck-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--fill);
+  color: var(--secondary);
+}
+.netcheck-meta-pill.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.netcheck-meta-pill.blocked {
+  background: var(--danger-soft, rgba(220, 38, 38, 0.12));
+  color: var(--danger);
+}
+.netcheck-proxy-toggle {
+  font-size: 12.5px;
+  flex: none;
+}
+.netcheck-proxy-drawer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--canvas);
+  border: 1px solid var(--line-subtle);
+}
+.netcheck-proxy-input {
+  height: 30px;
+  min-width: 190px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.netcheck-proxy-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.netcheck-warnings {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  border: 1px solid rgba(217, 119, 6, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.netcheck-warning-line {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--warn);
+  font-weight: 500;
+}
+.netcheck-speed-card {
+  padding: 10px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.netcheck-speed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.netcheck-speed-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: none;
+}
+.netcheck-speed-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.netcheck-speed-sub {
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+.netcheck-speed-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  flex: 1;
+}
+.netcheck-speed-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+.netcheck-speed-stat-label {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.netcheck-speed-stat-val {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.netcheck-speed-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.netcheck-speed-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.netcheck-speed-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.netcheck-speed-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+.netcheck-speed-stage {
+  font-size: 12px;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.netcheck-speed-msg {
+  font-size: 12px;
+  color: var(--warn);
+}
+.netcheck-services-card {
+  padding: 14px 18px;
+}
+.netcheck-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.netcheck-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.netcheck-group-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+  letter-spacing: 0.02em;
+}
+.netcheck-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 24px;
+}
+.netcheck-row {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  border-radius: 6px;
+  transition: background-color 0.12s;
+}
+.netcheck-row:hover {
+  background: var(--fill);
+}
+.netcheck-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.netcheck-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.netcheck-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.netcheck-status-dot.ok { background: var(--ok); }
+.netcheck-status-dot.warn { background: var(--warn); }
+.netcheck-status-dot.blocked,
+.netcheck-status-dot.error { background: var(--danger); }
+.netcheck-row-name {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.netcheck-region-tag {
+  font-size: 11px;
+  font-weight: 650;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--fill);
+  color: var(--secondary);
+  flex: none;
+}
+.netcheck-row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.netcheck-row-detail {
+  font-size: 12px;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.netcheck-row-detail.warn { color: var(--warn); font-weight: 500; }
+.netcheck-row-detail.blocked,
+.netcheck-row-detail.error { color: var(--danger); font-weight: 500; }
+.netcheck-row-latency {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.netcheck-row-retest {
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, background-color 0.12s, color 0.12s;
+}
+.netcheck-row:hover .netcheck-row-retest,
+.netcheck-row-retest:focus-visible,
+.netcheck-row-retest:disabled {
+  opacity: 1;
+}
+.netcheck-row-retest:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.netcheck-row-hint {
+  padding-inline-start: 16px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--warn);
+}
+.netcheck-status-line {
+  min-height: 18px;
+}
+@media (max-width: 720px) {
+  .netcheck-list-grid {
+    grid-template-columns: 1fr;
   }
 }

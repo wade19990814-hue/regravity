@@ -87,6 +87,13 @@
           <span class="nav-label" data-en="Sessions">会话管理</span>
         </button>
 
+        <button type="button" class="nav-item" id="navNetcheck" role="tab" aria-selected="false" aria-controls="netcheckPanel">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.8 10h3.2l2.1-4.8 3.2 9.6 2.2-4.8h3.7"/>
+          </svg>
+          <span class="nav-label" data-en="Network check">网络检测</span>
+        </button>
+
         <button type="button" class="nav-item" id="navSettings" role="tab" aria-selected="false" aria-controls="settingsPanel">
           <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="10" cy="10" r="2.6"/>
@@ -613,7 +620,82 @@
         </div>
       </section>
 
-      <!-- View 6: Settings -->
+      <!-- View 6: Network Diagnostics -->
+      <section class="workspace-panel netcheck-panel hidden" id="netcheckPanel" role="tabpanel" aria-labelledby="navNetcheck">
+        <div class="panel-scroll">
+          <div class="manager-heading usage-heading">
+            <h2 id="netcheckTitle" data-en="Network check" tabindex="-1">网络检测</h2>
+            <div class="netcheck-head-actions">
+              <div class="usage-segmented" id="netcheckModeGroup" role="radiogroup" aria-label="检测模式">
+                <button type="button" class="usage-seg-btn is-active" data-mode="minimal" role="radio" aria-checked="true" data-en="AI only">仅测 AI</button>
+                <button type="button" class="usage-seg-btn" data-mode="full" role="radio" aria-checked="false" data-en="Full check">完整检测</button>
+              </div>
+              <button type="button" class="btn-sm btn-primary" id="netcheckRun" data-en="Start check">开始检测</button>
+            </div>
+          </div>
+
+          <!-- Card 1: Verdict, Exit/Proxy Summary & On-Demand Speed Test -->
+          <section class="card netcheck-hero-card">
+            <div class="netcheck-hero-top">
+              <div class="netcheck-verdict-wrap">
+                <span class="netcheck-verdict-dot" id="netcheckVerdictDot" aria-hidden="true"></span>
+                <div class="netcheck-verdict-text" id="netcheckVerdictText" data-en="Click &quot;Start check&quot; to test your node and AI service availability.">点击「开始检测」诊断当前节点与 AI 服务连通性</div>
+              </div>
+              <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
+            </div>
+
+            <div class="netcheck-meta-row">
+              <div class="netcheck-meta-items" id="netcheckMetaItems"></div>
+              <button type="button" class="text-link netcheck-proxy-toggle" id="netcheckProxyToggle" aria-expanded="false" data-en="Custom proxy">指定代理</button>
+            </div>
+
+            <div class="netcheck-proxy-drawer hidden" id="netcheckProxyDrawer">
+              <div class="usage-segmented" id="netcheckProxyMode" role="radiogroup" aria-label="代理模式">
+                <button type="button" class="usage-seg-btn is-active" data-proxy-mode="auto" role="radio" aria-checked="true" data-en="Follow system / env">跟随当前环境</button>
+                <button type="button" class="usage-seg-btn" data-proxy-mode="custom" role="radio" aria-checked="false" data-en="Custom proxy">指定本地代理</button>
+              </div>
+              <input type="text" id="netcheckProxyInput" class="netcheck-proxy-input hidden" dir="ltr" placeholder="http://127.0.0.1:7890" aria-label="自定义代理地址" />
+              <button type="button" class="btn-xs btn-ghost" id="netcheckRefreshEnv" data-en="Refresh env">刷新环境</button>
+            </div>
+
+            <div class="netcheck-warnings hidden" id="netcheckWarnings" role="alert"></div>
+          </section>
+
+          <!-- Independent On-Demand Speed Test Strip -->
+          <section class="card netcheck-speed-card">
+            <div class="netcheck-speed-row">
+              <div class="netcheck-speed-title-wrap">
+                <span class="netcheck-speed-title" data-en="Speed test">带宽测速</span>
+                <span class="netcheck-speed-sub" id="netcheckSpeedSub" data-en="~12 MB">约 12 MB</span>
+              </div>
+              <div class="netcheck-speed-metrics">
+                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Download">下行</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedDown">—</strong></span>
+                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Upload">上行</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedUp">—</strong></span>
+                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Latency">延迟</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedLatency">—</strong></span>
+                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Jitter">抖动</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedJitter">—</strong></span>
+              </div>
+              <div class="netcheck-speed-actions">
+                <button type="button" class="btn-xs btn-outline" id="netcheckSpeedStart" data-en="Start speed test">开始测速</button>
+                <button type="button" class="btn-xs btn-danger-ghost hidden" id="netcheckSpeedStop" data-en="Stop">停止</button>
+              </div>
+            </div>
+            <div class="netcheck-speed-progress hidden" id="netcheckSpeedProgress">
+              <div class="netcheck-speed-track"><div class="netcheck-speed-fill" id="netcheckSpeedFill"></div></div>
+              <span class="netcheck-speed-stage" id="netcheckSpeedStage"></span>
+            </div>
+            <div class="netcheck-speed-msg hidden" id="netcheckSpeedMsg" role="status"></div>
+          </section>
+
+          <!-- Card 2: Unified Services List -->
+          <section class="card netcheck-services-card hidden" id="netcheckServicesCard">
+            <div class="netcheck-groups" id="netcheckGroups"></div>
+          </section>
+
+          <p id="netcheckStatus" class="manager-notice netcheck-status-line" role="status"></p>
+        </div>
+      </section>
+
+      <!-- View 7: Settings -->
       <section class="workspace-panel settings-panel hidden" id="settingsPanel" role="tabpanel" aria-labelledby="navSettings">
         <div class="panel-scroll">
           <div class="manager-heading">
@@ -856,6 +938,7 @@
   <script src="accounts.js"></script>
   <script src="usage.js"></script>
   <script src="sessions.js"></script>
+  <script src="netcheck.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

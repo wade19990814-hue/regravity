@@ -42,6 +42,8 @@ type App struct {
 	windowStatePath   string
 	windowState       windowState
 	readWindowMetrics func(context.Context) (width, height int, maximized, minimized bool)
+	cancelNetcheck    context.CancelFunc
+	cancelSpeedTest   context.CancelFunc
 }
 
 // NewApp builds the GUI application around the shared locale store.

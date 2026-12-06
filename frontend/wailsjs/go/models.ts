@@ -172,6 +172,226 @@ export namespace core {
 
 }
 
+export namespace netcheck {
+	
+	export class StageTiming {
+	    dnsMs: number;
+	    tcpMs: number;
+	    tlsMs: number;
+	    ttfbMs: number;
+	    totalMs: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new StageTiming(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.dnsMs = source["dnsMs"];
+	        this.tcpMs = source["tcpMs"];
+	        this.tlsMs = source["tlsMs"];
+	        this.ttfbMs = source["ttfbMs"];
+	        this.totalMs = source["totalMs"];
+	    }
+	}
+	export class ProbeResult {
+	    id: string;
+	    name: string;
+	    category: string;
+	    status: string;
+	    statusCode?: number;
+	    region?: string;
+	    detail?: string;
+	    hintKey?: string;
+	    latencyMs?: number;
+	    jitterMs?: number;
+	    timing?: StageTiming;
+	    targetUrl?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ProbeResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.category = source["category"];
+	        this.status = source["status"];
+	        this.statusCode = source["statusCode"];
+	        this.region = source["region"];
+	        this.detail = source["detail"];
+	        this.hintKey = source["hintKey"];
+	        this.latencyMs = source["latencyMs"];
+	        this.jitterMs = source["jitterMs"];
+	        this.timing = this.convertValues(source["timing"], StageTiming);
+	        this.targetUrl = source["targetUrl"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class ExitInfo {
+	    available: boolean;
+	    ip?: string;
+	    countryCode?: string;
+	    country?: string;
+	    city?: string;
+	    asn?: string;
+	    isp?: string;
+	    latencyMs?: number;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ExitInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.available = source["available"];
+	        this.ip = source["ip"];
+	        this.countryCode = source["countryCode"];
+	        this.country = source["country"];
+	        this.city = source["city"];
+	        this.asn = source["asn"];
+	        this.isp = source["isp"];
+	        this.latencyMs = source["latencyMs"];
+	        this.error = source["error"];
+	    }
+	}
+	export class ProxyEnvInfo {
+	    systemProxyEnabled: boolean;
+	    systemProxyServer?: string;
+	    systemProxyOverride?: string;
+	    envHttpProxy?: string;
+	    envHttpsProxy?: string;
+	    envAllProxy?: string;
+	    tunActive: boolean;
+	    tunAdapters?: string[];
+	    effectiveMode: string;
+	    effectiveProxy?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new ProxyEnvInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.systemProxyEnabled = source["systemProxyEnabled"];
+	        this.systemProxyServer = source["systemProxyServer"];
+	        this.systemProxyOverride = source["systemProxyOverride"];
+	        this.envHttpProxy = source["envHttpProxy"];
+	        this.envHttpsProxy = source["envHttpsProxy"];
+	        this.envAllProxy = source["envAllProxy"];
+	        this.tunActive = source["tunActive"];
+	        this.tunAdapters = source["tunAdapters"];
+	        this.effectiveMode = source["effectiveMode"];
+	        this.effectiveProxy = source["effectiveProxy"];
+	    }
+	}
+	export class CheckReport {
+	    mode: string;
+	    proxyMode: string;
+	    proxyUsed?: string;
+	    env: ProxyEnvInfo;
+	    ipv4: ExitInfo;
+	    ipv6: ExitInfo;
+	    dualStackMismatch: boolean;
+	    restrictedRegion: boolean;
+	    warnings?: string[];
+	    probes: ProbeResult[];
+	    checkedAt: number;
+	    durationMs: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new CheckReport(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.mode = source["mode"];
+	        this.proxyMode = source["proxyMode"];
+	        this.proxyUsed = source["proxyUsed"];
+	        this.env = this.convertValues(source["env"], ProxyEnvInfo);
+	        this.ipv4 = this.convertValues(source["ipv4"], ExitInfo);
+	        this.ipv6 = this.convertValues(source["ipv6"], ExitInfo);
+	        this.dualStackMismatch = source["dualStackMismatch"];
+	        this.restrictedRegion = source["restrictedRegion"];
+	        this.warnings = source["warnings"];
+	        this.probes = this.convertValues(source["probes"], ProbeResult);
+	        this.checkedAt = source["checkedAt"];
+	        this.durationMs = source["durationMs"];
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	
+	
+	
+	export class SpeedTestResult {
+	    downloadMbps: number;
+	    uploadMbps: number;
+	    downloadBytes: number;
+	    uploadBytes: number;
+	    latencyMs: number;
+	    jitterMs: number;
+	    durationMs: number;
+	    proxyUsed?: string;
+	    canceled?: boolean;
+	    error?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SpeedTestResult(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.downloadMbps = source["downloadMbps"];
+	        this.uploadMbps = source["uploadMbps"];
+	        this.downloadBytes = source["downloadBytes"];
+	        this.uploadBytes = source["uploadBytes"];
+	        this.latencyMs = source["latencyMs"];
+	        this.jitterMs = source["jitterMs"];
+	        this.durationMs = source["durationMs"];
+	        this.proxyUsed = source["proxyUsed"];
+	        this.canceled = source["canceled"];
+	        this.error = source["error"];
+	    }
+	}
+
+}
+
 export namespace selfupdate {
 	
 	export class Release {
