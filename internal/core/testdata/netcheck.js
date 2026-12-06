@@ -154,6 +154,7 @@ verify(async () => {
   check('services card visible', document.getElementById('netcheckServicesCard').classList.contains('hidden'), false);
   check('probe rows count', document.querySelectorAll('.netcheck-row').length, 4);
   check('timing tooltip attached on latency', document.querySelector('[data-probe-id="gemini"] .netcheck-row-latency').title.includes('DNS 12ms'), true);
+  check('check timestamp shown to second', /^\d{2}:\d{2}:\d{2}$/.test(document.getElementById('netcheckCheckedAt').textContent), true);
 
   // Retest single probe
   document.querySelector('[data-probe-id="gemini"] .netcheck-row-retest').click();
@@ -168,6 +169,7 @@ verify(async () => {
   check('speed test called', speedCalls, 1);
   check('speed download shown', document.getElementById('netcheckSpeedDown').textContent, '148.25 Mbps');
   check('speed upload shown', document.getElementById('netcheckSpeedUp').textContent, '42.80 Mbps');
+  check('speed timestamp shown to second', /^\d{2}:\d{2}:\d{2}$/.test(document.getElementById('netcheckSpeedAt').textContent), true);
 
   // Privacy mask redacts IP, proxy, and custom service name
   const privacy = document.getElementById('accountPrivacy');

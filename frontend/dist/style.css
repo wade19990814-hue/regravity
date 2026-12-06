@@ -2755,6 +2755,19 @@ dialog.model-settings { width: min(720px, 94vw); }
   justify-content: space-between;
   gap: 12px;
 }
+.netcheck-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.netcheck-checked-at {
+  font-size: 11.5px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .netcheck-verdict-wrap {
   display: flex;
   align-items: center;

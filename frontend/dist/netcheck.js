@@ -3,6 +3,7 @@
 function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText }) {
   const modeGroup = document.getElementById('netcheckModeGroup');
   const btnRun = document.getElementById('netcheckRun');
+  const checkedAtEl = document.getElementById('netcheckCheckedAt');
   const btnCopyReport = document.getElementById('netcheckCopyReport');
   const verdictDot = document.getElementById('netcheckVerdictDot');
   const verdictText = document.getElementById('netcheckVerdictText');
@@ -19,6 +20,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
 
   const btnSpeedStart = document.getElementById('netcheckSpeedStart');
   const btnSpeedStop = document.getElementById('netcheckSpeedStop');
+  const speedAtEl = document.getElementById('netcheckSpeedAt');
   const speedProgress = document.getElementById('netcheckSpeedProgress');
   const speedFill = document.getElementById('netcheckSpeedFill');
   const speedStage = document.getElementById('netcheckSpeedStage');
@@ -40,6 +42,8 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
   let envData = null;
   let reportData = null;
   let speedData = null;
+  let checkedAtMs = 0;
+  let speedAtMs = 0;
   let runningCheck = false;
   let runningSpeed = false;
   let eventsWired = false;
@@ -435,6 +439,26 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     speedMsg.classList.toggle('hidden', !text);
   }
 
+  function formatTimeToSecond(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    const pad = n => String(n).padStart(2, '0');
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function renderTimestamps() {
+    if (checkedAtEl) {
+      const text = checkedAtMs ? formatTimeToSecond(checkedAtMs) : '';
+      checkedAtEl.textContent = text;
+      checkedAtEl.classList.toggle('hidden', !text);
+    }
+    if (speedAtEl) {
+      const text = speedAtMs ? formatTimeToSecond(speedAtMs) : '';
+      speedAtEl.textContent = text;
+      speedAtEl.classList.toggle('hidden', !text);
+    }
+  }
+
   function renderAll() {
     syncModeButtons();
     syncProxyUI();
@@ -443,6 +467,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     renderWarnings();
     renderProbes();
     renderSpeedMetrics(speedData);
+    renderTimestamps();
     btnRun.textContent = runningCheck ? label('检测中…', 'Checking…') : label('开始检测', 'Start check');
     btnRun.disabled = runningCheck;
   }
@@ -463,11 +488,14 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     const app = backend();
     if (!app || typeof app.RunNetworkCheck !== 'function' || runningCheck) return;
     runningCheck = true;
+    reportData = null;
+    checkedAtMs = 0;
     statusLine.textContent = '';
     renderAll();
     try {
       const report = await app.RunNetworkCheck(mode, activeProxyURL());
       reportData = report;
+      checkedAtMs = (report && report.checkedAt) || Date.now();
       if (report && report.env) {
         envData = report.env;
         envLoaded = true;
@@ -490,6 +518,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
       if (updated && reportData && Array.isArray(reportData.probes)) {
         const idx = reportData.probes.findIndex(p => p.id === probeID);
         if (idx >= 0) reportData.probes[idx] = updated;
+        checkedAtMs = Date.now();
       }
     } catch (err) {
       statusLine.textContent = errorText(err);
@@ -497,6 +526,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
       retestingIds.delete(probeID);
       renderVerdict();
       renderProbes();
+      renderTimestamps();
     }
   }
 
@@ -521,6 +551,10 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     if (!app || typeof app.StartSpeedTest !== 'function' || runningSpeed) return;
     wireSpeedEvents();
     runningSpeed = true;
+    speedData = null;
+    speedAtMs = 0;
+    renderSpeedMetrics(null);
+    renderTimestamps();
     statusLine.textContent = '';
     setSpeedMsg('');
     btnSpeedStart.classList.add('hidden');
@@ -531,7 +565,9 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     try {
       const res = await app.StartSpeedTest(activeProxyURL());
       speedData = res;
+      if (res && !res.canceled) speedAtMs = Date.now();
       renderSpeedMetrics(res);
+      renderTimestamps();
       if (res && res.canceled) {
         setSpeedMsg(label('测速已取消', 'Speed test canceled'));
       } else if (res && res.error) {
