@@ -24,6 +24,7 @@
 - **Khôi phục ngữ cảnh sau khi nén** *(tùy chọn)* — Đăng ký hook `PreInvocation` gốc của Antigravity để tự động khôi phục mục tiêu chính và ngữ cảnh tệp đang mở sau khi nén hội thoại dài (có hiệu lực ngay mà không cần vá ứng dụng).
 - **Mức dùng phiên và quản lý phiên cục bộ** *(tích hợp sẵn, chỉ đọc)* — Xem tổng số token, tỷ lệ trúng bộ nhớ đệm, biểu đồ nhiệt hoạt động và xu hướng hằng ngày trong **Mức dùng phiên**, hoặc tìm kiếm toàn văn, nhóm theo dự án, đọc hội thoại (hỗ trợ thu gọn khối suy nghĩ và ẩn nhanh công cụ), đánh dấu kèm ghi chú, xuất Markdown và dọn dẹp cuộc trò chuyện cũ vào Thùng rác trong **Quản lý phiên**.
 - **Nhà cung cấp và mô hình** *(tùy chọn)* — Chuyển đổi tài khoản Google dùng chung lịch sử cục bộ kèm huy hiệu gói đăng ký (`FREE` / `PRO` / `ULTRA`) và hạn mức còn lại ngay trong Regravity; sử dụng mô hình gói ChatGPT (gồm Chế độ nhanh) hoặc dịch vụ tùy chỉnh tương thích OpenAI ngay trong khung chat và làm mô hình thực thi Orchestrator.
+- **Kiểm tra mạng** *(tích hợp, chạy khi bấm)* — Tự động nhận diện proxy hệ thống/môi trường và card TUN, kiểm tra đầu ra IPv4/IPv6 và lệch khu vực, kiểm tra dịch vụ AI (Google, Antigravity API, Gemini, ChatGPT, Claude, Grok, Meta AI, Perplexity, GitHub và dịch vụ tùy chỉnh) hoặc kiểm tra đầy đủ kèm phát trực tuyến, cùng đo tốc độ và sao chép báo cáo ẩn danh.
 - **Tùy chọn độc lập và hoàn nguyên nguyên bản** — Mỗi tính năng hoạt động độc lập và tương thích với giao diện tiếng Anh gốc; đóng công cụ sau khi áp dụng và khôi phục bản chính thức bất cứ lúc nào từ bản sao lưu sạch.
 
 ## Bắt đầu

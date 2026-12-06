@@ -50,6 +50,7 @@ Kapcsolja be a **Lebegő állapotsor** funkciót a bal oldalsáv **Funkciók** r
 
 - **Háttértevékenység egy pillantásra** — Amíg az Antigravity nincs fókuszban, egy kompakt lebegő ablak kétsoros tételekben listázza a futó, jóváhagyásra váró, befejezett és hibás beszélgetéseket állapotikonokkal, eltelt idővel és munkaterület-címkékkel. Egy sorra kattintva visszaállítja az Antigravity ablakát, és közvetlenül az adott beszélgetésre ugrik.
 - **Mini kapszula, törlés és intelligens elrejtés** — Összecsukhatja az állapotsort vékony, állapotonkénti számlálókat mutató mini kapszulává, áthúzhatja bárhová (átméretezéskor a legközelebbi képernyőszélhez igazodva marad), és egyenként vagy egyszerre is eltüntetheti a befejezett sorokat. Bezárás után rejtve marad, amíg egy másik beszélgetés jóváhagyásra nem vár, be nem fejeződik vagy hibára nem fut.
+- **Hálózat teszt** *(beépített, kérésre)* — Felismeri a rendszer/környezeti proxyt és a TUN adaptereket, ellenőrzi az IPv4/IPv6 kilépést, teszteli az AI-szolgáltatásokat (Google, Antigravity API, Gemini, ChatGPT, Claude, Grok, Meta AI, Perplexity, GitHub és egyéni szolgáltatások) vagy a teljes tesztet streaminggel, valamint sebességtesztet és anonimizált jelentést kínál.
 - **Beépített beállítási fiók** — A sáv fogaskerék ikonjára kattintva állíthatja be az **Átlátszóság** (55%–100%, becsukott fióknál egérrávitelre 100%-ra áll vissza), a **Mindig felül**, a **Megjelenítés aktív Antigravity mellett is** és a **Hangjelzés** opciókat.
 
 <p align="center">

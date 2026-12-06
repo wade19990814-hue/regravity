@@ -50,6 +50,7 @@ Włącz **Pływający pasek stanu** w sekcji **Funkcje** na lewym pasku bocznym 
 
 - **Podgląd aktywności w tle** — Gdy okno Antigravity nie jest aktywne, kompaktowy pływający pasek wyświetla rozmowy działające, wymagające zgody, zakończone i z błędami w dwuwierszowych pozycjach z ikonami statusu, licznikami czasu i etykietami przestrzeni roboczych. Kliknięcie wiersza przywraca Antigravity i przechodzi prosto do tej rozmowy.
 - **Mini-kapsuła, czyszczenie i inteligentne ukrywanie** — Zwiń pasek do smukłej mini-kapsuły z licznikami dla każdego stanu, przeciągnij go w dowolne miejsce (zmiana rozmiaru pozostaje zakotwiczona przy najbliższej krawędzi ekranu) i odrzucaj zakończone wiersze pojedynczo lub wszystkie naraz. Zamknięty pasek pozostaje ukryty, dopóki kolejna rozmowa nie będzie wymagać zgody, nie zakończy się lub nie zgłosi błędu.
+- **Test sieci** *(wbudowany, na żądanie)* — Wykrywa proxy systemowe/środowiskowe i adaptery TUN, sprawdza wyjścia IPv4/IPv6 oraz konflikty regionów, testuje usługi AI (Google, Antigravity API, Gemini, ChatGPT, Claude, Grok, Meta AI, Perplexity, GitHub i własne usługi) lub pełny test ze streamingiem, a także test prędkości i zanonimizowany raport.
 - **Wbudowany panel ustawień** — Kliknij ikonę koła zębatego na pasku, aby dostosować **Przezroczystość** (55%–100%, wracającą do 100% po najechaniu, gdy panel jest zamknięty), **Zawsze na wierzchu**, **Pokazuj przy aktywnym Antigravity** i **Dźwięk powiadomienia**.
 
 <p align="center">

@@ -50,6 +50,7 @@ V části **Funkce** v levém postranním panelu zapněte **Plovoucí stavový �
 
 - **Přehled dění na pozadí** — Když okno Antigravity není aktivní, kompaktní plovoucí lišta zobrazuje běžící, na potvrzení čekající, dokončené a chybové konverzace v dvouřádkových položkách s ikonami stavu, časovači a štítky pracovních prostorů. Kliknutím na řádek obnovíte Antigravity a přejdete přímo do dané konverzace.
 - **Mini-pilulka, vymazání a chytré skrytí** — Sbalte lištu do úzké mini-pilulky s počty podle stavu, přetáhněte ji na libovolné místo (změna velikosti zůstává ukotvena k nejbližšímu okraji obrazovky) a dokončené řádky zavírejte jednotlivě nebo všechny najednou. Po zavření zůstane lišta skrytá, dokud jiná konverzace nevyžaduje potvrzení, nedokončí se nebo neskončí chybou.
+- **Test sítě** *(vestavěný, na vyžádání)* — Rozpozná systémové/env proxy a TUN adaptéry, ověří IPv4/IPv6 výstupy a shodu oblastí, otestuje AI služby (Google, Antigravity API, Gemini, ChatGPT, Claude, Grok, Meta AI, Perplexity, GitHub a vlastní služby) nebo úplný test se streamingem, včetně měření rychlosti a anonymního reportu.
 - **Vestavěný panel nastavení** — Kliknutím na ikonu ozubeného kola na liště upravíte **Průhlednost** (55 %–100 %, při zavřeném panelu se po najetí myší obnoví na 100 %), **Vždy nahoře**, **Zobrazit i při aktivním Antigravity** a **Zvukové upozornění**.
 
 <p align="center">
