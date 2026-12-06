@@ -72,7 +72,6 @@
     // The page pings /drag/alive every 250ms while dragging; a lost /drag/end
     // therefore cannot leave the window following the cursor.
     const DRAG_ALIVE_TIMEOUT_MS = 2000;
-    const LOG_MAX_BYTES = 256 * 1024;
     const STATE_PRIORITY = { waiting: 0, error: 1, running: 2, done: 3 };
     const ALERT_PRIORITY = { waiting: 3, error: 2, done: 1 };
     const STATE_ORDER = ['waiting', 'running', 'error', 'done'];
@@ -391,29 +390,6 @@
 
     function getStateFile() {
         return path.join(app.getPath('userData'), 'regravity-floating-hud.json');
-    }
-
-    // Small local trace of HUD input and window changes (no titles or conversation
-    // IDs) so intermittent click and drag failures can be located afterwards.
-    function hudLog(message) {
-        try {
-            const file = path.join(app.getPath('userData'), 'regravity-floating-hud.log');
-            try {
-                if (fs.statSync(file).size > LOG_MAX_BYTES) fs.renameSync(file, file + '.old');
-            } catch {}
-            fs.appendFileSync(file, new Date().toISOString() + ' ' + message + '\n', { mode: 0o600 });
-        } catch {}
-    }
-
-    function describeBounds() {
-        try {
-            const b = hud?.getBounds?.();
-            const s = lastLogicalSize;
-            return 'bounds=' + (b ? b.x + ',' + b.y + ',' + b.width + 'x' + b.height : '-')
-                + ' logical=' + (s ? s.width + 'x' + s.height : '-');
-        } catch {
-            return '';
-        }
     }
 
     function isPositionOnDisplays(x, y, width, height) {
@@ -961,8 +937,8 @@
   }
 
   function signal(pathAndQuery) {
-    // Keep input traces and drag telemetry out of the click queue so they never delay buttons.
-    if (pathAndQuery.startsWith('/input/') || pathAndQuery.startsWith('/drag/')) {
+    // Keep drag telemetry out of the click queue so it never delays buttons.
+    if (pathAndQuery.startsWith('/drag/')) {
       void postAction(pathAndQuery);
       return;
     }
@@ -1003,16 +979,9 @@
   // makes Chromium synthesize click on #panel instead of the clicked <button>.
   panel.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    const t = event.target;
-    const kind = t?.closest?.('input, label, .settings-drawer') ? 'settings'
-      : t?.closest?.('.icon-btn') ? 'button'
-      : t?.closest?.('.row-dismiss') ? 'dismiss'
-      : t?.closest?.('.row') ? 'row'
-      : t?.closest?.('.mini') ? 'pill' : 'panel';
-    signal('/input/down?k=' + kind);
-    if (kind === 'settings') return;
+    if (event.target?.closest?.('input, label, .settings-drawer')) return;
     pointerPressed = true;
-    if (kind === 'button' || kind === 'dismiss') return;
+    if (event.target?.closest?.('.icon-btn, .row-dismiss')) return;
     dragSession = {
       pointerId: event.pointerId,
       startX: event.screenX ?? event.clientX ?? 0,
@@ -1387,7 +1356,6 @@
                     width: payload.width,
                     height: payload.height,
                 };
-                hudLog('resize ' + oldWidth + 'x' + oldHeight + ' -> ' + payload.width + 'x' + payload.height);
                 resized = true;
                 ignoreMoved = true;
                 hud.setResizable?.(true);
@@ -1525,11 +1493,11 @@
 
     function stepDrag() {
         if (!dragState || !hud || hud.isDestroyed?.()) {
-            finishDrag('lost');
+            finishDrag();
             return;
         }
         if (Date.now() - dragState.aliveAt > DRAG_ALIVE_TIMEOUT_MS) {
-            finishDrag('timeout');
+            finishDrag();
             return;
         }
         try {
@@ -1578,7 +1546,6 @@
             aliveAt: Date.now(),
             timer: setInterval(stepDrag, DRAG_POLL_MS),
         };
-        hudLog('drag start seq=' + seq + ' offset=' + offsetX + ',' + offsetY + ' ' + describeBounds());
     }
 
     function stopDrag(persist = true) {
@@ -1588,11 +1555,9 @@
         if (persist && currentPos) savePersistedState();
     }
 
-    function finishDrag(reason) {
+    function finishDrag() {
         if (!dragState) return;
-        const seq = dragState.seq;
         stopDrag(true);
-        hudLog('drag stop seq=' + seq + ' reason=' + reason + ' ' + describeBounds());
         if (renderPendingAfterDrag) {
             renderPendingAfterDrag = false;
             pushRender(true);
@@ -1616,7 +1581,7 @@
     // showing it via showInactive() at the same size leaves pointer clicks dead
     // until a resize happens; a freshly created window handles input reliably.
     function hideHudWindow() {
-        destroyHud({ keepAlert: true, reason: 'hide' });
+        destroyHud({ keepAlert: true });
     }
 
     function handleHudAction(parsed) {
@@ -1625,16 +1590,10 @@
                 const raw = parsed.searchParams.get(key);
                 return raw === null || raw === '' ? NaN : Number(raw);
             };
-            if (parsed.pathname === '/input/down') {
-                const kind = /^[a-z]{1,12}$/.test(parsed.searchParams.get('k') || '') ? parsed.searchParams.get('k') : '?';
-                hudLog('down ' + kind + ' ' + describeBounds());
-                return;
-            }
             if (parsed.pathname === '/drag/alive') {
                 if (dragState && dragState.seq === num('seq')) dragState.aliveAt = Date.now();
                 return;
             }
-            hudLog('action ' + parsed.pathname.replace(/^\/(open|dismiss)\/.*/, '/$1/:id') + parsed.search);
             if (parsed.pathname === '/drag/start') {
                 startDrag(num('seq'), num('ox'), num('oy'));
                 return;
@@ -1644,7 +1603,7 @@
                 if (seq > lastDragSeq) lastDragSeq = seq;
                 if (dragState && dragState.seq === seq) {
                     stepDrag();
-                    finishDrag('end');
+                    finishDrag();
                 }
                 return;
             }
@@ -1706,14 +1665,12 @@
 
     function destroyHud(opts = {}) {
         const keepAlert = Boolean(opts.keepAlert);
-        const reason = opts.reason || 'destroy';
         resetTransientState(true);
         if (!keepAlert) {
             lastAlertAt = 0;
             lastLogicalSize = null;
         }
         if (!hud) return;
-        hudLog(reason);
         const target = hud;
         hud = null;
         try {
@@ -1782,7 +1739,6 @@
         registerAuxWindow(win);
         hud = win;
         appliedOnTop = Boolean(prefs.alwaysOnTop);
-        hudLog('create ' + payload.width + 'x' + payload.height + ' at ' + pos.x + ',' + pos.y);
         try {
             win.webContents?.setWindowOpenHandler?.(() => ({ action: 'deny' }));
             win.webContents?.on?.('will-navigate', (event) => event.preventDefault());
@@ -1843,7 +1799,6 @@
             if (wasHidden) {
                 win.showInactive?.();
                 applyWindowPrefs(win, true);
-                hudLog('show ' + describeBounds());
                 pushRender(true);
             }
         } catch {}

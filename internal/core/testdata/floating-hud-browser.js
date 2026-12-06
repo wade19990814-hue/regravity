@@ -122,8 +122,8 @@ async function main() {
             await sendCdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: rx, y: ry, button: 'left', buttons: 0, clickCount: 1 });
         };
 
-        // Input traces (/input/down) and drag keep-alives are telemetry, not user actions.
-        const nonHoverActions = () => actions.filter((a) => !a.startsWith('/input/') && !a.startsWith('/drag/alive'));
+        // Drag keep-alives are telemetry, not user actions.
+        const nonHoverActions = () => actions.filter((a) => !a.startsWith('/drag/alive'));
         const waitForActions = async (expectedCount) => {
             for (let i = 0; i < 30 && nonHoverActions().length < expectedCount; i++) {
                 await new Promise((r) => setTimeout(r, 25));
@@ -165,11 +165,7 @@ async function main() {
         actions.length = 0;
         await mouseClick(pillRect.left + pillRect.width / 2, pillRect.top + pillRect.height / 2);
         await waitForActions(1);
-        for (let i = 0; i < 30 && !actions.some((a) => a.startsWith('/input/')); i++) {
-            await new Promise((r) => setTimeout(r, 25));
-        }
         assert.deepEqual(nonHoverActions(), ['/collapse/0'], 'clicking center of collapsed pill must expand HUD');
-        assert.deepEqual(actions.filter((a) => a.startsWith('/input/')), ['/input/down?k=pill'], 'pointerdown is traced with its target kind');
 
         actions.length = 0;
         await mouseClick(pillRect.left + 4, pillRect.top + pillRect.height / 2);
