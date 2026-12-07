@@ -3,7 +3,6 @@
 function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText }) {
   const modeGroup = document.getElementById('netcheckModeGroup');
   const btnRun = document.getElementById('netcheckRun');
-  const checkedAtEl = document.getElementById('netcheckCheckedAt');
   const btnCopyReport = document.getElementById('netcheckCopyReport');
   const verdictDot = document.getElementById('netcheckVerdictDot');
   const verdictText = document.getElementById('netcheckVerdictText');
@@ -16,11 +15,12 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
   const warningsBox = document.getElementById('netcheckWarnings');
   const servicesCard = document.getElementById('netcheckServicesCard');
   const groupsBox = document.getElementById('netcheckGroups');
+  const footerMeta = document.getElementById('netcheckFooterMeta');
+  const footerText = document.getElementById('netcheckFooterText');
   const statusLine = document.getElementById('netcheckStatus');
 
   const btnSpeedStart = document.getElementById('netcheckSpeedStart');
   const btnSpeedStop = document.getElementById('netcheckSpeedStop');
-  const speedAtEl = document.getElementById('netcheckSpeedAt');
   const speedProgress = document.getElementById('netcheckSpeedProgress');
   const speedFill = document.getElementById('netcheckSpeedFill');
   const speedStage = document.getElementById('netcheckSpeedStage');
@@ -447,16 +447,16 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
   }
 
   function renderTimestamps() {
-    if (checkedAtEl) {
-      const text = checkedAtMs ? formatTimeToSecond(checkedAtMs) : '';
-      checkedAtEl.textContent = text;
-      checkedAtEl.classList.toggle('hidden', !text);
+    if (!footerMeta || !footerText) return;
+    const parts = [];
+    if (checkedAtMs) {
+      parts.push(label('上次检测', 'Last check') + ' ' + formatTimeToSecond(checkedAtMs));
     }
-    if (speedAtEl) {
-      const text = speedAtMs ? formatTimeToSecond(speedAtMs) : '';
-      speedAtEl.textContent = text;
-      speedAtEl.classList.toggle('hidden', !text);
+    if (speedAtMs) {
+      parts.push(label('上次测速', 'Last speed test') + ' ' + formatTimeToSecond(speedAtMs));
     }
+    footerText.textContent = parts.join('  ·  ');
+    footerMeta.classList.toggle('hidden', parts.length === 0);
   }
 
   function renderAll() {

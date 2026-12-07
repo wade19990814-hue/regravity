@@ -641,10 +641,7 @@
                 <span class="netcheck-verdict-dot" id="netcheckVerdictDot" aria-hidden="true"></span>
                 <div class="netcheck-verdict-text" id="netcheckVerdictText" data-en="Click &quot;Start check&quot; to test your node and AI service availability.">点击「开始检测」诊断当前节点与 AI 服务连通性</div>
               </div>
-              <div class="netcheck-hero-actions">
-                <span class="netcheck-checked-at hidden" id="netcheckCheckedAt" dir="ltr"></span>
-                <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
-              </div>
+              <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
             </div>
 
             <div class="netcheck-meta-row">
@@ -670,7 +667,6 @@
               <div class="netcheck-speed-title-wrap">
                 <span class="netcheck-speed-title" data-en="Speed test">带宽测速</span>
                 <span class="netcheck-speed-sub" id="netcheckSpeedSub" data-en="~12 MB">约 12 MB</span>
-                <span class="netcheck-checked-at hidden" id="netcheckSpeedAt" dir="ltr"></span>
               </div>
               <div class="netcheck-speed-metrics">
                 <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Download">下行</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedDown">—</strong></span>
@@ -694,6 +690,14 @@
           <section class="card netcheck-services-card hidden" id="netcheckServicesCard">
             <div class="netcheck-groups" id="netcheckGroups"></div>
           </section>
+
+          <div class="netcheck-footer-meta hidden" id="netcheckFooterMeta">
+            <svg class="netcheck-clock-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/>
+              <path d="M8 4.8V8l2.2 1.4"/>
+            </svg>
+            <span class="netcheck-footer-text" id="netcheckFooterText"></span>
+          </div>
 
           <p id="netcheckStatus" class="manager-notice netcheck-status-line" role="status"></p>
         </div>

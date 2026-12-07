@@ -562,7 +562,9 @@ const setupMessages = {
     "DNS failed": "DNS-Fehler",
     "Blocked (403)": "Blockiert (403)",
     "Rate limited (403)": "Limitiert (403)",
-    "IP banned (403)": "IP gesperrt (403)"
+    "IP banned (403)": "IP gesperrt (403)",
+    "Last check": "Letzte Prüfung",
+    "Last speed test": "Letzter Speedtest"
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -1126,7 +1128,9 @@ const setupMessages = {
     "DNS failed": "Error DNS",
     "Blocked (403)": "Bloqueado (403)",
     "Rate limited (403)": "Limitado (403)",
-    "IP banned (403)": "IP bloqueada (403)"
+    "IP banned (403)": "IP bloqueada (403)",
+    "Last check": "Última prueba",
+    "Last speed test": "Última velocidad"
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -1690,7 +1694,9 @@ const setupMessages = {
     "DNS failed": "Échec DNS",
     "Blocked (403)": "Bloqué (403)",
     "Rate limited (403)": "Limité (403)",
-    "IP banned (403)": "IP bannie (403)"
+    "IP banned (403)": "IP bannie (403)",
+    "Last check": "Dernier test",
+    "Last speed test": "Dernier débit"
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -2254,7 +2260,9 @@ const setupMessages = {
     "DNS failed": "DNS 解決不可",
     "Blocked (403)": "ブロック (403)",
     "Rate limited (403)": "制限中 (403)",
-    "IP banned (403)": "IP 制限 (403)"
+    "IP banned (403)": "IP 制限 (403)",
+    "Last check": "前回診断",
+    "Last speed test": "前回測速"
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -2818,7 +2826,9 @@ const setupMessages = {
     "DNS failed": "DNS 실패",
     "Blocked (403)": "차단됨 (403)",
     "Rate limited (403)": "요청 제한 (403)",
-    "IP banned (403)": "IP 차단 (403)"
+    "IP banned (403)": "IP 차단 (403)",
+    "Last check": "최근 진단",
+    "Last speed test": "최근 속도 측정"
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -3382,7 +3392,9 @@ const setupMessages = {
     "DNS failed": "Falha DNS",
     "Blocked (403)": "Bloqueado (403)",
     "Rate limited (403)": "Limitado (403)",
-    "IP banned (403)": "IP banido (403)"
+    "IP banned (403)": "IP banido (403)",
+    "Last check": "Último teste",
+    "Last speed test": "Última velocidade"
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -3946,7 +3958,9 @@ const setupMessages = {
     "DNS failed": "Ошибка DNS",
     "Blocked (403)": "Заблокировано (403)",
     "Rate limited (403)": "Лимит (403)",
-    "IP banned (403)": "IP заблокирован (403)"
+    "IP banned (403)": "IP заблокирован (403)",
+    "Last check": "Проверка",
+    "Last speed test": "Замер скорости"
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -4510,7 +4524,9 @@ const setupMessages = {
     "DNS failed": "DNS hatası",
     "Blocked (403)": "Engellendi (403)",
     "Rate limited (403)": "Hız sınırı (403)",
-    "IP banned (403)": "IP yasaklı (403)"
+    "IP banned (403)": "IP yasaklı (403)",
+    "Last check": "Son test",
+    "Last speed test": "Son hız testi"
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -5074,7 +5090,9 @@ const setupMessages = {
     "DNS failed": "Lỗi DNS",
     "Blocked (403)": "Bị chặn (403)",
     "Rate limited (403)": "Giới hạn (403)",
-    "IP banned (403)": "IP bị cấm (403)"
+    "IP banned (403)": "IP bị cấm (403)",
+    "Last check": "Kiểm tra lúc",
+    "Last speed test": "Đo tốc độ lúc"
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -5638,7 +5656,9 @@ const setupMessages = {
     "DNS failed": "無法解析",
     "Blocked (403)": "已攔截 (403)",
     "Rate limited (403)": "頻率受限 (403)",
-    "IP banned (403)": "IP 封鎖 (403)"
+    "IP banned (403)": "IP 封鎖 (403)",
+    "Last check": "上次檢測",
+    "Last speed test": "上次測速"
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -6202,7 +6222,9 @@ const setupMessages = {
     "DNS failed": "Errore DNS",
     "Blocked (403)": "Bloccato (403)",
     "Rate limited (403)": "Limitato (403)",
-    "IP banned (403)": "IP bloccato (403)"
+    "IP banned (403)": "IP bloccato (403)",
+    "Last check": "Ultima verifica",
+    "Last speed test": "Ultimo speed test"
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -6766,7 +6788,9 @@ const setupMessages = {
     "DNS failed": "فشل DNS",
     "Blocked (403)": "محجوب (403)",
     "Rate limited (403)": "مقيد (403)",
-    "IP banned (403)": "IP محظور (403)"
+    "IP banned (403)": "IP محظور (403)",
+    "Last check": "آخر فحص",
+    "Last speed test": "آخر اختبار سرعة"
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -7330,7 +7354,9 @@ const setupMessages = {
     "DNS failed": "DNS gagal",
     "Blocked (403)": "Diblokir (403)",
     "Rate limited (403)": "Dibatasi (403)",
-    "IP banned (403)": "IP diblokir (403)"
+    "IP banned (403)": "IP diblokir (403)",
+    "Last check": "Cek terakhir",
+    "Last speed test": "Tes kecepatan"
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -7894,7 +7920,9 @@ const setupMessages = {
     "DNS failed": "Błąd DNS",
     "Blocked (403)": "Zablokowano (403)",
     "Rate limited (403)": "Limit (403)",
-    "IP banned (403)": "IP zablokowane (403)"
+    "IP banned (403)": "IP zablokowane (403)",
+    "Last check": "Ostatni test",
+    "Last speed test": "Ostatni pomiar"
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -8458,7 +8486,9 @@ const setupMessages = {
     "DNS failed": "Chyba DNS",
     "Blocked (403)": "Blokováno (403)",
     "Rate limited (403)": "Omezeno (403)",
-    "IP banned (403)": "IP zablokována (403)"
+    "IP banned (403)": "IP zablokována (403)",
+    "Last check": "Poslední test",
+    "Last speed test": "Poslední rychlost"
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -9022,7 +9052,9 @@ const setupMessages = {
     "DNS failed": "DNS-hiba",
     "Blocked (403)": "Blokkolva (403)",
     "Rate limited (403)": "Korlátozva (403)",
-    "IP banned (403)": "IP kitiltva (403)"
+    "IP banned (403)": "IP kitiltva (403)",
+    "Last check": "Utolsó teszt",
+    "Last speed test": "Utolsó sebességteszt"
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -9586,6 +9618,8 @@ const setupMessages = {
     "DNS failed": "DNS грешка",
     "Blocked (403)": "Блокирано (403)",
     "Rate limited (403)": "Ограничено (403)",
-    "IP banned (403)": "IP блокиран (403)"
+    "IP banned (403)": "IP блокиран (403)",
+    "Last check": "Последна проверка",
+    "Last speed test": "Последна скорост"
   }
 };
