@@ -1206,6 +1206,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "麥克風已被封鎖。請在「{1}」中允許。",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "您已達到{1}，將在 {2} 後刷新。如果使用支援的付費方案，您可以暫時使用 AI 額度或升級至更高層級。",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "您已達到每週限額，五小時限額目前不適用。您的每週限額將在 {1} 後完全刷新。",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "您已達到{1}，將在 {2} 後刷新。",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "valueMaps": {
@@ -5842,7 +5874,10 @@
     "Having trouble? Let us know": "遇到問題？請告訴我們",
     "Failed to load media": "媒體載入失敗",
     "Environment paused. Click to resume it and load the video.": "環境已暫停。點擊以恢復並載入影片。",
-    "Choose which agents to show in your sidebar.": "選擇要在側邊欄中顯示的代理程式。"
+    "Choose which agents to show in your sidebar.": "選擇要在側邊欄中顯示的代理程式。",
+    "your Google AI Studio key": "你的 Google AI Studio 金鑰",
+    "Changes take effect after relaunching Antigravity.": "變更將在重新啟動 Antigravity 後生效。",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "設定代理程式在瀏覽器中造訪或直接讀取網站時的允許、詢問或封鎖規則（與「常規 → 權限」共用同一清單）。瀏覽器子代理程式需要 Google Chrome。"
   },
   "inlineMessages": [
     {
@@ -6373,6 +6408,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "新增{1}，即可在此電腦上依 API 計價使用 Gemini 模型進行對話。",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "由 Gemini Live 提供 · 你稍後可以在{1}中變更此項目。",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }

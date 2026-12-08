@@ -4478,7 +4478,10 @@
     "Having trouble? Let us know": "Mengalami masalah? Beri tahu kami",
     "Failed to load media": "Gagal memuat media",
     "Environment paused. Click to resume it and load the video.": "Lingkungan dijeda. Klik untuk melanjutkannya dan memuat video.",
-    "Choose which agents to show in your sidebar.": "Pilih agen mana yang akan ditampilkan di bilah sisi Anda."
+    "Choose which agents to show in your sidebar.": "Pilih agen mana yang akan ditampilkan di bilah sisi Anda.",
+    "your Google AI Studio key": "kunci Google AI Studio Anda",
+    "Changes take effect after relaunching Antigravity.": "Perubahan akan berlaku setelah Antigravity dimulai ulang.",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Izinkan, tanyakan, atau blokir situs web yang dapat dikunjungi agen di browser atau dibaca langsung (daftar yang sama dengan Umum → Izin). Subagen browser memerlukan Google Chrome."
   },
   "patterns": [
     {
@@ -5636,6 +5639,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "Mikrofon diblokir. Izinkan di {1}.",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "Anda telah mencapai {1}, kuota akan diperbarui dalam {2}. Jika menggunakan paket berbayar yang didukung, Anda dapat menggunakan kredit AI untuk sementara atau meningkatkan ke tingkat yang lebih tinggi.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "Anda telah mencapai batas mingguan, sehingga batas 5 jam saat ini tidak berlaku. Batas mingguan Anda akan kembali penuh dalam {1}.",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "Anda telah mencapai {1}, kuota akan diperbarui dalam {2}.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "menu": {
@@ -6396,6 +6431,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "Tambahkan {1} untuk menggunakan model Gemini dengan tarif API pada obrolan di komputer ini.",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "Didukung oleh Gemini Live · Anda dapat mengubahnya nanti di {1}.",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }

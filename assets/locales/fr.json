@@ -4510,7 +4510,10 @@
     "Having trouble? Let us know": "Un problème ? Faites-le-nous savoir",
     "Failed to load media": "Échec du chargement du média",
     "Environment paused. Click to resume it and load the video.": "Environnement en pause. Cliquez pour le reprendre et charger la vidéo.",
-    "Choose which agents to show in your sidebar.": "Choisissez les agents à afficher dans votre barre latérale."
+    "Choose which agents to show in your sidebar.": "Choisissez les agents à afficher dans votre barre latérale.",
+    "your Google AI Studio key": "votre clé Google AI Studio",
+    "Changes take effect after relaunching Antigravity.": "Les modifications prennent effet après avoir relancé Antigravity.",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Autorisez, soumettez à confirmation ou bloquez les sites web que l’agent peut consulter dans le navigateur ou lire directement (même liste que dans Général → Autorisations). Le sous-agent du navigateur nécessite Google Chrome."
   },
   "patterns": [
     {
@@ -5757,6 +5760,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "Microphone bloqué. Autorisez-le dans {1}.",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "Vous avez atteint votre {1} ; elle sera renouvelée dans {2}. Avec un forfait payant compatible, vous pouvez utiliser des crédits IA entre-temps ou passer à une offre supérieure.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "Vous avez atteint votre limite hebdomadaire ; la limite de 5 heures ne s’applique pas actuellement. Votre limite hebdomadaire sera entièrement renouvelée dans {1}.",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "Vous avez atteint votre {1} ; elle sera renouvelée dans {2}.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "menu": {
@@ -6537,6 +6572,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "Ajoutez {1} pour utiliser les modèles Gemini aux tarifs de l’API dans les discussions sur cet ordinateur.",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "Propulsé par Gemini Live · Vous pouvez modifier ce choix plus tard dans les {1}.",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }

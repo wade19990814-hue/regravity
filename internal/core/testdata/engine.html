@@ -135,6 +135,14 @@
   <div role="status" id="snoozed-toast">Snoozed "Fix tests"</div>
   <div role="tooltip" id="push-commits-tip">Push 2 commits to origin/main</div>
   <button id="steps-progress" aria-label="2 of 5 steps done"></button>
+  <div data-testid="api-keys-section">
+    <div id="api-key-subtitle" class="text-sm text-muted-foreground leading-relaxed">Add <span><a id="ai-studio-link" href="https://aistudio.google.com/apikey">your Google AI Studio key</a></span> to use Gemini models at API pricing for chats on this computer.</div>
+  </div>
+  <div id="voice-picker-subtitle" class="mt-1 text-sm text-muted-foreground">Powered by Gemini Live · You can change this in <button type="button" id="voice-settings-link" data-testid="voice-picker-settings-link">Settings</button> later.</div>
+  <div style="display:flex;flex-direction:column">
+    <span id="quota-hit-weekly">You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.</span>
+    <span id="quota-hit-5h-inactive">You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour.</span>
+  </div>
   <button id="banked-reset-action">Use banked reset (2 left)</button>
   <button id="context-indicator" data-testid="context-usage-indicator" aria-label="Context window 42% full"></button>
   <button type="button" data-decision-row="true" data-testid="inline-permission-scope-2">
@@ -169,6 +177,8 @@
     const deliverySettings = byId('delivery-settings');
     const permRuleStrong = byId('perm-rule-option').querySelector('strong');
     const permDownloadStrong = byId('perm-download-option').querySelector('strong');
+    const aiStudioLink = byId('ai-studio-link');
+    const voiceSettingsLink = byId('voice-settings-link');
     byId('queue-send').append('Queue Message', ' ', 'Enter');
     byId('queue-alternate').append('Send Immediately', ' (', 'Alt+Enter', ')');
     let settingsClicks = 0;
@@ -224,6 +234,10 @@
         'computer-use-heading': '电脑操作', 'computer-preview-detail': '实时预览不可用 · not installed',
         'prepaid-empty-title': '组织预付 AI 点数已用完', 'five-hour-limit-title': '已达到 5 小时用量上限',
         'snoozed-toast': '已延后「Fix tests」', 'push-commits-tip': '将 2 个提交推送到 origin/main',
+        'api-key-subtitle': '添加你的 Google AI Studio 密钥，即可在此电脑上按 API 计费使用 Gemini 模型进行对话。',
+        'voice-picker-subtitle': '由 Gemini Live 提供 · 你可以稍后在设置中更改此项。',
+        'quota-hit-weekly': '您已达到每周限额，将在 2 天, 1 小时 后刷新。如果使用受支持的付费套餐，您可以暂时使用 AI 点数或升级到更高层级。',
+        'quota-hit-5h-inactive': '您已达到每周限额，五小时限额当前不适用。您的每周限额将在 2 天, 1 小时 后完全刷新。',
         'perm-rule-option': '是，在此对话中保存“npm test”的规则',
         'perm-download-option': '是，始终允许下载来源：example.com'
       })) check(id, text(id), expected);
@@ -268,6 +282,8 @@
       check('steps progress label', byId('steps-progress').getAttribute('aria-label'), '已完成 2/5 步');
       check('permission rule strong node retained', byId('perm-rule-option').querySelector('strong') === permRuleStrong, true);
       check('permission download strong node retained', byId('perm-download-option').querySelector('strong') === permDownloadStrong, true);
+      check('ai studio link node retained', byId('api-key-subtitle').querySelector('a') === aiStudioLink, true);
+      check('voice settings link node retained', byId('voice-picker-subtitle').querySelector('button') === voiceSettingsLink, true);
       deliverySettings.click();
       check('delivery settings handler retained', settingsClicks, 1);
 

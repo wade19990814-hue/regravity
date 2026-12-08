@@ -4422,7 +4422,10 @@
     "Having trouble? Let us know": "문제가 있나요? 알려주세요",
     "Failed to load media": "미디어를 불러오지 못했습니다",
     "Environment paused. Click to resume it and load the video.": "환경이 일시 중지되었습니다. 클릭하여 재개하고 동영상을 불러오세요.",
-    "Choose which agents to show in your sidebar.": "사이드바에 표시할 에이전트를 선택하세요."
+    "Choose which agents to show in your sidebar.": "사이드바에 표시할 에이전트를 선택하세요.",
+    "your Google AI Studio key": "Google AI Studio 키",
+    "Changes take effect after relaunching Antigravity.": "변경 사항은 Antigravity를 다시 시작한 후 적용됩니다.",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "에이전트가 브라우저에서 방문하거나 직접 읽을 수 있는 웹사이트를 허용, 확인 또는 차단합니다(일반 → 권한과 동일한 목록). 브라우저 하위 에이전트를 사용하려면 Google Chrome이 필요합니다."
   },
   "patterns": [
     {
@@ -5580,6 +5583,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "마이크가 차단되었습니다. {1}에서 허용하세요.",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "{1}에 도달했습니다. {2} 후 새로고침됩니다. 지원되는 유료 요금제를 사용 중인 경우 그동안 AI 크레딧을 사용하거나 상위 등급으로 업그레이드할 수 있습니다.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "주간 한도에 도달하여 현재 5시간 한도는 적용되지 않습니다. 주간 한도는 {1} 후 완전히 새로고침됩니다.",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "{1}에 도달했습니다. {2} 후 새로고침됩니다.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "menu": {
@@ -6340,6 +6375,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "이 컴퓨터의 채팅에서 API 요금으로 Gemini 모델을 사용하려면 {1}를 추가하세요.",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "Gemini Live 기반 · 나중에 {1}에서 변경할 수 있습니다.",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }

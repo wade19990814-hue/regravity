@@ -4445,7 +4445,10 @@
     "Having trouble? Let us know": "هل تواجه مشكلة؟ أخبرنا بذلك",
     "Failed to load media": "فشل تحميل الوسائط",
     "Environment paused. Click to resume it and load the video.": "تم إيقاف البيئة مؤقتًا. انقر للاستئناف وتحميل الفيديو.",
-    "Choose which agents to show in your sidebar.": "اختر الوكلاء الذين تريد إظهارهم في الشريط الجانبي."
+    "Choose which agents to show in your sidebar.": "اختر الوكلاء الذين تريد إظهارهم في الشريط الجانبي.",
+    "your Google AI Studio key": "مفتاح Google AI Studio الخاص بك",
+    "Changes take effect after relaunching Antigravity.": "تسري التغييرات بعد إعادة تشغيل Antigravity.",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "اسمح بمواقع الويب التي يمكن للوكيل زيارتها في المتصفح أو قراءتها مباشرةً أو اطلب السؤال عنها أو احظرها (القائمة نفسها في عام ← الأذونات). يتطلب الوكيل الفرعي للمتصفح Google Chrome."
   },
   "patterns": [
     {
@@ -5706,6 +5709,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "تم حظر الميكروفون. اسمح به في {1}.",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "لقد وصلت إلى {1} الخاص بك؛ ستتم إعادة ضبطه خلال {2}. إذا كنت مشتركًا في خطة مدفوعة مدعومة، يمكنك استخدام أرصدة الذكاء الاصطناعي في هذه الأثناء أو الترقية إلى فئة أعلى.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "لقد وصلت إلى الحد الأسبوعي الخاص بك، ولا ينطبق حد 5 ساعات حاليًا. ستتم إعادة ضبط الحد الأسبوعي بالكامل خلال {1}.",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "لقد وصلت إلى {1} الخاص بك؛ ستتم إعادة ضبطه خلال {2}.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "menu": {
@@ -6526,6 +6561,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "أضف {1} لاستخدام نماذج Gemini بأسعار API في الدردشات على هذا الحاسوب.",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "يعمل بتقنية Gemini Live · يمكنك تغيير هذا في {1} لاحقًا.",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }

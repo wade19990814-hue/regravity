@@ -4454,7 +4454,10 @@
     "Having trouble? Let us know": "Имате проблем? Уведомете ни",
     "Failed to load media": "Неуспешно зареждане на мултимедията",
     "Environment paused. Click to resume it and load the video.": "Средата е на пауза. Щракнете, за да я възобновите и да заредите видеоклипа.",
-    "Choose which agents to show in your sidebar.": "Изберете кои агенти да се показват в страничната ви лента."
+    "Choose which agents to show in your sidebar.": "Изберете кои агенти да се показват в страничната ви лента.",
+    "your Google AI Studio key": "своя ключ от Google AI Studio",
+    "Changes take effect after relaunching Antigravity.": "Промените влизат в сила след рестартиране на Antigravity.",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Разрешавайте, изисквайте потвърждение или блокирайте уебсайтовете, които агентът може да посещава в браузъра или да чете директно (същият списък като в „Общи → Разрешения“). Подагентът на браузъра изисква Google Chrome."
   },
   "patterns": [
     {
@@ -5720,6 +5723,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "Достъпът до микрофона е блокиран. Разрешете го в {1}.",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "Достигнахте {1}, той ще се поднови след {2}. Ако сте на поддържан платен план, междувременно можете да използвате AI кредити или да преминете към по-висок план.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "Достигнахте седмичния си лимит, така че петчасовият лимит в момента не се прилага. Седмичният ви лимит ще се поднови изцяло след {1}.",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "Достигнахте {1}, той ще се поднови след {2}.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "menu": {
@@ -6500,6 +6535,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "Добавете {1}, за да използвате моделите Gemini по API тарифи за чатове на този компютър.",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "Задвижван от Gemini Live · Можете да промените това в {1} по-късно.",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }

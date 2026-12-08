@@ -1206,6 +1206,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "Mikrofon engellendi. {1} bölümünden izin verin.",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "{1} limitinize ulaştınız; limit {2} sonra yenilenecek. Desteklenen ücretli bir plandaysanız bu arada yapay zekâ kredisi kullanabilir veya daha üst bir plana geçebilirsiniz.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "Haftalık limitinize ulaştınız; 5 saatlik limit şu anda geçerli değil. Haftalık limitiniz {1} sonra tamamen yenilenecek.",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "{1} limitinize ulaştınız; limit {2} sonra yenilenecek.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "valueMaps": {
@@ -5842,7 +5874,10 @@
     "Having trouble? Let us know": "Sorun mu yaşıyorsunuz? Bize bildirin",
     "Failed to load media": "Medya yüklenemedi",
     "Environment paused. Click to resume it and load the video.": "Ortam duraklatıldı. Devam ettirmek ve videoyu yüklemek için tıklayın.",
-    "Choose which agents to show in your sidebar.": "Kenar çubuğunuzda hangi ajanların gösterileceğini seçin."
+    "Choose which agents to show in your sidebar.": "Kenar çubuğunuzda hangi ajanların gösterileceğini seçin.",
+    "your Google AI Studio key": "Google AI Studio anahtarınızı",
+    "Changes take effect after relaunching Antigravity.": "Değişiklikler Antigravity yeniden başlatıldıktan sonra geçerli olur.",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Ajanın tarayıcıda ziyaret edebileceği veya doğrudan okuyabileceği web sitelerine izin verin, sorulmasını isteyin veya bunları engelleyin (Genel → İzinler ile aynı liste). Tarayıcı alt ajanı için Google Chrome gerekir."
   },
   "inlineMessages": [
     {
@@ -6373,6 +6408,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "Bu bilgisayardaki sohbetlerde Gemini modellerini API fiyatlandırmasıyla kullanmak için {1} ekleyin.",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "Gemini Live tarafından desteklenir · Bunu daha sonra {1} bölümünden değiştirebilirsiniz.",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }

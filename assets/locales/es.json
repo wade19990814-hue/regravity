@@ -4472,7 +4472,10 @@
     "Having trouble? Let us know": "¿Tienes problemas? Avísanos",
     "Failed to load media": "Error al cargar el contenido multimedia",
     "Environment paused. Click to resume it and load the video.": "Entorno en pausa. Haz clic para reanudarlo y cargar el vídeo.",
-    "Choose which agents to show in your sidebar.": "Elige qué agentes mostrar en tu barra lateral."
+    "Choose which agents to show in your sidebar.": "Elige qué agentes mostrar en tu barra lateral.",
+    "your Google AI Studio key": "tu clave de Google AI Studio",
+    "Changes take effect after relaunching Antigravity.": "Los cambios surtirán efecto tras reiniciar Antigravity.",
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Permite, pregunta o bloquea los sitios web que el agente puede visitar en el navegador o leer directamente (la misma lista que en General → Permisos). El subagente de navegador requiere Google Chrome."
   },
   "patterns": [
     {
@@ -5719,6 +5722,38 @@
       "pattern": "^Microphone blocked\\. Allow in (.+)\\.$",
       "template": "Micrófono bloqueado. Permítelo en {1}.",
       "sample": "Microphone blocked. Allow in System Settings."
+    },
+    {
+      "id": "quotaHitWithCredits",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it refreshes in (.+)\\. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier\\.$",
+      "flags": "i",
+      "template": "Has alcanzado tu {1}; se renovará en {2}. Si tienes un plan de pago compatible, puedes usar créditos de IA mientras tanto o cambiar a un plan superior.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, it refreshes in 2 days, 1 hour. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier."
+    },
+    {
+      "id": "quotaWeeklyHitFiveHourInactive",
+      "pattern": "^You have hit your weekly limit, the 5-hour limit does not currently apply\\. Your weekly limit will fully refresh in (.+)\\.$",
+      "flags": "i",
+      "template": "Has alcanzado tu límite semanal; el límite de 5 horas no se aplica en este momento. Tu límite semanal se renovará por completo en {1}.",
+      "replace": {
+        "1": "timeParts"
+      },
+      "sample": "You have hit your weekly limit, the 5-hour limit does not currently apply. Your weekly limit will fully refresh in 2 days, 1 hour."
+    },
+    {
+      "id": "quotaHitSimple",
+      "pattern": "^You have hit your (weekly limit|5-hour limit), it (?:will fully refresh|refreshes) in (.+)\\.$",
+      "flags": "i",
+      "template": "Has alcanzado tu {1}; se renovará en {2}.",
+      "replace": {
+        "1": "limitType",
+        "2": "timeParts"
+      },
+      "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
     }
   ],
   "menu": {
@@ -6499,6 +6534,30 @@
       "slots": [
         {
           "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "apiKeySubtitle",
+      "selector": "[data-testid=\"api-keys-section\"] div.text-sm.text-muted-foreground:has(>span>a[href=\"https://aistudio.google.com/apikey\"])",
+      "source": "Add {1} to use Gemini models at API pricing for chats on this computer.",
+      "template": "Añade {1} para usar modelos de Gemini con precios de API en los chats de este equipo.",
+      "slots": [
+        {
+          "selector": "span:has(>a[href=\"https://aistudio.google.com/apikey\"])",
+          "text": "your Google AI Studio key"
+        }
+      ]
+    },
+    {
+      "id": "voicePickerSubtitle",
+      "selector": "div.text-sm.text-muted-foreground:has(>button[data-testid=\"voice-picker-settings-link\"])",
+      "source": "Powered by Gemini Live · You can change this in {1} later.",
+      "template": "Con tecnología de Gemini Live · Puedes cambiarlo más adelante en {1}.",
+      "slots": [
+        {
+          "selector": "button[data-testid=\"voice-picker-settings-link\"]",
+          "text": "Settings"
         }
       ]
     }
