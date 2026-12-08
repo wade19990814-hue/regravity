@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Pobierz wydanie stabilne dla Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Wydania na GitHubie"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="Przetestowano z Antigravity 2.38.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="Przetestowano z Antigravity 2.39.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licencja MIT"></a>
   </p>
   <p>
@@ -72,9 +72,9 @@ Przełączenie opcji **Przywracanie kontekstu po kompresji** w Regravity działa
 ### Dostawcy i modele
 
 > [!IMPORTANT]
-> Przełączanie kont Google i integracja zewnętrznych modeli wymagają zweryfikowanej kompilacji Antigravity (obecnie **2.38.0** dla Windows x64). Po nowej aktualizacji Antigravity te dwie funkcje mogą być tymczasowo niedostępne do czasu wydania pasującej wersji Regravity (tłumaczenia i pozostałe ulepszenia zwykle działają bez zmian). Jeśli z nich korzystasz, wstrzymaj się z aktualizacją Antigravity, dopóki Regravity nie obsłuży nowej wersji.
+> Przełączanie kont Google i integracja zewnętrznych modeli wymagają zweryfikowanej kompilacji Antigravity (obecnie **2.39.0** dla Windows x64). Po nowej aktualizacji Antigravity te dwie funkcje mogą być tymczasowo niedostępne do czasu wydania pasującej wersji Regravity (tłumaczenia i pozostałe ulepszenia zwykle działają bez zmian). Jeśli z nich korzystasz, wstrzymaj się z aktualizacją Antigravity, dopóki Regravity nie obsłuży nowej wersji.
 
-Otwórz **Konta Google** lub **Dostawcy i modele** na lewym pasku bocznym i włącz tę funkcję dla Antigravity 2.38.0 w systemie Windows x64:
+Otwórz **Konta Google** lub **Dostawcy i modele** na lewym pasku bocznym i włącz tę funkcję dla Antigravity 2.39.0 w systemie Windows x64:
 
 - **Konta Google i subskrypcja ChatGPT** — Zaloguj się do Google w Antigravity i wybierz **Zapisz bieżące konto** w Regravity. Aby dodać kolejne konto Google, wybierz **Dodaj konto Google**, aby zapisać bieżące konto i uruchomić Antigravity ponownie na ekranie logowania, a następnie zaloguj się — Regravity automatycznie zapisze nowe konto. Zapisane konta pokazują plakietki poziomu subskrypcji (`FREE`, `PRO`, `ULTRA`) oraz pozostałe limity dla poszczególnych grup modeli wraz z czasem odnowienia, dzięki czemu można sprawdzić dostępność przed kliknięciem **Przełącz i uruchom ponownie**. W przypadku ChatGPT zaloguj się w domyślnej przeglądarce lub skopiuj link do innej przeglądarki na tym komputerze; wszystkie konta Google współdzielą lokalne projekty i historię rozmów. Wybierz modele ChatGPT w **Modele** i zastosuj raz, aby przełączać je na czacie. Przy dostępie do Orchestratora na koncie Google możesz włączyć wykonawcę GPT (planowanie w Neon, wykonanie w GPT).
 - **Własne usługi zgodne z OpenAI** — W **Dostawcy → Usługi niestandardowe** podaj nazwę i bazowy URL API, a klucz API dodaj tylko wtedy, gdy usługa wymaga uwierzytelniania (można zostawić puste dla usług bez uwierzytelniania), wybierając **Chat Completions** (domyślnie) lub **Responses** (lokalne bramy jak Magpie obsługują np. `http://127.0.0.1:3425/v1`). Pobierz listę lub dodaj ID modelu; w sekcji **Ustawienia modelu** możesz przetestować tekst/narzędzia i ustawić okno kontekstu (domyślnie 8 192 tokeny). Przy dostępie do Orchestratora możesz też osobno włączyć modele z usług niestandardowych jako wykonawców i sprawdzić okno kontekstu w **Ustawienia modelu**.

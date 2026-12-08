@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub リリース一覧"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="Antigravity App 2.38.0 動作確認済み">
+    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="Antigravity App 2.39.0 動作確認済み">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT ライセンス"></a>
   </p>
   <p>
@@ -122,9 +122,9 @@
 ### プロバイダーとモデル
 
 > [!IMPORTANT]
-> **Google アカウントの切り替え** と **外部モデル連携** は検証済みの Antigravity ビルド（現在は Windows x64 版 **2.38.0**）を必要とします。Antigravity の新バージョンがリリースされた後、対応する Regravity のアップデートが公開されるまで、これら 2 つの機能は一時的に利用できなくなる場合があります（翻訳やその他の拡張機能は通常影響を受けません）。これらの機能に依存している場合は、Regravity が新バージョンに対応するまで Antigravity の更新を控えてください。
+> **Google アカウントの切り替え** と **外部モデル連携** は検証済みの Antigravity ビルド（現在は Windows x64 版 **2.39.0**）を必要とします。Antigravity の新バージョンがリリースされた後、対応する Regravity のアップデートが公開されるまで、これら 2 つの機能は一時的に利用できなくなる場合があります（翻訳やその他の拡張機能は通常影響を受けません）。これらの機能に依存している場合は、Regravity が新バージョンに対応するまで Antigravity の更新を控えてください。
 
-左サイドバーから **Google アカウント**（`Google 账号`）または **プロバイダーとモデル**（`供应商和模型`）を開き、Windows x64 版 Antigravity 2.38.0 向けに有効化します：
+左サイドバーから **Google アカウント**（`Google 账号`）または **プロバイダーとモデル**（`供应商和模型`）を開き、Windows x64 版 Antigravity 2.39.0 向けに有効化します：
 
 - **Google アカウントと ChatGPT サブスクリプション** — Antigravity で Google にログインし、Regravity の **現在のアカウントを保存** を選びます。別の Google アカウントを追加するには **Google アカウントを追加** を選んで現在のアカウントを退避し、Antigravity をログイン画面へ再起動してからログインします。新しいアカウントは Regravity が自動で保存します。保存済みアカウントにはサブスクリプションプランのバッジ（`FREE`、`PRO`、`ULTRA`）とモデルグループごとの残り利用枠・リセット時刻が表示されるため、**切り替えて再起動** をクリックする前に残量を確認できます。ChatGPT は既定のブラウザーでログインするか、リンクをコピーして別ブラウザーで認証できます。すべての Google アカウントでローカルのプロジェクトと会話履歴を共有します。**モデル** で ChatGPT モデルを選択して一度適用するとチャット内で切り替え可能。Orchestrator 権限がある Google アカウントでは、適用前に Orchestrator 実行オプションを有効にして Neon で計画・GPT で実行できます。
 - **カスタム OpenAI 互換サービス** — **プロバイダー → カスタムサービス** で名前と API ベース URL を入力し、認証が必要なサービスのみ API キーを入力します（認証不要のサービスは空欄で可）。**Chat Completions**（既定）または **Responses** を選択（Magpie などのローカルゲートウェイは `http://127.0.0.1:3425/v1` のようなループバック URL を使用可能）。**モデル** で一覧取得またはモデル ID を手動追加して複数選択し、**選択済みモデルをテスト** でチャットとツール呼び出しを一括テストして適用できます。**モデル設定** で表示名の編集、単体テスト、コンテキスト長の上書き（空欄時はサービス報告値、未指定時は 8,192 トークン）が行えます。カスタムサービスのモデルも Orchestrator の実行役に使う場合は、適用前に **カスタムサービスのモデルを Orchestrator の実行役として使用する** を有効にし、**モデル設定** でコンテキスト長を確認してください（Google アカウントに Orchestrator 権限が必要）。

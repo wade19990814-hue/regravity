@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Stáhnout stabilní verzi pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Vydání na GitHubu"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="Ověřeno s Antigravity 2.38.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="Ověřeno s Antigravity 2.39.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licence MIT"></a>
   </p>
   <p>
@@ -72,9 +72,9 @@ Přepnutí volby **Obnovení kontextu po komprimaci** v Regravity se projeví ok
 ### Poskytovatelé a modely
 
 > [!IMPORTANT]
-> Přepínání účtů Google a integrace externích modelů vyžadují ověřené sestavení Antigravity (aktuálně **2.38.0** pro Windows x64). Po nové aktualizaci Antigravity mohou být tyto dvě funkce dočasně nedostupné, dokud nevyjde odpovídající vydání Regravity (překlady a další vylepšení obvykle zůstávají funkční). Pokud na nich závisíte, odložte aktualizaci Antigravity, dokud Regravity novou verzi nepodpoří.
+> Přepínání účtů Google a integrace externích modelů vyžadují ověřené sestavení Antigravity (aktuálně **2.39.0** pro Windows x64). Po nové aktualizaci Antigravity mohou být tyto dvě funkce dočasně nedostupné, dokud nevyjde odpovídající vydání Regravity (překlady a další vylepšení obvykle zůstávají funkční). Pokud na nich závisíte, odložte aktualizaci Antigravity, dokud Regravity novou verzi nepodpoří.
 
-Otevřete **Účty Google** nebo **Poskytovatelé a modely** v levém postranním panelu a zapněte funkci pro Antigravity 2.38.0 na Windows x64:
+Otevřete **Účty Google** nebo **Poskytovatelé a modely** v levém postranním panelu a zapněte funkci pro Antigravity 2.39.0 na Windows x64:
 
 - **Účty Google a předplatné ChatGPT** — Přihlaste se ke Googlu v Antigravity a v Regravity vyberte **Uložit aktuální účet**. Chcete-li přidat další účet Google, zvolte **Přidat účet Google**, čímž uložíte aktuální účet a restartujete Antigravity na přihlašovací obrazovku, a poté se přihlaste — Regravity nový účet uloží automaticky. Uložené účty zobrazují štítky úrovně předplatného (`FREE`, `PRO`, `ULTRA`) a zbývající kvóty podle skupin modelů včetně časů obnovení, takže si dostupnost můžete zkontrolovat ještě před kliknutím na **Přepnout a restartovat**. U ChatGPT se přihlaste ve výchozím prohlížeči nebo zkopírujte odkaz do jiného prohlížeče v počítači; všechny účty Google sdílejí místní projekty a historii konverzací. V **Modely** vyberte modely ChatGPT a jednou je použijte pro přepínání v chatu. S přístupem k Orchestratoru na účtu Google můžete povolit provádění pomocí GPT (plánování Neon, provádění GPT).
 - **Vlastní služby kompatibilní s OpenAI** — V **Poskytovatelé → Vlastní služby** zadejte název a základní URL API a klíč přidejte jen tehdy, pokud služba vyžaduje ověření (pro služby bez ověření jej lze nechat prázdný), a zvolte **Chat Completions** (výchozí) nebo **Responses** (místní brány jako Magpie podporují např. `http://127.0.0.1:3425/v1`). Načtěte seznam nebo přidejte ID modelu; v **Nastavení modelu** lze otestovat text/nástroje a nastavit kontextové okno (výchozí 8 192 tokenů). S přístupem k Orchestratoru lze před použitím samostatně povolit také modely z vlastních služeb jako vykonavatele a potvrdit kontextové okno v **Nastavení modelu**.

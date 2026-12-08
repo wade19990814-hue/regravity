@@ -115,9 +115,26 @@
     <span id="seasonal-label">Seasonal touches</span>
     <span id="seasonal-desc">Small holiday details through Jan 1</span>
   </div>
-  <button id="holiday-dismiss" type="button" data-testid="holiday-frost-dismiss-button" aria-label="Hide Seasonal Touches"><span id="hide-snow">Hide snow</span></button>
+  <button id="holiday-dismiss" type="button" data-testid="holiday-frost-dismiss-button" aria-label="Hide Seasonal Touches"><span id="hide-snow">hide snow</span></button>
   <div role="tooltip" id="holiday-tooltip">Hide Seasonal Touches</div>
-  <div role="menuitem" id="app-version">Version 2.38.0</div>
+  <div role="menuitem" id="app-version">Version 2.39.0</div>
+  <div data-testid="guided-model-setting" style="display:flex;flex-direction:column">
+    <span id="model-selection-heading">Model Selection</span>
+    <span id="guided-model-label">Guided model selection</span>
+  </div>
+  <div data-testid="agent-emotes-setting" style="display:flex;flex-direction:column">
+    <span id="agent-emotes-label">Agent emotes</span>
+    <span id="agent-emotes-desc">Play hover and status emotes on agent avatars</span>
+  </div>
+  <div style="display:flex;flex-direction:column">
+    <span id="computer-use-heading">Computer Use</span>
+    <span id="computer-preview-detail">Live preview unavailable · not installed</span>
+    <span id="prepaid-empty-title">Organization prepaid AI credits are empty</span>
+    <span id="five-hour-limit-title">5-hour usage limit reached</span>
+  </div>
+  <div role="status" id="snoozed-toast">Snoozed "Fix tests"</div>
+  <div role="tooltip" id="push-commits-tip">Push 2 commits to origin/main</div>
+  <button id="steps-progress" aria-label="2 of 5 steps done"></button>
   <button id="banked-reset-action">Use banked reset (2 left)</button>
   <button id="context-indicator" data-testid="context-usage-indicator" aria-label="Context window 42% full"></button>
   <button type="button" data-decision-row="true" data-testid="inline-permission-scope-2">
@@ -201,7 +218,12 @@
         'file-filter-empty': '没有匹配的文件', 'default-orchestrator': '默认（Gemini Pro）',
         'seasonal-label': '节日装饰', 'seasonal-desc': '1 月 1 日前显示节日小装饰',
         'hide-snow': '隐藏飘雪', 'holiday-tooltip': '隐藏节日装饰',
-        'app-version': '版本 2.38.0', 'banked-reset-action': '使用留存重置（剩余 2 次）',
+        'app-version': '版本 2.39.0', 'banked-reset-action': '使用留存重置（剩余 2 次）',
+        'model-selection-heading': '模型选择', 'guided-model-label': '引导式模型选择',
+        'agent-emotes-label': '智能体表情动作', 'agent-emotes-desc': '在智能体头像上播放悬停和状态表情动作',
+        'computer-use-heading': '电脑操作', 'computer-preview-detail': '实时预览不可用 · not installed',
+        'prepaid-empty-title': '组织预付 AI 点数已用完', 'five-hour-limit-title': '已达到 5 小时用量上限',
+        'snoozed-toast': '已延后「Fix tests」', 'push-commits-tip': '将 2 个提交推送到 origin/main',
         'perm-rule-option': '是，在此对话中保存“npm test”的规则',
         'perm-download-option': '是，始终允许下载来源：example.com'
       })) check(id, text(id), expected);
@@ -243,6 +265,7 @@
       check('delivery settings button retained', byId('delivery-settings') === deliverySettings, true);
       check('holiday dismiss label', byId('holiday-dismiss').getAttribute('aria-label'), '隐藏节日装饰');
       check('context indicator label', byId('context-indicator').getAttribute('aria-label'), '上下文窗口已用 42%');
+      check('steps progress label', byId('steps-progress').getAttribute('aria-label'), '已完成 2/5 步');
       check('permission rule strong node retained', byId('perm-rule-option').querySelector('strong') === permRuleStrong, true);
       check('permission download strong node retained', byId('perm-download-option').querySelector('strong') === permDownloadStrong, true);
       deliverySettings.click();

@@ -19,6 +19,24 @@ const legacyDirs = [
 ];
 const eocdSignature = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
 const executorPattern = /new Set\(([A-Za-z_$][\w$]*)\s*===\s*"orchestrator"\?[^)]+\.executors\)[\s\S]{0,200}?([A-Za-z_$][\w$]*\.has\(([A-Za-z_$][\w$]*)\.modelId\.replace\([A-Za-z_$][\w$]*,""\)\))/g;
+const spdxCommentPattern = /(?<=^|[;}\n])\/\*\n[^*'"`]{0,1200}SPDX-License-Identifier:[^*'"`]{0,200}\n\*\//g;
+
+function compressToFit(source, maxSize) {
+  let payload = Buffer.from(source);
+  for (const memLevel of [6, 7, 5, 8, 9]) {
+    const candidate = zlib.deflateRawSync(payload, { level: 9, memLevel });
+    if (candidate.length <= maxSize) return { payload, compressed: candidate };
+  }
+  const trimmed = source.replace(spdxCommentPattern, '');
+  if (trimmed.length < source.length) {
+    payload = Buffer.from(trimmed);
+    for (const memLevel of [7, 6, 8, 5, 9]) {
+      const candidate = zlib.deflateRawSync(payload, { level: 9, memLevel });
+      if (candidate.length <= maxSize) return { payload, compressed: candidate };
+    }
+  }
+  throw providerError('runtime_start', {detail:'Orchestrator: ZIP entry size'});
+}
 
 function normalizeMode(executor) {
   if (executor === true) return 'chatgpt';
@@ -84,16 +102,11 @@ function addExecutor(image, mode) {
   const entry = findExecutorEntry(image);
   if (entry.source.split(entry.filter).length !== 2) throw providerError('runtime_start', {detail:'Orchestrator: model picker'});
   const prefix = executorPrefix[mode];
-  const updated = Buffer.from(entry.source.replace(
+  const updatedSource = entry.source.replace(
     entry.filter,
     '(' + entry.filter + '||(' + entry.role + '==="executor"&&' + entry.item + '.modelId.startsWith("' + prefix + '")))'
-  ));
-  let compressed;
-  for (const memLevel of [6, 7, 5, 8, 9]) {
-    const candidate = zlib.deflateRawSync(updated, { level: 9, memLevel });
-    if (candidate.length <= entry.size) { compressed = candidate; break; }
-  }
-  if (!compressed) throw providerError('runtime_start', {detail:'Orchestrator: ZIP entry size'});
+  );
+  const { payload: updated, compressed } = compressToFit(updatedSource, entry.size);
   image.fill(0, entry.start + compressed.length, entry.start + entry.size);
   compressed.copy(image, entry.start);
   for (const offset of [entry.local + 14, entry.central + 16]) {

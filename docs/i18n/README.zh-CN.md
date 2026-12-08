@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 发布记录"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.38.0_tested-18181B?style=flat" alt="已验证适配 Antigravity App 2.38.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="已验证适配 Antigravity App 2.39.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT 许可证"></a>
   </p>
   <p>
@@ -77,7 +77,7 @@
 ### 供应商和模型
 
 > [!IMPORTANT]
-> Google 账号切换与外部模型接入需要与已验证的 Antigravity 版本匹配（当前为 Windows x64 **2.38.0**）。若重度依赖这两项功能，建议等 Regravity 适配新版后再升级 Antigravity。
+> Google 账号切换与外部模型接入需要与已验证的 Antigravity 版本匹配（当前为 Windows x64 **2.39.0**）。若重度依赖这两项功能，建议等 Regravity 适配新版后再升级 Antigravity。
 
 - **Google 多账号**：在 Antigravity 登录后，于 **Google 账号** 点击 **保存当前账号**；点 **添加 Google 账号** 可继续添加更多账号（共用本地项目与对话历史），支持查看 `FREE`/`PRO`/`ULTRA` 订阅等级与额度并通过 **切换并重启** 切换。
 - **ChatGPT 与自定义服务**：在 **供应商和模型** 登录 ChatGPT 或添加自定义 OpenAI 兼容服务（支持 **Chat Completions** 与 **Responses**，以及本地回环网关）；勾选模型后可点 **测试所选模型** 批量验证，支持为 ChatGPT 模型开启 **快速模式**，并可按供应商独立开启 Orchestrator 执行。
