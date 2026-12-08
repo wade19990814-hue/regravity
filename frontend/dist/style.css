@@ -265,14 +265,14 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   border-color: var(--switch-track);
 }
 .sidebar-privacy-card:has(#accountPrivacy:checked) {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--ink) 24%, var(--line));
 }
 .sidebar-privacy-card:has(#accountPrivacy:checked) .privacy-icon {
-  color: var(--accent);
+  color: var(--ink);
 }
 .sidebar-privacy-card:has(#accountPrivacy:checked) .sidebar-privacy-label {
-  color: var(--accent-ink);
+  color: var(--ink);
   font-weight: 550;
 }
 .privacy-icon {
@@ -1027,8 +1027,14 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 }
 .model-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .model-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.model-chip:has(input:checked) { color: var(--accent-ink); background: var(--accent-soft); border-color: var(--accent-border); }
-.model-chip:hover { border-color: var(--accent-border); }
+.model-chip:has(input:checked) {
+  color: var(--canvas);
+  background: var(--ink);
+  border-color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+}
+.model-chip:hover { border-color: color-mix(in srgb, var(--ink) 22%, var(--line)); }
 .model-chip:has(input:disabled) { opacity: .6; cursor: default; }
 .chip-mark { display: none; }
 .model-chip:has(input:checked) .chip-mark { display: inline; }
@@ -1949,9 +1955,11 @@ dialog.model-settings { width: min(720px, 94vw); }
   padding: 0 12px;
 }
 .sessions-clean-toggle.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent-ink);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
 }
 
 .sessions-clean-bar {
@@ -2044,8 +2052,8 @@ dialog.model-settings { width: min(720px, 94vw); }
   background: var(--surface-hover);
 }
 .session-item.is-selected {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--ink) 24%, var(--line));
 }
 .session-check {
   margin-top: 3px;
@@ -2222,14 +2230,18 @@ dialog.model-settings { width: min(720px, 94vw); }
   color: var(--ink);
 }
 .session-filter-pill:has(input:checked) {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font-weight: 500;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
 }
 .session-filter-pill input {
   accent-color: var(--accent);
   margin: 0;
+}
+.session-filter-pill:has(input:checked) input {
+  accent-color: var(--canvas);
 }
 .session-thinking, .session-tool-group {
   border-radius: 9px;
