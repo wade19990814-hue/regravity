@@ -541,14 +541,19 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 
 .chip[aria-pressed="false"]:hover:enabled {
   background: var(--surface-hover);
-  border-color: var(--accent-border);
+  border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--canvas);
   font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+}
+
+.chip[aria-pressed="true"] .cov {
+  color: color-mix(in srgb, var(--canvas) 72%, transparent);
 }
 
 .chip[aria-pressed="true"] > span:first-child {
