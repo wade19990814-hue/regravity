@@ -123,7 +123,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     return row;
   }
   function formatQuotaCountdown(resetTime) {
-    if (!resetTime) return '—';
+    if (!resetTime) return '';
     const ms = Date.parse(resetTime) - Date.now();
     if (!Number.isFinite(ms) || ms <= 0) return label('即将重置', 'Resetting soon');
     const totalMin = Math.ceil(ms / 60000);
@@ -140,7 +140,14 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (Number.isNaN(d.getTime())) return '';
     const hh = String(d.getHours()).padStart(2, '0');
     const mm = String(d.getMinutes()).padStart(2, '0');
-    return `${hh}:${mm}`;
+    const now = new Date();
+    const sameDay = d.getFullYear() === now.getFullYear()
+      && d.getMonth() === now.getMonth()
+      && d.getDate() === now.getDate();
+    if (sameDay) return `${hh}:${mm}`;
+    const mo = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${mo}-${day} ${hh}:${mm}`;
   }
   function quotaLevel(pct) {
     if (pct >= 50) return 'ok';
@@ -187,7 +194,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const slot = element('div', 'quota-ring-row');
     slot.append(element('span', 'quota-meter-label', slotLabel));
     if (weeklyExhausted) {
-      slot.append(element('span', 'quota-meter-blocked', label('周额度已用尽', 'Weekly limit reached')));
+      const blocked = element('span', 'quota-meter-blocked', label('受限', 'Limited'));
+      blocked.title = label('周额度已用尽', 'Weekly limit reached');
+      slot.append(
+        buildQuotaRing(0, 'muted'),
+        blocked,
+        element('span', 'quota-meter-reset', ''),
+      );
       return slot;
     }
     const pct = Math.max(0, Math.min(100, Number(win.percentage ?? 0)));
@@ -199,14 +212,14 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     );
     return slot;
   }
-  function buildQuotaColumn(modelName, slots, byId, weekly) {
+  function buildQuotaColumn(modelName, slots, byId) {
     const col = element('div', 'google-quota-col');
     col.append(element('span', 'quota-col-title', modelName));
     const list = element('div', 'quota-ring-stack');
     for (const [id, blocked] of slots) {
       const win = byId.get(id);
       if (!win) continue;
-      list.append(buildQuotaSlot(id.endsWith(':5h') ? '5h' : weekly, win, blocked));
+      list.append(buildQuotaSlot(id.endsWith(':5h') ? '5h' : '7d', win, blocked));
     }
     if (!list.children.length) return null;
     col.append(list);
@@ -288,15 +301,14 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       const windows = Array.isArray(quota?.windows) ? quota.windows : [];
       if (windows.length) {
         const byId = new Map(windows.map(w => [w.id, w]));
-        const weekly = label('每周', 'Weekly');
         const geminiWeekly = byId.get('gemini:weekly');
         const claudeWeekly = byId.get('claude:weekly');
         const geminiWeeklyOut = !!(geminiWeekly && (geminiWeekly.exhausted || geminiWeekly.percentage === 0));
         const claudeWeeklyOut = !!(claudeWeekly && (claudeWeekly.exhausted || claudeWeekly.percentage === 0));
         const cols = [
-          buildQuotaColumn('Gemini', [['gemini:5h', geminiWeeklyOut], ['gemini:weekly', false]], byId, weekly),
-          buildQuotaColumn('Claude', [['claude:5h', claudeWeeklyOut], ['claude:weekly', false]], byId, weekly),
-          buildQuotaColumn('Carbon', [['carbon:weekly', false]], byId, weekly),
+          buildQuotaColumn('Gemini', [['gemini:5h', geminiWeeklyOut], ['gemini:weekly', false]], byId),
+          buildQuotaColumn('Claude', [['claude:5h', claudeWeeklyOut], ['claude:weekly', false]], byId),
+          buildQuotaColumn('Carbon', [['carbon:weekly', false]], byId),
         ].filter(Boolean);
         if (cols.length) {
           const panel = element('div', 'google-card-quotas' + (cols.length === 1 ? ' is-single' : ''));
