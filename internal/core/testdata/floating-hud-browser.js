@@ -132,11 +132,13 @@ async function main() {
 
         await sendCdp('Page.enable');
         await sendCdp('Runtime.enable');
-        for (let i = 0; i < 40; i++) {
-            const ready = await evalJs('typeof window.agHudRender === "function"');
-            if (ready) break;
+        let hudReady = false;
+        for (let i = 0; i < 200; i++) {
+            hudReady = await evalJs('typeof window.agHudRender === "function" && document.getElementById("panel") !== null');
+            if (hudReady) break;
             await new Promise((r) => setTimeout(r, 25));
         }
+        assert.equal(hudReady, true, 'floating HUD page did not finish loading within 5s');
 
         const convoId = '11111111-1111-1111-1111-111111111111';
 
