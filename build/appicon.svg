@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="rg-bg" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#192440"/>
+      <stop offset="55%" stop-color="#101729"/>
+      <stop offset="100%" stop-color="#090E1B"/>
+    </linearGradient>
+    <radialGradient id="rg-ambient" cx="50%" cy="44%" r="58%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.28"/>
+      <stop offset="56%" stop-color="#6366F1" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#090E1B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rg-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#80B8FF" stop-opacity="0.54"/>
+      <stop offset="50%" stop-color="#334155" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#1E293B" stop-opacity="0.76"/>
+    </linearGradient>
+
+    <linearGradient id="rg-arch-fill" x1="35%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#EDF5FF"/>
+      <stop offset="100%" stop-color="#C6DDFF"/>
+    </linearGradient>
+
+    <clipPath id="rg-back-half">
+      <rect x="0" y="0" width="512" height="278"/>
+    </clipPath>
+    <clipPath id="rg-front-half">
+      <rect x="0" y="275" width="512" height="237"/>
+    </clipPath>
+
+    <linearGradient id="rg-front-fade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="50%" stop-color="#000000"/>
+      <stop offset="54.5%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <mask id="rg-front-mask">
+      <rect x="0" y="0" width="512" height="512" fill="url(#rg-front-fade)"/>
+    </mask>
+
+    <mask id="rg-arch-mask">
+      <rect x="0" y="0" width="512" height="512" fill="#FFFFFF"/>
+      <g clip-path="url(#rg-front-half)">
+        <path d="M 53 276 A 203 59 0 1 0 459 276 A 203 59 0 1 0 53 276 Z M 79 270 A 177 35 0 1 0 433 270 A 177 35 0 1 0 79 270 Z" fill="#000000" fill-rule="evenodd"/>
+      </g>
+    </mask>
+
+    <linearGradient id="rg-ring-front" x1="5%" y1="50%" x2="95%" y2="50%">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="32%" stop-color="#34A853"/>
+      <stop offset="66%" stop-color="#FBBC04"/>
+      <stop offset="100%" stop-color="#EA4335"/>
+    </linearGradient>
+    <linearGradient id="rg-ring-back" x1="5%" y1="50%" x2="95%" y2="50%">
+      <stop offset="0%" stop-color="#4285F4" stop-opacity="0.96"/>
+      <stop offset="14%" stop-color="#4285F4" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.30"/>
+      <stop offset="86%" stop-color="#EA4335" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#EA4335" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="rg-spec" x1="12%" y1="50%" x2="88%" y2="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+    </linearGradient>
+    <radialGradient id="rg-flare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#FDE68A" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#EA4335" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="rg-arch-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="rg-ring-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="6.5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#rg-bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#rg-ambient)"/>
+  <rect x="29.5" y="29.5" width="453" height="453" rx="110.5" fill="none" stroke="url(#rg-rim)" stroke-width="3.5"/>
+
+  <g clip-path="url(#rg-back-half)">
+    <path d="M 58 276 A 198 54 0 1 0 454 276 A 198 54 0 1 0 58 276 Z M 74 270 A 182 40 0 1 0 438 270 A 182 40 0 1 0 74 270 Z" fill="url(#rg-ring-back)" fill-rule="evenodd"/>
+  </g>
+
+  <g mask="url(#rg-arch-mask)">
+    <g filter="url(#rg-arch-glow)">
+      <path d="M 256 108 C 295 108, 315 142, 334 206 C 349 262, 360 324, 405 370 C 414 379, 411 391, 398 392 C 386 393, 373 384, 358 365 C 325 325, 305 261, 256 261 C 207 261, 187 325, 154 365 C 139 384, 126 393, 114 392 C 101 391, 98 379, 107 370 C 152 324, 163 262, 178 206 C 197 142, 217 108, 256 108 Z" transform="translate(256, 244) scale(0.80) translate(-256, -250)" fill="url(#rg-arch-fill)"/>
+    </g>
+  </g>
+
+  <g mask="url(#rg-front-mask)">
+    <g filter="url(#rg-ring-glow)">
+      <path d="M 58 276 A 198 54 0 1 0 454 276 A 198 54 0 1 0 58 276 Z M 74 270 A 182 40 0 1 0 438 270 A 182 40 0 1 0 74 270 Z" fill="url(#rg-ring-front)" fill-rule="evenodd"/>
+    </g>
+    <path d="M 70 276 A 186 44 0 1 0 442 276 A 186 44 0 1 0 70 276 Z M 74 270.2 A 182 40 0 1 0 438 270.2 A 182 40 0 1 0 74 270.2 Z" fill="url(#rg-spec)" fill-rule="evenodd"/>
+  </g>
+
+  <circle cx="446" cy="276" r="22" fill="url(#rg-flare)"/>
+  <path d="M 446 261 C 449.3 272.7, 449.3 272.7, 461 276 C 449.3 279.3, 449.3 279.3, 446 291 C 442.7 279.3, 442.7 279.3, 431 276 C 442.7 272.7, 442.7 272.7, 446 261 Z" fill="#FFFFFF"/>
+</svg>
