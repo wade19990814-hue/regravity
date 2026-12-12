@@ -314,12 +314,8 @@
         </div>
 
         <fieldset class="manager-body hidden" id="modelFields">
-          <div class="manager-tabs" id="managerTabs" role="tablist" aria-labelledby="modelsTitle">
-            <button type="button" id="accountsTab" role="tab" aria-selected="true" aria-controls="accountsView" data-en="Providers">供应商</button>
-            <button type="button" id="modelsTab" role="tab" aria-selected="false" aria-controls="modelsView" tabindex="-1" data-en="Models">模型</button>
-          </div>
           <div class="manager-scroll">
-            <div id="accountsView" class="manager-view" role="tabpanel" aria-labelledby="accountsTab">
+            <div class="manager-view">
               <section id="googleSection" aria-labelledby="googleHeading">
                 <div class="group-head">
                   <h3 id="googleHeading" data-en="Saved accounts">已保存账号</h3>
@@ -333,13 +329,28 @@
 
               <section id="chatSection" class="card provider-card" aria-labelledby="chatHeading">
                 <div class="provider-card-head">
-                  <div class="provider-card-title">
-                    <h3 id="chatHeading" data-en="ChatGPT subscription">ChatGPT 订阅</h3>
+                  <h3 id="chatHeading" data-en="ChatGPT subscription">ChatGPT 订阅</h3>
+                  <div class="account-actions">
+                    <button type="button" class="btn-sm btn-outline" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button>
                     <span id="subscriptionSwitch"></span>
                   </div>
-                  <button type="button" class="btn-sm btn-outline" id="chatAdd" data-en="Add ChatGPT account">添加 ChatGPT 账号</button>
                 </div>
                 <ul id="chatAccounts" class="managed-list embedded-list account-list"></ul>
+                <details class="provider-models" id="subscriptionModels" open>
+                  <summary><span id="modelHeading" data-en="Models">模型</span><span class="list-count" id="modelCount"></span></summary>
+                  <div class="catalog-card-body">
+                    <div class="model-toolbar">
+                      <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
+                      <div id="subscriptionBulk" class="model-bulk"></div>
+                      <button type="button" class="btn-sm btn-outline" id="modelList" data-en="Fetch models">获取模型</button>
+                    </div>
+                    <div class="model-catalog">
+                      <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
+                      <p class="empty-row hidden" id="modelEmpty"></p>
+                    </div>
+                    <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
+                  </div>
+                </details>
               </section>
 
               <section id="customSection">
@@ -347,43 +358,22 @@
                   <h3 data-en="Custom services">自定义服务</h3>
                   <button type="button" class="btn-sm btn-outline group-action-btn" id="addService" data-en="Add service">添加服务</button>
                 </div>
-                <ul id="serviceAccounts" class="managed-list account-list"></ul>
+                <div id="serviceCatalogues"></div>
               </section>
-
-              <p class="models-compat-note" id="modelsCompatNote" data-en="Account switching and external models require a supported Antigravity build. Wait for a matching Regravity update before updating Antigravity.">账号切换与第三方模型需匹配已适配的 Antigravity 版本；如依赖此功能，建议待 Regravity 适配后再更新 Antigravity。</p>
-            </div>
-
-            <div id="modelsView" class="manager-view hidden" role="tabpanel" aria-labelledby="modelsTab">
-              <section class="card catalog-card" aria-labelledby="modelHeading">
-                <div class="catalog-card-head">
-                  <div class="catalog-title-group">
-                    <h3 id="modelHeading" data-en="Subscription model">订阅模型</h3>
-                    <span class="list-count" id="modelCount"></span>
-                  </div>
-                  <button type="button" class="btn-sm btn-outline" id="modelList" data-en="Fetch models">获取模型</button>
-                </div>
-                <div class="catalog-card-body">
-                  <div class="model-catalog">
-                    <label class="model-filter hidden" id="filterBox"><i class="search-icon" aria-hidden="true"></i><input id="modelFilter" type="search"></label>
-                    <div id="subscriptionBulk" class="model-bulk"></div>
-                    <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
-                    <p class="empty-row hidden" id="modelEmpty"></p>
-                  </div>
-                  <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
-                </div>
-              </section>
-              <div id="serviceCatalogues"></div>
-              <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
+              <div id="providerNotes" class="manager-view">
+                <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
               <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
               <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
-              <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
+                <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
+                <p class="models-compat-note" id="modelsCompatNote" data-en="Account switching and external models require a supported Antigravity build. Wait for a matching Regravity update before updating Antigravity.">账号切换与第三方模型需匹配已适配的 Antigravity 版本；如依赖此功能，建议待 Regravity 适配后再更新 Antigravity。</p>
+              </div>
             </div>
           </div>
 
           <div class="model-apply pinned-apply hidden" id="modelApply">
             <div class="model-apply-info">
               <span id="pendingModel"></span>
-              <button type="button" class="row-action hidden" id="goToModelsTab" data-en="Go to Models">前往「模型」</button>
+              <button type="button" class="row-action hidden" id="goToModels" data-en="Go to Models">选择模型</button>
             </div>
             <button type="button" class="btn btn-outline" id="modelDiscard" data-en="Cancel changes">取消更改</button>
             <button type="button" class="btn btn-primary" id="modelSave" data-en="Apply and restart">应用并重启</button>

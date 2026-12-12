@@ -145,10 +145,10 @@ verify(async () => {
   check('entry belongs to the side navigation', el('openModels').parentElement.className, 'side-nav');
   await click('navGoogle');
   check('Google accounts opens as its own section without provider tabs',
-    el('modelsTitle').textContent === 'Google 账号' && el('modelsPanel').dataset.mode === 'google' && hidden('managerTabs') && hidden('chatSection'), true);
+    el('modelsTitle').textContent === 'Google 账号' && el('modelsPanel').dataset.mode === 'google' && hidden('providerNotes') && hidden('chatSection') && hidden('customSection'), true);
   await click('openModels');
-  check('entry and page share the provider name', el('openModels').querySelector('[data-en]').textContent === '供应商和模型' && el('modelsTitle').textContent === '供应商和模型' && el('accountsTab').textContent === '供应商',true);
-  check('providers mode hides the Google section', el('modelsPanel').dataset.mode === 'providers' && hidden('googleSection') && !hidden('managerTabs'), true);
+  check('entry and page share the provider name', el('openModels').querySelector('[data-en]').textContent === '供应商和模型' && el('modelsTitle').textContent === '供应商和模型',true);
+  check('providers mode hides the Google section', el('modelsPanel').dataset.mode === 'providers' && hidden('googleSection') && !hidden('chatSection') && !hidden('customSection'), true);
   check('account panel opens in the same window', hidden('modelsPanel'), false);
   check('installation overview is out of the way', hidden('generalPanel') && el('statusCard').getClientRects().length === 0, true);
   check('integration offers enable before any account action', hidden('modelFields'), true);
@@ -156,19 +156,25 @@ verify(async () => {
   await click('addService');
   el('serviceName').value = 'Local'; el('serviceUrl').value = 'http://127.0.0.1:3425/v1';
   await click(el('serviceForm').querySelector('[type="submit"]'));
-  check('custom service appears on the accounts page',el('serviceAccounts').textContent.includes('Local'),true);
+  check('custom service appears on the provider page',el('serviceCatalogues').textContent.includes('Local'),true);
   const subscriptionSwitch = () => el('subscriptionSwitch').querySelector('[role=switch]');
-  const localSwitch = () => el('serviceAccounts').querySelector('[role=switch]');
+  const localSwitch = () => el('serviceCatalogues').querySelector('[role=switch]');
   check('a newly saved service with no applied models is off',subscriptionSwitch().checked && !localSwitch().checked,true);
   await click(subscriptionSwitch());
+  const customModels = el('serviceCatalogues').querySelector('details');
+  customModels.open = false;
   await click(localSwitch());
-  check('activation before selecting a model is visibly pending and cannot be applied',el('serviceAccounts').textContent.includes('待启用') && el('modelSave').disabled,true);
-  check('switches are staged on the accounts tab',el('modelSave').getClientRects().length > 0 && !actions.includes('select-models'),true);
+  check('enabling expands that service in place', customModels.open, true);
+  await click('goToModels');
+  check('missing model action focuses manual entry', document.activeElement === customModels.querySelector('form input'), true);
+  check('activation before selecting a model is visibly pending and cannot be applied',el('serviceCatalogues').textContent.includes('待启用') && el('modelSave').disabled,true);
+  check('switches are staged alongside model choices',el('modelSave').getClientRects().length > 0 && !actions.includes('select-models'),true);
   await click('modelRefresh');
   check('refresh retains both switch drafts',!subscriptionSwitch().checked && localSwitch().checked,true);
   await click('modelDiscard');
   check('cancel restores both switches without applying',subscriptionSwitch().checked && !localSwitch().checked && hidden('modelApply'),true);
-  check('accounts tab is the default', hidden('accountsView'), false);
+  check('the subscription and custom models are in their provider cards',
+    el('chatSection').contains(el('modelChoices')) && localSwitch().closest('.provider-card').querySelector('.service-manual') !== null, true);
   const googleRow = () => el('googleAccounts').querySelector('.account-row');
   check('Google account switching button is hidden', hidden('googleCreate'), true);
   check('only the default Google account row is shown', el('googleAccounts').children.length, 1);
@@ -180,9 +186,9 @@ verify(async () => {
   await settle();
   check('focus refresh masks Google identity and profile label', /example\.test|Personal|Work/.test(el('googleAccounts').textContent), false);
   check('the active Google row retains its masked alias', el('googleAccounts').querySelector('.current-mark').closest('li').querySelector('.account-name').textContent, 'Google · 1');
-  check('custom service address, name and switch tooltip are masked', /127\.0\.0\.1|Local/.test(el('serviceAccounts').textContent + localSwitch().title), false);
-  check('custom service heading and accessible name are masked on Models', el('serviceCatalogues').innerHTML.includes('Local'), false);
-  await click(el('serviceAccounts').querySelector('button'));
+  check('custom service address, name and switch tooltip are masked', /127\.0\.0\.1|Local/.test(el('serviceCatalogues').textContent + localSwitch().title), false);
+  check('custom service heading and accessible name are masked in the catalogue', el('serviceCatalogues').innerHTML.includes('Local'), false);
+  await click(el('serviceCatalogues').querySelector('button'));
   check('service editor masks populated identity fields', ['serviceName','serviceUrl'].every(id => getComputedStyle(el(id)).webkitTextSecurity === 'disc'), true);
   await click('serviceCancel');
   const setFeature = window.go.app.App.SetAccountModels;
@@ -200,7 +206,7 @@ verify(async () => {
   await click('navGeneral'); await click('openModels');
   check('reopening keeps the mask', el('accountPrivacy').checked && localStorage.getItem('hideAccountDetails') === 'on', true);
   await click('accountPrivacy');
-  check('revealing restores actual addresses', googleRow().textContent.includes(googleAccount.identity.email) && el('serviceAccounts').textContent.includes('127.0.0.1'), true);
+  check('revealing restores actual addresses', googleRow().textContent.includes(googleAccount.identity.email) && el('serviceCatalogues').textContent.includes('127.0.0.1'), true);
   check('turning off masking restores the original diagnostic',el('logContent').textContent.includes('PrivateIdentity'),true);
   googleAccount.active = true;
   googleAccount.identity = null;
@@ -259,7 +265,7 @@ verify(async () => {
   delete state.canSaveGoogleAccount;
   state.google = [googleAccount, {id:'next', label:'Work'}];
   await click('modelRefresh');
-  check('models are on their own tab', hidden('modelsView'), true);
+  check('subscription models are accessible alongside accounts', hidden('subscriptionModels'), false);
   await click('chatAdd');
   await click('copyLoginLink');
   const chatRows = () => [...el('chatAccounts').querySelectorAll('.account-row')];
@@ -295,7 +301,6 @@ verify(async () => {
   check('switch identifies the account receiving history', el('removeMessage').textContent.includes(second.account.email), true);
   await click('removeConfirm');
   check('switch operates on that row', chatRows()[1].querySelector('.current-mark') !== null, true);
-  await click('modelsTab');
   const unavailable = el('serviceCatalogues').querySelector('input[value="old-model"]');
   check('unavailable selection is visible for removal', unavailable.checked, true);
   await click(unavailable);
@@ -365,7 +370,7 @@ verify(async () => {
   language.value = 'zh-CN';
   language.dispatchEvent(new Event('change'));
   check('test selected button is disabled before any custom model is checked', el('serviceCatalogues').querySelector('.service-test-selected').disabled, true);
-  await click(el('serviceCatalogues').querySelector('[type="checkbox"]'));
+  await click(el('serviceCatalogues').querySelector('.model-chip input'));
   check('test selected button enables when a custom model is checked', el('serviceCatalogues').querySelector('.service-test-selected').disabled, false);
   await click(el('serviceCatalogues').querySelector('.service-test-selected'));
   check('test selected reports per-model results below the form',
@@ -385,11 +390,14 @@ verify(async () => {
     el('serviceCatalogues').querySelector('.service-test-status').dataset.state === 'skipped', true);
   stalledTest = null;
   await click(el('serviceCatalogues').querySelector('.service-test-head button'));
-  check('switching to models loads the catalog', el('modelChoices').children.length, 8);
+  check('subscription catalogue is available inline', el('modelChoices').children.length, 8);
   check('model choices wrap without their own scroll area', getComputedStyle(el('modelChoices')).flexWrap + '/' + getComputedStyle(el('modelChoices')).overflowY,'wrap/visible');
   check('custom model choices share the wrapping layout',getComputedStyle(el('serviceCatalogues').querySelector('.model-chips')).flexWrap,'wrap');
   const filter = el('modelFilter');
+  const entry = el('serviceCatalogues').querySelector('.service-manual input');
+  entry.value = 'unfinished-model';
   filter.value = 'MODEL-6'; filter.dispatchEvent(new Event('input'));
+  check('subscription search leaves custom input intact', entry.isConnected && entry.value === 'unfinished-model', true);
   check('search filters the individual model rows', el('modelChoices').children.length, 1);
   await click(el('subscriptionBulk').querySelector('button'));
   check('selection keeps earlier model hidden by filter and selected custom model', el('pendingModel').textContent.includes('3'), true);
@@ -399,11 +407,10 @@ verify(async () => {
   check('enabling custom executor warns when a selected custom model has a small context window',
     !hidden('customExecutorContextNote'), true);
   await click('modelList');
+  check('refresh keeps unfinished custom input', el('serviceCatalogues').querySelector('.service-manual input').value, 'unfinished-model');
   check('refresh preserves both pending executor choices', el('executor').checked && el('customExecutor').checked, true);
-  await click('accountsTab');
-  check('first model selected marks the new provider as pending',localSwitch().checked && el('serviceAccounts').textContent.includes('待启用'),true);
+  check('first model selected marks the new provider as pending',localSwitch().checked && el('serviceCatalogues').textContent.includes('待启用'),true);
   await click(localSwitch());
-  await click('modelsTab');
   check('turning off the custom service disables custom executor while preserving its pending check',
     el('customExecutor').disabled && el('customExecutor').checked && hidden('customExecutorContextNote'), true);
   await click('modelSave');
@@ -421,7 +428,6 @@ verify(async () => {
   check('no redundant apply action for the current model', hidden('modelApply'), true);
   filter.value = 'xyz'; filter.dispatchEvent(new Event('input'));
   check('empty search explains itself', hidden('modelEmpty'), false);
-  await click('accountsTab');
   await click(localSwitch());
   await click(subscriptionSwitch());
   await click('modelSave');
@@ -430,30 +436,26 @@ verify(async () => {
     subscriptionSwitch().checked === false && state.accounts.length === 2 && state.executor && !state.runningExecutor && state.selectedModels.length === 2,true);
   check('custom model and its executor preference are restored independently',
     state.runningModels.join(',') === 'custom:custom-id' && state.customExecutor && state.runningCustomExecutor, true);
-  check('the active provider no longer has a pending label',localSwitch().checked && !el('serviceAccounts').textContent.includes('待启用'),true);
+  check('the active provider no longer has a pending label',localSwitch().checked && !el('serviceCatalogues').textContent.includes('待启用'),true);
   state.runningCustomExecutor = false;
   await click('modelRefresh');
   check('custom executor mismatch does not duplicate not-yet-applied onto the custom service row',
-    !el('serviceAccounts').textContent.includes('尚未生效') && !hidden('modelApply') && el('modelSave').textContent === '重试并重启', true);
-  await click('modelsTab');
+    !el('serviceCatalogues').textContent.includes('尚未生效') && !hidden('modelApply') && el('modelSave').textContent === '重试并重启', true);
   check('custom executor row displays the single not-yet-applied badge',
     el('customExecutorStatus').textContent === '尚未生效', true);
   state.runningCustomExecutor = true;
-  await click('accountsTab');
   state.runningModels = []; state.catalogueError = 'registration failed';
   await click('navGeneral'); await click('openModels');
-  check('saved but missing models show an unconfirmed switch',localSwitch().indeterminate && el('serviceAccounts').textContent.includes('尚未生效'),true);
+  check('saved but missing models show an unconfirmed switch',localSwitch().indeterminate && el('serviceCatalogues').textContent.includes('尚未生效'),true);
   check('saved selections can be retried without another edit',!hidden('modelApply') && !el('modelSave').disabled && el('modelSave').textContent === '重试并重启',true);
   await click('modelSave'); await settle(1200);
   check('retry registers the saved model and clears the mismatch',state.runningModels.includes('custom:custom-id') && !localSwitch().indeterminate && hidden('modelApply'),true);
   state.customServices[0].models.push({id:'draft-only',model:'second-model'});
   await click('modelRefresh');
-  await click('modelsTab');
   await click(el('serviceCatalogues').querySelector('input[value="draft-only"]'));
-  await click('accountsTab');
   await click(localSwitch());
   const beforeRemoval = actions.length;
-  await click(el('serviceAccounts').querySelector('.danger-action'));
+  await click(el('serviceCatalogues').querySelector('.danger-action'));
   check('service removal skips the confirmation dialog',el('removeDialog').open,false);
   check('removal does not submit other settings or restart',actions.slice(beforeRemoval).join(','),'service-remove');
   check('both saved and draft models of the removed service disappear',

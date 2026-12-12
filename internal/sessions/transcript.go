@@ -2,6 +2,7 @@ package sessions
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -110,10 +111,9 @@ func parseTranscriptFile(path string) (*parsedTranscript, error) {
 	for {
 		line, readErr := reader.ReadBytes('\n')
 		if len(line) > 0 {
-			trimmed := strings.TrimSpace(string(line))
-			if trimmed != "" && (strings.Contains(trimmed, `"USER_INPUT"`) || strings.Contains(trimmed, `"PLANNER_RESPONSE"`)) {
+			if bytes.Contains(line, []byte(`"USER_INPUT"`)) || bytes.Contains(line, []byte(`"PLANNER_RESPONSE"`)) {
 				var e rawTranscriptEntry
-				if json.Unmarshal([]byte(trimmed), &e) == nil {
+				if json.Unmarshal(bytes.TrimSpace(line), &e) == nil {
 					if e.Type == "USER_INPUT" || e.Type == "PLANNER_RESPONSE" {
 						if _, exists := byStep[e.StepIndex]; !exists {
 							stepOrder = append(stepOrder, e.StepIndex)

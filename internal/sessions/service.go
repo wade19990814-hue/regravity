@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -156,8 +157,8 @@ func dirSize(root string) int64 {
 	return total
 }
 
-func (s *Service) sessionArtifactPaths(id string) []string {
-	candidates := []string{
+func (s *Service) artifactCandidates(id string) []string {
+	return []string{
 		filepath.Join(s.dataDir, "brain", id),
 		filepath.Join(s.dataDir, "conversations", id+".db"),
 		filepath.Join(s.dataDir, "conversations", id+".db-wal"),
@@ -165,8 +166,11 @@ func (s *Service) sessionArtifactPaths(id string) []string {
 		filepath.Join(s.dataDir, "annotations", id+".pbtxt"),
 		filepath.Join(s.dataDir, "presence", id+".lock"),
 	}
+}
+
+func (s *Service) sessionArtifactPaths(id string) []string {
 	var existing []string
-	for _, p := range candidates {
+	for _, p := range s.artifactCandidates(id) {
 		if _, err := os.Lstat(p); err == nil {
 			existing = append(existing, p)
 		}
@@ -175,7 +179,7 @@ func (s *Service) sessionArtifactPaths(id string) []string {
 }
 
 func (s *Service) sessionSizeAndMtime(id string) (sizeBytes int64, latestMs int64) {
-	for _, p := range s.sessionArtifactPaths(id) {
+	for _, p := range s.artifactCandidates(id) {
 		info, err := os.Stat(p)
 		if err != nil {
 			continue
@@ -308,15 +312,13 @@ func (s *Service) discoverSessionIDs() []string {
 	return ids
 }
 
-func (s *Service) getTranscriptSummaryLocked(id string, forceRefresh bool) (cachedTranscript, bool) {
+func (s *Service) readTranscriptSummary(id string, forceRefresh bool) (cachedTranscript, bool) {
 	trPath := transcriptPathFor(s.dataDir, id)
 	if trPath == "" {
-		delete(s.transcriptCache, id)
 		return cachedTranscript{}, false
 	}
 	info, err := os.Stat(trPath)
 	if err != nil {
-		delete(s.transcriptCache, id)
 		return cachedTranscript{}, false
 	}
 	if !forceRefresh {
@@ -337,8 +339,46 @@ func (s *Service) getTranscriptSummaryLocked(id string, forceRefresh bool) (cach
 		LastActiveMs:  parsed.LastActivityMs,
 		SearchText:    parsed.SearchText,
 	}
-	s.transcriptCache[id] = entry
 	return entry, true
+}
+
+type sessionScan struct {
+	archived            bool
+	sizeBytes, latestMs int64
+	transcript          cachedTranscript
+	hasTranscript       bool
+}
+
+func (s *Service) scanSessionsLocked(ids []string, forceRefresh bool) []sessionScan {
+	// Each worker owns one result slot at a time. Keep the old cache read-only
+	// until all workers finish, then drop entries for missing sessions/logs.
+	scans := make([]sessionScan, len(ids))
+	jobs := make(chan int)
+	var wg sync.WaitGroup
+	for range min(len(ids), runtime.GOMAXPROCS(0), 6) {
+		wg.Go(func() {
+			for i := range jobs {
+				id := ids[i]
+				scan := &scans[i]
+				scan.archived = s.isSessionArchived(id)
+				scan.sizeBytes, scan.latestMs = s.sessionSizeAndMtime(id)
+				scan.transcript, scan.hasTranscript = s.readTranscriptSummary(id, forceRefresh)
+			}
+		})
+	}
+	for i := range ids {
+		jobs <- i
+	}
+	close(jobs)
+	wg.Wait()
+
+	s.transcriptCache = make(map[string]cachedTranscript, len(ids))
+	for i, scan := range scans {
+		if scan.hasTranscript {
+			s.transcriptCache[ids[i]] = scan.transcript
+		}
+	}
+	return scans
 }
 
 func fallbackTitle(firstUser, id string) string {
@@ -410,15 +450,7 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 	}
 
 	ids := s.discoverSessionIDs()
-	present := make(map[string]struct{}, len(ids))
-	for _, id := range ids {
-		present[id] = struct{}{}
-	}
-	for id := range s.transcriptCache {
-		if _, ok := present[id]; !ok {
-			delete(s.transcriptCache, id)
-		}
-	}
+	scans := s.scanSessionsLocked(ids, forceRefresh)
 
 	q := strings.ToLower(strings.TrimSpace(query))
 	wsFilter := strings.TrimSpace(workspace)
@@ -429,13 +461,13 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 		Sessions:      make([]SessionSummary, 0, len(ids)),
 	}
 
-	for _, id := range ids {
+	for i, id := range ids {
 		meta := s.metas[id]
-		archived := s.isSessionArchived(id)
-		sizeBytes, fsMtimeMs := s.sessionSizeAndMtime(id)
-		tr, hasTr := s.getTranscriptSummaryLocked(id, forceRefresh)
+		scan := &scans[i]
+		archived, sizeBytes := scan.archived, scan.sizeBytes
+		tr := &scan.transcript
 
-		title, lastMs := resolveSessionTitleAndTime(meta, tr.FirstUserText, id, tr.LastActiveMs, fsMtimeMs)
+		title, lastMs := resolveSessionTitleAndTime(meta, tr.FirstUserText, id, tr.LastActiveMs, scan.latestMs)
 		ws := meta.Workspace
 		if ws != "" {
 			wsSet[ws] = struct{}{}
@@ -480,7 +512,7 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 			LastActiveMs:      lastMs,
 			SizeBytes:         sizeBytes,
 			MessageCount:      tr.MessageCount,
-			HasTranscript:     hasTr,
+			HasTranscript:     scan.hasTranscript,
 			Archived:          archived,
 			IsSubagent:        meta.IsSubagent,
 			AgentName:         meta.AgentName,

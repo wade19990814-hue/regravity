@@ -816,10 +816,9 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
 
 /* Providers & Models panel */
 .models-panel { min-width: 0; overflow: hidden; }
-.models-panel[data-mode="google"] #managerTabs,
 .models-panel[data-mode="google"] #chatSection,
 .models-panel[data-mode="google"] #customSection,
-.models-panel[data-mode="google"] #modelsView,
+.models-panel[data-mode="google"] #providerNotes,
 .models-panel[data-mode="google"] #modelApply { display: none !important; }
 .models-panel[data-mode="providers"] #googleSection,
 .models-panel[data-mode="providers"] #modelsSubtitle { display: none !important; }
@@ -839,7 +838,7 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
 .manager-gate-wrap {
   padding: 8px max(var(--page-inset), calc((100% - var(--page-wide-max)) / 2)) 24px;
 }
-.manager-heading, .group-head, .account-line, .model-apply, .manager-tabs, .catalog-row {
+.manager-heading, .group-head, .account-line, .model-apply, .catalog-row {
   display: flex;
   align-items: center;
 }
@@ -852,7 +851,7 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
   margin-inline-end: auto;
 }
 .manager-heading h2:focus { outline: none; }
-.row-action, .manager-tabs button {
+.row-action {
   border: 0;
   background: transparent;
   color: var(--secondary);
@@ -872,20 +871,6 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
   flex-direction: column;
   border: none;
 }
-.manager-tabs {
-  flex: none;
-  gap: 22px;
-  padding: 0 max(var(--page-inset), calc((100% - var(--page-wide-max)) / 2));
-  border-bottom: 1px solid var(--line);
-}
-.manager-tabs button {
-  padding: 8px 2px 10px;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  font-weight: 550;
-  font-size: 14px;
-}
-.manager-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .manager-scroll {
   flex: 1;
   min-height: 0;
@@ -911,7 +896,7 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 .provider-card, .catalog-card {
   overflow: hidden;
 }
-.provider-card-head, .catalog-card-head {
+.provider-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -921,13 +906,13 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
   border-bottom: 1px solid var(--line-subtle);
   flex-wrap: wrap;
 }
-.provider-card-title, .catalog-title-group, .catalog-head-actions {
+.model-toolbar {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-.provider-card-head h3, .catalog-card-head h3 {
+.provider-card-head h3 {
   font-size: 15px;
   font-weight: 650;
 }
@@ -1029,8 +1014,41 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 .search-icon { position: relative; width: 12px; height: 12px; flex: none; border: 1.5px solid var(--secondary); border-radius: 50%; }
 .search-icon::after { content: ""; position: absolute; width: 6px; height: 1.5px; background: var(--secondary); bottom: -2px; right: -4px; transform: rotate(45deg); }
 .model-chips, .model-bulk { display: flex; flex-wrap: wrap; gap: 6px; }
-.model-bulk { margin: 7px 0; }
-.model-bulk button, .service-manual button { background: var(--surface); color: var(--secondary); border: 1px solid var(--line); }
+.provider-models { border-top: 1px solid var(--line-subtle); }
+.provider-models summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  user-select: none;
+}
+.provider-models summary:hover { background: var(--surface-hover); }
+.provider-models summary:focus-visible { outline-offset: -2px; }
+.provider-models summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-inline-end: 1.5px solid var(--secondary);
+  border-bottom: 1.5px solid var(--secondary);
+  transform: rotate(-45deg);
+}
+.provider-models[open] summary::before { transform: rotate(45deg); }
+.provider-models:dir(rtl):not([open]) summary::before { transform: rotate(45deg); }
+.provider-models:dir(rtl)[open] summary::before { transform: rotate(-45deg); }
+.provider-models .catalog-card-body { padding-top: 0; }
+.provider-models .list-count { color: var(--accent-ink); }
+.provider-card .provider-control { margin-inline-start: 10px; }
+.provider-control:has(input:checked, input:indeterminate) .account-detail { color: var(--accent-ink); }
+.model-toolbar > :last-child { margin-inline-start: auto; }
+.model-toolbar .model-filter { flex: 1 1 10em; }
+.model-toolbar .model-filter:focus-within { border-color: var(--accent); }
+.model-toolbar .model-bulk { gap: 2px; }
+.model-toolbar .model-bulk button { padding-inline: 6px; }
+.model-chips:empty { display: none; }
+.model-bulk button { color: var(--secondary); }
 .model-chips { align-items: flex-start; }
 .model-chip {
   position: relative;
@@ -1051,11 +1069,10 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 .model-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 .model-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .model-chip:has(input:checked) {
-  color: var(--canvas);
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
 }
 .model-chip:hover { border-color: color-mix(in srgb, var(--ink) 22%, var(--line)); }
 .model-chip:has(input:disabled) { opacity: .6; cursor: default; }
@@ -1095,6 +1112,8 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 .manager-status-bar .manager-notice { margin-top: 0; }
 .manager-status-bar:not(:has(:not(:empty):not(.hidden))) { display: none; }
 .model-apply-info {
+  flex: 1 1 140px;
+  overflow-wrap: anywhere;
   margin-inline-end: auto;
   display: flex;
   align-items: center;
@@ -1118,7 +1137,7 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 }
 .manager-gate button { margin-top: 14px; }
 .models-compat-note {
-  margin-top: 14px;
+  margin-top: 0;
   font-size: 12.5px;
   line-height: 1.55;
   color: var(--secondary);
@@ -1252,11 +1271,11 @@ dialog.model-settings { width: min(720px, 94vw); }
 #settingsAdvanced summary { cursor: pointer; font-weight: 550; }
 .settings-test-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 
-#serviceCatalogues { display: grid; gap: 18px; }
+#serviceCatalogues { display: grid; gap: 16px; }
 #serviceCatalogues:empty { display: none; }
 .service-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
 .service-manual input { flex: 0 1 16em; min-width: 0; }
-.service-models .group-head button { margin-inline-start: auto; }
+
 .service-test-results { margin-top: 9px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); display: grid; gap: 7px; }
 .service-test-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--secondary); }
 .service-test-list { list-style: none; display: grid; gap: 5px; }

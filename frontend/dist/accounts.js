@@ -4,7 +4,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   const el = id => document.getElementById(id);
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
-  let mode = 'providers', tab = 'accounts', draft = null, confirmAction, loginAction;
+  let mode = 'providers', draft = null, confirmAction, loginAction;
   let customDraft = null, executorDraft = null, customExecutorDraft = null, editingService;
   const providerChanges = new Map();
   const serviceTestRuns = new Map();
@@ -398,50 +398,35 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (providerEnabled(id) === providerDefault(id)) return providerOutOfSync(id) ? label('尚未生效','Not yet applied') : '';
     return providerEnabled(id) ? label('待启用','Pending enable') : label('待停用','Pending disable');
   }
-  function providerSuffix(id) {
-    const pending = pendingProviderLabel(id);
-    if (pending) return ' · ' + pending;
-    return providerEnabled(id) ? '' : label(' · 已停用',' · Off');
-  }
   function providerSwitch(id, name) {
     const input = element('input','setting-switch');
     input.type = 'checkbox';
     input.setAttribute('role','switch');
     input.title = label('在聊天中启用','Enable in chat') + ' · ' + name;
     input.setAttribute('aria-label',input.title);
-    input.checked = providerEnabled(id);
+    const control = element('span','provider-control');
     const statusText = element('span','account-detail');
-    const updateStatus = () => {
+    control.sync = () => {
+      input.checked = providerEnabled(id);
       input.indeterminate = providerEnabled(id) === providerDefault(id) && providerOutOfSync(id);
-      statusText.textContent = pendingProviderLabel(id);
+      statusText.textContent = pendingProviderLabel(id) || (input.checked ? '' : label('已停用','Off'));
       hide(statusText,!statusText.textContent);
     };
-    updateStatus();
+    control.sync();
     input.onchange = () => {
       if (input.checked === providerDefault(id,customDraft)) providerChanges.delete(id);
       else providerChanges.set(id,input.checked);
-      updateStatus();
-      drawModels();
+      control.sync();
+      syncChoice();
+      if (input.checked) input.closest('.provider-card').querySelector('details.provider-models').open = true;
     };
-    const control = element('span','provider-control');
     control.append(statusText,input);
     return control;
   }
   function drawAccounts() {
     drawGoogleAccounts();
     el('subscriptionSwitch').replaceChildren(providerSwitch('chatgpt',label('ChatGPT 订阅','ChatGPT subscription')));
-    const services = state.customServices.map(s => {
-      const item = element('li','account-row'), line = element('div','account-line'), who = element('div','account-identity');
-      const name = serviceName(s), protocol = s.protocol === 'chat' ? 'Chat Completions' : 'Responses';
-      who.append(element('bdi','account-name',name),element('span','account-detail',privacy.checked ? protocol : s.baseUrl + ' · ' + protocol));
-      const actions = element('div','account-actions');
-      const remove = actionButton(label('移除','Remove'),() => run('service-remove',JSON.stringify({id:s.id})));
-      remove.classList.add('danger-action');
-      actions.append(actionButton(label('编辑','Edit'),() => editService(s)), remove, providerSwitch(s.id,name));
-      line.append(who,actions); item.append(line); return item;
-    });
     el('addService').disabled = !!state.customError;
-    el('serviceAccounts').replaceChildren(...(services.length ? services : [element('li','empty-row',state.customError ? (privacy.checked ? hiddenDetails() : errorText(state.customError)) : label('尚未添加服务。','No services added.'))]));
     const rows = state.accounts.map(account => accountRow(account, false));
     el('chatAdd').disabled = !!state.chatAccountsUnavailable;
     const empty = state.chatAccountsUnavailable ? label('无法读取 ChatGPT 账号列表。','Cannot read the ChatGPT account list.') : label('尚未登录 ChatGPT。','Signed out of ChatGPT.');
@@ -491,13 +476,24 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const settingsChanged = state?.contextChanged || state?.modelNamesChanged || state?.reasoningChanged;
     const pending = d.draftChanged || settingsChanged || retry;
     hide(el('modelApply'), !pending);
-    el('pendingModel').textContent = providerChanges.size ? label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size :
-      (retry || settingsChanged) && !d.draftChanged ? label('尚未生效','Not yet applied') : pending ? label('已勾选','Selected') + ' · ' + (d.chosen.size + d.selected.size) : '';
+    const summary = [];
+    if (d.draftChanged) {
+      summary.push(label('已勾选','Selected') + ' · ' + (d.chosen.size + d.selected.size));
+      if (providerChanges.size) summary.push(label('待应用的服务更改','Pending service changes') + ' · ' + providerChanges.size);
+    } else if (pending) summary.push(label('尚未生效','Not yet applied'));
+    el('pendingModel').textContent = summary.join('   /   ');
     el('modelSave').textContent = retry && !d.draftChanged ? label('重试并重启','Retry and restart') : label('应用并重启','Apply and restart');
     el('modelDiscard').disabled = busy || !d.draftChanged;
-    const needsModel = state?.customServices?.some(service => providerChanges.get(service.id) === true && !hasSelectedModel(service, customDraft));
-    if (needsModel) el('pendingModel').textContent = label('请在「模型」中为待启用的服务至少勾选一个模型。','Select at least one model for each provider you want to enable.');
-    hide(el('goToModelsTab'), !needsModel || tab === 'models');
+    const needsModel = d.services.find(service => providerChanges.get(service.id) === true && !hasSelectedModel(service, customDraft));
+    if (needsModel) {
+      el('pendingModel').textContent = serviceName(needsModel) + ' · ' + label('请为待启用的服务至少勾选一个模型。','Select at least one model for each provider you want to enable.');
+      el('goToModels').onclick = () => {
+        const card = serviceCard(needsModel.id);
+        card.querySelector('details').open = true;
+        card.querySelector('.model-chip input, .service-manual input').focus();
+      };
+    }
+    hide(el('goToModels'), !needsModel);
     el('modelSave').disabled = !pending || busy || !!needsModel;
   }
   function modelChip(id, name, custom, disabled = false, onChange) {
@@ -531,7 +527,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function drawModels() {
     drawServiceModels();
-    el('modelHeading').textContent = label('订阅模型','Subscription models') + providerSuffix('chatgpt');
+    drawSubscriptionModels();
+  }
+  function drawSubscriptionModels() {
     const installed = state.selectedModels;
     const ids = [...new Set([...installed, ...state.available])];
     const filter = el('modelFilter');
@@ -543,14 +541,15 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const terms = filter.value.trim().toLowerCase().split(/\s+/);
     const names = state.modelNames || {};
     const matches = ids.filter(id => terms.every(word => (id + ' ' + (names[id] || '')).toLowerCase().includes(word)));
-    el('modelCount').textContent = filter.value.trim() ? matches.length + ' / ' + ids.length : ids.length ? String(ids.length) : '';
-    const rows = matches.map(id => modelChip(id, names[id] || id, false, !installed.includes(id) && !state.sharing));
+    const updateCount = () => { el('modelCount').textContent = (draft?.size ?? installed.length) + ' / ' + ids.length; };
+    updateCount();
+    const rows = matches.map(id => modelChip(id, names[id] || id, false, !installed.includes(id) && !state.sharing, updateCount));
     el('modelChoices').replaceChildren(...rows);
     bulkButtons(el('subscriptionBulk'),el('modelChoices'));
     hide(el('modelEmpty'), !!rows.length);
     if (!rows.length) el('modelEmpty').textContent = ids.length ? label('没有匹配的模型。','No matching models.') :
       state.sharing ? label('暂无模型，请获取模型列表。','Fetch models to load the list.') :
-      label('请先在「供应商」中授权 ChatGPT 订阅。','Authorize a ChatGPT subscription under Providers first.');
+      label('尚未登录 ChatGPT。','Signed out of ChatGPT.');
     syncChoice();
   }
 
@@ -694,29 +693,48 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (ticket === epoch) { hide(cancelButton, true); cancelButton.disabled = false; busy = false; controls(); }
     }
   }
+  function serviceCard(id) {
+    return [...el('serviceCatalogues').children].find(card => card.serviceId === id);
+  }
   function drawServiceModels() {
+    const previous = new Map([...el('serviceCatalogues').querySelectorAll('.provider-card')].map(card => [card.serviceId, card]));
     const sections = state.customServices.map(s => {
-      const section = element('section','card catalog-card service-models');
-      const head = element('div','catalog-card-head');
-      const titleGroup = element('div','catalog-title-group');
-      const name = serviceName(s);
-      const heading = element('h3','',name + providerSuffix(s.id));
-      titleGroup.append(heading);
-      if (s.models.length) titleGroup.append(element('span','list-count',String(s.models.length)));
-      const headActions = element('div','catalog-head-actions');
+      const section = element('section','card provider-card');
+      section.serviceId = s.id;
+      const head = element('div','provider-card-head');
+      const who = element('div','account-identity');
+      const name = serviceName(s), protocol = s.protocol === 'chat' ? 'Chat Completions' : 'Responses';
+      who.append(element('h3','account-name',name),element('span','account-detail',privacy.checked ? protocol : s.baseUrl + ' · ' + protocol));
+      const actions = element('div','account-actions');
+      const remove = actionButton(label('移除','Remove'),() => run('service-remove',JSON.stringify({id:s.id})));
+      remove.classList.add('danger-action');
+      const control = providerSwitch(s.id,name);
+      actions.append(actionButton(label('编辑','Edit'),() => editService(s)), remove, control);
+      head.append(who,actions);
+
+      const previousCard = previous.get(s.id);
+      const details = element('details','provider-models');
+      details.open = previousCard?.querySelector('details').open ?? true;
+      const summary = element('summary','',label('模型','Models'));
+      const count = element('span','list-count');
+      summary.append(count);
+      const headActions = element('div','model-toolbar');
       const fetchBtn = element('button','btn-sm btn-outline',label('获取模型','Fetch models'));
       fetchBtn.type = 'button';
       fetchBtn.onclick = () => run('service-list',JSON.stringify({id:s.id}));
       headActions.append(fetchBtn);
-      head.append(titleGroup, headActions);
-
       const body = element('div','catalog-card-body');
       let testSelectedBtn = null;
-      const syncTestBtn = () => { if (testSelectedBtn) testSelectedBtn.disabled = !selectedServiceModels(s).length; };
+      const syncSelection = () => {
+        const selected = selectedServiceModels(s).length;
+        count.textContent = selected + ' / ' + s.models.length;
+        if (testSelectedBtn) testSelectedBtn.disabled = !selected;
+        control.sync();
+      };
       const list = element('div','model-chips');
       list.setAttribute('role','group'); list.setAttribute('aria-label',name);
       list.append(...s.models.map((m,i) => {
-        const chip = modelChip(m.id,modelName(m.displayName || m.model,i),true,false,() => { heading.textContent = name + providerSuffix(s.id); syncTestBtn(); });
+        const chip = modelChip(m.id,modelName(m.displayName || m.model,i),true,false,syncSelection);
         if (!privacy.checked && m.displayName && m.displayName !== m.model) chip.title = m.model;
         return chip;
       }));
@@ -725,20 +743,26 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       const form = element('form','service-manual'), input = document.createElement('input');
       input.placeholder = label('模型 ID','Model ID'); input.setAttribute('aria-label',input.placeholder); input.required = true;
       const add = element('button','row-action',label('手动添加','Add manually')); add.type = 'submit';
-      form.append(input,add); form.onsubmit = e => {e.preventDefault(); run('service-model',JSON.stringify({id:s.id,model:input.value}));};
+      form.append(input,add);
+      form.onsubmit = e => {
+        e.preventDefault();
+        run('service-model', JSON.stringify({id:s.id,model:input.value}));
+      };
       if (s.models.length) {
-        body.append(bulk,list);
+        headActions.prepend(bulk);
         const settingsBtn = actionButton(label('模型设置','Model settings'),() => openModelSettings(s));
         settingsBtn.classList.add('service-model-settings');
         testSelectedBtn = actionButton(label('测试已选模型','Test selected'),() => testSelectedModels(s));
         testSelectedBtn.classList.add('service-test-selected');
-        syncTestBtn();
-        headActions.prepend(settingsBtn, testSelectedBtn);
+        fetchBtn.before(settingsBtn, testSelectedBtn);
       }
-      body.append(form);
+      syncSelection();
+      input.value = previousCard?.querySelector('.service-manual input').value || '';
+      body.append(headActions,list,form);
       const results = renderServiceTestResults(s);
       if (results) body.append(results);
-      section.append(head, body);
+      details.append(summary,body);
+      section.append(head,details);
       return section;
     });
     el('serviceCatalogues').replaceChildren(...sections);
@@ -746,6 +770,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       el('serviceCatalogues').append(element('p','empty-row',privacy.checked ? hiddenDetails() : errorText(state.customError)));
       return;
     }
+    if (!sections.length) el('serviceCatalogues').append(element('p','empty-row',label('尚未添加服务。','No services added.')));
     const known = new Set(state.customServices.flatMap(service => service.models.map(model => model.id)));
     const missing = state.selectedCustom.filter(id => !known.has(id));
     if (missing.length) {
@@ -942,7 +967,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     syncChoice();
   }
   function render(value) {
-    if (!value) { providerChanges.clear(); serviceTestRuns.clear(); customExecutorDraft = null; }
+    if (!value) { providerChanges.clear(); serviceTestRuns.clear(); customExecutorDraft = null; el('serviceCatalogues').replaceChildren(); }
     else if (!value.offline && !value.customError && Array.isArray(value.disabledProviders)) {
       const providers = new Set(['chatgpt',...value.customServices.map(service => service.id)]);
       for (const id of serviceTestRuns.keys()) {
@@ -966,21 +991,6 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (online()) { drawAccounts(); drawModels(); }
     controls();
   }
-  function view(next, fetchOnEntry = false) {
-    tab = next;
-    if (tab === 'accounts' && online()) drawAccounts();
-    for (const name of ['accounts','models']) {
-      const selected = name === next;
-      const button = el(name + 'Tab');
-      button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-      hide(el(name + 'View'), !selected);
-    }
-    if (online()) syncChoice();
-    if (fetchOnEntry && tab === 'accounts') refreshGoogleAccount();
-    if (fetchOnEntry && tab === 'models' && online() && providerEnabled('chatgpt') && state.sharing && !state.available.length) run('list');
-  }
-
   let googleRead = 0, googleAddWatch, providerSyncWatch;
   function watchProviderSync(dir) {
     if (!dir || !hasProviderOutOfSync()) {
@@ -1035,7 +1045,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       return;
     }
     try {
-      if (busy || !dir || el('removeDialog').open || (!watch && (!visible() || tab !== 'accounts' || !online()))) return;
+      if (busy || !dir || el('removeDialog').open || (!watch && (!visible() || !online()))) return;
       const read = ++googleRead, ticket = epoch;
       const valid = () => ticket === epoch && read === googleRead && !busy && status()?.AppDir === dir;
       let latest = await backend().ModelAccountAction(dir, 'status', '');
@@ -1192,13 +1202,21 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         draft = null; el('modelFilter').value = '';
         if (applying) { customDraft = null; executorDraft = null; customExecutorDraft = null; providerChanges.clear(); }
       }
-      if (applying && tab === 'models' && result.sharing && !result.disabledProviders.includes('chatgpt') && !result.available.length) {
+      if (applying && result.sharing && !result.disabledProviders.includes('chatgpt') && !result.available.length) {
         render(result);
         stage = 'list';
         result = await call('list');
         if (!valid()) return;
       }
+      const added = action === 'service-save' && !editingService &&
+        result.customServices?.find(service => !state.customServices.some(old => old.id === service.id));
       render(result);
+      if (added) serviceCard(added.id)?.scrollIntoView({block:'nearest'});
+      if (action === 'service-model') {
+        const {id,model} = JSON.parse(value);
+        const input = serviceCard(id)?.querySelector('.service-manual input');
+        if (input && input.value === model) input.value = '';
+      }
       if (['google-switch','google-resume','google-rollback'].includes(action) && !result.googleRecovery) {
         watchProviderSync(dir);
       }
@@ -1269,16 +1287,20 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       el('openModels').setAttribute('aria-expanded', String(mode === 'providers'));
       el('navGoogle').setAttribute('aria-expanded', String(mode === 'google'));
       if (mode === 'google') {
-        view('accounts', true);
+        refreshGoogleAccount();
         if (online() && googleManaged()) drawGoogleAccounts();
       } else if (resetDrafts && online()) { drawAccounts(); drawModels(); }
       controls();
+      panel.querySelector('.manager-scroll').scrollTop = 0;
       el('modelsTitle').focus();
       return;
     }
     providerChanges.clear();
     customDraft = null; executorDraft = null; customExecutorDraft = null;
     epoch++; busy = false; state = null; draft = null;
+    el('serviceCatalogues').replaceChildren();
+    el('subscriptionModels').open = true;
+    panel.querySelector('.manager-scroll').scrollTop = 0;
     mode = open ? nextMode : mode;
     panel.dataset.mode = mode;
     el('cancelLogin').disabled = false;
@@ -1291,14 +1313,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('navGoogle').setAttribute('aria-expanded', String(open && mode === 'google'));
     onToggle?.(open);
     if (open) {
-      view('accounts'); notice(); controls(); el('modelsTitle').focus();
+      notice(); controls(); el('modelsTitle').focus();
       refresh().then(() => { if (visible() && !busy && status()) run('status'); });
     } else {
       el('btnChangePath').disabled = false;
     }
   }
 
-  el('goToModelsTab').onclick = () => { el('modelsTab').focus(); view('models', true); };
   for (const [id, action] of [['modelEnable','enable'], ['modelDisable','disable'], ['modelLaunch','launch'],
     ['modelList','list']]) el(id).onclick = () => run(action);
   el('modelCheckUpdate').onclick = () => {
@@ -1310,16 +1331,6 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (mode === 'google' && visible() && online() && googleManaged()) loadGoogleQuotas('', true);
     });
   };
-  for (const name of ['accounts','models']) {
-    const button = el(name + 'Tab');
-    button.onclick = () => view(name, true);
-    button.onkeydown = event => {
-      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
-      event.preventDefault();
-      const next = event.key === 'Home' ? 'accounts' : event.key === 'End' ? 'models' : tab === 'models' ? 'accounts' : 'models';
-      el(next + 'Tab').focus(); view(next, true);
-    };
-  }
   function chooseLogin(action) {
     loginAction = action;
     el('loginTitle').textContent = action === 'login' ? label('重新授权','Reauthorize') : label('添加 ChatGPT 账号','Add ChatGPT account');
@@ -1345,10 +1356,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   el('loginCancel').onclick = () => el('loginDialog').close();
   el('removeConfirm').onclick = () => { el('removeDialog').close(); confirmAction(); };
   el('removeCancel').onclick = () => el('removeDialog').close();
-  el('modelFilter').oninput = drawModels;
+  el('modelFilter').oninput = drawSubscriptionModels;
   el('modelFilter').onkeydown = event => {
     if (event.key === 'Escape' && el('modelFilter').value) {
-      event.preventDefault(); el('modelFilter').value = ''; drawModels();
+      event.preventDefault(); el('modelFilter').value = ''; drawSubscriptionModels();
     }
   };
   el('executor').onchange = () => { executorDraft = el('executor').checked; syncChoice(); };
