@@ -66,7 +66,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 				return nil, err
 			}
 			s.refreshHookAfterApply()
-			return &ApplyResult{Locale: EnglishLocale, LocaleName: "English", BackupPath: restored.BackupPath,
+			return &ApplyResult{Locale: EnglishLocale, LocaleName: "English", AlreadyEnglish: restored.AlreadyEnglish, BackupPath: restored.BackupPath,
 				CleanBackup: p.CleanBackupPath, WasRunning: restored.WasRunning, Forced: restored.Forced, Relaunched: restored.Relaunched}, nil
 		}
 		locale = &Locale{Language: EnglishLocale, Name: "English", HTMLLang: "en"}

@@ -46,13 +46,14 @@ type Status struct {
 
 // ApplyResult describes what an apply run did.
 type ApplyResult struct {
-	Locale      string
-	LocaleName  string
-	BackupPath  string
-	CleanBackup string
-	WasRunning  bool
-	Forced      bool
-	Relaunched  bool
+	AlreadyEnglish bool
+	Locale         string
+	LocaleName     string
+	BackupPath     string
+	CleanBackup    string
+	WasRunning     bool
+	Forced         bool
+	Relaunched     bool
 }
 
 // RestoreResult describes what a restore run did.
