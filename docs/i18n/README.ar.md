@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="شريط الحالة العائم في الوضع الفاتح مع الكبسولة المصغّرة وفي الوضع الداكن مع درج الإعدادات المباشر"></a>
 
-<details>
-<summary>مقارنة بين مستويي الاستدلال المرتفع والأقصى</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="قائمة اختيار النموذج مع ضبط مستوى الاستدلال على High"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="قائمة اختيار النموذج مع ضبط مستوى الاستدلال على Max"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="قائمة اختيار النموذج مع ضبط مستوى الاستدلال على High"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="قائمة اختيار النموذج مع ضبط مستوى الاستدلال على Max"></a>
 </p>
-</details>
+
+<p align="center"><sub>مقارنة بين مستويي الاستدلال المرتفع والأقصى</sub></p>
 
 ## الحسابات والنماذج
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="حسابات Google المحفوظة مع شارات ULTRA وPRO وFREE وحلقات الحصص حسب مجموعة النماذج"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="مفاتيح المزوّدين واختيار النماذج المدمج مع إخفاء بيانات الحسابات"></a>
 </p>
-
-<details>
-<summary>عرض قائمة النماذج والوضع السريع وإعدادات Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## الجلسات والشبكة
 

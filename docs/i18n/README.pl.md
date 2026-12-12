@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień"></a>
 
-<details>
-<summary>Porównaj wysoki i maksymalny poziom rozumowania</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Menu wyboru modelu z wysokim poziomem rozumowania"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Menu wyboru modelu z maksymalnym poziomem rozumowania"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Menu wyboru modelu z wysokim poziomem rozumowania"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Menu wyboru modelu z maksymalnym poziomem rozumowania"></a>
 </p>
-</details>
+
+<p align="center"><sub>Porównaj wysoki i maksymalny poziom rozumowania</sub></p>
 
 ## Konta i modele
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Zapisane konta Google z odznakami ULTRA, PRO i FREE oraz pierścieniami limitów według grup modeli"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Przełączniki dostawców i wybór modeli bezpośrednio w kartach z ukrytymi danymi kont"></a>
 </p>
-
-<details>
-<summary>Zobacz menu modeli, tryb szybki i Orchestratora</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## Sesje i sieć
 

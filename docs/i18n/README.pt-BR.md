@@ -47,14 +47,12 @@ O auxílio de memória entra em vigor imediatamente. Ele registra um hook `PreIn
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de status flutuante no modo claro com minipílula recolhida e no modo escuro com o painel de configurações integrado"></a>
 
-<details>
-<summary>Comparar esforço de raciocínio Alto e Máximo</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Seletor de modelos com esforço de raciocínio definido como Alto"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Seletor de modelos com esforço de raciocínio definido como Máximo"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Seletor de modelos com esforço de raciocínio definido como Alto"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Seletor de modelos com esforço de raciocínio definido como Máximo"></a>
 </p>
-</details>
+
+<p align="center"><sub>Comparar esforço de raciocínio Alto e Máximo</sub></p>
 
 ## Contas e modelos
 
@@ -69,9 +67,6 @@ O auxílio de memória entra em vigor imediatamente. Ele registra um hook `PreIn
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Contas do Google salvas com selos ULTRA, PRO e FREE e anéis de cota por grupo de modelos"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Controles de provedores e seleção de modelos integrada com dados da conta ocultos"></a>
 </p>
-
-<details>
-<summary>Ver o menu de modelos, o modo rápido e o Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@ O auxílio de memória entra em vigor imediatamente. Ele registra um hook `PreIn
     </td>
   </tr>
 </table>
-</details>
 
 ## Sessões e rede
 

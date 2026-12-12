@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="ライトモードのフローティングステータスバーと折りたたみミニピル、および内蔵設定ドロワーを開いたダークモード表示"></a>
 
-<details>
-<summary>推論レベル「高」と「最大」の比較を見る</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="推論レベルが「高」に設定されたモデル選択メニュー"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="推論レベルが「最大」に設定されたモデル選択メニュー"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="推論レベルが「高」に設定されたモデル選択メニュー"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="推論レベルが「最大」に設定されたモデル選択メニュー"></a>
 </p>
-</details>
+
+<p align="center"><sub>推論レベル「高」と「最大」の比較を見る</sub></p>
 
 ## アカウントとモデル
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA・PRO・FREE バッジとグループ別リング表示を備えた保存済み Google アカウント一覧"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="アカウント情報を隠したプロバイダー設定とインラインのモデル選択"></a>
 </p>
-
-<details>
-<summary>モデルメニュー、高速モード、Orchestrator のスクリーンショットを見る</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## セッションとネットワーク
 

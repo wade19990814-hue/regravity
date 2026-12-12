@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Плавающая строка состояния в светлой теме со свёрнутой мини-капсулой и в тёмной теме со встроенной панелью настроек"></a>
 
-<details>
-<summary>Сравнить высокий и максимальный уровни рассуждений</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Меню выбора модели с высоким уровнем рассуждений"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Меню выбора модели с максимальным уровнем рассуждений"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Меню выбора модели с высоким уровнем рассуждений"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Меню выбора модели с максимальным уровнем рассуждений"></a>
 </p>
-</details>
+
+<p align="center"><sub>Сравнить высокий и максимальный уровни рассуждений</sub></p>
 
 ## Аккаунты и модели
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Сохранённые аккаунты Google со значками ULTRA, PRO и FREE и кольцевыми индикаторами квот по группам моделей"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Переключатели провайдеров и встроенный выбор моделей со скрытыми данными аккаунтов"></a>
 </p>
-
-<details>
-<summary>Посмотреть меню моделей, быстрый режим и Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## Сессии и сеть
 

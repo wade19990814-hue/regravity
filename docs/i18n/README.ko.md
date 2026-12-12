@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="라이트 모드의 플로팅 상태 표시줄과 접힌 미니 필, 그리고 인라인 설정 서랍이 열린 다크 모드"></a>
 
-<details>
-<summary>추론 강도 높음과 최고 비교 보기</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="추론 강도가 높음으로 설정된 모델 선택 메뉴"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="추론 강도가 최고로 설정된 모델 선택 메뉴"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="추론 강도가 높음으로 설정된 모델 선택 메뉴"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="추론 강도가 최고로 설정된 모델 선택 메뉴"></a>
 </p>
-</details>
+
+<p align="center"><sub>추론 강도 높음과 최고 비교 보기</sub></p>
 
 ## 계정 및 모델
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO, FREE 배지와 모델 그룹별 원형 한도 표시가 있는 저장된 Google 계정 목록"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="계정 정보를 가린 공급자 스위치 및 인라인 모델 선택"></a>
 </p>
-
-<details>
-<summary>모델 메뉴, 고속 모드 및 Orchestrator 보기</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## 세션 및 네트워크
 

@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení"></a>
 
-<details>
-<summary>Porovnání vysoké a maximální úrovně uvažování</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Nabídka modelu s úrovní uvažování nastavenou na vysokou"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Nabídka modelu s úrovní uvažování nastavenou na maximální"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Nabídka modelu s úrovní uvažování nastavenou na vysokou"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Nabídka modelu s úrovní uvažování nastavenou na maximální"></a>
 </p>
-</details>
+
+<p align="center"><sub>Porovnání vysoké a maximální úrovně uvažování</sub></p>
 
 ## Účty a modely
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Uložené účty Google se štítky ULTRA, PRO a FREE a kruhovými ukazateli kvót podle skupin modelů"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Přepínače poskytovatelů a integrovaný výběr modelů se skrytými údaji o účtech"></a>
 </p>
-
-<details>
-<summary>Zobrazit nabídku modelů, rychlý režim a Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## Relace a síť
 

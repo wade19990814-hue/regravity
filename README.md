@@ -47,14 +47,12 @@ The memory aid takes effect immediately. It installs a `PreInvocation` hook in `
 
 <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
 
-<details>
-<summary>Compare High and Max thinking effort</summary>
-
 <p align="center">
-  <a href="./docs/images/thinking-effort-high.webp"><img src="./docs/images/thinking-effort-high.webp" width="49%" alt="Model picker with thinking effort set to High"></a>
-  <a href="./docs/images/thinking-effort-max.webp"><img src="./docs/images/thinking-effort-max.webp" width="49%" alt="Model picker with thinking effort set to Max"></a>
+  <a href="./docs/images/thinking-effort-high.webp"><img src="./docs/images/thinking-effort-high.webp" width="45%" alt="Model picker with thinking effort set to High"></a>
+  <a href="./docs/images/thinking-effort-max.webp"><img src="./docs/images/thinking-effort-max.webp" width="45%" alt="Model picker with thinking effort set to Max"></a>
 </p>
-</details>
+
+<p align="center"><sub>Compare High and Max thinking effort</sub></p>
 
 ## Accounts and models
 
@@ -69,9 +67,6 @@ The memory aid takes effect immediately. It installs a `PreInvocation` hook in `
   <a href="./docs/images/google-accounts.webp"><img src="./docs/images/google-accounts.webp" width="49%" alt="Saved Google accounts with ULTRA, PRO, and FREE tier badges and grouped model quota rings"></a>
   <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="49%" alt="Providers and inline model selection with account details hidden"></a>
 </p>
-
-<details>
-<summary>See the model menu, Fast mode and Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@ The memory aid takes effect immediately. It installs a `PreInvocation` hook in `
     </td>
   </tr>
 </table>
-</details>
 
 ## Sessions and network
 

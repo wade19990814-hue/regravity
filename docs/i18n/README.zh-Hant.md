@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="背景懸浮狀態列：淺色展開卡片與收合迷你膠囊，以及深色模式內建設定抽屜"></a>
 
-<details>
-<summary>對比高與極高兩個思考檔位</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="模型選單中的思考強度滑塊，目前為高"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="模型選單中的思考強度滑塊，目前為極高"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="模型選單中的思考強度滑塊，目前為高"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="模型選單中的思考強度滑塊，目前為極高"></a>
 </p>
-</details>
+
+<p align="center"><sub>對比高與極高兩個思考檔位</sub></p>
 
 ## 帳號與模型
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="已儲存的 Google 帳號卡片，顯示 ULTRA、PRO 與 FREE 等級徽章及各模型群組環形剩餘額度"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="開啟隱私遮罩後的供應商開關與內嵌模型選取"></a>
 </p>
-
-<details>
-<summary>查看模型選單、快速模式與 Orchestrator 截圖</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## 工作階段與網路
 

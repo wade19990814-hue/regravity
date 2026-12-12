@@ -47,14 +47,12 @@ A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocati
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal"></a>
 
-<details>
-<summary>A magas és a maximális gondolkodási szint összehasonlítása</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Modellválasztó magasra állított gondolkodási szinttel"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Modellválasztó maximálisra állított gondolkodási szinttel"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Modellválasztó magasra állított gondolkodási szinttel"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Modellválasztó maximálisra állított gondolkodási szinttel"></a>
 </p>
-</details>
+
+<p align="center"><sub>A magas és a maximális gondolkodási szint összehasonlítása</sub></p>
 
 ## Fiókok és modellek
 
@@ -69,9 +67,6 @@ A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocati
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Mentett Google-fiókok ULTRA, PRO és FREE jelvényekkel, valamint modellcsoportonkénti kvótagyűrűkkel"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Szolgáltatókapcsolók és beágyazott modellválasztás elrejtett fiókadatokkal"></a>
 </p>
-
-<details>
-<summary>A modellmenü, a gyors mód és az Orchestrator megtekintése</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@ A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocati
     </td>
   </tr>
 </table>
-</details>
 
 ## Munkamenetek és hálózat
 

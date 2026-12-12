@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Bilah status mengambang dalam mode terang dengan pil mini ringkas dan mode gelap dengan laci pengaturan langsung"></a>
 
-<details>
-<summary>Bandingkan tingkat penalaran tinggi dan maksimum</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Pemilih model dengan tingkat penalaran diatur ke tinggi"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Pemilih model dengan tingkat penalaran diatur ke maksimum"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Pemilih model dengan tingkat penalaran diatur ke tinggi"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Pemilih model dengan tingkat penalaran diatur ke maksimum"></a>
 </p>
-</details>
+
+<p align="center"><sub>Bandingkan tingkat penalaran tinggi dan maksimum</sub></p>
 
 ## Akun dan model
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Akun Google tersimpan dengan lencana ULTRA, PRO, dan FREE serta cincin kuota per grup model"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Sakelar penyedia dan pemilihan model sebaris dengan detail akun disembunyikan"></a>
 </p>
-
-<details>
-<summary>Lihat menu model, mode cepat, dan Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## Sesi dan jaringan
 

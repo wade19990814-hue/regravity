@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barre d’état flottante en mode clair avec mini-pilule réduite et en mode sombre avec tiroir de réglages intégré"></a>
 
-<details>
-<summary>Comparer les niveaux de raisonnement Élevé et Maximal</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Sélecteur de modèle avec effort de raisonnement réglé sur Élevé"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Sélecteur de modèle avec effort de raisonnement réglé sur Maximal"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Sélecteur de modèle avec effort de raisonnement réglé sur Élevé"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Sélecteur de modèle avec effort de raisonnement réglé sur Maximal"></a>
 </p>
-</details>
+
+<p align="center"><sub>Comparer les niveaux de raisonnement Élevé et Maximal</sub></p>
 
 ## Comptes et modèles
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Comptes Google enregistrés avec badges ULTRA, PRO et FREE et anneaux de quota par groupe de modèles"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interrupteurs de fournisseurs et sélection de modèles intégrée avec détails de compte masqués"></a>
 </p>
-
-<details>
-<summary>Voir le menu des modèles, le mode rapide et Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## Sessions et réseau
 

@@ -47,14 +47,12 @@ Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra di stato mobile in modalità chiara con mini-capsula compressa e in modalità scura con il pannello delle impostazioni integrato"></a>
 
-<details>
-<summary>Confronta il livello di ragionamento Alto e Massimo</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Selettore del modello con livello di ragionamento impostato su Alto"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Selettore del modello con livello di ragionamento impostato su Massimo"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Selettore del modello con livello di ragionamento impostato su Alto"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Selettore del modello con livello di ragionamento impostato su Massimo"></a>
 </p>
-</details>
+
+<p align="center"><sub>Confronta il livello di ragionamento Alto e Massimo</sub></p>
 
 ## Account e modelli
 
@@ -69,9 +67,6 @@ Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Account Google salvati con badge ULTRA, PRO e FREE e anelli di quota per gruppo di modelli"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interruttori dei provider e selezione modelli integrata con dettagli account nascosti"></a>
 </p>
-
-<details>
-<summary>Vedi il menu dei modelli, la modalità rapida e Orchestrator</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@ Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~
     </td>
   </tr>
 </table>
-</details>
 
 ## Sessioni e rete
 

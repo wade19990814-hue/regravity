@@ -47,14 +47,12 @@
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
 
-<details>
-<summary>Yüksek ve en yüksek düşünme düzeylerini karşılaştırın</summary>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="49%" alt="Düşünme düzeyi yüksek olarak ayarlanmış model seçici"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="49%" alt="Düşünme düzeyi en yüksek olarak ayarlanmış model seçici"></a>
+  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Düşünme düzeyi yüksek olarak ayarlanmış model seçici"></a>
+  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Düşünme düzeyi en yüksek olarak ayarlanmış model seçici"></a>
 </p>
-</details>
+
+<p align="center"><sub>Yüksek ve en yüksek düşünme düzeylerini karşılaştırın</sub></p>
 
 ## Hesaplar ve modeller
 
@@ -69,9 +67,6 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO ve FREE rozetleri ile grup bazlı halka kota göstergeli kayıtlı Google hesapları"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Hesap bilgileri gizlenmiş sağlayıcı anahtarları ve satır içi model seçimi"></a>
 </p>
-
-<details>
-<summary>Model menüsü, hızlı mod ve Orchestrator ekran görüntülerini görün</summary>
 
 <table>
   <tr>
@@ -93,7 +88,6 @@
     </td>
   </tr>
 </table>
-</details>
 
 ## Oturumlar ve ağ
 
