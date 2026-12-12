@@ -332,6 +332,10 @@ func cliApply(svc *core.Service, opts core.Options, confirmed bool) int {
 	if err != nil {
 		return fail(err.Error())
 	}
+	if result.AlreadyEnglish {
+		fmt.Println("Antigravity is already using the official English archive.")
+		return 0
+	}
 	fmt.Printf("Successfully switched to %s (%s)\n", result.LocaleName, result.Locale)
 	if result.BackupPath != "" {
 		fmt.Printf("  Backup saved at: %s\n", result.BackupPath)
