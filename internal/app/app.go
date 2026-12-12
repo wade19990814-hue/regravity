@@ -77,6 +77,10 @@ func (a *App) GetVersion() string { return core.Version }
 
 // GetStatus reports the localization state of the selected installation.
 func (a *App) GetStatus() (*core.Status, error) {
+	if a.opMu.TryLock() {
+		_, _ = a.svc.RefreshRehydrateIfEnabled()
+		a.opMu.Unlock()
+	}
 	if dir := a.currentDir(); dir != "" {
 		st, err := a.svc.GetStatus(dir)
 		if err == nil && dir != st.AppDir {
@@ -189,6 +193,11 @@ func (a *App) LaunchAntigravity() error {
 
 // GetCompactRehydrate reports the state of the Post-Compact Rehydration hook.
 func (a *App) GetCompactRehydrate() (*core.RehydrateStatus, error) {
+	if a.opMu.TryLock() {
+		st, err := a.svc.RefreshRehydrateIfEnabled()
+		a.opMu.Unlock()
+		return st, err
+	}
 	return a.svc.GetRehydrateStatus()
 }
 

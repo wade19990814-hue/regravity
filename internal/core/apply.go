@@ -171,6 +171,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 
 	writeState(p, locale.Language)
+	_, _ = s.RefreshRehydrateIfEnabled()
 	if backupPath != "" {
 		s.pruneSafetyBackups(p.ResourcesDir, backupPath)
 	}

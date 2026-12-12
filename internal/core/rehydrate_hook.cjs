@@ -2,8 +2,10 @@
 'use strict';
 
 // Regravity Post-Compact Context Rehydration Hook (PreInvocation).
-// Read-only on Antigravity transcripts; exits with {} in <2ms on normal turns,
-// redacts inline secrets, and enforces a strict time and byte budget.
+// Read-only on Antigravity transcripts; exits with {} in <1ms on unchanged turns
+// via byte-size fast path, scans backward from compaction, redacts inline secrets,
+// and enforces a strict time and section-prioritized byte budget.
+const childProcess = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -13,18 +15,25 @@ const SOFT_DEADLINE_MS = Date.now() + 5500;
 const RAW_MAX_BYTES = Number.parseInt(process.env.REGRAVITY_REHYDRATE_MAX_BYTES || '16384', 10);
 const MAX_BYTES = Number.isFinite(RAW_MAX_BYTES) ? Math.max(4096, Math.min(32768, RAW_MAX_BYTES)) : 16384;
 const COLD_START_STEP_GAP = 12;
+const TAIL_OVERLAP_BYTES = 128;
 
 const WRITE_TOOLS = new Set([
     'write_file', 'edit_file', 'replace_file_content', 'multi_replace_file_content', 'write_to_file',
 ]);
 const READ_TOOLS = new Set(['read_file', 'view_file', 'view_file_outline', 'view_code_item']);
 const PATH_KEYS = ['Path', 'TargetFile', 'AbsolutePath', 'path', 'file_path', 'filepath'];
+const PINNED_BASENAMES = new Set([
+    'agents.md', 'claude.md', 'gemini.md', 'skill.md', 'readme.md',
+    'protocol.md', 'active.md', 'memory.md',
+]);
+const ACTIVE_STEP_STATUSES = new Set(['in_progress', 'pending', 'failed']);
 
 const SECRET_PATTERNS = [
     /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g,
     /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/gi,
     /\b(?:ya29\.[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16})\b/g,
-    /\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret)["']?\s*[:=]\s*)(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^\s"',;}{]+)/gi,
+    /\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|bot[_-]?token|password|passwd|secret)["']?\s*[:=]\s*)(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^\s"',;}{]+)/gi,
+    /([?&](?:api[_-]?key|access[_-]?token|token|client[_-]?secret|key|secret)=)[^&\s"'#]+/gi,
 ];
 
 function emit(obj) {
@@ -38,16 +47,21 @@ function redactSecrets(text) {
     out = out.replace(SECRET_PATTERNS[1], 'Bearer [REDACTED]');
     out = out.replace(SECRET_PATTERNS[2], '[REDACTED]');
     out = out.replace(SECRET_PATTERNS[3], '$1[REDACTED]');
+    out = out.replace(SECRET_PATTERNS[4], '$1[REDACTED]');
     return out;
 }
 
-function isRegularNonSymlinkFile(filePath) {
+function statRegularNonSymlinkFile(filePath) {
     try {
         const st = fs.lstatSync(filePath);
-        return st.isFile() && !st.isSymbolicLink();
+        return st.isFile() && !st.isSymbolicLink() ? st : null;
     } catch {
-        return false;
+        return null;
     }
+}
+
+function isRegularNonSymlinkFile(filePath) {
+    return statRegularNonSymlinkFile(filePath) !== null;
 }
 
 function isRealDirectory(dirPath) {
@@ -87,15 +101,26 @@ function cleanUserPrompt(raw) {
     let body = match ? match[1] : raw;
     body = body.replace(/<ADDITIONAL_METADATA>[\s\S]*?<\/ADDITIONAL_METADATA>/gi, '');
     body = body.replace(/<USER_SETTINGS_CHANGE>[\s\S]*?<\/USER_SETTINGS_CHANGE>/gi, '');
-    body = body.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    body = redactSecrets(body).replace(/\s+/g, ' ').trim();
     if (/^\/compact$/i.test(body)) return '';
-    return redactSecrets(body);
+    return body;
 }
 
 const EPHEMERAL_PATH_RE = /[\\/]\.gemini[\\/][^\\/]+[\\/]brain[\\/][^\\/]+[\\/](?:scratch|\.system_generated)(?:[\\/]|$)/i;
 
 function isEphemeralPath(filePath) {
     return typeof filePath === 'string' && EPHEMERAL_PATH_RE.test(filePath);
+}
+
+function isPinnedDoc(filePath) {
+    if (typeof filePath !== 'string' || !filePath) return false;
+    const norm = filePath.replace(/\\/g, '/');
+    const base = path.posix.basename(norm).toLowerCase();
+    if (PINNED_BASENAMES.has(base)) return true;
+    if (/(?:plan|design|spec)\.md$/i.test(base)) return true;
+    if (/(?:^|\/)memory\/[^/]+\.md$/i.test(norm)) return true;
+    if (/\/\.gemini\/[^/]+\/brain\/[^/]+\/[^/]+\.md$/i.test(norm)) return true;
+    return false;
 }
 
 function pathKey(filePath) {
@@ -112,21 +137,32 @@ function parseToolArgs(rawArgs) {
     if (!rawArgs || typeof rawArgs !== 'object') return {};
     const out = {};
     for (const [k, v] of Object.entries(rawArgs)) {
-        if (typeof v === 'string' && v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
-            try { out[k] = JSON.parse(v); continue; } catch { /* keep raw */ }
+        if (typeof v === 'string' && v.length >= 2) {
+            const first = v[0], last = v[v.length - 1];
+            if ((first === '"' && last === '"') || (first === '[' && last === ']') || (first === '{' && last === '}')) {
+                try { out[k] = JSON.parse(v); continue; } catch { /* keep raw */ }
+            }
         }
         out[k] = v;
     }
     return out;
 }
 
-function pushUniqueRecency(list, value, maxItems, keyFn) {
-    if (!value) return;
-    const targetKey = keyFn ? keyFn(value) : value;
-    const idx = list.findIndex(item => (keyFn ? keyFn(item) : item) === targetKey);
-    if (idx !== -1) list.splice(idx, 1);
-    list.push(value);
-    if (list.length > maxItems) list.shift();
+function readTailUtf8(filePath, offset, totalSize) {
+    const start = Math.max(0, offset - TAIL_OVERLAP_BYTES);
+    const len = totalSize - start;
+    if (len <= 0) return '';
+    let fd = -1;
+    try {
+        fd = fs.openSync(filePath, 'r');
+        const buf = Buffer.allocUnsafe(len);
+        const bytesRead = fs.readSync(fd, buf, 0, len, start);
+        return buf.toString('utf8', 0, bytesRead);
+    } finally {
+        if (fd !== -1) {
+            try { fs.closeSync(fd); } catch { /* ignore */ }
+        }
+    }
 }
 
 function writeStateFile(statePath, data) {
@@ -142,41 +178,160 @@ function writeStateFile(statePath, data) {
     }
 }
 
-function buildRecoveryMarkdown(prompts, editedFiles, readFiles, actions) {
-    const sections = [
-        '[Regravity Context Recovery]',
-        'Context compaction occurred earlier in this conversation. Here is a redacted summary of prior user goals and active files:',
-    ];
+function extractStepFailure(obj) {
+    if (!obj || obj.type !== 'GENERIC') return '';
+    if (obj.status === 'ERROR') {
+        let msg = typeof obj.error === 'string' && obj.error.trim()
+            ? obj.error.trim()
+            : String(obj.content || '');
+        msg = msg
+            .replace(/^Created At:.*$/gm, '')
+            .replace(/^Completed At:.*$/gm, '')
+            .replace(/^Encountered error in step execution:\s*/im, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        return msg ? truncateText(redactSecrets(msg), 180) : '';
+    }
+    if (obj.status === 'DONE' && typeof obj.content === 'string') {
+        const exitMatch = /Command exited with code (?!0\b)(-?\d+)\./.exec(obj.content);
+        if (!exitMatch) return '';
+        const code = exitMatch[1];
+        const outIdx = obj.content.indexOf('Command output:');
+        let detail = '';
+        if (outIdx !== -1) {
+            const snippetLines = obj.content
+                .slice(outIdx + 'Command output:'.length)
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(Boolean)
+                .slice(0, 2);
+            detail = snippetLines.join(' ').replace(/\s+/g, ' ').trim();
+        }
+        const summary = detail
+            ? `Command exited with code ${code}: ${detail}`
+            : `Command exited with code ${code}`;
+        return truncateText(redactSecrets(summary), 180);
+    }
+    return '';
+}
 
-    if (prompts.length) {
-        const selected = prompts.length <= 8
-            ? prompts.map((item, idx) => ({ label: '#' + (idx + 1), text: item }))
+function getWorkspaceGitSnapshot(payload) {
+    const candidates = [];
+    if (typeof payload.cwd === 'string' && payload.cwd.trim()) candidates.push(payload.cwd.trim());
+    if (Array.isArray(payload.workspacePaths)) {
+        for (const p of payload.workspacePaths) {
+            if (typeof p === 'string' && p.trim()) candidates.push(p.trim());
+        }
+    }
+    const wsDir = candidates.map(p => path.resolve(p)).find(isRealDirectory);
+    if (!wsDir) return [];
+    const execOpts = {
+        windowsHide: true,
+        timeout: 800,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+    };
+    let porcelain = '';
+    try {
+        porcelain = childProcess.execFileSync('git', ['-C', wsDir, 'status', '--porcelain=v1', '--branch'], execOpts);
+    } catch {
+        return [];
+    }
+    const rawLines = porcelain.split(/\r?\n/).filter(Boolean);
+    if (!rawLines.length) return [];
+    const out = [];
+    if (rawLines[0].startsWith('## ')) {
+        out.push('- Branch: ' + truncateText(redactSecrets(rawLines[0].slice(3).trim()), 120));
+    }
+    try {
+        const head = childProcess.execFileSync('git', ['-C', wsDir, 'log', '-1', '--oneline'], execOpts).trim();
+        if (head) out.push('- HEAD: ' + truncateText(redactSecrets(head), 140));
+    } catch {
+        // Unborn HEAD or empty repository.
+    }
+    const dirty = rawLines[0].startsWith('## ') ? rawLines.slice(1) : rawLines;
+    if (!dirty.length) {
+        out.push('- Working tree: clean');
+    } else {
+        out.push(`- Dirty files (${dirty.length}):`);
+        for (const item of dirty.slice(0, 10)) {
+            out.push('  - ' + truncateText(redactSecrets(item), 140));
+        }
+        if (dirty.length > 10) {
+            out.push(`  - … (+${dirty.length - 10} more)`);
+        }
+    }
+    return out;
+}
+
+function buildRecoveryMarkdown(data) {
+    const headerLines = [
+        '[Regravity Context Recovery]',
+        'Context compaction occurred earlier in this conversation. Redacted hard-state snapshot:',
+    ];
+    if (data.hasHistoricalMedia) {
+        headerLines.push(
+            '> Note: Any images or media attached alongside <CONTEXT_SUMMARY> are historical attachments from before compaction, not new inputs for this turn — do not act on them unless the user explicitly refers to them.'
+        );
+    }
+
+    const blocks = [];
+    if (data.gitLines.length) {
+        blocks.push({ priority: 1, title: '### Workspace Git Snapshot', items: [...data.gitLines] });
+    }
+    if (data.activeSteps.length) {
+        blocks.push({ priority: 2, title: '### Active Plan & Steps', items: [...data.activeSteps] });
+    }
+    if (data.toolErrors.length) {
+        blocks.push({ priority: 3, title: '### Recent Tool & Command Failures', items: data.toolErrors.map(e => '- ' + e) });
+    }
+    if (data.editedFiles.length) {
+        blocks.push({ priority: 4, title: '### Recently Modified Files', items: data.editedFiles.map(p => '- ' + redactSecrets(p)) });
+    }
+    if (data.pinnedDocs.length) {
+        blocks.push({ priority: 5, title: '### Pinned Reference Docs', items: data.pinnedDocs.map(p => '- ' + redactSecrets(p)) });
+    }
+    if (data.prompts.length) {
+        const selected = data.prompts.length <= 3
+            ? data.prompts.map((item, idx) => ({ label: '#' + (idx + 1), text: item }))
             : [
-                { label: 'Initial', text: prompts[0] },
-                ...prompts.slice(-7).map((item, idx) => ({
-                    label: '#' + (prompts.length - 6 + idx),
+                { label: 'Initial', text: data.prompts[0] },
+                ...data.prompts.slice(-2).map((item, idx) => ({
+                    label: '#' + (data.prompts.length - 1 + idx),
                     text: item,
                 })),
             ];
-        const lines = selected.map(({ label, text }) => `- (${label}) ${truncateText(text.replace(/\s+/g, ' '), 360)}`);
-        sections.push('', '### User Requests', ...lines);
+        const reqItems = selected.map(({ label, text }) => `- (${label}) ${truncateText(text, 240)}`);
+        blocks.push({ priority: 6, title: '### User Requests', items: reqItems });
+    }
+    if (data.inspectedFiles.length) {
+        blocks.push({ priority: 7, title: '### Recently Inspected Files', items: data.inspectedFiles.map(p => '- ' + redactSecrets(p)) });
+    }
+    if (data.actions.length) {
+        blocks.push({ priority: 8, title: '### Recent Actions', items: data.actions.map(a => '- ' + truncateText(redactSecrets(a), 180)) });
     }
 
-    if (editedFiles.length) {
-        sections.push('', '### Recently Modified Files', ...editedFiles.map(p => '- ' + redactSecrets(p)));
+    function render() {
+        const lines = [...headerLines];
+        for (const blk of blocks) {
+            if (blk.items.length) {
+                lines.push('', blk.title, ...blk.items);
+            }
+        }
+        return lines.join('\n');
     }
 
-    const editedKeys = new Set(editedFiles.map(pathKey));
-    const readOnly = readFiles.filter(p => !editedKeys.has(pathKey(p)));
-    if (readOnly.length) {
-        sections.push('', '### Recently Inspected Files', ...readOnly.map(p => '- ' + redactSecrets(p)));
+    let markdown = render();
+    if (Buffer.byteLength(markdown, 'utf8') > MAX_BYTES) {
+        const byLowestPriority = [...blocks].sort((a, b) => b.priority - a.priority);
+        for (const blk of byLowestPriority) {
+            while (blk.items.length > 0 && Buffer.byteLength(markdown, 'utf8') > MAX_BYTES) {
+                blk.items.pop();
+                markdown = render();
+            }
+            if (Buffer.byteLength(markdown, 'utf8') <= MAX_BYTES) break;
+        }
     }
-
-    if (actions.length) {
-        sections.push('', '### Recent Actions', ...actions.map(a => '- ' + truncateText(redactSecrets(a), 180)));
-    }
-
-    let markdown = sections.join('\n');
     while (Buffer.byteLength(markdown, 'utf8') > MAX_BYTES && markdown.length > 256) {
         markdown = markdown.slice(0, Math.floor(markdown.length * 0.85)).trimEnd() + '\n…(truncated)';
     }
@@ -202,6 +357,44 @@ function main() {
         emit({});
         return;
     }
+    const trStat = statRegularNonSymlinkFile(transcriptPath);
+    if (!trStat || trStat.size <= 0) {
+        emit({});
+        return;
+    }
+    const currentSize = trStat.size;
+    const statePath = path.join(path.dirname(transcriptPath), 'regravity_rehydrate_state.json');
+    let prevState = null;
+    if (isRegularNonSymlinkFile(statePath)) {
+        try {
+            prevState = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+        } catch {
+            prevState = null;
+        }
+    }
+
+    // Fast path: skip reading multi-MB transcripts when unchanged or when appended
+    // bytes contain no compaction event.
+    if (prevState && Number.isInteger(prevState.lastSize) && prevState.lastSize > 0 && currentSize >= prevState.lastSize) {
+        if (currentSize === prevState.lastSize) {
+            emit({});
+            return;
+        }
+        try {
+            const tail = readTailUtf8(transcriptPath, prevState.lastSize, currentSize);
+            if (!tail.includes('"CHECKPOINT"') && !tail.includes('"CONTEXT_COMPACTION"')) {
+                writeStateFile(statePath, {
+                    ...prevState,
+                    lastSize: currentSize,
+                    updatedAt: new Date().toISOString(),
+                });
+                emit({});
+                return;
+            }
+        } catch {
+            // Fall through to full read.
+        }
+    }
 
     let rawTranscript;
     try {
@@ -218,7 +411,7 @@ function main() {
 
     let lastCompactIdx = -1;
     let lastCompactObj = null;
-    for (let i = 0; i < lines.length; i++) {
+    for (let i = lines.length - 1; i >= 0; i--) {
         const line = lines[i];
         if (!line.includes('"CHECKPOINT"') && !line.includes('"CONTEXT_COMPACTION"')) continue;
         try {
@@ -226,13 +419,19 @@ function main() {
             if (parsed && (parsed.type === 'CHECKPOINT' || parsed.type === 'CONTEXT_COMPACTION')) {
                 lastCompactIdx = i;
                 lastCompactObj = parsed;
+                break;
             }
         } catch {
             // Skip malformed line.
         }
     }
 
+    const nowIso = new Date().toISOString();
     if (!lastCompactObj || lastCompactIdx < 0) {
+        writeStateFile(statePath, {
+            lastSize: currentSize,
+            updatedAt: nowIso,
+        });
         emit({});
         return;
     }
@@ -245,54 +444,100 @@ function main() {
         .digest('hex')
         .slice(0, 12);
 
-    const statePath = path.join(path.dirname(transcriptPath), 'regravity_rehydrate_state.json');
-    let prevState = null;
-    if (isRegularNonSymlinkFile(statePath)) {
-        try {
-            prevState = JSON.parse(fs.readFileSync(statePath, 'utf8'));
-        } catch {
-            prevState = null;
-        }
-    }
-
     if (prevState && prevState.lastFingerprint === fingerprint) {
-        emit({});
-        return;
-    }
-
-    if (!prevState && (lines.length - 1 - lastCompactIdx) > COLD_START_STEP_GAP) {
         writeStateFile(statePath, {
-            lastFingerprint: fingerprint,
-            skippedColdStart: true,
-            updatedAt: new Date().toISOString(),
+            ...prevState,
+            lastSize: currentSize,
+            updatedAt: nowIso,
         });
         emit({});
         return;
     }
 
-    const prompts = [];
-    const editedFiles = [];
-    const readFiles = [];
-    const actions = [];
+    if ((!prevState || !prevState.lastFingerprint) && (lines.length - 1 - lastCompactIdx) > COLD_START_STEP_GAP) {
+        writeStateFile(statePath, {
+            lastFingerprint: fingerprint,
+            lastSize: currentSize,
+            skippedColdStart: true,
+            updatedAt: nowIso,
+        });
+        emit({});
+        return;
+    }
 
-    for (let i = 0; i <= lastCompactIdx; i++) {
-        if (Date.now() > SOFT_DEADLINE_MS) break;
+    let hasHistoricalMedia = false;
+    let foundUpdateSteps = false;
+    const activeSteps = [];
+    const promptsRev = [];
+    const toolErrorsRev = [];
+    const seenErrors = new Set();
+    const editedRev = [];
+    const seenEdited = new Set();
+    const pinnedRev = [];
+    const seenPinned = new Set();
+    const readRev = [];
+    const seenRead = new Set();
+    const actionsRev = [];
+    const seenActions = new Set();
+
+    let stoppedAt = -1;
+    for (let i = lastCompactIdx; i >= 0; i--) {
+        if ((lastCompactIdx - i) % 32 === 0 && Date.now() > SOFT_DEADLINE_MS) {
+            stoppedAt = i;
+            break;
+        }
         const line = lines[i];
-        if (!line.includes('"USER_INPUT"') && !line.includes('"tool_calls"')) continue;
+        if (!line.includes('"USER_INPUT"')
+            && !line.includes('"tool_calls"')
+            && !line.includes('"ERROR"')
+            && !line.includes('Command exited with code ')) {
+            continue;
+        }
         let obj;
         try { obj = JSON.parse(line); } catch { continue; }
         if (!obj || typeof obj !== 'object') continue;
 
-        if (obj.type === 'USER_INPUT' && typeof obj.content === 'string') {
-            const cleaned = cleanUserPrompt(obj.content);
-            if (cleaned) prompts.push(cleaned);
+        if (obj.type === 'USER_INPUT') {
+            if ((Array.isArray(obj.media) && obj.media.length > 0)
+                || (typeof obj.content === 'string' && obj.content.includes('[Attachment:'))) {
+                hasHistoricalMedia = true;
+            }
+            if (typeof obj.content === 'string') {
+                const cleaned = cleanUserPrompt(obj.content);
+                if (cleaned) promptsRev.push(cleaned);
+            }
             continue;
         }
 
+        if (toolErrorsRev.length < 4 && obj.type === 'GENERIC') {
+            const errLine = extractStepFailure(obj);
+            if (errLine && !seenErrors.has(errLine)) {
+                seenErrors.add(errLine);
+                toolErrorsRev.push(errLine);
+            }
+        }
+
         if (Array.isArray(obj.tool_calls)) {
-            for (const call of obj.tool_calls) {
+            for (let c = obj.tool_calls.length - 1; c >= 0; c--) {
+                const call = obj.tool_calls[c];
                 const name = String(call?.name || '');
                 const args = parseToolArgs(call?.args);
+
+                if (name === 'update_steps' && !foundUpdateSteps) {
+                    foundUpdateSteps = true;
+                    const stepsList = Array.isArray(args.steps) ? args.steps : [];
+                    const hasActive = stepsList.some(s => s && ACTIVE_STEP_STATUSES.has(String(s.status || '')));
+                    if (hasActive) {
+                        for (const s of stepsList) {
+                            const st = String(s?.status || 'pending').trim();
+                            const title = String(s?.title || '').replace(/\s+/g, ' ').trim();
+                            if (title) {
+                                activeSteps.push(`- [${st}] ${truncateText(redactSecrets(title), 140)}`);
+                            }
+                        }
+                    }
+                }
+
                 let targetPath = '';
                 for (const key of PATH_KEYS) {
                     if (typeof args[key] === 'string' && args[key].trim()) {
@@ -301,32 +546,126 @@ function main() {
                     }
                 }
                 if (targetPath && !isEphemeralPath(targetPath)) {
-                    if (WRITE_TOOLS.has(name)) pushUniqueRecency(editedFiles, targetPath, 15, pathKey);
-                    else if (READ_TOOLS.has(name)) pushUniqueRecency(readFiles, targetPath, 12, pathKey);
+                    const pk = pathKey(targetPath);
+                    if (WRITE_TOOLS.has(name)) {
+                        if (editedRev.length < 15 && !seenEdited.has(pk)) {
+                            seenEdited.add(pk);
+                            editedRev.push(targetPath);
+                        }
+                        if (isPinnedDoc(targetPath) && pinnedRev.length < 12 && !seenPinned.has(pk)) {
+                            seenPinned.add(pk);
+                            pinnedRev.push(targetPath);
+                        }
+                    } else if (READ_TOOLS.has(name)) {
+                        if (isPinnedDoc(targetPath)) {
+                            if (pinnedRev.length < 12 && !seenPinned.has(pk)) {
+                                seenPinned.add(pk);
+                                pinnedRev.push(targetPath);
+                            }
+                        } else if (readRev.length < 16 && !seenRead.has(pk)) {
+                            seenRead.add(pk);
+                            readRev.push(targetPath);
+                        }
+                    }
                 }
-                if (name === 'run_command') {
-                    const summary = typeof args.toolSummary === 'string' && args.toolSummary.trim()
-                        ? args.toolSummary.trim()
-                        : (typeof args.CommandLine === 'string' ? args.CommandLine.trim() : '');
-                    if (summary) pushUniqueRecency(actions, `run_command: ${summary}`, 8);
-                } else if (WRITE_TOOLS.has(name) && targetPath && !isEphemeralPath(targetPath)) {
-                    pushUniqueRecency(actions, `${name}: ${targetPath}`, 8);
+
+                if (actionsRev.length < 8) {
+                    let act = '';
+                    if (name === 'run_command') {
+                        const summary = typeof args.toolSummary === 'string' && args.toolSummary.trim()
+                            ? args.toolSummary.trim()
+                            : (typeof args.CommandLine === 'string' ? args.CommandLine.trim() : '');
+                        if (summary) act = `run_command: ${summary}`;
+                    } else if (WRITE_TOOLS.has(name) && targetPath && !isEphemeralPath(targetPath)) {
+                        act = `${name}: ${targetPath}`;
+                    } else if (name === 'invoke_subagent') {
+                        const role = typeof args.Role === 'string' ? args.Role.trim() : '';
+                        const typeName = typeof args.TypeName === 'string' ? args.TypeName.trim() : '';
+                        const desc = role && typeName ? `${role} (${typeName})` : (role || typeName);
+                        if (desc) act = `invoke_subagent: ${desc}`;
+                    } else if (name === 'run_workflow') {
+                        const desc = (typeof args.Description === 'string' && args.Description.trim())
+                            || (typeof args.ScriptPath === 'string' && args.ScriptPath.trim())
+                            || 'workflow';
+                        act = `run_workflow: ${desc}`;
+                    }
+                    if (act) {
+                        act = act.replace(/\s+/g, ' ');
+                        if (!seenActions.has(act)) {
+                            seenActions.add(act);
+                            actionsRev.push(act);
+                        }
+                    }
                 }
             }
         }
     }
 
+    // Ensure the initial user goal is captured even if the soft deadline stopped backward scan early.
+    if (stoppedAt > 0) {
+        const headLimit = Math.min(15, stoppedAt);
+        for (let i = headLimit; i >= 0; i--) {
+            const line = lines[i];
+            if (!line.includes('"USER_INPUT"')) continue;
+            try {
+                const obj = JSON.parse(line);
+                if (obj && obj.type === 'USER_INPUT') {
+                    if (Array.isArray(obj.media) && obj.media.length > 0) hasHistoricalMedia = true;
+                    if (typeof obj.content === 'string') {
+                        const cleaned = cleanUserPrompt(obj.content);
+                        if (cleaned) promptsRev.push(cleaned);
+                    }
+                }
+            } catch { /* ignore */ }
+        }
+    }
+
     writeStateFile(statePath, {
         lastFingerprint: fingerprint,
-        updatedAt: new Date().toISOString(),
+        lastSize: currentSize,
+        updatedAt: nowIso,
     });
 
-    if (!prompts.length && !editedFiles.length && !readFiles.length && !actions.length) {
+    const prompts = promptsRev.reverse();
+    const toolErrors = toolErrorsRev.reverse();
+    const editedFiles = editedRev.reverse();
+    const pinnedDocs = pinnedRev.reverse().filter(p => !seenEdited.has(pathKey(p))).slice(-8);
+    const pinnedKeys = new Set(pinnedDocs.map(pathKey));
+    const inspectedFiles = readRev
+        .reverse()
+        .filter(p => {
+            const pk = pathKey(p);
+            return !seenEdited.has(pk) && !pinnedKeys.has(pk);
+        })
+        .slice(-8);
+    const actions = actionsRev.reverse();
+
+    const hasSignal = hasHistoricalMedia
+        || prompts.length > 0
+        || activeSteps.length > 0
+        || toolErrors.length > 0
+        || editedFiles.length > 0
+        || pinnedDocs.length > 0
+        || inspectedFiles.length > 0
+        || actions.length > 0;
+    if (!hasSignal) {
         emit({});
         return;
     }
 
-    const markdown = buildRecoveryMarkdown(prompts, editedFiles, readFiles, actions);
+    const gitLines = getWorkspaceGitSnapshot(payload);
+    const markdown = buildRecoveryMarkdown({
+        hasHistoricalMedia,
+        gitLines,
+        activeSteps,
+        toolErrors,
+        editedFiles,
+        pinnedDocs,
+        prompts,
+        inspectedFiles,
+        actions,
+    });
+
     emit({
         injectSteps: [
             {

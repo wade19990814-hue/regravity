@@ -222,6 +222,39 @@ func (s *Service) GetRehydrateStatus() (*RehydrateStatus, error) {
 	return status, nil
 }
 
+// RefreshRehydrateIfEnabled atomically updates an already-enabled Regravity
+// rehydrate hook script on disk when its contents lag behind the embedded
+// version in this binary. Disabled, unconfigured, or symlinked scripts are
+// never touched.
+func (s *Service) RefreshRehydrateIfEnabled() (*RehydrateStatus, error) {
+	status, err := s.GetRehydrateStatus()
+	if err != nil || status == nil || !status.Enabled || status.ScriptPath == "" {
+		return status, err
+	}
+	var expectedBody []byte
+	for _, rt := range rehydrateRuntimes {
+		if rt.name == status.Runtime && filepath.Base(status.ScriptPath) == rt.scriptName {
+			expectedBody = rt.scriptBody
+			break
+		}
+	}
+	if len(expectedBody) == 0 {
+		return status, nil
+	}
+	linfo, lerr := os.Lstat(status.ScriptPath)
+	if lerr != nil || !linfo.Mode().IsRegular() {
+		return status, nil
+	}
+	current, rerr := os.ReadFile(status.ScriptPath)
+	if rerr == nil && bytes.Equal(current, expectedBody) {
+		return status, nil
+	}
+	if werr := writeBytesAtomically(status.ScriptPath, expectedBody, 0o700); werr != nil {
+		return status, fmt.Errorf("cannot refresh hook script %s: %w", status.ScriptPath, werr)
+	}
+	return status, nil
+}
+
 // SetRehydrateEnabled installs or removes the Regravity Post-Compact Rehydrate
 // PreInvocation hook while strictly preserving all unrelated entries in hooks.json.
 func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {

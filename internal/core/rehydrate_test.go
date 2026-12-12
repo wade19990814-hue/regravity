@@ -177,6 +177,76 @@ func TestRehydrateHookRefusesCorruptConfig(t *testing.T) {
 	}
 }
 
+func TestRehydrateRefreshOutdatedScript(t *testing.T) {
+	svc := newTestService(t)
+	hooksConfigDir := t.TempDir()
+	svc.HooksDir = hooksConfigDir
+
+	st, err := svc.SetRehydrateEnabled(true)
+	if err != nil {
+		t.Fatalf("SetRehydrateEnabled(true): %v", err)
+	}
+	staleBody := []byte("// outdated hook script v0\n")
+	if err := os.WriteFile(st.ScriptPath, staleBody, 0o700); err != nil {
+		t.Fatal(err)
+	}
+
+	// GetRehydrateStatus must remain strictly read-only.
+	readSt, err := svc.GetRehydrateStatus()
+	if err != nil || !readSt.Enabled {
+		t.Fatalf("GetRehydrateStatus: %+v err=%v", readSt, err)
+	}
+	gotReadOnly, err := os.ReadFile(st.ScriptPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(gotReadOnly, staleBody) {
+		t.Fatalf("GetRehydrateStatus should not modify disk script")
+	}
+
+	// RefreshRehydrateIfEnabled atomically upgrades the enabled script to match embedded bytes.
+	refreshed, err := svc.RefreshRehydrateIfEnabled()
+	if err != nil || !refreshed.Enabled {
+		t.Fatalf("RefreshRehydrateIfEnabled: %+v err=%v", refreshed, err)
+	}
+	gotRefreshed, err := os.ReadFile(st.ScriptPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Equal(gotRefreshed, staleBody) || len(gotRefreshed) < 512 {
+		t.Fatalf("expected outdated script to be refreshed, got %d bytes", len(gotRefreshed))
+	}
+
+	// When disabled in hooks.json, RefreshRehydrateIfEnabled must leave disk files untouched.
+	hooksPath := filepath.Join(hooksConfigDir, "hooks.json")
+	disabledJSON := `{
+  "regravity-compact-rehydrate": {
+    "enabled": false,
+    "PreInvocation": [
+      { "type": "command", "command": "node hooks/regravity_compact_rehydrate.cjs", "timeout": 10 }
+    ]
+  }
+}
+`
+	if err := os.WriteFile(hooksPath, []byte(disabledJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(st.ScriptPath, staleBody, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	disabledSt, err := svc.RefreshRehydrateIfEnabled()
+	if err != nil || disabledSt.Enabled {
+		t.Fatalf("expected disabled status, got %+v err=%v", disabledSt, err)
+	}
+	afterDisabled, err := os.ReadFile(st.ScriptPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(afterDisabled, staleBody) {
+		t.Fatalf("disabled hook script should not be overwritten")
+	}
+}
+
 func runHookCommand(t *testing.T, runtimeName, scriptPath string, stdinPayload map[string]any) map[string]any {
 	t.Helper()
 	var bin string
@@ -288,8 +358,8 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			if !strings.Contains(msg, "修复认证流程 🚀") || !strings.Contains(msg, "Fix auth with Bearer [REDACTED]") || !strings.Contains(msg, "D:/repo/auth.go") {
 				t.Fatalf("expected the whole request (including UTF-8 CJK/emoji) and edited file in recovery message: %s", msg)
 			}
-			if tc.runtime != "powershell" && !strings.Contains(msg, "D:/repo/config.go") {
-				t.Fatalf("expected the read file in recovery message: %s", msg)
+			if !strings.Contains(msg, "D:/repo/config.go") {
+				t.Fatalf("expected the read file in recovery message (%s): %s", tc.runtime, msg)
 			}
 			for _, secret := range []string{"secret_token_1234567890", "AIzaSyD123456789012345678901234", "fictional spaced password", "private text", "passwd=short"} {
 				if strings.Contains(msg, secret) {
@@ -322,8 +392,9 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 				t.Fatalf("expected cold-start guard to skip old compaction, got %v", coldRes)
 			}
 
-			// Case 4: Filters bare /compact, preserves true turn numbers when >8 prompts,
-			// excludes brain/scratch & .system_generated paths, and deduplicates Windows path variants.
+			// Case 4: Filters bare /compact, deduplicates middle turns while preserving Initial + last 2
+			// true turn numbers, pins anchor docs against eviction, excludes brain/scratch & .system_generated,
+			// and deduplicates Windows path variants.
 			filterDir := filepath.Join(dir, "filter")
 			_ = os.MkdirAll(filterDir, 0o755)
 			filterTr := filepath.Join(filterDir, "transcript.jsonl")
@@ -339,8 +410,9 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 				`{"step_index":8,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 9</USER_REQUEST>"}`,
 				`{"step_index":9,"type":"USER_INPUT","content":"<USER_REQUEST>Turn 10</USER_REQUEST>"}`,
 				`{"step_index":10,"type":"USER_INPUT","content":"<USER_REQUEST>/compact</USER_REQUEST>"}`,
-				`{"step_index":11,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\scratch\\\\temp.mjs\""}},{"name":"read_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\.system_generated\\\\logs\\\\transcript.jsonl\""}},{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\implementation_plan.md\""}},{"name":"read_file","args":{"Path":"\"d:\\\\repo\\\\App.go\""}},{"name":"edit_file","args":{"Path":"\"D:/repo/app.go\""}}]}`,
-				`{"step_index":12,"type":"CHECKPOINT","created_at":"2026-12-03T01:25:00Z"}`,
+				`{"step_index":11,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"read_file","args":{"Path":"\"D:/repo/AGENTS.md\""}},{"name":"read_file","args":{"Path":"\"D:/repo/.agents/skills/release/SKILL.md\""}},{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\scratch\\\\temp.mjs\""}},{"name":"read_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\.system_generated\\\\logs\\\\transcript.jsonl\""}},{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\abc12345\\\\implementation_plan.md\""}},{"name":"read_file","args":{"Path":"\"d:\\\\repo\\\\App.go\""}},{"name":"edit_file","args":{"Path":"\"D:/repo/app.go\""}}]}`,
+				`{"step_index":12,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"read_file","args":{"Path":"\"D:/repo/f1.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f2.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f3.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f4.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f5.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f6.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f7.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f8.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f9.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f10.go\""}}]}`,
+				`{"step_index":13,"type":"CHECKPOINT","created_at":"2026-12-03T01:25:00Z"}`,
 			}
 			_ = os.WriteFile(filterTr, []byte(strings.Join(filterLines, "\n")+"\n"), 0o600)
 			filterRes := runHookCommand(t, tc.runtime, scriptPath, map[string]any{"transcriptPath": filterTr})
@@ -352,11 +424,11 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			if strings.Contains(fMsg, "/compact") {
 				t.Fatalf("bare /compact command should be excluded: %s", fMsg)
 			}
-			if !strings.Contains(fMsg, "- (Initial) Initial goal") || !strings.Contains(fMsg, "- (#4) Turn 4") || !strings.Contains(fMsg, "- (#10) Turn 10") {
-				t.Fatalf("expected Initial and true turn numbers (#4..#10), got: %s", fMsg)
+			if !strings.Contains(fMsg, "- (Initial) Initial goal") || !strings.Contains(fMsg, "- (#9) Turn 9") || !strings.Contains(fMsg, "- (#10) Turn 10") {
+				t.Fatalf("expected Initial and last two true turn numbers (#9, #10), got: %s", fMsg)
 			}
-			if strings.Contains(fMsg, "(#2) Turn 4") {
-				t.Fatalf("turn numbers should not be renumbered from #2: %s", fMsg)
+			if strings.Contains(fMsg, "Turn 4") || strings.Contains(fMsg, "(#2)") {
+				t.Fatalf("redundant middle turns should be omitted in favor of Initial + last 2 turns: %s", fMsg)
 			}
 			if strings.Contains(fMsg, "scratch\\temp.mjs") || strings.Contains(fMsg, ".system_generated") {
 				t.Fatalf("ephemeral scratch/.system_generated paths should be excluded: %s", fMsg)
@@ -364,8 +436,99 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			if !strings.Contains(fMsg, "implementation_plan.md") {
 				t.Fatalf("persistent brain artifact should be kept: %s", fMsg)
 			}
-			if strings.Contains(fMsg, "### Recently Inspected Files") {
+			if !strings.Contains(fMsg, "### Pinned Reference Docs") || !strings.Contains(fMsg, "D:/repo/AGENTS.md") || !strings.Contains(fMsg, "SKILL.md") {
+				t.Fatalf("expected AGENTS.md and SKILL.md to survive 10 subsequent file reads in Pinned Reference Docs: %s", fMsg)
+			}
+			if strings.Contains(fMsg, "d:\\repo\\App.go") {
 				t.Fatalf("read path matching edited path case/slash-insensitively should be deduplicated out of inspected list: %s", fMsg)
+			}
+
+			// Case 5: Rich hard-state recovery (historical media warning, workspace git snapshot,
+			// active update_steps checklist, tool + non-zero command failures, orchestration actions,
+			// and incremental lastSize fast-path across subsequent turns and a second compaction).
+			richDir := filepath.Join(dir, "rich")
+			_ = os.MkdirAll(richDir, 0o755)
+			richTr := filepath.Join(richDir, "transcript.jsonl")
+
+			gitRepo := filepath.Join(dir, "gitrepo")
+			_ = os.MkdirAll(gitRepo, 0o755)
+			hasGit := false
+			if gitBin, err := exec.LookPath("git"); err == nil {
+				runGit := func(args ...string) error {
+					c := exec.Command(gitBin, append([]string{"-C", gitRepo}, args...)...)
+					hideWindow(c)
+					return c.Run()
+				}
+				if runGit("init") == nil {
+					_ = runGit("config", "user.email", "test@example.com")
+					_ = runGit("config", "user.name", "Test")
+					_ = os.WriteFile(filepath.Join(gitRepo, "tracked.txt"), []byte("v1\n"), 0o600)
+					_ = runGit("add", "tracked.txt")
+					if runGit("commit", "-m", "initial fixture commit") == nil {
+						_ = os.WriteFile(filepath.Join(gitRepo, "tracked.txt"), []byte("v2\n"), 0o600)
+						hasGit = true
+					}
+				}
+			}
+
+			richLines := []string{
+				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>Check this UI card</USER_REQUEST>","media":[{"mime_type":"image/png","uri":"file:///card.png"}]}`,
+				`{"step_index":1,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"update_steps","args":{"steps":"[{\"status\":\"done\",\"title\":\"Audit strings\"},{\"status\":\"in_progress\",\"title\":\"Run check suite\"},{\"status\":\"pending\",\"title\":\"Commit changes\"}]"}},{"name":"invoke_subagent","args":{"Role":"\"Slavic Translator\"","TypeName":"\"self\""}},{"name":"run_workflow","args":{"Description":"\"Locale validation fan-out\""}}]}`,
+				`{"step_index":2,"type":"GENERIC","status":"ERROR","error":"Encountered error in step execution: target text not found in file.go"}`,
+				`{"step_index":3,"type":"GENERIC","status":"DONE","content":"Created At: 2026-12-10T00:00:00Z\nCompleted At: 2026-12-10T00:00:01Z\nCommand exited with code 1.\n\nCommand output:\nFAIL\tregravity/internal/core\t0.42s"}`,
+				`{"step_index":4,"type":"CHECKPOINT","created_at":"2026-12-10T01:00:00Z"}`,
+			}
+			_ = os.WriteFile(richTr, []byte(strings.Join(richLines, "\n")+"\n"), 0o600)
+
+			richPayload := map[string]any{"transcriptPath": richTr, "cwd": gitRepo}
+			richRes := runHookCommand(t, tc.runtime, scriptPath, richPayload)
+			rSteps, ok := richRes["injectSteps"].([]any)
+			if !ok || len(rSteps) != 1 {
+				t.Fatalf("expected 1 injected step in rich case, got %v", richRes)
+			}
+			rMsg := rSteps[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			for _, want := range []string{
+				"historical attachments from before compaction",
+				"### Active Plan & Steps",
+				"- [in_progress] Run check suite",
+				"- [pending] Commit changes",
+				"### Recent Tool & Command Failures",
+				"target text not found in file.go",
+				"Command exited with code 1: FAIL regravity/internal/core 0.42s",
+				"invoke_subagent: Slavic Translator (self)",
+				"run_workflow: Locale validation fan-out",
+			} {
+				if !strings.Contains(rMsg, want) {
+					t.Fatalf("rich recovery (%s) missing %q:\n%s", tc.runtime, want, rMsg)
+				}
+			}
+			if hasGit {
+				if !strings.Contains(rMsg, "### Workspace Git Snapshot") || !strings.Contains(rMsg, "initial fixture commit") || !strings.Contains(rMsg, "tracked.txt") {
+					t.Fatalf("expected git snapshot in rich recovery (%s):\n%s", tc.runtime, rMsg)
+				}
+			}
+
+			// Incremental fast-path: appending a normal turn (where all steps become done) returns {} via tail check.
+			appendedNormal := strings.Join(append(richLines,
+				`{"step_index":5,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"update_steps","args":{"steps":"[{\"status\":\"done\",\"title\":\"Audit strings\"},{\"status\":\"done\",\"title\":\"Run check suite\"},{\"status\":\"done\",\"title\":\"Commit changes\"}]"}}]}`,
+			), "\n") + "\n"
+			_ = os.WriteFile(richTr, []byte(appendedNormal), 0o600)
+			afterAppend := runHookCommand(t, tc.runtime, scriptPath, richPayload)
+			if len(afterAppend) != 0 {
+				t.Fatalf("expected {} after appending non-compaction turn, got %v", afterAppend)
+			}
+
+			// Appending a second compaction triggers a new injection, and completed update_steps is omitted.
+			appendedSecondCompact := appendedNormal + `{"step_index":6,"type":"CHECKPOINT","created_at":"2026-12-10T02:00:00Z"}` + "\n"
+			_ = os.WriteFile(richTr, []byte(appendedSecondCompact), 0o600)
+			secondCompactRes := runHookCommand(t, tc.runtime, scriptPath, richPayload)
+			scSteps, ok := secondCompactRes["injectSteps"].([]any)
+			if !ok || len(scSteps) != 1 {
+				t.Fatalf("expected fresh injection on second compaction (%s), got %v", tc.runtime, secondCompactRes)
+			}
+			scMsg := scSteps[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			if strings.Contains(scMsg, "### Active Plan & Steps") {
+				t.Fatalf("expected Active Plan & Steps to be omitted when all steps in latest checklist are done (%s):\n%s", tc.runtime, scMsg)
 			}
 		})
 	}
