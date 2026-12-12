@@ -177,6 +177,7 @@
   var elUpdateIdleHint = document.getElementById('updateIdleHint');
   var elRestoreRow = document.getElementById('restoreRow');
   var elActionRow = document.getElementById('actionRow');
+  const elChangeSummary = document.getElementById('changeSummary');
   var elActionHint = document.getElementById('actionHint');
   var elBtnDiscardMain = document.getElementById('btnDiscardMain');
   var elUnsavedModal = document.getElementById('unsavedModal');
@@ -379,6 +380,7 @@
   function applyNavState(next) {
     activeView = next;
     navViews.forEach(function (entry) {
+      entry[1].tabIndex = next === entry[0] ? 0 : -1;
       entry[1].setAttribute('aria-selected', String(next === entry[0]));
       if (entry[2]) entry[2].classList.toggle('hidden', next !== entry[0]);
     });
@@ -625,7 +627,6 @@
       return;
     }
 
-    elBtnSecondaryAction.classList.remove('hidden');
     const customized = isCustomized(st);
     elBtnRestore.classList.toggle('hidden', !customized);
     elRestoreRow.classList.toggle('hidden', !customized);
@@ -659,6 +660,7 @@
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
       elEffortSliderDetail.dataset.state = elFloatingHudDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
+      elChangeSummary.textContent = '';
       elActionHint.textContent = '';
       elNavGeneralDot.classList.add('hidden');
       elNavFeaturesDot.classList.add('hidden');
@@ -692,10 +694,11 @@
     elBtnDiscardMain.disabled = isOperating;
     elBtnPrimaryAction.textContent = canReapply ? t('重新应用') : t('应用更改');
     elBtnPrimaryAction.disabled = isOperating || (!hasChanges && !canReapply);
-    elBtnPrimaryAction.className = canReapply ? 'btn btn-outline' : 'btn btn-primary';
-    elBtnSecondaryAction.className = hasChanges ? 'btn btn-outline' : 'btn btn-primary';
+    elBtnPrimaryAction.className = hasChanges ? 'btn btn-primary' : 'btn btn-outline';
+    elBtnSecondaryAction.classList.toggle('hidden', Boolean(hasChanges));
     elActionHint.textContent = hasChanges ? t('应用后会重启 Antigravity') : '';
 
+    const changes = pending ? [elPendingLanguage.textContent] : [];
     [
       [elEffortSliderDetail, sliderChanged, elEffortSlider.checked],
       [elFloatingHudDetail, hudChanged, elFloatingHud.checked],
@@ -703,9 +706,36 @@
     ].forEach(function ([node, changed, on]) {
       node.textContent = changed ? (on ? t('应用后开启') : t('应用后关闭')) : '';
       node.dataset.state = changed ? 'pending' : '';
+      if (changed) {
+        const title = node.closest('.feature-setting').querySelector('.feature-title');
+        changes.push(title.textContent + ' · ' + node.textContent);
+      }
     });
+    elChangeSummary.textContent = changes.join('  •  ');
     renderRehydrateDetail(elCompactRehydrate.checked);
   }
+
+  // Arrow keys move focus within the responsive grid. Enter or Space selects.
+  elLocaleChips.addEventListener('keydown', function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || !event.target.matches('.chip')) return;
+    const grid = getComputedStyle(elLocaleChips);
+    const columns = grid.gridTemplateColumns.split(' ').length;
+    const forward = grid.direction === 'rtl' ? -1 : 1;
+    const chips = elLocaleChips.children;
+    const index = Array.prototype.indexOf.call(chips, event.target);
+    let next;
+    switch (event.key) {
+      case 'ArrowRight': next = index + forward; break;
+      case 'ArrowLeft': next = index - forward; break;
+      case 'ArrowDown': next = index + columns; break;
+      case 'ArrowUp': next = index - columns; break;
+      case 'Home': next = 0; break;
+      case 'End': next = chips.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    chips[next]?.focus();
+  });
 
   function renderChips() {
     elLocaleChips.innerHTML = '';
@@ -719,8 +749,11 @@
       chip.type = 'button';
       chip.className = 'chip' + (loc.coverage < 100 ? ' partial' : '');
       chip.setAttribute('aria-pressed', String(loc.code === selectedLocale));
+      chip.tabIndex = loc.code === selectedLocale ? 0 : -1;
       chip.disabled = isOperating || !currentStatus;
-      chip.title = loc.englishName;
+      chip.title = loc.englishName || loc.name;
+      chip.dataset.code = loc.code;
+      chip.lang = loc.code;
 
       var name = document.createElement('span');
       name.dir = 'auto';
@@ -735,12 +768,18 @@
 
       chip.addEventListener('click', function () {
         selectedLocale = loc.code;
-        elLocaleChips.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        const previous = elLocaleChips.querySelector('[tabindex="0"]');
+        if (previous) {
+          previous.setAttribute('aria-pressed', 'false');
+          previous.tabIndex = -1;
+        }
         chip.setAttribute('aria-pressed', 'true');
+        chip.tabIndex = 0;
         renderPrimaryLabel();
       });
       elLocaleChips.appendChild(chip);
     });
+    if (!elLocaleChips.querySelector('[tabindex="0"]')) elLocaleChips.firstElementChild.tabIndex = 0;
     elLocaleNote.textContent = '';
     renderPrimaryLabel();
   }
@@ -880,6 +919,7 @@
     renderChips();
   });
   navViews.forEach(function ([name, item], idx) {
+    item.tabIndex = name === activeView ? 0 : -1;
     item.addEventListener('click', function () { switchView(name); });
     item.addEventListener('keydown', function (event) {
       var nextIdx = -1;
@@ -889,8 +929,9 @@
       else if (event.key === 'End') nextIdx = navViews.length - 1;
       if (nextIdx >= 0) {
         event.preventDefault();
-        navViews[nextIdx][1].focus();
-        switchView(navViews[nextIdx][0]);
+        const [target, tab] = navViews[nextIdx];
+        switchView(target);
+        if (activeView === target) tab.focus();
       }
     });
   });

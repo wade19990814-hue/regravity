@@ -59,10 +59,29 @@ verify(async () => {
   fits('default window with backup status', 824, 580);
   fits('slightly shorter client area', 816, 568);
   fits('minimum window with backup status', 664, 480, true);
-  document.querySelectorAll('.chip')[17].click();
+  const chips = document.querySelectorAll('.chip');
+  chips[0].focus();
+  chips[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  check('arrow moves to the next language row', document.activeElement.offsetTop > chips[0].offsetTop, true);
+  check('navigation alone keeps installed language', chips[0].getAttribute('aria-pressed'), 'true');
+  chips[17].click();
+  check('one tab stop for language selection', document.querySelectorAll('.chip[tabindex="0"]').length, 1);
+  check('selected language is the tab stop', chips[17].tabIndex, 0);
   snapshot();
   fits('pending language at default size', 824, 580);
   fits('pending language at minimum size', 664, 480, true);
+
+  document.getElementById('navFeatures').click();
+  document.getElementById('sessionMetrics').click();
+  const summary = document.getElementById('changeSummary');
+  const launch = document.getElementById('btnSecondaryAction');
+  check('both pages contribute to the preview', summary.textContent.includes('简体中文') &&
+    summary.textContent.includes('会话指标') && summary.textContent.includes('应用后开启'), true);
+  check('launch hidden while editing', launch.hidden || !launch.getClientRects().length, true);
+  document.getElementById('btnDiscardMain').click();
+  check('discard clears both pages', !summary.textContent && !document.getElementById('sessionMetrics').checked &&
+    document.querySelector('.chip[aria-pressed="true"]').textContent === 'English', true);
+  check('launch returns after discard', launch.getClientRects().length > 0, true);
 
   document.getElementById('navSettings').click();
   // Theme selector switches light/dark/system, updates CSS tokens, and syncs native window theme.
