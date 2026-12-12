@@ -101,7 +101,7 @@ async function test() {
         assert.equal(response.status, 204);
     }
 
-    const hubOrigin = 'https://127.0.0.1:51234';
+    const hubOrigin = 'http://127.0.0.1:51234';
     const hub1 = {
         minimized: false,
         shown: 0,

@@ -221,7 +221,6 @@
     "Reset settings to default": "Възстановяване на настройките по подразбиране",
     "Keep computer awake": "Предотвратяване на заспиването на компютъра",
     "Welcome to Antigravity": "Добре дошли в Antigravity",
-    "Get Started": "Започнете",
     "Set up your workspace": "Настройте работното си пространство",
     "Network access": "Мрежов достъп",
     "Verification code": "Код за потвърждение",
@@ -696,7 +695,6 @@
     "Loading MCP servers...": "Зареждане на MCP сървъри...",
     "Search for MCP servers to add to your configuration": "Потърсете MCP сървъри, които да добавите към конфигурацията си",
     "Delete MCP Server": "Изтриване на MCP сървър",
-    "? This will remove it from your MCP configuration.": "? Това ще го премахне от вашата MCP конфигурация.",
     "Deleting...": "Изтриване...",
     "Delete Skill": "Изтриване на умение",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Това умение е от Marketplace, така че можете да го добавите отново, когато ви потрябва.",
@@ -877,7 +875,6 @@
     "Play": "Възпроизвеждане",
     "Remove audio": "Премахване на звука",
     "Undo": "Отмяна",
-    "Commented on:": "Коментар към:",
     "Accepted": "Прието",
     "Rejected": "Отхвърлено",
     "all changes to the below files": "всички промени в посочените по-долу файлове",
@@ -1581,7 +1578,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Времето за извличане на заглавието на файла в Google Drive изтече. Връзката беше запазена в оригиналния си вид.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "Неуспешно извличане на заглавието на файла в Google Drive. Връзката беше запазена в оригиналния си вид.",
     "Failed to stop agent": "Неуспешно спиране на агента",
-    "Needs Attention": "Изисква внимание",
     "This subagent was killed and can no longer be messaged.": "Този подагент беше прекратен и вече не може да получава съобщения.",
     "Cannot send message to subagent.": "Не може да се изпрати съобщение до подагента.",
     "This chat is archived.": "Този разговор е архивиран.",
@@ -1666,25 +1662,18 @@
     "Copy File Name": "Копиране на името на файла",
     "Open Preview": "Отваряне на преглед",
     "Artifacts": "Артефакти",
-    "Cancel All Tasks": "Прекратяване на всички задачи",
     "Background Tasks": "Фонови задачи",
     "No background tasks": "Няма фонови задачи",
     "Cancel Task": "Прекратяване на задачата",
-    "What counts as a document": "Какво се счита за документ",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Артефакти като Google Docs, PDF файлове, документи на Office (Word, Excel, PowerPoint) и др. Всичко останало, което агентът създава, е в „Артефакти“.",
     "Documents": "Документи",
     "Loading Notebook View...": "Зареждане на изгледа на бележника...",
     "No file changes": "Няма промени по файловете",
     "Killed": "Принудително прекратено",
     "Working...": "Работи...",
     "subagent": "подагент",
-    "Collapse subagents": "Свиване на подагентите",
-    "Expand subagents": "Разгъване на подагентите",
-    "Stop subagent": "Спиране на подагента",
     "Needs attention": "Изисква внимание",
     "Approve": "Одобряване",
     "Blocked, needs input": "Блокиран, очаква отговор",
-    "Stop All Subagents": "Спиране на всички подагенти",
     "Subagents": "Подагенти",
     "No subagents": "Няма подагенти",
     "No active terminals": "Няма активни терминали",
@@ -2469,8 +2458,6 @@
     "Every hour": "Всеки час",
     "Every week": "Всяка седмица",
     "Every weekday": "Всеки делничен ден",
-    "On a schedule": "По график",
-    "When something happens": "Когато се случи нещо",
     "What should the agent do on each run?": "Какво трябва да прави агентът при всяко изпълнение?",
     "What should it do?": "Какво трябва да прави?",
     "How often": "Колко често",
@@ -2511,7 +2498,6 @@
     "Choose where links open by default when clicked.": "Изберете къде да се отварят връзките по подразбиране при щракване.",
     "Search branches": "Търсене на клонове",
     "Search connectors": "Търсене на конектори",
-    "Search filters…": "Търсене на филтри…",
     "Search triggers…": "Търсене на тригери…",
     "Search Google Drive": "Търсене в Google Drive",
     "Remote": "Отдалечено",
@@ -2864,8 +2850,6 @@
     "Hello.": "Привет.",
     "Welcome back.": "Добре дошли отново.",
     "Good to see you.": "Радвам се да ви видя.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Игнориране на събития, задействани от собственика на автоматизацията, за избягване на цикли на самозадействане.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Игнориране на събития, генерирани от акаунти за автоматизиран преглед или ботове (groupagent-*).",
     "Account connection was not completed.": "Свързването на акаунта не беше завършено.",
     "Add files": "Добавяне на файлове",
     "Address bar suggestions": "Предложения в адресната лента",
@@ -2918,7 +2902,6 @@
     "Open on another device": "Отваряне на друго устройство",
     "Open on phone": "Отваряне на телефон",
     "Paste authorization code": "Поставяне на кода за упълномощаване",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Поставете този агент на пауза. Напредъкът и потоците от данни се запазват. Възобновете работата му, за да продължите.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Продължете този отдалечен разговор на телефона си или във всеки браузър. Сканирайте QR кода или отворете връзката по-долу.",
     "Pin / Unpin Conversation": "Закачане / откачане на разговора",
     "Plan upgrade required": "Изисква се надграждане на плана",
@@ -2956,9 +2939,7 @@
     "Toggle Word Wrap": "Превключване на пренасянето на редове",
     "Untrusted sidecar": "Недоверен sidecar",
     "View MCP servers": "Преглед на MCP сървърите",
-    "When it runs": "Кога се изпълнява",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "Bash скрипт, който се изпълнява във вашата облачна среда след клониране на хранилищата (или конфигурирайте средата интерактивно в разговора с /env-setup).",
-    "Add filter": "Добавяне на филтър",
     "Add trigger": "Добавяне на тригер",
     "Agent ID:": "ИД на агента:",
     "Agent said": "Агентът каза",
@@ -3051,7 +3032,6 @@
     "Middle Click": "Щракване със средния бутон",
     "Moved Mouse in Browser": "Мишката е преместена в браузъра",
     "Moving Mouse in Browser": "Преместване на мишката в браузъра",
-    "No agent is working right now.": "В момента няма работещи агенти.",
     "No artifacts generated": "Няма генерирани артефакти",
     "No commits yet": "Все още няма комити",
     "No connectors available in this project": "В този проект няма налични конектори",
@@ -3106,7 +3086,6 @@
     "Resized Browser window": "Размерът на прозореца на браузъра е променен",
     "Resizing Browser window": "Промяна на размера на прозореца на браузъра",
     "Resume environment": "Възобновяване на средата",
-    "Resume this agent where it paused": "Възобновяване на работата на този агент от мястото, където е спрял",
     "Resuming environment…": "Възобновяване на средата…",
     "Retrieved Browser Pages": "Страниците на браузъра са извлечени",
     "Retrieved Console Logs from Browser": "Дневниците на конзолата на браузъра са извлечени",
@@ -3115,7 +3094,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Изпълнявайте подкана по график, например сутрешно обобщение на вчерашните промени. Изпълненията се показват тук.",
     "Running processes are killed. This cannot be undone.": "Работещите процеси ще бъдат прекратени. Това действие е необратимо.",
     "Runs in a cloud environment": "Изпълнява се в облачна среда",
-    "Schedule type": "Тип на графика",
     "Scroll turns down": "Превъртане надолу по ходовете в разговора",
     "Scroll turns up": "Превъртане нагоре по ходовете в разговора",
     "Scrollable table": "Таблица с превъртане",
@@ -3150,7 +3128,6 @@
     "SSH config:": "SSH конфигурация:",
     "Starting preview…": "Стартиране на преглед…",
     "Still running": "Все още се изпълнява",
-    "Stop all agents": "Спиране на всички агенти",
     "Stop Side Question": "Спиране на страничния въпрос",
     "Stream and control": "Поточно предаване и управление",
     "Submit code": "Изпращане на кода",
@@ -3222,7 +3199,6 @@
     "Artifact not found": "Артефактът не е намерен",
     "Ask anything, @ to mention": "Задайте въпрос. Използвайте @ за споменавания.",
     "Audio clip": "Аудиоклип",
-    "Back to all agents": "Назад към всички агенти",
     "Back to chat": "Назад към чата",
     "Back to reference": "Назад към справката",
     "This file type is not currently supported in remote mode": "Този тип файл в момента не се поддържа в отдалечен режим",
@@ -3535,7 +3511,6 @@
     "Couldn't load older messages, retry": "Неуспешно зареждане на по-стари съобщения, опитайте отново",
     "Couldn't load older messages · Retry": "Неуспешно зареждане на по-стари съобщения · Опитайте отново",
     "settings.": "настройки.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Интерактивно ръководство за проектиране и създаване на планирана фонова автоматизация. Използвайте това умение, когато потребителят иска да създаде автоматизирана или повтаряща се планирана задача (напр. „обобщавай имейлите ми всяка сутрин“, „всеки понеделник ми изпращай списък със задачи“). Задейства се и от командата /automation.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Как да показвате интерактивни HTML компоненти с богато съдържание директно в чата или като самостоятелни артефакти. Използвайте това умение, когато искате да покажете на потребителя диаграми, визуализации на данни, интерактивни контроли, поетапни обучителни ръководства или друго богато визуално съдържание извън обикновения текст и Markdown.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "Създаване, пакетиране и отстраняване на грешки в MCP приложения за Antigravity: инструменти на MCP сървър, чиито резултати се визуализират като интерактивен UI в разговора, в страничния панел или на цяла страница от страничната лента. Използвайте при добавяне на UI към MCP инструмент, изграждане или оформяне на тема на самото приложение, пакетирането му като приставка или отстраняване на грешки в приложение, което не се визуализира или не се държи според очакванията.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "Как да напишете и изпълните скрипт за динамичен работен поток с инструмента `run_workflow`: Python скрипт, който координира множество агенти чрез `agent`, `parallel`, `pipeline` и `phase`. Използвайте, когато задачата може да се раздели на много независими части или последователни етапи за изпълнение от агенти (например разпределяне по файлове, модули, дефекти или аспекти на прегледа и последващо обединяване на резултатите), или когато потребителят поиска работен поток. Не използвайте за единична делегирана задача (използвайте подагент) или за файлове със стари работни потоци (вижте migrate-workflows).",
@@ -3689,13 +3664,9 @@
     "Subagent needs approval": "Подагентът се нуждае от одобрение",
     "Attached": "прикачени",
     "Agents Options": "Опции за агентите",
-    "Add reaction": "Добавяне на реакция",
     "Close details": "Затваряне на подробностите",
     "Resize details panel": "Преоразмеряване на панела с подробности",
-    "Close search": "Затваряне на търсенето",
     "Load older": "Зареждане на по-стари съобщения",
-    "Searching messages…": "Търсене в съобщенията…",
-    "No matches on this page.": "Няма съвпадения на тази страница.",
     "Search settings": "Търсене в настройките",
     "Settings search results": "Резултати от търсенето в настройките",
     "Mention suggestions": "Предложения за споменаване",
@@ -3723,7 +3694,6 @@
     "Skipped command": "Пропусната команда",
     "Open conversation": "Отваряне на разговора",
     "Hide from Sidebar": "Скриване от страничната лента",
-    "Reply in thread": "Отговор в нишката",
     "Filter feed": "Филтриране на емисията",
     "Feeds": "Емисии",
     "Environment URL": "URL адрес на средата",
@@ -3737,14 +3707,10 @@
     "Meshy API Key": "Ключ за API за генериране на 3D модели с Meshy",
     "Reply in Thread": "Отговор в нишката",
     "Needs you": "Изисква се действие",
-    "Close search (Esc)": "Затваряне на търсенето (Esc)",
-    "Next (newer) match (Enter)": "Следващо съвпадение (Enter)",
-    "Previous (older) match (Shift+Enter)": "Предишно съвпадение (Shift+Enter)",
     "Loading…": "Зареждане…",
     "Canceling": "Отменя се",
     "Unread": "Непрочетено",
     "Waiting for approval to grant administrator access": "Изчаква се одобрение за предоставяне на администраторски права",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Изпратено за сведение без известие (доставя се при следващия ход, без да активира агента)",
     "Conversation Telemetry": "Телеметрия на разговора",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Включете телеметрията в настройките, преди да я промените за този разговор.",
     "Add & apply": "Добавяне и прилагане",
@@ -3819,7 +3785,6 @@
     "Always": "Винаги",
     "Never": "Никога",
     "Needs relaunch": "Изисква рестартиране",
-    "Screen locked: agents can't use this Mac until you unlock it": "Екранът е заключен: агентите не могат да използват този Mac, докато не го отключите",
     "Approved Sites": "Одобрени сайтове",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Един списък за всички уебсайтове, които агентът може да посещава или чете. Достъпен е от „Общи → Разрешения“ и от „Браузър“.",
     "Site Access": "Достъп до сайтове",
@@ -4054,32 +4019,12 @@
     "Browser tools are not available in this session.": "Инструментите на браузъра не са налични в тази сесия.",
     "Include Jetski default customizations": "Включване на персонализациите по подразбиране на Jetski",
     "Sync JJ worktrees to head": "Синхронизиране на работните дървета на JJ с HEAD",
-    "Search messages…": "Търсене на съобщения…",
-    "Search messages in this chat": "Търсене на съобщения в този чат",
-    "Hide matching messages list": "Скриване на списъка със съвпадащи съобщения",
-    "Show matching messages list": "Показване на списъка със съвпадащи съобщения",
     "No matches": "Няма съвпадения",
-    "Loading more results…": "Зареждане на още резултати…",
-    "Load more results": "Зареждане на още резултати",
     "Searching older messages": "Търсене в по-стари съобщения",
     "Loading messages": "Зареждане на съобщения",
     "Loading newer messages": "Зареждане на по-нови съобщения",
-    "— older history available": "— налична е по-стара история",
-    "Thread link copied": "Връзката към нишката е копирана",
-    "Copy thread link": "Копиране на връзка към нишката",
     "Link copied to clipboard": "Връзката е копирана в клипборда",
-    "Show link previews": "Показване на визуализации на връзки",
-    "Hide link previews": "Скриване на визуализации на връзки",
-    "Group chat · Thread": "Групов чат · Нишка",
-    "1 reply": "1 отговор",
-    "Quoted message": "Цитирано съобщение",
-    "Thread reply": "Отговор в нишката",
-    "In thread": "В нишката",
-    "Open thread": "Отваряне на нишката",
-    "Remove your reaction": "Премахване на реакцията ви",
     "Queued": "В опашката",
-    "Delivered to agent": "Доставено до агента",
-    "Message delivery failed": "Неуспешна доставка на съобщението",
     "Queued message deleted": "Съобщението от опашката е изтрито",
     "Queued message loaded into editor": "Съобщението от опашката е заредено в редактора",
     "Removing the message from the queue…": "Премахване на съобщението от опашката…",
@@ -4087,7 +4032,6 @@
     "Sends after background work finishes.": "Изпраща се след приключване на фоновата работа.",
     "1 background task": "1 фонова задача",
     "Background task": "Фонова задача",
-    "Stop Task": "Спиране на задачата",
     "Couldn’t send. Try again.": "Неуспешно изпращане. Опитайте отново.",
     "Sending is currently disabled": "Изпращането в момента е деактивирано",
     "Remove attachments before sending": "Премахнете прикачените файлове преди изпращане",
@@ -4264,13 +4208,8 @@
     "Set up remote automation in chat": "Настройване на отдалечена автоматизация в чата",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Опишете какво и кога трябва да се изпълнява — агентът ще зададе уточняващи въпроси и ще конфигурира графика вместо вас.",
     "Connect an account so the agent can run automations while you're offline.": "Свържете акаунт, за да може агентът да изпълнява автоматизации, докато сте офлайн.",
-    "Personal Agents": "Лични агенти",
-    "Team Agents": "Екипни агенти",
     "New Personal Agent": "Нов личен агент",
     "New Team Agent": "Нов екипен агент",
-    "New personal agent": "Нов личен агент",
-    "Personal Agents Options": "Опции за лични агенти",
-    "Team Agents Options": "Опции за екипни агенти",
     "Environment paused": "Средата е на пауза",
     "Provisioning": "Подготовка на средата",
     "Updating": "Актуализиране",
@@ -4292,10 +4231,8 @@
     "Browser agents": "Агенти на браузъра",
     "Live browser": "Браузър на живо",
     "Live preview unavailable": "Прегледът на живо не е наличен",
-    "Connecting to the live preview…": "Свързване към прегледа на живо…",
     "You’re in control": "Вие управлявате",
     "Take control": "Поемане на управлението",
-    "Focus this tile": "Фокусиране върху тази плочка",
     "The page shows here once the agent opens one.": "Страницата ще се появи тук, щом агентът я отвори.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "Браузърът беше рестартиран. Отворените страници, въведеният текст и предишните влизания вече не са налични.",
     "The browser session restarted; earlier tabs were closed.": "Сесията на браузъра беше рестартирана; предишните раздели бяха затворени.",
@@ -4315,7 +4252,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "Указания за работа с GitHub и искане на разрешения от потребителя, когато командите се провалят поради ограничения в средата на агента.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Как да управлявате и създавате приставки — пакети в отделно пространство от имена, съдържащи умения, агенти, правила, MCP сървъри и хукове, които се инсталират, включват и изключват като едно цяло. Използвайте това умение, когато потребителят иска да включи, изключи, инсталира, деинсталира или създаде приставка, или да пакетира нова персонализация в приставка. Задейства се и от командата /plugin. Не използвайте за самата система за персонализиране — основни директории за откриване, приоритет на зареждане или създаване на самостоятелни умения, агенти, правила, хукове или MCP сървъри извън приставка; за тях вижте умението за ръководство за персонализиране.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "САМО за изпълнителя в native-swarm, чието задание го определя като наблюдател. По таймер проверява дали целият рояк е спрял и се обръща към участника, който може да го отблокира. Координатори и други изпълнители: не зареждайте това.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "САМО за изпълнителя в native-swarm, чието задание го определя като разказвач. Следи таблото и поддържа актуални фактите за потребителския Общ преглед (view.json). Координатори и други изпълнители: не зареждайте това.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "САМО за координатора на активна /swarm сесия. Описва какво записва координаторът, за да може Общият преглед на Swarm UI да показва целта на рояка, работните групи и времевата линия с екранни снимки; заредете го преди да зададете задачи и да добавите първите изпълнители. Извън /swarm не зареждайте това.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Откривайте панели на UI приставки, подходящи за текущата задача, и показвайте в чата бутон с едно щракване за отварянето (превключването) им в страничния панел. Използвайте, когато панелът на работеща UI приставка би помогнал на потребителя, или веднага след като потребителят включи нов панел на UI приставка и пряк път за отварянето му е удобен.",
     "Model Selection": "Избор на модел",
@@ -4385,25 +4321,10 @@
     "Close split view": "Затваряне на разделения изглед",
     "Forked conversation ready": "Разклоненият разговор е готов",
     "The server returned no conversation to fork into.": "Сървърът не върна разговор за разклоняване.",
-    "Bookmark thread": "Отмятане на нишката",
-    "Remove bookmark": "Премахване на отметката",
-    "Start a new thread…": "Започнете нова нишка…",
-    "Create new instead": "Създаване на нов вместо това",
-    "Create new thread instead": "Създаване на нова нишка вместо това",
-    "Copy text": "Копиране на текста",
-    "Copy message link": "Копиране на връзката към съобщението",
-    "Quote in reply": "Цитиране в отговор",
     "Sending…": "Изпращане…",
     "Sending message": "Изпращане на съобщение",
     "Waiting for agent": "Изчакване на агента",
-    "Hide details": "Скриване на подробностите",
-    "Latest status": "Последно състояние",
-    "Attachment removed": "Прикаченият файл е премахнат",
-    "Download failed · Retry": "Изтеглянето не бе успешно · Опитайте отново",
     "Retry loading": "Повторен опит за зареждане",
-    "Retry downloading": "Повторен опит за изтегляне",
-    "Fold linked items": "Свиване на свързаните елементи",
-    "Show fewer linked artifacts": "Показване на по-малко свързани артефакти",
     "attach image": "прикачване на изображение",
     "Write a message": "Напишете съобщение",
     "From settings": "От настройките",
@@ -4457,7 +4378,126 @@
     "Choose which agents to show in your sidebar.": "Изберете кои агенти да се показват в страничната ви лента.",
     "your Google AI Studio key": "своя ключ от Google AI Studio",
     "Changes take effect after relaunching Antigravity.": "Промените влизат в сила след рестартиране на Antigravity.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Разрешавайте, изисквайте потвърждение или блокирайте уебсайтовете, които агентът може да посещава в браузъра или да чете директно (същият списък като в „Общи → Разрешения“). Подагентът на браузъра изисква Google Chrome."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Разрешавайте, изисквайте потвърждение или блокирайте уебсайтовете, които агентът може да посещава в браузъра или да чете директно (същият списък като в „Общи → Разрешения“). Подагентът на браузъра изисква Google Chrome.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Интерактивно ръководство за проектиране, създаване, проверка и отстраняване на неизправности при планирани фонови автоматизации. Използвайте това умение, когато потребителят иска да създаде автоматизирана или повтаряща се планирана задача (напр. „обобщавай имейлите ми всяка сутрин“, „всеки понеделник ми изпращай списък със задачи“) или да диагностицира защо съществуваща планирана автоматизация е пропуснала изпълнение или не е била доставена. Задейства се и от командата /automation.",
+    "The remote server is out of date. Reconnect to restart and update it.": "Отдалеченият сървър е остарял. Свържете се отново, за да го рестартирате и обновите.",
+    "Resolve / Return to Inbox": "Отбелязване като обработен / Връщане във Входящи",
+    "Rewind to before": "Връщане преди",
+    "Rewind": "Връщане назад",
+    "Scroll to Top": "Превъртане до началото",
+    "Insert emoji": "Вмъкване на емоджи",
+    "Pick an emoji": "Избор на емоджи",
+    "Failed to reorder queued messages": "Неуспешно пренареждане на съобщенията в опашката",
+    "Pending message cancelled": "Чакащото съобщение е отменено",
+    "Queued messages updated before reorder completed": "Съобщенията в опашката бяха обновени преди завършване на пренареждането",
+    "Side question message": "Съобщение със страничен въпрос",
+    "Ask a side question": "Задаване на страничен въпрос",
+    "Message subagent": "Съобщение до подагента",
+    "Message subagent, @ to mention, / for actions": "Съобщение до подагента, @ за споменаване, / за действия",
+    "Image and media attachments are not supported with /btw in remote conversations": "Прикачени изображения и мултимедийни файлове не се поддържат с /btw в отдалечени разговори",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Съобщенията вече се изпращат веднага. Можете да промените това в настройките. Вместо да добавяте в опашката, помолете агента да направи нещо след текущата задача.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "Сесията ви за вход е изтекла. Влезте отново, за да използвате гласово диктуване.",
+    "Daily voice dictation limit reached. Try again later.": "Достигнат е дневният лимит за гласово диктуване. Опитайте отново по-късно.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "Гласовото диктуване е временно заето или има друга активна сесия. Затворете другите сесии за диктуване или опитайте отново след малко.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "Гласовото диктуване не е налично в момента. Проверете разрешенията си или опитайте отново по-късно.",
+    "Voice dictation timed out. Please try again.": "Времето за изчакване при гласово диктуване изтече. Моля, опитайте отново.",
+    "Voice dictation lost connection. Check your network and try again.": "Връзката за гласово диктуване беше прекъсната. Проверете мрежата си и опитайте отново.",
+    "Audio transcription session timed out during rollover": "Времето на сесията за аудиотранскрипция изтече по време на прехвърляне",
+    "Audio transcription stream backpressured": "Потокът за аудиотранскрипция е претоварен",
+    "Audio transcription connection timed out before session was ready": "Времето за връзка при аудиотранскрипция изтече, преди сесията да е готова",
+    "Audio transcription timed out before session was ready": "Времето за аудиотранскрипция изтече, преди сесията да е готова",
+    "Host microphone capture failed": "Неуспешно прихващане на микрофона на хоста",
+    "Opening page": "Отваряне на страница",
+    "Pressing Space": "Натискане на интервал",
+    "Pressing key": "Натискане на клавиш",
+    "Scrolling up": "Превъртане нагоре",
+    "Scrolling down": "Превъртане надолу",
+    "Scrolling left": "Превъртане наляво",
+    "Scrolling right": "Превъртане надясно",
+    "Selecting option": "Избиране на опция",
+    "Browser is disabled by administrator": "Браузърът е деактивиран от администратора",
+    "Local Chrome": "Локален Chrome",
+    "Workspace Browser": "Браузър на работното пространство",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Отворете произволно уеб приложение или сървър за разработка в изолиран раздел на браузъра, споделен с агента.",
+    "Shared control": "Споделено управление",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Отваряйте и управлявайте раздели от собствения си Chrome с вашите влизания, ключ за сигурност и разделен изглед.",
+    "Your Chrome tabs": "Вашите раздели в Chrome",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Въведете URL адрес по-горе, за да отворите раздел тук, да прикачите отворен раздел от този прозорец или да го поставите редом чрез разделен изглед.",
+    "Watch live": "Гледане на живо",
+    "Open the Swarm UI": "Отваряне на интерфейса на Swarm",
+    "Browser is working": "Браузърът работи",
+    "No active browser session": "Няма активна сесия на браузъра",
+    "We couldn't load your available plans. Please try again.": "Не успяхме да заредим наличните ви планове. Моля, опитайте отново.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "Приставките са деактивирани от вашата организация. Вградените приставки остават активни.",
+    "Hosted remote agents are disabled by your organization administrator.": "Хостваните отдалечени агенти са деактивирани от администратора на вашата организация.",
+    "This service is disabled by your organization administrator.": "Тази услуга е деактивирана от администратора на вашата организация.",
+    "Unable to verify organization policy": "Неуспешна проверка на правилата на организацията",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "Хостваните отдалечени агенти са временно недостъпни, тъй като правилата на вашата организация не можаха да бъдат проверени. Моля, опитайте отново.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "Няма разрешени модели според правилата на вашата организация. Свържете се с администратора си, за да разреши модели.",
+    "Too many environments created recently": "Твърде много среди са създадени наскоро",
+    "Remote skill storage limit reached.": "Достигнат е лимитът за съхранение на отдалечени умения.",
+    "Signed in to Gemini Enterprise": "Влезли сте в Gemini Enterprise",
+    "Signed in with Google": "Влезли сте с Google",
+    "You can close this tab and return to your IDE.": "Можете да затворите този раздел и да се върнете във вашата IDE среда.",
+    "Web (desktop, remote agents, enterprise)": "Уеб (настолна версия, отдалечени агенти, корпоративна версия)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Уеб (настолна версия, отдалечени агенти, корпоративна версия, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Уеб (мобилна версия, отдалечени агенти, корпоративна версия)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Уеб (мобилна версия, отдалечени агенти, корпоративна версия, PWA)",
+    "Extension (remote agents)": "Разширение (отдалечени агенти)",
+    "Extension (remote agents, enterprise)": "Разширение (отдалечени агенти, корпоративна версия)",
+    "Extension (Cider, remote agents)": "Разширение (Cider, отдалечени агенти)",
+    "Banked resets vault": "Хранилище със запазени нулирания",
+    "available": "налични",
+    "no banked resets": "няма запазени нулирания",
+    "Gemini 5-hour limit": "5-часов лимит за Gemini",
+    "Gemini weekly limit": "Седмичен лимит за Gemini",
+    "Gemini daily limit": "Дневен лимит за Gemini",
+    "Gemini 5-hour and weekly limits": "5-часов и седмичен лимит за Gemini",
+    "Manage workspace agent settings and permissions.": "Управлявайте настройките на агента и разрешенията за работното пространство.",
+    "Manage project agent settings and permissions.": "Управлявайте настройките на агента и разрешенията за проекта.",
+    "Manage workspace settings.": "Управлявайте настройките на работното пространство.",
+    "Manage project settings.": "Управлявайте настройките на проекта.",
+    "Code search is only available for local workspaces.": "Търсенето в кода е налично само за локални работни пространства.",
+    "Breadcrumb": "Навигационна пътека",
+    "Conversation Link": "Връзка към разговора",
+    "Link copied": "Връзката е копирана",
+    "Shared team agent": "Споделен екипен агент",
+    "ABFS Workspace (Beta)": "ABFS работно пространство (Бета)",
+    "Work in an ABFS workspace.": "Работа в ABFS работно пространство.",
+    "Select ABFS Workspace (Beta)": "Избор на ABFS работно пространство (Бета)",
+    "Create ABFS Workspace (Beta)": "Създаване на ABFS работно пространство (Бета)",
+    "Opens the New Conversation screen for this workspace": "Отваря екрана „Нов разговор“ за това работно пространство",
+    "Opens the New Conversation screen for this project": "Отваря екрана „Нов разговор“ за този проект",
+    "Expand Plugins": "Разгъване на приставките",
+    "Collapse Plugins": "Свиване на приставките",
+    "Accept an invitation to add the project to your sidebar.": "Приемете покана, за да добавите проекта в страничната си лента.",
+    "Close project invitations popover": "Затваряне на изскачащия прозорец с покани за проекти",
+    "Admin": "Администратор",
+    "Member": "Член",
+    "Declining…": "Отказване…",
+    "Joining…": "Присъединяване…",
+    "1 invite": "1 покана",
+    "1 project invitation": "1 покана за проект",
+    "Workspace archived": "Работното пространство е архивирано",
+    "Project archived": "Проектът е архивиран",
+    "Failed to archive project": "Неуспешно архивиране на проекта",
+    "Unmute Tab": "Включване на звука на раздела",
+    "Mute Tab": "Заглушаване на раздела",
+    "Unmute tab": "Включване на звука на раздела",
+    "Mute tab": "Заглушаване на раздела",
+    "Choose model": "Избор на модел",
+    "About thinking effort": "Относно нивото на разсъждение",
+    "Out of quota": "Изчерпана квота",
+    "Mode": "Режим",
+    "Added customizations are available on your next message": "Добавените персонализации са налични при следващото ви съобщение",
+    "Available on your next message": "Налично при следващото ви съобщение",
+    "Installed plugins sync across your desktop and remote sessions.": "Инсталираните приставки се синхронизират между настолните и отдалечените ви сесии.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "Добавените приставки са налични при следващото ви съобщение и се синхронизират между настолните и отдалечените ви сесии.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "Добавените приставки са налични в нови разговори и се синхронизират между настолните и отдалечените ви сесии.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Влезте в дадено приложение веднъж и вашият агент ще може да го използва на всяко устройство. Новосвързаните приложения са налични при следващото ви съобщение. Отворете дадено приложение, за да видите кой акаунт използва или за да прекъснете връзката с него.",
+    "Sign in with OAuth": "Вход с OAuth",
+    "Connecting...": "Свързване...",
+    "Server did not return a valid authorization URL.": "Сървърът не върна валиден URL адрес за упълномощаване."
   },
   "patterns": [
     {
@@ -5357,6 +5397,18 @@
       "template": "{1} е добавено. Инсталирани приставки: {2}."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "Добавено е „{1}“. Моля, продължете.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "Свързано е „{1}“. Моля, продължете.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -5755,6 +5807,424 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Изчерпана квота · подновява се след {1}",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "templates": {
+        "one": "Превъртане до края ({1} непрочетено)",
+        "other": "Превъртане до края ({1} непрочетени)"
+      },
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "Натискане на {1}",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "Отваряне на {1}",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Страниците се зареждат без ограничения на iframe. Поемете управлението по всяко време, за да поставите агента на пауза, или отворете раздел в „{1}“, когато даден сайт изисква личен вход или ключ за сигурност.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "Блокирано или бавно за вграждане. Отворете го в „{1}“ вместо това.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "Отваряне в {1}",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "Стартиране на {1}, Гледане на живо",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "Стартирано е {1}, Гледане на живо",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Отмяна на изпращането на съобщение: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "Връщане преди „{1}“",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Къде се изпълнява агентът, текущо: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "Премахване на контекста от {1}",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "Отделен указател при {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "Изтеглено в {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "Избор на модел за {1}",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "Модели за {1}",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Назад към режимите, избор на модел за {1}",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "Ниво на разсъждение за {1}",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "Съобщението в опашката е преместено на позиция {1} от {2}",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "Папката не можа да се отвори: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "Неуспешно зареждане на MCP сървъри: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "Неуспешно добавяне на сървър: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "Неуспешно стартиране на вход в {1}: {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "Неуспешно премахване на {1}: {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "Неуспешно включване на {1}: {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "Неуспешно изключване на {1}: {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Свързан",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Изтекъл",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Не сте влезли",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "Повторно свързване с {1}",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "Отказване на поканата за {1}",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "Приемане на поканата за {1}",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "Присъединихте се към {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "Отказахте поканата за {1}",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "Неуспешно приемане на поканата.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "Неуспешно отказване на поканата.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "templates": {
+        "one": "{1} покана",
+        "other": "{1} покани"
+      },
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "templates": {
+        "one": "{1} покана за проект",
+        "other": "{1} покани за проекти"
+      },
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "templates": {
+        "one": "{1} покана, преглед на поканите за проекти",
+        "other": "{1} покани, преглед на поканите за проекти"
+      },
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "templates": {
+        "one": "{1} прикачен файл",
+        "other": "{1} прикачени файла"
+      },
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "templates": {
+        "one": "{1} коментар",
+        "other": "{1} коментара"
+      },
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "templates": {
+        "one": "остава {1}",
+        "other": "остават {1}"
+      },
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "templates": {
+        "one": "{1} запазено нулиране",
+        "other": "{1} запазени нулирания"
+      },
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Изтича на {2} (остават {3})",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "Използвано е {1}! {2} отново е на 100%.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "pluralGroup": 2,
+      "templates": {
+        "one": "{1} {2} умение не беше качено.",
+        "other": "{1} {2} умения не бяха качени."
+      },
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Чакащо съобщение. Изпраща се след текущата стъпка.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "templates": {
+        "one": "Чакащо съобщение. {1} чакащо съобщение. Изпраща се след текущата стъпка.",
+        "other": "Чакащо съобщение. {1} чакащи съобщения. Изпраща се след текущата стъпка."
+      },
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Чакащо съобщение. Изчакване агентът да спре.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "templates": {
+        "one": "Чакащо съобщение. {1} чакащо съобщение. Изчакване агентът да спре.",
+        "other": "Чакащо съобщение. {1} чакащи съобщения. Изчакване агентът да спре."
+      },
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Чакащо съобщение. Агентът е неактивен.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "templates": {
+        "one": "Чакащо съобщение. {1} чакащо съобщение. Агентът е неактивен.",
+        "other": "Чакащо съобщение. {1} чакащи съобщения. Агентът е неактивен."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Чакащо съобщение. Агентът е неактивен. Използвайте „Изпрати всички“ или отменете.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "Чакащо съобщение. {1} чакащо съобщение. Агентът е неактивен. Използвайте „Изпрати всички“ или отменете.",
+        "other": "Чакащо съобщение. {1} чакащи съобщения. Агентът е неактивен. Използвайте „Изпрати всички“ или отменете."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Чакащо съобщение.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "templates": {
+        "one": "Чакащо съобщение. {1} чакащо съобщение.",
+        "other": "Чакащо съобщение. {1} чакащи съобщения."
+      },
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "templates": {
+        "one": "{1} чакащо съобщение не е изпратено.",
+        "other": "{1} чакащи съобщения не са изпратени."
+      },
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "{1} чакащо съобщение не е изпратено. Използвайте „Изпрати всички“ или отменете.",
+        "other": "{1} чакащи съобщения не са изпратени. Използвайте „Изпрати всички“ или отменете."
+      },
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "{1} все още използва по-стара версия на сървъра на Antigravity ({2}) вместо {3}.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "menu": {
@@ -6148,118 +6618,6 @@
       ]
     },
     {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Този проект е създаден за автоматизация. Включва също {1} при работа по този проект. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Този проект е създаден за автоматизация. Включва също {1} при работа в тези разговори.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Този проект е създаден за автоматизация. Включва също {1} при работа в тези разговори. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Този проект е създаден за автоматизацията {1}. Включва също {2} при работа по този проект.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Този проект е създаден за автоматизацията {1}. Включва също {2} при работа по този проект. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Този проект е създаден за автоматизацията {1}. Включва също {2} при работа в тези разговори.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Този проект е създаден за автоматизацията {1}. Включва също {2} при работа в тези разговори. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
       "id": "mcpServerBrowserSignIn",
       "selector": "[data-testid=\"mcp-server-browser-sign-in\"] > span[role=\"status\"]",
       "source": "Finish signing in to {1} in your browser.",
@@ -6559,6 +6917,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Предназначено основно за преглед на локални сървъри за разработка (напр. {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Много външни уебсайтове (като Google Търсене, GitHub или Уикипедия) ограничават вграждането чрез iframe посредством {1} или {2}. Ако дадена страница не се зареди, използвайте иконата „{3}“ в URL лентата.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Поканен от @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "Сигурни ли сте, че искате да изтриете {1}? Това ще го премахне от вашата MCP конфигурация.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "Сигурни ли сте, че искате да изтриете {1}? Това изтрива сървъра от вашите приставки и излиза от профила ви в него.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

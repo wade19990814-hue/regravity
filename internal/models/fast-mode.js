@@ -1,7 +1,7 @@
 // The local chat composer owns the selected model. Read its committed picker
 // context in the page world, keeping Electron IPC in the isolated preload.
 (() => {
-  if (window.top !== window || !/^https:\/\/127\.0\.0\.1:\d+$/.test(location.origin)) return;
+  if (window.top !== window || !/^https?:\/\/127\.0\.0\.1:\d+$/.test(location.origin)) return;
   const { ipcRenderer, contextBridge } = require('electron');
   const selector = 'button[data-testid="model-selector-trigger"]';
   const locale = __REGRAVITY_LOCALE__;

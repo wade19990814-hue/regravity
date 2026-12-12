@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="최신 Windows x64용 Regravity 다운로드"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 릴리스"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="Antigravity App 2.39.0 호환 확인">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Antigravity App 2.40.0 호환 확인">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT 라이선스"></a>
   </p>
   <p>
@@ -122,9 +122,9 @@
 ### 공급자 및 모델
 
 > [!IMPORTANT]
-> **Google 계정 전환**과 **외부 모델 연동**은 검증된 Antigravity 빌드(현재 Windows x64용 **2.39.0**)가 필요합니다. Antigravity가 새 버전으로 업데이트된 후 호환되는 Regravity 릴리스가 나오기 전까지 이 두 기능은 일시적으로 사용할 수 없을 수 있습니다(번역 및 기타 확장 기능은 대개 영향을 받지 않습니다). 이 기능들에 의존한다면 Regravity가 새 버전을 지원할 때까지 Antigravity 업데이트를 보류하세요.
+> **Google 계정 전환**과 **외부 모델 연동**은 검증된 Antigravity 빌드(현재 Windows x64용 **2.40.0**)가 필요합니다. Antigravity가 새 버전으로 업데이트된 후 호환되는 Regravity 릴리스가 나오기 전까지 이 두 기능은 일시적으로 사용할 수 없을 수 있습니다(번역 및 기타 확장 기능은 대개 영향을 받지 않습니다). 이 기능들에 의존한다면 Regravity가 새 버전을 지원할 때까지 Antigravity 업데이트를 보류하세요.
 
-왼쪽 사이드바에서 **Google 계정**(`Google 账号`) 또는 **공급자 및 모델**(`供应商和模型`)을 열고 Windows x64용 Antigravity 2.39.0에 기능을 활성화하세요:
+왼쪽 사이드바에서 **Google 계정**(`Google 账号`) 또는 **공급자 및 모델**(`供应商和模型`)을 열고 Windows x64용 Antigravity 2.40.0에 기능을 활성화하세요:
 
 - **Google 계정 및 ChatGPT 구독** — Antigravity에서 Google에 로그인하고 Regravity의 **현재 계정 저장**을 누릅니다. 다른 Google 계정을 추가하려면 **Google 계정 추가**를 눌러 현재 계정을 백업하고 Antigravity를 로그인 화면으로 다시 시작한 뒤, 거기서 로그인하세요. Regravity가 새 계정을 자동으로 저장합니다. 저장된 계정에는 구독 등급 배지(`FREE`, `PRO`, `ULTRA`)와 모델 그룹별 남은 한도 및 초기화 시각이 표시되므로 **전환 후 다시 시작**을 누르기 전에 여유 한도를 확인할 수 있습니다. ChatGPT는 기본 브라우저로 로그인하거나 링크를 복사해 다른 브라우저에서 인증할 수 있으며, 모든 Google 계정이 로컬 프로젝트와 대화 기록을 공유합니다. **모델**에서 ChatGPT 모델을 선택해 한 번 적용하면 채팅 메뉴에서 전환할 수 있습니다. Google 계정에 Orchestrator 권한이 있으면 적용 전 Orchestrator 실행 옵션을 켜 Neon 계획 + GPT 실행 조합을 사용할 수 있습니다.
 - **사용자 지정 OpenAI 호환 서비스** — **공급자 → 사용자 지정 서비스**에 이름과 API 기본 URL을 입력하고, 인증이 필요한 서비스만 API 키를 입력합니다(인증이 필요 없는 서비스는 비워 둘 수 있음). **Chat Completions**(기본) 또는 **Responses**를 선택합니다(Magpie 등 로컬 게이트웨이는 `http://127.0.0.1:3425/v1` 같은 루프백 URL 지원). **모델**에서 목록을 가져오거나 모델 ID를 직접 추가해 다중 선택하고, **선택한 모델 테스트**로 채팅과 도구 호출을 일괄 테스트한 뒤 한 번에 적용할 수 있습니다. **모델 설정**에서 표시 이름 편집, 단일 모델 테스트, 컨텍스트 길이 지정(비워 두면 서비스 보고값, 미지정 시 기본 8,192 토큰)이 가능합니다. 사용자 지정 서비스 모델도 Orchestrator 실행 모델로 쓰려면 적용 전 **Orchestrator가 사용자 지정 서비스 모델을 실행 모델로 사용하도록 허용**을 켜고 **모델 설정**에서 컨텍스트 길이를 확인하세요(Google 계정에 Orchestrator 권한 필요).

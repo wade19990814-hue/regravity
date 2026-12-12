@@ -58,7 +58,7 @@ async function test() {
         insert.run(1, generation(1200));
         insert.run(2, Buffer.from([10, 5, 1]));
         const handlers = new Map();
-        const origin = 'https://127.0.0.1:50000';
+        const origin = 'http://127.0.0.1:50000';
         const install = new Function('require', readFileSync('../../assets/patches/metrics-main.jsfrag', 'utf8'));
         install((module) => {
             if (module === './utils') return { isLocalHubTopFrame: (event) => event.local };

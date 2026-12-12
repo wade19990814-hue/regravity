@@ -236,7 +236,6 @@
     "Reset settings to default": "Obnovit výchozí nastavení",
     "Keep computer awake": "Zabránit uspání počítače",
     "Welcome to Antigravity": "Vítejte v Antigravity",
-    "Get Started": "Začít",
     "Set up your workspace": "Nastavte si pracovní prostor",
     "Network access": "Přístup k síti",
     "Verification code": "Ověřovací kód",
@@ -711,7 +710,6 @@
     "Loading MCP servers...": "Načítání MCP serverů...",
     "Search for MCP servers to add to your configuration": "Vyhledejte MCP servery, které chcete přidat do konfigurace",
     "Delete MCP Server": "Smazat MCP server",
-    "? This will remove it from your MCP configuration.": "? Tím se odebere z vaší konfigurace MCP.",
     "Deleting...": "Mazání...",
     "Delete Skill": "Smazat dovednost",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Tato dovednost pochází z Marketplace, takže ji můžete kdykoli znovu přidat.",
@@ -892,7 +890,6 @@
     "Play": "Přehrát",
     "Remove audio": "Odebrat zvuk",
     "Undo": "Zpět",
-    "Commented on:": "Komentář k:",
     "Accepted": "Přijato",
     "Rejected": "Zamítnuto",
     "all changes to the below files": "všechny změny v níže uvedených souborech",
@@ -1596,7 +1593,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Vypršel časový limit pro načtení názvu souboru na Google Drive. Odkaz byl ponechán beze změny.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "Nepodařilo se načíst název souboru na Google Drive. Odkaz byl ponechán beze změny.",
     "Failed to stop agent": "Agenta se nepodařilo zastavit",
-    "Needs Attention": "Vyžaduje pozornost",
     "This subagent was killed and can no longer be messaged.": "Tento podagent byl ukončen a nelze mu již posílat zprávy.",
     "Cannot send message to subagent.": "Podagentovi nelze odeslat zprávu.",
     "This chat is archived.": "Tento chat je archivován.",
@@ -1681,25 +1677,18 @@
     "Copy File Name": "Kopírovat název souboru",
     "Open Preview": "Otevřít náhled",
     "Artifacts": "Artefakty",
-    "Cancel All Tasks": "Zrušit všechny úlohy",
     "Background Tasks": "Úlohy na pozadí",
     "No background tasks": "Žádné úlohy na pozadí",
     "Cancel Task": "Zrušit úlohu",
-    "What counts as a document": "Co se počítá jako dokument",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Artefakty jako Google Docs, soubory PDF, dokumenty Office (Word, Excel, PowerPoint) atd. Vše ostatní, co agent vytvoří, najdete v sekci Artefakty.",
     "Documents": "Dokumenty",
     "Loading Notebook View...": "Načítání zobrazení notebooku...",
     "No file changes": "Žádné změny souborů",
     "Killed": "Vynuceně ukončeno",
     "Working...": "Zpracovává se...",
     "subagent": "podagent",
-    "Collapse subagents": "Sbalit podagenty",
-    "Expand subagents": "Rozbalit podagenty",
-    "Stop subagent": "Zastavit podagenta",
     "Needs attention": "Vyžaduje pozornost",
     "Approve": "Schválit",
     "Blocked, needs input": "Blokováno, vyžaduje vstup",
-    "Stop All Subagents": "Zastavit všechny podagenty",
     "Subagents": "Podagenti",
     "No subagents": "Žádní podagenti",
     "No active terminals": "Žádné aktivní terminály",
@@ -2484,8 +2473,6 @@
     "Every hour": "Každou hodinu",
     "Every week": "Každý týden",
     "Every weekday": "Každý všední den",
-    "On a schedule": "Podle plánu",
-    "When something happens": "Když se něco stane",
     "What should the agent do on each run?": "Co má agent při každém spuštění udělat?",
     "What should it do?": "Co má udělat?",
     "How often": "Jak často",
@@ -2526,7 +2513,6 @@
     "Choose where links open by default when clicked.": "Vyberte, kde se mají odkazy po kliknutí ve výchozím nastavení otevírat.",
     "Search branches": "Hledat větve",
     "Search connectors": "Hledat konektory",
-    "Search filters…": "Hledat filtry…",
     "Search triggers…": "Hledat spouštěče…",
     "Search Google Drive": "Hledat na Disku Google",
     "Remote": "Vzdálené",
@@ -2879,8 +2865,6 @@
     "Hello.": "Dobrý den.",
     "Welcome back.": "Vítejte zpět.",
     "Good to see you.": "Rádi vás vidíme.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Ignorovat události vyvolané vlastníkem automatizace, aby se předešlo smyčkám vlastního spouštění.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Ignorovat události vyvolané účty pro automatizovanou kontrolu nebo robotickými účty (groupagent-*).",
     "Account connection was not completed.": "Připojení účtu nebylo dokončeno.",
     "Add files": "Přidat soubory",
     "Address bar suggestions": "Návrhy adresního řádku",
@@ -2933,7 +2917,6 @@
     "Open on another device": "Otevřít na jiném zařízení",
     "Open on phone": "Otevřít v telefonu",
     "Paste authorization code": "Vložit autorizační kód",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Pozastavte agenta. Jeho aktuální postup i datové toky zůstanou zachovány. Agenta pak můžete znovu spustit a navázat tam, kde skončil.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Pokračujte v této vzdálené konverzaci na telefonu nebo v libovolném prohlížeči. Naskenujte QR kód nebo otevřete odkaz níže.",
     "Pin / Unpin Conversation": "Připnout / odepnout konverzaci",
     "Plan upgrade required": "Vyžadován upgrade tarifu",
@@ -2971,9 +2954,7 @@
     "Toggle Word Wrap": "Přepnout zalamování řádků",
     "Untrusted sidecar": "Nedůvěryhodný sidecar",
     "View MCP servers": "Zobrazit servery MCP",
-    "When it runs": "Kdy se spouští",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "Skript v bashi, který se spouští ve vašem cloudovém prostředí po naklonování repozitářů (prostředí můžete také nastavit interaktivně v chatu pomocí /env-setup).",
-    "Add filter": "Přidat filtr",
     "Add trigger": "Přidat spouštěč",
     "Agent ID:": "ID agenta:",
     "Agent said": "Agent uvedl",
@@ -3066,7 +3047,6 @@
     "Middle Click": "Kliknutí prostředním tlačítkem",
     "Moved Mouse in Browser": "Myš přesunuta v prohlížeči",
     "Moving Mouse in Browser": "Přesouvání myši v prohlížeči",
-    "No agent is working right now.": "Momentálně nepracuje žádný agent.",
     "No artifacts generated": "Nebyly vygenerovány žádné artefakty",
     "No commits yet": "Zatím žádné commity",
     "No connectors available in this project": "V tomto projektu nejsou k dispozici žádné konektory",
@@ -3121,7 +3101,6 @@
     "Resized Browser window": "Velikost okna prohlížeče změněna",
     "Resizing Browser window": "Změna velikosti okna prohlížeče",
     "Resume environment": "Obnovit prostředí",
-    "Resume this agent where it paused": "Pokračovat v činnosti tohoto agenta od místa pozastavení",
     "Resuming environment…": "Obnovování prostředí…",
     "Retrieved Browser Pages": "Stránky prohlížeče načteny",
     "Retrieved Console Logs from Browser": "Protokoly konzole z prohlížeče načteny",
@@ -3130,7 +3109,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Spouštějte prompt podle plánu, třeba kvůli rannímu souhrnu včerejších změn. Jednotlivá spuštění se zobrazí zde.",
     "Running processes are killed. This cannot be undone.": "Běžící procesy budou nuceně ukončeny. Tuto akci nelze vrátit zpět.",
     "Runs in a cloud environment": "Běží v cloudovém prostředí",
-    "Schedule type": "Typ plánu",
     "Scroll turns down": "Posunout se k pozdějším kolům konverzace",
     "Scroll turns up": "Posunout se k dřívějším kolům konverzace",
     "Scrollable table": "Tabulka s možností posouvání",
@@ -3165,7 +3143,6 @@
     "SSH config:": "Konfigurace SSH:",
     "Starting preview…": "Spouštění náhledu…",
     "Still running": "Stále běží",
-    "Stop all agents": "Zastavit všechny agenty",
     "Stop Side Question": "Zastavit vedlejší dotaz",
     "Stream and control": "Streamování a ovládání",
     "Submit code": "Odeslat kód",
@@ -3237,7 +3214,6 @@
     "Artifact not found": "Artefakt nenalezen",
     "Ask anything, @ to mention": "Zeptejte se na cokoli. Pro zmínku napište @",
     "Audio clip": "Zvukový klip",
-    "Back to all agents": "Zpět na všechny agenty",
     "Back to chat": "Zpět do chatu",
     "Back to reference": "Zpět k referenci",
     "This file type is not currently supported in remote mode": "Tento typ souboru momentálně není ve vzdáleném režimu podporován",
@@ -3550,7 +3526,6 @@
     "Couldn't load older messages, retry": "Starší zprávy se nepodařilo načíst, zkusit znovu",
     "Couldn't load older messages · Retry": "Starší zprávy se nepodařilo načíst · Zkusit znovu",
     "settings.": "nastavení.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Interaktivní průvodce pro návrh a vytvoření naplánované automatizace na pozadí. Použijte tuto dovednost, když chce uživatel vytvořit automatizovanou nebo opakovanou naplánovanou úlohu (např. „každé ráno shrň moje e-maily“, „každé pondělí mi pošli seznam úkolů“). Spouští se také příkazem /automation.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Jak vykreslovat interaktivní HTML widgety přímo v chatu nebo jako samostatné artefakty. Použijte tuto dovednost, když chcete uživateli zobrazit diagramy, vizualizace dat, interaktivní ovládací prvky, výukové průvodce nebo jakýkoli bohatý vizuální obsah nad rámec prostého textu a markdownu.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "Vytvářejte, balte a laďte aplikace MCP pro Antigravity. Jde o nástroje serveru MCP, jejichž výsledky se zobrazují jako interaktivní rozhraní v konverzaci, ve vedlejším panelu nebo na celé stránce otevřené z postranního panelu. Použijte při přidávání rozhraní k nástroji MCP, vytváření či úpravě vzhledu samotné aplikace, jejím balení jako pluginu nebo ladění aplikace, která se nezobrazuje nebo nechová podle očekávání.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "Jak napsat a spustit skript dynamického pracovního postupu pomocí nástroje `run_workflow`. Tento skript v Pythonu koordinuje práci více agentů pomocí `agent`, `parallel`, `pipeline` a `phase`. Použijte, když lze úlohu rozdělit mezi agenty na mnoho nezávislých částí nebo etap (například rozdělit práci podle souborů, modulů, chyb či hledisek kontroly a pak výsledky spojit), nebo když uživatel požádá o pracovní postup. Nepoužívejte pro jedinou delegovanou úlohu (použijte podřízeného agenta) ani pro starší soubory pracovních postupů (viz migrate-workflows).",
@@ -3704,13 +3679,9 @@
     "Subagent needs approval": "Podřízený agent potřebuje schválení",
     "Attached": "příloh",
     "Agents Options": "Možnosti agentů",
-    "Add reaction": "Přidat reakci",
     "Close details": "Zavřít podrobnosti",
     "Resize details panel": "Změnit velikost panelu podrobností",
-    "Close search": "Zavřít vyhledávání",
     "Load older": "Načíst starší zprávy",
-    "Searching messages…": "Prohledávání zpráv…",
-    "No matches on this page.": "Na této stránce nejsou žádné shody.",
     "Search settings": "Vyhledat v nastavení",
     "Settings search results": "Výsledky vyhledávání v nastavení",
     "Mention suggestions": "Návrhy zmínek",
@@ -3738,7 +3709,6 @@
     "Skipped command": "Příkaz byl přeskočen",
     "Open conversation": "Otevřít konverzaci",
     "Hide from Sidebar": "Skrýt na postranním panelu",
-    "Reply in thread": "Odpovědět ve vlákně",
     "Filter feed": "Filtrovat kanál",
     "Feeds": "Kanály",
     "Environment URL": "URL prostředí",
@@ -3752,14 +3722,10 @@
     "Meshy API Key": "Klíč API pro generování 3D modelů v Meshy",
     "Reply in Thread": "Odpovědět ve vlákně",
     "Needs you": "Vyžadována akce",
-    "Close search (Esc)": "Zavřít vyhledávání (Esc)",
-    "Next (newer) match (Enter)": "Další výskyt (Enter)",
-    "Previous (older) match (Shift+Enter)": "Předchozí výskyt (Shift+Enter)",
     "Loading…": "Načítání…",
     "Canceling": "Probíhá rušení",
     "Unread": "Nepřečteno",
     "Waiting for approval to grant administrator access": "Čeká se na schválení udělení oprávnění správce",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Odesláno tiše na vědomí (doručí se v příštím tahu bez aktivace agenta)",
     "Conversation Telemetry": "Telemetrie konverzace",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Než změníte telemetrii této konverzace, zapněte ji v nastavení.",
     "Add & apply": "Přidat a použít",
@@ -3834,7 +3800,6 @@
     "Always": "Vždy",
     "Never": "Nikdy",
     "Needs relaunch": "Vyžaduje restart",
-    "Screen locked: agents can't use this Mac until you unlock it": "Obrazovka je zamčená: agenti nemohou tento Mac používat, dokud jej neodemknete",
     "Approved Sites": "Schválené weby",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Jeden seznam pro všechny weby, které agent může navštěvovat nebo číst. Dostupný v sekcích Obecné → Oprávnění i Prohlížeč.",
     "Site Access": "Přístup k webům",
@@ -4069,32 +4034,12 @@
     "Browser tools are not available in this session.": "Nástroje prohlížeče nejsou v této relaci k dispozici.",
     "Include Jetski default customizations": "Zahrnout výchozí přizpůsobení Jetski",
     "Sync JJ worktrees to head": "Synchronizovat pracovní stromy JJ s HEAD",
-    "Search messages…": "Hledat zprávy…",
-    "Search messages in this chat": "Hledat zprávy v tomto chatu",
-    "Hide matching messages list": "Skrýt seznam odpovídajících zpráv",
-    "Show matching messages list": "Zobrazit seznam odpovídajících zpráv",
     "No matches": "Žádné shody",
-    "Loading more results…": "Načítání dalších výsledků…",
-    "Load more results": "Načíst další výsledky",
     "Searching older messages": "Hledání ve starších zprávách",
     "Loading messages": "Načítání zpráv",
     "Loading newer messages": "Načítání novějších zpráv",
-    "— older history available": "— k dispozici starší historie",
-    "Thread link copied": "Odkaz na vlákno zkopírován",
-    "Copy thread link": "Kopírovat odkaz na vlákno",
     "Link copied to clipboard": "Odkaz zkopírován do schránky",
-    "Show link previews": "Zobrazit náhledy odkazů",
-    "Hide link previews": "Skrýt náhledy odkazů",
-    "Group chat · Thread": "Skupinový chat · Vlákno",
-    "1 reply": "1 odpověď",
-    "Quoted message": "Citovaná zpráva",
-    "Thread reply": "Odpověď ve vlákně",
-    "In thread": "Ve vlákně",
-    "Open thread": "Otevřít vlákno",
-    "Remove your reaction": "Odebrat svou reakci",
     "Queued": "Ve frontě",
-    "Delivered to agent": "Doručeno agentovi",
-    "Message delivery failed": "Doručení zprávy se nezdařilo",
     "Queued message deleted": "Zpráva z fronty byla smazána",
     "Queued message loaded into editor": "Zpráva z fronty byla načtena do editoru",
     "Removing the message from the queue…": "Odebírání zprávy z fronty…",
@@ -4102,7 +4047,6 @@
     "Sends after background work finishes.": "Odešle se po dokončení práce na pozadí.",
     "1 background task": "1 úloha na pozadí",
     "Background task": "Úloha na pozadí",
-    "Stop Task": "Zastavit úlohu",
     "Couldn’t send. Try again.": "Nepodařilo se odeslat. Zkuste to znovu.",
     "Sending is currently disabled": "Odesílání je momentálně vypnuto",
     "Remove attachments before sending": "Před odesláním odeberte přílohy",
@@ -4279,13 +4223,8 @@
     "Set up remote automation in chat": "Nastavit vzdálenou automatizaci v chatu",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Popište, co a kdy se má spouštět — agent položí doplňující otázky a nastaví plán za vás.",
     "Connect an account so the agent can run automations while you're offline.": "Připojte účet, aby agent mohl spouštět automatizace, i když jste offline.",
-    "Personal Agents": "Osobní agenti",
-    "Team Agents": "Týmoví agenti",
     "New Personal Agent": "Nový osobní agent",
     "New Team Agent": "Nový týmový agent",
-    "New personal agent": "Nový osobní agent",
-    "Personal Agents Options": "Možnosti osobních agentů",
-    "Team Agents Options": "Možnosti týmových agentů",
     "Environment paused": "Prostředí je pozastaveno",
     "Provisioning": "Příprava prostředí",
     "Updating": "Aktualizace",
@@ -4307,10 +4246,8 @@
     "Browser agents": "Agenti prohlížeče",
     "Live browser": "Živý prohlížeč",
     "Live preview unavailable": "Živý náhled není k dispozici",
-    "Connecting to the live preview…": "Připojování k živému náhledu…",
     "You’re in control": "Ovládáte vy",
     "Take control": "Převzít ovládání",
-    "Focus this tile": "Zaměřit tuto dlaždici",
     "The page shows here once the agent opens one.": "Stránka se zde zobrazí, jakmile ji agent otevře.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "Prohlížeč byl restartován. Dříve otevřené stránky, zadaný text i přihlášení jsou pryč.",
     "The browser session restarted; earlier tabs were closed.": "Relace prohlížeče byla restartována; dřívější karty byly zavřeny.",
@@ -4330,7 +4267,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "Pokyny pro práci s GitHubem a vyžádání oprávnění od uživatele, když příkazy selžou kvůli omezením prostředí agenta.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Jak spravovat a vytvářet pluginy — jmenným prostorem oddělené balíčky dovedností, agentů, pravidel, serverů MCP a hooků, které se instalují, zapínají a vypínají jako jeden celek. Použijte tuto dovednost, když chce uživatel plugin zapnout, vypnout, nainstalovat, odinstalovat nebo vytvořit, případně zabalit nové přizpůsobení do pluginu. Spouští se také příkazem /plugin. Nepoužívejte pro samotný systém přizpůsobení — kořenové složky vyhledávání, prioritu načítání ani tvorbu samostatných dovedností, agentů, pravidel, hooků či serverů MCP mimo plugin; k tomu slouží dovednost průvodce přizpůsobením.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "POUZE pro pracovníka native-swarm, jehož zadání uvádí roli monitoru. Podle časovače kontroluje, zda se celý roj nezastavil, a osloví člena, který jej může odblokovat. Koordinátoři a ostatní pracovníci: nenačítejte.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "POUZE pro pracovníka native-swarm, jehož zadání uvádí roli vypravěče. Sleduje tabuli a udržuje podklady pro uživatelský Přehled (view.json) aktuální. Koordinátoři a ostatní pracovníci: nenačítejte.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "POUZE pro koordinátora aktivní relace /swarm. Popisuje, co koordinátor zapisuje, aby Přehled v Swarm UI mohl zobrazovat cíl roje, pracovní skupiny a časovou osu snímků obrazovky; načtěte před zadáním úkolů a přidáním prvních pracovníků. Mimo /swarm nenačítejte.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Vyhledávejte panely UI pluginů relevantní pro aktuální úlohu a zobrazujte v chatu tlačítko na jedno kliknutí pro jejich otevření (přepnutí) v bočním panelu. Použijte, když panel běžícího UI pluginu pomůže s tím, na čem uživatel pracuje, nebo ihned poté, co uživatel zapne nový panel UI pluginu a hodí se zkratka pro jeho otevření.",
     "Model Selection": "Výběr modelu",
@@ -4400,25 +4336,10 @@
     "Close split view": "Zavřít rozdělené zobrazení",
     "Forked conversation ready": "Rozvětvená konverzace je připravena",
     "The server returned no conversation to fork into.": "Server nevrátil žádnou konverzaci pro rozvětvení.",
-    "Bookmark thread": "Přidat vlákno do záložek",
-    "Remove bookmark": "Odebrat záložku",
-    "Start a new thread…": "Zahájit nové vlákno…",
-    "Create new instead": "Raději vytvořit nový",
-    "Create new thread instead": "Raději vytvořit nové vlákno",
-    "Copy text": "Kopírovat text",
-    "Copy message link": "Kopírovat odkaz na zprávu",
-    "Quote in reply": "Citovat v odpovědi",
     "Sending…": "Odesílání…",
     "Sending message": "Odesílání zprávy",
     "Waiting for agent": "Čekání na agenta",
-    "Hide details": "Skrýt podrobnosti",
-    "Latest status": "Nejnovější stav",
-    "Attachment removed": "Příloha odebrána",
-    "Download failed · Retry": "Stažení se nezdařilo · Zkusit znovu",
     "Retry loading": "Zkusit načíst znovu",
-    "Retry downloading": "Zkusit stáhnout znovu",
-    "Fold linked items": "Sbalit propojené položky",
-    "Show fewer linked artifacts": "Zobrazit méně propojených artefaktů",
     "attach image": "připojit obrázek",
     "Write a message": "Napsat zprávu",
     "From settings": "Z nastavení",
@@ -4472,7 +4393,126 @@
     "Choose which agents to show in your sidebar.": "Vyberte, kteří agenti se mají zobrazovat na bočním panelu.",
     "your Google AI Studio key": "svůj klíč z Google AI Studio",
     "Changes take effect after relaunching Antigravity.": "Změny se projeví po restartování Antigravity.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Povolte, vyžadujte dotaz nebo blokujte weby, které může agent otevírat v prohlížeči nebo číst přímo (stejný seznam jako v Obecné → Oprávnění). Podagent prohlížeče vyžaduje Google Chrome."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Povolte, vyžadujte dotaz nebo blokujte weby, které může agent otevírat v prohlížeči nebo číst přímo (stejný seznam jako v Obecné → Oprávnění). Podagent prohlížeče vyžaduje Google Chrome.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Interaktivní průvodce pro návrh, vytvoření, ověření a řešení potíží s naplánovanými automatizacemi na pozadí. Použijte tuto dovednost, když chce uživatel vytvořit automatizovanou nebo opakovanou naplánovanou úlohu (např. „každé ráno shrň moje e-maily“, „každé pondělí mi pošli seznam úkolů“) nebo zjistit, proč se existující naplánovaná automatizace nespustila či nedoručila výsledek. Spouští se také příkazem /automation.",
+    "The remote server is out of date. Reconnect to restart and update it.": "Vzdálený server je zastaralý. Opětovným připojením jej restartujete a aktualizujete.",
+    "Resolve / Return to Inbox": "Označit jako vyřešené / Vrátit do sekce „Příchozí“",
+    "Rewind to before": "Vrátit zpět před",
+    "Rewind": "Vrátit zpět",
+    "Scroll to Top": "Posunout na začátek",
+    "Insert emoji": "Vložit emodži",
+    "Pick an emoji": "Vybrat emodži",
+    "Failed to reorder queued messages": "Nepodařilo se změnit pořadí zpráv ve frontě",
+    "Pending message cancelled": "Čekající zpráva byla zrušena",
+    "Queued messages updated before reorder completed": "Zprávy ve frontě byly aktualizovány dříve, než se dokončila změna pořadí",
+    "Side question message": "Zpráva vedlejšího dotazu",
+    "Ask a side question": "Položit vedlejší dotaz",
+    "Message subagent": "Napsat podagentovi",
+    "Message subagent, @ to mention, / for actions": "Napište podagentovi, @ pro zmínku, / pro akce",
+    "Image and media attachments are not supported with /btw in remote conversations": "Přílohy obrázků a médií nejsou u příkazu /btw ve vzdálených konverzacích podporovány",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Zprávy se nyní odesílají okamžitě. Změnit to můžete v nastavení. Místo řazení do fronty zkuste agenta požádat, aby akci provedl po dokončení aktuální úlohy.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "Platnost přihlášení vypršela. Chcete-li používat hlasové diktování, přihlaste se znovu.",
+    "Daily voice dictation limit reached. Try again later.": "Byl dosažen denní limit hlasového diktování. Zkuste to znovu později.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "Hlasové diktování je dočasně zaneprázdněno nebo je aktivní jiná relace. Zavřete ostatní relace diktování nebo to za chvíli zkuste znovu.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "Hlasové diktování teď není k dispozici. Zkontrolujte oprávnění nebo to zkuste znovu později.",
+    "Voice dictation timed out. Please try again.": "Časový limit hlasového diktování vypršel. Zkuste to prosím znovu.",
+    "Voice dictation lost connection. Check your network and try again.": "Hlasové diktování ztratilo připojení. Zkontrolujte síť a zkuste to znovu.",
+    "Audio transcription session timed out during rollover": "Relace přepisu zvuku vypršela během přepínání",
+    "Audio transcription stream backpressured": "Datový proud přepisu zvuku je zahlcen",
+    "Audio transcription connection timed out before session was ready": "Připojení pro přepis zvuku vypršelo dříve, než byla relace připravena",
+    "Audio transcription timed out before session was ready": "Časový limit přepisu zvuku vypršel dříve, než byla relace připravena",
+    "Host microphone capture failed": "Zachytávání mikrofonu hostitele selhalo",
+    "Opening page": "Otevírání stránky",
+    "Pressing Space": "Stisknutí mezerníku",
+    "Pressing key": "Stisknutí klávesy",
+    "Scrolling up": "Posouvání nahoru",
+    "Scrolling down": "Posouvání dolů",
+    "Scrolling left": "Posouvání doleva",
+    "Scrolling right": "Posouvání doprava",
+    "Selecting option": "Výběr možnosti",
+    "Browser is disabled by administrator": "Prohlížeč je zakázán správcem",
+    "Local Chrome": "Místní Chrome",
+    "Workspace Browser": "Prohlížeč pracovního prostoru",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Otevřete libovolnou webovou aplikaci nebo vývojový server na izolované kartě prohlížeče sdílené s agentem.",
+    "Shared control": "Sdílené ovládání",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Otevírejte a ovládejte karty z vlastního prohlížeče Chrome se svými přihlášeními, bezpečnostním klíčem a rozděleným zobrazením.",
+    "Your Chrome tabs": "Vaše karty Chrome",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Zadejte výše adresu URL a otevřete kartu zde, připojte otevřenou kartu z tohoto okna nebo ji umístěte vedle sebe v rozděleném zobrazení.",
+    "Watch live": "Sledovat živě",
+    "Open the Swarm UI": "Otevřít rozhraní Swarm",
+    "Browser is working": "Prohlížeč pracuje",
+    "No active browser session": "Žádná aktivní relace prohlížeče",
+    "We couldn't load your available plans. Please try again.": "Dostupné tarify se nepodařilo načíst. Zkuste to prosím znovu.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "Pluginy jsou vaší organizací zakázány. Vestavěné pluginy zůstávají aktivní.",
+    "Hosted remote agents are disabled by your organization administrator.": "Hostovaní vzdálení agenti jsou zakázáni správcem vaší organizace.",
+    "This service is disabled by your organization administrator.": "Tato služba je zakázána správcem vaší organizace.",
+    "Unable to verify organization policy": "Nelze ověřit zásady organizace",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "Hostovaní vzdálení agenti jsou dočasně nedostupní, protože se nepodařilo ověřit zásady vaší organizace. Zkuste to prosím znovu.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "Zásady vaší organizace nepovolují žádné modely. Požádejte správce o povolení modelů.",
+    "Too many environments created recently": "Nedávno bylo vytvořeno příliš mnoho prostředí",
+    "Remote skill storage limit reached.": "Bylo dosaženo limitu vzdáleného úložiště dovedností.",
+    "Signed in to Gemini Enterprise": "Přihlášeno k Gemini Enterprise",
+    "Signed in with Google": "Přihlášeno přes Google",
+    "You can close this tab and return to your IDE.": "Tuto kartu můžete zavřít a vrátit se do svého IDE.",
+    "Web (desktop, remote agents, enterprise)": "Web (počítač, vzdálení agenti, enterprise)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Web (počítač, vzdálení agenti, enterprise, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Web (mobilní zařízení, vzdálení agenti, enterprise)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Web (mobilní zařízení, vzdálení agenti, enterprise, PWA)",
+    "Extension (remote agents)": "Rozšíření (vzdálení agenti)",
+    "Extension (remote agents, enterprise)": "Rozšíření (vzdálení agenti, enterprise)",
+    "Extension (Cider, remote agents)": "Rozšíření (Cider, vzdálení agenti)",
+    "Banked resets vault": "Trezor uložených resetů",
+    "available": "k dispozici",
+    "no banked resets": "žádné uložené resety",
+    "Gemini 5-hour limit": "5hodinový limit Gemini",
+    "Gemini weekly limit": "Týdenní limit Gemini",
+    "Gemini daily limit": "Denní limit Gemini",
+    "Gemini 5-hour and weekly limits": "5hodinový a týdenní limit Gemini",
+    "Manage workspace agent settings and permissions.": "Spravujte nastavení a oprávnění agentů pracovního prostoru.",
+    "Manage project agent settings and permissions.": "Spravujte nastavení a oprávnění agentů projektu.",
+    "Manage workspace settings.": "Spravujte nastavení pracovního prostoru.",
+    "Manage project settings.": "Spravujte nastavení projektu.",
+    "Code search is only available for local workspaces.": "Vyhledávání v kódu je k dispozici pouze pro místní pracovní prostory.",
+    "Breadcrumb": "Drobečková navigace",
+    "Conversation Link": "Odkaz na konverzaci",
+    "Link copied": "Odkaz zkopírován",
+    "Shared team agent": "Sdílený týmový agent",
+    "ABFS Workspace (Beta)": "Pracovní prostor ABFS (Beta)",
+    "Work in an ABFS workspace.": "Pracujte v pracovním prostoru ABFS.",
+    "Select ABFS Workspace (Beta)": "Vybrat pracovní prostor ABFS (Beta)",
+    "Create ABFS Workspace (Beta)": "Vytvořit pracovní prostor ABFS (Beta)",
+    "Opens the New Conversation screen for this workspace": "Otevře obrazovku Nová konverzace pro tento pracovní prostor",
+    "Opens the New Conversation screen for this project": "Otevře obrazovku Nová konverzace pro tento projekt",
+    "Expand Plugins": "Rozbalit pluginy",
+    "Collapse Plugins": "Sbalit pluginy",
+    "Accept an invitation to add the project to your sidebar.": "Přijměte pozvánku a přidejte projekt na postranní panel.",
+    "Close project invitations popover": "Zavřít vyskakovací okno s pozvánkami do projektů",
+    "Admin": "Správce",
+    "Member": "Člen",
+    "Declining…": "Odmítání…",
+    "Joining…": "Připojování k projektu…",
+    "1 invite": "1 pozvánka",
+    "1 project invitation": "1 pozvánka do projektu",
+    "Workspace archived": "Pracovní prostor archivován",
+    "Project archived": "Projekt archivován",
+    "Failed to archive project": "Nepodařilo se archivovat projekt",
+    "Unmute Tab": "Zrušit ztlumení karty",
+    "Mute Tab": "Ztlumit kartu",
+    "Unmute tab": "Zrušit ztlumení karty",
+    "Mute tab": "Ztlumit kartu",
+    "Choose model": "Vybrat model",
+    "About thinking effort": "O úrovni uvažování",
+    "Out of quota": "Kvóta vyčerpána",
+    "Mode": "Režim",
+    "Added customizations are available on your next message": "Přidaná přizpůsobení budou k dispozici od vaší další zprávy",
+    "Available on your next message": "K dispozici od vaší další zprávy",
+    "Installed plugins sync across your desktop and remote sessions.": "Nainstalované pluginy se synchronizují mezi počítačem a vzdálenými relacemi.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "Přidané pluginy budou k dispozici od vaší další zprávy a synchronizují se mezi počítačem a vzdálenými relacemi.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "Přidané pluginy jsou k dispozici v nových konverzacích a synchronizují se mezi počítačem a vzdálenými relacemi.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Přihlaste se k aplikaci jednou a váš agent ji bude moci používat na jakémkoli zařízení. Nově připojené aplikace budou k dispozici od vaší další zprávy. Otevřením aplikace zobrazíte použitý účet nebo ji odpojíte.",
+    "Sign in with OAuth": "Přihlásit se přes OAuth",
+    "Connecting...": "Připojování...",
+    "Server did not return a valid authorization URL.": "Server nevrátil platnou autorizační adresu URL."
   },
   "patterns": [
     {
@@ -5400,6 +5440,18 @@
       "template": "{1} přidáno. Nainstalované pluginy: {2}."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "Přidáno „{1}“. Pokračujte prosím.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "Připojeno „{1}“. Pokračujte prosím.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -5805,6 +5857,456 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Kvóta vyčerpána · obnovení za {1}",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "templates": {
+        "one": "Posunout na konec ({1} nepřečtená)",
+        "few": "Posunout na konec ({1} nepřečtené)",
+        "many": "Posunout na konec ({1} nepřečtené)",
+        "other": "Posunout na konec ({1} nepřečtených)"
+      },
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "Stisknutí klávesy {1}",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "Otevírání {1}",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Stránky se načítají bez omezení prvků iframe. Kdykoli můžete převzít ovládání a pozastavit agenta, nebo otevřít kartu „{1}“, když web vyžaduje osobní přihlášení či bezpečnostní klíč.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "Vložení je zablokováno nebo pomalé. Otevřete stránku raději v: {1}.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "Otevřít v: {1}",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "Spouštění {1}, sledovat živě",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "Spuštěno {1}, sledovat živě",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Zrušit odesílání zprávy: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "Vrátit zpět před „{1}“",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Kde agent běží, aktuálně: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "Odebrat kontext z {1}",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "Odpojená HEAD na {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "Aktivováno v {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "Vybrat model pro režim {1}",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "Modely pro režim {1}",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Zpět na režimy, vybrat model pro {1}",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "Úroveň uvažování pro {1}",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "Zpráva ve frontě přesunuta na pozici {1} z {2}",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "Složku se nepodařilo otevřít: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "Nepodařilo se načíst servery MCP: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "Nepodařilo se přidat server: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "Nepodařilo se zahájit přihlášení k {1}: {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "Nepodařilo se odebrat {1}: {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "Nepodařilo se zapnout {1}: {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "Nepodařilo se vypnout {1}: {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Připojeno",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Vypršelo",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Nepřihlášeno",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "Znovu připojit {1}",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "Odmítnout pozvánku do {1}",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "Přijmout pozvánku do {1}",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "Připojeno k {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "Pozvánka do {1} byla odmítnuta",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "Pozvánku se nepodařilo přijmout.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "Pozvánku se nepodařilo odmítnout.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "templates": {
+        "one": "{1} pozvánka",
+        "few": "{1} pozvánky",
+        "many": "{1} pozvánky",
+        "other": "{1} pozvánek"
+      },
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "templates": {
+        "one": "{1} pozvánka do projektu",
+        "few": "{1} pozvánky do projektu",
+        "many": "{1} pozvánky do projektu",
+        "other": "{1} pozvánek do projektu"
+      },
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "templates": {
+        "one": "{1} pozvánka, zobrazit pozvánky do projektů",
+        "few": "{1} pozvánky, zobrazit pozvánky do projektů",
+        "many": "{1} pozvánky, zobrazit pozvánky do projektů",
+        "other": "{1} pozvánek, zobrazit pozvánky do projektů"
+      },
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "templates": {
+        "one": "{1} příloha",
+        "few": "{1} přílohy",
+        "many": "{1} přílohy",
+        "other": "{1} příloh"
+      },
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "templates": {
+        "one": "{1} komentář",
+        "few": "{1} komentáře",
+        "many": "{1} komentáře",
+        "other": "{1} komentářů"
+      },
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "templates": {
+        "one": "zbývá {1}",
+        "few": "zbývají {1}",
+        "many": "zbývá {1}",
+        "other": "zbývá {1}"
+      },
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "templates": {
+        "one": "{1} uložený reset",
+        "few": "{1} uložené resety",
+        "many": "{1} uloženého resetu",
+        "other": "{1} uložených resetů"
+      },
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Vyprší {2} (zbývá {3})",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "Uplatněno: {1}! {2} je zpět na 100 %.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "pluralGroup": 2,
+      "templates": {
+        "one": "{1} {2} dovednost nebyla nahrána.",
+        "few": "{1} {2} dovednosti nebyly nahrány.",
+        "many": "{1} {2} dovednosti nebylo nahráno.",
+        "other": "{1} {2} dovedností nebylo nahráno."
+      },
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Zpráva čeká na odeslání. Odešle se po dokončení aktuálního kroku.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "templates": {
+        "one": "Zpráva čeká na odeslání. Čeká {1} zpráva. Odešle se po dokončení aktuálního kroku.",
+        "few": "Zpráva čeká na odeslání. Čekají {1} zprávy. Odešlou se po dokončení aktuálního kroku.",
+        "many": "Zpráva čeká na odeslání. Čeká {1} zprávy. Odešlou se po dokončení aktuálního kroku.",
+        "other": "Zpráva čeká na odeslání. Čeká {1} zpráv. Odešlou se po dokončení aktuálního kroku."
+      },
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Zpráva čeká na odeslání. Čekání na zastavení agenta.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "templates": {
+        "one": "Zpráva čeká na odeslání. Čeká {1} zpráva. Čekání na zastavení agenta.",
+        "few": "Zpráva čeká na odeslání. Čekají {1} zprávy. Čekání na zastavení agenta.",
+        "many": "Zpráva čeká na odeslání. Čeká {1} zprávy. Čekání na zastavení agenta.",
+        "other": "Zpráva čeká na odeslání. Čeká {1} zpráv. Čekání na zastavení agenta."
+      },
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Zpráva čeká na odeslání. Agent je nečinný.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "templates": {
+        "one": "Zpráva čeká na odeslání. Čeká {1} zpráva. Agent je nečinný.",
+        "few": "Zpráva čeká na odeslání. Čekají {1} zprávy. Agent je nečinný.",
+        "many": "Zpráva čeká na odeslání. Čeká {1} zprávy. Agent je nečinný.",
+        "other": "Zpráva čeká na odeslání. Čeká {1} zpráv. Agent je nečinný."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Zpráva čeká na odeslání. Agent je nečinný. Použijte „Odeslat vše“ nebo zrušte.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "Zpráva čeká na odeslání. Čeká {1} zpráva. Agent je nečinný. Použijte „Odeslat vše“ nebo zrušte.",
+        "few": "Zpráva čeká na odeslání. Čekají {1} zprávy. Agent je nečinný. Použijte „Odeslat vše“ nebo zrušte.",
+        "many": "Zpráva čeká na odeslání. Čeká {1} zprávy. Agent je nečinný. Použijte „Odeslat vše“ nebo zrušte.",
+        "other": "Zpráva čeká na odeslání. Čeká {1} zpráv. Agent je nečinný. Použijte „Odeslat vše“ nebo zrušte."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Zpráva čeká na odeslání.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "templates": {
+        "one": "Zpráva čeká na odeslání. Čeká {1} zpráva.",
+        "few": "Zpráva čeká na odeslání. Čekají {1} zprávy.",
+        "many": "Zpráva čeká na odeslání. Čeká {1} zprávy.",
+        "other": "Zpráva čeká na odeslání. Čeká {1} zpráv."
+      },
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "templates": {
+        "one": "{1} čekající zpráva nebyla odeslána.",
+        "few": "{1} čekající zprávy nebyly odeslány.",
+        "many": "{1} čekající zprávy nebylo odesláno.",
+        "other": "{1} čekajících zpráv nebylo odesláno."
+      },
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "{1} čekající zpráva nebyla odeslána. Použijte „Odeslat vše“ nebo zrušte.",
+        "few": "{1} čekající zprávy nebyly odeslány. Použijte „Odeslat vše“ nebo zrušte.",
+        "many": "{1} čekající zprávy nebylo odesláno. Použijte „Odeslat vše“ nebo zrušte.",
+        "other": "{1} čekajících zpráv nebylo odesláno. Použijte „Odeslat vše“ nebo zrušte."
+      },
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "{1} stále používá starší server Antigravity ({2}) místo verze {3}.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "menu": {
@@ -6218,118 +6720,6 @@
       ]
     },
     {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Tento projekt byl vytvořen pro automatizaci. Při práci v tomto projektu zahrnuje také {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Tento projekt byl vytvořen pro automatizaci. Při práci v těchto konverzacích zahrnuje také {1}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Tento projekt byl vytvořen pro automatizaci. Při práci v těchto konverzacích zahrnuje také {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Tento projekt byl vytvořen pro automatizaci {1}. Při práci v tomto projektu zahrnuje také {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Tento projekt byl vytvořen pro automatizaci {1}. Při práci v tomto projektu zahrnuje také {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Tento projekt byl vytvořen pro automatizaci {1}. Při práci v těchto konverzacích zahrnuje také {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Tento projekt byl vytvořen pro automatizaci {1}. Při práci v těchto konverzacích zahrnuje také {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
       "id": "mcpServerBrowserSignIn",
       "selector": "[data-testid=\"mcp-server-browser-sign-in\"] > span[role=\"status\"]",
       "source": "Finish signing in to {1} in your browser.",
@@ -6629,6 +7019,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Určeno především k náhledu místních vývojových serverů (např. {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Mnoho externích webů (například Vyhledávání Google, GitHub nebo Wikipedie) omezuje vkládání přes iframe pomocí {1} nebo {2}. Pokud se stránka nenačte, použijte ikonu {3} v adresním řádku URL.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Pozval(a): @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "Opravdu chcete smazat {1}? Tím se odebere z vaší konfigurace MCP.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "Opravdu chcete smazat {1}? Tím se server smaže z vašich pluginů a budete z něj odhlášeni.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

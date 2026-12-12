@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Tải bản ổn định mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Các bản phát hành trên GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="Đã kiểm tra với Antigravity 2.39.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Đã kiểm tra với Antigravity 2.40.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Giấy phép MIT"></a>
   </p>
   <p>
@@ -94,9 +94,9 @@ Bật hoặc tắt **Khôi phục ngữ cảnh sau khi nén** trong Regravity s�
 ### Nhà cung cấp và mô hình
 
 > [!IMPORTANT]
-> **Chuyển đổi tài khoản Google** và **tích hợp mô hình bên ngoài** yêu cầu bản dựng Antigravity đã được kiểm chứng (hiện là **2.39.0** trên Windows x64). Sau khi Antigravity phát hành bản cập nhật mới, hai tính năng này có thể tạm thời không khả dụng cho đến khi có bản phát hành Regravity tương ứng (bản dịch và các tính năng bổ sung khác thường không bị ảnh hưởng). Nếu bạn phụ thuộc vào chúng, hãy tạm hoãn cập nhật Antigravity cho đến khi Regravity hỗ trợ phiên bản mới.
+> **Chuyển đổi tài khoản Google** và **tích hợp mô hình bên ngoài** yêu cầu bản dựng Antigravity đã được kiểm chứng (hiện là **2.40.0** trên Windows x64). Sau khi Antigravity phát hành bản cập nhật mới, hai tính năng này có thể tạm thời không khả dụng cho đến khi có bản phát hành Regravity tương ứng (bản dịch và các tính năng bổ sung khác thường không bị ảnh hưởng). Nếu bạn phụ thuộc vào chúng, hãy tạm hoãn cập nhật Antigravity cho đến khi Regravity hỗ trợ phiên bản mới.
 
-Mở **Tài khoản Google** hoặc **Nhà cung cấp và mô hình** ở thanh bên trái của Regravity và bật tính năng cho Antigravity 2.39.0 trên Windows x64:
+Mở **Tài khoản Google** hoặc **Nhà cung cấp và mô hình** ở thanh bên trái của Regravity và bật tính năng cho Antigravity 2.40.0 trên Windows x64:
 
 - **Tài khoản Google và gói ChatGPT** — Đăng nhập Google trong Antigravity rồi chọn **Lưu tài khoản hiện tại** trong Regravity. Để thêm tài khoản Google khác, chọn **Thêm tài khoản Google** để sao lưu tài khoản hiện tại và khởi động lại Antigravity vào màn hình đăng nhập, sau đó đăng nhập tại đó; Regravity tự động lưu tài khoản mới. Các tài khoản đã lưu hiển thị huy hiệu gói đăng ký (`FREE`, `PRO`, `ULTRA`) cùng hạn mức còn lại theo nhóm mô hình và giờ đặt lại để bạn kiểm tra trước khi nhấn **Chuyển và khởi động lại**. Với ChatGPT, đăng nhập bằng trình duyệt mặc định hoặc sao chép liên kết sang trình duyệt khác trên máy; mọi tài khoản Google dùng chung dự án và lịch sử trò chuyện cục bộ. Chọn các mô hình ChatGPT trong **Mô hình** và áp dụng một lần để chuyển đổi trong khung chat. Nếu tài khoản Google có quyền Orchestrator, bật tùy chọn thực thi Orchestrator trước khi áp dụng để Neon lập kế hoạch và GPT thực thi.
 - **Dịch vụ tùy chỉnh tương thích OpenAI** — Trong **Nhà cung cấp → Dịch vụ tùy chỉnh**, nhập tên và URL gốc API, chỉ nhập khóa API nếu dịch vụ yêu cầu xác thực (có thể để trống nếu không cần xác thực), chọn **Chat Completions** (mặc định) hoặc **Responses** (cổng cục bộ như Magpie hỗ trợ `http://127.0.0.1:3425/v1`). Lấy danh sách hoặc thêm ID mô hình thủ công, chọn nhiều mô hình, nhấn **Kiểm tra mục đã chọn** để kiểm tra hàng loạt trò chuyện và gọi công cụ rồi áp dụng một lần; trong **Cài đặt mô hình** có thể sửa tên hiển thị, kiểm tra từng mô hình hoặc đặt cửa sổ ngữ cảnh (mặc định 8.192 token nếu không khai báo). Nếu có quyền Orchestrator, bạn cũng có thể bật riêng tùy chọn dùng mô hình từ dịch vụ tùy chỉnh làm mô hình thực thi và kiểm tra cửa sổ ngữ cảnh trong **Cài đặt mô hình**.

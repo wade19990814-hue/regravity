@@ -227,7 +227,6 @@
     "Reset settings to default": "Alapértelmezett beállítások visszaállítása",
     "Keep computer awake": "Számítógép ébren tartása",
     "Welcome to Antigravity": "Üdvözli az Antigravity",
-    "Get Started": "Kezdés",
     "Set up your workspace": "Munkaterület beállítása",
     "Network access": "Hálózati hozzáférés",
     "Verification code": "Ellenőrző kód",
@@ -702,7 +701,6 @@
     "Loading MCP servers...": "MCP-szerverek betöltése...",
     "Search for MCP servers to add to your configuration": "Keressen MCP-szervereket a konfigurációhoz való hozzáadáshoz",
     "Delete MCP Server": "MCP-szerver törlése",
-    "? This will remove it from your MCP configuration.": "? Ez eltávolítja az MCP-konfigurációból.",
     "Deleting...": "Törlés...",
     "Delete Skill": "Készség törlése",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Ez a készség a Marketplace-ről származik, így bármikor újra hozzáadhatja, ha szüksége van rá.",
@@ -883,7 +881,6 @@
     "Play": "Lejátszás",
     "Remove audio": "Hang eltávolítása",
     "Undo": "Visszavonás",
-    "Commented on:": "Megjegyzés ehhez:",
     "Accepted": "Elfogadva",
     "Rejected": "Elutasítva",
     "all changes to the below files": "az alábbi fájlok összes módosítása",
@@ -1587,7 +1584,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Időtúllépés történt a Google Drive-fájl címének lekérésekor. A hivatkozás változatlan maradt.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "Nem sikerült lekérni a Google Drive-fájl címét. A hivatkozás változatlan maradt.",
     "Failed to stop agent": "Nem sikerült leállítani az ügynököt",
-    "Needs Attention": "Figyelmet igényel",
     "This subagent was killed and can no longer be messaged.": "Az alügynök futását megszakították, és már nem lehet neki üzenetet küldeni.",
     "Cannot send message to subagent.": "Nem lehet üzenetet küldeni az alügynöknek.",
     "This chat is archived.": "Ez a csevegés archiválva van.",
@@ -1672,25 +1668,18 @@
     "Copy File Name": "Fájlnév másolása",
     "Open Preview": "Előnézet megnyitása",
     "Artifacts": "Artefaktumok",
-    "Cancel All Tasks": "Összes feladat megszakítása",
     "Background Tasks": "Háttérfeladatok",
     "No background tasks": "Nincsenek háttérfeladatok",
     "Cancel Task": "Feladat megszakítása",
-    "What counts as a document": "Mi számít dokumentumnak",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Ide tartoznak például a Google Docs-dokumentumok, a PDF-fájlok és az Office-dokumentumok (Word, Excel, PowerPoint). Minden más, amit az ügynök létrehoz, az Artefaktumok alatt található.",
     "Documents": "Dokumentumok",
     "Loading Notebook View...": "Jegyzetfüzet-nézet betöltése...",
     "No file changes": "Nincsenek fájlváltozások",
     "Killed": "Kényszerítetten leállítva",
     "Working...": "Folyamatban...",
     "subagent": "alügynök",
-    "Collapse subagents": "Alügynökök összecsukása",
-    "Expand subagents": "Alügynökök kibontása",
-    "Stop subagent": "Alügynök leállítása",
     "Needs attention": "Figyelmet igényel",
     "Approve": "Jóváhagyás",
     "Blocked, needs input": "Elakadt, felhasználói válaszra vár",
-    "Stop All Subagents": "Összes alügynök leállítása",
     "Subagents": "Alügynökök",
     "No subagents": "Nincsenek alügynökök",
     "No active terminals": "Nincsenek aktív terminálok",
@@ -2475,8 +2464,6 @@
     "Every hour": "Minden órában",
     "Every week": "Minden héten",
     "Every weekday": "Minden hétköznap",
-    "On a schedule": "Ütemezés szerint",
-    "When something happens": "Amikor történik valami",
     "What should the agent do on each run?": "Mit tegyen az ügynök minden futtatáskor?",
     "What should it do?": "Mit tegyen?",
     "How often": "Milyen gyakran",
@@ -2517,7 +2504,6 @@
     "Choose where links open by default when clicked.": "Válassza ki, hol nyíljanak meg alapértelmezés szerint a hivatkozások kattintáskor.",
     "Search branches": "Ágak keresése",
     "Search connectors": "Csatlakozók keresése",
-    "Search filters…": "Szűrők keresése…",
     "Search triggers…": "Eseményindítók keresése…",
     "Search Google Drive": "Keresés a Google Drive-on",
     "Remote": "Távoli",
@@ -2870,8 +2856,6 @@
     "Hello.": "Üdvözlöm.",
     "Welcome back.": "Üdvözöljük újra.",
     "Good to see you.": "Örülök, hogy látom.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Az automatizálás tulajdonosa által kiváltott események figyelmen kívül hagyása, hogy az automatizálás ne indítsa el ismételten saját magát.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Az automatizált ellenőrző vagy robotfiókok (groupagent-*) által kibocsátott események figyelmen kívül hagyása.",
     "Account connection was not completed.": "A fiók összekapcsolása nem fejeződött be.",
     "Add files": "Fájlok hozzáadása",
     "Address bar suggestions": "Címsorjavaslatok",
@@ -2924,7 +2908,6 @@
     "Open on another device": "Megnyitás másik eszközön",
     "Open on phone": "Megnyitás telefonon",
     "Paste authorization code": "Engedélyezési kód beillesztése",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Szüneteltesse az ügynököt. Az aktuális állapot és az adatfolyamok megmaradnak. A munka folytatásához válassza a „Folytatás” lehetőséget.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Folytassa ezt a távoli beszélgetést telefonján vagy bármely böngészőben. Olvassa be a QR-kódot, vagy nyissa meg az alábbi hivatkozást.",
     "Pin / Unpin Conversation": "Beszélgetés kitűzése / kitűzés feloldása",
     "Plan upgrade required": "Magasabb díjcsomagra kell váltani",
@@ -2962,9 +2945,7 @@
     "Toggle Word Wrap": "Automatikus sortörés be- és kikapcsolása",
     "Untrusted sidecar": "Nem megbízható sidecar",
     "View MCP servers": "MCP-kiszolgálók megtekintése",
-    "When it runs": "Mikor fut",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "A tárolók klónozása után a felhőkörnyezetben futó bash szkript (vagy interaktívan konfigurálható a csevegésben a /env-setup paranccsal).",
-    "Add filter": "Szűrő hozzáadása",
     "Add trigger": "Eseményindító hozzáadása",
     "Agent ID:": "Ügynökazonosító:",
     "Agent said": "Az ügynök válasza",
@@ -3057,7 +3038,6 @@
     "Middle Click": "Kattintás a középső egérgombbal",
     "Moved Mouse in Browser": "Egér elmozdítva a böngészőben",
     "Moving Mouse in Browser": "Egér mozgatása a böngészőben",
-    "No agent is working right now.": "Jelenleg egyetlen ügynök sem dolgozik.",
     "No artifacts generated": "Nem jött létre artefaktum",
     "No commits yet": "Még nincsenek commitok",
     "No connectors available in this project": "Nincsenek elérhető csatlakozók ebben a projektben",
@@ -3112,7 +3092,6 @@
     "Resized Browser window": "Böngészőablak átméretezve",
     "Resizing Browser window": "Böngészőablak átméretezése",
     "Resume environment": "Környezet futásának folytatása",
-    "Resume this agent where it paused": "Az ügynök folytassa onnan, ahol abbahagyta",
     "Resuming environment…": "Környezet futásának folytatása…",
     "Retrieved Browser Pages": "Böngészőoldalak lekérve",
     "Retrieved Console Logs from Browser": "Konzolnaplók lekérve a böngészőből",
@@ -3121,7 +3100,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Futtasson ütemezetten egy promptot, amely például reggel összefoglalja a tegnapi módosításokat. A futtatások itt jelennek meg.",
     "Running processes are killed. This cannot be undone.": "A futó folyamatok kényszerítetten leállnak. Ez a művelet nem vonható vissza.",
     "Runs in a cloud environment": "Felhőkörnyezetben fut",
-    "Schedule type": "Ütemezés típusa",
     "Scroll turns down": "Görgetés a későbbi körökhöz",
     "Scroll turns up": "Görgetés a korábbi körökhöz",
     "Scrollable table": "Görgethető táblázat",
@@ -3156,7 +3134,6 @@
     "SSH config:": "SSH-konfiguráció:",
     "Starting preview…": "Előnézet indítása…",
     "Still running": "Még mindig fut",
-    "Stop all agents": "Összes ügynök leállítása",
     "Stop Side Question": "Mellékkérdés leállítása",
     "Stream and control": "Streamelés és vezérlés",
     "Submit code": "Kód beküldése",
@@ -3228,7 +3205,6 @@
     "Artifact not found": "Az artefaktum nem található",
     "Ask anything, @ to mention": "Kérdezzen bármit. Említéshez írjon be egy @ jelet",
     "Audio clip": "Hangklip",
-    "Back to all agents": "Vissza az összes ügynökhöz",
     "Back to chat": "Vissza a csevegéshez",
     "Back to reference": "Vissza a referenciához",
     "This file type is not currently supported in remote mode": "Ez a fájltípus jelenleg nem támogatott távoli módban",
@@ -3541,7 +3517,6 @@
     "Couldn't load older messages, retry": "Nem sikerült betölteni a régebbi üzeneteket, próbálja újra",
     "Couldn't load older messages · Retry": "Nem sikerült betölteni a régebbi üzeneteket · Újrapróbálkozás",
     "settings.": "beállítások.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Interaktív útmutató ütemezett háttérautomatizálás tervezéséhez és létrehozásához. Használja ezt a készséget, ha a felhasználó automatizált vagy ismétlődő, ütemezett feladatot szeretne létrehozni (pl. „minden reggel foglald össze az e-mailjeimet”, „minden hétfőn küldj egy teendőlistát”). A /automation perjeles paranccsal is aktiválható.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Összetett, interaktív HTML-minialkalmazások megjelenítése közvetlenül a csevegésben vagy önálló artefaktumként. Használja ezt a készséget, ha diagramokat, adatvizualizációkat, interaktív vezérlőket, lépésenkénti oktatóanyagokat vagy más, az egyszerű szövegen és a Markdownon túlmutató vizuális tartalmat szeretne megjeleníteni a felhasználónak.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "MCP-alkalmazások készítése, csomagolása és hibakeresése az Antigravity számára: olyan MCP-kiszolgálói eszközök, amelyek eredményei interaktív felületként jelennek meg a beszélgetésben, az oldalsó ablaktáblán vagy az oldalsávról megnyitható teljes oldalon. Akkor használja, ha felületet ad egy MCP-eszközhöz, elkészíti vagy témával szabja testre az alkalmazást, bővítményként csomagolja, vagy megjelenítési és működési hibákat keres benne.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "Dinamikus munkafolyamat-szkript írása és futtatása a `run_workflow` eszközzel: egy Python-szkript az `agent`, `parallel`, `pipeline` és `phase` használatával több ügynök munkáját hangolja össze. Akkor használja, ha a feladat sok független vagy egymást követő részfeladatra bontható (például fájlok, modulok, hibák vagy ellenőrzési szempontok szerint osztható szét, majd az eredmények összesíthetők), vagy ha a felhasználó munkafolyamatot kér. Ne használja egyetlen delegált feladathoz (ahhoz használjon alügynököt) vagy régi munkafolyamat-fájlokhoz (lásd: migrate-workflows).",
@@ -3695,13 +3670,9 @@
     "Subagent needs approval": "A segédügynök jóváhagyásra vár",
     "Attached": "melléklet",
     "Agents Options": "Ügynökbeállítások",
-    "Add reaction": "Reakció hozzáadása",
     "Close details": "Részletek bezárása",
     "Resize details panel": "Részletek panel átméretezése",
-    "Close search": "Keresés bezárása",
     "Load older": "Régebbi üzenetek betöltése",
-    "Searching messages…": "Keresés az üzenetekben…",
-    "No matches on this page.": "Ezen az oldalon nincs találat.",
     "Search settings": "Keresés a beállításokban",
     "Settings search results": "Találatok a beállításokban",
     "Mention suggestions": "Említési javaslatok",
@@ -3729,7 +3700,6 @@
     "Skipped command": "Kihagyott parancs",
     "Open conversation": "Beszélgetés megnyitása",
     "Hide from Sidebar": "Elrejtés az oldalsávból",
-    "Reply in thread": "Válasz a szálban",
     "Filter feed": "Hírfolyam szűrése",
     "Feeds": "Hírfolyamok",
     "Environment URL": "Környezet URL-címe",
@@ -3743,14 +3713,10 @@
     "Meshy API Key": "API-kulcs a Meshy 3D-generáláshoz",
     "Reply in Thread": "Válasz a szálban",
     "Needs you": "Beavatkozás szükséges",
-    "Close search (Esc)": "Keresés bezárása (Esc)",
-    "Next (newer) match (Enter)": "Következő találat (Enter)",
-    "Previous (older) match (Shift+Enter)": "Előző találat (Shift+Enter)",
     "Loading…": "Betöltés…",
     "Canceling": "Megszakítás folyamatban",
     "Unread": "Olvasatlan",
     "Waiting for approval to grant administrator access": "Jóváhagyásra vár a rendszergazdai jogosultság megadásához",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Csendes tájékoztatásként elküldve (a következő körben érkezik meg az ügynök aktiválása nélkül)",
     "Conversation Telemetry": "Beszélgetési telemetria",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Kapcsolja be a telemetriát a Beállításokban, mielőtt módosítja ennél a beszélgetésnél.",
     "Add & apply": "Hozzáadás és alkalmazás",
@@ -3825,7 +3791,6 @@
     "Always": "Mindig",
     "Never": "Soha",
     "Needs relaunch": "Újraindítás szükséges",
-    "Screen locked: agents can't use this Mac until you unlock it": "Képernyő zárolva: az ügynökök nem tudják használni ezt a Macet, amíg fel nem oldja",
     "Approved Sites": "Jóváhagyott webhelyek",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Egyetlen lista minden webhelyhez, amelyet az ügynök felkereshet vagy elolvashat. Elérhető az Általános → Engedélyek és a Böngésző menüből is.",
     "Site Access": "Webhely-hozzáférés",
@@ -4060,32 +4025,12 @@
     "Browser tools are not available in this session.": "A böngészőeszközök nem érhetők el ebben a munkamenetben.",
     "Include Jetski default customizations": "Jetski alapértelmezett testreszabásainak belefoglalása",
     "Sync JJ worktrees to head": "JJ-munkafák szinkronizálása a HEAD állapotával",
-    "Search messages…": "Üzenetek keresése…",
-    "Search messages in this chat": "Üzenetek keresése ebben a csevegésben",
-    "Hide matching messages list": "Találati üzenetek listájának elrejtése",
-    "Show matching messages list": "Találati üzenetek listájának megjelenítése",
     "No matches": "Nincs találat",
-    "Loading more results…": "További találatok betöltése…",
-    "Load more results": "További találatok betöltése",
     "Searching older messages": "Régebbi üzenetek keresése",
     "Loading messages": "Üzenetek betöltése",
     "Loading newer messages": "Újabb üzenetek betöltése",
-    "— older history available": "— régebbi előzmények érhetők el",
-    "Thread link copied": "Szál hivatkozása másolva",
-    "Copy thread link": "Szál hivatkozásának másolása",
     "Link copied to clipboard": "Hivatkozás a vágólapra másolva",
-    "Show link previews": "Hivatkozások előnézetének megjelenítése",
-    "Hide link previews": "Hivatkozások előnézetének elrejtése",
-    "Group chat · Thread": "Csoportos csevegés · Szál",
-    "1 reply": "1 válasz",
-    "Quoted message": "Idézett üzenet",
-    "Thread reply": "Válasz a szálban",
-    "In thread": "Szálban",
-    "Open thread": "Szál megnyitása",
-    "Remove your reaction": "Reakció eltávolítása",
     "Queued": "Sorban áll",
-    "Delivered to agent": "Kézbesítve az ügynöknek",
-    "Message delivery failed": "Az üzenet kézbesítése sikertelen",
     "Queued message deleted": "Várakozó üzenet törölve",
     "Queued message loaded into editor": "Várakozó üzenet betöltve a szerkesztőbe",
     "Removing the message from the queue…": "Üzenet eltávolítása a sorból…",
@@ -4093,7 +4038,6 @@
     "Sends after background work finishes.": "A háttérmunka befejezése után kerül elküldésre.",
     "1 background task": "1 háttérfeladat",
     "Background task": "Háttérfeladat",
-    "Stop Task": "Feladat leállítása",
     "Couldn’t send. Try again.": "Nem sikerült elküldeni. Próbálja újra.",
     "Sending is currently disabled": "A küldés jelenleg le van tiltva",
     "Remove attachments before sending": "Küldés előtt távolítsa el a mellékleteket",
@@ -4270,13 +4214,8 @@
     "Set up remote automation in chat": "Távoli automatizálás beállítása csevegésben",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Írja le, mi és mikor fusson — az ügynök felteszi a szükséges pontosító kérdéseket, és beállítja Önnek az ütemezést.",
     "Connect an account so the agent can run automations while you're offline.": "Csatlakoztasson egy fiókot, hogy az ügynök akkor is tudjon automatizálásokat futtatni, amikor Ön offline van.",
-    "Personal Agents": "Személyes ügynökök",
-    "Team Agents": "Csapatügynökök",
     "New Personal Agent": "Új személyes ügynök",
     "New Team Agent": "Új csapatügynök",
-    "New personal agent": "Új személyes ügynök",
-    "Personal Agents Options": "Személyes ügynökök beállításai",
-    "Team Agents Options": "Csapatügynökök beállításai",
     "Environment paused": "Környezet szüneteltetve",
     "Provisioning": "Kiépítés",
     "Updating": "Frissítés",
@@ -4298,10 +4237,8 @@
     "Browser agents": "Böngészőügynökök",
     "Live browser": "Élő böngésző",
     "Live preview unavailable": "Az élő előnézet nem érhető el",
-    "Connecting to the live preview…": "Csatlakozás az élő előnézethez…",
     "You’re in control": "Ön irányít",
     "Take control": "Irányítás átvétele",
-    "Focus this tile": "Fókusz erre a csempére",
     "The page shows here once the agent opens one.": "Az oldal itt jelenik meg, amint az ügynök megnyit egyet.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "A böngésző újraindult. A korábban megnyitott oldalak, a beléjük írt szövegek és a bejelentkezések elvesztek.",
     "The browser session restarted; earlier tabs were closed.": "A böngésző munkamenete újraindult; a korábbi lapok bezáródtak.",
@@ -4321,7 +4258,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "Útmutató a GitHub kezeléséhez és engedélykéréshez a felhasználótól, ha a parancsok az ügynök környezetének korlátozásai miatt sikertelenek.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Bővítmények kezelése és létrehozása — névtérrel ellátott csomagok, amelyek készségeket, ügynököket, szabályokat, MCP-kiszolgálókat és hookokat fognak össze, és egyetlen egységként telepíthetők, engedélyezhetők és tilthatók le. Akkor használja ezt a készséget, ha a felhasználó bővítményt szeretne engedélyezni, letiltani, telepíteni vagy eltávolítani, újat szeretne létrehozni, vagy egy új testreszabást bővítménybe érdemes csomagolni. A /plugin perjeles parancs is aktiválja. Ne használja magához az alapul szolgáló testreszabási rendszerhez (felderítési gyökerek, betöltési sorrend, vagy bővítményen kívüli önálló készség, ügynök, szabály, hook vagy MCP-kiszolgáló készítése) — ezekhez lásd a testreszabási útmutató készséget.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "KIZÁRÓLAG azon natív ügynökraj-munkavégző számára, amelynek a feladata szerint ő a figyelő. Időzítő alapján ellenőrzi, hogy elakadt-e a teljes ügynökraj, és megszólítja azt a tagot, aki tovább tudja lendíteni. Koordinátorok és más munkavégzők: ne töltsék be.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "KIZÁRÓLAG azon natív ügynökraj-munkavégző számára, amelynek a feladata szerint ő a narrátor. Figyeli az üzenőfalat, és naprakészen tartja a felhasználó Áttekintés nézetének (view.json) tényeit. Koordinátorok és más munkavégzők: ne töltsék be.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "KIZÁRÓLAG egy aktív /swarm munkamenet koordinátora számára. Azt írja le, mit kell a koordinátornak rögzítenie, hogy az ügynökraj felületének Áttekintése megjeleníthesse a raj célját, a munkacsoportokat és a képernyőkép-idővonalat; töltse be az első munkavégzők eligazítása és hozzáadása előtt. A /swarm munkameneten kívül ne töltse be.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Felderíti az aktuális feladathoz kapcsolódó felületi bővítménypaneleket, és egykattintásos gombot jelenít meg a csevegésben az oldalsó panelen való megnyitásukhoz (ki-/bekapcsolásukhoz). Akkor használja, ha egy futó felületi bővítmény panelje segítené a felhasználó munkáját, vagy közvetlenül egy új felületi bővítménypanel engedélyezése után, amikor hasznos egy gyors megnyitási gomb.",
     "Model Selection": "Modellválasztás",
@@ -4391,25 +4327,10 @@
     "Close split view": "Osztott nézet bezárása",
     "Forked conversation ready": "Az elágaztatott beszélgetés kész",
     "The server returned no conversation to fork into.": "A szerver nem adott vissza beszélgetést az elágaztatáshoz.",
-    "Bookmark thread": "Szál könyvjelzőzése",
-    "Remove bookmark": "Könyvjelző eltávolítása",
-    "Start a new thread…": "Új szál indítása…",
-    "Create new instead": "Új létrehozása inkább",
-    "Create new thread instead": "Új szál létrehozása inkább",
-    "Copy text": "Szöveg másolása",
-    "Copy message link": "Üzenet hivatkozásának másolása",
-    "Quote in reply": "Idézés a válaszban",
     "Sending…": "Küldés…",
     "Sending message": "Üzenet küldése",
     "Waiting for agent": "Várakozás az ügynökre",
-    "Hide details": "Részletek elrejtése",
-    "Latest status": "Legutóbbi állapot",
-    "Attachment removed": "Melléklet eltávolítva",
-    "Download failed · Retry": "Letöltés sikertelen · Újra",
     "Retry loading": "Betöltés újrapróbálása",
-    "Retry downloading": "Letöltés újrapróbálása",
-    "Fold linked items": "Kapcsolódó elemek összecsukása",
-    "Show fewer linked artifacts": "Kevesebb kapcsolódó melléklet megjelenítése",
     "attach image": "kép csatolása",
     "Write a message": "Üzenet írása",
     "From settings": "A beállításokból",
@@ -4463,7 +4384,126 @@
     "Choose which agents to show in your sidebar.": "Válassza ki, mely ügynökök jelenjenek meg az oldalsávon.",
     "your Google AI Studio key": "a Google AI Studio kulcsát",
     "Changes take effect after relaunching Antigravity.": "A módosítások az Antigravity újraindítása után lépnek életbe.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Engedélyezze, kösse rákérdezéshez vagy tiltsa le azokat a webhelyeket, amelyeket az ügynök a böngészőben felkereshet vagy közvetlenül elolvashat (ugyanaz a lista, mint az Általános → Engedélyek alatt). A böngésző-alügynök használatához a Google Chrome szükséges."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Engedélyezze, kösse rákérdezéshez vagy tiltsa le azokat a webhelyeket, amelyeket az ügynök a böngészőben felkereshet vagy közvetlenül elolvashat (ugyanaz a lista, mint az Általános → Engedélyek alatt). A böngésző-alügynök használatához a Google Chrome szükséges.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Interaktív útmutató ütemezett háttérautomatizálások tervezéséhez, létrehozásához, ellenőrzéséhez és hibaelhárításához. Használja ezt a készséget, ha a felhasználó automatizált vagy ismétlődő ütemezett feladatot szeretne létrehozni (pl. „minden reggel foglald össze az e-mailjeimet”, „minden hétfőn küldj egy teendőlistát”), vagy ki szeretné deríteni, miért maradt ki vagy hiúsult meg egy meglévő ütemezett automatizálás kézbesítése. A /automation perjeles paranccsal is aktiválható.",
+    "The remote server is out of date. Reconnect to restart and update it.": "A távoli szerver elavult. Csatlakozzon újra az újraindításhoz és a frissítéshez.",
+    "Resolve / Return to Inbox": "Megjelölés megoldottként / Visszahelyezés a Beérkezőbe",
+    "Rewind to before": "Visszaállítás ez elé:",
+    "Rewind": "Visszaállítás korábbra",
+    "Scroll to Top": "Görgetés a tetejére",
+    "Insert emoji": "Emoji beszúrása",
+    "Pick an emoji": "Emoji kiválasztása",
+    "Failed to reorder queued messages": "Nem sikerült átrendezni a sorban álló üzeneteket",
+    "Pending message cancelled": "Függőben lévő üzenet visszavonva",
+    "Queued messages updated before reorder completed": "A sorban álló üzenetek frissültek az átrendezés befejezése előtt",
+    "Side question message": "Oldalsó kérdés üzenete",
+    "Ask a side question": "Oldalsó kérdés feltevése",
+    "Message subagent": "Üzenet az alügynöknek",
+    "Message subagent, @ to mention, / for actions": "Üzenet az alügynöknek, @ az említéshez, / a műveletekhez",
+    "Image and media attachments are not supported with /btw in remote conversations": "A kép- és médiamellékletek nem támogatottak a /btw paranccsal távoli beszélgetésekben",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Az üzenetek mostantól azonnal elküldésre kerülnek. Ez a beállításokban módosítható. Sorba állítás helyett kérje meg az ügynököt, hogy az aktuális feladat után végezze el a műveletet.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "A bejelentkezési munkamenet lejárt. Jelentkezzen be újra a hangdiktálás használatához.",
+    "Daily voice dictation limit reached. Try again later.": "Elérte a napi hangdiktálási korlátot. Próbálja újra később.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "A hangdiktálás átmenetileg foglalt, vagy egy másik munkamenet aktív. Zárja be a többi diktálási munkamenetet, vagy próbálja újra egy pillanat múlva.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "A hangdiktálás jelenleg nem érhető el. Ellenőrizze az engedélyeket, vagy próbálja újra később.",
+    "Voice dictation timed out. Please try again.": "A hangdiktálás időtúllépés miatt megszakadt. Próbálja újra.",
+    "Voice dictation lost connection. Check your network and try again.": "A hangdiktálás kapcsolata megszakadt. Ellenőrizze a hálózatot, és próbálja újra.",
+    "Audio transcription session timed out during rollover": "A hangátírási munkamenet időtúllépés miatt megszakadt a váltás során",
+    "Audio transcription stream backpressured": "A hangátírási adatfolyam túlterhelődött",
+    "Audio transcription connection timed out before session was ready": "A hangátírási kapcsolat időtúllépés miatt megszakadt, mielőtt a munkamenet készen állt volna",
+    "Audio transcription timed out before session was ready": "A hangátírás időtúllépés miatt megszakadt, mielőtt a munkamenet készen állt volna",
+    "Host microphone capture failed": "A gazdagép mikrofonjának hangrögzítése sikertelen",
+    "Opening page": "Oldal megnyitása",
+    "Pressing Space": "Szóköz megnyomása",
+    "Pressing key": "Billentyű megnyomása",
+    "Scrolling up": "Görgetés felfelé",
+    "Scrolling down": "Görgetés lefelé",
+    "Scrolling left": "Görgetés balra",
+    "Scrolling right": "Görgetés jobbra",
+    "Selecting option": "Lehetőség kiválasztása",
+    "Browser is disabled by administrator": "A böngészőt a rendszergazda letiltotta",
+    "Local Chrome": "Helyi Chrome",
+    "Workspace Browser": "Munkaterületi böngésző",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Nyisson meg bármilyen webalkalmazást vagy fejlesztői szervert egy, az ügynökkel megosztott, elkülönített böngészőlapon.",
+    "Shared control": "Megosztott vezérlés",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Nyisson meg és vezéreljen lapokat a saját Chrome böngészőjéből a bejelentkezéseivel, biztonsági kulcsával és az osztott nézettel.",
+    "Your Chrome tabs": "Saját Chrome-lapok",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Adjon meg fent egy URL-t egy lap itt történő megnyitásához, csatoljon egy nyitott lapot ebből az ablakból, vagy helyezze egymás mellé az osztott nézettel.",
+    "Watch live": "Élő követés",
+    "Open the Swarm UI": "A Swarm felületének megnyitása",
+    "Browser is working": "A böngésző dolgozik",
+    "No active browser session": "Nincs aktív böngésző-munkamenet",
+    "We couldn't load your available plans. Please try again.": "Nem sikerült betölteni az elérhető csomagokat. Próbálja újra.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "A szervezete letiltotta a bővítményeket. A beépített bővítmények aktívak maradnak.",
+    "Hosted remote agents are disabled by your organization administrator.": "A szervezet rendszergazdája letiltotta a hosztolt távoli ügynököket.",
+    "This service is disabled by your organization administrator.": "A szervezet rendszergazdája letiltotta ezt a szolgáltatást.",
+    "Unable to verify organization policy": "Nem sikerült ellenőrizni a szervezeti szabályzatot",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "A hosztolt távoli ügynökök átmenetileg nem érhetők el, mert nem sikerült ellenőrizni a szervezeti szabályzatot. Próbálja újra.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "A szervezeti szabályzat egyetlen modellt sem engedélyez. Kérje meg a rendszergazdát a modellek engedélyezésére.",
+    "Too many environments created recently": "Túl sok környezetet hoztak létre a közelmúltban",
+    "Remote skill storage limit reached.": "Elérte a távoli készségtárhely korlátját.",
+    "Signed in to Gemini Enterprise": "Bejelentkezve a Gemini Enterprise szolgáltatásba",
+    "Signed in with Google": "Bejelentkezve Google-fiókkal",
+    "You can close this tab and return to your IDE.": "Bezárhatja ezt a lapot, és visszatérhet az IDE-be.",
+    "Web (desktop, remote agents, enterprise)": "Web (asztali, távoli ügynökök, vállalati)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Web (asztali, távoli ügynökök, vállalati, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Web (mobil, távoli ügynökök, vállalati)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Web (mobil, távoli ügynökök, vállalati, PWA)",
+    "Extension (remote agents)": "Bővítmény (távoli ügynökök)",
+    "Extension (remote agents, enterprise)": "Bővítmény (távoli ügynökök, vállalati)",
+    "Extension (Cider, remote agents)": "Bővítmény (Cider, távoli ügynökök)",
+    "Banked resets vault": "Tartalékolt visszaállítások széfje",
+    "available": "elérhető",
+    "no banked resets": "nincs tartalékolt visszaállítás",
+    "Gemini 5-hour limit": "Gemini 5 órás korlát",
+    "Gemini weekly limit": "Gemini heti korlát",
+    "Gemini daily limit": "Gemini napi korlát",
+    "Gemini 5-hour and weekly limits": "Gemini 5 órás és heti korlát",
+    "Manage workspace agent settings and permissions.": "A munkaterületi ügynök beállításainak és engedélyeinek kezelése.",
+    "Manage project agent settings and permissions.": "A projektügynök beállításainak és engedélyeinek kezelése.",
+    "Manage workspace settings.": "Munkaterület-beállítások kezelése.",
+    "Manage project settings.": "Projektbeállítások kezelése.",
+    "Code search is only available for local workspaces.": "A kódkeresés csak helyi munkaterületeken érhető el.",
+    "Breadcrumb": "Útvonaljelző",
+    "Conversation Link": "Beszélgetés hivatkozása",
+    "Link copied": "Hivatkozás másolva",
+    "Shared team agent": "Megosztott csapatügynök",
+    "ABFS Workspace (Beta)": "ABFS-munkaterület (Béta)",
+    "Work in an ABFS workspace.": "Munka ABFS-munkaterületen.",
+    "Select ABFS Workspace (Beta)": "ABFS-munkaterület kiválasztása (Béta)",
+    "Create ABFS Workspace (Beta)": "ABFS-munkaterület létrehozása (Béta)",
+    "Opens the New Conversation screen for this workspace": "Megnyitja az Új beszélgetés képernyőt ehhez a munkaterülethez",
+    "Opens the New Conversation screen for this project": "Megnyitja az Új beszélgetés képernyőt ehhez a projekthez",
+    "Expand Plugins": "Bővítmények kibontása",
+    "Collapse Plugins": "Bővítmények összecsukása",
+    "Accept an invitation to add the project to your sidebar.": "Fogadjon el egy meghívót, hogy hozzáadja a projektet az oldalsávhoz.",
+    "Close project invitations popover": "Projektmeghívók felugró ablakának bezárása",
+    "Admin": "Rendszergazda",
+    "Member": "Tag",
+    "Declining…": "Elutasítás…",
+    "Joining…": "Csatlakozás…",
+    "1 invite": "1 meghívó",
+    "1 project invitation": "1 projektmeghívó",
+    "Workspace archived": "Munkaterület archiválva",
+    "Project archived": "Projekt archiválva",
+    "Failed to archive project": "Nem sikerült archiválni a projektet",
+    "Unmute Tab": "Lap némításának feloldása",
+    "Mute Tab": "Lap némítása",
+    "Unmute tab": "Lap némításának feloldása",
+    "Mute tab": "Lap némítása",
+    "Choose model": "Modell választása",
+    "About thinking effort": "A gondolkodási szintről",
+    "Out of quota": "Elfogyott a kvóta",
+    "Mode": "Mód",
+    "Added customizations are available on your next message": "A hozzáadott testreszabások a következő üzenettől érhetők el",
+    "Available on your next message": "A következő üzenettől érhető el",
+    "Installed plugins sync across your desktop and remote sessions.": "A telepített bővítmények szinkronizálódnak az asztali és a távoli munkamenetek között.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "A hozzáadott bővítmények a következő üzenettől érhetők el, és szinkronizálódnak az asztali és a távoli munkamenetek között.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "A hozzáadott bővítmények az új beszélgetésekben érhetők el, és szinkronizálódnak az asztali és a távoli munkamenetek között.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Elég egyszer bejelentkeznie egy alkalmazásba, és az ügynöke bármely eszközön használhatja azt. Az újonnan csatlakoztatott alkalmazások a következő üzenettől érhetők el. Nyisson meg egy alkalmazást a használt fiók megtekintéséhez vagy a leválasztáshoz.",
+    "Sign in with OAuth": "Bejelentkezés OAuth használatával",
+    "Connecting...": "Csatlakozás...",
+    "Server did not return a valid authorization URL.": "A szerver nem adott vissza érvényes engedélyezési URL-t."
   },
   "patterns": [
     {
@@ -5278,6 +5318,18 @@
       "template": "{1} hozzáadva. Telepített bővítmények: {2}."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "„{1}” hozzáadva. Folytassa.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "„{1}” csatlakoztatva. Folytassa.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -5653,6 +5705,375 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Elfogyott a kvóta · megújulás: {1} múlva",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "template": "Görgetés az aljára ({1} olvasatlan)",
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "{1} megnyomása",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "{1} megnyitása",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Az oldalak iframe-korlátozások nélkül töltődnek be. Bármikor átveheti az irányítást az ügynök szüneteltetéséhez, vagy megnyithat egy {1}-lapot, ha egy webhely személyes bejelentkezést vagy biztonsági kulcsot igényel.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "A beágyazás blokkolva van vagy lassú. Nyissa meg inkább itt: {1}.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "Megnyitás itt: {1}",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "{1} indítása, Élő követés",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "{1} elindítva, Élő követés",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Üzenet küldésének megszakítása: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "Visszaállítás „{1}” elé",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Az ügynök futtatási helye, jelenlegi: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "Kontextus eltávolítása innen: {1}",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "Leválasztott HEAD itt: {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "Kikérve itt: {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "Modell választása ehhez: {1}",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "Modellek ehhez: {1}",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Vissza a módokhoz, modell választása ehhez: {1}",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "Gondolkodási szint ehhez: {1}",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "A sorban álló üzenet áthelyezve a(z) {1}/{2}. helyre",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "Nem sikerült megnyitni a mappát: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "Nem sikerült betölteni az MCP szervereket: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "Nem sikerült hozzáadni a szervert: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "Nem sikerült elindítani a bejelentkezést ide ({1}): {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "Nem sikerült eltávolítani ({1}): {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "Nem sikerült bekapcsolni ({1}): {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "Nem sikerült kikapcsolni ({1}): {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Csatlakoztatva",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Lejárt",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Nincs bejelentkezve",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "{1} újracsatlakoztatása",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "Meghívás elutasítása ide: {1}",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "Meghívás elfogadása ide: {1}",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "Csatlakozott ehhez: {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "Meghívás elutasítva ide: {1}",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "Nem sikerült elfogadni a meghívást.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "Nem sikerült elutasítani a meghívást.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "template": "{1} meghívó",
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "template": "{1} projektmeghívó",
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "template": "{1} meghívó, projektmeghívók áttekintése",
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "template": "{1} melléklet",
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "template": "{1} megjegyzés",
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "template": "{1} maradt",
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "template": "{1} tartalékolt visszaállítás",
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Lejár: {2} ({3} maradt)",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "{1} beváltva! {2} ismét 100%-on van.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "template": "{1} {2} készség nem lett feltöltve.",
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Függőben lévő üzenet. Az aktuális lépés után kerül elküldésre.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "template": "Függőben lévő üzenet. {1} üzenet van függőben. Az aktuális lépés után kerül elküldésre.",
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Függőben lévő üzenet. Várakozás az ügynök leállására.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "template": "Függőben lévő üzenet. {1} üzenet van függőben. Várakozás az ügynök leállására.",
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Függőben lévő üzenet. Az ügynök tétlen.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "template": "Függőben lévő üzenet. {1} üzenet van függőben. Az ügynök tétlen.",
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Függőben lévő üzenet. Az ügynök tétlen. Használja az „Összes küldése” lehetőséget, vagy vonja vissza.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Függőben lévő üzenet. {1} üzenet van függőben. Az ügynök tétlen. Használja az „Összes küldése” lehetőséget, vagy vonja vissza.",
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Függőben lévő üzenet.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "template": "Függőben lévő üzenet. {1} üzenet van függőben.",
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "template": "{1} függőben lévő üzenet nem lett elküldve.",
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "template": "{1} függőben lévő üzenet nem lett elküldve. Használja az „Összes küldése” lehetőséget, vagy vonja vissza.",
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "A(z) {1} még egy régebbi Antigravity szervert ({2}) futtat a(z) {3} helyett.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "menu": {
@@ -6026,118 +6447,6 @@
       ]
     },
     {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Ez a projekt egy automatizáláshoz lett létrehozva. Ebben a projektben való munka során tartalmazza a következőt is: {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Ez a projekt egy automatizáláshoz lett létrehozva. Ezekben a beszélgetésekben való munka során tartalmazza a következőt is: {1}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Ez a projekt egy automatizáláshoz lett létrehozva. Ezekben a beszélgetésekben való munka során tartalmazza a következőt is: {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Ez a projekt a(z) {1} automatizáláshoz lett létrehozva. Ebben a projektben való munka során tartalmazza a következőt is: {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Ez a projekt a(z) {1} automatizáláshoz lett létrehozva. Ebben a projektben való munka során tartalmazza a következőt is: {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Ez a projekt a(z) {1} automatizáláshoz lett létrehozva. Ezekben a beszélgetésekben való munka során tartalmazza a következőt is: {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Ez a projekt a(z) {1} automatizáláshoz lett létrehozva. Ezekben a beszélgetésekben való munka során tartalmazza a következőt is: {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
       "id": "mcpServerBrowserSignIn",
       "selector": "[data-testid=\"mcp-server-browser-sign-in\"] > span[role=\"status\"]",
       "source": "Finish signing in to {1} in your browser.",
@@ -6437,6 +6746,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Elsősorban helyi fejlesztői szerverek előnézetének megtekintésére szolgál (pl. {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Sok külső webhely (például a Google Keresés, a GitHub vagy a Wikipédia) korlátozza az iframe-beágyazást a(z) {1} vagy {2} használatával. Ha egy oldal nem töltődik be, használja az URL-sávban található {3} ikont.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Meghívta: @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "Biztosan törli a következőt: {1}? Ez eltávolítja az MCP-konfigurációból.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "Biztosan törli a következőt: {1}? Ez törli a szervert a bővítményei közül, és kijelentkezteti belőle.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

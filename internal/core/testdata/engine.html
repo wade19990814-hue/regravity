@@ -117,7 +117,7 @@
   </div>
   <button id="holiday-dismiss" type="button" data-testid="holiday-frost-dismiss-button" aria-label="Hide Seasonal Touches"><span id="hide-snow">hide snow</span></button>
   <div role="tooltip" id="holiday-tooltip">Hide Seasonal Touches</div>
-  <div role="menuitem" id="app-version">Version 2.39.0</div>
+  <div role="menuitem" id="app-version">Version 2.40.0</div>
   <div data-testid="guided-model-setting" style="display:flex;flex-direction:column">
     <span id="model-selection-heading">Model Selection</span>
     <span id="guided-model-label">Guided model selection</span>
@@ -151,6 +151,27 @@
   <button type="button" data-decision-row="true" data-testid="inline-permission-scope-3">
     <span><span><span id="perm-download-option" class="break-words min-w-0">Yes, always allow downloads from <strong class="font-semibold text-foreground">example.com</strong></span></span></span>
   </button>
+  <div data-testid="browser-initial-state" style="display:flex;flex-direction:column">
+    <h3 id="workspace-browser-heading">Workspace Browser</h3>
+    <p id="web-preview-desc" class="text-sm text-muted-foreground">Intended primarily for previewing local development servers (e.g., <code id="preview-code-url">http://localhost:8080</code>).</p>
+    <div class="agy-callout">
+      <p id="web-preview-callout" class="text-xs text-muted-foreground">Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via <code id="preview-code-xfo">X-Frame-Options</code> or <code id="preview-code-csp">CSP</code>. If a page fails to load, use the <span id="preview-open-tab" class="font-medium text-foreground">Open in new tab</span> icon in the URL bar.</p>
+    </div>
+  </div>
+  <div data-testid="project-invites-list" style="display:flex;flex-direction:column">
+    <span id="invite-invited-by" class="truncate text-sm text-muted-foreground"></span>
+    <button id="invite-accept-btn" type="button" aria-label="Accept invitation to Project Alpha">Joining…</button>
+  </div>
+  <div data-testid="delete-mcp-modal">
+    <div id="delete-mcp-plugin-desc" class="text-secondary-foreground mb-4">Are you sure you want to delete <strong id="delete-mcp-name">GitHub MCP</strong>? This deletes the server from your plugins and signs you out of it.</div>
+  </div>
+  <div style="display:flex;flex-direction:column">
+    <span id="quota-exhausted-resets">Out of quota · resets in 4d 10h</span>
+    <span id="banked-expires-row">Gemini 5h + Weekly · Expires May 15 (3d left)</span>
+    <span id="plugin-connected-continue">Connected "GitHub". Please continue.</span>
+    <span id="plugin-added-continue">Added "Linear". Please continue.</span>
+    <span id="rewind-before-label">Rewind to before</span>
+  </div>
   <script>
     const byId = id => document.getElementById(id);
     const text = id => byId(id).textContent;
@@ -179,6 +200,11 @@
     const permDownloadStrong = byId('perm-download-option').querySelector('strong');
     const aiStudioLink = byId('ai-studio-link');
     const voiceSettingsLink = byId('voice-settings-link');
+    const previewCodeUrl = byId('preview-code-url');
+    const previewOpenTab = byId('preview-open-tab');
+    const deleteMcpName = byId('delete-mcp-name');
+    const inviterHandle = document.createTextNode('wade');
+    byId('invite-invited-by').append('Invited by @', inviterHandle);
     byId('queue-send').append('Queue Message', ' ', 'Enter');
     byId('queue-alternate').append('Send Immediately', ' (', 'Alt+Enter', ')');
     let settingsClicks = 0;
@@ -228,7 +254,7 @@
         'file-filter-empty': '没有匹配的文件', 'default-orchestrator': '默认（Gemini Pro）',
         'seasonal-label': '节日装饰', 'seasonal-desc': '1 月 1 日前显示节日小装饰',
         'hide-snow': '隐藏飘雪', 'holiday-tooltip': '隐藏节日装饰',
-        'app-version': '版本 2.39.0', 'banked-reset-action': '使用留存重置（剩余 2 次）',
+        'app-version': '版本 2.40.0', 'banked-reset-action': '使用留存重置（剩余 2 次）',
         'model-selection-heading': '模型选择', 'guided-model-label': '引导式模型选择',
         'agent-emotes-label': '智能体表情动作', 'agent-emotes-desc': '在智能体头像上播放悬停和状态表情动作',
         'computer-use-heading': '电脑操作', 'computer-preview-detail': '实时预览不可用 · not installed',
@@ -239,7 +265,18 @@
         'quota-hit-weekly': '您已达到每周限额，将在 2 天, 1 小时 后刷新。如果使用受支持的付费套餐，您可以暂时使用 AI 点数或升级到更高层级。',
         'quota-hit-5h-inactive': '您已达到每周限额，五小时限额当前不适用。您的每周限额将在 2 天, 1 小时 后完全刷新。',
         'perm-rule-option': '是，在此对话中保存“npm test”的规则',
-        'perm-download-option': '是，始终允许下载来源：example.com'
+        'perm-download-option': '是，始终允许下载来源：example.com',
+        'workspace-browser-heading': '工作区浏览器',
+        'web-preview-desc': '主要用于预览本地开发服务器（例如 http://localhost:8080）。',
+        'web-preview-callout': '许多外部网站（如 Google 搜索、GitHub 或维基百科）会通过 X-Frame-Options 或 CSP 限制 iframe 嵌入。如果页面无法加载，请使用地址栏中的“在新标签页中打开”图标。',
+        'invite-invited-by': '邀请人：@wade',
+        'invite-accept-btn': '正在加入…',
+        'delete-mcp-plugin-desc': '确定要删除 GitHub MCP 吗？这会从你的插件中删除该服务端并退出登录。',
+        'quota-exhausted-resets': '额度已用尽 · 将在 4天 10小时 后重置',
+        'banked-expires-row': 'Gemini 5h + Weekly · May 15到期（剩余 3天）',
+        'plugin-connected-continue': '已连接“GitHub”。请继续。',
+        'plugin-added-continue': '已添加“Linear”。请继续。',
+        'rewind-before-label': '回退至以下内容之前'
       })) check(id, text(id), expected);
       const credits = text('credits');
       check('translated credit threshold', credits.includes('at least'), false);
@@ -284,6 +321,10 @@
       check('permission download strong node retained', byId('perm-download-option').querySelector('strong') === permDownloadStrong, true);
       check('ai studio link node retained', byId('api-key-subtitle').querySelector('a') === aiStudioLink, true);
       check('voice settings link node retained', byId('voice-picker-subtitle').querySelector('button') === voiceSettingsLink, true);
+      check('preview code node retained', byId('web-preview-desc').querySelector('code') === previewCodeUrl, true);
+      check('preview open-tab span retained', byId('web-preview-callout').querySelector('span') === previewOpenTab, true);
+      check('delete mcp strong node retained', byId('delete-mcp-plugin-desc').querySelector('strong') === deleteMcpName, true);
+      check('invite accept aria-label', byId('invite-accept-btn').getAttribute('aria-label'), '接受加入 Project Alpha 的邀请');
       deliverySettings.click();
       check('delivery settings handler retained', settingsClicks, 1);
 

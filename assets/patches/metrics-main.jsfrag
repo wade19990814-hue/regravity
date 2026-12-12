@@ -280,7 +280,7 @@
         try {
             const host = require('./languageServer');
             const base = new URL(host.getLsBaseUrl());
-            if (base.protocol !== 'https:' || base.hostname !== '127.0.0.1' ||
+            if ((base.protocol !== 'https:' && base.protocol !== 'http:') || base.hostname !== '127.0.0.1' ||
                 new URL(event.senderFrame.url).origin !== base.origin) return null;
             const token = host.getLsCsrfToken();
             if (!token) return null;

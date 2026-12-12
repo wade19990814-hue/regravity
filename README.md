@@ -6,7 +6,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub Releases"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="Tested with Antigravity App 2.39.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Tested with Antigravity App 2.40.0">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT License"></a>
   </p>
   <p>
@@ -78,7 +78,7 @@
 ### Providers and models
 
 > [!IMPORTANT]
-> Google account switching and external models require a verified Antigravity build (currently **2.39.0** on Windows x64). Hold off updating Antigravity if you rely on them until a matching Regravity release arrives.
+> Google account switching and external models require a verified Antigravity build (currently **2.40.0** on Windows x64). Hold off updating Antigravity if you rely on them until a matching Regravity release arrives.
 
 - **Google accounts**: Sign in inside Antigravity, then click **Save current account** in **Google accounts** (`Google 账号`). Use **Add Google account** to add more accounts with shared local projects and history, inspect `FREE`/`PRO`/`ULTRA` tiers and quotas, and switch via **Switch and restart**.
 - **ChatGPT & custom services**: In **Providers and models** (`供应商和模型`), sign in to ChatGPT or add custom OpenAI-compatible services (**Chat Completions** or **Responses**, including local loopback gateways). Pick models, batch-test with **Test selected**, toggle **Fast mode** on supported ChatGPT models, and optionally enable Orchestrator execution per provider type.

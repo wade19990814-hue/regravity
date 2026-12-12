@@ -64,7 +64,7 @@ let speedAccount, speedFile, fastModels = new Set();
 let pickerLabels = new Map();
 
 function chatFrame(frame) {
-  if (!frame || frame.parent || !/^https:\/\/127\.0\.0\.1:\d+\//.test(frame.url)) return false;
+  if (!frame || frame.parent || !/^https?:\/\/127\.0\.0\.1:\d+\//.test(frame.url)) return false;
   const base = require('./languageServer').getLsBaseUrl();
   return !!base && new URL(frame.url).origin === new URL(base).origin;
 }
@@ -256,7 +256,7 @@ async function readGoogleIdentity(verifyAuth = false) {
   try {
     const host = require('./languageServer');
     const origin = new URL(host.getLsBaseUrl()).origin;
-    if (!/^https:\/\/127\.0\.0\.1:\d+$/.test(origin)) return;
+    if (!/^https?:\/\/127\.0\.0\.1:\d+$/.test(origin)) return;
     const options = {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(4000),
       headers: { 'content-type': 'application/json', 'connect-protocol-version': '1',

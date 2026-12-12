@@ -71,7 +71,9 @@
     "Windows",
     "Worktree",
     "folder",
-    "terminal"
+    "terminal",
+    "Admin",
+    "Mode"
   ],
   "dialogs": {
     "Confirm Quit": "Konfirmasi keluar",
@@ -245,7 +247,6 @@
     "Reset settings to default": "Atur ulang pengaturan ke default",
     "Keep computer awake": "Buat komputer tetap aktif",
     "Welcome to Antigravity": "Selamat datang di Antigravity",
-    "Get Started": "Memulai",
     "Set up your workspace": "Siapkan ruang kerja Anda",
     "Network access": "Akses jaringan",
     "Verification code": "Kode verifikasi",
@@ -720,7 +721,6 @@
     "Loading MCP servers...": "Memuat server MCP...",
     "Search for MCP servers to add to your configuration": "Cari server MCP untuk ditambahkan ke konfigurasi Anda",
     "Delete MCP Server": "Hapus Server MCP",
-    "? This will remove it from your MCP configuration.": "? Ini akan menghapusnya dari konfigurasi MCP Anda.",
     "Deleting...": "Menghapus...",
     "Delete Skill": "Hapus Keterampilan",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Keterampilan ini berasal dari pasar, sehingga Anda dapat menambahkannya lagi kapan pun Anda membutuhkannya.",
@@ -901,7 +901,6 @@
     "Play": "Putar",
     "Remove audio": "Hapus audio",
     "Undo": "Urungkan",
-    "Commented on:": "Mengomentari:",
     "Accepted": "Diterima",
     "Rejected": "Ditolak",
     "all changes to the below files": "semua perubahan pada file di bawah ini",
@@ -1605,7 +1604,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Waktu habis untuk mengambil judul file Google Drive. Tautannya tetap apa adanya.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "Tidak dapat mengambil judul file Google Drive. Tautannya tetap apa adanya.",
     "Failed to stop agent": "Gagal menghentikan agen",
-    "Needs Attention": "Perlu Perhatian",
     "This subagent was killed and can no longer be messaged.": "Subagen ini telah dimatikan dan tidak dapat lagi dikirimi pesan.",
     "Cannot send message to subagent.": "Tidak dapat mengirim pesan ke subagen.",
     "This chat is archived.": "Obrolan ini diarsipkan.",
@@ -1690,25 +1688,18 @@
     "Copy File Name": "Salin Nama File",
     "Open Preview": "Buka Pratinjau",
     "Artifacts": "Artefak",
-    "Cancel All Tasks": "Batalkan Semua Tugas",
     "Background Tasks": "Tugas Latar Belakang",
     "No background tasks": "Tidak ada tugas latar belakang",
     "Cancel Task": "Batalkan Tugas",
-    "What counts as a document": "Apa yang dianggap sebagai dokumen",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Artefak seperti Google Dokumen, PDF, dokumen Office (Word, Excel, PowerPoint), dll. Semua hal lain yang dibuat agen berada di bawah Artefak.",
     "Documents": "Dokumen",
     "Loading Notebook View...": "Memuat Tampilan Notebook...",
     "No file changes": "Tidak ada perubahan file",
     "Killed": "Dimatikan",
     "Working...": "Bekerja...",
     "subagent": "subagen",
-    "Collapse subagents": "Ciutkan subagen",
-    "Expand subagents": "Perluas subagen",
-    "Stop subagent": "Hentikan subagen",
     "Needs attention": "Perlu perhatian",
     "Approve": "Setujui",
     "Blocked, needs input": "Diblokir, perlu masukan",
-    "Stop All Subagents": "Hentikan Semua Subagen",
     "Subagents": "Subagen",
     "No subagents": "Tidak ada subagen",
     "No active terminals": "Tidak ada terminal aktif",
@@ -2493,8 +2484,6 @@
     "Every hour": "Setiap jam",
     "Every week": "Setiap minggu",
     "Every weekday": "Setiap hari kerja",
-    "On a schedule": "Sesuai jadwal",
-    "When something happens": "Ketika sesuatu terjadi",
     "What should the agent do on each run?": "Apa yang harus dilakukan agen pada setiap eksekusi?",
     "What should it do?": "Apa yang harus dilakukan?",
     "How often": "Seberapa sering",
@@ -2535,7 +2524,6 @@
     "Choose where links open by default when clicked.": "Pilih di mana tautan terbuka secara default ketika diklik.",
     "Search branches": "Cari cabang",
     "Search connectors": "Cari konektor",
-    "Search filters…": "Cari filter…",
     "Search triggers…": "Cari pemicu…",
     "Search Google Drive": "Cari Google Drive",
     "Remote": "Jarak jauh",
@@ -2888,8 +2876,6 @@
     "Hello.": "Halo.",
     "Welcome back.": "Selamat datang kembali.",
     "Good to see you.": "Senang bertemu dengan Anda.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Abaikan peristiwa yang dipicu oleh pemilik otomatisasi untuk menghindari perulangan yang dipicu sendiri.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Abaikan peristiwa yang dikeluarkan oleh tinjauan otomatis atau akun robot (groupagent-*).",
     "Account connection was not completed.": "Koneksi akun belum selesai.",
     "Add files": "Tambahkan file",
     "Address bar suggestions": "Saran bilah alamat",
@@ -2942,7 +2928,6 @@
     "Open on another device": "Buka di perangkat lain",
     "Open on phone": "Buka di ponsel",
     "Paste authorization code": "Tempelkan kode otorisasi",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Jeda agen ini; posisi dan streaming-nya tetap dipertahankan. Lanjutkan untuk meneruskan.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Lanjutkan percakapan jarak jauh ini di ponsel Anda atau di browser apa pun. Pindai kode QR atau buka tautan di bawah.",
     "Pin / Unpin Conversation": "Sematkan / Lepas Sematan Percakapan",
     "Plan upgrade required": "Diperlukan peningkatan paket",
@@ -2980,9 +2965,7 @@
     "Toggle Word Wrap": "Alihkan Word Wrap",
     "Untrusted sidecar": "Sidecar yang tidak tepercaya",
     "View MCP servers": "Lihat server MCP",
-    "When it runs": "Kapan dijalankan",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "Skrip bash yang dijalankan di lingkungan cloud Anda setelah mengkloning repositori (atau konfigurasikan secara interaktif di obrolan dengan /env-setup).",
-    "Add filter": "Tambahkan filter",
     "Add trigger": "Tambahkan pemicu",
     "Agent ID:": "ID Agen:",
     "Agent said": "Agen berkata",
@@ -3075,7 +3058,6 @@
     "Middle Click": "Klik Tengah",
     "Moved Mouse in Browser": "Memindahkan Mouse di Browser",
     "Moving Mouse in Browser": "Memindahkan Mouse di Browser",
-    "No agent is working right now.": "Tidak ada agen yang bekerja saat ini.",
     "No artifacts generated": "Tidak ada artefak yang dihasilkan",
     "No commits yet": "Belum ada commit",
     "No connectors available in this project": "Tidak ada konektor yang tersedia dalam proyek ini",
@@ -3130,7 +3112,6 @@
     "Resized Browser window": "Jendela Browser diubah ukurannya",
     "Resizing Browser window": "Mengubah ukuran jendela Browser",
     "Resume environment": "Lanjutkan lingkungan",
-    "Resume this agent where it paused": "Lanjutkan agen ini dari bagian saat dijeda",
     "Resuming environment…": "Melanjutkan lingkungan…",
     "Retrieved Browser Pages": "Halaman Browser Diambil",
     "Retrieved Console Logs from Browser": "Log Konsol Diambil dari Browser",
@@ -3139,7 +3120,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Jalankan prompt sesuai jadwal, seperti ringkasan pagi tentang perubahan kemarin. Eksekusi muncul di sini.",
     "Running processes are killed. This cannot be undone.": "Proses yang berjalan dimatikan. Hal ini tidak dapat dibatalkan.",
     "Runs in a cloud environment": "Berjalan di lingkungan cloud",
-    "Schedule type": "Jenis jadwal",
     "Scroll turns down": "Gulir giliran ke bawah",
     "Scroll turns up": "Gulir giliran ke atas",
     "Scrollable table": "Tabel yang dapat digulir",
@@ -3174,7 +3154,6 @@
     "SSH config:": "Konfigurasi SSH:",
     "Starting preview…": "Memulai pratinjau…",
     "Still running": "Masih berjalan",
-    "Stop all agents": "Hentikan semua agen",
     "Stop Side Question": "Hentikan Pertanyaan Sampingan",
     "Stream and control": "Streaming dan kontrol",
     "Submit code": "Kirimkan kode",
@@ -3246,7 +3225,6 @@
     "Artifact not found": "Artefak tidak ditemukan",
     "Ask anything, @ to mention": "Tanyakan apa saja, @ untuk menyebut",
     "Audio clip": "Klip audio",
-    "Back to all agents": "Kembali ke semua agen",
     "Back to chat": "Kembali ke obrolan",
     "Back to reference": "Kembali ke referensi",
     "This file type is not currently supported in remote mode": "Jenis file ini saat ini tidak didukung dalam mode jarak jauh",
@@ -3559,7 +3537,6 @@
     "Couldn't load older messages, retry": "Tidak dapat memuat pesan lama, coba lagi",
     "Couldn't load older messages · Retry": "Tidak dapat memuat pesan lama · Coba lagi",
     "settings.": "pengaturan.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Panduan interaktif untuk merancang dan membuat otomatisasi latar belakang terjadwal. Gunakan keterampilan ini ketika pengguna ingin membuat tugas terjadwal otomatis atau berulang (misalnya, \"ringkas email saya setiap pagi\", \"setiap hari Senin kirimkan saya daftar tugas\"). Juga dipicu oleh perintah garis miring /automation.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Cara merender widget HTML interaktif yang kaya secara sebaris dalam obrolan atau sebagai artefak mandiri. Gunakan keterampilan ini saat Anda ingin menampilkan diagram, visualisasi data, kontrol interaktif, panduan edukatif, atau konten visual kaya apa pun selain teks biasa dan Markdown kepada pengguna.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "Bangun, kemas, dan debug Aplikasi MCP untuk Antigravity: alat server MCP yang hasilnya ditampilkan sebagai UI interaktif dalam percakapan, di panel samping, atau satu halaman penuh dari sidebar. Gunakan saat menambahkan UI ke alat MCP, membuat atau memberi tema pada aplikasi itu sendiri, mengemasnya sebagai plugin, atau melakukan debug pada aplikasi yang tidak merender atau berperilaku seperti yang diharapkan.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "Cara menulis dan menjalankan skrip alur kerja dinamis dengan alat `run_workflow`: skrip Python yang mengatur banyak agen dengan `agent`, `parallel`, `pipeline`, dan `phase`. Gunakan saat tugas dipecah menjadi banyak bagian pekerjaan agen yang independen atau bertahap (menyebarkan pekerjaan ke file, modul, bug, atau sudut pandang tinjauan, lalu menggabungkannya), atau saat pengguna meminta alur kerja. Jangan gunakan untuk satu tugas yang didelegasikan (gunakan subagen) atau untuk file alur kerja lama (lihat migrate-workflows).",
@@ -3713,13 +3690,9 @@
     "Subagent needs approval": "Subagen memerlukan persetujuan",
     "Attached": "lampiran",
     "Agents Options": "Opsi agen",
-    "Add reaction": "Tambahkan reaksi",
     "Close details": "Tutup detail",
     "Resize details panel": "Ubah ukuran panel detail",
-    "Close search": "Tutup pencarian",
     "Load older": "Muat pesan yang lebih lama",
-    "Searching messages…": "Mencari dalam pesan…",
-    "No matches on this page.": "Tidak ada kecocokan di halaman ini.",
     "Search settings": "Cari di pengaturan",
     "Settings search results": "Hasil pencarian pengaturan",
     "Mention suggestions": "Saran sebutan",
@@ -3747,7 +3720,6 @@
     "Skipped command": "Perintah dilewati",
     "Open conversation": "Buka percakapan",
     "Hide from Sidebar": "Sembunyikan dari bilah samping",
-    "Reply in thread": "Balas di utas",
     "Filter feed": "Filter umpan",
     "Feeds": "Umpan aktivitas",
     "Environment URL": "URL lingkungan",
@@ -3761,14 +3733,10 @@
     "Meshy API Key": "Kunci API untuk pembuatan 3D Meshy",
     "Reply in Thread": "Balas di utas",
     "Needs you": "Diperlukan tindakan",
-    "Close search (Esc)": "Tutup pencarian (Esc)",
-    "Next (newer) match (Enter)": "Kecocokan berikutnya (Enter)",
-    "Previous (older) match (Shift+Enter)": "Kecocokan sebelumnya (Shift+Enter)",
     "Loading…": "Memuat…",
     "Canceling": "Sedang dibatalkan",
     "Unread": "Belum dibaca",
     "Waiting for approval to grant administrator access": "Menunggu persetujuan untuk memberikan akses administrator",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Dikirim sebagai pemberitahuan senyap (diterima pada giliran berikutnya tanpa mengaktifkan agen)",
     "Conversation Telemetry": "Telemetri percakapan",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Aktifkan telemetri di Pengaturan sebelum mengubahnya untuk percakapan ini.",
     "Add & apply": "Tambahkan & terapkan",
@@ -3843,7 +3811,6 @@
     "Always": "Selalu",
     "Never": "Jangan pernah",
     "Needs relaunch": "Perlu dimulai ulang",
-    "Screen locked: agents can't use this Mac until you unlock it": "Layar terkunci: agen tidak dapat menggunakan Mac ini sampai Anda membuka kuncinya",
     "Approved Sites": "Situs yang Disetujui",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Satu daftar untuk semua situs web yang dapat dikunjungi atau dibaca agen. Dapat diakses dari Umum → Izin maupun Peramban.",
     "Site Access": "Akses Situs",
@@ -4078,32 +4045,12 @@
     "Browser tools are not available in this session.": "Alat browser tidak tersedia di sesi ini.",
     "Include Jetski default customizations": "Sertakan penyesuaian bawaan Jetski",
     "Sync JJ worktrees to head": "Sinkronkan worktree JJ ke HEAD",
-    "Search messages…": "Cari pesan…",
-    "Search messages in this chat": "Cari pesan di obrolan ini",
-    "Hide matching messages list": "Sembunyikan daftar pesan yang cocok",
-    "Show matching messages list": "Tampilkan daftar pesan yang cocok",
     "No matches": "Tidak ada yang cocok",
-    "Loading more results…": "Memuat hasil lainnya…",
-    "Load more results": "Muat hasil lainnya",
     "Searching older messages": "Mencari pesan lama",
     "Loading messages": "Memuat pesan",
     "Loading newer messages": "Memuat pesan baru",
-    "— older history available": "— riwayat lama tersedia",
-    "Thread link copied": "Tautan utas disalin",
-    "Copy thread link": "Salin tautan utas",
     "Link copied to clipboard": "Tautan disalin ke papan klip",
-    "Show link previews": "Tampilkan pratinjau tautan",
-    "Hide link previews": "Sembunyikan pratinjau tautan",
-    "Group chat · Thread": "Obrolan grup · Utas",
-    "1 reply": "1 balasan",
-    "Quoted message": "Pesan dikutip",
-    "Thread reply": "Balasan utas",
-    "In thread": "Di dalam utas",
-    "Open thread": "Buka utas",
-    "Remove your reaction": "Hapus reaksi Anda",
     "Queued": "Dalam antrean",
-    "Delivered to agent": "Terkirim ke agen",
-    "Message delivery failed": "Pengiriman pesan gagal",
     "Queued message deleted": "Pesan dalam antrean dihapus",
     "Queued message loaded into editor": "Pesan dalam antrean dimuat ke editor",
     "Removing the message from the queue…": "Menghapus pesan dari antrean…",
@@ -4111,7 +4058,6 @@
     "Sends after background work finishes.": "Dikirim setelah pekerjaan latar belakang selesai.",
     "1 background task": "1 tugas latar belakang",
     "Background task": "Tugas latar belakang",
-    "Stop Task": "Hentikan Tugas",
     "Couldn’t send. Try again.": "Tidak dapat mengirim. Coba lagi.",
     "Sending is currently disabled": "Pengiriman saat ini dinonaktifkan",
     "Remove attachments before sending": "Hapus lampiran sebelum mengirim",
@@ -4288,13 +4234,8 @@
     "Set up remote automation in chat": "Siapkan otomatisasi jarak jauh di obrolan",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Jelaskan apa yang harus dijalankan dan kapan — agen akan mengajukan pertanyaan lanjutan jika perlu dan mengatur jadwalnya untuk Anda.",
     "Connect an account so the agent can run automations while you're offline.": "Hubungkan akun agar agen dapat menjalankan otomatisasi saat Anda luring.",
-    "Personal Agents": "Agen Pribadi",
-    "Team Agents": "Agen Tim",
     "New Personal Agent": "Agen Pribadi Baru",
     "New Team Agent": "Agen Tim Baru",
-    "New personal agent": "Agen pribadi baru",
-    "Personal Agents Options": "Opsi Agen Pribadi",
-    "Team Agents Options": "Opsi Agen Tim",
     "Environment paused": "Lingkungan dijeda",
     "Provisioning": "Menyiapkan sumber daya",
     "Updating": "Memperbarui",
@@ -4316,10 +4257,8 @@
     "Browser agents": "Agen browser",
     "Live browser": "Browser langsung",
     "Live preview unavailable": "Pratinjau langsung tidak tersedia",
-    "Connecting to the live preview…": "Menghubungkan ke pratinjau langsung…",
     "You’re in control": "Anda memegang kendali",
     "Take control": "Ambil kendali",
-    "Focus this tile": "Fokuskan ubin ini",
     "The page shows here once the agent opens one.": "Halaman akan muncul di sini setelah agen membukanya.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "Browser dimulai ulang. Halaman yang terbuka, teks yang diketik, dan sesi masuk sebelumnya telah hilang.",
     "The browser session restarted; earlier tabs were closed.": "Sesi browser dimulai ulang; tab sebelumnya telah ditutup.",
@@ -4339,7 +4278,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "Panduan untuk berinteraksi dengan GitHub dan meminta izin dari pengguna saat perintah gagal karena pembatasan di lingkungan agen.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Cara mengelola dan membuat plugin — bundel bernamespace berisi keterampilan, agen, aturan, server MCP, dan hook yang dipasang, diaktifkan, dan dinonaktifkan sebagai satu unit. Gunakan keterampilan ini saat pengguna ingin mengaktifkan, menonaktifkan, memasang, atau menghapus pemasangan plugin, saat ingin membuat plugin baru, atau saat penyesuaian baru sebaiknya dikemas menjadi plugin daripada dibiarkan terpisah. Juga dipicu oleh perintah garis miring /plugin. Jangan gunakan untuk sistem penyesuaian dasarnya sendiri — akar penemuan, prioritas pemuatan, atau pembuatan keterampilan, agen, aturan, hook, maupun server MCP mandiri di luar plugin; lihat keterampilan panduan penyesuaian untuk hal tersebut.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "HANYA untuk pekerja swarm asli yang dalam ringkasannya ditetapkan sebagai pemantau. Secara berkala dengan pengatur waktu, pekerja ini memeriksa apakah seluruh swarm macet dan memanggil satu anggota yang dapat mengatasinya. Koordinator dan pekerja lain: jangan muat ini.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "HANYA untuk pekerja swarm asli yang dalam ringkasannya ditetapkan sebagai narator. Pekerja ini memantau papan dan menjaga agar fakta di balik Ikhtisar pengguna (view.json) tetap mutakhir. Koordinator dan pekerja lain: jangan muat ini.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "HANYA untuk koordinator sesi /swarm yang aktif. Menentukan apa yang ditulis koordinator agar Ikhtisar UI Swarm dapat menampilkan tujuan swarm, kelompok kerjanya, dan linimasa tangkapan layar; muat ini sebelum Anda memberi arahan dan menambahkan pekerja pertama. Di luar /swarm, jangan muat ini.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Temukan panel plugin UI yang relevan dengan tugas saat ini dan tampilkan tombol pil sekali klik di obrolan untuk membuka (atau menyembunyikan) panel tersebut di panel samping. Gunakan saat panel plugin UI yang sedang berjalan membantu pekerjaan pengguna, atau tepat setelah pengguna mengaktifkan panel plugin UI baru sehingga pintasan untuk membukanya bermanfaat.",
     "Model Selection": "Pemilihan Model",
@@ -4409,25 +4347,10 @@
     "Close split view": "Tutup tampilan terpisah",
     "Forked conversation ready": "Percakapan bercabang siap",
     "The server returned no conversation to fork into.": "Server tidak mengembalikan percakapan untuk dicabangkan.",
-    "Bookmark thread": "Tandai utas",
-    "Remove bookmark": "Hapus tanda",
-    "Start a new thread…": "Mulai utas baru…",
-    "Create new instead": "Buat baru saja",
-    "Create new thread instead": "Buat utas baru saja",
-    "Copy text": "Salin teks",
-    "Copy message link": "Salin tautan pesan",
-    "Quote in reply": "Kutip dalam balasan",
     "Sending…": "Mengirim…",
     "Sending message": "Mengirim pesan",
     "Waiting for agent": "Menunggu agen",
-    "Hide details": "Sembunyikan detail",
-    "Latest status": "Status terbaru",
-    "Attachment removed": "Lampiran dihapus",
-    "Download failed · Retry": "Unduhan gagal · Coba lagi",
     "Retry loading": "Coba muat ulang",
-    "Retry downloading": "Coba unduh ulang",
-    "Fold linked items": "Lipat item tertaut",
-    "Show fewer linked artifacts": "Tampilkan lebih sedikit artefak tertaut",
     "attach image": "lampirkan gambar",
     "Write a message": "Tulis pesan",
     "From settings": "Dari pengaturan",
@@ -4481,7 +4404,126 @@
     "Choose which agents to show in your sidebar.": "Pilih agen mana yang akan ditampilkan di bilah sisi Anda.",
     "your Google AI Studio key": "kunci Google AI Studio Anda",
     "Changes take effect after relaunching Antigravity.": "Perubahan akan berlaku setelah Antigravity dimulai ulang.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Izinkan, tanyakan, atau blokir situs web yang dapat dikunjungi agen di browser atau dibaca langsung (daftar yang sama dengan Umum → Izin). Subagen browser memerlukan Google Chrome."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Izinkan, tanyakan, atau blokir situs web yang dapat dikunjungi agen di browser atau dibaca langsung (daftar yang sama dengan Umum → Izin). Subagen browser memerlukan Google Chrome.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Panduan interaktif untuk merancang, membuat, memverifikasi, dan memecahkan masalah otomatisasi latar belakang terjadwal. Gunakan keterampilan ini ketika pengguna ingin membuat tugas terjadwal otomatis atau berulang (misalnya, \"ringkas email saya setiap pagi\", \"setiap hari Senin kirimkan saya daftar tugas\") atau mendiagnosis mengapa otomatisasi terjadwal yang ada terlewat atau gagal terkirim. Juga dipicu oleh perintah garis miring /automation.",
+    "The remote server is out of date. Reconnect to restart and update it.": "Server jarak jauh sudah kedaluwarsa. Hubungkan kembali untuk memulai ulang dan memperbaruinya.",
+    "Resolve / Return to Inbox": "Selesaikan / Kembalikan ke Kotak Masuk",
+    "Rewind to before": "Mundurkan ke sebelum",
+    "Rewind": "Mundurkan",
+    "Scroll to Top": "Gulir ke Atas",
+    "Insert emoji": "Sisipkan emoji",
+    "Pick an emoji": "Pilih emoji",
+    "Failed to reorder queued messages": "Gagal mengurutkan ulang pesan dalam antrean",
+    "Pending message cancelled": "Pesan tertunda dibatalkan",
+    "Queued messages updated before reorder completed": "Pesan dalam antrean diperbarui sebelum pengurutan ulang selesai",
+    "Side question message": "Pesan pertanyaan sampingan",
+    "Ask a side question": "Ajukan pertanyaan sampingan",
+    "Message subagent": "Kirim pesan ke subagen",
+    "Message subagent, @ to mention, / for actions": "Kirim pesan ke subagen, @ untuk menyebut, / untuk tindakan",
+    "Image and media attachments are not supported with /btw in remote conversations": "Lampiran gambar dan media tidak didukung dengan /btw di percakapan jarak jauh",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Pesan sekarang dikirim segera. Konfigurasikan di pengaturan. Alih-alih mengantrekan pesan, coba minta agen melakukan sesuatu setelah tugas saat ini selesai.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "Sesi masuk Anda telah berakhir. Masuk kembali untuk menggunakan dikte suara.",
+    "Daily voice dictation limit reached. Try again later.": "Batas harian dikte suara telah tercapai. Coba lagi nanti.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "Dikte suara sedang sibuk atau sesi lain sedang aktif. Tutup sesi dikte lainnya atau coba lagi sebentar lagi.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "Dikte suara tidak tersedia saat ini. Periksa izin Anda atau coba lagi nanti.",
+    "Voice dictation timed out. Please try again.": "Waktu dikte suara habis. Silakan coba lagi.",
+    "Voice dictation lost connection. Check your network and try again.": "Koneksi dikte suara terputus. Periksa jaringan Anda dan coba lagi.",
+    "Audio transcription session timed out during rollover": "Waktu sesi transkripsi audio habis saat pergantian sesi",
+    "Audio transcription stream backpressured": "Aliran transkripsi audio mengalami tekanan balik",
+    "Audio transcription connection timed out before session was ready": "Waktu koneksi transkripsi audio habis sebelum sesi siap",
+    "Audio transcription timed out before session was ready": "Waktu transkripsi audio habis sebelum sesi siap",
+    "Host microphone capture failed": "Penangkapan mikrofon host gagal",
+    "Opening page": "Membuka halaman",
+    "Pressing Space": "Menekan Spasi",
+    "Pressing key": "Menekan tombol",
+    "Scrolling up": "Menggulir ke atas",
+    "Scrolling down": "Menggulir ke bawah",
+    "Scrolling left": "Menggulir ke kiri",
+    "Scrolling right": "Menggulir ke kanan",
+    "Selecting option": "Memilih opsi",
+    "Browser is disabled by administrator": "Browser dinonaktifkan oleh administrator",
+    "Local Chrome": "Chrome Lokal",
+    "Workspace Browser": "Browser Ruang Kerja",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Buka aplikasi web atau server pengembangan apa pun di tab browser terisolasi yang dibagikan dengan agen.",
+    "Shared control": "Kontrol bersama",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Buka dan kontrol tab dari Chrome Anda sendiri dengan akun masuk, kunci keamanan, dan Tampilan Terpisah.",
+    "Your Chrome tabs": "Tab Chrome Anda",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Masukkan URL di atas untuk membuka tab di sini, melampirkan tab terbuka dari jendela ini, atau menempatkannya berdampingan dengan Tampilan Terpisah.",
+    "Watch live": "Tonton langsung",
+    "Open the Swarm UI": "Buka UI Swarm",
+    "Browser is working": "Browser sedang bekerja",
+    "No active browser session": "Tidak ada sesi browser aktif",
+    "We couldn't load your available plans. Please try again.": "Kami tidak dapat memuat paket yang tersedia untuk Anda. Silakan coba lagi.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "Plugin dinonaktifkan oleh organisasi Anda. Plugin bawaan tetap aktif.",
+    "Hosted remote agents are disabled by your organization administrator.": "Agen jarak jauh yang dihosting dinonaktifkan oleh administrator organisasi Anda.",
+    "This service is disabled by your organization administrator.": "Layanan ini dinonaktifkan oleh administrator organisasi Anda.",
+    "Unable to verify organization policy": "Tidak dapat memverifikasi kebijakan organisasi",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "Agen jarak jauh yang dihosting tidak tersedia untuk sementara karena kebijakan organisasi Anda tidak dapat diverifikasi. Silakan coba lagi.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "Tidak ada model yang diaktifkan oleh kebijakan organisasi Anda. Hubungi administrator Anda untuk mengizinkan model.",
+    "Too many environments created recently": "Terlalu banyak lingkungan yang dibuat baru-baru ini",
+    "Remote skill storage limit reached.": "Batas penyimpanan keterampilan jarak jauh telah tercapai.",
+    "Signed in to Gemini Enterprise": "Masuk ke Gemini Enterprise",
+    "Signed in with Google": "Masuk dengan Google",
+    "You can close this tab and return to your IDE.": "Anda dapat menutup tab ini dan kembali ke IDE Anda.",
+    "Web (desktop, remote agents, enterprise)": "Web (desktop, agen jarak jauh, enterprise)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Web (desktop, agen jarak jauh, enterprise, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Web (seluler, agen jarak jauh, enterprise)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Web (seluler, agen jarak jauh, enterprise, PWA)",
+    "Extension (remote agents)": "Ekstensi (agen jarak jauh)",
+    "Extension (remote agents, enterprise)": "Ekstensi (agen jarak jauh, enterprise)",
+    "Extension (Cider, remote agents)": "Ekstensi (Cider, agen jarak jauh)",
+    "Banked resets vault": "Brankas reset tersimpan",
+    "available": "tersedia",
+    "no banked resets": "tidak ada reset tersimpan",
+    "Gemini 5-hour limit": "Batas 5 jam Gemini",
+    "Gemini weekly limit": "Batas mingguan Gemini",
+    "Gemini daily limit": "Batas harian Gemini",
+    "Gemini 5-hour and weekly limits": "Batas 5 jam dan mingguan Gemini",
+    "Manage workspace agent settings and permissions.": "Kelola pengaturan dan izin agen ruang kerja.",
+    "Manage project agent settings and permissions.": "Kelola pengaturan dan izin agen proyek.",
+    "Manage workspace settings.": "Kelola pengaturan ruang kerja.",
+    "Manage project settings.": "Kelola pengaturan proyek.",
+    "Code search is only available for local workspaces.": "Pencarian kode hanya tersedia untuk ruang kerja lokal.",
+    "Breadcrumb": "Jejak navigasi",
+    "Conversation Link": "Tautan Percakapan",
+    "Link copied": "Tautan disalin",
+    "Shared team agent": "Agen tim bersama",
+    "ABFS Workspace (Beta)": "Ruang Kerja ABFS (Beta)",
+    "Work in an ABFS workspace.": "Bekerja di ruang kerja ABFS.",
+    "Select ABFS Workspace (Beta)": "Pilih Ruang Kerja ABFS (Beta)",
+    "Create ABFS Workspace (Beta)": "Buat Ruang Kerja ABFS (Beta)",
+    "Opens the New Conversation screen for this workspace": "Membuka layar Percakapan Baru untuk ruang kerja ini",
+    "Opens the New Conversation screen for this project": "Membuka layar Percakapan Baru untuk proyek ini",
+    "Expand Plugins": "Perluas Plugin",
+    "Collapse Plugins": "Ciutkan Plugin",
+    "Accept an invitation to add the project to your sidebar.": "Terima undangan untuk menambahkan proyek ke bilah sisi Anda.",
+    "Close project invitations popover": "Tutup popover undangan proyek",
+    "Admin": "Admin",
+    "Member": "Anggota",
+    "Declining…": "Menolak…",
+    "Joining…": "Bergabung…",
+    "1 invite": "1 undangan",
+    "1 project invitation": "1 undangan proyek",
+    "Workspace archived": "Ruang kerja diarsipkan",
+    "Project archived": "Proyek diarsipkan",
+    "Failed to archive project": "Gagal mengarsipkan proyek",
+    "Unmute Tab": "Aktifkan Suara Tab",
+    "Mute Tab": "Bisukan Tab",
+    "Unmute tab": "Aktifkan suara tab",
+    "Mute tab": "Bisukan tab",
+    "Choose model": "Pilih model",
+    "About thinking effort": "Tentang tingkat penalaran",
+    "Out of quota": "Kuota habis",
+    "Mode": "Mode",
+    "Added customizations are available on your next message": "Penyesuaian yang ditambahkan tersedia pada pesan Anda berikutnya",
+    "Available on your next message": "Tersedia pada pesan Anda berikutnya",
+    "Installed plugins sync across your desktop and remote sessions.": "Plugin yang terinstal disinkronkan di seluruh sesi desktop dan jarak jauh Anda.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "Plugin yang ditambahkan tersedia pada pesan Anda berikutnya dan disinkronkan di seluruh sesi desktop dan jarak jauh Anda.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "Plugin yang ditambahkan tersedia di percakapan baru dan disinkronkan di seluruh sesi desktop dan jarak jauh Anda.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Masuk ke aplikasi sekali saja dan agen Anda dapat menggunakannya di perangkat mana pun. Aplikasi yang baru terhubung tersedia pada pesan Anda berikutnya. Buka aplikasi untuk melihat akun yang digunakannya atau memutuskan sambungannya.",
+    "Sign in with OAuth": "Masuk dengan OAuth",
+    "Connecting...": "Menghubungkan…",
+    "Server did not return a valid authorization URL.": "Server tidak mengembalikan URL otorisasi yang valid."
   },
   "patterns": [
     {
@@ -5296,6 +5338,18 @@
       "template": "{1} ditambahkan dan {2} plugin diinstal."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "Menambahkan “{1}”. Silakan lanjutkan.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "Terhubung ke “{1}”. Silakan lanjutkan.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -5671,6 +5725,375 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Kuota habis · direset dalam {1}",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "template": "Gulir ke Bawah ({1} belum dibaca)",
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "Menekan {1}",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "Membuka {1}",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Halaman dimuat tanpa batasan iframe. Ambil kendali kapan saja untuk menjeda agen, atau buka tab {1} saat situs memerlukan akun masuk pribadi atau kunci keamanan Anda.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "Diblokir atau lambat disematkan. Buka di {1} saja.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "Buka di {1}",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "Memulai {1}, Tonton langsung",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "{1} dimulai, Tonton langsung",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Batalkan pengiriman pesan: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "Mundurkan ke sebelum {1}",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Tempat agen berjalan, saat ini: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "Hapus konteks dari {1}",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "HEAD terlepas pada {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "Di-checkout di {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "Pilih model untuk {1}",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "Model untuk {1}",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Kembali ke daftar mode, pilih model untuk {1}",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "Tingkat penalaran untuk {1}",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "Memindahkan pesan dalam antrean ke posisi {1} dari {2}",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "Tidak dapat membuka folder: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "Gagal memuat server MCP: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "Gagal menambahkan server: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "Gagal memulai proses masuk ke {1}: {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "Gagal menghapus {1}: {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "Gagal mengaktifkan {1}: {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "Gagal menonaktifkan {1}: {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Terhubung",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Kedaluwarsa",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Belum masuk",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "Hubungkan kembali {1}",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "Tolak undangan ke {1}",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "Terima undangan ke {1}",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "Bergabung ke {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "Menolak undangan ke {1}",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "Gagal menerima undangan.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "Gagal menolak undangan.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "template": "{1} undangan",
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "template": "{1} undangan proyek",
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "template": "{1} undangan, tinjau undangan proyek",
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "template": "{1} lampiran",
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "template": "{1} komentar",
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "template": "tersisa {1}",
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "template": "{1} reset tersimpan",
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Berakhir {2} (tersisa {3})",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "{1} ditukarkan! {2} kembali ke 100%.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "template": "{1} {2} keterampilan tidak diunggah.",
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Pesan tertunda. Akan dikirim setelah langkah saat ini.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "template": "Pesan tertunda. {1} pesan tertunda. Akan dikirim setelah langkah saat ini.",
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Pesan tertunda. Menunggu agen berhenti.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "template": "Pesan tertunda. {1} pesan tertunda. Menunggu agen berhenti.",
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Pesan tertunda. Agen sedang diam.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "template": "Pesan tertunda. {1} pesan tertunda. Agen sedang diam.",
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Pesan tertunda. Agen sedang diam. Gunakan Kirim semua atau batalkan.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Pesan tertunda. {1} pesan tertunda. Agen sedang diam. Gunakan Kirim semua atau batalkan.",
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Pesan tertunda.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "template": "Pesan tertunda. {1} pesan tertunda.",
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "template": "{1} pesan tertunda belum terkirim.",
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "template": "{1} pesan tertunda belum terkirim. Gunakan Kirim semua atau batalkan.",
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "{1} masih menjalankan server Antigravity versi lama ({2}), bukan {3}.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "menu": {
@@ -6044,118 +6467,6 @@
       ]
     },
     {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Proyek ini dibuat untuk otomatisasi. Saat mengerjakan proyek ini, agen juga memiliki {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Proyek ini dibuat untuk otomatisasi. Dalam percakapan ini, agen juga memiliki {1}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Proyek ini dibuat untuk otomatisasi. Dalam percakapan ini, agen juga memiliki {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Proyek ini dibuat untuk otomatisasi {1}. Saat mengerjakan proyek ini, agen juga memiliki {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Proyek ini dibuat untuk otomatisasi {1}. Saat mengerjakan proyek ini, agen juga memiliki {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Proyek ini dibuat untuk otomatisasi {1}. Dalam percakapan ini, agen juga memiliki {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Proyek ini dibuat untuk otomatisasi {1}. Dalam percakapan ini, agen juga memiliki {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
       "id": "mcpServerBrowserSignIn",
       "selector": "[data-testid=\"mcp-server-browser-sign-in\"] > span[role=\"status\"]",
       "source": "Finish signing in to {1} in your browser.",
@@ -6455,6 +6766,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Ditujukan terutama untuk meninjau server pengembangan lokal (misalnya, {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Banyak situs web eksternal (seperti Google Penelusuran, GitHub, atau Wikipedia) membatasi penyematan iframe melalui {1} atau {2}. Jika halaman gagal dimuat, gunakan ikon {3} di bilah URL.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Diundang oleh @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "Apakah Anda yakin ingin menghapus {1}? Tindakan ini akan menghapusnya dari konfigurasi MCP Anda.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "Apakah Anda yakin ingin menghapus {1}? Tindakan ini akan menghapus server dari plugin Anda dan mengeluarkan Anda darinya.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

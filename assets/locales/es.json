@@ -239,7 +239,6 @@
     "Reset settings to default": "Restablecer los ajustes a sus valores predeterminados",
     "Keep computer awake": "Evitar que el equipo entre en suspensión",
     "Welcome to Antigravity": "Bienvenido a Antigravity",
-    "Get Started": "Empezar",
     "Set up your workspace": "Configura tu espacio de trabajo",
     "Network access": "Acceso a la red",
     "Verification code": "Código de verificación",
@@ -714,7 +713,6 @@
     "Loading MCP servers...": "Cargando servidores MCP...",
     "Search for MCP servers to add to your configuration": "Busque servidores MCP para agregar a su configuración",
     "Delete MCP Server": "Eliminar servidor MCP",
-    "? This will remove it from your MCP configuration.": "? Esto lo eliminará de su configuración de MCP.",
     "Deleting...": "Eliminando...",
     "Delete Skill": "Eliminar habilidad",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Esta habilidad proviene de Marketplace, por lo que puede volver a agregarla cuando la necesite.",
@@ -895,7 +893,6 @@
     "Play": "Reproducir",
     "Remove audio": "Quitar audio",
     "Undo": "Deshacer",
-    "Commented on:": "Comentado en:",
     "Accepted": "Aceptado",
     "Rejected": "Rechazado",
     "all changes to the below files": "todos los cambios en los archivos siguientes",
@@ -1599,7 +1596,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Se agotó el tiempo para recuperar el título del archivo de Google Drive. El enlace se mantuvo tal como está.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "No se pudo recuperar el título del archivo de Google Drive. El enlace se mantuvo tal como está.",
     "Failed to stop agent": "No se pudo detener al agente",
-    "Needs Attention": "Necesita atención",
     "This subagent was killed and can no longer be messaged.": "La ejecución de este subagente se ha terminado y ya no es posible enviarle mensajes.",
     "Cannot send message to subagent.": "No se puede enviar el mensaje al subagente.",
     "This chat is archived.": "Este chat está archivado.",
@@ -1684,25 +1680,18 @@
     "Copy File Name": "Copiar nombre de archivo",
     "Open Preview": "Abrir vista previa",
     "Artifacts": "Artefactos",
-    "Cancel All Tasks": "Cancelar todas las tareas",
     "Background Tasks": "Tareas en segundo plano",
     "No background tasks": "Sin tareas en segundo plano",
     "Cancel Task": "Cancelar tarea",
-    "What counts as a document": "¿Qué cuenta como documento?",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Artefactos como Google Docs, PDF, documentos de Office (Word, Excel, PowerPoint), etc. Todo lo demás que crea el agente está en Artefactos.",
     "Documents": "Documentos",
     "Loading Notebook View...": "Cargando vista de cuaderno...",
     "No file changes": "Sin cambios de archivos",
     "Killed": "Terminado",
     "Working...": "Trabajando...",
     "subagent": "subagente",
-    "Collapse subagents": "Contraer subagentes",
-    "Expand subagents": "Expandir subagentes",
-    "Stop subagent": "Detener subagente",
     "Needs attention": "Necesita atención",
     "Approve": "Aprobar",
     "Blocked, needs input": "Bloqueado, necesita información",
-    "Stop All Subagents": "Detener todos los subagentes",
     "Subagents": "Subagentes",
     "No subagents": "Sin subagentes",
     "No active terminals": "Sin terminales activas",
@@ -2487,8 +2476,6 @@
     "Every hour": "Cada hora",
     "Every week": "Cada semana",
     "Every weekday": "De lunes a viernes",
-    "On a schedule": "Según una programación",
-    "When something happens": "Cuando ocurra algo",
     "What should the agent do on each run?": "¿Qué debe hacer el agente en cada ejecución?",
     "What should it do?": "¿Qué debe hacer?",
     "How often": "Con qué frecuencia",
@@ -2529,7 +2516,6 @@
     "Choose where links open by default when clicked.": "Elige dónde se abren los enlaces de forma predeterminada al hacer clic.",
     "Search branches": "Buscar ramas",
     "Search connectors": "Buscar conectores",
-    "Search filters…": "Buscar filtros…",
     "Search triggers…": "Buscar activadores…",
     "Search Google Drive": "Buscar en Google Drive",
     "Remote": "Remoto",
@@ -2882,8 +2868,6 @@
     "Hello.": "Hola.",
     "Welcome back.": "Bienvenido de nuevo.",
     "Good to see you.": "Me alegra verte.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Ignora los eventos desencadenados por el propietario de la automatización para evitar que esta se active a sí misma en bucle.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Ignora los eventos emitidos por revisiones automáticas o cuentas de bots (groupagent-*).",
     "Account connection was not completed.": "No se completó la conexión de la cuenta.",
     "Add files": "Añadir archivos",
     "Address bar suggestions": "Sugerencias de la barra de direcciones",
@@ -2936,7 +2920,6 @@
     "Open on another device": "Abrir en otro dispositivo",
     "Open on phone": "Abrir en el teléfono",
     "Paste authorization code": "Pegar código de autorización",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Pausa este agente. Conserva su progreso y sus flujos de datos. Reanúdalo para continuar.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Continúa esta conversación remota en tu teléfono o en cualquier navegador. Escanea el código QR o abre el enlace de abajo.",
     "Pin / Unpin Conversation": "Fijar / Desfijar conversación",
     "Plan upgrade required": "Debes cambiar a un plan superior",
@@ -2974,9 +2957,7 @@
     "Toggle Word Wrap": "Activar o desactivar ajuste de línea",
     "Untrusted sidecar": "Sidecar no confiable",
     "View MCP servers": "Ver servidores MCP",
-    "When it runs": "Cuándo se ejecuta",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "Un script de Bash que se ejecuta en tu entorno en la nube después de clonar los repositorios (también puedes configurar el entorno de forma interactiva en el chat con /env-setup).",
-    "Add filter": "Añadir filtro",
     "Add trigger": "Añadir activador",
     "Agent ID:": "ID del agente:",
     "Agent said": "El agente dijo",
@@ -3069,7 +3050,6 @@
     "Middle Click": "Clic central",
     "Moved Mouse in Browser": "Ratón movido en el navegador",
     "Moving Mouse in Browser": "Moviendo el ratón en el navegador",
-    "No agent is working right now.": "Ningún agente está trabajando en este momento.",
     "No artifacts generated": "No se han generado artefactos",
     "No commits yet": "Aún no hay commits",
     "No connectors available in this project": "No hay conectores disponibles en este proyecto",
@@ -3124,7 +3104,6 @@
     "Resized Browser window": "Ventana del navegador redimensionada",
     "Resizing Browser window": "Redimensionando ventana del navegador",
     "Resume environment": "Reanudar entorno",
-    "Resume this agent where it paused": "Reanudar este agente desde el punto en que se detuvo",
     "Resuming environment…": "Reanudando entorno…",
     "Retrieved Browser Pages": "Páginas del navegador obtenidas",
     "Retrieved Console Logs from Browser": "Registros de consola del navegador obtenidos",
@@ -3133,7 +3112,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Programa la ejecución de un prompt, por ejemplo, para generar cada mañana un resumen de los cambios del día anterior. Las ejecuciones aparecen aquí.",
     "Running processes are killed. This cannot be undone.": "Se terminarán los procesos en ejecución. Esto no se puede deshacer.",
     "Runs in a cloud environment": "Se ejecuta en un entorno en la nube",
-    "Schedule type": "Tipo de programación",
     "Scroll turns down": "Desplazarse hacia abajo por los turnos",
     "Scroll turns up": "Desplazarse hacia arriba por los turnos",
     "Scrollable table": "Tabla desplazable",
@@ -3168,7 +3146,6 @@
     "SSH config:": "Configuración SSH:",
     "Starting preview…": "Iniciando vista previa…",
     "Still running": "Sigue en ejecución",
-    "Stop all agents": "Detener todos los agentes",
     "Stop Side Question": "Detener pregunta secundaria",
     "Stream and control": "Transmitir y controlar",
     "Submit code": "Enviar código",
@@ -3240,7 +3217,6 @@
     "Artifact not found": "Artefacto no encontrado",
     "Ask anything, @ to mention": "Pregunta lo que quieras, @ para mencionar",
     "Audio clip": "Clip de audio",
-    "Back to all agents": "Volver a todos los agentes",
     "Back to chat": "Volver al chat",
     "Back to reference": "Volver a la referencia",
     "This file type is not currently supported in remote mode": "Este tipo de archivo no es compatible actualmente con el modo remoto",
@@ -3553,7 +3529,6 @@
     "Couldn't load older messages, retry": "No se pudieron cargar los mensajes anteriores. Reintentar",
     "Couldn't load older messages · Retry": "No se pudieron cargar los mensajes anteriores. Reintentar",
     "settings.": "configuración.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Guía interactiva para diseñar y crear una automatización programada en segundo plano. Usa esta habilidad cuando el usuario quiera crear una tarea automatizada o programar una tarea recurrente (p. ej., «resume mis correos cada mañana», «envíame una lista de tareas cada lunes»). También se activa con el comando /automation.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Cómo mostrar widgets HTML interactivos integrados en el chat o como artefactos independientes. Usa esta habilidad para mostrar al usuario diagramas, visualizaciones de datos, controles interactivos, guías paso a paso o cualquier contenido visual que vaya más allá del texto plano y Markdown.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "Crea, empaqueta y depura aplicaciones MCP para Antigravity. Son herramientas de servidor MCP cuyos resultados se muestran como interfaces interactivas en la conversación, en el panel lateral o en una página completa que se abre desde la barra lateral. Usa esta habilidad para añadir una interfaz a una herramienta MCP, crear la aplicación o personalizar su apariencia, empaquetarla como complemento o depurar fallos de visualización o funcionamiento.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "Cómo escribir y ejecutar un script de flujo de trabajo dinámico con la herramienta `run_workflow`. El script de Python coordina a varios agentes mediante `agent`, `parallel`, `pipeline` y `phase`. Úsalo cuando una tarea se pueda dividir en muchas partes independientes o en etapas (reparte el trabajo entre agentes por archivos, módulos, errores o perspectivas de revisión y luego reúne los resultados), o cuando el usuario pida un flujo de trabajo. Para una sola tarea delegada, usa un subagente. Para archivos de flujos de trabajo heredados, consulta migrate-workflows.",
@@ -3707,13 +3682,9 @@
     "Subagent needs approval": "El subagente necesita aprobación",
     "Attached": "adjuntos",
     "Agents Options": "Opciones de agentes",
-    "Add reaction": "Añadir reacción",
     "Close details": "Cerrar detalles",
     "Resize details panel": "Cambiar el tamaño del panel de detalles",
-    "Close search": "Cerrar búsqueda",
     "Load older": "Cargar mensajes anteriores",
-    "Searching messages…": "Buscando en los mensajes…",
-    "No matches on this page.": "No hay coincidencias en esta página.",
     "Search settings": "Buscar en los ajustes",
     "Settings search results": "Resultados de búsqueda en los ajustes",
     "Mention suggestions": "Sugerencias de menciones",
@@ -3741,7 +3712,6 @@
     "Skipped command": "Comando omitido",
     "Open conversation": "Abrir conversación",
     "Hide from Sidebar": "Ocultar de la barra lateral",
-    "Reply in thread": "Responder en el hilo",
     "Filter feed": "Filtrar el canal",
     "Feeds": "Canales",
     "Environment URL": "URL del entorno",
@@ -3755,14 +3725,10 @@
     "Meshy API Key": "Clave de API de Meshy para generar modelos 3D",
     "Reply in Thread": "Responder en el hilo",
     "Needs you": "Acción requerida",
-    "Close search (Esc)": "Cerrar búsqueda (Esc)",
-    "Next (newer) match (Enter)": "Coincidencia siguiente (Enter)",
-    "Previous (older) match (Shift+Enter)": "Coincidencia anterior (Shift+Enter)",
     "Loading…": "Cargando…",
     "Canceling": "Cancelando",
     "Unread": "Sin leer",
     "Waiting for approval to grant administrator access": "A la espera de aprobación para conceder permisos de administrador",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Enviado como aviso silencioso (se entrega en el siguiente turno sin activar al agente)",
     "Conversation Telemetry": "Telemetría de la conversación",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Activa la telemetría en Ajustes antes de cambiarla para esta conversación.",
     "Add & apply": "Añadir y aplicar",
@@ -3837,7 +3803,6 @@
     "Always": "Siempre",
     "Never": "Nunca",
     "Needs relaunch": "Requiere reinicio",
-    "Screen locked: agents can't use this Mac until you unlock it": "Pantalla bloqueada: los agentes no pueden usar este Mac hasta que lo desbloquees",
     "Approved Sites": "Sitios aprobados",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Una única lista para todos los sitios web que el agente puede visitar o leer. Accesible tanto desde General → Permisos como desde Navegador.",
     "Site Access": "Acceso a sitios",
@@ -4072,32 +4037,12 @@
     "Browser tools are not available in this session.": "Las herramientas del navegador no están disponibles en esta sesión.",
     "Include Jetski default customizations": "Incluir personalizaciones predeterminadas de Jetski",
     "Sync JJ worktrees to head": "Sincronizar worktrees de JJ con HEAD",
-    "Search messages…": "Buscar mensajes…",
-    "Search messages in this chat": "Buscar mensajes en este chat",
-    "Hide matching messages list": "Ocultar lista de mensajes coincidentes",
-    "Show matching messages list": "Mostrar lista de mensajes coincidentes",
     "No matches": "Sin coincidencias",
-    "Loading more results…": "Cargando más resultados…",
-    "Load more results": "Cargar más resultados",
     "Searching older messages": "Buscando mensajes anteriores",
     "Loading messages": "Cargando mensajes",
     "Loading newer messages": "Cargando mensajes más recientes",
-    "— older history available": "— historial anterior disponible",
-    "Thread link copied": "Enlace del hilo copiado",
-    "Copy thread link": "Copiar enlace del hilo",
     "Link copied to clipboard": "Enlace copiado al portapapeles",
-    "Show link previews": "Mostrar vistas previas de enlaces",
-    "Hide link previews": "Ocultar vistas previas de enlaces",
-    "Group chat · Thread": "Chat grupal · Hilo",
-    "1 reply": "1 respuesta",
-    "Quoted message": "Mensaje citado",
-    "Thread reply": "Respuesta en el hilo",
-    "In thread": "En el hilo",
-    "Open thread": "Abrir hilo",
-    "Remove your reaction": "Quitar tu reacción",
     "Queued": "En cola",
-    "Delivered to agent": "Entregado al agente",
-    "Message delivery failed": "Error al entregar el mensaje",
     "Queued message deleted": "Mensaje en cola eliminado",
     "Queued message loaded into editor": "Mensaje en cola cargado en el editor",
     "Removing the message from the queue…": "Quitando el mensaje de la cola…",
@@ -4105,7 +4050,6 @@
     "Sends after background work finishes.": "Se envía cuando termine el trabajo en segundo plano.",
     "1 background task": "1 tarea en segundo plano",
     "Background task": "Tarea en segundo plano",
-    "Stop Task": "Detener tarea",
     "Couldn’t send. Try again.": "No se pudo enviar. Inténtalo de nuevo.",
     "Sending is currently disabled": "El envío está desactivado actualmente",
     "Remove attachments before sending": "Quita los archivos adjuntos antes de enviar",
@@ -4282,13 +4226,8 @@
     "Set up remote automation in chat": "Configurar automatización remota en el chat",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Describe qué debe ejecutarse y cuándo — el agente te hará las preguntas necesarias y configurará la programación por ti.",
     "Connect an account so the agent can run automations while you're offline.": "Conecta una cuenta para que el agente pueda ejecutar automatizaciones mientras estás sin conexión.",
-    "Personal Agents": "Agentes personales",
-    "Team Agents": "Agentes de equipo",
     "New Personal Agent": "Nuevo agente personal",
     "New Team Agent": "Nuevo agente de equipo",
-    "New personal agent": "Nuevo agente personal",
-    "Personal Agents Options": "Opciones de agentes personales",
-    "Team Agents Options": "Opciones de agentes de equipo",
     "Environment paused": "Entorno en pausa",
     "Provisioning": "Aprovisionando",
     "Updating": "Actualizando",
@@ -4310,10 +4249,8 @@
     "Browser agents": "Agentes de navegador",
     "Live browser": "Navegador en vivo",
     "Live preview unavailable": "Vista previa en vivo no disponible",
-    "Connecting to the live preview…": "Conectando a la vista previa en vivo…",
     "You’re in control": "Tienes el control",
     "Take control": "Tomar el control",
-    "Focus this tile": "Enfocar este mosaico",
     "The page shows here once the agent opens one.": "La página aparecerá aquí en cuanto el agente abra una.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "Se reinició el navegador. Las páginas abiertas, el texto escrito en ellas y las sesiones anteriores se han perdido.",
     "The browser session restarted; earlier tabs were closed.": "La sesión del navegador se reinició; las pestañas anteriores se cerraron.",
@@ -4333,7 +4270,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "Directrices para interactuar con GitHub y solicitar permisos al usuario cuando los comandos fallen debido a restricciones del entorno del agente.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Cómo gestionar y crear complementos — paquetes con espacio de nombres que agrupan habilidades, agentes, reglas, servidores MCP y hooks para instalarse, activarse y desactivarse como una sola unidad. Usa esta habilidad cuando el usuario quiera activar, desactivar, instalar, desinstalar o crear un complemento, o cuando una nueva personalización deba empaquetarse como complemento en lugar de quedar suelta. También se activa con el comando /plugin. No la uses para el sistema de personalizaciones subyacente (rutas de detección, prioridad de carga o creación independiente de una habilidad, agente, regla, hook o servidor MCP fuera de un complemento); consulta para ello la habilidad de guía de personalizaciones.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "SOLO para el agente de trabajo de enjambre nativo cuyo encargo indique que es el monitor. Con un temporizador, comprueba si todo el enjambre se ha detenido y avisa al único miembro capaz de desbloquearlo. Coordinadores y otros agentes de trabajo: no carguen esto.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "SOLO para el agente de trabajo de enjambre nativo cuyo encargo indique que es el narrador. Observa el tablero y mantiene actualizados los datos detrás del resumen del usuario (view.json). Coordinadores y otros agentes de trabajo: no carguen esto.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "SOLO para el coordinador de una sesión activa de /swarm. Define lo que escribe el coordinador para que el resumen de la interfaz de enjambre muestre el objetivo, sus grupos de trabajo y una cronología de capturas de pantalla; cárgalo antes de instruir y añadir a los primeros agentes de trabajo. Fuera de /swarm, no lo cargues.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Descubre paneles de complementos de interfaz relevantes para la tarea actual y muestra en el chat un botón de un clic para abrirlos (o alternarlos) en el panel lateral. Úsala cuando el panel de un complemento de interfaz en ejecución ayude con lo que hace el usuario, o justo después de que active un nuevo panel y resulte útil un acceso rápido para abrirlo.",
     "Model Selection": "Selección de modelo",
@@ -4403,25 +4339,10 @@
     "Close split view": "Cerrar vista dividida",
     "Forked conversation ready": "Conversación bifurcada lista",
     "The server returned no conversation to fork into.": "El servidor no devolvió ninguna conversación para bifurcar.",
-    "Bookmark thread": "Guardar hilo en marcadores",
-    "Remove bookmark": "Quitar marcador",
-    "Start a new thread…": "Iniciar un nuevo hilo…",
-    "Create new instead": "Crear nuevo en su lugar",
-    "Create new thread instead": "Crear un nuevo hilo en su lugar",
-    "Copy text": "Copiar texto",
-    "Copy message link": "Copiar enlace del mensaje",
-    "Quote in reply": "Citar en la respuesta",
     "Sending…": "Enviando…",
     "Sending message": "Enviando mensaje",
     "Waiting for agent": "Esperando al agente",
-    "Hide details": "Ocultar detalles",
-    "Latest status": "Estado más reciente",
-    "Attachment removed": "Archivo adjunto eliminado",
-    "Download failed · Retry": "Error al descargar · Reintentar",
     "Retry loading": "Reintentar carga",
-    "Retry downloading": "Reintentar descarga",
-    "Fold linked items": "Contraer elementos vinculados",
-    "Show fewer linked artifacts": "Mostrar menos artefactos vinculados",
     "attach image": "adjuntar imagen",
     "Write a message": "Escribe un mensaje",
     "From settings": "Desde la configuración",
@@ -4475,7 +4396,126 @@
     "Choose which agents to show in your sidebar.": "Elige qué agentes mostrar en tu barra lateral.",
     "your Google AI Studio key": "tu clave de Google AI Studio",
     "Changes take effect after relaunching Antigravity.": "Los cambios surtirán efecto tras reiniciar Antigravity.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Permite, pregunta o bloquea los sitios web que el agente puede visitar en el navegador o leer directamente (la misma lista que en General → Permisos). El subagente de navegador requiere Google Chrome."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Permite, pregunta o bloquea los sitios web que el agente puede visitar en el navegador o leer directamente (la misma lista que en General → Permisos). El subagente de navegador requiere Google Chrome.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Guía interactiva para diseñar, crear, verificar y solucionar problemas de automatizaciones programadas en segundo plano. Usa esta habilidad cuando el usuario quiera crear una tarea automatizada o recurrente (p. ej., «resume mis correos cada mañana», «envíame una lista de tareas cada lunes») o diagnosticar por qué una automatización programada existente no se ejecutó o no llegó a entregarse. También se activa con el comando /automation.",
+    "The remote server is out of date. Reconnect to restart and update it.": "El servidor remoto está desactualizado. Vuelve a conectarte para reiniciarlo y actualizarlo.",
+    "Resolve / Return to Inbox": "Marcar como resuelta / Devolver a la bandeja de entrada",
+    "Rewind to before": "Retroceder hasta antes de",
+    "Rewind": "Retroceder",
+    "Scroll to Top": "Desplazarse hasta el principio",
+    "Insert emoji": "Insertar emoji",
+    "Pick an emoji": "Elegir un emoji",
+    "Failed to reorder queued messages": "No se pudieron reordenar los mensajes en cola",
+    "Pending message cancelled": "Mensaje pendiente cancelado",
+    "Queued messages updated before reorder completed": "Los mensajes en cola se actualizaron antes de que terminara el reordenamiento",
+    "Side question message": "Mensaje de pregunta secundaria",
+    "Ask a side question": "Hacer una pregunta secundaria",
+    "Message subagent": "Enviar mensaje al subagente",
+    "Message subagent, @ to mention, / for actions": "Escribir al subagente, @ para mencionar, / para acciones",
+    "Image and media attachments are not supported with /btw in remote conversations": "Los archivos adjuntos de imagen y multimedia no son compatibles con /btw en conversaciones remotas",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Ahora los mensajes se envían de inmediato. Puedes cambiarlo en la configuración. En lugar de ponerlos en cola, prueba a pedirle al agente que haga algo después de la tarea actual.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "Tu sesión ha caducado. Vuelve a iniciar sesión para usar el dictado por voz.",
+    "Daily voice dictation limit reached. Try again later.": "Se alcanzó el límite diario de dictado por voz. Inténtalo de nuevo más tarde.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "El dictado por voz está ocupado temporalmente o hay otra sesión activa. Cierra otras sesiones de dictado o inténtalo de nuevo en un momento.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "El dictado por voz no está disponible en este momento. Revisa tus permisos o inténtalo más tarde.",
+    "Voice dictation timed out. Please try again.": "Se agotó el tiempo de espera del dictado por voz. Inténtalo de nuevo.",
+    "Voice dictation lost connection. Check your network and try again.": "El dictado por voz perdió la conexión. Revisa tu red e inténtalo de nuevo.",
+    "Audio transcription session timed out during rollover": "La sesión de transcripción de audio agotó el tiempo de espera durante la rotación",
+    "Audio transcription stream backpressured": "Flujo de transcripción de audio saturado",
+    "Audio transcription connection timed out before session was ready": "La conexión de transcripción de audio agotó el tiempo de espera antes de que la sesión estuviera lista",
+    "Audio transcription timed out before session was ready": "La transcripción de audio agotó el tiempo de espera antes de que la sesión estuviera lista",
+    "Host microphone capture failed": "Falló la captura del micrófono del host",
+    "Opening page": "Abriendo página",
+    "Pressing Space": "Pulsando Espacio",
+    "Pressing key": "Pulsando tecla",
+    "Scrolling up": "Desplazando hacia arriba",
+    "Scrolling down": "Desplazando hacia abajo",
+    "Scrolling left": "Desplazando hacia la izquierda",
+    "Scrolling right": "Desplazando hacia la derecha",
+    "Selecting option": "Seleccionando opción",
+    "Browser is disabled by administrator": "El administrador ha deshabilitado el navegador",
+    "Local Chrome": "Chrome local",
+    "Workspace Browser": "Navegador del espacio de trabajo",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Abre cualquier aplicación web o servidor de desarrollo en una pestaña aislada del navegador compartida con el agente.",
+    "Shared control": "Control compartido",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Abre y controla pestañas de tu propio Chrome con tus sesiones iniciadas, tu llave de seguridad y la vista dividida.",
+    "Your Chrome tabs": "Tus pestañas de Chrome",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Introduce una URL arriba para abrir una pestaña aquí, vincula una pestaña abierta de esta ventana o colócala en paralelo con la vista dividida.",
+    "Watch live": "Ver en directo",
+    "Open the Swarm UI": "Abrir la interfaz de Swarm",
+    "Browser is working": "El navegador está trabajando",
+    "No active browser session": "No hay ninguna sesión de navegador activa",
+    "We couldn't load your available plans. Please try again.": "No pudimos cargar tus planes disponibles. Inténtalo de nuevo.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "Tu organización ha deshabilitado los complementos. Los complementos integrados siguen activos.",
+    "Hosted remote agents are disabled by your organization administrator.": "El administrador de tu organización ha deshabilitado los agentes remotos alojados.",
+    "This service is disabled by your organization administrator.": "El administrador de tu organización ha deshabilitado este servicio.",
+    "Unable to verify organization policy": "No se puede verificar la política de la organización",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "Los agentes remotos alojados no están disponibles temporalmente porque no se pudo verificar la política de tu organización. Inténtalo de nuevo.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "La política de tu organización no tiene ningún modelo habilitado. Contacta con tu administrador para permitir modelos.",
+    "Too many environments created recently": "Se han creado demasiados entornos recientemente",
+    "Remote skill storage limit reached.": "Se alcanzó el límite de almacenamiento de habilidades remotas.",
+    "Signed in to Gemini Enterprise": "Sesión iniciada en Gemini Enterprise",
+    "Signed in with Google": "Sesión iniciada con Google",
+    "You can close this tab and return to your IDE.": "Puedes cerrar esta pestaña y volver a tu IDE.",
+    "Web (desktop, remote agents, enterprise)": "Web (escritorio, agentes remotos, empresa)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Web (escritorio, agentes remotos, empresa, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Web (móvil, agentes remotos, empresa)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Web (móvil, agentes remotos, empresa, PWA)",
+    "Extension (remote agents)": "Extensión (agentes remotos)",
+    "Extension (remote agents, enterprise)": "Extensión (agentes remotos, empresa)",
+    "Extension (Cider, remote agents)": "Extensión (Cider, agentes remotos)",
+    "Banked resets vault": "Reserva de reinicios acumulados",
+    "available": "disponibles",
+    "no banked resets": "sin reinicios acumulados",
+    "Gemini 5-hour limit": "Límite de 5 horas de Gemini",
+    "Gemini weekly limit": "Límite semanal de Gemini",
+    "Gemini daily limit": "Límite diario de Gemini",
+    "Gemini 5-hour and weekly limits": "Límites de 5 horas y semanal de Gemini",
+    "Manage workspace agent settings and permissions.": "Gestiona la configuración y los permisos del agente del espacio de trabajo.",
+    "Manage project agent settings and permissions.": "Gestiona la configuración y los permisos del agente del proyecto.",
+    "Manage workspace settings.": "Gestiona la configuración del espacio de trabajo.",
+    "Manage project settings.": "Gestiona la configuración del proyecto.",
+    "Code search is only available for local workspaces.": "La búsqueda de código solo está disponible en espacios de trabajo locales.",
+    "Breadcrumb": "Ruta de navegación",
+    "Conversation Link": "Enlace de la conversación",
+    "Link copied": "Enlace copiado",
+    "Shared team agent": "Agente de equipo compartido",
+    "ABFS Workspace (Beta)": "Espacio de trabajo ABFS (Beta)",
+    "Work in an ABFS workspace.": "Trabaja en un espacio de trabajo ABFS.",
+    "Select ABFS Workspace (Beta)": "Seleccionar espacio de trabajo ABFS (Beta)",
+    "Create ABFS Workspace (Beta)": "Crear espacio de trabajo ABFS (Beta)",
+    "Opens the New Conversation screen for this workspace": "Abre la pantalla Nueva conversación para este espacio de trabajo",
+    "Opens the New Conversation screen for this project": "Abre la pantalla Nueva conversación para este proyecto",
+    "Expand Plugins": "Expandir complementos",
+    "Collapse Plugins": "Contraer complementos",
+    "Accept an invitation to add the project to your sidebar.": "Acepta una invitación para añadir el proyecto a tu barra lateral.",
+    "Close project invitations popover": "Cerrar ventana emergente de invitaciones a proyectos",
+    "Admin": "Administrador",
+    "Member": "Miembro",
+    "Declining…": "Rechazando…",
+    "Joining…": "Uniéndose…",
+    "1 invite": "1 invitación",
+    "1 project invitation": "1 invitación a proyecto",
+    "Workspace archived": "Espacio de trabajo archivado",
+    "Project archived": "Proyecto archivado",
+    "Failed to archive project": "No se pudo archivar el proyecto",
+    "Unmute Tab": "Activar sonido de la pestaña",
+    "Mute Tab": "Silenciar pestaña",
+    "Unmute tab": "Activar sonido de la pestaña",
+    "Mute tab": "Silenciar pestaña",
+    "Choose model": "Elegir modelo",
+    "About thinking effort": "Acerca del esfuerzo de razonamiento",
+    "Out of quota": "Cuota agotada",
+    "Mode": "Modo",
+    "Added customizations are available on your next message": "Las personalizaciones añadidas estarán disponibles en tu próximo mensaje",
+    "Available on your next message": "Disponible en tu próximo mensaje",
+    "Installed plugins sync across your desktop and remote sessions.": "Los complementos instalados se sincronizan entre tus sesiones de escritorio y remotas.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "Los complementos añadidos están disponibles en tu próximo mensaje y se sincronizan entre tus sesiones de escritorio y remotas.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "Los complementos añadidos están disponibles en nuevas conversaciones y se sincronizan entre tus sesiones de escritorio y remotas.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Inicia sesión una vez en una aplicación para que tu agente pueda usarla en cualquier dispositivo. Las aplicaciones recién conectadas estarán disponibles en tu próximo mensaje. Abre una aplicación para ver la cuenta que utiliza o desconectarla.",
+    "Sign in with OAuth": "Iniciar sesión con OAuth",
+    "Connecting...": "Conectando…",
+    "Server did not return a valid authorization URL.": "El servidor no devolvió una URL de autorización válida."
   },
   "patterns": [
     {
@@ -5362,6 +5402,18 @@
       "template": "Se ha añadido {1}. Complementos instalados: {2}."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "Se añadió «{1}». Continúa.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "Se conectó «{1}». Continúa.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -5754,6 +5806,421 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Cuota agotada · se renueva en {1}",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "template": "Desplazarse hasta el final ({1} sin leer)",
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "Pulsando {1}",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "Abriendo {1}",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Las páginas se cargan sin restricciones de iframe. Toma el control en cualquier momento para pausar al agente o abre una pestaña de «{1}» cuando un sitio requiera tu inicio de sesión personal o tu llave de seguridad.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "Inserción bloqueada o lenta. Ábrelo en {1} en su lugar.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "Abrir en {1}",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "Iniciando {1}, Ver en directo",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "{1} iniciado, Ver en directo",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Cancelar el envío del mensaje: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "Retroceder hasta antes de «{1}»",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Dónde se ejecuta el agente, actual: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "Quitar contexto de {1}",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "HEAD desacoplado en {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "Extraído en {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "Elegir modelo para {1}",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "Modelos para {1}",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Volver a los modos, elegir modelo para {1}",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "Esfuerzo de razonamiento para {1}",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "Mensaje en cola movido a la posición {1} de {2}",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "No se pudo abrir la carpeta: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "No se pudieron cargar los servidores MCP: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "No se pudo añadir el servidor: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "No se pudo iniciar sesión en {1}: {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "No se pudo eliminar {1}: {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "No se pudo activar {1}: {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "No se pudo desactivar {1}: {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Conectado",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Caducado",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Sesión no iniciada",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "Reconectar {1}",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "Rechazar invitación a {1}",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "Aceptar invitación a {1}",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "Te uniste a {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "Rechazaste la invitación a {1}",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "No se pudo aceptar la invitación.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "No se pudo rechazar la invitación.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "templates": {
+        "one": "{1} invitación",
+        "other": "{1} invitaciones"
+      },
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "templates": {
+        "one": "{1} invitación a proyecto",
+        "other": "{1} invitaciones a proyectos"
+      },
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "templates": {
+        "one": "{1} invitación, revisar invitaciones a proyectos",
+        "other": "{1} invitaciones, revisar invitaciones a proyectos"
+      },
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "templates": {
+        "one": "{1} archivo adjunto",
+        "other": "{1} archivos adjuntos"
+      },
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "templates": {
+        "one": "{1} comentario",
+        "other": "{1} comentarios"
+      },
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "templates": {
+        "one": "{1} restante",
+        "other": "{1} restantes"
+      },
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "templates": {
+        "one": "{1} reinicio acumulado",
+        "other": "{1} reinicios acumulados"
+      },
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Caduca el {2} (tiempo restante: {3})",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "¡{1} canjeado! {2} otra vez al 100 %.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "pluralGroup": 2,
+      "templates": {
+        "one": "{1} {2} habilidad no se subió.",
+        "other": "{1} {2} habilidades no se subieron."
+      },
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Mensaje pendiente. Se enviará después del paso actual.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "templates": {
+        "one": "Mensaje pendiente. {1} mensaje pendiente. Se enviará después del paso actual.",
+        "other": "Mensaje pendiente. {1} mensajes pendientes. Se enviará después del paso actual."
+      },
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Mensaje pendiente. Esperando a que el agente se detenga.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "templates": {
+        "one": "Mensaje pendiente. {1} mensaje pendiente. Esperando a que el agente se detenga.",
+        "other": "Mensaje pendiente. {1} mensajes pendientes. Esperando a que el agente se detenga."
+      },
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Mensaje pendiente. El agente está inactivo.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "templates": {
+        "one": "Mensaje pendiente. {1} mensaje pendiente. El agente está inactivo.",
+        "other": "Mensaje pendiente. {1} mensajes pendientes. El agente está inactivo."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Mensaje pendiente. El agente está inactivo. Usa «Enviar todo» o cancela.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "Mensaje pendiente. {1} mensaje pendiente. El agente está inactivo. Usa «Enviar todo» o cancela.",
+        "other": "Mensaje pendiente. {1} mensajes pendientes. El agente está inactivo. Usa «Enviar todo» o cancela."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Mensaje pendiente.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "templates": {
+        "one": "Mensaje pendiente. {1} mensaje pendiente.",
+        "other": "Mensaje pendiente. {1} mensajes pendientes."
+      },
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "templates": {
+        "one": "{1} mensaje pendiente sin enviar.",
+        "other": "{1} mensajes pendientes sin enviar."
+      },
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "{1} mensaje pendiente sin enviar. Usa «Enviar todo» o cancela.",
+        "other": "{1} mensajes pendientes sin enviar. Usa «Enviar todo» o cancela."
+      },
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "{1} sigue ejecutando un servidor de Antigravity anterior ({2}) en lugar de {3}.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "menu": {
@@ -6147,118 +6614,6 @@
       ]
     },
     {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Este proyecto se creó para una automatización. También se aplican los {1} al trabajar en este proyecto. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Este proyecto se creó para una automatización. También se aplican los {1} al trabajar en estas conversaciones.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Este proyecto se creó para una automatización. También se aplican los {1} al trabajar en estas conversaciones. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Este proyecto se creó para la automatización {1}. También se aplican los {2} al trabajar en este proyecto.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Este proyecto se creó para la automatización {1}. También se aplican los {2} al trabajar en este proyecto. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Este proyecto se creó para la automatización {1}. También se aplican los {2} al trabajar en estas conversaciones.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Este proyecto se creó para la automatización {1}. También se aplican los {2} al trabajar en estas conversaciones. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
       "id": "mcpServerBrowserSignIn",
       "selector": "[data-testid=\"mcp-server-browser-sign-in\"] > span[role=\"status\"]",
       "source": "Finish signing in to {1} in your browser.",
@@ -6558,6 +6913,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Pensado principalmente para previsualizar servidores de desarrollo locales (p. ej., {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Muchos sitios web externos (como la Búsqueda de Google, GitHub o Wikipedia) restringen la inserción en iframe mediante {1} o {2}. Si una página no se carga, usa el icono «{3}» en la barra de URL.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Invitado por @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "¿Seguro que quieres eliminar {1}? Esto lo eliminará de tu configuración de MCP.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "¿Seguro que quieres eliminar {1}? Esto eliminará el servidor de tus complementos y cerrará tu sesión en él.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

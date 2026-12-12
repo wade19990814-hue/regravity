@@ -863,6 +863,18 @@
       "template": "{1} eklendi ve {2} eklenti kuruldu."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "“{1}” eklendi. Lütfen devam edin.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "“{1}” bağlandı. Lütfen devam edin.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -1238,6 +1250,375 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Kota doldu · {1} sonra sıfırlanır",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "template": "En alta kaydır ({1} okunmamış)",
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "{1} tuşuna basılıyor",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "{1} açılıyor",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Sayfalar iframe kısıtlaması olmadan yüklenir. Ajanı duraklatmak için istediğiniz zaman kontrolü devralın veya bir site kişisel oturumunuzu ya da güvenlik anahtarınızı gerektirdiğinde bir {1} sekmesi açın.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "Engellendi veya yerleştirilmesi yavaş. Bunun yerine {1} içinde açın.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "{1} içinde aç",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "{1} başlatılıyor, Canlı izle",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "{1} başlatıldı, Canlı izle",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Mesaj gönderimini iptal et: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "“{1}” öncesine geri sar",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Ajanın çalıştığı yer, geçerli: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "{1} bağlamını kaldır",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "{1} konumunda ayrılmış HEAD",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "{1} konumunda kullanıma alındı",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "{1} için model seç",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "{1} için modeller",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Modlara dön, {1} için model seç",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "{1} için düşünme düzeyi",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "Kuyruktaki mesaj {1}/{2} konumuna taşındı",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "Klasör açılamadı: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "MCP sunucuları yüklenemedi: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "Sunucu eklenemedi: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "{1} oturum açma işlemi başlatılamadı: {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "{1} kaldırılamadı: {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "{1} açılamadı: {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "{1} kapatılamadı: {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Bağlandı",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Süresi doldu",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Oturum açılmadı",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "{1} bağlantısını yeniden kur",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "{1} davetini reddet",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "{1} davetini kabul et",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "{1} projesine katıldınız",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "{1} daveti reddedildi",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "Davet kabul edilemedi.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "Davet reddedilemedi.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "template": "{1} davet",
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "template": "{1} proje daveti",
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "template": "{1} davet, proje davetlerini incele",
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "template": "{1} ek",
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "template": "{1} yorum",
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "template": "{1} kaldı",
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "template": "{1} birikmiş sıfırlama",
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Son kullanma: {2} ({3} kaldı)",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "{1} kullanıldı! {2} yeniden %100 oldu.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "template": "{1} {2} beceri yüklenemedi.",
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Mesaj bekliyor. Geçerli adımdan sonra gönderilir.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "template": "Mesaj bekliyor. {1} mesaj bekliyor. Geçerli adımdan sonra gönderilir.",
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Mesaj bekliyor. Ajanın durması bekleniyor.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "template": "Mesaj bekliyor. {1} mesaj bekliyor. Ajanın durması bekleniyor.",
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Mesaj bekliyor. Ajan boşta.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "template": "Mesaj bekliyor. {1} mesaj bekliyor. Ajan boşta.",
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Mesaj bekliyor. Ajan boşta. Tümünü gönder seçeneğini kullanın veya iptal edin.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Mesaj bekliyor. {1} mesaj bekliyor. Ajan boşta. Tümünü gönder seçeneğini kullanın veya iptal edin.",
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Mesaj bekliyor.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "template": "Mesaj bekliyor. {1} mesaj bekliyor.",
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "template": "Bekleyen {1} mesaj gönderilmedi.",
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "template": "Bekleyen {1} mesaj gönderilmedi. Tümünü gönder seçeneğini kullanın veya iptal edin.",
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "{1}, {3} yerine hâlâ eski bir Antigravity sunucusu ({2}) çalıştırıyor.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "valueMaps": {
@@ -1641,7 +2022,6 @@
     "Reset settings to default": "Ayarları varsayılana sıfırla",
     "Keep computer awake": "Bilgisayarı uyanık tut",
     "Welcome to Antigravity": "Antigravity’ye Hoş Geldiniz",
-    "Get Started": "Başlayın",
     "Set up your workspace": "Çalışma alanınızı ayarlayın",
     "Network access": "Ağ erişimi",
     "Verification code": "Doğrulama kodu",
@@ -2116,7 +2496,6 @@
     "Loading MCP servers...": "MCP sunucuları yükleniyor...",
     "Search for MCP servers to add to your configuration": "Yapılandırmanıza eklemek için MCP sunucularını arayın",
     "Delete MCP Server": "MCP Sunucusunu Sil",
-    "? This will remove it from your MCP configuration.": "? Bu işlem sunucuyu MCP yapılandırmanızdan kaldırır.",
     "Deleting...": "Siliniyor...",
     "Delete Skill": "Beceriyi Sil",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Bu beceri pazar yerinden geldiği için ihtiyaç duyduğunuzda tekrar ekleyebilirsiniz.",
@@ -2297,7 +2676,6 @@
     "Play": "Oynat",
     "Remove audio": "Sesi kaldır",
     "Undo": "Geri Al",
-    "Commented on:": "Yorum yapılan:",
     "Accepted": "Kabul edildi",
     "Rejected": "Reddedildi",
     "all changes to the below files": "aşağıdaki dosyalardaki tüm değişiklikler",
@@ -3001,7 +3379,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Google Drive dosyasının başlığı alınırken zaman aşımı oluştu. Bağlantı olduğu gibi bırakıldı.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "Google Drive dosyasının başlığı alınamadı. Bağlantı olduğu gibi bırakıldı.",
     "Failed to stop agent": "Ajan durdurulamadı",
-    "Needs Attention": "İşlem Gerekiyor",
     "This subagent was killed and can no longer be messaged.": "Bu alt ajan sonlandırıldı ve artık kendisine mesaj gönderilemez.",
     "Cannot send message to subagent.": "Alt ajana mesaj gönderilemiyor.",
     "This chat is archived.": "Bu konuşma arşivlendi.",
@@ -3086,25 +3463,18 @@
     "Copy File Name": "Dosya Adını Kopyala",
     "Open Preview": "Önizlemeyi Aç",
     "Artifacts": "Çıktılar",
-    "Cancel All Tasks": "Tüm Görevleri İptal Et",
     "Background Tasks": "Arka Plan Görevleri",
     "No background tasks": "Arka plan görevi yok",
     "Cancel Task": "Görevi İptal Et",
-    "What counts as a document": "Neler belge sayılır?",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Google Dokümanlar, PDF'ler, Office belgeleri (Word, Excel, PowerPoint) vb. çıktılar. Ajanın oluşturduğu diğer her şey Çıktılar altındadır.",
     "Documents": "Belgeler",
     "Loading Notebook View...": "Not Defteri Görünümü Yükleniyor...",
     "No file changes": "Dosya değişikliği yok",
     "Killed": "Zorla sonlandırıldı",
     "Working...": "Çalışıyor...",
     "subagent": "alt ajan",
-    "Collapse subagents": "Alt ajanları daralt",
-    "Expand subagents": "Alt ajanları genişlet",
-    "Stop subagent": "Alt ajanı durdur",
     "Needs attention": "İşlem gerekiyor",
     "Approve": "Onayla",
     "Blocked, needs input": "İlerleyemiyor, kullanıcı girdisi gerekiyor",
-    "Stop All Subagents": "Tüm Alt Ajanları Durdur",
     "Subagents": "Alt Ajanlar",
     "No subagents": "Alt ajan yok",
     "No active terminals": "Etkin terminal yok",
@@ -3889,8 +4259,6 @@
     "Every hour": "Her saat",
     "Every week": "Her hafta",
     "Every weekday": "Hafta içi her gün",
-    "On a schedule": "Zamanlamaya göre",
-    "When something happens": "Bir olay gerçekleştiğinde",
     "What should the agent do on each run?": "Ajan her çalıştırmada ne yapmalı?",
     "What should it do?": "Ne yapmalı?",
     "How often": "Ne sıklıkla",
@@ -3931,7 +4299,6 @@
     "Choose where links open by default when clicked.": "Tıklanan bağlantıların varsayılan olarak nerede açılacağını seçin.",
     "Search branches": "Dalları ara",
     "Search connectors": "Bağlayıcıları ara",
-    "Search filters…": "Filtreleri ara…",
     "Search triggers…": "Tetikleyicileri ara…",
     "Search Google Drive": "Google Drive'da Ara",
     "Remote": "Uzaktan",
@@ -4284,8 +4651,6 @@
     "Hello.": "Merhaba.",
     "Welcome back.": "Tekrar hoş geldiniz.",
     "Good to see you.": "Sizi görmek güzel.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Kendi kendine tetiklenen döngülerden kaçınmak için otomasyon sahibi tarafından tetiklenen olayları göz ardı edin.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Otomatik inceleme veya robot hesaplarının (groupagent-*) gönderdiği olayları yok sayın.",
     "Account connection was not completed.": "Hesap bağlantısı tamamlanmadı.",
     "Add files": "Dosya ekle",
     "Address bar suggestions": "Adres çubuğu önerileri",
@@ -4338,7 +4703,6 @@
     "Open on another device": "Başka bir cihazda aç",
     "Open on phone": "Telefonda aç",
     "Paste authorization code": "Yetkilendirme kodunu yapıştırın",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Bu ajanı duraklatın. Ajan kaldığı yeri korur ve çıktı akışı sürer. Çalışmayı sürdürmek için Devam Et'i seçin.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Bu uzaktaki konuşmayı telefonunuzda veya herhangi bir tarayıcıda sürdürün. QR kodunu tarayın veya aşağıdaki bağlantıyı açın.",
     "Pin / Unpin Conversation": "Konuşmayı Sabitle / Sabitlemeyi Kaldır",
     "Plan upgrade required": "Plan yükseltmesi gerekli",
@@ -4376,9 +4740,7 @@
     "Toggle Word Wrap": "Otomatik Satır Kaydırmayı Aç/Kapat",
     "Untrusted sidecar": "Güvenilmeyen yan araç (sidecar)",
     "View MCP servers": "MCP sunucularını görüntüle",
-    "When it runs": "Çalışma zamanı",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "Depolar klonlandıktan sonra bulut ortamınızda çalıştırılan bir bash betiği (veya sohbette /env-setup ile etkileşimli olarak yapılandırın).",
-    "Add filter": "Filtre ekle",
     "Add trigger": "Tetikleyici ekle",
     "Agent ID:": "Ajan Kimliği:",
     "Agent said": "Ajan dedi ki",
@@ -4471,7 +4833,6 @@
     "Middle Click": "Orta Düğmeyle Tıkla",
     "Moved Mouse in Browser": "Tarayıcıda fare imleci hareket ettirildi",
     "Moving Mouse in Browser": "Tarayıcıda fare imleci hareket ettiriliyor",
-    "No agent is working right now.": "Şu anda çalışan ajan yok.",
     "No artifacts generated": "Hiçbir çıktı oluşturulmadı",
     "No commits yet": "Henüz commit yok",
     "No connectors available in this project": "Bu projede kullanılabilir bağlayıcı yok",
@@ -4526,7 +4887,6 @@
     "Resized Browser window": "Tarayıcı penceresi yeniden boyutlandırıldı",
     "Resizing Browser window": "Tarayıcı penceresi yeniden boyutlandırılıyor",
     "Resume environment": "Ortamı Yeniden Etkinleştir",
-    "Resume this agent where it paused": "Ajanı kaldığı yerden sürdür",
     "Resuming environment…": "Ortam yeniden etkinleştiriliyor…",
     "Retrieved Browser Pages": "Tarayıcı sayfaları alındı",
     "Retrieved Console Logs from Browser": "Tarayıcıdan konsol günlükleri alındı",
@@ -4535,7 +4895,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Bir istemi belirli zamanlarda çalıştırın. Örneğin, her sabah bir önceki günün değişikliklerini özetletin. Çalıştırmalar burada görünür.",
     "Running processes are killed. This cannot be undone.": "Çalışan süreçler zorla sonlandırılır. Bu işlem geri alınamaz.",
     "Runs in a cloud environment": "Bulut ortamında çalışır.",
-    "Schedule type": "Zamanlama türü",
     "Scroll turns down": "Turları aşağı kaydır",
     "Scroll turns up": "Turları yukarı kaydır",
     "Scrollable table": "Kaydırılabilir tablo",
@@ -4570,7 +4929,6 @@
     "SSH config:": "SSH yapılandırması:",
     "Starting preview…": "Önizleme başlatılıyor…",
     "Still running": "Hâlâ çalışıyor",
-    "Stop all agents": "Tüm ajanları durdur",
     "Stop Side Question": "Yan Soruyu Durdur",
     "Stream and control": "Canlı izle ve kontrol et",
     "Submit code": "Kodu gönder",
@@ -4642,7 +5000,6 @@
     "Artifact not found": "Çıktı bulunamadı",
     "Ask anything, @ to mention": "İstediğinizi sorun, bahsetmek için @ yazın",
     "Audio clip": "Ses klibi",
-    "Back to all agents": "Tüm ajanlara dön",
     "Back to chat": "Konuşmaya dön",
     "Back to reference": "Referansa geri dön",
     "This file type is not currently supported in remote mode": "Bu dosya türü şu anda uzak modda desteklenmiyor",
@@ -4955,7 +5312,6 @@
     "Couldn't load older messages, retry": "Daha eski mesajlar yüklenemedi, yeniden dene",
     "Couldn't load older messages · Retry": "Daha eski mesajlar yüklenemedi · Yeniden dene",
     "settings.": "ayarlar.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Zamanlanmış bir arka plan otomasyonunu tasarlamak ve oluşturmak için etkileşimli rehber. Kullanıcı otomatik veya yinelenen, zamanlanmış bir görev oluşturmak istediğinde bu beceriyi kullanın (ör. “her sabah e-postalarımı özetle”, “her pazartesi bana yapılacaklar listesi gönder”). /automation komutuyla da başlatılır.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Zengin etkileşimli HTML bileşenlerini konuşma içinde veya bağımsız çıktılar olarak görüntülemeyi açıklar. Kullanıcıya diyagram, veri görselleştirmesi, etkileşimli denetim, adım adım öğretici anlatım ya da düz metin ve Markdown’ın ötesine geçen başka bir zengin görsel içerik göstermek istediğinizde bu beceriyi kullanın.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "Antigravity için MCP Apps geliştirin, paketleyin ve hatalarını ayıklayın. Bunlar, sonuçları konuşma içinde, yan panelde veya kenar çubuğundan açılan tam sayfada etkileşimli arayüz olarak görüntülenen MCP sunucu araçlarıdır. Bir MCP aracına arayüz eklerken, uygulamayı geliştirirken veya görünümünü temayla değiştirirken, eklenti olarak paketlerken ya da beklendiği gibi görüntülenmeyen veya çalışmayan bir uygulamanın sorunlarını giderirken kullanın.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "`run_workflow` aracıyla dinamik bir iş akışı betiğinin nasıl yazılacağını ve çalıştırılacağını açıklar. Bu Python betiği, `agent`, `parallel`, `pipeline` ve `phase` ile çok sayıda Ajanı koordine eder. Bir görev, Ajanların bağımsız olarak veya aşamalar hâlinde yürütebileceği çok sayıda parçaya ayrılabiliyorsa (ör. işi dosyalara, modüllere, hatalara veya inceleme açılarına göre dağıtıp sonuçları birleştirmek için) ya da kullanıcı bir iş akışı istiyorsa bu beceriyi kullanın. Tek bir görev devredilecekse bir alt Ajan kullanın. Eski iş akışı dosyaları için migrate-workflows bölümüne bakın.",
@@ -5109,13 +5465,9 @@
     "Subagent needs approval": "Alt aracı onay bekliyor",
     "Attached": "ek",
     "Agents Options": "Aracı seçenekleri",
-    "Add reaction": "Tepki ekle",
     "Close details": "Ayrıntıları kapat",
     "Resize details panel": "Ayrıntı panelini yeniden boyutlandır",
-    "Close search": "Aramayı kapat",
     "Load older": "Eski mesajları yükle",
-    "Searching messages…": "Mesajlarda aranıyor…",
-    "No matches on this page.": "Bu sayfada eşleşme yok.",
     "Search settings": "Ayarlarda ara",
     "Settings search results": "Ayar araması sonuçları",
     "Mention suggestions": "Bahsetme önerileri",
@@ -5143,7 +5495,6 @@
     "Skipped command": "Komut atlandı",
     "Open conversation": "Konuşmayı aç",
     "Hide from Sidebar": "Kenar çubuğundan gizle",
-    "Reply in thread": "İleti dizisinde yanıtla",
     "Filter feed": "Akışı filtrele",
     "Feeds": "Akışlar",
     "Environment URL": "Ortam URL’si",
@@ -5157,14 +5508,10 @@
     "Meshy API Key": "Meshy 3B üretimi için API anahtarı",
     "Reply in Thread": "İleti dizisinde yanıtla",
     "Needs you": "İşlem gerekli",
-    "Close search (Esc)": "Aramayı kapat (Esc)",
-    "Next (newer) match (Enter)": "Sonraki eşleşme (Enter)",
-    "Previous (older) match (Shift+Enter)": "Önceki eşleşme (Shift+Enter)",
     "Loading…": "Yükleniyor…",
     "Canceling": "İptal ediliyor",
     "Unread": "Okunmamış",
     "Waiting for approval to grant administrator access": "Yönetici erişimi vermek için onay bekleniyor",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Sessiz bilgilendirme olarak gönderildi (ajan etkinleştirilmeden sonraki turda iletilir)",
     "Conversation Telemetry": "Sohbet telemetrisi",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Bu sohbetin telemetrisini değiştirmeden önce Ayarlar'da telemetriyi açın.",
     "Add & apply": "Ekle ve uygula",
@@ -5239,7 +5586,6 @@
     "Always": "Her zaman",
     "Never": "Asla",
     "Needs relaunch": "Yeniden başlatma gerekiyor",
-    "Screen locked: agents can't use this Mac until you unlock it": "Ekran kilitli: kilidi açana kadar ajanlar bu Mac'i kullanamaz",
     "Approved Sites": "Onaylanan Siteler",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Ajanın ziyaret edebileceği veya okuyabileceği tüm web siteleri için tek liste. Hem Genel → İzinler hem de Tarayıcı bölümünden erişilebilir.",
     "Site Access": "Site Erişimi",
@@ -5474,32 +5820,12 @@
     "Browser tools are not available in this session.": "Bu oturumda tarayıcı araçları kullanılamıyor.",
     "Include Jetski default customizations": "Jetski varsayılan özelleştirmelerini dahil et",
     "Sync JJ worktrees to head": "JJ çalışma ağaçlarını HEAD ile eşitle",
-    "Search messages…": "Mesajlarda ara…",
-    "Search messages in this chat": "Bu sohbetteki mesajlarda ara",
-    "Hide matching messages list": "Eşleşen mesajlar listesini gizle",
-    "Show matching messages list": "Eşleşen mesajlar listesini göster",
     "No matches": "Eşleşme yok",
-    "Loading more results…": "Daha fazla sonuç yükleniyor…",
-    "Load more results": "Daha fazla sonuç yükle",
     "Searching older messages": "Eski mesajlarda aranıyor",
     "Loading messages": "Mesajlar yükleniyor",
     "Loading newer messages": "Yeni mesajlar yükleniyor",
-    "— older history available": "— daha eski geçmiş mevcut",
-    "Thread link copied": "Konu bağlantısı kopyalandı",
-    "Copy thread link": "Konu bağlantısını kopyala",
     "Link copied to clipboard": "Bağlantı panoya kopyalandı",
-    "Show link previews": "Bağlantı önizlemelerini göster",
-    "Hide link previews": "Bağlantı önizlemelerini gizle",
-    "Group chat · Thread": "Grup sohbeti · Konu",
-    "1 reply": "1 yanıt",
-    "Quoted message": "Alıntılanan mesaj",
-    "Thread reply": "Konu yanıtı",
-    "In thread": "Konu içinde",
-    "Open thread": "Konuyu aç",
-    "Remove your reaction": "Tepkinizi kaldırın",
     "Queued": "Sırada",
-    "Delivered to agent": "Ajana teslim edildi",
-    "Message delivery failed": "Mesaj teslim edilemedi",
     "Queued message deleted": "Sıradaki mesaj silindi",
     "Queued message loaded into editor": "Sıradaki mesaj düzenleyiciye yüklendi",
     "Removing the message from the queue…": "Mesaj sıradan kaldırılıyor…",
@@ -5507,7 +5833,6 @@
     "Sends after background work finishes.": "Arka plan çalışması bittikten sonra gönderilir.",
     "1 background task": "1 arka plan görevi",
     "Background task": "Arka plan görevi",
-    "Stop Task": "Görevi Durdur",
     "Couldn’t send. Try again.": "Gönderilemedi. Tekrar deneyin.",
     "Sending is currently disabled": "Gönderme şu anda devre dışı",
     "Remove attachments before sending": "Göndermeden önce ekleri kaldırın",
@@ -5684,13 +6009,8 @@
     "Set up remote automation in chat": "Sohbette uzak otomasyon kur",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Neyin ne zaman çalışması gerektiğini açıklayın — ajan gerekli takip sorularını soracak ve zamanlamayı sizin için yapılandıracaktır.",
     "Connect an account so the agent can run automations while you're offline.": "Siz çevrimdışıyken ajanın otomasyonları çalıştırabilmesi için bir hesap bağlayın.",
-    "Personal Agents": "Kişisel Ajanlar",
-    "Team Agents": "Ekip Ajanları",
     "New Personal Agent": "Yeni Kişisel Ajan",
     "New Team Agent": "Yeni Ekip Ajanı",
-    "New personal agent": "Yeni kişisel ajan",
-    "Personal Agents Options": "Kişisel Ajan Seçenekleri",
-    "Team Agents Options": "Ekip Ajanı Seçenekleri",
     "Environment paused": "Ortam duraklatıldı",
     "Provisioning": "Hazırlanıyor",
     "Updating": "Güncelleniyor",
@@ -5712,10 +6032,8 @@
     "Browser agents": "Tarayıcı ajanları",
     "Live browser": "Canlı tarayıcı",
     "Live preview unavailable": "Canlı önizleme kullanılamıyor",
-    "Connecting to the live preview…": "Canlı önizlemeye bağlanılıyor…",
     "You’re in control": "Kontrol sizde",
     "Take control": "Kontrolü devral",
-    "Focus this tile": "Bu kutucuğa odaklan",
     "The page shows here once the agent opens one.": "Ajan bir sayfa açtığında burada görünür.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "Tarayıcı yeniden başlatıldı. Açık sayfalar, bunlara yazılan metinler ve önceki oturumlar kayboldu.",
     "The browser session restarted; earlier tabs were closed.": "Tarayıcı oturumu yeniden başlatıldı; önceki sekmeler kapatıldı.",
@@ -5735,7 +6053,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "GitHub ile etkileşim kurma ve ajan ortamındaki kısıtlamalar nedeniyle komutlar başarısız olduğunda kullanıcıdan izin isteme yönergeleri.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Eklentileri yönetme ve oluşturma — tek bir birim olarak yüklenen, etkinleştirilen ve devre dışı bırakılan; beceriler, ajanlar, kurallar, MCP sunucuları ve kancalardan oluşan ad alanlı paketler. Kullanıcı bir eklentiyi etkinleştirmek, devre dışı bırakmak, yüklemek veya kaldırmak, yeni bir eklenti oluşturmak ya da yeni bir özelleştirmeyi tek başına bırakmak yerine bir eklenti halinde paketlemek istediğinde bu beceriyi kullanın. /plugin eğik çizgi komutuyla da tetiklenir. Temel özelleştirme sisteminin kendisi (keşif kökleri, yükleme önceliği veya eklenti dışında tek başına beceri, ajan, kural, kanca ya da MCP sunucusu oluşturma) için kullanmayın; bunlar için özelleştirme kılavuzu becerisine bakın.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "YALNIZCA görev tanımında izleyici olduğu belirtilen yerel sürü çalışanı içindir. Bir zamanlayıcıyla tüm sürünün duraksayıp duraksamadığını kontrol eder ve sorunu çözebilecek üyeyi göreve çağırır. Koordinatörler ve diğer çalışanlar: bunu yüklemeyin.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "YALNIZCA görev tanımında anlatıcı olduğu belirtilen yerel sürü çalışanı içindir. Panoyu izler ve kullanıcının Genel Bakış (view.json) görünümünün arkasındaki bilgileri güncel tutar. Koordinatörler ve diğer çalışanlar: bunu yüklemeyin.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "YALNIZCA etkin bir /swarm oturumunun koordinatörü içindir. Sürü arayüzündeki Genel Bakış'ın sürünün hedefini, çalışma gruplarını ve ekran görüntüsü zaman çizelgesini gösterebilmesi için koordinatörün yazdığı bilgileri kapsar; ilk çalışanlara görev verip eklemeden önce yükleyin. /swarm dışında yüklemeyin.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Geçerli görevle ilgili arayüz eklenti panellerini keşfeder ve bunları yan bölmede açmak (açıp kapatmak) için sohbette tek tıklamalık bir kısayol düğmesi gösterir. Çalışan bir arayüz eklentisinin paneli kullanıcının yaptığı işe yardımcı olacaksa veya kullanıcı yeni bir arayüz eklenti panelini etkinleştirdikten hemen sonra açma kısayolu yararlı olacaksa kullanın.",
     "Model Selection": "Model Seçimi",
@@ -5805,25 +6122,10 @@
     "Close split view": "Bölünmüş görünümü kapat",
     "Forked conversation ready": "Dallandırılan konuşma hazır",
     "The server returned no conversation to fork into.": "Sunucu dallandırılacak bir konuşma döndürmedi.",
-    "Bookmark thread": "Konuyu yer imlerine ekle",
-    "Remove bookmark": "Yer imini kaldır",
-    "Start a new thread…": "Yeni bir konu başlat…",
-    "Create new instead": "Bunun yerine yeni oluştur",
-    "Create new thread instead": "Bunun yerine yeni konu oluştur",
-    "Copy text": "Metni kopyala",
-    "Copy message link": "Mesaj bağlantısını kopyala",
-    "Quote in reply": "Yanıtta alıntıla",
     "Sending…": "Gönderiliyor…",
     "Sending message": "Mesaj gönderiliyor",
     "Waiting for agent": "Ajan bekleniyor",
-    "Hide details": "Ayrıntıları gizle",
-    "Latest status": "Son durum",
-    "Attachment removed": "Ek kaldırıldı",
-    "Download failed · Retry": "İndirme başarısız · Yeniden dene",
     "Retry loading": "Yeniden yükle",
-    "Retry downloading": "Yeniden indir",
-    "Fold linked items": "Bağlı öğeleri daralt",
-    "Show fewer linked artifacts": "Daha az bağlı çıktı göster",
     "attach image": "görsel ekle",
     "Write a message": "Bir mesaj yazın",
     "From settings": "Ayarlardan",
@@ -5877,7 +6179,126 @@
     "Choose which agents to show in your sidebar.": "Kenar çubuğunuzda hangi ajanların gösterileceğini seçin.",
     "your Google AI Studio key": "Google AI Studio anahtarınızı",
     "Changes take effect after relaunching Antigravity.": "Değişiklikler Antigravity yeniden başlatıldıktan sonra geçerli olur.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Ajanın tarayıcıda ziyaret edebileceği veya doğrudan okuyabileceği web sitelerine izin verin, sorulmasını isteyin veya bunları engelleyin (Genel → İzinler ile aynı liste). Tarayıcı alt ajanı için Google Chrome gerekir."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Ajanın tarayıcıda ziyaret edebileceği veya doğrudan okuyabileceği web sitelerine izin verin, sorulmasını isteyin veya bunları engelleyin (Genel → İzinler ile aynı liste). Tarayıcı alt ajanı için Google Chrome gerekir.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Zamanlanmış arka plan otomasyonlarını tasarlamak, oluşturmak, doğrulamak ve sorunlarını gidermek için etkileşimli rehber. Kullanıcı otomatik veya yinelenen, zamanlanmış bir görev oluşturmak istediğinde (ör. “her sabah e-postalarımı özetle”, “her pazartesi bana yapılacaklar listesi gönder”) ya da mevcut bir zamanlanmış otomasyonun neden çalışmadığını veya teslim edilemediğini teşhis etmek istediğinde bu beceriyi kullanın. /automation eğik çizgi komutuyla da başlatılır.",
+    "The remote server is out of date. Reconnect to restart and update it.": "Uzak sunucu güncel değil. Yeniden başlatıp güncellemek için yeniden bağlanın.",
+    "Resolve / Return to Inbox": "İşlendi olarak işaretle / Gelen kutusuna geri taşı",
+    "Rewind to before": "Şu noktadan öncesine geri sar",
+    "Rewind": "Geri sar",
+    "Scroll to Top": "En üste kaydır",
+    "Insert emoji": "Emoji ekle",
+    "Pick an emoji": "Bir emoji seçin",
+    "Failed to reorder queued messages": "Kuyruktaki mesajlar yeniden sıralanamadı",
+    "Pending message cancelled": "Bekleyen mesaj iptal edildi",
+    "Queued messages updated before reorder completed": "Yeniden sıralama tamamlanmadan önce kuyruktaki mesajlar güncellendi",
+    "Side question message": "Yan soru mesajı",
+    "Ask a side question": "Yan soru sor",
+    "Message subagent": "Alt ajana mesaj yazın",
+    "Message subagent, @ to mention, / for actions": "Alt ajana mesaj yazın; bahsetmek için @, işlemler için / kullanın",
+    "Image and media attachments are not supported with /btw in remote conversations": "Uzak konuşmalarda /btw ile görsel ve medya ekleri desteklenmez",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Mesajlar artık hemen gönderiliyor. Ayarlardan yapılandırabilirsiniz. Kuyruğa almak yerine ajandan mevcut görevden sonra bir işlem yapmasını isteyebilirsiniz.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "Oturumunuzun süresi doldu. Sesli dikteyi kullanmak için yeniden oturum açın.",
+    "Daily voice dictation limit reached. Try again later.": "Günlük sesli dikte sınırına ulaşıldı. Daha sonra tekrar deneyin.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "Sesli dikte geçici olarak meşgul veya başka bir oturum etkin. Diğer dikte oturumlarını kapatın ya da biraz sonra tekrar deneyin.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "Sesli dikte şu anda kullanılamıyor. İzinlerinizi kontrol edin veya daha sonra tekrar deneyin.",
+    "Voice dictation timed out. Please try again.": "Sesli dikte zaman aşımına uğradı. Lütfen tekrar deneyin.",
+    "Voice dictation lost connection. Check your network and try again.": "Sesli dikte bağlantısı kesildi. Ağınızı kontrol edip tekrar deneyin.",
+    "Audio transcription session timed out during rollover": "Ses dökümü oturumu devir sırasında zaman aşımına uğradı",
+    "Audio transcription stream backpressured": "Ses dökümü akışında geri basınç oluştu",
+    "Audio transcription connection timed out before session was ready": "Ses dökümü bağlantısı oturum hazır olmadan zaman aşımına uğradı",
+    "Audio transcription timed out before session was ready": "Ses dökümü oturum hazır olmadan zaman aşımına uğradı",
+    "Host microphone capture failed": "Ana makine mikrofon yakalaması başarısız oldu",
+    "Opening page": "Sayfa açılıyor",
+    "Pressing Space": "Boşluk tuşuna basılıyor",
+    "Pressing key": "Tuşa basılıyor",
+    "Scrolling up": "Yukarı kaydırılıyor",
+    "Scrolling down": "Aşağı kaydırılıyor",
+    "Scrolling left": "Sola kaydırılıyor",
+    "Scrolling right": "Sağa kaydırılıyor",
+    "Selecting option": "Seçenek belirleniyor",
+    "Browser is disabled by administrator": "Tarayıcı yönetici tarafından devre dışı bırakıldı",
+    "Local Chrome": "Yerel Chrome",
+    "Workspace Browser": "Çalışma Alanı Tarayıcısı",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Herhangi bir web uygulamasını veya geliştirme sunucusunu ajanla paylaşılan yalıtılmış bir tarayıcı sekmesinde açın.",
+    "Shared control": "Paylaşımlı kontrol",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Oturumlarınız, güvenlik anahtarınız ve Bölünmüş Görünüm ile kendi Chrome'unuzdaki sekmeleri açıp kontrol edin.",
+    "Your Chrome tabs": "Chrome sekmeleriniz",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Burada bir sekme açmak için yukarıya bir URL girin, bu penceredeki açık bir sekmeyi bağlayın veya Bölünmüş Görünüm ile yan yana yerleştirin.",
+    "Watch live": "Canlı izle",
+    "Open the Swarm UI": "Swarm arayüzünü aç",
+    "Browser is working": "Tarayıcı çalışıyor",
+    "No active browser session": "Etkin tarayıcı oturumu yok",
+    "We couldn't load your available plans. Please try again.": "Kullanılabilir planlarınız yüklenemedi. Lütfen tekrar deneyin.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "Eklentiler kuruluşunuz tarafından devre dışı bırakıldı. Yerleşik eklentiler etkin kalmaya devam eder.",
+    "Hosted remote agents are disabled by your organization administrator.": "Barındırılan uzak ajanlar kuruluş yöneticiniz tarafından devre dışı bırakıldı.",
+    "This service is disabled by your organization administrator.": "Bu hizmet kuruluş yöneticiniz tarafından devre dışı bırakıldı.",
+    "Unable to verify organization policy": "Kuruluş politikası doğrulanamıyor",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "Kuruluş politikanız doğrulanamadığı için barındırılan uzak ajanlar geçici olarak kullanılamıyor. Lütfen tekrar deneyin.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "Kuruluş politikanız tarafından etkinleştirilmiş model yok. Modellere izin verilmesi için yöneticinizle iletişime geçin.",
+    "Too many environments created recently": "Yakın zamanda çok fazla ortam oluşturuldu",
+    "Remote skill storage limit reached.": "Uzak beceri depolama sınırına ulaşıldı.",
+    "Signed in to Gemini Enterprise": "Gemini Enterprise oturumu açıldı",
+    "Signed in with Google": "Google ile oturum açıldı",
+    "You can close this tab and return to your IDE.": "Bu sekmeyi kapatıp IDE'nize dönebilirsiniz.",
+    "Web (desktop, remote agents, enterprise)": "Web (masaüstü, uzak ajanlar, kurumsal)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Web (masaüstü, uzak ajanlar, kurumsal, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Web (mobil, uzak ajanlar, kurumsal)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Web (mobil, uzak ajanlar, kurumsal, PWA)",
+    "Extension (remote agents)": "Uzantı (uzak ajanlar)",
+    "Extension (remote agents, enterprise)": "Uzantı (uzak ajanlar, kurumsal)",
+    "Extension (Cider, remote agents)": "Uzantı (Cider, uzak ajanlar)",
+    "Banked resets vault": "Birikmiş sıfırlama kasası",
+    "available": "kullanılabilir",
+    "no banked resets": "birikmiş sıfırlama yok",
+    "Gemini 5-hour limit": "Gemini 5 saatlik sınırı",
+    "Gemini weekly limit": "Gemini haftalık sınırı",
+    "Gemini daily limit": "Gemini günlük sınırı",
+    "Gemini 5-hour and weekly limits": "Gemini 5 saatlik ve haftalık sınırları",
+    "Manage workspace agent settings and permissions.": "Çalışma alanı ajanı ayarlarını ve izinlerini yönetin.",
+    "Manage project agent settings and permissions.": "Proje ajanı ayarlarını ve izinlerini yönetin.",
+    "Manage workspace settings.": "Çalışma alanı ayarlarını yönetin.",
+    "Manage project settings.": "Proje ayarlarını yönetin.",
+    "Code search is only available for local workspaces.": "Kod arama yalnızca yerel çalışma alanlarında kullanılabilir.",
+    "Breadcrumb": "Gezinme yolu",
+    "Conversation Link": "Konuşma Bağlantısı",
+    "Link copied": "Bağlantı kopyalandı",
+    "Shared team agent": "Paylaşılan ekip ajanı",
+    "ABFS Workspace (Beta)": "ABFS Çalışma Alanı (Beta)",
+    "Work in an ABFS workspace.": "Bir ABFS çalışma alanında çalışın.",
+    "Select ABFS Workspace (Beta)": "ABFS Çalışma Alanı Seç (Beta)",
+    "Create ABFS Workspace (Beta)": "ABFS Çalışma Alanı Oluştur (Beta)",
+    "Opens the New Conversation screen for this workspace": "Bu çalışma alanı için Yeni Konuşma ekranını açar",
+    "Opens the New Conversation screen for this project": "Bu proje için Yeni Konuşma ekranını açar",
+    "Expand Plugins": "Eklentileri Genişlet",
+    "Collapse Plugins": "Eklentileri Daralt",
+    "Accept an invitation to add the project to your sidebar.": "Projeyi kenar çubuğunuza eklemek için daveti kabul edin.",
+    "Close project invitations popover": "Proje davetleri açılır penceresini kapat",
+    "Admin": "Yönetici",
+    "Member": "Üye",
+    "Declining…": "Reddediliyor…",
+    "Joining…": "Katılınıyor…",
+    "1 invite": "1 davet",
+    "1 project invitation": "1 proje daveti",
+    "Workspace archived": "Çalışma alanı arşivlendi",
+    "Project archived": "Proje arşivlendi",
+    "Failed to archive project": "Proje arşivlenemedi",
+    "Unmute Tab": "Sekmenin Sesini Aç",
+    "Mute Tab": "Sekmeyi Sessize Al",
+    "Unmute tab": "Sekmenin sesini aç",
+    "Mute tab": "Sekmeyi sessize al",
+    "Choose model": "Model seç",
+    "About thinking effort": "Düşünme düzeyi hakkında",
+    "Out of quota": "Kota doldu",
+    "Mode": "Mod",
+    "Added customizations are available on your next message": "Eklenen özelleştirmeler bir sonraki mesajınızda kullanılabilir",
+    "Available on your next message": "Bir sonraki mesajınızda kullanılabilir",
+    "Installed plugins sync across your desktop and remote sessions.": "Yüklü eklentiler masaüstü ve uzak oturumlarınız arasında senkronize edilir.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "Eklenen eklentiler bir sonraki mesajınızda kullanılabilir ve masaüstü ile uzak oturumlarınız arasında senkronize edilir.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "Eklenen eklentiler yeni konuşmalarda kullanılabilir ve masaüstü ile uzak oturumlarınız arasında senkronize edilir.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Bir uygulamada bir kez oturum açtığınızda ajanınız onu her cihazda kullanabilir. Yeni bağlanan uygulamalar bir sonraki mesajınızda kullanılabilir. Kullandığı hesabı görmek veya bağlantısını kesmek için uygulamayı açın.",
+    "Sign in with OAuth": "OAuth ile oturum aç",
+    "Connecting...": "Bağlanıyor…",
+    "Server did not return a valid authorization URL.": "Sunucu geçerli bir yetkilendirme URL'si döndürmedi."
   },
   "inlineMessages": [
     {
@@ -6017,118 +6438,6 @@
         {
           "selector": "span.text-link",
           "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Bu proje bir otomasyon için oluşturuldu. Bu projede çalışırken şunlar da dahil: {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Bu proje bir otomasyon için oluşturuldu. Bu görüşmelerde çalışırken şunlar da dahil: {1}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Bu proje bir otomasyon için oluşturuldu. Bu görüşmelerde çalışırken şunlar da dahil: {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Bu proje {1} otomasyonu için oluşturuldu. Bu projede çalışırken şunlar da dahil: {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Bu proje {1} otomasyonu için oluşturuldu. Bu projede çalışırken şunlar da dahil: {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Bu proje {1} otomasyonu için oluşturuldu. Bu görüşmelerde çalışırken şunlar da dahil: {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Bu proje {1} otomasyonu için oluşturuldu. Bu görüşmelerde çalışırken şunlar da dahil: {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
         }
       ]
     },
@@ -6432,6 +6741,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Öncelikle yerel geliştirme sunucularını önizlemek için tasarlanmıştır (ör. {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Pek çok harici web sitesi (Google Arama, GitHub veya Vikipedi gibi), {1} veya {2} aracılığıyla iframe yerleştirmeyi kısıtlar. Bir sayfa yüklenemezse URL çubuğundaki {3} simgesini kullanın.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Davet eden: @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "{1} öğesini silmek istediğinizden emin misiniz? Bu işlem onu MCP yapılandırmanızdan kaldırır.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "{1} öğesini silmek istediğinizden emin misiniz? Bu işlem sunucuyu eklentilerinizden siler ve oturumunuzu kapatır.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

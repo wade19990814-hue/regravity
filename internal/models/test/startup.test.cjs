@@ -507,9 +507,9 @@ test('saved non-default Google profile falls back safely to desktop without cons
 
 
 test('local Google identity requires valid native authorization and a current email', async t => {
-  let user = {}, auth = {}, requests = [];
+  let user = {}, auth = {}, requests = [], baseUrl = 'https://127.0.0.1:12345';
   const env = setup(t, {
-    languageServer:{getLsPort:() => 12345, getLsBaseUrl:() => 'https://127.0.0.1:12345', getLsCsrfToken:() => 'test'},
+    languageServer:{getLsPort:() => 12345, getLsBaseUrl:() => baseUrl, getLsCsrfToken:() => 'test'},
     fetch:async url => {
       const method = url.split('/').at(-1);
       requests.push(method);
@@ -539,6 +539,10 @@ test('local Google identity requires valid native authorization and a current em
   assert.equal(actual.googleIdentityState, 'signed-in');
   assert.deepEqual(actual.googleIdentity, user.userStatus);
   assert.deepEqual(requests.slice(-2), ['GetAuthStatus','GetUserStatus']);
+  baseUrl = 'http://127.0.0.1:12345';
+  const overHttp = await identity();
+  assert.equal(overHttp.googleIdentityState, 'signed-in');
+  assert.deepEqual(overHttp.googleIdentity, user.userStatus);
 });
 
 

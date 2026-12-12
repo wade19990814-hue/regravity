@@ -214,7 +214,6 @@
     "Reset settings to default": "Восстановить настройки по умолчанию",
     "Keep computer awake": "Не переводить компьютер в спящий режим",
     "Welcome to Antigravity": "Добро пожаловать в Antigravity",
-    "Get Started": "Начать",
     "Set up your workspace": "Настройте свою рабочую область",
     "Network access": "Доступ к сети",
     "Verification code": "Код подтверждения",
@@ -689,7 +688,6 @@
     "Loading MCP servers...": "Загрузка серверов MCP...",
     "Search for MCP servers to add to your configuration": "Найдите серверы MCP, чтобы добавить их в свою конфигурацию.",
     "Delete MCP Server": "Удалить MCP-сервер",
-    "? This will remove it from your MCP configuration.": "? Это удалит его из вашей конфигурации MCP.",
     "Deleting...": "Удаление...",
     "Delete Skill": "Удалить навык",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Этот навык из каталога плагинов, поэтому вы сможете добавить его снова, когда он понадобится.",
@@ -870,7 +868,6 @@
     "Play": "Воспроизвести",
     "Remove audio": "Удалить аудио",
     "Undo": "Отменить",
-    "Commented on:": "Комментарии к:",
     "Accepted": "Принято",
     "Rejected": "Отклонено",
     "all changes to the below files": "все изменения в файлах ниже",
@@ -1574,7 +1571,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Истекло время ожидания названия файла на Google Диске. Ссылка осталась как есть.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "Не удалось получить название файла на Google Диске. Ссылка осталась как есть.",
     "Failed to stop agent": "Не удалось остановить агента",
-    "Needs Attention": "Требует внимания",
     "This subagent was killed and can no longer be messaged.": "Работа этого субагента принудительно завершена. Ему больше нельзя отправлять сообщения.",
     "Cannot send message to subagent.": "Невозможно отправить сообщение субагенту.",
     "This chat is archived.": "Этот диалог перенесён в архив.",
@@ -1659,25 +1655,18 @@
     "Copy File Name": "Копировать имя файла",
     "Open Preview": "Открыть предварительный просмотр",
     "Artifacts": "Артефакты",
-    "Cancel All Tasks": "Отменить все задачи",
     "Background Tasks": "Фоновые задачи",
     "No background tasks": "Нет фоновых задач",
     "Cancel Task": "Отменить задачу",
-    "What counts as a document": "Что считается документом",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Такие артефакты, как документы Google, PDF-файлы, документы Office (Word, Excel, PowerPoint) и т. д. Все остальное, что создает агент, находится в разделе «Артефакты».",
     "Documents": "Документы",
     "Loading Notebook View...": "Загрузка режима «Блокнот»...",
     "No file changes": "Изменений в файлах нет",
     "Killed": "Принудительно остановлен",
     "Working...": "Работаю...",
     "subagent": "субагент",
-    "Collapse subagents": "Свернуть список субагентов",
-    "Expand subagents": "Развернуть список субагентов",
-    "Stop subagent": "Остановить субагента",
     "Needs attention": "Требует внимания",
     "Approve": "Одобрить",
     "Blocked, needs input": "Заблокировано, требуется ввод данных",
-    "Stop All Subagents": "Остановить все субагенты",
     "Subagents": "Субагенты",
     "No subagents": "Нет субагентов",
     "No active terminals": "Нет активных терминалов",
@@ -2462,8 +2451,6 @@
     "Every hour": "Каждый час",
     "Every week": "Каждую неделю",
     "Every weekday": "По будням",
-    "On a schedule": "По расписанию",
-    "When something happens": "Когда что-то произойдет",
     "What should the agent do on each run?": "Что агент должен делать при каждом запуске?",
     "What should it do?": "Что он должен сделать?",
     "How often": "Как часто",
@@ -2504,7 +2491,6 @@
     "Choose where links open by default when clicked.": "Выберите, где ссылки открываются по умолчанию.",
     "Search branches": "Искать ветки",
     "Search connectors": "Искать коннекторы",
-    "Search filters…": "Искать фильтры…",
     "Search triggers…": "Искать триггеры…",
     "Search Google Drive": "Искать в Google Drive",
     "Remote": "Удаленно",
@@ -2857,8 +2843,6 @@
     "Hello.": "Здравствуйте.",
     "Welcome back.": "С возвращением.",
     "Good to see you.": "Рад вас видеть.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Игнорировать события, вызванные владельцем автоматизации, чтобы избежать циклического самозапуска.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Игнорировать события автоматических проверок и учетных записей роботов (groupagent-*).",
     "Account connection was not completed.": "Подключение аккаунта не завершено.",
     "Add files": "Добавить файлы",
     "Address bar suggestions": "Подсказки адресной строки",
@@ -2911,7 +2895,6 @@
     "Open on another device": "Открыть на другом устройстве",
     "Open on phone": "Открыть на телефоне",
     "Paste authorization code": "Вставьте код авторизации",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Приостановить агента с сохранением текущего состояния и потоков. Возобновите, чтобы продолжить.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Продолжите этот удалённый диалог на телефоне или в любом браузере. Отсканируйте QR-код или откройте ссылку ниже.",
     "Pin / Unpin Conversation": "Закрепить / открепить диалог",
     "Plan upgrade required": "Требуется перейти на более высокий тариф",
@@ -2949,9 +2932,7 @@
     "Toggle Word Wrap": "Включить или выключить перенос строк",
     "Untrusted sidecar": "Недоверенный вспомогательный компонент",
     "View MCP servers": "Просмотреть серверы MCP",
-    "When it runs": "Когда запускается",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "Скрипт bash, выполняемый в облачной среде после клонирования репозиториев (также можно настроить интерактивно в чате командой /env-setup).",
-    "Add filter": "Добавить фильтр",
     "Add trigger": "Добавить триггер",
     "Agent ID:": "ID агента:",
     "Agent said": "Агент сообщил",
@@ -3044,7 +3025,6 @@
     "Middle Click": "Нажатие средней кнопки мыши",
     "Moved Mouse in Browser": "Указатель мыши перемещён в браузере",
     "Moving Mouse in Browser": "Перемещение указателя мыши в браузере",
-    "No agent is working right now.": "Сейчас ни один агент не работает.",
     "No artifacts generated": "Артефакты не созданы",
     "No commits yet": "Пока нет коммитов",
     "No connectors available in this project": "В этом проекте нет доступных коннекторов",
@@ -3099,7 +3079,6 @@
     "Resized Browser window": "Размер окна браузера изменён",
     "Resizing Browser window": "Изменение размера окна браузера",
     "Resume environment": "Возобновить работу среды",
-    "Resume this agent where it paused": "Продолжить работу агента с места остановки",
     "Resuming environment…": "Возобновление работы среды…",
     "Retrieved Browser Pages": "Страницы браузера получены",
     "Retrieved Console Logs from Browser": "Журналы консоли браузера получены",
@@ -3108,7 +3087,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Запускайте запросы по расписанию, например чтобы утром получать сводку изменений за вчера. Сведения о запусках появятся здесь.",
     "Running processes are killed. This cannot be undone.": "Выполняющиеся процессы будут принудительно завершены. Это действие нельзя отменить.",
     "Runs in a cloud environment": "Выполняется в облачной среде",
-    "Schedule type": "Тип расписания",
     "Scroll turns down": "Прокрутить диалог вниз по ходам",
     "Scroll turns up": "Прокрутить диалог вверх по ходам",
     "Scrollable table": "Прокручиваемая таблица",
@@ -3143,7 +3121,6 @@
     "SSH config:": "Конфигурация SSH:",
     "Starting preview…": "Запуск предварительного просмотра…",
     "Still running": "Всё ещё выполняется",
-    "Stop all agents": "Остановить всех агентов",
     "Stop Side Question": "Остановить ответ на дополнительный вопрос",
     "Stream and control": "Трансляция и управление",
     "Submit code": "Отправить код",
@@ -3215,7 +3192,6 @@
     "Artifact not found": "Артефакт не найден",
     "Ask anything, @ to mention": "Задайте вопрос. Используйте @ для упоминаний.",
     "Audio clip": "Аудиофрагмент",
-    "Back to all agents": "Назад ко всем агентам",
     "Back to chat": "Назад к чату",
     "Back to reference": "Назад к справочному материалу",
     "This file type is not currently supported in remote mode": "Этот тип файла пока не поддерживается в удалённом режиме",
@@ -3528,7 +3504,6 @@
     "Couldn't load older messages, retry": "Не удалось загрузить более ранние сообщения. Повторить",
     "Couldn't load older messages · Retry": "Не удалось загрузить более ранние сообщения · Повторить",
     "settings.": "настройках.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Интерактивное руководство по проектированию и созданию фоновой автоматизации по расписанию. Используйте этот навык, если пользователь хочет автоматизировать задачу или настроить её регулярное выполнение по расписанию, например «каждое утро составляй сводку моих писем» или «каждый понедельник присылай мне список дел». Навык также запускается командой /automation.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Как отображать интерактивные HTML-виджеты прямо в чате или в виде отдельных артефактов. Используйте этот навык, чтобы показать пользователю диаграммы, визуализации данных, интерактивные элементы управления, пошаговые обучающие материалы и другие наглядные материалы, выходящие за рамки обычного текста и Markdown.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "Создание, упаковка и отладка приложений MCP для Antigravity. Это инструменты сервера MCP, результаты которых отображаются в виде интерактивного интерфейса в диалоге, на боковой панели или на целой странице, открываемой из боковой панели навигации. Используйте этот навык, чтобы добавить интерфейс к инструменту MCP, создать приложение или настроить его оформление, упаковать его как плагин либо устранить проблемы с отображением или работой.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "Как написать и запустить динамический скрипт рабочего процесса с помощью инструмента `run_workflow`. Этот скрипт Python координирует работу многих агентов с помощью `agent`, `parallel`, `pipeline` и `phase`. Используйте его, когда задачу можно разделить на множество независимых частей или этапов работы агентов (например, распределить работу по файлам, модулям, ошибкам или направлениям проверки, а затем объединить результаты), либо когда пользователь просит создать рабочий процесс. Для одной делегируемой задачи используйте субагента. Для файлов рабочих процессов старого формата см. migrate-workflows.",
@@ -3682,13 +3657,9 @@
     "Subagent needs approval": "Субагенту нужно одобрение",
     "Attached": "влож.",
     "Agents Options": "Параметры агентов",
-    "Add reaction": "Добавить реакцию",
     "Close details": "Закрыть подробности",
     "Resize details panel": "Изменить размер панели подробностей",
-    "Close search": "Закрыть поиск",
     "Load older": "Загрузить более ранние сообщения",
-    "Searching messages…": "Поиск по сообщениям…",
-    "No matches on this page.": "На этой странице нет совпадений.",
     "Search settings": "Поиск по настройкам",
     "Settings search results": "Результаты поиска по настройкам",
     "Mention suggestions": "Варианты упоминаний",
@@ -3716,7 +3687,6 @@
     "Skipped command": "Команда пропущена",
     "Open conversation": "Открыть беседу",
     "Hide from Sidebar": "Скрыть с боковой панели",
-    "Reply in thread": "Ответить в ветке",
     "Filter feed": "Фильтровать ленту",
     "Feeds": "Ленты",
     "Environment URL": "URL среды",
@@ -3730,14 +3700,10 @@
     "Meshy API Key": "Ключ API Meshy для генерации 3D",
     "Reply in Thread": "Ответить в ветке",
     "Needs you": "Требуется действие",
-    "Close search (Esc)": "Закрыть поиск (Esc)",
-    "Next (newer) match (Enter)": "Следующее совпадение (Enter)",
-    "Previous (older) match (Shift+Enter)": "Предыдущее совпадение (Shift+Enter)",
     "Loading…": "Загрузка…",
     "Canceling": "Отмена…",
     "Unread": "Непрочитано",
     "Waiting for approval to grant administrator access": "Ожидается подтверждение на предоставление прав администратора",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Отправлено для сведения без уведомления (будет доставлено на следующем ходе без запуска агента)",
     "Conversation Telemetry": "Телеметрия беседы",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Включите телеметрию в настройках, прежде чем менять её для этой беседы.",
     "Add & apply": "Добавить и применить",
@@ -3812,7 +3778,6 @@
     "Always": "Всегда",
     "Never": "Никогда",
     "Needs relaunch": "Требуется перезапуск",
-    "Screen locked: agents can't use this Mac until you unlock it": "Экран заблокирован: агенты не смогут использовать этот Mac, пока вы его не разблокируете",
     "Approved Sites": "Одобренные сайты",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Единый список всех веб-сайтов, которые агент может посещать или читать. Доступен в разделах «Общие → Разрешения» и «Браузер».",
     "Site Access": "Доступ к сайтам",
@@ -4047,32 +4012,12 @@
     "Browser tools are not available in this session.": "Инструменты браузера недоступны в этой сессии.",
     "Include Jetski default customizations": "Включить настройки Jetski по умолчанию",
     "Sync JJ worktrees to head": "Синхронизировать рабочие деревья JJ с HEAD",
-    "Search messages…": "Поиск сообщений…",
-    "Search messages in this chat": "Поиск сообщений в этом чате",
-    "Hide matching messages list": "Скрыть список найденных сообщений",
-    "Show matching messages list": "Показать список найденных сообщений",
     "No matches": "Нет совпадений",
-    "Loading more results…": "Загрузка дополнительных результатов…",
-    "Load more results": "Загрузить ещё результаты",
     "Searching older messages": "Поиск более старых сообщений",
     "Loading messages": "Загрузка сообщений",
     "Loading newer messages": "Загрузка более новых сообщений",
-    "— older history available": "— доступна более ранняя история",
-    "Thread link copied": "Ссылка на ветку скопирована",
-    "Copy thread link": "Копировать ссылку на ветку",
     "Link copied to clipboard": "Ссылка скопирована в буфер обмена",
-    "Show link previews": "Показывать предпросмотр ссылок",
-    "Hide link previews": "Скрывать предпросмотр ссылок",
-    "Group chat · Thread": "Групповой чат · Ветка",
-    "1 reply": "1 ответ",
-    "Quoted message": "Цитируемое сообщение",
-    "Thread reply": "Ответ в ветке",
-    "In thread": "В ветке",
-    "Open thread": "Открыть ветку",
-    "Remove your reaction": "Удалить вашу реакцию",
     "Queued": "В очереди",
-    "Delivered to agent": "Доставлено агенту",
-    "Message delivery failed": "Не удалось доставить сообщение",
     "Queued message deleted": "Сообщение из очереди удалено",
     "Queued message loaded into editor": "Сообщение из очереди загружено в редактор",
     "Removing the message from the queue…": "Удаление сообщения из очереди…",
@@ -4080,7 +4025,6 @@
     "Sends after background work finishes.": "Будет отправлено после завершения фоновой работы.",
     "1 background task": "1 фоновая задача",
     "Background task": "Фоновая задача",
-    "Stop Task": "Остановить задачу",
     "Couldn’t send. Try again.": "Не удалось отправить. Повторите попытку.",
     "Sending is currently disabled": "Отправка сейчас отключена",
     "Remove attachments before sending": "Удалите вложения перед отправкой",
@@ -4257,13 +4201,8 @@
     "Set up remote automation in chat": "Настроить удалённую автоматизацию в чате",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Опишите, что и когда должно запускаться — агент задаст уточняющие вопросы и настроит расписание за вас.",
     "Connect an account so the agent can run automations while you're offline.": "Подключите аккаунт, чтобы агент мог запускать автоматизации, пока вы не в сети.",
-    "Personal Agents": "Личные агенты",
-    "Team Agents": "Командные агенты",
     "New Personal Agent": "Новый личный агент",
     "New Team Agent": "Новый командный агент",
-    "New personal agent": "Новый личный агент",
-    "Personal Agents Options": "Параметры личных агентов",
-    "Team Agents Options": "Параметры командных агентов",
     "Environment paused": "Среда приостановлена",
     "Provisioning": "Подготовка среды",
     "Updating": "Обновление",
@@ -4285,10 +4224,8 @@
     "Browser agents": "Агенты браузера",
     "Live browser": "Интерактивный браузер",
     "Live preview unavailable": "Предпросмотр в реальном времени недоступен",
-    "Connecting to the live preview…": "Подключение к предпросмотру в реальном времени…",
     "You’re in control": "Управление у вас",
     "Take control": "Взять управление",
-    "Focus this tile": "Сфокусироваться на этой плитке",
     "The page shows here once the agent opens one.": "Страница появится здесь, как только агент откроет её.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "Браузер был перезапущен. Ранее открытые страницы, введённый на них текст и сессии входа не сохранились.",
     "The browser session restarted; earlier tabs were closed.": "Сессия браузера перезапущена; прежние вкладки закрыты.",
@@ -4308,7 +4245,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "Рекомендации по работе с GitHub и запросу разрешений у пользователя, когда команды завершаются ошибкой из-за ограничений среды агента.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Управление и создание плагинов — наборов навыков, агентов, правил, серверов MCP и хуков в общем пространстве имён, которые устанавливаются, включаются и отключаются целиком. Используйте этот навык, когда пользователь хочет включить, отключить, установить, удалить или создать плагин, либо упаковать новое расширение в плагин. Также вызывается слэш-командой /plugin. Не используйте для самой системы расширений — корневых каталогов поиска, приоритета загрузки или создания отдельных навыков, агентов, правил, хуков и серверов MCP вне плагина; для этого обратитесь к навыку руководства по настройке.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "ТОЛЬКО для исполнителя native-swarm, в задании которого указана роль монитора. По таймеру проверяет, не остановился ли весь рой, и обращается к участнику, который может разблокировать работу. Координаторам и другим исполнителям: не загружать.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "ТОЛЬКО для исполнителя native-swarm, в задании которого указана роль комментатора. Следит за доской и поддерживает актуальность данных для обзора пользователя (view.json). Координаторам и другим исполнителям: не загружать.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "ТОЛЬКО для координатора активной сессии /swarm. Описывает, что координатор записывает для отображения цели роя, групп задач и ленты снимков экрана в обзоре интерфейса Swarm; загрузите перед постановкой задач и добавлением первых исполнителей. Вне /swarm не загружать.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Поиск панелей UI-плагинов, подходящих для текущей задачи, и отображение в чате кнопки быстрого открытия (переключения) в боковой панели. Используйте, когда панель запущенного UI-плагина полезна для текущей работы пользователя, или сразу после включения новой панели UI-плагина, чтобы предложить удобный быстрый доступ.",
     "Model Selection": "Выбор модели",
@@ -4378,25 +4314,10 @@
     "Close split view": "Закрыть разделённый вид",
     "Forked conversation ready": "Разветвлённый диалог готов",
     "The server returned no conversation to fork into.": "Сервер не вернул диалог для разветвления.",
-    "Bookmark thread": "Добавить ветку в закладки",
-    "Remove bookmark": "Удалить закладку",
-    "Start a new thread…": "Начать новую ветку…",
-    "Create new instead": "Создать новый вместо этого",
-    "Create new thread instead": "Создать новую ветку вместо этого",
-    "Copy text": "Копировать текст",
-    "Copy message link": "Копировать ссылку на сообщение",
-    "Quote in reply": "Цитировать в ответе",
     "Sending…": "Отправка…",
     "Sending message": "Отправка сообщения",
     "Waiting for agent": "Ожидание агента",
-    "Hide details": "Скрыть подробности",
-    "Latest status": "Последний статус",
-    "Attachment removed": "Вложение удалено",
-    "Download failed · Retry": "Ошибка загрузки · Повторить",
     "Retry loading": "Повторить загрузку",
-    "Retry downloading": "Повторить скачивание",
-    "Fold linked items": "Свернуть связанные элементы",
-    "Show fewer linked artifacts": "Показать меньше связанных артефактов",
     "attach image": "прикрепить изображение",
     "Write a message": "Написать сообщение",
     "From settings": "Из настроек",
@@ -4450,7 +4371,126 @@
     "Choose which agents to show in your sidebar.": "Выберите, каких агентов показывать на боковой панели.",
     "your Google AI Studio key": "свой ключ Google AI Studio",
     "Changes take effect after relaunching Antigravity.": "Изменения вступят в силу после перезапуска Antigravity.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Разрешайте, запрашивайте подтверждение или блокируйте веб-сайты, которые агент может открывать в браузере или читать напрямую (тот же список, что и в «Общие → Разрешения»). Для работы субагента браузера требуется Google Chrome."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Разрешайте, запрашивайте подтверждение или блокируйте веб-сайты, которые агент может открывать в браузере или читать напрямую (тот же список, что и в «Общие → Разрешения»). Для работы субагента браузера требуется Google Chrome.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Интерактивное руководство по проектированию, созданию, проверке и устранению неполадок фоновых автоматизаций по расписанию. Используйте этот навык, если пользователь хочет создать автоматическую или повторяющуюся задачу по расписанию (например, «каждое утро составляй сводку моих писем», «каждый понедельник присылай мне список дел») либо выяснить, почему существующая автоматизация по расписанию пропустила запуск или не доставила результат. Также запускается слеш-командой /automation.",
+    "The remote server is out of date. Reconnect to restart and update it.": "Удалённый сервер устарел. Переподключитесь, чтобы перезапустить и обновить его.",
+    "Resolve / Return to Inbox": "Отметить как обработанный / Вернуть во входящие",
+    "Rewind to before": "Вернуться к моменту до",
+    "Rewind": "Вернуться к моменту",
+    "Scroll to Top": "Прокрутить в начало",
+    "Insert emoji": "Вставить эмодзи",
+    "Pick an emoji": "Выбрать эмодзи",
+    "Failed to reorder queued messages": "Не удалось изменить порядок сообщений в очереди",
+    "Pending message cancelled": "Ожидающее сообщение отменено",
+    "Queued messages updated before reorder completed": "Сообщения в очереди обновились до завершения перестановки",
+    "Side question message": "Сообщение дополнительного вопроса",
+    "Ask a side question": "Задать дополнительный вопрос",
+    "Message subagent": "Написать субагенту",
+    "Message subagent, @ to mention, / for actions": "Напишите субагенту, @ для упоминания, / для действий",
+    "Image and media attachments are not supported with /btw in remote conversations": "Вложения с изображениями и медиафайлами не поддерживаются с командой /btw в удалённых диалогах",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Сообщения теперь отправляются сразу. Это можно изменить в настройках. Вместо постановки в очередь попробуйте попросить агента выполнить действие после текущей задачи.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "Сеанс входа истёк. Войдите снова, чтобы использовать голосовой ввод.",
+    "Daily voice dictation limit reached. Try again later.": "Достигнут дневной лимит голосового ввода. Повторите попытку позже.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "Голосовой ввод временно занят или активен другой сеанс. Закройте другие сеансы диктовки или повторите попытку через минуту.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "Голосовой ввод сейчас недоступен. Проверьте разрешения или повторите попытку позже.",
+    "Voice dictation timed out. Please try again.": "Время ожидания голосового ввода истекло. Повторите попытку.",
+    "Voice dictation lost connection. Check your network and try again.": "Голосовой ввод потерял соединение. Проверьте сеть и повторите попытку.",
+    "Audio transcription session timed out during rollover": "Время ожидания сеанса транскрибации аудио истекло при переключении",
+    "Audio transcription stream backpressured": "Поток транскрибации аудио перегружен",
+    "Audio transcription connection timed out before session was ready": "Время ожидания подключения транскрибации аудио истекло до готовности сеанса",
+    "Audio transcription timed out before session was ready": "Время ожидания транскрибации аудио истекло до готовности сеанса",
+    "Host microphone capture failed": "Не удалось захватить звук с микрофона хоста",
+    "Opening page": "Открытие страницы",
+    "Pressing Space": "Нажатие пробела",
+    "Pressing key": "Нажатие клавиши",
+    "Scrolling up": "Прокрутка вверх",
+    "Scrolling down": "Прокрутка вниз",
+    "Scrolling left": "Прокрутка влево",
+    "Scrolling right": "Прокрутка вправо",
+    "Selecting option": "Выбор варианта",
+    "Browser is disabled by administrator": "Браузер отключён администратором",
+    "Local Chrome": "Локальный Chrome",
+    "Workspace Browser": "Браузер рабочей области",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Откройте любое веб-приложение или сервер разработки в изолированной вкладке браузера, доступной агенту.",
+    "Shared control": "Совместное управление",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Открывайте вкладки своего браузера Chrome и управляйте ими, сохраняя вход в аккаунты, ключ безопасности и разделённый вид.",
+    "Your Chrome tabs": "Ваши вкладки Chrome",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Введите URL выше, чтобы открыть вкладку здесь, прикрепите открытую вкладку из этого окна или разместите её рядом в разделённом виде.",
+    "Watch live": "Смотреть в реальном времени",
+    "Open the Swarm UI": "Открыть интерфейс Swarm",
+    "Browser is working": "Браузер работает",
+    "No active browser session": "Нет активного сеанса браузера",
+    "We couldn't load your available plans. Please try again.": "Не удалось загрузить доступные планы. Повторите попытку.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "Плагины отключены вашей организацией. Встроенные плагины остаются активными.",
+    "Hosted remote agents are disabled by your organization administrator.": "Облачные удалённые агенты отключены администратором вашей организации.",
+    "This service is disabled by your organization administrator.": "Эта служба отключена администратором вашей организации.",
+    "Unable to verify organization policy": "Не удалось проверить политику организации",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "Облачные удалённые агенты временно недоступны, так как не удалось проверить политику вашей организации. Повторите попытку.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "Политикой вашей организации не разрешена ни одна модель. Обратитесь к администратору, чтобы разрешить использование моделей.",
+    "Too many environments created recently": "Недавно было создано слишком много окружений",
+    "Remote skill storage limit reached.": "Достигнут лимит удалённого хранилища навыков.",
+    "Signed in to Gemini Enterprise": "Выполнен вход в Gemini Enterprise",
+    "Signed in with Google": "Выполнен вход через Google",
+    "You can close this tab and return to your IDE.": "Вы можете закрыть эту вкладку и вернуться в свою IDE.",
+    "Web (desktop, remote agents, enterprise)": "Веб (компьютер, удалённые агенты, корпоративный)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Веб (компьютер, удалённые агенты, корпоративный, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Веб (мобильные устройства, удалённые агенты, корпоративный)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Веб (мобильные устройства, удалённые агенты, корпоративный, PWA)",
+    "Extension (remote agents)": "Расширение (удалённые агенты)",
+    "Extension (remote agents, enterprise)": "Расширение (удалённые агенты, корпоративный)",
+    "Extension (Cider, remote agents)": "Расширение (Cider, удалённые агенты)",
+    "Banked resets vault": "Хранилище накопленных сбросов",
+    "available": "доступно",
+    "no banked resets": "нет накопленных сбросов",
+    "Gemini 5-hour limit": "5-часовой лимит Gemini",
+    "Gemini weekly limit": "Недельный лимит Gemini",
+    "Gemini daily limit": "Дневной лимит Gemini",
+    "Gemini 5-hour and weekly limits": "5-часовой и недельный лимиты Gemini",
+    "Manage workspace agent settings and permissions.": "Управление настройками и разрешениями агентов рабочей области.",
+    "Manage project agent settings and permissions.": "Управление настройками и разрешениями агентов проекта.",
+    "Manage workspace settings.": "Управление настройками рабочей области.",
+    "Manage project settings.": "Управление настройками проекта.",
+    "Code search is only available for local workspaces.": "Поиск по коду доступен только для локальных рабочих областей.",
+    "Breadcrumb": "Навигационная цепочка",
+    "Conversation Link": "Ссылка на диалог",
+    "Link copied": "Ссылка скопирована",
+    "Shared team agent": "Общий командный агент",
+    "ABFS Workspace (Beta)": "Рабочая область ABFS (бета)",
+    "Work in an ABFS workspace.": "Работа в рабочей области ABFS.",
+    "Select ABFS Workspace (Beta)": "Выбрать рабочую область ABFS (бета)",
+    "Create ABFS Workspace (Beta)": "Создать рабочую область ABFS (бета)",
+    "Opens the New Conversation screen for this workspace": "Открывает экран нового диалога для этой рабочей области",
+    "Opens the New Conversation screen for this project": "Открывает экран нового диалога для этого проекта",
+    "Expand Plugins": "Развернуть плагины",
+    "Collapse Plugins": "Свернуть плагины",
+    "Accept an invitation to add the project to your sidebar.": "Примите приглашение, чтобы добавить проект на боковую панель.",
+    "Close project invitations popover": "Закрыть всплывающее окно приглашений в проекты",
+    "Admin": "Администратор",
+    "Member": "Участник",
+    "Declining…": "Отклонение…",
+    "Joining…": "Присоединение…",
+    "1 invite": "1 приглашение",
+    "1 project invitation": "1 приглашение в проект",
+    "Workspace archived": "Рабочая область перенесена в архив",
+    "Project archived": "Проект перенесён в архив",
+    "Failed to archive project": "Не удалось архивировать проект",
+    "Unmute Tab": "Включить звук вкладки",
+    "Mute Tab": "Выключить звук вкладки",
+    "Unmute tab": "Включить звук вкладки",
+    "Mute tab": "Выключить звук вкладки",
+    "Choose model": "Выбрать модель",
+    "About thinking effort": "О глубине рассуждений",
+    "Out of quota": "Квота исчерпана",
+    "Mode": "Режим",
+    "Added customizations are available on your next message": "Добавленные настройки станут доступны со следующего сообщения",
+    "Available on your next message": "Доступно со следующего сообщения",
+    "Installed plugins sync across your desktop and remote sessions.": "Установленные плагины синхронизируются между компьютером и удалёнными сеансами.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "Добавленные плагины станут доступны со следующего сообщения и синхронизируются между компьютером и удалёнными сеансами.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "Добавленные плагины доступны в новых диалогах и синхронизируются между компьютером и удалёнными сеансами.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Войдите в приложение один раз, и агент сможет использовать его на любом устройстве. Новые подключённые приложения станут доступны со следующего сообщения. Откройте приложение, чтобы посмотреть используемый аккаунт или отключить его.",
+    "Sign in with OAuth": "Войти через OAuth",
+    "Connecting...": "Подключение...",
+    "Server did not return a valid authorization URL.": "Сервер не вернул корректный URL авторизации."
   },
   "patterns": [
     {
@@ -5391,6 +5431,18 @@
       "template": "Добавлен набор {1}. Установлено плагинов: {2}."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "Добавлено «{1}». Продолжайте.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "Подключено «{1}». Продолжайте.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -5801,6 +5853,456 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Квота исчерпана · сброс через {1}",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "templates": {
+        "one": "Прокрутить до конца ({1} непрочитанное)",
+        "few": "Прокрутить до конца ({1} непрочитанных)",
+        "many": "Прокрутить до конца ({1} непрочитанных)",
+        "other": "Прокрутить до конца ({1} непрочитанных)"
+      },
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "Нажатие {1}",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "Открытие {1}",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Страницы загружаются без ограничений iframe. Вы можете в любой момент перехватить управление, чтобы приостановить агента, или открыть вкладку «{1}», если сайту требуется личный вход или ключ безопасности.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "Встраивание заблокировано или работает медленно. Откройте в: {1}.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "Открыть в: {1}",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "Запуск {1}, смотреть в реальном времени",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "Запущено: {1}, смотреть в реальном времени",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Отменить отправку сообщения: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "Вернуться к моменту до «{1}»",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Где выполняется агент, сейчас: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "Удалить контекст из {1}",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "Отсоединённый HEAD на {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "Извлечено в {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "Выбрать модель для режима «{1}»",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "Модели для режима «{1}»",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Назад к режимам, выбрать модель для «{1}»",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "Глубина рассуждений для {1}",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "Сообщение в очереди перемещено на позицию {1} из {2}",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "Не удалось открыть папку: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "Не удалось загрузить серверы MCP: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "Не удалось добавить сервер: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "Не удалось начать вход в {1}: {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "Не удалось удалить {1}: {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "Не удалось включить {1}: {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "Не удалось выключить {1}: {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Подключено",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Срок истёк",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Вход не выполнен",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "Переподключить {1}",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "Отклонить приглашение в {1}",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "Принять приглашение в {1}",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "Вы присоединились к {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "Приглашение в {1} отклонено",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "Не удалось принять приглашение.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "Не удалось отклонить приглашение.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "templates": {
+        "one": "{1} приглашение",
+        "few": "{1} приглашения",
+        "many": "{1} приглашений",
+        "other": "{1} приглашения"
+      },
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "templates": {
+        "one": "{1} приглашение в проект",
+        "few": "{1} приглашения в проект",
+        "many": "{1} приглашений в проект",
+        "other": "{1} приглашения в проект"
+      },
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "templates": {
+        "one": "{1} приглашение, просмотреть приглашения в проекты",
+        "few": "{1} приглашения, просмотреть приглашения в проекты",
+        "many": "{1} приглашений, просмотреть приглашения в проекты",
+        "other": "{1} приглашения, просмотреть приглашения в проекты"
+      },
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "templates": {
+        "one": "{1} вложение",
+        "few": "{1} вложения",
+        "many": "{1} вложений",
+        "other": "{1} вложения"
+      },
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "templates": {
+        "one": "{1} комментарий",
+        "few": "{1} комментария",
+        "many": "{1} комментариев",
+        "other": "{1} комментария"
+      },
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "templates": {
+        "one": "остался {1}",
+        "few": "осталось {1}",
+        "many": "осталось {1}",
+        "other": "осталось {1}"
+      },
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "templates": {
+        "one": "{1} накопленный сброс",
+        "few": "{1} накопленных сброса",
+        "many": "{1} накопленных сбросов",
+        "other": "{1} накопленного сброса"
+      },
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Истекает {2} (осталось {3})",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "Использовано: {1}! {2} снова на уровне 100%.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "pluralGroup": 2,
+      "templates": {
+        "one": "{1} Не загружен {2} навык.",
+        "few": "{1} Не загружено {2} навыка.",
+        "many": "{1} Не загружено {2} навыков.",
+        "other": "{1} Не загружено {2} навыка."
+      },
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Сообщение ожидает отправки. Будет отправлено после текущего шага.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "templates": {
+        "one": "Сообщение ожидает отправки. В очереди {1} сообщение. Будет отправлено после текущего шага.",
+        "few": "Сообщение ожидает отправки. В очереди {1} сообщения. Будут отправлены после текущего шага.",
+        "many": "Сообщение ожидает отправки. В очереди {1} сообщений. Будут отправлены после текущего шага.",
+        "other": "Сообщение ожидает отправки. В очереди {1} сообщения. Будут отправлены после текущего шага."
+      },
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Сообщение ожидает отправки. Ожидание остановки агента.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "templates": {
+        "one": "Сообщение ожидает отправки. В очереди {1} сообщение. Ожидание остановки агента.",
+        "few": "Сообщение ожидает отправки. В очереди {1} сообщения. Ожидание остановки агента.",
+        "many": "Сообщение ожидает отправки. В очереди {1} сообщений. Ожидание остановки агента.",
+        "other": "Сообщение ожидает отправки. В очереди {1} сообщения. Ожидание остановки агента."
+      },
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Сообщение ожидает отправки. Агент бездействует.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "templates": {
+        "one": "Сообщение ожидает отправки. В очереди {1} сообщение. Агент бездействует.",
+        "few": "Сообщение ожидает отправки. В очереди {1} сообщения. Агент бездействует.",
+        "many": "Сообщение ожидает отправки. В очереди {1} сообщений. Агент бездействует.",
+        "other": "Сообщение ожидает отправки. В очереди {1} сообщения. Агент бездействует."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Сообщение ожидает отправки. Агент бездействует. Нажмите «Отправить все» или отмените.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "Сообщение ожидает отправки. В очереди {1} сообщение. Агент бездействует. Нажмите «Отправить все» или отмените.",
+        "few": "Сообщение ожидает отправки. В очереди {1} сообщения. Агент бездействует. Нажмите «Отправить все» или отмените.",
+        "many": "Сообщение ожидает отправки. В очереди {1} сообщений. Агент бездействует. Нажмите «Отправить все» или отмените.",
+        "other": "Сообщение ожидает отправки. В очереди {1} сообщения. Агент бездействует. Нажмите «Отправить все» или отмените."
+      },
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Сообщение ожидает отправки.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "templates": {
+        "one": "Сообщение ожидает отправки. В очереди {1} сообщение.",
+        "few": "Сообщение ожидает отправки. В очереди {1} сообщения.",
+        "many": "Сообщение ожидает отправки. В очереди {1} сообщений.",
+        "other": "Сообщение ожидает отправки. В очереди {1} сообщения."
+      },
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "templates": {
+        "one": "{1} ожидающее сообщение не отправлено.",
+        "few": "{1} ожидающих сообщения не отправлены.",
+        "many": "{1} ожидающих сообщений не отправлено.",
+        "other": "{1} ожидающего сообщения не отправлено."
+      },
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "templates": {
+        "one": "{1} ожидающее сообщение не отправлено. Нажмите «Отправить все» или отмените.",
+        "few": "{1} ожидающих сообщения не отправлены. Нажмите «Отправить все» или отмените.",
+        "many": "{1} ожидающих сообщений не отправлено. Нажмите «Отправить все» или отмените.",
+        "other": "{1} ожидающего сообщения не отправлено. Нажмите «Отправить все» или отмените."
+      },
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "На {1} всё ещё запущен устаревший сервер Antigravity ({2}) вместо {3}.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "menu": {
@@ -6234,118 +6736,6 @@
       ]
     },
     {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Этот проект создан для автоматизации. При работе в этом проекте также применяются {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Этот проект создан для автоматизации. При работе в этих разговорах также применяются {1}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Этот проект создан для автоматизации. При работе в этих разговорах также применяются {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Этот проект создан для автоматизации «{1}». При работе в этом проекте также применяются {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Этот проект создан для автоматизации «{1}». При работе в этом проекте также применяются {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Этот проект создан для автоматизации «{1}». При работе в этих разговорах также применяются {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Этот проект создан для автоматизации «{1}». При работе в этих разговорах также применяются {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
       "id": "mcpServerBrowserSignIn",
       "selector": "[data-testid=\"mcp-server-browser-sign-in\"] > span[role=\"status\"]",
       "source": "Finish signing in to {1} in your browser.",
@@ -6645,6 +7035,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Предназначено в первую очередь для предпросмотра локальных серверов разработки (например, {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Многие внешние сайты (такие как Google Поиск, GitHub или Википедия) ограничивают встраивание через iframe с помощью {1} или {2}. Если страница не загружается, нажмите значок «{3}» в адресной строке URL.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Пригласил(а): @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "Вы уверены, что хотите удалить {1}? Это удалит его из вашей конфигурации MCP.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "Вы уверены, что хотите удалить {1}? Сервер будет удалён из ваших плагинов, и вы выйдете из него.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

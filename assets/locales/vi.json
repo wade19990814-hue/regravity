@@ -868,6 +868,18 @@
       "template": "Đã thêm {1} và cài đặt {2} plugin."
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "Đã thêm “{1}”. Vui lòng tiếp tục.",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "Đã kết nối “{1}”. Vui lòng tiếp tục.",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -1243,6 +1255,375 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "Đã hết hạn mức · đặt lại sau {1}",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "template": "Cuộn xuống dưới cùng ({1} chưa đọc)",
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "Đang nhấn {1}",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "Đang mở {1}",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "Trang tải mà không bị giới hạn bởi iframe. Bạn có thể tiếp quản điều khiển bất cứ lúc nào để tạm dừng tác nhân, hoặc mở thẻ {1} khi trang web cần thông tin đăng nhập cá nhân hay khóa bảo mật của bạn.",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "Trang bị chặn hoặc nhúng chậm. Hãy mở trong {1} để thay thế.",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "Mở trong {1}",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "Đang khởi động {1}, Xem trực tiếp",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "Đã khởi động {1}, Xem trực tiếp",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "Hủy gửi tin nhắn: {1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "Tua lại về trước “{1}”",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "Nơi tác nhân chạy, hiện tại: {1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "Xóa ngữ cảnh khỏi {1}",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "HEAD tách rời tại {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "Đã checkout tại {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "Chọn mô hình cho {1}",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "Các mô hình cho {1}",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "Quay lại danh sách chế độ, chọn mô hình cho {1}",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "Mức suy luận cho {1}",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "Đã chuyển tin nhắn trong hàng đợi sang vị trí {1}/{2}",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "Không thể mở thư mục: {1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "Không thể tải máy chủ MCP: {1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "Không thể thêm máy chủ: {1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "Không thể bắt đầu đăng nhập vào {1}: {2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "Không thể xóa {1}: {2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "Không thể bật {1}: {2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "Không thể tắt {1}: {2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · Đã kết nối",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · Đã hết hạn",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · Chưa đăng nhập",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "Kết nối lại {1}",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "Từ chối lời mời tham gia {1}",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "Chấp nhận lời mời tham gia {1}",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "Đã tham gia {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "Đã từ chối lời mời tham gia {1}",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "Không thể chấp nhận lời mời.",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "Không thể từ chối lời mời.",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "template": "{1} lời mời",
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "template": "{1} lời mời dự án",
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "template": "{1} lời mời, xem lời mời dự án",
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "template": "{1} tệp đính kèm",
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "template": "{1} bình luận",
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "template": "còn {1}",
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "template": "{1} lượt đặt lại đã lưu",
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · Hết hạn {2} (còn {3})",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "Đã dùng {1}! {2} đã trở lại mức 100%.",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "template": "{1} {2} kỹ năng chưa được tải lên.",
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "Tin nhắn đang chờ gửi. Sẽ gửi sau bước hiện tại.",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "template": "Tin nhắn đang chờ gửi. Có {1} tin nhắn đang chờ gửi. Sẽ gửi sau bước hiện tại.",
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "Tin nhắn đang chờ gửi. Đang chờ tác nhân dừng lại.",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "template": "Tin nhắn đang chờ gửi. Có {1} tin nhắn đang chờ gửi. Đang chờ tác nhân dừng lại.",
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "Tin nhắn đang chờ gửi. Tác nhân đang rảnh.",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "template": "Tin nhắn đang chờ gửi. Có {1} tin nhắn đang chờ gửi. Tác nhân đang rảnh.",
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Tin nhắn đang chờ gửi. Tác nhân đang rảnh. Hãy dùng Gửi tất cả hoặc hủy.",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "Tin nhắn đang chờ gửi. Có {1} tin nhắn đang chờ gửi. Tác nhân đang rảnh. Hãy dùng Gửi tất cả hoặc hủy.",
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "Tin nhắn đang chờ gửi.",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "template": "Tin nhắn đang chờ gửi. Có {1} tin nhắn đang chờ gửi.",
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "template": "{1} tin nhắn đang chờ chưa được gửi.",
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "template": "{1} tin nhắn đang chờ chưa được gửi. Hãy dùng Gửi tất cả hoặc hủy.",
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "{1} vẫn đang chạy máy chủ Antigravity phiên bản cũ ({2}) thay vì {3}.",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "valueMaps": {
@@ -1646,7 +2027,6 @@
     "Reset settings to default": "Đặt lại cài đặt về mặc định",
     "Keep computer awake": "Ngăn máy tính chuyển sang chế độ ngủ",
     "Welcome to Antigravity": "Chào mừng bạn đến với Antigravity",
-    "Get Started": "Bắt đầu",
     "Set up your workspace": "Thiết lập không gian làm việc của bạn",
     "Network access": "Truy cập mạng",
     "Verification code": "Mã xác minh",
@@ -2121,7 +2501,6 @@
     "Loading MCP servers...": "Đang tải máy chủ MCP...",
     "Search for MCP servers to add to your configuration": "Tìm kiếm máy chủ MCP để thêm vào cấu hình của bạn",
     "Delete MCP Server": "Xóa máy chủ MCP",
-    "? This will remove it from your MCP configuration.": "? Thao tác này sẽ xóa nó khỏi cấu hình MCP của bạn.",
     "Deleting...": "Đang xóa...",
     "Delete Skill": "Xóa kỹ năng",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "Kỹ năng này có trong cửa hàng tiện ích, nên bạn có thể thêm lại bất cứ khi nào cần.",
@@ -2302,7 +2681,6 @@
     "Play": "Phát",
     "Remove audio": "Xóa âm thanh",
     "Undo": "Hoàn tác",
-    "Commented on:": "Đã bình luận về:",
     "Accepted": "Đã chấp nhận",
     "Rejected": "Bị từ chối",
     "all changes to the below files": "tất cả thay đổi đối với các tệp dưới đây",
@@ -3006,7 +3384,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "Đã hết thời gian tìm nạp tiêu đề của tệp Google Drive. Liên kết được giữ nguyên.",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "Không thể tìm nạp tiêu đề của tệp Google Drive. Liên kết được giữ nguyên.",
     "Failed to stop agent": "Không thể dừng tác nhân",
-    "Needs Attention": "Cần chú ý",
     "This subagent was killed and can no longer be messaged.": "Tác nhân phụ này đã bị chấm dứt và không thể nhận thêm tin nhắn.",
     "Cannot send message to subagent.": "Không thể gửi tin nhắn cho tác nhân phụ.",
     "This chat is archived.": "Cuộc trò chuyện này đã được lưu trữ.",
@@ -3091,25 +3468,18 @@
     "Copy File Name": "Sao chép tên tệp",
     "Open Preview": "Mở bản xem trước",
     "Artifacts": "Artifact",
-    "Cancel All Tasks": "Hủy tất cả tác vụ",
     "Background Tasks": "Tác vụ nền",
     "No background tasks": "Không có tác vụ nền nào",
     "Cancel Task": "Hủy tác vụ",
-    "What counts as a document": "Những gì được coi là tài liệu",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "Các artifact như Google Tài liệu, PDF, tài liệu Office (Word, Excel, PowerPoint), v.v. Mọi thứ khác mà tác nhân tạo đều nằm trong mục Artifact.",
     "Documents": "Tài liệu",
     "Loading Notebook View...": "Đang tải chế độ xem Notebook...",
     "No file changes": "Không có thay đổi tệp",
     "Killed": "Đã bị chấm dứt",
     "Working...": "Đang làm việc...",
     "subagent": "tác nhân phụ",
-    "Collapse subagents": "Thu gọn tác nhân phụ",
-    "Expand subagents": "Mở rộng tác nhân phụ",
-    "Stop subagent": "Dừng tác nhân phụ",
     "Needs attention": "Cần chú ý",
     "Approve": "Phê duyệt",
     "Blocked, needs input": "Đang chờ thông tin đầu vào",
-    "Stop All Subagents": "Dừng tất cả tác nhân phụ",
     "Subagents": "Các tác nhân phụ",
     "No subagents": "Không có tác nhân phụ nào",
     "No active terminals": "Không có terminal nào đang hoạt động",
@@ -3894,8 +4264,6 @@
     "Every hour": "Mỗi giờ",
     "Every week": "Hàng tuần",
     "Every weekday": "Mỗi ngày từ thứ Hai đến thứ Sáu",
-    "On a schedule": "Theo lịch trình",
-    "When something happens": "Khi có sự kiện xảy ra",
     "What should the agent do on each run?": "Tác nhân nên làm gì trong mỗi lượt chạy?",
     "What should it do?": "Tác nhân nên làm gì?",
     "How often": "Tần suất",
@@ -3936,7 +4304,6 @@
     "Choose where links open by default when clicked.": "Chọn vị trí mặc định để mở liên kết khi nhấp vào.",
     "Search branches": "Tìm kiếm nhánh",
     "Search connectors": "Tìm kiếm trình kết nối",
-    "Search filters…": "Tìm kiếm bộ lọc…",
     "Search triggers…": "Tìm kiếm bộ kích hoạt…",
     "Search Google Drive": "Tìm kiếm trên Google Drive",
     "Remote": "Từ xa",
@@ -4289,8 +4656,6 @@
     "Hello.": "Xin chào.",
     "Welcome back.": "Chào mừng trở lại.",
     "Good to see you.": "Rất vui được gặp bạn.",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "Bỏ qua các sự kiện do chủ sở hữu tự động hóa kích hoạt để tránh các vòng lặp tự kích hoạt.",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "Bỏ qua các sự kiện do tài khoản đánh giá tự động hoặc tài khoản bot phát ra (groupagent-*).",
     "Account connection was not completed.": "Kết nối tài khoản chưa được hoàn thành.",
     "Add files": "Thêm tệp",
     "Address bar suggestions": "Gợi ý thanh địa chỉ",
@@ -4343,7 +4708,6 @@
     "Open on another device": "Mở trên thiết bị khác",
     "Open on phone": "Mở trên điện thoại",
     "Paste authorization code": "Dán mã ủy quyền",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "Tạm dừng tác nhân này để giữ nguyên tiến độ hiện tại và các luồng dữ liệu. Chọn Tiếp tục để chạy tiếp.",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "Tiếp tục cuộc trò chuyện từ xa này trên điện thoại hoặc trong bất kỳ trình duyệt nào. Quét mã QR hoặc mở liên kết bên dưới.",
     "Pin / Unpin Conversation": "Ghim/Bỏ ghim cuộc trò chuyện",
     "Plan upgrade required": "Cần nâng cấp gói",
@@ -4381,9 +4745,7 @@
     "Toggle Word Wrap": "Bật/tắt tự động xuống dòng",
     "Untrusted sidecar": "Sidecar không đáng tin cậy",
     "View MCP servers": "Xem máy chủ MCP",
-    "When it runs": "Thời điểm chạy",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "Tập lệnh bash chạy trong môi trường đám mây của bạn sau khi clone các kho lưu trữ (hoặc có thể cấu hình tương tác trong cuộc trò chuyện bằng /env-setup).",
-    "Add filter": "Thêm bộ lọc",
     "Add trigger": "Thêm bộ kích hoạt",
     "Agent ID:": "ID tác nhân:",
     "Agent said": "Tác nhân đã nói",
@@ -4476,7 +4838,6 @@
     "Middle Click": "Nhấp chuột giữa",
     "Moved Mouse in Browser": "Đã di chuyển chuột trong trình duyệt",
     "Moving Mouse in Browser": "Đang di chuyển chuột trong trình duyệt",
-    "No agent is working right now.": "Hiện không có tác nhân nào đang làm việc.",
     "No artifacts generated": "Chưa tạo sản phẩm đầu ra nào",
     "No commits yet": "Chưa có commit nào",
     "No connectors available in this project": "Không có trình kết nối nào khả dụng trong dự án này",
@@ -4531,7 +4892,6 @@
     "Resized Browser window": "Đã thay đổi kích thước cửa sổ trình duyệt",
     "Resizing Browser window": "Đang thay đổi kích thước cửa sổ trình duyệt",
     "Resume environment": "Khôi phục môi trường",
-    "Resume this agent where it paused": "Cho tác nhân này tiếp tục từ chỗ đã tạm dừng",
     "Resuming environment…": "Đang khôi phục môi trường…",
     "Retrieved Browser Pages": "Đã truy xuất các trang trong trình duyệt",
     "Retrieved Console Logs from Browser": "Đã lấy nhật ký console từ trình duyệt",
@@ -4540,7 +4900,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "Chạy lời nhắc theo lịch, chẳng hạn như tổng hợp các thay đổi của hôm qua vào buổi sáng. Các lượt chạy sẽ hiển thị ở đây.",
     "Running processes are killed. This cannot be undone.": "Các tiến trình đang chạy sẽ bị chấm dứt. Thao tác này không thể hoàn tác.",
     "Runs in a cloud environment": "Chạy trong môi trường đám mây",
-    "Schedule type": "Loại lịch trình",
     "Scroll turns down": "Cuộn lượt trò chuyện xuống",
     "Scroll turns up": "Cuộn lượt trò chuyện lên",
     "Scrollable table": "Bảng có thể cuộn",
@@ -4575,7 +4934,6 @@
     "SSH config:": "Cấu hình SSH:",
     "Starting preview…": "Đang khởi động bản xem trước…",
     "Still running": "Vẫn đang chạy",
-    "Stop all agents": "Dừng tất cả các tác nhân",
     "Stop Side Question": "Dừng câu hỏi phụ",
     "Stream and control": "Xem trực tiếp và điều khiển",
     "Submit code": "Gửi mã",
@@ -4647,7 +5005,6 @@
     "Artifact not found": "Không tìm thấy artifact",
     "Ask anything, @ to mention": "Hỏi bất cứ điều gì, nhập @ để đề cập",
     "Audio clip": "Đoạn âm thanh",
-    "Back to all agents": "Quay lại danh sách tất cả tác nhân",
     "Back to chat": "Quay lại trò chuyện",
     "Back to reference": "Quay lại tài liệu tham khảo",
     "This file type is not currently supported in remote mode": "Loại tệp này hiện không được hỗ trợ ở chế độ từ xa",
@@ -4960,7 +5317,6 @@
     "Couldn't load older messages, retry": "Không thể tải tin nhắn cũ hơn, hãy thử lại",
     "Couldn't load older messages · Retry": "Không thể tải tin nhắn cũ hơn · Thử lại",
     "settings.": "cài đặt.",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "Hướng dẫn tương tác để thiết kế và tạo tác vụ tự động chạy ngầm theo lịch. Dùng kỹ năng này khi người dùng muốn lên lịch cho một tác vụ tự động chạy một lần hoặc lặp lại (ví dụ: \"tóm tắt email của tôi vào mỗi buổi sáng\", \"thứ Hai hằng tuần hãy gửi cho tôi danh sách việc cần làm\"). Cũng có thể kích hoạt bằng lệnh /automation.",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "Cách hiển thị tiện ích HTML có khả năng tương tác phong phú ngay trong cuộc trò chuyện hoặc dưới dạng artifact độc lập. Dùng kỹ năng này khi cần trình bày cho người dùng sơ đồ, nội dung trực quan hóa dữ liệu, điều khiển tương tác, hướng dẫn học tập từng bước hoặc nội dung trực quan phong phú khác vượt ngoài văn bản thuần túy và Markdown.",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "Xây dựng, đóng gói và gỡ lỗi ứng dụng MCP cho Antigravity: các công cụ trên máy chủ MCP có kết quả hiển thị dưới dạng giao diện tương tác trong cuộc trò chuyện, trong ngăn bên hoặc ở chế độ toàn trang khi mở từ thanh bên. Dùng khi thêm giao diện cho công cụ MCP, xây dựng hoặc tùy chỉnh giao diện của ứng dụng, đóng gói ứng dụng thành plugin hoặc gỡ lỗi khi ứng dụng hiển thị hay hoạt động không như mong đợi.",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "Cách viết và chạy tập lệnh quy trình động bằng công cụ `run_workflow`: tập lệnh Python điều phối nhiều tác nhân bằng `agent`, `parallel`, `pipeline` và `phase`. Dùng khi có thể chia tác vụ thành nhiều phần độc lập hoặc nhiều giai đoạn để các tác nhân thực hiện (phân chia theo tệp, mô-đun, lỗi hoặc góc độ đánh giá, rồi tổng hợp kết quả), hoặc khi người dùng yêu cầu một quy trình. Không dùng cho một tác vụ ủy quyền đơn lẻ (hãy dùng tác nhân phụ) hoặc cho các tệp quy trình kiểu cũ (xem migrate-workflows).",
@@ -5114,13 +5470,9 @@
     "Subagent needs approval": "Tác nhân phụ cần phê duyệt",
     "Attached": "tệp đính kèm",
     "Agents Options": "Tùy chọn tác nhân",
-    "Add reaction": "Thêm cảm xúc",
     "Close details": "Đóng chi tiết",
     "Resize details panel": "Đổi kích thước bảng chi tiết",
-    "Close search": "Đóng tìm kiếm",
     "Load older": "Tải tin nhắn cũ hơn",
-    "Searching messages…": "Đang tìm trong tin nhắn…",
-    "No matches on this page.": "Không có kết quả phù hợp trên trang này.",
     "Search settings": "Tìm trong phần cài đặt",
     "Settings search results": "Kết quả tìm kiếm trong phần cài đặt",
     "Mention suggestions": "Gợi ý đề cập",
@@ -5148,7 +5500,6 @@
     "Skipped command": "Đã bỏ qua lệnh",
     "Open conversation": "Mở cuộc trò chuyện",
     "Hide from Sidebar": "Ẩn khỏi thanh bên",
-    "Reply in thread": "Trả lời trong luồng",
     "Filter feed": "Lọc bảng tin",
     "Feeds": "Bảng tin",
     "Environment URL": "URL môi trường",
@@ -5162,14 +5513,10 @@
     "Meshy API Key": "Khóa API để tạo mô hình 3D bằng Meshy",
     "Reply in Thread": "Trả lời trong luồng",
     "Needs you": "Cần hành động",
-    "Close search (Esc)": "Đóng tìm kiếm (Esc)",
-    "Next (newer) match (Enter)": "Kết quả khớp tiếp theo (Enter)",
-    "Previous (older) match (Shift+Enter)": "Kết quả khớp trước đó (Shift+Enter)",
     "Loading…": "Đang tải…",
     "Canceling": "Đang hủy",
     "Unread": "Chưa đọc",
     "Waiting for approval to grant administrator access": "Đang chờ phê duyệt để cấp quyền quản trị viên",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "Đã gửi để tham khảo mà không thông báo (sẽ chuyển vào lượt sau mà không kích hoạt tác nhân)",
     "Conversation Telemetry": "Dữ liệu đo từ xa của cuộc trò chuyện",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "Hãy bật tính năng đo từ xa trong Cài đặt trước khi thay đổi cho cuộc trò chuyện này.",
     "Add & apply": "Thêm và áp dụng",
@@ -5244,7 +5591,6 @@
     "Always": "Luôn cho phép",
     "Never": "Không bao giờ",
     "Needs relaunch": "Cần khởi chạy lại",
-    "Screen locked: agents can't use this Mac until you unlock it": "Màn hình đang khóa: tác nhân không thể sử dụng máy Mac này cho đến khi bạn mở khóa",
     "Approved Sites": "Trang web đã phê duyệt",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "Một danh sách duy nhất cho mọi trang web mà tác nhân có thể truy cập hoặc đọc. Có thể mở từ cả Chung → Quyền và Trình duyệt.",
     "Site Access": "Quyền truy cập trang web",
@@ -5479,32 +5825,12 @@
     "Browser tools are not available in this session.": "Các công cụ trình duyệt không khả dụng trong phiên này.",
     "Include Jetski default customizations": "Bao gồm mục tùy chỉnh mặc định của Jetski",
     "Sync JJ worktrees to head": "Đồng bộ worktree JJ với HEAD",
-    "Search messages…": "Tìm tin nhắn…",
-    "Search messages in this chat": "Tìm tin nhắn trong cuộc trò chuyện này",
-    "Hide matching messages list": "Ẩn danh sách tin nhắn khớp",
-    "Show matching messages list": "Hiện danh sách tin nhắn khớp",
     "No matches": "Không có kết quả khớp",
-    "Loading more results…": "Đang tải thêm kết quả…",
-    "Load more results": "Tải thêm kết quả",
     "Searching older messages": "Đang tìm tin nhắn cũ hơn",
     "Loading messages": "Đang tải tin nhắn",
     "Loading newer messages": "Đang tải tin nhắn mới hơn",
-    "— older history available": "— có lịch sử cũ hơn",
-    "Thread link copied": "Đã sao chép liên kết luồng thảo luận",
-    "Copy thread link": "Sao chép liên kết luồng thảo luận",
     "Link copied to clipboard": "Đã sao chép liên kết vào khay nhớ tạm",
-    "Show link previews": "Hiện bản xem trước liên kết",
-    "Hide link previews": "Ẩn bản xem trước liên kết",
-    "Group chat · Thread": "Trò chuyện nhóm · Luồng thảo luận",
-    "1 reply": "1 phản hồi",
-    "Quoted message": "Tin nhắn được trích dẫn",
-    "Thread reply": "Phản hồi trong luồng",
-    "In thread": "Trong luồng",
-    "Open thread": "Mở luồng",
-    "Remove your reaction": "Xóa biểu cảm của bạn",
     "Queued": "Trong hàng đợi",
-    "Delivered to agent": "Đã gửi đến tác nhân",
-    "Message delivery failed": "Gửi tin nhắn thất bại",
     "Queued message deleted": "Đã xóa tin nhắn trong hàng đợi",
     "Queued message loaded into editor": "Đã tải tin nhắn trong hàng đợi vào trình soạn thảo",
     "Removing the message from the queue…": "Đang xóa tin nhắn khỏi hàng đợi…",
@@ -5512,7 +5838,6 @@
     "Sends after background work finishes.": "Sẽ gửi sau khi tác vụ nền hoàn tất.",
     "1 background task": "1 tác vụ nền",
     "Background task": "Tác vụ nền",
-    "Stop Task": "Dừng tác vụ",
     "Couldn’t send. Try again.": "Không thể gửi. Hãy thử lại.",
     "Sending is currently disabled": "Tính năng gửi hiện đang bị tắt",
     "Remove attachments before sending": "Hãy gỡ tệp đính kèm trước khi gửi",
@@ -5689,13 +6014,8 @@
     "Set up remote automation in chat": "Thiết lập tác vụ tự động từ xa trong trò chuyện",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "Hãy mô tả việc cần chạy và thời điểm chạy — tác nhân sẽ hỏi thêm nếu cần và cấu hình lịch trình giúp bạn.",
     "Connect an account so the agent can run automations while you're offline.": "Kết nối tài khoản để tác nhân có thể chạy các tác vụ tự động khi bạn ngoại tuyến.",
-    "Personal Agents": "Tác nhân cá nhân",
-    "Team Agents": "Tác nhân nhóm",
     "New Personal Agent": "Tác nhân cá nhân mới",
     "New Team Agent": "Tác nhân nhóm mới",
-    "New personal agent": "Tác nhân cá nhân mới",
-    "Personal Agents Options": "Tùy chọn tác nhân cá nhân",
-    "Team Agents Options": "Tùy chọn tác nhân nhóm",
     "Environment paused": "Môi trường đã tạm dừng",
     "Provisioning": "Đang khởi tạo tài nguyên",
     "Updating": "Đang cập nhật",
@@ -5717,10 +6037,8 @@
     "Browser agents": "Tác nhân trình duyệt",
     "Live browser": "Trình duyệt trực tiếp",
     "Live preview unavailable": "Không có bản xem trước trực tiếp",
-    "Connecting to the live preview…": "Đang kết nối với bản xem trước trực tiếp…",
     "You’re in control": "Bạn đang điều khiển",
     "Take control": "Tiếp quản điều khiển",
-    "Focus this tile": "Tập trung vào ô này",
     "The page shows here once the agent opens one.": "Trang web sẽ hiển thị tại đây sau khi tác nhân mở.",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "Trình duyệt đã được khởi động lại. Các trang đang mở, nội dung đã nhập và phiên đăng nhập trước đó đều đã mất.",
     "The browser session restarted; earlier tabs were closed.": "Phiên trình duyệt đã khởi động lại; các thẻ trước đó đã đóng.",
@@ -5740,7 +6058,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "Hướng dẫn tương tác với GitHub và yêu cầu quyền từ người dùng khi lệnh thất bại do hạn chế trong môi trường tác nhân.",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "Hướng dẫn quản lý và tạo plugin — các gói theo không gian tên gồm kỹ năng, tác nhân, quy tắc, máy chủ MCP và hook được cài đặt, bật và tắt như một đơn vị duy nhất. Dùng kỹ năng này khi người dùng muốn bật, tắt, cài đặt hoặc gỡ cài đặt plugin, muốn tạo plugin mới, hoặc khi một mục tùy chỉnh mới nên được đóng gói thành plugin thay vì để rời rạc. Cũng được kích hoạt bằng lệnh gạch chéo /plugin. Không dùng cho bản thân hệ thống tùy chỉnh bên dưới — thư mục gốc khám phá, thứ tự ưu tiên tải, hoặc tạo kỹ năng, tác nhân, quy tắc, hook hay máy chủ MCP độc lập ngoài plugin; hãy xem kỹ năng hướng dẫn tùy chỉnh cho các nội dung đó.",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "CHỈ dành cho worker trong swarm gốc được giao vai trò giám sát trong bản tóm tắt nhiệm vụ. Theo bộ hẹn giờ, worker này kiểm tra xem toàn bộ swarm có bị kẹt hay không và gọi đúng thành viên có thể tháo gỡ. Điều phối viên và các worker khác: không tải kỹ năng này.",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "CHỈ dành cho worker trong swarm gốc được giao vai trò tường thuật trong bản tóm tắt nhiệm vụ. Worker này theo dõi bảng chung và luôn cập nhật dữ liệu cho phần Tổng quan (view.json) của người dùng. Điều phối viên và các worker khác: không tải kỹ năng này.",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "CHỈ dành cho điều phối viên của phiên /swarm đang hoạt động. Quy định nội dung điều phối viên cần ghi để phần Tổng quan của giao diện Swarm hiển thị mục tiêu của swarm, các nhóm công việc và dòng thời gian ảnh chụp màn hình; hãy tải trước khi giao việc và thêm các worker đầu tiên. Ngoài /swarm, không tải kỹ năng này.",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "Khám phá các bảng điều khiển plugin giao diện liên quan đến tác vụ hiện tại và hiển thị nút bấm nhanh trong cuộc trò chuyện để mở (bật/tắt) chúng ở ngăn bên. Dùng khi bảng của một plugin giao diện đang chạy hữu ích cho công việc của người dùng, hoặc ngay sau khi người dùng bật một ngăn plugin giao diện mới và cần lối tắt mở nhanh.",
     "Model Selection": "Chọn mô hình",
@@ -5810,25 +6127,10 @@
     "Close split view": "Đóng chế độ xem chia đôi",
     "Forked conversation ready": "Cuộc trò chuyện đã phân nhánh sẵn sàng",
     "The server returned no conversation to fork into.": "Máy chủ không trả về cuộc trò chuyện nào để phân nhánh.",
-    "Bookmark thread": "Đánh dấu luồng",
-    "Remove bookmark": "Bỏ đánh dấu",
-    "Start a new thread…": "Bắt đầu luồng mới…",
-    "Create new instead": "Thay vào đó tạo mới",
-    "Create new thread instead": "Thay vào đó tạo luồng mới",
-    "Copy text": "Sao chép văn bản",
-    "Copy message link": "Sao chép liên kết tin nhắn",
-    "Quote in reply": "Trích dẫn trong phản hồi",
     "Sending…": "Đang gửi…",
     "Sending message": "Đang gửi tin nhắn",
     "Waiting for agent": "Đang chờ tác nhân",
-    "Hide details": "Ẩn chi tiết",
-    "Latest status": "Trạng thái mới nhất",
-    "Attachment removed": "Đã gỡ tệp đính kèm",
-    "Download failed · Retry": "Tải xuống thất bại · Thử lại",
     "Retry loading": "Thử tải lại",
-    "Retry downloading": "Thử tải xuống lại",
-    "Fold linked items": "Thu gọn mục liên kết",
-    "Show fewer linked artifacts": "Hiển thị ít artifact liên kết hơn",
     "attach image": "đính kèm hình ảnh",
     "Write a message": "Viết tin nhắn",
     "From settings": "Theo cài đặt",
@@ -5882,7 +6184,126 @@
     "Choose which agents to show in your sidebar.": "Chọn những tác nhân hiển thị trên thanh bên của bạn.",
     "your Google AI Studio key": "khóa Google AI Studio của bạn",
     "Changes take effect after relaunching Antigravity.": "Các thay đổi sẽ có hiệu lực sau khi khởi chạy lại Antigravity.",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Cho phép, hỏi hoặc chặn các trang web mà tác nhân có thể truy cập trong trình duyệt hoặc đọc trực tiếp (cùng danh sách với Chung → Quyền). Tác nhân phụ trình duyệt cần có Google Chrome."
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "Cho phép, hỏi hoặc chặn các trang web mà tác nhân có thể truy cập trong trình duyệt hoặc đọc trực tiếp (cùng danh sách với Chung → Quyền). Tác nhân phụ trình duyệt cần có Google Chrome.",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "Hướng dẫn tương tác để thiết kế, tạo, kiểm tra và khắc phục sự cố cho các tác vụ tự động chạy ngầm theo lịch. Dùng kỹ năng này khi người dùng muốn tạo tác vụ tự động chạy theo lịch hoặc lặp lại định kỳ (ví dụ: \"tóm tắt email của tôi vào mỗi buổi sáng\", \"thứ Hai hằng tuần hãy gửi cho tôi danh sách việc cần làm\"), hoặc chẩn đoán lý do một tác vụ tự động theo lịch bị bỏ lỡ hay không gửi được kết quả. Cũng có thể kích hoạt bằng lệnh /automation.",
+    "The remote server is out of date. Reconnect to restart and update it.": "Máy chủ từ xa đã lỗi thời. Hãy kết nối lại để khởi động lại và cập nhật máy chủ.",
+    "Resolve / Return to Inbox": "Đánh dấu đã xử lý / Chuyển về Hộp thư đến",
+    "Rewind to before": "Tua lại về trước",
+    "Rewind": "Tua lại",
+    "Scroll to Top": "Cuộn lên trên cùng",
+    "Insert emoji": "Chèn biểu tượng cảm xúc",
+    "Pick an emoji": "Chọn biểu tượng cảm xúc",
+    "Failed to reorder queued messages": "Không thể sắp xếp lại tin nhắn trong hàng đợi",
+    "Pending message cancelled": "Đã hủy tin nhắn đang chờ gửi",
+    "Queued messages updated before reorder completed": "Tin nhắn trong hàng đợi đã thay đổi trước khi sắp xếp lại xong",
+    "Side question message": "Tin nhắn câu hỏi phụ",
+    "Ask a side question": "Đặt câu hỏi phụ",
+    "Message subagent": "Nhắn cho tác nhân phụ",
+    "Message subagent, @ to mention, / for actions": "Nhắn cho tác nhân phụ, dùng @ để nhắc đến, / để chọn thao tác",
+    "Image and media attachments are not supported with /btw in remote conversations": "Không hỗ trợ tệp đính kèm hình ảnh và phương tiện với /btw trong cuộc trò chuyện từ xa",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "Tin nhắn hiện được gửi ngay lập tức. Bạn có thể điều chỉnh trong phần cài đặt. Thay vì xếp vào hàng đợi, hãy thử yêu cầu tác nhân thực hiện việc tiếp theo sau khi hoàn thành tác vụ hiện tại.",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "Phiên đăng nhập của bạn đã hết hạn. Hãy đăng nhập lại để sử dụng tính năng nhập bằng giọng nói.",
+    "Daily voice dictation limit reached. Try again later.": "Đã đạt giới hạn nhập bằng giọng nói trong ngày. Hãy thử lại sau.",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "Tính năng nhập bằng giọng nói tạm thời đang bận hoặc có phiên khác đang hoạt động. Hãy đóng các phiên nhập giọng nói khác hoặc thử lại sau giây lát.",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "Hiện không thể sử dụng tính năng nhập bằng giọng nói. Hãy kiểm tra quyền truy cập hoặc thử lại sau.",
+    "Voice dictation timed out. Please try again.": "Đã hết thời gian chờ nhập bằng giọng nói. Vui lòng thử lại.",
+    "Voice dictation lost connection. Check your network and try again.": "Tính năng nhập bằng giọng nói bị mất kết nối. Hãy kiểm tra mạng và thử lại.",
+    "Audio transcription session timed out during rollover": "Phiên chuyển âm thanh thành văn bản đã hết thời gian chờ khi chuyển phiên",
+    "Audio transcription stream backpressured": "Luồng chuyển âm thanh thành văn bản bị nghẽn tải",
+    "Audio transcription connection timed out before session was ready": "Kết nối chuyển âm thanh thành văn bản đã hết thời gian chờ trước khi phiên sẵn sàng",
+    "Audio transcription timed out before session was ready": "Quá trình chuyển âm thanh thành văn bản đã hết thời gian chờ trước khi phiên sẵn sàng",
+    "Host microphone capture failed": "Không thể thu âm từ micrô máy chủ",
+    "Opening page": "Đang mở trang",
+    "Pressing Space": "Đang nhấn phím Cách",
+    "Pressing key": "Đang nhấn phím",
+    "Scrolling up": "Đang cuộn lên",
+    "Scrolling down": "Đang cuộn xuống",
+    "Scrolling left": "Đang cuộn sang trái",
+    "Scrolling right": "Đang cuộn sang phải",
+    "Selecting option": "Đang chọn tùy chọn",
+    "Browser is disabled by administrator": "Quản trị viên đã tắt trình duyệt",
+    "Local Chrome": "Chrome cục bộ",
+    "Workspace Browser": "Trình duyệt không gian làm việc",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "Mở bất kỳ ứng dụng web hoặc máy chủ phát triển nào trong thẻ trình duyệt tách biệt dùng chung với tác nhân.",
+    "Shared control": "Điều khiển chung",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "Mở và điều khiển các thẻ từ chính Chrome của bạn cùng trạng thái đăng nhập, khóa bảo mật và Chế độ xem chia đôi.",
+    "Your Chrome tabs": "Các thẻ Chrome của bạn",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "Nhập URL ở trên để mở thẻ tại đây, gắn một thẻ đang mở từ cửa sổ này hoặc đặt cạnh nhau bằng Chế độ xem chia đôi.",
+    "Watch live": "Xem trực tiếp",
+    "Open the Swarm UI": "Mở giao diện Swarm",
+    "Browser is working": "Trình duyệt đang hoạt động",
+    "No active browser session": "Không có phiên trình duyệt nào đang hoạt động",
+    "We couldn't load your available plans. Please try again.": "Không thể tải các gói hiện có của bạn. Vui lòng thử lại.",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "Tổ chức của bạn đã tắt plugin. Các plugin tích hợp sẵn vẫn hoạt động.",
+    "Hosted remote agents are disabled by your organization administrator.": "Quản trị viên tổ chức của bạn đã tắt các tác nhân từ xa được lưu trữ.",
+    "This service is disabled by your organization administrator.": "Quản trị viên tổ chức của bạn đã tắt dịch vụ này.",
+    "Unable to verify organization policy": "Không thể xác minh chính sách của tổ chức",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "Các tác nhân từ xa được lưu trữ tạm thời không khả dụng vì không thể xác minh chính sách tổ chức của bạn. Vui lòng thử lại.",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "Chính sách tổ chức của bạn chưa bật mô hình nào. Hãy liên hệ với quản trị viên để cho phép sử dụng mô hình.",
+    "Too many environments created recently": "Đã tạo quá nhiều môi trường gần đây",
+    "Remote skill storage limit reached.": "Đã đạt giới hạn lưu trữ kỹ năng từ xa.",
+    "Signed in to Gemini Enterprise": "Đã đăng nhập vào Gemini Enterprise",
+    "Signed in with Google": "Đã đăng nhập bằng Google",
+    "You can close this tab and return to your IDE.": "Bạn có thể đóng thẻ này và quay lại IDE của mình.",
+    "Web (desktop, remote agents, enterprise)": "Web (máy tính, tác nhân từ xa, doanh nghiệp)",
+    "Web (desktop, remote agents, enterprise, PWA)": "Web (máy tính, tác nhân từ xa, doanh nghiệp, PWA)",
+    "Web (mobile, remote agents, enterprise)": "Web (di động, tác nhân từ xa, doanh nghiệp)",
+    "Web (mobile, remote agents, enterprise, PWA)": "Web (di động, tác nhân từ xa, doanh nghiệp, PWA)",
+    "Extension (remote agents)": "Tiện ích mở rộng (tác nhân từ xa)",
+    "Extension (remote agents, enterprise)": "Tiện ích mở rộng (tác nhân từ xa, doanh nghiệp)",
+    "Extension (Cider, remote agents)": "Tiện ích mở rộng (Cider, tác nhân từ xa)",
+    "Banked resets vault": "Kho lượt đặt lại đã lưu",
+    "available": "khả dụng",
+    "no banked resets": "không có lượt đặt lại đã lưu",
+    "Gemini 5-hour limit": "Hạn mức 5 giờ của Gemini",
+    "Gemini weekly limit": "Hạn mức hằng tuần của Gemini",
+    "Gemini daily limit": "Hạn mức hằng ngày của Gemini",
+    "Gemini 5-hour and weekly limits": "Hạn mức 5 giờ và hằng tuần của Gemini",
+    "Manage workspace agent settings and permissions.": "Quản lý cài đặt và quyền của tác nhân trong không gian làm việc.",
+    "Manage project agent settings and permissions.": "Quản lý cài đặt và quyền của tác nhân trong dự án.",
+    "Manage workspace settings.": "Quản lý cài đặt không gian làm việc.",
+    "Manage project settings.": "Quản lý cài đặt dự án.",
+    "Code search is only available for local workspaces.": "Tìm kiếm mã chỉ khả dụng cho không gian làm việc cục bộ.",
+    "Breadcrumb": "Thanh điều hướng",
+    "Conversation Link": "Liên kết cuộc trò chuyện",
+    "Link copied": "Đã sao chép liên kết",
+    "Shared team agent": "Tác nhân nhóm dùng chung",
+    "ABFS Workspace (Beta)": "Không gian làm việc ABFS (Beta)",
+    "Work in an ABFS workspace.": "Làm việc trong không gian làm việc ABFS.",
+    "Select ABFS Workspace (Beta)": "Chọn không gian làm việc ABFS (Beta)",
+    "Create ABFS Workspace (Beta)": "Tạo không gian làm việc ABFS (Beta)",
+    "Opens the New Conversation screen for this workspace": "Mở màn hình Cuộc trò chuyện mới cho không gian làm việc này",
+    "Opens the New Conversation screen for this project": "Mở màn hình Cuộc trò chuyện mới cho dự án này",
+    "Expand Plugins": "Mở rộng Plugin",
+    "Collapse Plugins": "Thu gọn Plugin",
+    "Accept an invitation to add the project to your sidebar.": "Chấp nhận lời mời để thêm dự án vào thanh bên của bạn.",
+    "Close project invitations popover": "Đóng khung bật lên lời mời dự án",
+    "Admin": "Quản trị viên",
+    "Member": "Thành viên",
+    "Declining…": "Đang từ chối…",
+    "Joining…": "Đang tham gia…",
+    "1 invite": "1 lời mời",
+    "1 project invitation": "1 lời mời dự án",
+    "Workspace archived": "Đã lưu trữ không gian làm việc",
+    "Project archived": "Đã lưu trữ dự án",
+    "Failed to archive project": "Không thể lưu trữ dự án",
+    "Unmute Tab": "Bật tiếng thẻ",
+    "Mute Tab": "Tắt tiếng thẻ",
+    "Unmute tab": "Bật tiếng thẻ",
+    "Mute tab": "Tắt tiếng thẻ",
+    "Choose model": "Chọn mô hình",
+    "About thinking effort": "Giới thiệu về mức suy luận",
+    "Out of quota": "Đã hết hạn mức",
+    "Mode": "Chế độ",
+    "Added customizations are available on your next message": "Các mục tùy chỉnh mới thêm sẽ khả dụng ở tin nhắn tiếp theo của bạn",
+    "Available on your next message": "Khả dụng ở tin nhắn tiếp theo của bạn",
+    "Installed plugins sync across your desktop and remote sessions.": "Các plugin đã cài đặt sẽ đồng bộ trên các phiên máy tính và phiên từ xa của bạn.",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "Các plugin mới thêm sẽ khả dụng ở tin nhắn tiếp theo và đồng bộ trên các phiên máy tính cũng như phiên từ xa của bạn.",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "Các plugin mới thêm sẽ khả dụng trong cuộc trò chuyện mới và đồng bộ trên các phiên máy tính cũng như phiên từ xa của bạn.",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "Chỉ cần đăng nhập vào ứng dụng một lần để tác nhân của bạn sử dụng trên mọi thiết bị. Các ứng dụng mới kết nối sẽ khả dụng ở tin nhắn tiếp theo. Hãy mở ứng dụng để xem tài khoản đang dùng hoặc ngắt kết nối.",
+    "Sign in with OAuth": "Đăng nhập bằng OAuth",
+    "Connecting...": "Đang kết nối…",
+    "Server did not return a valid authorization URL.": "Máy chủ không trả về URL ủy quyền hợp lệ."
   },
   "inlineMessages": [
     {
@@ -6022,118 +6443,6 @@
         {
           "selector": "span.text-link",
           "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "Dự án này được tạo cho một tác vụ tự động. Khi làm việc trong dự án này, tác nhân còn có {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "Dự án này được tạo cho một tác vụ tự động. Trong các cuộc trò chuyện này, tác nhân còn có {1}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "Dự án này được tạo cho một tác vụ tự động. Trong các cuộc trò chuyện này, tác nhân còn có {1}. {2}.",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "Dự án này được tạo cho tác vụ tự động {1}. Khi làm việc trong dự án này, tác nhân còn có {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "Dự án này được tạo cho tác vụ tự động {1}. Khi làm việc trong dự án này, tác nhân còn có {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "Dự án này được tạo cho tác vụ tự động {1}. Trong các cuộc trò chuyện này, tác nhân còn có {2}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "Dự án này được tạo cho tác vụ tự động {1}. Trong các cuộc trò chuyện này, tác nhân còn có {2}. {3}.",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
         }
       ]
     },
@@ -6437,6 +6746,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "Chủ yếu dùng để xem trước các máy chủ phát triển cục bộ (ví dụ: {1}).",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "Nhiều trang web bên ngoài (như Google Tìm kiếm, GitHub hoặc Wikipedia) hạn chế nhúng iframe thông qua {1} hoặc {2}. Nếu không tải được trang, hãy dùng biểu tượng {3} trên thanh URL.",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "Được mời bởi @{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "Bạn có chắc chắn muốn xóa {1} không? Thao tác này sẽ gỡ máy chủ khỏi cấu hình MCP của bạn.",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "Bạn có chắc chắn muốn xóa {1} không? Thao tác này sẽ xóa máy chủ khỏi plugin của bạn và đăng xuất bạn khỏi máy chủ đó.",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

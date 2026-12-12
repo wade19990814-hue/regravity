@@ -863,6 +863,18 @@
       "template": "已添加 {1}，并安装 {2} 个插件。"
     },
     {
+      "id": "pluginAddedContinue",
+      "pattern": "^Added \"(.+)\"\\. Please continue\\.$",
+      "template": "已添加“{1}”。请继续。",
+      "sample": "Added \"Linear\". Please continue."
+    },
+    {
+      "id": "pluginConnectedContinue",
+      "pattern": "^Connected \"(.+)\"\\. Please continue\\.$",
+      "template": "已连接“{1}”。请继续。",
+      "sample": "Connected \"GitHub\". Please continue."
+    },
+    {
       "id": "bundleAdded",
       "pattern": "^Added (.+)\\.$",
       "sample": "Added Example Tools.",
@@ -1238,6 +1250,375 @@
         "2": "timeParts"
       },
       "sample": "You have hit your 5-hour limit, it refreshes in 2 hours, 15 minutes."
+    },
+    {
+      "id": "outOfQuotaResetsIn",
+      "pattern": "^Out of quota · resets in (.+)$",
+      "flags": "i",
+      "template": "额度已用尽 · 将在 {1} 后重置",
+      "replace": {
+        "1": "compactDuration"
+      },
+      "sample": "Out of quota · resets in 4d 10h"
+    },
+    {
+      "id": "scrollToBottomUnread",
+      "pattern": "^Scroll to Bottom \\((\\d+) unread\\)$",
+      "template": "滚动到底部（{1} 条未读）",
+      "sample": "Scroll to Bottom (3 unread)"
+    },
+    {
+      "id": "browserPressingKey",
+      "pattern": "^Pressing (.+)$",
+      "template": "正在按 {1}",
+      "sample": "Pressing Enter"
+    },
+    {
+      "id": "browserOpeningHost",
+      "pattern": "^Opening ([a-z0-9.-]+\\.[a-z]{2,})$",
+      "flags": "i",
+      "template": "正在打开 {1}",
+      "sample": "Opening github.com"
+    },
+    {
+      "id": "workspaceBrowserSharedControlBody",
+      "pattern": "^Pages load without iframe restrictions\\. Take control at any time to pause the agent, or open a (.+) tab when a site needs your personal sign-in or security key\\.$",
+      "template": "页面加载不受 iframe 限制。你可以随时接管控制以暂停智能体，或在网站需要个人登录或安全密钥时打开“{1}”标签页。",
+      "sample": "Pages load without iframe restrictions. Take control at any time to pause the agent, or open a Local Chrome tab when a site needs your personal sign-in or security key."
+    },
+    {
+      "id": "previewBlockedOpenInInstead",
+      "pattern": "^Blocked or slow to embed\\. Open it in (.+) instead\\.$",
+      "template": "页面受阻或嵌入较慢，请改在{1}中打开。",
+      "sample": "Blocked or slow to embed. Open it in Workspace instead."
+    },
+    {
+      "id": "openInVenue",
+      "pattern": "^Open in ([^.!?]+)$",
+      "template": "在 {1} 中打开",
+      "sample": "Open in Workspace"
+    },
+    {
+      "id": "computerSubagentStartingWatchLive",
+      "pattern": "^Starting (.+), Watch live$",
+      "template": "正在启动 {1}，实时观看",
+      "sample": "Starting Chrome, Watch live"
+    },
+    {
+      "id": "computerSubagentStartedWatchLive",
+      "pattern": "^Started (.+), Watch live$",
+      "template": "已启动 {1}，实时观看",
+      "sample": "Started Chrome, Watch live"
+    },
+    {
+      "id": "cancelSendingMessageLabel",
+      "pattern": "^Cancel sending message: (.+)$",
+      "template": "取消发送消息：{1}",
+      "sample": "Cancel sending message: Fix login bug"
+    },
+    {
+      "id": "rewindToBeforeLabel",
+      "pattern": "^Rewind to before (.+)$",
+      "template": "回退至“{1}”之前",
+      "sample": "Rewind to before Fix login bug"
+    },
+    {
+      "id": "whereAgentRunsCurrent",
+      "pattern": "^Where the agent runs, current: (.+)$",
+      "template": "智能体运行位置，当前：{1}",
+      "sample": "Where the agent runs, current: This Computer"
+    },
+    {
+      "id": "removeContextFrom",
+      "pattern": "^Remove context from (.+)$",
+      "template": "移除 {1} 的上下文",
+      "sample": "Remove context from main.go"
+    },
+    {
+      "id": "gitDetachedAt",
+      "pattern": "^Detached at ([0-9a-f]{7,40})$",
+      "flags": "i",
+      "template": "分离头指针位于 {1}",
+      "sample": "Detached at a1b2c3d"
+    },
+    {
+      "id": "gitCheckedOutIn",
+      "pattern": "^Checked out in (.+)$",
+      "template": "已检出于 {1}",
+      "sample": "Checked out in /tmp/worktree"
+    },
+    {
+      "id": "chooseModelForMode",
+      "pattern": "^Choose model for (.+)$",
+      "template": "为 {1} 选择模型",
+      "sample": "Choose model for Planning"
+    },
+    {
+      "id": "modelsForMode",
+      "pattern": "^Models for (.+)$",
+      "template": "{1} 的可用模型",
+      "sample": "Models for Planning"
+    },
+    {
+      "id": "backToModesChooseModelFor",
+      "pattern": "^Back to modes, choose model for (.+)$",
+      "template": "返回模式列表，为 {1} 选择模型",
+      "sample": "Back to modes, choose model for Planning"
+    },
+    {
+      "id": "thinkingEffortForModel",
+      "pattern": "^Thinking effort for (.+)$",
+      "template": "{1} 的思考强度",
+      "sample": "Thinking effort for Gemini 2.5 Pro"
+    },
+    {
+      "id": "movedQueuedMessagePosition",
+      "pattern": "^Moved queued message to position (\\d+) of (\\d+)$",
+      "template": "已将排队消息移至第 {1}/{2} 位",
+      "sample": "Moved queued message to position 1 of 3"
+    },
+    {
+      "id": "couldNotOpenFolderReason",
+      "pattern": "^Could not open folder: (.+)$",
+      "template": "无法打开文件夹：{1}",
+      "sample": "Could not open folder: Permission denied"
+    },
+    {
+      "id": "failedToLoadMcpServersReason",
+      "pattern": "^Failed to load MCP servers: (.+)$",
+      "template": "加载 MCP 服务端失败：{1}",
+      "sample": "Failed to load MCP servers: Unknown error"
+    },
+    {
+      "id": "failedToAddServerReason",
+      "pattern": "^Failed to add server: (.+)$",
+      "template": "添加服务端失败：{1}",
+      "sample": "Failed to add server: Invalid URL"
+    },
+    {
+      "id": "failedToStartSignInToReason",
+      "pattern": "^Failed to start sign-in to ([^:]+): (.+)$",
+      "template": "无法启动 {1} 的登录：{2}",
+      "sample": "Failed to start sign-in to GitHub: Timeout"
+    },
+    {
+      "id": "failedToRemoveTargetReason",
+      "pattern": "^Failed to remove ([^:]+): (.+)$",
+      "template": "移除 {1} 失败：{2}",
+      "sample": "Failed to remove GitHub: Network error"
+    },
+    {
+      "id": "failedToTurnOnTargetReason",
+      "pattern": "^Failed to turn on ([^:]+): (.+)$",
+      "template": "启用 {1} 失败：{2}",
+      "sample": "Failed to turn on GitHub: Error"
+    },
+    {
+      "id": "failedToTurnOffTargetReason",
+      "pattern": "^Failed to turn off ([^:]+): (.+)$",
+      "template": "停用 {1} 失败：{2}",
+      "sample": "Failed to turn off GitHub: Error"
+    },
+    {
+      "id": "mcpServerUrlConnected",
+      "pattern": "^(https?://\\S+) · Connected$",
+      "template": "{1} · 已连接",
+      "sample": "https://mcp.example.com/mcp · Connected"
+    },
+    {
+      "id": "mcpServerUrlExpired",
+      "pattern": "^(https?://\\S+) · Expired$",
+      "template": "{1} · 已过期",
+      "sample": "https://mcp.example.com/mcp · Expired"
+    },
+    {
+      "id": "mcpServerUrlNotSignedIn",
+      "pattern": "^(https?://\\S+) · Not signed in$",
+      "template": "{1} · 未登录",
+      "sample": "https://mcp.example.com/mcp · Not signed in"
+    },
+    {
+      "id": "reconnectProvider",
+      "pattern": "^Reconnect ([^.!?]+)$",
+      "template": "重新连接 {1}",
+      "sample": "Reconnect GitHub"
+    },
+    {
+      "id": "declineInvitationTo",
+      "pattern": "^Decline invitation to (.+)$",
+      "template": "拒绝加入 {1} 的邀请",
+      "sample": "Decline invitation to Project Alpha"
+    },
+    {
+      "id": "acceptInvitationTo",
+      "pattern": "^Accept invitation to (.+)$",
+      "template": "接受加入 {1} 的邀请",
+      "sample": "Accept invitation to Project Alpha"
+    },
+    {
+      "id": "joinedProjectToast",
+      "pattern": "^Joined (.+)$",
+      "template": "已加入 {1}",
+      "sample": "Joined Project Alpha"
+    },
+    {
+      "id": "declinedInviteToToast",
+      "pattern": "^Declined invite to (.+)$",
+      "template": "已拒绝加入 {1} 的邀请",
+      "sample": "Declined invite to Project Alpha"
+    },
+    {
+      "id": "failedToAcceptInvitation",
+      "pattern": "^Failed to accept invitation\\.$",
+      "template": "接受邀请失败。",
+      "sample": "Failed to accept invitation."
+    },
+    {
+      "id": "failedToDeclineInvitation",
+      "pattern": "^Failed to decline invitation\\.$",
+      "template": "拒绝邀请失败。",
+      "sample": "Failed to decline invitation."
+    },
+    {
+      "id": "inviteCountShort",
+      "pattern": "^(\\d+) invites$",
+      "template": "{1} 个邀请",
+      "sample": "3 invites"
+    },
+    {
+      "id": "projectInvitationCount",
+      "pattern": "^(\\d+) project invitations$",
+      "template": "{1} 个项目邀请",
+      "sample": "3 project invitations"
+    },
+    {
+      "id": "reviewProjectInvitationsAria",
+      "pattern": "^(\\d+) invites?, review project invitations$",
+      "template": "{1} 个邀请，查看项目邀请",
+      "sample": "3 invites, review project invitations"
+    },
+    {
+      "id": "attachmentCount",
+      "pattern": "^(\\d+) attachments?$",
+      "template": "{1} 个附件",
+      "sample": "3 attachments"
+    },
+    {
+      "id": "commentCount",
+      "pattern": "^(\\d+) comments$",
+      "template": "{1} 条评论",
+      "sample": "3 comments"
+    },
+    {
+      "id": "bankedResetCountLeft",
+      "pattern": "^(\\d+) left$",
+      "template": "剩余 {1} 次",
+      "sample": "3 left"
+    },
+    {
+      "id": "bankedResetsCount",
+      "pattern": "^(\\d+) banked resets$",
+      "template": "{1} 次留存重置",
+      "sample": "3 banked resets"
+    },
+    {
+      "id": "bankedResetExpiresRow",
+      "pattern": "^(.+) · Expires (.+) \\((.+) left\\)$",
+      "template": "{1} · {2}到期（剩余 {3}）",
+      "replace": {
+        "3": "compactDuration"
+      },
+      "sample": "Gemini 5h + Weekly · Expires May 15 (3d left)"
+    },
+    {
+      "id": "bankedResetRedeemedToast",
+      "pattern": "^Redeemed (.+)! (.+) (?:is|are) back to 100%\\.$",
+      "template": "已兑换 {1}！{2}已恢复至 100%。",
+      "sample": "Redeemed Gemini quota reset! Gemini 5-hour and weekly limits are back to 100%."
+    },
+    {
+      "id": "skillsNotUploadedCount",
+      "pattern": "^(.+?) (\\d+) skills? (?:was|were) not uploaded\\.$",
+      "template": "{1} 有 {2} 个技能未上传。",
+      "sample": "Remote skill storage limit reached. 3 skills were not uploaded."
+    },
+    {
+      "id": "messagePendingAfterStepOne",
+      "pattern": "^Message pending\\. Sends after the current step\\.$",
+      "template": "消息待发送，将在当前步骤完成后发送。",
+      "sample": "Message pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingAfterStepMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Sends after the current step\\.$",
+      "template": "消息待发送（共 {1} 条待发送），将在当前步骤完成后发送。",
+      "sample": "Message pending. 2 messages pending. Sends after the current step."
+    },
+    {
+      "id": "messagePendingWaitingStopOne",
+      "pattern": "^Message pending\\. Waiting for agent to stop\\.$",
+      "template": "消息待发送，正在等待智能体停止。",
+      "sample": "Message pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingWaitingStopMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Waiting for agent to stop\\.$",
+      "template": "消息待发送（共 {1} 条待发送），正在等待智能体停止。",
+      "sample": "Message pending. 2 messages pending. Waiting for agent to stop."
+    },
+    {
+      "id": "messagePendingIdleOne",
+      "pattern": "^Message pending\\. Agent is idle\\.$",
+      "template": "消息待发送，智能体当前空闲。",
+      "sample": "Message pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\.$",
+      "template": "消息待发送（共 {1} 条待发送），智能体当前空闲。",
+      "sample": "Message pending. 2 messages pending. Agent is idle."
+    },
+    {
+      "id": "messagePendingIdleSendAllOne",
+      "pattern": "^Message pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "消息待发送，智能体当前空闲。请使用“全部发送”或取消。",
+      "sample": "Message pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingIdleSendAllMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\. Agent is idle\\. Use Send all or cancel\\.$",
+      "template": "消息待发送（共 {1} 条待发送），智能体当前空闲。请使用“全部发送”或取消。",
+      "sample": "Message pending. 2 messages pending. Agent is idle. Use Send all or cancel."
+    },
+    {
+      "id": "messagePendingGenericOne",
+      "pattern": "^Message pending\\.$",
+      "template": "消息待发送。",
+      "sample": "Message pending."
+    },
+    {
+      "id": "messagePendingGenericMany",
+      "pattern": "^Message pending\\. (\\d+) messages pending\\.$",
+      "template": "消息待发送（共 {1} 条待发送）。",
+      "sample": "Message pending. 2 messages pending."
+    },
+    {
+      "id": "pendingMessagesNotSent",
+      "pattern": "^(\\d+) pending messages? not sent\\.$",
+      "template": "{1} 条待发送消息未发送。",
+      "sample": "2 pending messages not sent."
+    },
+    {
+      "id": "pendingMessagesNotSentSendAll",
+      "pattern": "^(\\d+) pending messages? not sent\\. Use Send all or cancel\\.$",
+      "template": "{1} 条待发送消息未发送。请使用“全部发送”或取消。",
+      "sample": "2 pending messages not sent. Use Send all or cancel."
+    },
+    {
+      "id": "remoteServerOlderVersion",
+      "pattern": "^(.+) is still running an older Antigravity server \\((.+)\\) instead of (.+)\\.$",
+      "template": "{1} 仍在运行旧版 Antigravity 服务端 ({2})，而非 {3}。",
+      "sample": "my-host is still running an older Antigravity server (2.39.0) instead of 2.40.0."
     }
   ],
   "valueMaps": {
@@ -1641,7 +2022,6 @@
     "Reset settings to default": "重置设置为默认值",
     "Keep computer awake": "防止电脑休眠",
     "Welcome to Antigravity": "欢迎使用 Antigravity",
-    "Get Started": "开始使用",
     "Set up your workspace": "设置您的工作区",
     "Network access": "网络访问权限",
     "Verification code": "验证码",
@@ -2116,7 +2496,6 @@
     "Loading MCP servers...": "正在加载 MCP 服务端…",
     "Search for MCP servers to add to your configuration": "搜索要添加到配置中的 MCP 服务端",
     "Delete MCP Server": "删除 MCP 服务端",
-    "? This will remove it from your MCP configuration.": "？这会将其从 MCP 配置中移除。",
     "Deleting...": "正在删除…",
     "Delete Skill": "删除 Skill",
     "This skill came from the marketplace, so you can add it again whenever you need it.": "此 Skill 来自市场，您可以在需要时重新添加。",
@@ -2297,7 +2676,6 @@
     "Play": "播放",
     "Remove audio": "移除音频",
     "Undo": "撤销",
-    "Commented on:": "评论对象：",
     "Accepted": "已接受",
     "Rejected": "已拒绝",
     "all changes to the below files": "以下文件的所有更改",
@@ -3001,7 +3379,6 @@
     "Timed out fetching the Google Drive file's title. The link was kept as-is.": "获取 Google Drive 文件标题超时，链接已保持原样。",
     "Couldn't fetch the Google Drive file's title. The link was kept as-is.": "无法获取 Google Drive 文件标题，链接已保持原样。",
     "Failed to stop agent": "停止智能体失败",
-    "Needs Attention": "需要处理",
     "This subagent was killed and can no longer be messaged.": "此子智能体已终止，无法再向其发送消息。",
     "Cannot send message to subagent.": "无法向子智能体发送消息。",
     "This chat is archived.": "此对话已归档。",
@@ -3086,25 +3463,18 @@
     "Copy File Name": "复制文件名",
     "Open Preview": "打开预览",
     "Artifacts": "产物",
-    "Cancel All Tasks": "取消所有任务",
     "Background Tasks": "后台任务",
     "No background tasks": "没有后台任务",
     "Cancel Task": "取消任务",
-    "What counts as a document": "哪些内容属于文档",
-    "Artifacts like Google Docs, PDFs, Office documents (Word, Excel, PowerPoint), etc. Everything else the agent creates is under Artifacts.": "包括 Google Docs、PDF、Office 文档（Word、Excel、PowerPoint）等。智能体创建的其他内容归入“产物”。",
     "Documents": "文档",
     "Loading Notebook View...": "正在加载笔记本视图…",
     "No file changes": "没有文件更改",
     "Killed": "已终止",
     "Working...": "正在执行…",
     "subagent": "子智能体",
-    "Collapse subagents": "收起子智能体",
-    "Expand subagents": "展开子智能体",
-    "Stop subagent": "停止子智能体",
     "Needs attention": "需要处理",
     "Approve": "批准",
     "Blocked, needs input": "已阻塞，需要输入",
-    "Stop All Subagents": "停止所有子智能体",
     "Subagents": "子智能体",
     "No subagents": "没有子智能体",
     "No active terminals": "没有活动终端",
@@ -3889,8 +4259,6 @@
     "Every hour": "每小时",
     "Every week": "每周",
     "Every weekday": "每个工作日",
-    "On a schedule": "按日程",
-    "When something happens": "当某件事发生时",
     "What should the agent do on each run?": "每次运行时智能体应该做什么？",
     "What should it do?": "它应该做什么？",
     "How often": "频率",
@@ -3931,7 +4299,6 @@
     "Choose where links open by default when clicked.": "选择点击链接时的默认打开位置。",
     "Search branches": "搜索分支",
     "Search connectors": "搜索连接器",
-    "Search filters…": "搜索筛选条件…",
     "Search triggers…": "搜索触发器…",
     "Search Google Drive": "搜索 Google 云端硬盘",
     "Remote": "远程",
@@ -4284,8 +4651,6 @@
     "Hello.": "你好。",
     "Welcome back.": "欢迎回来。",
     "Good to see you.": "很高兴见到你。",
-    "Ignore events triggered by the automation owner to avoid self-trigger loops.": "忽略由自动化所有者触发的事件，以避免自我触发循环。",
-    "Ignore events emitted by automated review or robot accounts (groupagent-*).": "忽略自动审查或机器人账号（groupagent-*）发出的事件。",
     "Account connection was not completed.": "账号连接未完成。",
     "Add files": "添加文件",
     "Address bar suggestions": "地址栏建议",
@@ -4338,7 +4703,6 @@
     "Open on another device": "在其他设备上打开",
     "Open on phone": "在手机上打开",
     "Paste authorization code": "粘贴授权码",
-    "Pause this agent; it keeps its place and streams. Resume to continue.": "暂停此智能体，保留当前进度和输出流，恢复后可继续。",
     "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "在手机或任意浏览器中继续此远程对话。扫描二维码或打开下方链接。",
     "Pin / Unpin Conversation": "置顶 / 取消置顶对话",
     "Plan upgrade required": "需要升级套餐",
@@ -4376,9 +4740,7 @@
     "Toggle Word Wrap": "切换自动换行",
     "Untrusted sidecar": "不受信任的 sidecar",
     "View MCP servers": "查看 MCP 服务端",
-    "When it runs": "运行时间",
     "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "克隆仓库后在云端环境中运行的 bash 脚本（也可在聊天中使用 /env-setup 交互式配置）。",
-    "Add filter": "添加筛选条件",
     "Add trigger": "添加触发器",
     "Agent ID:": "智能体 ID：",
     "Agent said": "智能体回复",
@@ -4471,7 +4833,6 @@
     "Middle Click": "中键点击",
     "Moved Mouse in Browser": "已在浏览器中移动鼠标",
     "Moving Mouse in Browser": "正在浏览器中移动鼠标",
-    "No agent is working right now.": "当前没有智能体在工作。",
     "No artifacts generated": "尚未生成产物",
     "No commits yet": "尚无提交",
     "No connectors available in this project": "此项目中没有可用的连接器",
@@ -4526,7 +4887,6 @@
     "Resized Browser window": "已调整浏览器窗口大小",
     "Resizing Browser window": "正在调整浏览器窗口大小",
     "Resume environment": "恢复环境",
-    "Resume this agent where it paused": "从暂停处恢复此智能体",
     "Resuming environment…": "正在恢复环境…",
     "Retrieved Browser Pages": "已获取浏览器页面",
     "Retrieved Console Logs from Browser": "已获取浏览器控制台日志",
@@ -4535,7 +4895,6 @@
     "Run a prompt on a schedule, like a morning summary of yesterday's changes. Runs show up here.": "按计划运行提示，例如每天早上汇总昨天的更改。运行记录将显示在这里。",
     "Running processes are killed. This cannot be undone.": "正在运行的进程将被终止。此操作无法撤销。",
     "Runs in a cloud environment": "在云端环境中运行",
-    "Schedule type": "计划类型",
     "Scroll turns down": "向下滚动对话轮次",
     "Scroll turns up": "向上滚动对话轮次",
     "Scrollable table": "可滚动表格",
@@ -4570,7 +4929,6 @@
     "SSH config:": "SSH 配置：",
     "Starting preview…": "正在启动预览…",
     "Still running": "仍在运行",
-    "Stop all agents": "停止所有智能体",
     "Stop Side Question": "停止侧问",
     "Stream and control": "流式查看与控制",
     "Submit code": "提交授权码",
@@ -4642,7 +5000,6 @@
     "Artifact not found": "未找到产物",
     "Ask anything, @ to mention": "问点什么，输入 @ 引用",
     "Audio clip": "音频片段",
-    "Back to all agents": "返回所有代理",
     "Back to chat": "返回聊天",
     "Back to reference": "返回参考资料",
     "This file type is not currently supported in remote mode": "远程模式目前不支持此文件类型",
@@ -4955,7 +5312,6 @@
     "Couldn't load older messages, retry": "无法加载更早的消息，重试",
     "Couldn't load older messages · Retry": "无法加载更早的消息，重试",
     "settings.": "设置。",
-    "Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\"). Also triggered by the /automation slash command.": "用于设计并创建定时后台自动化的交互式指南。适用于创建一次性或重复执行的定时任务，例如「每天早上汇总我的邮件」或「每周一发给我一份待办清单」。也可通过 /automation 调用。",
     "How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interactive controls, educational walkthroughs, or any rich visual content beyond plain text and markdown.": "在对话中嵌入交互式 HTML 组件，或将其作为独立产物展示。适用于图表、数据可视化、交互控件、教学演示等超出纯文本和 Markdown 表达能力的可视内容。",
     "Build, package, and debug MCP Apps for Antigravity: MCP server tools whose results render as interactive UI in the conversation, in the side pane, or full-page from the sidebar. Use when adding a UI to an MCP tool, building or theming the app itself, packaging it as a plugin, or debugging an app that doesn't render or behave as expected.": "为 Antigravity 构建、打包和调试 MCP 应用。MCP 服务端工具的结果可在对话、侧面板中呈现为交互界面，也可从侧边栏打开完整页面。适用于给 MCP 工具添加界面、构建或调整应用外观、将应用打包为插件，以及排查显示或行为问题。",
     "How to write and run a dynamic workflow script with the `run_workflow` tool: a Python script that orchestrates many agents with `agent`, `parallel`, `pipeline`, and `phase`. Use when a task splits into many independent or staged pieces of agent work (fan out over files, modules, bugs, or review angles, then aggregate), or when the user asks for a workflow. Don't use for a single delegated task (use a subagent) or for legacy workflow files (see migrate-workflows).": "使用 `run_workflow` 工具编写并运行动态工作流，即通过 `agent`、`parallel`、`pipeline` 和 `phase` 协调多个智能体的 Python 脚本。适用于可按文件、模块、问题或审查角度拆分并汇总的任务，也可在用户要求工作流时使用。单个委派任务请用子智能体，旧版工作流文件请参阅 migrate-workflows。",
@@ -5109,13 +5465,9 @@
     "Subagent needs approval": "子智能体需要批准",
     "Attached": "项附件",
     "Agents Options": "智能体选项",
-    "Add reaction": "添加回应",
     "Close details": "关闭详情",
     "Resize details panel": "调整详情面板大小",
-    "Close search": "关闭搜索",
     "Load older": "加载更早的消息",
-    "Searching messages…": "正在搜索消息…",
-    "No matches on this page.": "此页没有匹配项。",
     "Search settings": "搜索设置",
     "Settings search results": "设置搜索结果",
     "Mention suggestions": "提及建议",
@@ -5143,7 +5495,6 @@
     "Skipped command": "已跳过命令",
     "Open conversation": "打开对话",
     "Hide from Sidebar": "从侧边栏隐藏",
-    "Reply in thread": "在线程中回复",
     "Filter feed": "筛选动态",
     "Feeds": "动态",
     "Environment URL": "环境 URL",
@@ -5157,14 +5508,10 @@
     "Meshy API Key": "用于 Meshy 3D 生成的 API 密钥",
     "Reply in Thread": "在线程中回复",
     "Needs you": "需要操作",
-    "Close search (Esc)": "关闭搜索 (Esc)",
-    "Next (newer) match (Enter)": "下一个匹配项 (Enter)",
-    "Previous (older) match (Shift+Enter)": "上一个匹配项 (Shift+Enter)",
     "Loading…": "加载中…",
     "Canceling": "正在取消",
     "Unread": "未读",
     "Waiting for approval to grant administrator access": "正在等待授予管理员权限的审批",
-    "Sent as a quiet FYI (delivered on next turn without waking agent)": "已静默发送，仅供参考（下轮送达，不会唤醒智能体）",
     "Conversation Telemetry": "对话遥测",
     "Enable telemetry in Settings before changing per-conversation telemetry.": "请先在设置中开启遥测，再更改此对话的遥测设置。",
     "Add & apply": "添加并应用",
@@ -5239,7 +5586,6 @@
     "Always": "始终",
     "Never": "从不",
     "Needs relaunch": "需要重启",
-    "Screen locked: agents can't use this Mac until you unlock it": "屏幕已锁定：在您解锁此 Mac 前，智能体无法使用它",
     "Approved Sites": "已批准的网站",
     "One list for all websites the agent can visit or read. Accessible from both General → Permissions and Browser.": "统一管理智能体可访问或读取的所有网站。可在“常规 → 权限”和“浏览器”中访问。",
     "Site Access": "网站访问权限",
@@ -5474,32 +5820,12 @@
     "Browser tools are not available in this session.": "当前会话不可用浏览器工具。",
     "Include Jetski default customizations": "包含 Jetski 默认自定义项",
     "Sync JJ worktrees to head": "将 JJ 工作树同步到最新提交",
-    "Search messages…": "搜索消息…",
-    "Search messages in this chat": "在此聊天中搜索消息",
-    "Hide matching messages list": "隐藏匹配消息列表",
-    "Show matching messages list": "显示匹配消息列表",
     "No matches": "无匹配项",
-    "Loading more results…": "正在加载更多结果…",
-    "Load more results": "加载更多结果",
     "Searching older messages": "正在搜索更早的消息",
     "Loading messages": "正在加载消息",
     "Loading newer messages": "正在加载更新的消息",
-    "— older history available": "— 可加载更早历史记录",
-    "Thread link copied": "已复制话题链接",
-    "Copy thread link": "复制话题链接",
     "Link copied to clipboard": "链接已复制到剪贴板",
-    "Show link previews": "显示链接预览",
-    "Hide link previews": "隐藏链接预览",
-    "Group chat · Thread": "群聊 · 话题",
-    "1 reply": "1 条回复",
-    "Quoted message": "引用的消息",
-    "Thread reply": "话题回复",
-    "In thread": "在话题中",
-    "Open thread": "打开话题",
-    "Remove your reaction": "移除你的表情回应",
     "Queued": "已排队",
-    "Delivered to agent": "已送达智能体",
-    "Message delivery failed": "消息发送失败",
     "Queued message deleted": "已删除排队消息",
     "Queued message loaded into editor": "已将排队消息载入输入框",
     "Removing the message from the queue…": "正在从队列中移除消息…",
@@ -5507,7 +5833,6 @@
     "Sends after background work finishes.": "将在后台任务完成后发送。",
     "1 background task": "1 个后台任务",
     "Background task": "后台任务",
-    "Stop Task": "停止任务",
     "Couldn’t send. Try again.": "发送失败，请重试。",
     "Sending is currently disabled": "当前禁止发送消息",
     "Remove attachments before sending": "发送前请移除附件",
@@ -5684,13 +6009,8 @@
     "Set up remote automation in chat": "在聊天中设置远程自动化",
     "Describe what should run and when — the agent will ask any follow-up questions and configure the schedule for you.": "描述要运行的任务和时间安排，智能体将提出必要的补充问题并为你配置计划。",
     "Connect an account so the agent can run automations while you're offline.": "连接账号后，智能体即可在你离线时运行自动化任务。",
-    "Personal Agents": "个人智能体",
-    "Team Agents": "团队智能体",
     "New Personal Agent": "新建个人智能体",
     "New Team Agent": "新建团队智能体",
-    "New personal agent": "新建个人智能体",
-    "Personal Agents Options": "个人智能体选项",
-    "Team Agents Options": "团队智能体选项",
     "Environment paused": "环境已暂停",
     "Provisioning": "正在配置",
     "Updating": "正在更新",
@@ -5712,10 +6032,8 @@
     "Browser agents": "浏览器智能体",
     "Live browser": "实时浏览器",
     "Live preview unavailable": "实时预览不可用",
-    "Connecting to the live preview…": "正在连接到实时预览…",
     "You’re in control": "当前由你控制",
     "Take control": "接管控制",
-    "Focus this tile": "聚焦此视图",
     "The page shows here once the agent opens one.": "智能体打开页面后，将在此处显示。",
     "The browser was restarted. Pages that were open, text typed into them and sign-ins from before are gone.": "浏览器已重启。此前打开的页面、输入的文本和登录状态均已清除。",
     "The browser session restarted; earlier tabs were closed.": "浏览器会话已重启，先前的标签页已关闭。",
@@ -5735,7 +6053,6 @@
     "Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment.": "与 GitHub 交互的指南，并在命令因智能体环境限制而失败时向用户请求权限。",
     "How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the user wants to enable, disable, install or uninstall a plugin, when they want to create a new plugin, or when a new customization should be packaged into a plugin rather than left loose. Also triggered by the /plugin slash command. Don't use for the underlying customization system itself — discovery roots, loading priority, or authoring a standalone skill, agent, rule, hook or MCP server outside a plugin; see the customizations guide skill for those.": "如何管理和创建插件——由技能、智能体、规则、MCP 服务器和钩子组成的命名空间集合，可作为整体进行安装、启用和禁用。适用于用户希望启用、禁用、安装、卸载或创建插件，或将新自定义项打包为插件而非零散存放的场景，也可通过 /plugin 斜杠命令触发。不用于底层自定义系统本身（如发现路径、加载优先级，或在插件外编写独立技能、智能体、规则、钩子或 MCP 服务器；相关内容请参阅自定义指南技能）。",
     "ONLY for the native-swarm worker whose brief says it is the monitor. On a timer, it checks whether the whole swarm has stalled and calls on the one member who can unstick it. Coordinators and other workers: do not load this.": "仅限任务简报指定为监控员的原生集群工作节点使用。定时检查整个集群是否停滞，并提醒能够解除阻塞的成员。协调员及其他工作节点请勿加载。",
-    "ONLY for the native-swarm worker whose brief says it is the narrator. It watches the board and keeps the facts behind the user's Overview (view.json) current. Coordinators and other workers: do not load this.": "仅限任务简报指定为播报员的原生集群工作节点使用。监听消息板，持续更新用户概览（view.json）背后的状态信息。协调员及其他工作节点请勿加载。",
     "ONLY for the coordinator of an active /swarm session. What the coordinator writes so the Swarm UI's Overview can show the swarm's goal, its groups of work and a screenshot timeline; load it before you brief and add the first workers. Outside /swarm, do not load this.": "仅限活跃 /swarm 会话的协调员使用。说明协调员应写入哪些内容，以便集群界面概览显示集群目标、工作分组和截图时间线；请在布置任务并添加首批工作节点前加载。非 /swarm 会话请勿加载。",
     "Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right after the user enables a new UI plugin pane and a shortcut to open it is handy.": "发现与当前任务相关的 UI 插件面板，并在聊天中展示一键胶囊按钮，方便在侧边栏中打开或切换面板。适用于运行中的 UI 插件面板有助于当前任务，或用户刚启用新的 UI 插件面板需要快捷入口的场景。",
     "Model Selection": "模型选择",
@@ -5805,25 +6122,10 @@
     "Close split view": "关闭分屏视图",
     "Forked conversation ready": "分支对话已就绪",
     "The server returned no conversation to fork into.": "服务器未返回可供创建分支的对话。",
-    "Bookmark thread": "收藏话题",
-    "Remove bookmark": "取消收藏",
-    "Start a new thread…": "开启新话题…",
-    "Create new instead": "改为新建",
-    "Create new thread instead": "改为新建话题",
-    "Copy text": "复制文本",
-    "Copy message link": "复制消息链接",
-    "Quote in reply": "引用回复",
     "Sending…": "正在发送…",
     "Sending message": "正在发送消息",
     "Waiting for agent": "正在等待智能体",
-    "Hide details": "隐藏详情",
-    "Latest status": "最新状态",
-    "Attachment removed": "附件已移除",
-    "Download failed · Retry": "下载失败 · 重试",
     "Retry loading": "重试加载",
-    "Retry downloading": "重试下载",
-    "Fold linked items": "折叠关联项",
-    "Show fewer linked artifacts": "收起部分关联产物",
     "attach image": "附加图片",
     "Write a message": "输入消息",
     "From settings": "来自设置",
@@ -5877,7 +6179,126 @@
     "Choose which agents to show in your sidebar.": "选择要在侧边栏中显示的智能体。",
     "your Google AI Studio key": "你的 Google AI Studio 密钥",
     "Changes take effect after relaunching Antigravity.": "更改将在重新启动 Antigravity 后生效。",
-    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "设置智能体在浏览器中访问或直接读取网站时的允许、询问或阻止规则（与“常规 → 权限”共用同一列表）。浏览器子智能体需要 Google Chrome。"
+    "Allow, ask, or block websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.": "设置智能体在浏览器中访问或直接读取网站时的允许、询问或阻止规则（与“常规 → 权限”共用同一列表）。浏览器子智能体需要 Google Chrome。",
+    "Interactive guide to design, create, verify, and troubleshoot scheduled background automations. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. \"summarize my emails every morning\", \"every Monday send me a to-do list\") or diagnose why an existing scheduled automation missed or failed to deliver. Also triggered by the /automation slash command.": "交互式指南，用于设计、创建、验证和排查定时后台自动化任务。当用户希望创建自动或周期性定时任务（例如“每天早上总结我的邮件”、“每周一给我发送待办清单”），或诊断现有定时自动化任务为何漏跑或未能送达时使用此技能。也可通过 /automation 斜杠命令触发。",
+    "The remote server is out of date. Reconnect to restart and update it.": "远程服务端版本过旧。请重新连接以重启并更新。",
+    "Resolve / Return to Inbox": "标记解决 / 返回收件箱",
+    "Rewind to before": "回退至以下内容之前",
+    "Rewind": "回退",
+    "Scroll to Top": "滚动到顶部",
+    "Insert emoji": "插入表情符号",
+    "Pick an emoji": "选择表情符号",
+    "Failed to reorder queued messages": "重新排列排队消息失败",
+    "Pending message cancelled": "已取消待发送消息",
+    "Queued messages updated before reorder completed": "排队消息已在重排完成前更新",
+    "Side question message": "侧问消息",
+    "Ask a side question": "发起侧问",
+    "Message subagent": "向子智能体发送消息",
+    "Message subagent, @ to mention, / for actions": "向子智能体发消息，输入 @ 提及，输入 / 调用操作",
+    "Image and media attachments are not supported with /btw in remote conversations": "远程对话中的 /btw 不支持图片和媒体附件",
+    "Messages now send immediately. Configure in settings. Instead of queueing, try asking the agent to do something after the current task.": "消息现在会立即发送。可在设置中调整。无需排队发送，不妨直接让智能体在当前任务完成后再执行后续操作。",
+    "Your sign-in session expired. Sign in again to use voice dictation.": "登录会话已过期。请重新登录以使用语音听写。",
+    "Daily voice dictation limit reached. Try again later.": "已达到今日语音听写限额，请稍后再试。",
+    "Voice dictation is temporarily busy or another session is active. Close other dictation sessions or try again in a moment.": "语音听写暂时繁忙或已有其他会话正在运行。请关闭其他听写会话，或稍后再试。",
+    "Voice dictation is unavailable right now. Check your permissions or try again later.": "当前无法使用语音听写。请检查权限设置或稍后再试。",
+    "Voice dictation timed out. Please try again.": "语音听写超时，请重试。",
+    "Voice dictation lost connection. Check your network and try again.": "语音听写连接中断。请检查网络后重试。",
+    "Audio transcription session timed out during rollover": "音频转写会话在轮换期间超时",
+    "Audio transcription stream backpressured": "音频转写流出现背压积压",
+    "Audio transcription connection timed out before session was ready": "音频转写连接在会话就绪前超时",
+    "Audio transcription timed out before session was ready": "音频转写在会话就绪前超时",
+    "Host microphone capture failed": "宿主机麦克风采集失败",
+    "Opening page": "正在打开页面",
+    "Pressing Space": "正在按空格键",
+    "Pressing key": "正在按键",
+    "Scrolling up": "正在向上滚动",
+    "Scrolling down": "正在向下滚动",
+    "Scrolling left": "正在向左滚动",
+    "Scrolling right": "正在向右滚动",
+    "Selecting option": "正在选择选项",
+    "Browser is disabled by administrator": "管理员已禁用浏览器功能",
+    "Local Chrome": "本地 Chrome",
+    "Workspace Browser": "工作区浏览器",
+    "Open any web app or dev server in an isolated browser tab shared with the agent.": "在与智能体共享的独立浏览器标签页中打开任意 Web 应用或开发服务器。",
+    "Shared control": "共享控制",
+    "Open and control tabs from your own Chrome with your sign-ins, security key, and Split View.": "使用你自己的 Chrome 打开并控制标签页，保留登录状态、安全密钥并支持分屏视图。",
+    "Your Chrome tabs": "你的 Chrome 标签页",
+    "Enter a URL above to open a tab here, attach an open tab from this window, or place it side-by-side with Split View.": "在上方输入网址以在此打开标签页，关联当前窗口已打开的标签页，或使用分屏视图并排显示。",
+    "Watch live": "实时观看",
+    "Open the Swarm UI": "打开 Swarm 界面",
+    "Browser is working": "浏览器正在运行",
+    "No active browser session": "当前无活动的浏览器会话",
+    "We couldn't load your available plans. Please try again.": "无法加载可用套餐，请重试。",
+    "Plugins are disabled by your organization. Built-in plugins remain active.": "你的组织已禁用插件。内置插件仍保持启用。",
+    "Hosted remote agents are disabled by your organization administrator.": "你的组织管理员已禁用托管远程智能体。",
+    "This service is disabled by your organization administrator.": "你的组织管理员已禁用此服务。",
+    "Unable to verify organization policy": "无法验证组织策略",
+    "Hosted remote agents are temporarily unavailable because your organization policy could not be verified. Please try again.": "由于无法验证你的组织策略，托管远程智能体暂时不可用，请重试。",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "你的组织策略未启用任何模型。请联系管理员以允许使用模型。",
+    "Too many environments created recently": "近期创建的环境过多",
+    "Remote skill storage limit reached.": "已达到远程技能存储上限。",
+    "Signed in to Gemini Enterprise": "已登录 Gemini Enterprise",
+    "Signed in with Google": "已使用 Google 账号登录",
+    "You can close this tab and return to your IDE.": "现在可以关闭此标签页并返回 IDE。",
+    "Web (desktop, remote agents, enterprise)": "Web（桌面端、远程智能体、企业版）",
+    "Web (desktop, remote agents, enterprise, PWA)": "Web（桌面端、远程智能体、企业版、PWA）",
+    "Web (mobile, remote agents, enterprise)": "Web（移动端、远程智能体、企业版）",
+    "Web (mobile, remote agents, enterprise, PWA)": "Web（移动端、远程智能体、企业版、PWA）",
+    "Extension (remote agents)": "扩展程序（远程智能体）",
+    "Extension (remote agents, enterprise)": "扩展程序（远程智能体、企业版）",
+    "Extension (Cider, remote agents)": "扩展程序（Cider、远程智能体）",
+    "Banked resets vault": "留存重置金库",
+    "available": "可用",
+    "no banked resets": "无留存重置",
+    "Gemini 5-hour limit": "Gemini 五小时限额",
+    "Gemini weekly limit": "Gemini 每周限额",
+    "Gemini daily limit": "Gemini 每日限额",
+    "Gemini 5-hour and weekly limits": "Gemini 五小时和每周限额",
+    "Manage workspace agent settings and permissions.": "管理工作区智能体设置与权限。",
+    "Manage project agent settings and permissions.": "管理项目智能体设置与权限。",
+    "Manage workspace settings.": "管理工作区设置。",
+    "Manage project settings.": "管理项目设置。",
+    "Code search is only available for local workspaces.": "代码搜索仅适用于本地工作区。",
+    "Breadcrumb": "面包屑导航",
+    "Conversation Link": "对话链接",
+    "Link copied": "链接已复制",
+    "Shared team agent": "共享团队智能体",
+    "ABFS Workspace (Beta)": "ABFS 工作区 (Beta)",
+    "Work in an ABFS workspace.": "在 ABFS 工作区中工作。",
+    "Select ABFS Workspace (Beta)": "选择 ABFS 工作区 (Beta)",
+    "Create ABFS Workspace (Beta)": "创建 ABFS 工作区 (Beta)",
+    "Opens the New Conversation screen for this workspace": "打开此工作区的新建对话界面",
+    "Opens the New Conversation screen for this project": "打开此项目的新建对话界面",
+    "Expand Plugins": "展开插件",
+    "Collapse Plugins": "收起插件",
+    "Accept an invitation to add the project to your sidebar.": "接受邀请即可将项目添加到侧边栏。",
+    "Close project invitations popover": "关闭项目邀请弹窗",
+    "Admin": "管理员",
+    "Member": "成员",
+    "Declining…": "正在拒绝…",
+    "Joining…": "正在加入…",
+    "1 invite": "1 个邀请",
+    "1 project invitation": "1 个项目邀请",
+    "Workspace archived": "工作区已归档",
+    "Project archived": "项目已归档",
+    "Failed to archive project": "归档项目失败",
+    "Unmute Tab": "取消标签页静音",
+    "Mute Tab": "静音标签页",
+    "Unmute tab": "取消标签页静音",
+    "Mute tab": "静音标签页",
+    "Choose model": "选择模型",
+    "About thinking effort": "关于思考强度",
+    "Out of quota": "额度已用尽",
+    "Mode": "模式",
+    "Added customizations are available on your next message": "已添加的自定义项将在下一条消息生效",
+    "Available on your next message": "将在下一条消息生效",
+    "Installed plugins sync across your desktop and remote sessions.": "已安装的插件会在你的桌面端与远程会话之间同步。",
+    "Added plugins are available on your next message and sync across your desktop and remote sessions.": "已添加的插件将在下一条消息生效，并在你的桌面端与远程会话之间同步。",
+    "Added plugins are available in new conversations and sync across your desktop and remote sessions.": "已添加的插件将在新对话中生效，并在你的桌面端与远程会话之间同步。",
+    "Sign in to an app once and your agent can use it on any device. Newly connected apps are available on your next message. Open an app to see the account it uses or to disconnect it.": "只需登录应用一次，你的智能体即可在任意设备上使用。新连接的应用将在下一条消息生效。打开应用即可查看所使用的账号或断开连接。",
+    "Sign in with OAuth": "使用 OAuth 登录",
+    "Connecting...": "正在连接…",
+    "Server did not return a valid authorization URL.": "服务器未返回有效的授权 URL。"
   },
   "inlineMessages": [
     {
@@ -6017,118 +6438,6 @@
         {
           "selector": "span.text-link",
           "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in this project. {2}.",
-      "template": "此项目为自动化创建。在此项目中工作时，也会包含{1}。{2}。",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations.",
-      "template": "此项目为自动化创建。在这些对话中工作时，也会包含{1}。",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for an automation. Also includes {1} when working in these conversations. {2}.",
-      "template": "此项目为自动化创建。在这些对话中工作时，也会包含{1}。{2}。",
-      "slots": [
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProject",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project.",
-      "template": "此项目为 {1} 自动化创建。在此项目中工作时，也会包含{2}。",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationProjectHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in this project. {3}.",
-      "template": "此项目为 {1} 自动化创建。在此项目中工作时，也会包含{2}。{3}。",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversations",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations.",
-      "template": "此项目为 {1} 自动化创建。在这些对话中工作时，也会包含{2}。",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        }
-      ]
-    },
-    {
-      "id": "projectPermissionsNamedAutomationConversationsHelp",
-      "selector": "div.text-sm.text-muted-foreground.leading-relaxed > span:has(>span.text-link)",
-      "source": "This project was created for the {1} automation. Also includes {2} when working in these conversations. {3}.",
-      "template": "此项目为 {1} 自动化创建。在这些对话中工作时，也会包含{2}。{3}。",
-      "slots": [
-        {
-          "selector": "strong"
-        },
-        {
-          "selector": "span.text-link",
-          "text": "Global Permissions"
-        },
-        {
-          "selector": "a",
-          "text": "Learn more"
         }
       ]
     },
@@ -6432,6 +6741,68 @@
         {
           "selector": "button[data-testid=\"voice-picker-settings-link\"]",
           "text": "Settings"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewDescription",
+      "selector": "[data-testid=\"browser-initial-state\"] p.text-sm.text-muted-foreground:has(> code)",
+      "source": "Intended primarily for previewing local development servers (e.g., {1}).",
+      "template": "主要用于预览本地开发服务器（例如 {1}）。",
+      "slots": [
+        {
+          "selector": "code"
+        }
+      ]
+    },
+    {
+      "id": "webPreviewCallout",
+      "selector": "[data-testid=\"browser-initial-state\"] .agy-callout p:has(> code)",
+      "source": "Many external websites (such as Google Search, GitHub, or Wikipedia) restrict iframe embedding via {1} or {2}. If a page fails to load, use the {3} icon in the URL bar.",
+      "template": "许多外部网站（如 Google 搜索、GitHub 或维基百科）会通过 {1} 或 {2} 限制 iframe 嵌入。如果页面无法加载，请使用地址栏中的“{3}”图标。",
+      "slots": [
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "code"
+        },
+        {
+          "selector": "span.font-medium.text-foreground",
+          "text": "Open in new tab"
+        }
+      ]
+    },
+    {
+      "id": "projectInviteInvitedBy",
+      "selector": "[data-testid=\"project-invites-list\"] span.truncate.text-sm.text-muted-foreground",
+      "source": "Invited by @{1}",
+      "template": "邀请人：@{1}",
+      "slots": [
+        {
+          "textIndex": 1
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerConfig",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This will remove it from your MCP configuration.",
+      "template": "确定要删除 {1} 吗？这会将其从你的 MCP 配置中移除。",
+      "slots": [
+        {
+          "selector": "strong"
+        }
+      ]
+    },
+    {
+      "id": "deleteMcpServerPlugin",
+      "selector": "[data-testid=\"delete-mcp-modal\"] > div.text-secondary-foreground:has(> strong)",
+      "source": "Are you sure you want to delete {1}? This deletes the server from your plugins and signs you out of it.",
+      "template": "确定要删除 {1} 吗？这会从你的插件中删除该服务端并退出登录。",
+      "slots": [
+        {
+          "selector": "strong"
         }
       ]
     }

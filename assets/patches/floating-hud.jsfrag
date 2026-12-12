@@ -1807,7 +1807,7 @@
     function resolveLsConnection() {
         try {
             const base = new URL(getLsBaseUrl());
-            if (base.protocol !== 'https:' || base.hostname !== '127.0.0.1') return null;
+            if ((base.protocol !== 'https:' && base.protocol !== 'http:') || base.hostname !== '127.0.0.1') return null;
             const token = getLsCsrfToken();
             if (!token) return null;
             const localHubs = getLocalHubWindows();

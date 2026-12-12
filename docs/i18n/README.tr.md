@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Windows x64 için son kararlı sürümü indir"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub sürümleri"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.39.0_tested-18181B?style=flat" alt="Antigravity 2.39.0 ile test edildi">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Antigravity 2.40.0 ile test edildi">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT Lisansı"></a>
   </p>
   <p>
@@ -94,9 +94,9 @@ Regravity’de **Sıkıştırma sonrası bağlam kurtarma** anahtarını açtı�
 ### Sağlayıcılar ve modeller
 
 > [!IMPORTANT]
-> Google hesabı değiştirme ve harici model entegrasyonu doğrulanmış bir Antigravity sürümü gerektirir (şu anda Windows x64 üzerinde **2.39.0**). Yeni bir Antigravity güncellemesinin ardından, uyumlu bir Regravity sürümü yayınlanana kadar bu iki özellik geçici olarak kullanılamayabilir (çeviriler ve diğer geliştirmeler genellikle etkilenmez). Bunlara ihtiyaç duyuyorsanız, Regravity yeni sürümü destekleyene kadar Antigravity’yi güncellemeyi erteleyin.
+> Google hesabı değiştirme ve harici model entegrasyonu doğrulanmış bir Antigravity sürümü gerektirir (şu anda Windows x64 üzerinde **2.40.0**). Yeni bir Antigravity güncellemesinin ardından, uyumlu bir Regravity sürümü yayınlanana kadar bu iki özellik geçici olarak kullanılamayabilir (çeviriler ve diğer geliştirmeler genellikle etkilenmez). Bunlara ihtiyaç duyuyorsanız, Regravity yeni sürümü destekleyene kadar Antigravity’yi güncellemeyi erteleyin.
 
-Windows x64 için Antigravity 2.39.0 kurulumunda özelliği etkinleştirmek için sol kenar çubuğundan **Google hesapları** veya **Sağlayıcılar ve modeller** bölümünü açın:
+Windows x64 için Antigravity 2.40.0 kurulumunda özelliği etkinleştirmek için sol kenar çubuğundan **Google hesapları** veya **Sağlayıcılar ve modeller** bölümünü açın:
 
 - **Google hesapları ve ChatGPT aboneliği** — Antigravity’de Google hesabınızla giriş yapın ve Regravity’de **Geçerli hesabı kaydet** düğmesini seçin. Başka bir Google hesabı eklemek için **Google hesabı ekle**’yi seçerek geçerli hesabı yedekleyip Antigravity’yi oturum açma ekranında yeniden başlatın ve bu ekranda giriş yapın; Regravity yeni hesabı otomatik olarak kaydeder. Kayıtlı hesaplar abonelik kademesi rozetlerini (`FREE`, `PRO`, `ULTRA`) ve model grubuna göre kalan kotalar ile sıfırlanma saatlerini gösterir; böylece **Değiştir ve yeniden başlat**’a tıklamadan önce kullanılabilirliği görebilirsiniz. ChatGPT için varsayılan tarayıcıyla giriş yapın veya bağlantıyı aynı bilgisayardaki başka bir tarayıcıya kopyalayın; tüm Google hesapları yerel projeleri ve sohbet geçmişini paylaşır. **Modeller** altında ChatGPT modellerini seçip bir kez uygulayın; Orchestrator erişimi olan Google hesaplarıyla Neon planlama + GPT yürütme seçeneğini etkinleştirebilirsiniz.
 - **Özel OpenAI uyumlu servisler** — **Sağlayıcılar → Özel hizmetler** altında ad ve API taban URL’si girin, servis kimlik doğrulama gerektiriyorsa anahtar ekleyin (kimlik doğrulamasız servisler için boş bırakılabilir); **Chat Completions** (varsayılan) veya **Responses** seçin (Magpie gibi yerel ağ geçitleri `http://127.0.0.1:3425/v1` kullanabilir). **Modeller** altında model listesini çekin veya tam model ID’si ekleyin, servisler arasında model çiplerini seçin, toplu sohbet ve araç testi için **Seçilenleri test et**’e tıklayın ve bir kez uygulayın; **Model ayarları** ile görünen adları düzenleyin, tek bir modeli test edin veya bağlam penceresini ayarlayın (varsayılan 8.192 token). Orchestrator erişimiyle özel hizmet modellerini de ayrı olarak yürütücü seçebilir ve **Model ayarları**ndan bağlam penceresini doğrulayabilirsiniz.
