@@ -28,11 +28,11 @@
 > 창을 닫은 뒤에도 Antigravity가 시스템 트레이에 남아 있다면 트레이에서 종료하세요. **강제 종료 후 다시 시도**는 진행 중인 세션을 중단시키고 저장하지 않은 편집 내용을 잃을 수 있습니다.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Antigravity v2.37.0, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="모델 선택기 옆 원형 표시기 위에 열린 세션 지표 및 모델 잔여 한도 패널"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="모델 선택기 옆 원형 표시기 위에 열린 세션 지표 및 모델 잔여 한도 패널"></a>
 </p>
 
-<p align="center"><sub>설정 창(Antigravity 2.37.0) · 첫 모델 호출 전 한도 표시</sub></p>
+<p align="center"><sub>Antigravity 2.40.0 설정 창 · 대화 지표 및 모델 남은 한도</sub></p>
 
 ## 채팅 기능
 
@@ -66,12 +66,8 @@
 - **개별 스위치 및 개인정보 보호**: 각 공급자는 독립된 스위치를 가지며, 꺼 두어도 저장된 키와 모델 선택은 유지됩니다. 사이드바 하단의 **계정 정보 숨기기**(`隐私打码`)는 앱 전체에서 경로, 계정, URL, IP 주소, 로그를 가립니다.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="ULTRA, PRO, FREE 등급 배지와 모델 그룹별 잔여 한도 막대가 표시된 저장된 Google 계정 목록"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="계정 정보 숨기기가 켜진 공급자 스위치 화면"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="채팅에 사용할 여러 모델 선택"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO, FREE 배지와 모델 그룹별 원형 한도 표시가 있는 저장된 Google 계정 목록"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="계정 정보를 가린 공급자 스위치 및 인라인 모델 선택"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="토큰 요약, 활동 히트맵, 일별 추이가 표시된 세션 사용량 대시보드"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="북마크, 사고 블록, 도구 호출 토글이 있는 다크 모드의 로컬 세션 관리"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="마스킹된 프록시·IPv4/IPv6 출구 지역, 속도 측정, AI 서비스 연결 상태를 보여 주는 네트워크 진단"></a>
 </p>
 
 ## 업데이트 및 복원

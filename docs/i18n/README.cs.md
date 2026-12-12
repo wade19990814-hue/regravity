@@ -28,11 +28,11 @@
 > Pokud Antigravity zůstane běžet v oznamovací oblasti systému, ukončete jej i tam. **Vynutit ukončení a zkusit znovu** může přerušit běžící relace a způsobit ztrátu neuložených úprav.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Okno nastavení Regravity zobrazující Antigravity v2.37.0, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Panel metrik relace a zbývajících kvót modelů nad kroužkem vedle výběru modelu"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.40.0, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel metrik relace a zbývajících kvót modelů nad kroužkem vedle výběru modelu"></a>
 </p>
 
-<p align="center"><sub>Nastavení na Antigravity 2.37.0 · Kvóty před prvním voláním modelu</sub></p>
+<p align="center"><sub>Nastavení pro Antigravity 2.40.0 · Metriky relace a kvóty modelů</sub></p>
 
 ## Ovládání chatu
 
@@ -66,12 +66,8 @@
 - **Soukromí a správa**: Každý poskytovatel má samostatný přepínač; vypnutím zůstanou uložené klíče i vybrané modely zachovány. **Skrýt údaje o účtech** (`隐私打码`) zamaskuje cesty, účty, adresy URL, IP adresy a protokoly v celé aplikaci.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Uložené účty Google se štítky ULTRA, PRO a FREE a ukazateli kvót podle skupin modelů"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Přepínače poskytovatelů se skrytými údaji o účtech"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Výběr více modelů pro chat"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Uložené účty Google se štítky ULTRA, PRO a FREE a kruhovými ukazateli kvót podle skupin modelů"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Přepínače poskytovatelů a integrovaný výběr modelů se skrytými údaji o účtech"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Tyto nástroje fungují přímo v Regravity bez úpravy Antigravity.
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Přehled využití relací se souhrnem tokenů, tepelnou mapou aktivity a denním trendem"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokální archiv relací v tmavém režimu se záložkami, blokem uvažování a přepínačem volání nástrojů"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Test sítě se skrytým proxy a výstupními regiony IPv4/IPv6, měřením rychlosti a dostupností AI služeb"></a>
 </p>
 
 ## Aktualizace a obnovení

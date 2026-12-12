@@ -28,11 +28,11 @@
 > Antigravity がシステムトレイに残っている場合はトレイから終了してください。**強制終了して再試行してください** を使うと進行中のセッションが中断され、未保存の編集が失われるおそれがあります。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Antigravity v2.37.0、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="モデル選択メニュー横のリング上に開いたセッション指標とモデルの残り利用枠パネル"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="モデル選択メニュー横のリング上に開いたセッション指標とモデルの残り利用枠パネル"></a>
 </p>
 
-<p align="center"><sub>設定画面（Antigravity 2.37.0） · 初回モデル呼び出し前の利用枠表示</sub></p>
+<p align="center"><sub>Antigravity 2.40.0 での設定画面 · 会話メトリクスとモデル残り利用枠</sub></p>
 
 ## チャット拡張
 
@@ -66,12 +66,8 @@
 - **個別スイッチとプライバシー**：各プロバイダーは個別にオン／オフでき、オフにしても保存済みのキーとモデル選択は保持されます。サイドバー下部の **アカウント情報を隠す**（`隐私打码`）をオンにすると、パス、アカウント、URL、IP アドレス、ログをアプリ全体でマスクします。
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="ULTRA・PRO・FREE のプランバッジとモデルグループ別利用枠バーを表示した保存済み Google アカウント一覧"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="アカウント情報を隠した状態のプロバイダー切り替え画面"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="チャット用に複数のモデルを選択する画面"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA・PRO・FREE バッジとグループ別リング表示を備えた保存済み Google アカウント一覧"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="アカウント情報を隠したプロバイダー設定とインラインのモデル選択"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="トークン集計、アクティビティヒートマップ、日別推移を表示するセッション使用量ダッシュボード"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="ブックマーク、思考ブロック、ツール呼び出し切り替えを備えたダークモードのローカルセッション管理"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="マスク済みのプロキシ・IPv4/IPv6 出口地域、速度テスト、AI サービス接続状況を示すネットワーク診断"></a>
 </p>
 
 ## アップデートと復元

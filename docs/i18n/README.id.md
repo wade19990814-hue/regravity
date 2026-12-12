@@ -28,11 +28,11 @@
 > Jika Antigravity masih berjalan di baki sistem (system tray), keluar dari sana terlebih dahulu. **Paksa keluar dan coba lagi** dapat memutus sesi aktif dan menghilangkan perubahan yang belum disimpan.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.37.0, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Panel metrik sesi dan sisa kuota model terbuka di atas cincin di samping pemilih model"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.40.0, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel metrik sesi dan sisa kuota model terbuka di atas cincin di samping pemilih model"></a>
 </p>
 
-<p align="center"><sub>Pengaturan pada Antigravity 2.37.0 · Kuota sebelum panggilan model pertama</sub></p>
+<p align="center"><sub>Pengaturan pada Antigravity 2.40.0 · Metrik sesi dan kuota model</sub></p>
 
 ## Kontrol obrolan
 
@@ -66,12 +66,8 @@
 - **Privasi & pembersihan**: Setiap penyedia memiliki sakelar independen; menonaktifkannya tetap menyimpan kunci dan pilihan model. **Sembunyikan detail akun** menyamarkan jalur, akun, URL, alamat IP, dan log di seluruh aplikasi.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Daftar akun Google tersimpan dengan lencana paket ULTRA, PRO, dan FREE serta bilah kuota per kelompok model"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Sakelar penyedia dengan detail akun disembunyikan"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Memilih beberapa model untuk obrolan"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Akun Google tersimpan dengan lencana ULTRA, PRO, dan FREE serta cincin kuota per grup model"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Sakelar penyedia dan pemilihan model sebaris dengan detail akun disembunyikan"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Alat-alat ini bekerja langsung di Regravity tanpa menambal Antigravity.
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dasbor penggunaan sesi dengan ringkasan token, peta panas aktivitas, dan tren harian"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Arsip sesi lokal dalam mode gelap dengan markah, blok pemikiran, dan sakelar pemanggilan alat"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Cek jaringan menampilkan proxy dan wilayah keluar IPv4/IPv6 tersamarkan, uji kecepatan, serta ketersediaan layanan AI"></a>
 </p>
 
 ## Pembaruan dan pemulihan

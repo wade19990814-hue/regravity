@@ -28,11 +28,11 @@
 > Если после закрытия окна Antigravity остаётся в системном трее, выйдите из него там. **Принудительно выйти и повторить попытку** прерывает активные сессии и может привести к потере несохранённых правок.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Окно настроек Regravity с Antigravity v2.37.0, боковой навигацией и выбранным упрощённым китайским"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Панель показателей сессии и остатка квот по моделям над кольцом рядом с переключателем модели"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Окно настроек Regravity с Antigravity v2.40.0, боковой навигацией и выбранным упрощённым китайским"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Панель показателей сессии и остатка квот по моделям над кольцом рядом с переключателем модели"></a>
 </p>
 
-<p align="center"><sub>Окно настройки для Antigravity 2.37.0 · Квоты моделей до первого вызова</sub></p>
+<p align="center"><sub>Настройка для Antigravity 2.40.0 · Метрики сессии и квоты моделей</sub></p>
 
 ## Управление в чате
 
@@ -66,12 +66,8 @@
 - **Приватность и управление**: У каждого провайдера отдельный переключатель — отключение сохраняет ключи и выбранные модели. **Скрыть данные аккаунтов** маскирует пути, аккаунты, URL, IP-адреса и журналы во всём приложении.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Сохранённые аккаунты Google со значками ULTRA, PRO и FREE и шкалами квот по группам моделей"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Переключатели провайдеров со скрытыми данными аккаунтов"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Выбор нескольких моделей для чата"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Сохранённые аккаунты Google со значками ULTRA, PRO и FREE и кольцевыми индикаторами квот по группам моделей"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Переключатели провайдеров и встроенный выбор моделей со скрытыми данными аккаунтов"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Панель расхода сессий со сводкой по токенам, тепловой картой активности и дневной динамикой"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Локальный архив сессий в тёмной теме с закладками, блоком рассуждений и переключателем вызовов инструментов"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Проверка сети со скрытым прокси и регионами выхода IPv4/IPv6, тестом скорости и доступностью ИИ-сервисов"></a>
 </p>
 
 ## Обновление и восстановление

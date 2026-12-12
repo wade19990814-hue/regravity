@@ -28,11 +28,11 @@
 > Antigravity sistem tepsisinde çalışmaya devam ediyorsa oradan çıkın. **Çıkmaya zorla ve yeniden dene** oturumları kesintiye uğratabilir ve kaydedilmemiş düzenlemelerin kaybolmasına yol açabilir.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Antigravity v2.37.0, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.37.0 üzerinde kurulum penceresi · İlk model çağrısından önce kota görünümü</sub></p>
+<p align="center"><sub>Antigravity 2.40.0 kurulumu · Oturum metrikleri ve model kotaları</sub></p>
 
 ## Sohbet denetimleri
 
@@ -66,12 +66,8 @@
 - **Gizlilik ve temizlik**: Her sağlayıcının bağımsız bir anahtarı vardır; kapatıldığında kayıtlı anahtarlar ve seçimler korunur. **Hesap bilgilerini gizle** uygulama genelinde yolları, hesapları, URL'leri, IP adreslerini ve günlükleri maskeler.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="ULTRA, PRO ve FREE kademe rozetleri ile gruplanmış model kota çubuklarını gösteren kayıtlı Google hesapları"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Hesap bilgileri gizlenmiş sağlayıcı anahtarları"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Sohbet için birden fazla model seçimi"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO ve FREE rozetleri ile grup bazlı halka kota göstergeli kayıtlı Google hesapları"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Hesap bilgileri gizlenmiş sağlayıcı anahtarları ve satır içi model seçimi"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Bu araçlar Antigravity'ye yama uygulamadan doğrudan Regravity içinde çalış
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Token özeti, etkinlik ısı haritası ve günlük eğilim içeren oturum kullanımı panosu"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Koyu temada yer imleri, düşünme bloğu ve araç çağrısı anahtarıyla yerel oturum arşivi"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Gizlenmiş proxy ve IPv4/IPv6 çıkış bölgeleri, hız testi ve yapay zekâ servis erişilebilirliğini gösteren ağ kontrolü"></a>
 </p>
 
 ## Güncelleme ve geri yükleme

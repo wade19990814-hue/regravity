@@ -28,11 +28,11 @@
 > Si Antigravity reste actif dans la zone de notification, quittez-le depuis son icône. **Forcer à quitter et réessayer** peut interrompre des sessions en cours et faire perdre des modifications non enregistrées.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.37.0, la navigation latérale et le chinois simplifié sélectionné"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Panneau des métriques de session et des quotas restants au-dessus de l’anneau à côté du sélecteur de modèle"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.40.0, la navigation latérale et le chinois simplifié sélectionné"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panneau des métriques de session et des quotas restants au-dessus de l’anneau à côté du sélecteur de modèle"></a>
 </p>
 
-<p align="center"><sub>Configuration avec Antigravity 2.37.0 · Quotas visibles avant le premier appel</sub></p>
+<p align="center"><sub>Configuration sur Antigravity 2.40.0 · Métriques de session et quotas de modèles</sub></p>
 
 ## Commandes du chat
 
@@ -66,12 +66,8 @@
 - **Confidentialité et interrupteurs** : Chaque fournisseur dispose d’un interrupteur indépendant ; le désactiver conserve les clés et sélections enregistrées. **Masquer les infos des comptes** (`隐私打码`) masque les chemins, comptes, URL, adresses IP et journaux dans toute l’application.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Comptes Google enregistrés avec badges ULTRA, PRO et FREE et barres de quotas par groupe de modèles"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interrupteurs des fournisseurs avec les informations des comptes masquées"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Sélection de plusieurs modèles pour le chat"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Comptes Google enregistrés avec badges ULTRA, PRO et FREE et anneaux de quota par groupe de modèles"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interrupteurs de fournisseurs et sélection de modèles intégrée avec détails de compte masqués"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Ces outils fonctionnent directement dans Regravity sans modifier Antigravity.
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tableau de bord d’utilisation des sessions avec résumé des jetons, carte thermique d’activité et tendance quotidienne"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archive locale des sessions en mode sombre avec favoris, bloc de réflexion et affichage des appels d’outils"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Diagnostic réseau affichant proxy et régions de sortie IPv4/IPv6 masqués, test de débit et disponibilité des services d’IA"></a>
 </p>
 
 ## Mise à jour et restauration

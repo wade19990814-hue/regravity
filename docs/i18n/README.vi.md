@@ -28,11 +28,11 @@
 > Nếu Antigravity vẫn còn ở khay hệ thống, hãy thoát hẳn từ khay. **Buộc thoát và thử lại** có thể làm gián đoạn phiên đang chạy và mất các chỉnh sửa chưa lưu.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.37.0, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Bảng chỉ số phiên và hạn mức mô hình còn lại mở phía trên vòng tròn cạnh bộ chọn mô hình"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.40.0, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Bảng chỉ số phiên và hạn mức mô hình còn lại mở phía trên vòng tròn cạnh bộ chọn mô hình"></a>
 </p>
 
-<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.37.0 · Hạn mức trước lần gọi mô hình đầu tiên</sub></p>
+<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.40.0 · Chỉ số phiên và hạn mức mô hình</sub></p>
 
 ## Điều khiển trò chuyện
 
@@ -66,12 +66,8 @@
 - **Quyền riêng tư & dọn dẹp**: Mỗi nhà cung cấp có công tắc độc lập; khi tắt vẫn giữ nguyên khóa và lựa chọn đã lưu. **Ẩn thông tin tài khoản** giúp che đường dẫn, tài khoản, URL, địa chỉ IP và nhật ký trên toàn ứng dụng.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Danh sách tài khoản Google đã lưu với huy hiệu gói ULTRA, PRO và FREE cùng thanh hạn mức theo nhóm mô hình"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Công tắc nhà cung cấp khi đã ẩn thông tin tài khoản"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Chọn nhiều mô hình để trò chuyện"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Danh sách tài khoản Google đã lưu với huy hiệu ULTRA, PRO, FREE và vòng hạn mức theo nhóm mô hình"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Công tắc nhà cung cấp và chọn mô hình trực tiếp khi đã ẩn thông tin tài khoản"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Các công cụ này hoạt động ngay trong Regravity mà không cần vá An
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Bảng tổng quan mức dùng phiên với thống kê token, biểu đồ nhiệt hoạt động và xu hướng hằng ngày"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Kho lưu trữ phiên cục bộ ở chế độ tối với dấu trang, khối suy nghĩ và công tắc lệnh gọi công cụ"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Kiểm tra mạng hiển thị proxy và vùng IPv4/IPv6 đã che, đo tốc độ và trạng thái kết nối dịch vụ AI"></a>
 </p>
 
 ## Cập nhật và khôi phục

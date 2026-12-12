@@ -28,11 +28,11 @@
 > Jeśli Antigravity pozostaje w zasobniku systemowym, zamknij je także tam. **Wymuś zakończenie i spróbuj ponownie** może przerwać aktywne sesje i spowodować utratę niezapisanych zmian.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Okno ustawień Regravity z Antigravity v2.37.0, paskiem nawigacji i wybranym językiem chińskim uproszczonym"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Panel statystyk sesji i pozostałych limitów modeli nad pierścieniem obok wyboru modelu"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno ustawień Regravity z Antigravity v2.40.0, paskiem nawigacji i wybranym językiem chińskim uproszczonym"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel statystyk sesji i pozostałych limitów modeli nad pierścieniem obok wyboru modelu"></a>
 </p>
 
-<p align="center"><sub>Okno ustawień w Antigravity 2.37.0 · Podgląd limitów przed pierwszym wywołaniem modelu</sub></p>
+<p align="center"><sub>Konfiguracja na Antigravity 2.40.0 · Metryki sesji i limity modeli</sub></p>
 
 ## Sterowanie czatem
 
@@ -66,12 +66,8 @@
 - **Prywatność i porządek**: Każdy dostawca ma niezależny przełącznik — wyłączenie zachowuje zapisane klucze i wybrane modele. **Ukryj dane kont** (`隐私打码`) maskuje ścieżki, konta, adresy URL, adresy IP i dzienniki w całej aplikacji.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Zapisane konta Google z plakietkami poziomów ULTRA, PRO i FREE oraz paskami limitów grup modeli"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Przełączniki dostawców z ukrytymi danymi kont"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Wybór wielu modeli do czatu"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Zapisane konta Google z odznakami ULTRA, PRO i FREE oraz pierścieniami limitów według grup modeli"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Przełączniki dostawców i wybór modeli bezpośrednio w kartach z ukrytymi danymi kont"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Te narzędzia działają bezpośrednio w Regravity bez modyfikowania Antigravity
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel zużycia sesji z podsumowaniem tokenów, mapą cieplną aktywności i dziennym trendem"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokalne archiwum sesji w trybie ciemnym z zakładkami, blokiem rozumowania i przełącznikiem wywołań narzędzi"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Test sieci z zamaskowanym proxy i regionami wyjścia IPv4/IPv6, testem prędkości oraz dostępnością usług AI"></a>
 </p>
 
 ## Aktualizacje i przywracanie

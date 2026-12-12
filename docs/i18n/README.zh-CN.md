@@ -28,11 +28,11 @@
 > 如果关窗后 Antigravity 仍驻留在系统托盘，请从托盘退出。**强制退出并重试** 会中断会话，可能丢失未保存的改动。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Regravity 设置窗口，显示 Antigravity v2.37.0、左侧导航栏以及已选简体中文"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="模型选择器右侧圆环上方展开的会话指标与模型剩余额度面板"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.40.0、左侧导航栏以及已选简体中文"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="模型选择器右侧圆环上方展开的会话指标与模型剩余额度面板"></a>
 </p>
 
-<p align="center"><sub>设置窗口（截图为 Antigravity 2.37.0） · 首次调用前即可查看的模型额度</sub></p>
+<p align="center"><sub>设置窗口（Antigravity 2.40.0） · 会话指标与模型剩余额度</sub></p>
 
 ## 对话增强
 
@@ -66,12 +66,8 @@
 - **独立开关与隐私**：每个供应商独立控制，关闭时保留配置与所选模型；侧栏底部的 **隐私打码** 会同步隐藏路径、账号、服务地址、IP 与日志。
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="已保存的 Google 账号列表，显示 ULTRA、PRO 与 FREE 等级标签和各模型组剩余额度条"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="开启隐私打码后的供应商开关"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="在模型列表中勾选多个对话模型"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="已保存的 Google 账号卡片，显示 ULTRA、PRO 与 FREE 等级标签及各模型组环形剩余额度"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="开启隐私打码后的供应商开关与内联模型选择"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="会话用量看板：总 token、活跃热力图与每日趋势"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="深色模式下的会话管理：收藏、思考过程与工具调用开关"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="网络检测：脱敏代理与 IPv4/IPv6 出口地区、带宽测速及 AI 服务连通性"></a>
 </p>
 
 ## 更新与还原

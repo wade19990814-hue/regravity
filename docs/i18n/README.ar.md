@@ -28,11 +28,11 @@
 > إذا بقي Antigravity يعمل في علبة النظام (System Tray)، فأغلقه من هناك. قد يؤدي **فرض الإنهاء ثم إعادة المحاولة** إلى قطع الجلسات الجارية وفقدان التعديلات غير المحفوظة.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="نافذة إعداد Regravity تعرض Antigravity v2.37.0 والتنقل الجانبي واختيار الصينية المبسطة"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="لوحة مقاييس الجلسة والحصة المتبقية للنماذج فوق الحلقة بجانب محدد النموذج"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="نافذة إعداد Regravity تعرض Antigravity v2.40.0 والتنقل الجانبي واختيار الصينية المبسطة"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="لوحة مقاييس الجلسة والحصة المتبقية للنماذج فوق الحلقة بجانب محدد النموذج"></a>
 </p>
 
-<p align="center"><sub>نافذة الإعداد على Antigravity 2.37.0 · عرض الحصص قبل أول استدعاء للنموذج</sub></p>
+<p align="center"><sub>نافذة الإعداد على Antigravity 2.40.0 · مقاييس الجلسة وحصص النماذج</sub></p>
 
 ## عناصر التحكم في المحادثة
 
@@ -66,12 +66,8 @@
 - **الخصوصية والتحكم**: لكل مزوّد مفتاح مستقل؛ يؤدي تعطيله إلى الاحتفاظ بالمفاتيح والنماذج المختارة. يعمل **إخفاء بيانات الحسابات** على إخفاء المسارات والحسابات وعناوين URL وعناوين IP والسجلات في كامل التطبيق.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="حسابات Google المحفوظة مع شارات خطط ULTRA وPRO وFREE وأشرطة الحصص حسب مجموعة النماذج"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="مفاتيح المزوّدين مع إخفاء بيانات الحسابات"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="اختيار عدة نماذج للمحادثة"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="حسابات Google المحفوظة مع شارات ULTRA وPRO وFREE وحلقات الحصص حسب مجموعة النماذج"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="مفاتيح المزوّدين واختيار النماذج المدمج مع إخفاء بيانات الحسابات"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="لوحة استخدام الجلسات مع ملخص الرموز وخريطة النشاط الحرارية والاتجاه اليومي"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="أرشيف الجلسات المحلية في الوضع الداكن مع الإشارات المرجعية وكتلة التفكير ومفتاح الأدوات"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="فحص الشبكة يعرض الوكيل ومناطق خروج IPv4/IPv6 المخفية واختبار السرعة وتوفر خدمات الذكاء الاصطناعي"></a>
 </p>
 
 ## التحديث والاستعادة

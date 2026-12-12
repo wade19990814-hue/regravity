@@ -28,11 +28,11 @@
 > Ha az Antigravity a rendszertálcán futva marad, ott is lépjen ki belőle. A **Kényszerített kilépés és újrapróbálás** megszakíthatja a munkameneteket, és nem mentett módosítások elvesztésével járhat.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="A Regravity beállítóablaka az Antigravity v2.37.0 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Munkamenet-mutatók és fennmaradó modellkeretek panelje a modellválasztó melletti gyűrű fölött"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.40.0 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Munkamenet-mutatók és fennmaradó modellkeretek panelje a modellválasztó melletti gyűrű fölött"></a>
 </p>
 
-<p align="center"><sub>Beállítóablak Antigravity 2.37.0 verzión · Modellkeretek az első hívás előtt</sub></p>
+<p align="center"><sub>Beállítás Antigravity 2.40.0 verzión · Munkamenet-metrikák és modellkvóták</sub></p>
 
 ## Csevegésvezérlők
 
@@ -66,12 +66,8 @@ A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocati
 - **Adatvédelem és karbantartás**: Minden szolgáltató külön kapcsolóval rendelkezik; kikapcsoláskor a mentett kulcsok és modellkijelölések megmaradnak. A **Fiókadatok elrejtése** (`隐私打码`) az egész alkalmazásban kitakarja az elérési utakat, a fiókokat, az URL-címeket, az IP-címeket és a naplókat.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Mentett Google-fiókok ULTRA, PRO és FREE szintjelvényekkel, valamint modellcsoportonkénti keretsávokkal"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Szolgáltatók kapcsolói elrejtett fiókadatokkal"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Több modell kiválasztása csevegéshez"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Mentett Google-fiókok ULTRA, PRO és FREE jelvényekkel, valamint modellcsoportonkénti kvótagyűrűkkel"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Szolgáltatókapcsolók és beágyazott modellválasztás elrejtett fiókadatokkal"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Ezek az eszközök az Antigravity módosítása nélkül, közvetlenül a Regrav
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Munkamenet-használati áttekintés tokenösszesítéssel, aktivitási hőtérképpel és napi trenddel"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Helyi munkamenet-archívum sötét módban könyvjelzőkkel, gondolkodási blokkal és eszközhívás-kapcsolóval"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Hálózat-ellenőrzés maszkolt proxyval és IPv4/IPv6 kilépési régiókkal, sebességteszttel és AI-szolgáltatások állapotával"></a>
 </p>
 
 ## Frissítés és visszaállítás

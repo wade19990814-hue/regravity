@@ -28,11 +28,11 @@
 > Falls Antigravity im Infobereich der Taskleiste weiterläuft, beenden Sie es dort. **Beenden erzwingen und erneut versuchen** kann aktive Sitzungen unterbrechen und ungespeicherte Änderungen verwerfen.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Regravity-Einstellungsfenster mit Antigravity v2.37.0, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="Sitzungsmetrik- und Modellkontingent-Panel über dem Ring neben der Modellauswahl"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity-Einstellungsfenster mit Antigravity v2.40.0, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Sitzungsmetrik- und Modellkontingent-Panel über dem Ring neben der Modellauswahl"></a>
 </p>
 
-<p align="center"><sub>Einrichtung mit Antigravity 2.37.0 · Kontingente vor dem ersten Modellaufruf</sub></p>
+<p align="center"><sub>Einrichtung unter Antigravity 2.40.0 · Sitzungsmetriken und Modellkontingente</sub></p>
 
 ## Chat-Funktionen
 
@@ -66,12 +66,8 @@
 - **Datenschutz & Schalter**: Jeder Anbieter hat einen eigenen Schalter; beim Deaktivieren bleiben gespeicherte Schlüssel und Modellauswahlen erhalten. **Kontodaten ausblenden** (`隐私打码`) maskiert Pfade, Konten, URLs, IP-Adressen und Protokolle in der gesamten App.
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="Gespeicherte Google-Konten mit ULTRA-, PRO- und FREE-Stufen-Badges sowie gruppierten Modellkontingent-Balken"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Anbieterschalter mit ausgeblendeten Kontodaten"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="Mehrere Modelle für den Chat auswählen"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Gespeicherte Google-Konten mit ULTRA-, PRO- und FREE-Abzeichen sowie gruppierten Kontingentringen"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Anbieterschalter und direkte Modellauswahl mit ausgeblendeten Kontodaten"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ Diese Werkzeuge funktionieren direkt in Regravity, ohne Antigravity zu patchen.
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Sitzungsverbrauchs-Dashboard mit Token-Übersicht, Aktivitäts-Heatmap und Tagestrend"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokales Sitzungsarchiv im dunklen Modus mit Lesezeichen, Denkblock und Schalter für Werkzeugaufrufe"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Netzwerkprüfung mit maskiertem Proxy und IPv4/IPv6-Ausgangsregionen, Geschwindigkeitstest und KI-Dienststatus"></a>
 </p>
 
 ## Aktualisieren und wiederherstellen

@@ -28,11 +28,11 @@
 > If Antigravity stays in the system tray, quit it there. **Force quit and retry** can interrupt sessions and lose unsaved edits.
 
 <p align="center">
-  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="58%" alt="Regravity setup window showing Antigravity v2.37.0, sidebar navigation, and Simplified Chinese selected"></a>
-  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="40%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
+  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.40.0, sidebar navigation, and Simplified Chinese selected"></a>
+  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="35%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
 </p>
 
-<p align="center"><sub>Setup on Antigravity 2.37.0 · Quotas before the first model call</sub></p>
+<p align="center"><sub>Setup on Antigravity 2.40.0 · Session metrics and model quotas</sub></p>
 
 ## Chat controls
 
@@ -66,12 +66,8 @@ The memory aid takes effect immediately. It installs a `PreInvocation` hook in `
 - **Privacy & cleanup**: Each provider has an independent switch; disabling keeps saved keys and selections. **Hide account details** (`隐私打码`) masks paths, accounts, URLs, IP addresses, and logs across the app.
 
 <p align="center">
-  <a href="./docs/images/google-accounts.webp"><img src="./docs/images/google-accounts.webp" width="560" alt="Saved Google accounts with ULTRA, PRO, and FREE tier badges and grouped model quota bars"></a>
-</p>
-
-<p align="center">
-  <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="49%" alt="Provider switches with account details hidden"></a>
-  <a href="./docs/images/model-selection.webp"><img src="./docs/images/model-selection-preview.webp" width="49%" alt="Selecting multiple models for chat"></a>
+  <a href="./docs/images/google-accounts.webp"><img src="./docs/images/google-accounts.webp" width="49%" alt="Saved Google accounts with ULTRA, PRO, and FREE tier badges and grouped model quota rings"></a>
+  <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="49%" alt="Providers and inline model selection with account details hidden"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@ These tools work in Regravity without patching Antigravity.
 <p align="center">
   <a href="./docs/images/session-usage.webp"><img src="./docs/images/session-usage.webp" width="49%" alt="Session usage dashboard with token summary, activity heatmap, and daily trend"></a>
   <a href="./docs/images/sessions-archive.webp"><img src="./docs/images/sessions-archive.webp" width="49%" alt="Local sessions archive in dark mode with bookmarks, thinking block, and tool-call toggle"></a>
+</p>
+
+<p align="center">
+  <a href="./docs/images/network-check.webp"><img src="./docs/images/network-check.webp" width="58%" alt="Network check showing masked proxy and IPv4/IPv6 exit regions, speed test, and AI service availability"></a>
 </p>
 
 ## Update and restore

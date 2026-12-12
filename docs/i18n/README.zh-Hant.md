@@ -28,11 +28,11 @@
 > 若關閉視窗後 Antigravity 仍常駐於系統匣，請從系統匣結束。使用 **強制退出並重試** 會中斷進行中的工作階段，可能遺失尚未儲存的變更。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="58%" alt="Regravity 設定視窗，顯示 Antigravity v2.37.0、左側導覽列以及已選取簡體中文"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="40%" alt="模型選擇器右側圓環上方展開的會話指標與模型剩餘額度面板"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 設定視窗，顯示 Antigravity v2.40.0、左側導覽列以及已選取簡體中文"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="模型選擇器右側圓環上方展開的會話指標與模型剩餘額度面板"></a>
 </p>
 
-<p align="center"><sub>設定視窗（截圖為 Antigravity 2.37.0） · 首次呼叫前即可查看的模型額度</sub></p>
+<p align="center"><sub>設定視窗（Antigravity 2.40.0） · 對話指標與模型剩餘額度</sub></p>
 
 ## 對話增強
 
@@ -66,12 +66,8 @@
 - **獨立開關與隱私**：每個供應商皆有獨立開關，停用時仍保留已儲存的金鑰與勾選狀態；側欄底部的 **隱私遮罩**（`隐私打码`）會跨頁面隱藏路徑、帳號、網址、IP 位址與日誌。
 
 <p align="center">
-  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="560" alt="已儲存的 Google 帳號清單，顯示 ULTRA、PRO 與 FREE 等級徽章及各模型群組剩餘額度列"></a>
-</p>
-
-<p align="center">
-  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="開啟隱私遮罩後的供應商開關"></a>
-  <a href="../images/model-selection.webp"><img src="../images/model-selection-preview.webp" width="49%" alt="在模型清單中勾選多個對話模型"></a>
+  <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="已儲存的 Google 帳號卡片，顯示 ULTRA、PRO 與 FREE 等級徽章及各模型群組環形剩餘額度"></a>
+  <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="開啟隱私遮罩後的供應商開關與內嵌模型選取"></a>
 </p>
 
 <details>
@@ -110,6 +106,10 @@
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="對話用量儀表板：token 彙總、活躍熱力圖與每日趨勢"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="深色模式下的工作階段管理：書籤、思考區塊與工具呼叫開關"></a>
+</p>
+
+<p align="center">
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="網路檢測：遮罩後的代理與 IPv4/IPv6 出口地區、頻寬測速及 AI 服務連通性"></a>
 </p>
 
 ## 更新與還原
