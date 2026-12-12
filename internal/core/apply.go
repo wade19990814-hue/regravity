@@ -65,6 +65,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 			if err != nil {
 				return nil, err
 			}
+			s.refreshHookAfterApply()
 			return &ApplyResult{Locale: EnglishLocale, LocaleName: "English", BackupPath: restored.BackupPath,
 				CleanBackup: p.CleanBackupPath, WasRunning: restored.WasRunning, Forced: restored.Forced, Relaunched: restored.Relaunched}, nil
 		}
@@ -171,7 +172,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 
 	writeState(p, locale.Language)
-	_, _ = s.RefreshRehydrateIfEnabled()
+	s.refreshHookAfterApply()
 	if backupPath != "" {
 		s.pruneSafetyBackups(p.ResourcesDir, backupPath)
 	}
@@ -189,6 +190,13 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		result.Relaunched = s.relaunch(p)
 	}
 	return result, nil
+}
+
+// The hook is independent of archive features, including on plain English installs.
+func (s *Service) refreshHookAfterApply() {
+	if _, err := s.RefreshRehydrateIfEnabled(); err != nil {
+		s.notes = append(s.notes, fmt.Sprintf("Could not refresh the context recovery hook: %v", err))
+	}
 }
 
 func verifyPatchedArchive(path string, identity *Identity, language string, features archiveFeatures) error {

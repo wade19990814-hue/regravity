@@ -1,13 +1,11 @@
 <div align="center">
-  <img src="./frontend/dist/appicon.png" width="68" height="68" alt="Regravity icon">
-  <h1>Regravity</h1>
-  <p><em>Antigravity takes off; Regravity brings it back to your language and control.</em></p>
-  <p>Portable Windows enhancement tool for <strong>Google Antigravity</strong>: 18 translation packs, session metrics &amp; quotas, thinking-effort slider, floating status bar, session usage &amp; archive manager, on-demand network diagnostics, Google account switching, and ChatGPT or custom OpenAI-compatible models. The setup window supports 19 languages.</p>
+  <h1><img src="./docs/images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
+  <p><strong>Translate the interface, track quotas and bring your own models to Antigravity.</strong></p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Download latest Regravity for Windows x64"></a>
-    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub Releases"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Tested with Antigravity App 2.40.0">
-    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT License"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.40.0">
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT License"></a>
   </p>
   <p>
     <sub>
@@ -16,66 +14,49 @@
   </p>
 </div>
 
-<br>
-
-<p align="center">
-  <a href="./docs/images/language-settings.webp">
-    <img src="./docs/images/language-settings.webp" width="580" alt="Regravity setup window showing Antigravity v2.37.0, sidebar navigation, and Simplified Chinese selected">
-  </a>
-  <br>
-  <sub>Regravity setup window with Antigravity 2.37.0.</sub>
-</p>
-
-## What's inside
-
-- **18 translation packs** — Translates Antigravity menus, settings, chat controls, and dialogs (`zh-CN`, `zh-Hant`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, `vi`, `it`, `ar`, `id`, `pl`, `cs`, `hu`, `bg`) without touching user prompts or conversations.
-- **Session metrics & model quotas** *(optional)* — Adaptive pill beside the model selector with live 5-hour/weekly quotas, context usage, streaming & overall speed, cache hit rate, TTFT, and local reset times.
-- **Thinking-effort slider** *(optional)* — Inline capsule slider inside the model picker for models with selectable thinking effort.
-- **Floating status bar** *(optional)* — Compact always-on-top bar while Antigravity is in the background for running, approval-waiting, finished, and errored chats; click any row to jump back, collapse to a mini-pill, or tune opacity, pin, foreground visibility, and sound alerts.
-- **Context recovery after compaction** *(optional)* — Registers a native `PreInvocation` hook to restore key goals and recent file context once after long-chat compaction (no client patching or restart required).
-- **Providers & models** *(optional)* — Switch Google accounts with shared local history and view per-account tiers (`FREE` / `PRO` / `ULTRA`) & quotas; add ChatGPT subscriptions (with Fast mode) and custom OpenAI-compatible services in chat and as Orchestrator executors.
-- **Session usage & local sessions archive** *(built-in, read-only)* — Inspect token totals, cache hit rates, heatmap, daily trends, and filterable recent conversations under **Session usage**; full-text search, Markdown-rendered reader (collapsible thinking & tool toggles), bookmarks with notes, Markdown export, and Recycle Bin cleanup under **Sessions**.
-- **Network check** *(built-in, on-demand)* — Detects system/env proxies and active TUN adapters, checks IPv4/IPv6 exits and region conflicts, tests AI services (Google, Antigravity API, Gemini, ChatGPT, Claude, Grok, Meta AI, Perplexity, GitHub, plus enabled custom services) or full AI + streaming checks, and runs an independent on-demand bandwidth & jitter test with one-click redacted report copy.
-- **Modular & reversible** — Every feature works independently (including over English UI). Close Regravity after applying, and restore the official archive anytime from the clean backup.
+[Quick start](#quick-start) · [Chat controls](#chat-controls) · [Models](#accounts-and-models) · [Sessions](#sessions-and-network) · [Restore](#update-and-restore) · [CLI](#powershell)
 
 ## Quick start
 
-> [!TIP]
-> Chinese labels in parentheses match the screenshot above. Switch setup language or **Hide account details** (`隐私打码`) at the bottom left; change **Appearance** (`外观主题`: System / Light / Dark) in **Settings** (`设置`).
+[Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) for **Windows x64**. Run it directly. Setup supports 19 languages.
 
-1. Run `regravity.exe`. If the detected folder is wrong, click **Change location** (`更改位置`) and select the folder containing `Antigravity.exe`.
-2. Pick a language under **Language** (`界面语言`), or keep **English**.
-3. Open **Features** (`功能增强`) to enable **Session metrics** (`会话指标`), **Thinking effort slider** (`思考强度滑块`), **Floating status bar** (`悬浮状态条`), or **Context recovery after compaction** (`上下文压缩后自动恢复`).
-4. Save your work, quit Antigravity, and click **Apply changes** (`应用更改`). Antigravity reopens with your settings, and you can close Regravity.
-
-- **Reapply** — Click **Reapply** (`重新应用`) after a Regravity update to refresh translations or controls.
-- **Restore original** — Quit Antigravity, open **Settings** (`设置`), and click **Restore original** (`还原官方版本`). Keep `resources/app.asar.clean-backup` inside the Antigravity folder for restoration.
+1. **Check the folder.** Use **Change location** to select the folder containing `Antigravity.exe` if needed.
+2. **Choose your setup.** Pick one of 18 translations under **Language**, or keep English. Under **Features**, enable only the controls you want. Translation leaves prompts and chat history untouched.
+3. **Save your work** and quit Antigravity. Click **Apply changes**. Once Antigravity reopens, you can close Regravity.
 
 > [!WARNING]
-> Save your work and quit Antigravity normally before applying or restoring. **Force quit and retry** (`强制退出并重试`) interrupts active sessions and can lose unsaved edits.
-
-## Highlights
-
-### Session metrics, thinking slider & floating status bar
-
-- **Metrics & quotas**: Hover the pill/ring beside the model selector to see grouped Google quotas immediately; context usage, streaming/overall speed, cache hit rate, and TTFT populate after the first model call. Switch **Auto expand / Ring only** in the popover header.
-- **Thinking-effort slider**: Drag detents directly inside the model picker above **View Usage** and release to apply.
-- **Floating status bar**: Shows background conversation status in two-line rows with jump-to-chat, mini-pill collapse, and an inline settings drawer.
-- **Context recovery**: Toggles immediately via `~/.gemini/config/hooks.json` (`Node.js → Python 3 → PowerShell`), redacting common secrets before injecting a concise post-compaction summary.
+> If Antigravity stays in the system tray, quit it there. **Force quit and retry** can interrupt sessions and lose unsaved edits.
 
 <p align="center">
-  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="380" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
-  &nbsp;&nbsp;
-  <a href="./docs/images/thinking-effort-high.webp"><img src="./docs/images/thinking-effort-high.webp" height="290" alt="Model picker with thinking effort set to High"></a>
-  &nbsp;&nbsp;
-  <a href="./docs/images/thinking-effort-max.webp"><img src="./docs/images/thinking-effort-max.webp" height="290" alt="Model picker with thinking effort set to Max"></a>
+  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="58%" alt="Regravity setup window showing Antigravity v2.37.0, sidebar navigation, and Simplified Chinese selected"></a>
+  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="40%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
 </p>
+
+<p align="center"><sub>Setup on Antigravity 2.37.0 · Quotas before the first model call</sub></p>
+
+## Chat controls
+
+| Enable in Features | Where to use it |
+| --- | --- |
+| **Session metrics** | Hover the ring beside the model picker for 5-hour and weekly quotas and reset times. After a call, check context usage, speed, cache hits and time to first token. |
+| **Thinking effort slider** | Open the model picker, drag to a supported level and release to apply. |
+| **Floating status bar** | Follow background chats, spot approval requests and click a row to return. Collapse the bar or adjust opacity and sound in its drawer. |
+| **Post-compact memory aid** | After a long chat is compressed, the next invocation gets a one-time recap of requests, active steps, recent errors, files and available Git status. |
+
+The memory aid takes effect immediately. It installs a `PreInvocation` hook in `~/.gemini/config/hooks.json`, using Node.js, Python 3 or PowerShell. The recap filters common secrets and defaults to a 16 KiB limit. Leave it off if you prefer to keep workspace details out of model context.
+
+<a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
+
+<details>
+<summary>Compare High and Max thinking effort</summary>
 
 <p align="center">
-  <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="580" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
+  <a href="./docs/images/thinking-effort-high.webp"><img src="./docs/images/thinking-effort-high.webp" width="49%" alt="Model picker with thinking effort set to High"></a>
+  <a href="./docs/images/thinking-effort-max.webp"><img src="./docs/images/thinking-effort-max.webp" width="49%" alt="Model picker with thinking effort set to Max"></a>
 </p>
+</details>
 
-### Providers and models
+## Accounts and models
 
 > [!IMPORTANT]
 > Google account switching and external models require a verified Antigravity build (currently **2.40.0** on Windows x64). Hold off updating Antigravity if you rely on them until a matching Regravity release arrives.
@@ -92,6 +73,9 @@
   <a href="./docs/images/providers.webp"><img src="./docs/images/providers.webp" width="49%" alt="Provider switches with account details hidden"></a>
   <a href="./docs/images/model-selection.webp"><img src="./docs/images/model-selection-preview.webp" width="49%" alt="Selecting multiple models for chat"></a>
 </p>
+
+<details>
+<summary>See the model menu, Fast mode and Orchestrator</summary>
 
 <table>
   <tr>
@@ -113,32 +97,37 @@
     </td>
   </tr>
 </table>
+</details>
 
-### Session usage, archive & network check
+## Sessions and network
 
-These three views run directly inside Regravity with zero client patching or background overhead:
+These tools work in Regravity without patching Antigravity.
 
-- **Session usage** (`会话用量`): Token totals, cache hit rate, activity heatmap, daily trend, model breakdown, and searchable/filterable recent conversations.
-- **Sessions** (`会话管理`): Full-text search, project grouping, Markdown-rendered reader with collapsible thinking/tools, bookmarks with notes, `.md` export, and Recycle Bin cleanup.
-- **Network check** (`网络检测`): Detects system/env proxies and TUN adapters (or tests a custom proxy), reports IPv4/IPv6 exits and region warnings, probes **AI only** (Google, Antigravity API, Gemini, ChatGPT, Claude, Grok, Meta AI, Perplexity, GitHub, plus enabled custom services) or **Full check** (+ YouTube, Netflix, Disney+, Spotify, TikTok, Google Search), and includes an independent on-demand speed test and redacted report export.
+- **Session usage** shows token totals, cache hits, activity by day and usage by model. Filter recent chats by workspace or keyword.
+- **Sessions** searches local history. Read Markdown, collapse thoughts and tool calls, bookmark with notes, export to Markdown or move old sessions to the Recycle Bin.
+- **Network check** compares proxy settings and IPv4/IPv6 regions. Run AI service checks or include streaming sites, measure speed and jitter, and copy a redacted report.
 
 <p align="center">
   <a href="./docs/images/session-usage.webp"><img src="./docs/images/session-usage.webp" width="49%" alt="Session usage dashboard with token summary, activity heatmap, and daily trend"></a>
   <a href="./docs/images/sessions-archive.webp"><img src="./docs/images/sessions-archive.webp" width="49%" alt="Local sessions archive in dark mode with bookmarks, thinking block, and tool-call toggle"></a>
 </p>
 
-## Updates, CLI & build
+## Update and restore
 
-- **Updates**: Regravity checks GitHub Releases automatically (at most every 6 hours, toggleable in **Settings**). A blue dot on **Settings** (`设置`) signals a new release with localized Markdown release notes and in-place update. After an Antigravity update, reopen Regravity and reapply.
-- **PowerShell CLI** (replace `en` with any code from `.\regravity.exe locales`):
+- **Update** from **Settings** when the blue dot appears, or replace the executable. Reopen Regravity and click **Reapply** after a client or tool update. Opening setup also refreshes an enabled memory aid.
+- **Restore** by saving your work, quitting Antigravity and selecting **Settings → Restore original**. Keep `resources/app.asar.clean-backup` in place. To remove the memory aid, switch it off separately in **Features**.
+
+## PowerShell
+
+Use any language code from `.\regravity.exe locales` in place of `en`.
 
 | Task | Command |
 | --- | --- |
 | List language codes | `.\regravity.exe locales` |
 | Apply Simplified Chinese | `.\regravity.exe apply --locale zh-CN` |
 | Apply metrics / slider / HUD | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud` |
-| Enable / disable providers | `.\regravity.exe apply --locale en --account-models` / `--account-models=false` |
-| Toggle context recovery hook | `.\regravity.exe rehydrate --enable` / `--disable` |
+| Enable / disable providers | `.\regravity.exe apply --locale en --account-models` / `.\regravity.exe apply --locale en --account-models=false` |
+| Post-compact memory aid | `.\regravity.exe rehydrate --enable` / `.\regravity.exe rehydrate --disable` |
 | Status / diagnostics / restore | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **Build from source** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.

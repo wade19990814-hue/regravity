@@ -1,13 +1,11 @@
 <div align="center">
-  <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Ícone do Regravity">
-  <h1>Regravity</h1>
-  <p><em>O Antigravity decola; o Regravity traz tudo de volta para o seu idioma e controle.</em></p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p>O utilitário portátil Regravity aprimora o <strong>Google Antigravity</strong> no Windows com 18 pacotes de tradução, métricas da sessão e cotas, controle de esforço de raciocínio, barra de status flutuante, gestão de uso e arquivo de sessões locais, troca de contas Google e modelos do ChatGPT ou compatíveis com OpenAI. A janela de configurações suporta 19 idiomas.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Baixar a versão mais recente do Regravity para Windows x64"></a>
-    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Versões no GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Testado com Antigravity App 2.40.0">
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Licença MIT"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Baixar a versão mais recente do Regravity para Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versões no GitHub"></a>
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Testado com Antigravity App 2.40.0">
+    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licença MIT"></a>
   </p>
   <p>
     <sub>

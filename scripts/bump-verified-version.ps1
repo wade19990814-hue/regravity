@@ -43,3 +43,6 @@ foreach ($file in @(Get-Item -LiteralPath $readme) + @(Get-ChildItem -LiteralPat
     }
 }
 Write-Host "Replaced $total references: $From -> $To"
+
+& node (Join-Path $PSScriptRoot 'check-guides.cjs')
+if ($LASTEXITCODE -ne 0) { throw 'Guide checks failed after version update.' }

@@ -2,13 +2,15 @@
 param(
     [string]$AppDir = (Join-Path $env:LOCALAPPDATA 'Programs/antigravity'),
     [switch]$Force,
+    [string]$TestProfile,
     [int]$LaunchTimeoutSeconds = 60
 )
 
 # Live smoke check for the selected Antigravity installation. Builds the CLI from
 # the working tree, reapplies the currently installed language and features with
 # a normal shutdown and relaunch, then confirms the archive state and the
-# recorded tool version. Run it only when restarting Antigravity is acceptable.
+# recorded tool version. On stock English, stage the slider without launching,
+# then restore the original bytes before relaunching. Run it only when restarting Antigravity is acceptable.
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $outDir = Join-Path ([IO.Path]::GetTempPath()) ("regravity-smoke-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -39,21 +41,48 @@ try {
 
     $applyArgs = @('apply', '--app-dir', $AppDir, '--locale', $language, '--yes')
     if ($Force) { $applyArgs += '--force' }
+    $appExe = (Resolve-Path -LiteralPath (Join-Path $AppDir 'Antigravity.exe')).ProviderPath
+    function Get-AppProcesses {
+        Get-Process -Name Antigravity -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $appExe }
+    }
+    $oldIds = @(Get-AppProcesses | ForEach-Object Id)
+    $stock = $language -eq 'en' -and $before['Accounts/models'] -eq 'false' -and
+        $before['Session metrics'] -eq 'disabled' -and $before['Effort slider'] -eq 'disabled' -and
+        $before['Floating HUD'] -eq 'disabled'
+    if ($stock) {
+        # A plain English apply is a no-op and cannot exercise shutdown or launch.
+        $originalHash = (Get-FileHash -LiteralPath $before['Archive']).Hash
+        & $exe @applyArgs --effort-slider --no-restart
+        if ($LASTEXITCODE -ne 0) { throw "Temporary slider apply failed ($LASTEXITCODE)." }
+        $applyArgs += '--effort-slider=false'
+    }
+    # A separate installation still shares Electron's single-instance lock by default.
+    # Only the copied-installation mode needs a profile-specific launch.
+    if ($TestProfile) { $applyArgs += '--no-restart' }
     & $exe @applyArgs
     if ($LASTEXITCODE -ne 0) { throw "apply failed ($LASTEXITCODE)." }
+    if ($stock -and (Get-FileHash -LiteralPath $before['Archive']).Hash -ne $originalHash) {
+        throw 'The restored archive differs from the original.'
+    }
 
-    $appExe = (Resolve-Path -LiteralPath (Join-Path $AppDir 'Antigravity.exe')).ProviderPath
+    if ($TestProfile) {
+        $profilePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TestProfile)
+        Start-Process -FilePath $appExe -WorkingDirectory $AppDir -WindowStyle Hidden -ArgumentList ('--user-data-dir="' + $profilePath + '"')
+    }
     $deadline = (Get-Date).AddSeconds($LaunchTimeoutSeconds)
     do {
-        $running = Get-Process -Name Antigravity -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $appExe }
-        if ($running) { break }
+        $running = Get-AppProcesses | Where-Object { $_.Id -notin $oldIds }
+        # A second Electron instance can exit immediately after forwarding to another installation.
+        if ($running | Where-Object { $_.StartTime -lt (Get-Date).AddSeconds(-3) }) { break }
+        $running = $null
         Start-Sleep -Seconds 1
     } while ((Get-Date) -lt $deadline)
     if (!$running) { throw "Antigravity did not relaunch within $LaunchTimeoutSeconds seconds." }
 
     $after = Get-Status
-    $changed = foreach ($key in $before.Keys) {
-        if ($key -ne 'Last patched' -and $before[$key] -ne $after[$key]) { "$key : '$($before[$key])' -> '$($after[$key])'" }
+    if ($after['Clean backup'] -notlike 'valid (*') { throw 'Expected a valid clean backup after apply.' }
+    $changed = foreach ($key in 'Language', 'Session metrics', 'Accounts/models', 'Effort slider', 'Floating HUD', 'Context hook') {
+        if ($before[$key] -ne $after[$key]) { "$key : '$($before[$key])' -> '$($after[$key])'" }
     }
     if ($changed) { throw "Status changed after reapply:`n$($changed -join "`n")" }
 
@@ -62,6 +91,7 @@ try {
     if ($state.toolVersion -ne $version) { throw "regravity-state.json records $($state.toolVersion), expected $version." }
 
     Write-Host "Archive state unchanged, Antigravity relaunched, state records $version."
+    if ($stock) { return }
     Write-Host @'
 Manual checks in the relaunched app:
   1. Translated UI and the injected labels render in the applied language.

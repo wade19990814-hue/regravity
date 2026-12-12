@@ -1,12 +1,11 @@
 <div align="center">
-  <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="أيقونة Regravity">
-  <h1>Regravity</h1>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p>أداة محمولة لنظام Windows لتطوير تجربة <strong>Google Antigravity</strong>: 18 حزمة ترجمة، مقاييس الجلسة وحصص النماذج، شريط مستوى الاستدلال، شريط الحالة العائم، إدارة استخدام الجلسات وأرشيف المحادثات المحلية، تبديل حسابات Google، ونماذج ChatGPT أو الخدمات المتوافقة مع OpenAI. تدعم نافذة الإعدادات 19 لغة.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="تنزيل الإصدار المستقر لنظام Windows x64"></a>
-    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="الإصدارات على GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="تم اختباره مع Antigravity 2.40.0">
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="ترخيص MIT"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="تنزيل الإصدار المستقر لنظام Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="الإصدارات على GitHub"></a>
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity 2.40.0">
+    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="ترخيص MIT"></a>
   </p>
   <p>
     <sub>

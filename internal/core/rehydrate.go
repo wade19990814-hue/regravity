@@ -246,7 +246,10 @@ func (s *Service) RefreshRehydrateIfEnabled() (*RehydrateStatus, error) {
 		return status, nil
 	}
 	current, rerr := os.ReadFile(status.ScriptPath)
-	if rerr == nil && bytes.Equal(current, expectedBody) {
+	if rerr != nil {
+		return status, fmt.Errorf("cannot read hook script: %w", rerr)
+	}
+	if bytes.Equal(current, expectedBody) {
 		return status, nil
 	}
 	if werr := writeBytesAtomically(status.ScriptPath, expectedBody, 0o700); werr != nil {

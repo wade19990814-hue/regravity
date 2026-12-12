@@ -1,13 +1,11 @@
 <div align="center">
-  <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Regravity 圖示">
-  <h1>Regravity</h1>
-  <p><em>反重力起飛，Regravity 讓它落地——回歸你的語言與掌控。</em></p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p>可攜式工具 Regravity 為 Windows 版 <strong>Google Antigravity</strong> 提供 18 個翻譯套件、會話指標與模型額度、思考強度滑桿、背景懸浮狀態列、本機對話用量與工作階段管理，以及 Google 多帳號切換、ChatGPT 訂閱模型與自訂 OpenAI 相容服務。設定視窗支援 19 種語言。</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="下載最新版 Windows x64 Regravity"></a>
-    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="GitHub 版本記錄"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="已驗證適用 Antigravity App 2.40.0">
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT 授權條款"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 版本記錄"></a>
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.40.0">
+    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 授權條款"></a>
   </p>
   <p>
     <sub>

@@ -1,13 +1,11 @@
 <div align="center">
-  <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="Значок Regravity">
-  <h1>Regravity</h1>
-  <p><em>Antigravity взлетает — Regravity возвращает его на ваш язык и под ваш контроль.</em></p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p>Портативная утилита Regravity расширяет <strong>Google Antigravity</strong> под Windows: 18 пакетов перевода, показатели сессии и квоты, ползунок уровня рассуждений, плавающая строка состояния, учёт расхода и управление локальными сессиями, переключение аккаунтов Google и модели ChatGPT или OpenAI-совместимых сервисов. Окно настроек поддерживает 19 языков.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="Скачать последнюю версию Regravity для Windows x64"></a>
-    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Выпуски на GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Проверено с Antigravity App 2.40.0">
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="Лицензия MIT"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Скачать последнюю версию Regravity для Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Выпуски на GitHub"></a>
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Проверено с Antigravity App 2.40.0">
+    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Лицензия MIT"></a>
   </p>
   <p>
     <sub>

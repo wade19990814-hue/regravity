@@ -12,8 +12,7 @@ Push-Location -LiteralPath $repo
 try {
     $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
     $tag = "v$version"
-    $usingDefaultStage = !$StageDir
-    if ($usingDefaultStage) { $StageDir = Join-Path $repo "build/generated/release-$tag" }
+    if (!$StageDir) { $StageDir = Join-Path $repo "build/generated/release-$tag" }
     $files = [ordered]@{}
     foreach ($name in 'regravity.exe', 'SHA256SUMS.txt', 'RELEASE_NOTES.md') {
         $path = Join-Path $StageDir $name
@@ -71,10 +70,6 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not publish the release.' }
     $latest = gh api "repos/{owner}/{repo}/releases/latest" --jq .tag_name
     if ($latest -ne $tag) { throw "Latest release is $latest, expected $tag." }
-    if ($usingDefaultStage) {
-        Get-ChildItem -LiteralPath (Join-Path $repo 'build/generated') -Directory -Filter 'release-v*' -ErrorAction SilentlyContinue |
-            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-    }
     Write-Host "Published Regravity $tag"
 } finally {
     Pop-Location

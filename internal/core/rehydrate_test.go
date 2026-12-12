@@ -217,6 +217,18 @@ func TestRehydrateRefreshOutdatedScript(t *testing.T) {
 		t.Fatalf("expected outdated script to be refreshed, got %d bytes", len(gotRefreshed))
 	}
 
+	// English with no archive features takes the restore path during apply.
+	if err := os.WriteFile(st.ScriptPath, staleBody, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	p := fixtureInstall(t, syntheticAsar)
+	if _, err := svc.ApplyLocale(Options{AppDir: p.AppDir, Locale: EnglishLocale}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := os.ReadFile(st.ScriptPath); err != nil || !bytes.Equal(got, gotRefreshed) {
+		t.Fatalf("English apply did not upgrade the enabled hook: %v", err)
+	}
+
 	// When disabled in hooks.json, RefreshRehydrateIfEnabled must leave disk files untouched.
 	hooksPath := filepath.Join(hooksConfigDir, "hooks.json")
 	disabledJSON := `{

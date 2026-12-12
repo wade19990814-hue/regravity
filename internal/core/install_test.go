@@ -18,6 +18,7 @@ func newTestService(t *testing.T) *Service {
 		t.Fatal(err)
 	}
 	svc := NewService(store)
+	svc.HooksDir = t.TempDir()
 	svc.stopApp = func(*paths, bool, int) (bool, error) { return false, nil }
 	svc.appRunning = func(*paths) (bool, error) { return false, nil }
 	svc.recycleFiles = func(paths []string) error {

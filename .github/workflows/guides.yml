@@ -1,0 +1,20 @@
+name: Guide links
+
+on:
+  push:
+    branches: [main]
+    paths: ['README.md', 'docs/i18n/*.md']
+  pull_request:
+    paths: ['README.md', 'docs/i18n/*.md']
+
+permissions:
+  contents: read
+
+jobs:
+  guides:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node scripts/check-guides.cjs

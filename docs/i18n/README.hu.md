@@ -1,12 +1,11 @@
 <div align="center">
-  <img src="../../frontend/dist/appicon.png" width="68" height="68" alt="A Regravity ikonja">
-  <h1>Regravity</h1>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p>Hordozható Windows-eszköz a <strong>Google Antigravity</strong> alkalmazáshoz: 18 fordítási csomag, munkamenet-mutatók és keretek, gondolkodási szint csúszkája, lebegő állapotsor, helyi munkamenet-használat és archívumkezelés, Google-fiókváltás, valamint ChatGPT és OpenAI-kompatibilis modellek. A beállítóablak 19 nyelven érhető el.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-0F9D58?style=flat&logo=windows&logoColor=white" alt="A stabil kiadás letöltése Windows x64 rendszerre"></a>
-    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-18181B?style=flat&logo=github" alt="Kiadások a GitHubon"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-18181B?style=flat" alt="Antigravity 2.40.0 verzióval tesztelve">
-    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-18181B?style=flat" alt="MIT-licenc"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="A stabil kiadás letöltése Windows x64 rendszerre"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Kiadások a GitHubon"></a>
+    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Antigravity 2.40.0 verzióval tesztelve">
+    <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-licenc"></a>
   </p>
   <p>
     <sub>

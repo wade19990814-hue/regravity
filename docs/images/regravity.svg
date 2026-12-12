@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 264" width="1200" height="264" role="img" aria-labelledby="title">
+  <title id="title">Regravity · Google Antigravity for Windows</title>
+  <defs>
+    <radialGradient id="sky" cx=".76" cy=".52" r=".72">
+      <stop stop-color="#27487e"/><stop offset=".47" stop-color="#141e39"/><stop offset="1" stop-color="#090e1e"/>
+    </radialGradient>
+    <linearGradient id="light">
+      <stop stop-color="#478cff"/><stop offset=".28" stop-color="#62e4c4"/><stop offset=".62" stop-color="#ffda5c"/><stop offset="1" stop-color="#ff664e"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#bbd7ff" opacity=".19"/></pattern>
+    <clipPath id="frame"><rect width="1200" height="264" rx="26"/></clipPath>
+    <path id="mark" d="M-83 77C-51 44-47-94 0-94S51 44 83 77Q89 88 77 90C57 95 26 14 0 14S-57 95-77 90Q-89 88-83 77" fill="#f7fbff"/>
+    <path id="arc" d="M-151 20C-151 64 151 64 151 20" stroke="url(#light)" fill="none" stroke-width="9"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="264" fill="url(#sky)"/>
+    <rect x="576" width="624" height="264" fill="url(#dots)"/>
+    <g transform="translate(913 132)">
+      <g fill="none" stroke="#99cfff" stroke-opacity=".25" transform="rotate(-19)">
+        <ellipse rx="442" ry="103"/><ellipse rx="362" ry="124"/><ellipse rx="261" ry="162"/>
+        <circle cx="-362" r="5" fill="#91deff"/><circle cx="261" r="4" fill="#ffbf78"/>
+      </g>
+      <ellipse cy="20" rx="151" ry="33" fill="none" stroke="url(#light)" stroke-width="4" opacity=".75"/>
+      <use href="#mark" filter="url(#glow)" opacity=".42"/><use href="#mark"/>
+      <use href="#arc" filter="url(#glow)"/><use href="#arc"/>
+      <circle cx="151" cy="20" r="7" fill="white"/>
+      <path d="M151-2l3 19 16 3-16 3-3 19-3-19-16-3 16-3Z" fill="white"/>
+    </g>
+    <g font-family="Segoe UI,Arial,sans-serif" fill="#f7fbff">
+      <text x="68" y="78" font-size="20" font-weight="600" letter-spacing="5" fill="#97caff">GOOGLE ANTIGRAVITY</text>
+      <text x="62" y="175" font-size="104" font-weight="700" letter-spacing="-5">Regravity</text>
+      <rect x="70" y="211" width="108" height="5" rx="2.5" fill="url(#light)"/>
+      <text x="200" y="220" font-size="20" letter-spacing="3" fill="#c3d1ec">WINDOWS  /  x64</text>
+    </g>
+  </g>
+</svg>
