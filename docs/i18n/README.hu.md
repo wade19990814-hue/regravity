@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Fordítsa le a felületet, kövesse a kvótákat, és használja saját modelljeit az Antigravityben.</strong></p>
+  <p><strong>Váltson a Gemini és a ChatGPT között a Google Antigravityben, és nézze meg a fennmaradó keretét közvetlenül a csevegésben.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Kiadások a GitHubon"></a>
@@ -16,6 +16,13 @@
 
 [Gyors kezdés](#gyors-kezdés) · [Csevegésvezérlők](#csevegésvezérlők) · [Fiókok és modellek](#fiókok-és-modellek) · [Munkamenetek és hálózat](#munkamenetek-és-hálózat) · [Frissítés és visszaállítás](#frissítés-és-visszaállítás) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Csevegési modellválasztó és gondolkodási szint csúszkája"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Munkamenet-mutatók és fennmaradó modellkeretek panelje a modellválasztó melletti gyűrű fölött"></a>
+</p>
+
+<p align="center"><sub>Csevegési modellválasztó és gondolkodási szint csúszkája · Munkamenet-metrikák és modellkvóták</sub></p>
+
 ## Gyors kezdés
 
 [Töltse le a regravity.exe fájlt](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) **Windows x64** rendszerre, és futtassa közvetlenül. A beállítóablak bal alsó sarkában 19 nyelv közül választhat.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.40.0 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Munkamenet-mutatók és fennmaradó modellkeretek panelje a modellválasztó melletti gyűrű fölött"></a>
 </p>
 
-<p align="center"><sub>Beállítás Antigravity 2.40.0 verzión · Munkamenet-metrikák és modellkvóták</sub></p>
+<p align="center"><sub>Beállítás Antigravity 2.40.0 verzión</sub></p>
 
 ## Csevegésvezérlők
 
@@ -70,17 +76,13 @@ A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocati
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Csevegési modellválasztó és gondolkodási szint csúszkája"></a><br>
-        <sub>Csevegési modellválasztó és gondolkodási szint csúszkája</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="A GPT-6.2 Sol gyors módjának buboréksúgója: 2× sebesség és magasabb felhasználás"></a><br>
         <sub>A GPT-6.2 Sol gyors módjának buboréksúgója: 2× sebesség és magasabb felhasználás</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator-beállítások: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajt"></a><br>
         <sub>Orchestrator-beállítások: a Gemini 4 Neon tervez, a GPT-6.2 Sol végrehajt</sub>

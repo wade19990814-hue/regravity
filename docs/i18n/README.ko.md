@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Antigravity 인터페이스를 번역하고, 한도를 확인하며, 내 모델을 연결하세요.</strong></p>
+  <p><strong>Google Antigravity에서 Gemini와 ChatGPT를 전환하고 채팅창에서 남은 한도를 확인하세요.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="최신 Windows x64용 Regravity 다운로드"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 릴리스"></a>
@@ -16,6 +16,13 @@
 
 [빠른 시작](#빠른-시작) · [채팅 기능](#채팅-기능) · [계정 및 모델](#계정-및-모델) · [세션 및 네트워크](#세션-및-네트워크) · [업데이트 및 복원](#업데이트-및-복원) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="모델 선택기 옆 원형 표시기 위에 열린 세션 지표 및 모델 잔여 한도 패널"></a>
+</p>
+
+<p align="center"><sub>채팅 모델 선택 메뉴와 추론 강도 슬라이더 · 대화 지표 및 모델 남은 한도</sub></p>
+
 ## 빠른 시작
 
 **Windows x64**용 [regravity.exe를 다운로드](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)해 설치 없이 바로 실행하세요. 설정 창은 왼쪽 아래에서 19개 언어로 전환할 수 있습니다.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="모델 선택기 옆 원형 표시기 위에 열린 세션 지표 및 모델 잔여 한도 패널"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.40.0 설정 창 · 대화 지표 및 모델 남은 한도</sub></p>
+<p align="center"><sub>Antigravity 2.40.0 설정 창</sub></p>
 
 ## 채팅 기능
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a><br>
-        <sub>채팅 모델 선택 메뉴와 추론 강도 슬라이더</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol 고속 모드 툴팁: 2배 속도 및 더 많은 사용량"></a><br>
         <sub>GPT-6.2 Sol 고속 모드 툴팁: 2배 속도 및 더 많은 사용량</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행"></a><br>
         <sub>Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행</sub>

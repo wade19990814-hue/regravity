@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>用熟悉的语言操作 Antigravity，随时看额度，按任务选模型。</strong></p>
+  <p><strong>汉化 Google Antigravity，在同一个菜单里切换 Gemini 和 ChatGPT，随时查看剩余额度。</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 发布记录"></a>
@@ -16,6 +16,13 @@
 
 [快速上手](#快速上手) · [对话增强](#对话增强) · [账号与模型](#账号与模型) · [会话与网络](#会话与网络) · [更新与还原](#更新与还原) · [命令行](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="对话模型选择菜单与思考强度滑块"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="模型选择器右侧圆环上方展开的会话指标与模型剩余额度面板"></a>
+</p>
+
+<p align="center"><sub>对话模型选择菜单与思考强度滑块 · 会话指标与模型剩余额度</sub></p>
+
 ## 快速上手
 
 [下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)，在 **Windows x64** 上双击运行，无需安装。左下角可以切换设置窗口的 19 种语言。
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.40.0、左侧导航栏以及已选简体中文"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="模型选择器右侧圆环上方展开的会话指标与模型剩余额度面板"></a>
 </p>
 
-<p align="center"><sub>设置窗口（Antigravity 2.40.0） · 会话指标与模型剩余额度</sub></p>
+<p align="center"><sub>设置窗口（Antigravity 2.40.0）</sub></p>
 
 ## 对话增强
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="对话模型选择菜单与思考强度滑块"></a><br>
-        <sub>对话模型选择菜单与思考强度滑块</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol 快速模式悬停提示：2 倍速度和更高用量"></a><br>
         <sub>GPT-6.2 Sol 快速模式悬停提示：2 倍速度和更高用量</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 模型配置：Gemini 4 Neon 负责规划、GPT-6.2 Sol 负责执行"></a><br>
         <sub>Orchestrator 模型配置：Gemini 4 Neon 负责规划、GPT-6.2 Sol 负责执行</sub>

@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Traduisez l’interface, suivez vos quotas et utilisez vos propres modèles dans Antigravity.</strong></p>
+  <p><strong>Passez de Gemini à ChatGPT dans Google Antigravity et consultez votre quota restant directement dans la conversation.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Télécharger la dernière version de Regravity pour Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versions sur GitHub"></a>
@@ -16,6 +16,13 @@
 
 [Démarrage rapide](#démarrage-rapide) · [Commandes du chat](#commandes-du-chat) · [Modèles](#comptes-et-modèles) · [Sessions](#sessions-et-réseau) · [Restauration](#mise-à-jour-et-restauration) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Sélecteur de modèle du chat et curseur d’effort de raisonnement"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Panneau des métriques de session et des quotas restants au-dessus de l’anneau à côté du sélecteur de modèle"></a>
+</p>
+
+<p align="center"><sub>Sélecteur de modèle du chat et curseur d’effort de raisonnement · Métriques de session et quotas de modèles</sub></p>
+
 ## Démarrage rapide
 
 [Téléchargez regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) pour **Windows x64** et lancez-le directement. La fenêtre de configuration prend en charge 19 langues.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.40.0, la navigation latérale et le chinois simplifié sélectionné"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panneau des métriques de session et des quotas restants au-dessus de l’anneau à côté du sélecteur de modèle"></a>
 </p>
 
-<p align="center"><sub>Configuration sur Antigravity 2.40.0 · Métriques de session et quotas de modèles</sub></p>
+<p align="center"><sub>Configuration sur Antigravity 2.40.0</sub></p>
 
 ## Commandes du chat
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Sélecteur de modèle du chat et curseur d’effort de raisonnement"></a><br>
-        <sub>Sélecteur de modèle du chat et curseur d’effort de raisonnement</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Infobulle du mode rapide pour GPT-6.2 Sol : vitesse 2× et consommation accrue"></a><br>
         <sub>Infobulle du mode rapide pour GPT-6.2 Sol : vitesse 2× et consommation accrue</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Réglages Orchestrator : Gemini 4 Neon planifie et GPT-6.2 Sol exécute"></a><br>
         <sub>Réglages Orchestrator : Gemini 4 Neon planifie et GPT-6.2 Sol exécute</sub>

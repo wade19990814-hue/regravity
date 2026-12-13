@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Terjemahkan antarmuka, pantau kuota, dan gunakan model pilihan Anda di Antigravity.</strong></p>
+  <p><strong>Beralih antara Gemini dan ChatGPT di Google Antigravity dan cek sisa kuota langsung di obrolan.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Unduh Regravity terbaru untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Rilis GitHub"></a>
@@ -16,6 +16,13 @@
 
 [Mulai cepat](#mulai-cepat) · [Kontrol obrolan](#kontrol-obrolan) · [Akun dan model](#akun-dan-model) · [Sesi dan jaringan](#sesi-dan-jaringan) · [Pembaruan dan pemulihan](#pembaruan-dan-pemulihan) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Pemilih model obrolan dan penggeser tingkat penalaran"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Panel metrik sesi dan sisa kuota model terbuka di atas cincin di samping pemilih model"></a>
+</p>
+
+<p align="center"><sub>Pemilih model obrolan dan penggeser tingkat penalaran · Metrik sesi dan kuota model</sub></p>
+
 ## Mulai cepat
 
 [Unduh regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) untuk **Windows x64** dan jalankan langsung tanpa instalasi. Jendela pengaturan mendukung 19 bahasa yang dapat diganti di kiri bawah.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.40.0, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel metrik sesi dan sisa kuota model terbuka di atas cincin di samping pemilih model"></a>
 </p>
 
-<p align="center"><sub>Pengaturan pada Antigravity 2.40.0 · Metrik sesi dan kuota model</sub></p>
+<p align="center"><sub>Pengaturan pada Antigravity 2.40.0</sub></p>
 
 ## Kontrol obrolan
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Pemilih model obrolan dan penggeser tingkat penalaran"></a><br>
-        <sub>Pemilih model obrolan dan penggeser tingkat penalaran</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Keterangan mode cepat untuk GPT-6.2 Sol: kecepatan 2× dan pemakaian lebih tinggi"></a><br>
         <sub>Keterangan mode cepat untuk GPT-6.2 Sol: kecepatan 2× dan pemakaian lebih tinggi</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Pengaturan Orchestrator: Gemini 4 Neon merencanakan dan GPT-6.2 Sol mengeksekusi"></a><br>
         <sub>Pengaturan Orchestrator: Gemini 4 Neon merencanakan dan GPT-6.2 Sol mengeksekusi</sub>

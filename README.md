@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="./docs/images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Translate the interface, track quotas and bring your own models to Antigravity.</strong></p>
+  <p><strong>Use ChatGPT alongside Gemini in Google Antigravity and check your remaining quota right in the chat.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
@@ -16,6 +16,13 @@
 
 [Quick start](#quick-start) · [Chat controls](#chat-controls) · [Models](#accounts-and-models) · [Sessions](#sessions-and-network) · [Restore](#update-and-restore) · [CLI](#powershell)
 
+<p align="center">
+  <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="34%" alt="Chat model picker and thinking-effort slider"></a>
+  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="36%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
+</p>
+
+<p align="center"><sub>Chat model picker and thinking-effort slider · Session metrics and model quotas</sub></p>
+
 ## Quick start
 
 [Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) for **Windows x64**. Run it directly. Setup supports 19 languages.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.40.0, sidebar navigation, and Simplified Chinese selected"></a>
-  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="35%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
 </p>
 
-<p align="center"><sub>Setup on Antigravity 2.40.0 · Session metrics and model quotas</sub></p>
+<p align="center"><sub>Setup on Antigravity 2.40.0</sub></p>
 
 ## Chat controls
 
@@ -70,17 +76,13 @@ The memory aid takes effect immediately. It installs a `PreInvocation` hook in `
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="305" alt="Chat model picker and thinking-effort slider"></a><br>
-        <sub>Chat model picker and thinking-effort slider</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="./docs/images/chat-fast-mode.webp"><img src="./docs/images/chat-fast-mode.webp" width="360" alt="Fast mode tooltip for GPT-6.2 Sol: 2× speed and higher usage"></a><br>
         <sub>Fast mode tooltip for GPT-6.2 Sol: 2× speed and higher usage</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="./docs/images/orchestrator-models.webp"><img src="./docs/images/orchestrator-models.webp" width="570" alt="Orchestrator settings: Gemini 4 Neon plans and GPT-6.2 Sol executes"></a><br>
         <sub>Orchestrator settings: Gemini 4 Neon plans and GPT-6.2 Sol executes</sub>

@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>ترجم الواجهة، وتابع الحصص، واستخدم نماذجك الخاصة في Antigravity.</strong></p>
+  <p><strong>استخدم ChatGPT إلى جانب Gemini في Google Antigravity وتحقّق من حصتك المتبقية داخل المحادثة.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="الإصدارات على GitHub"></a>
@@ -16,6 +16,13 @@
 
 [البدء السريع](#البدء-السريع) · [التحكم في المحادثة](#عناصر-التحكم-في-المحادثة) · [النماذج](#الحسابات-والنماذج) · [الجلسات](#الجلسات-والشبكة) · [الاستعادة](#التحديث-والاستعادة) · [سطر الأوامر](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="قائمة اختيار نموذج المحادثة وشريط مستوى الاستدلال"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="لوحة مقاييس الجلسة والحصة المتبقية للنماذج فوق الحلقة بجانب محدد النموذج"></a>
+</p>
+
+<p align="center"><sub>قائمة اختيار نموذج المحادثة وشريط مستوى الاستدلال · مقاييس الجلسة وحصص النماذج</sub></p>
+
 ## البدء السريع
 
 [نزّل regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) لنظام **Windows x64** وشغّله مباشرةً دون تثبيت. تدعم نافذة الإعداد 19 لغة (يمكن التبديل بينها من أسفل اليسار).
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="نافذة إعداد Regravity تعرض Antigravity v2.40.0 والتنقل الجانبي واختيار الصينية المبسطة"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="لوحة مقاييس الجلسة والحصة المتبقية للنماذج فوق الحلقة بجانب محدد النموذج"></a>
 </p>
 
-<p align="center"><sub>نافذة الإعداد على Antigravity 2.40.0 · مقاييس الجلسة وحصص النماذج</sub></p>
+<p align="center"><sub>نافذة الإعداد على Antigravity 2.40.0</sub></p>
 
 ## عناصر التحكم في المحادثة
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="قائمة اختيار نموذج المحادثة وشريط مستوى الاستدلال"></a><br>
-        <sub>قائمة اختيار نموذج المحادثة وشريط مستوى الاستدلال</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="تلميح Fast mode لنموذج GPT-6.2 Sol: سرعة مضاعفة 2× واستهلاك أعلى للحصة"></a><br>
         <sub>تلميح Fast mode لنموذج GPT-6.2 Sol: سرعة مضاعفة 2× واستهلاك أعلى للحصة</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ"></a><br>
         <sub>إعدادات Orchestrator: يتولى Gemini 4 Neon التخطيط ويتولى GPT-6.2 Sol التنفيذ</sub>

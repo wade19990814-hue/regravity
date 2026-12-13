@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Преведете интерфейса, следете квотите и използвайте собствени модели в Antigravity.</strong></p>
+  <p><strong>Избирайте между Gemini и ChatGPT в Google Antigravity и следете оставащата си квота направо в чата.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Изтегляне на последната версия на Regravity за Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Издания в GitHub"></a>
@@ -16,6 +16,13 @@
 
 [Първи стъпки](#първи-стъпки) · [Контроли в чата](#контроли-в-чата) · [Модели](#акаунти-и-модели) · [Сесии](#сесии-и-мрежа) · [Възстановяване](#актуализиране-и-възстановяване) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Меню за избор на модел в чата и плъзгач за нивото на разсъждение"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Панел с показатели за сесията и оставаща квота на моделите над пръстена до селектора на модели"></a>
+</p>
+
+<p align="center"><sub>Меню за избор на модел в чата и плъзгач за нивото на разсъждение · Показатели за сесията и квоти на моделите</sub></p>
+
 ## Първи стъпки
 
 [Изтеглете regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) за **Windows x64** и го стартирайте директно. Прозорецът за настройки поддържа 19 езика (можете да ги сменяте долу вляво).
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Прозорецът за настройки на Regravity с Antigravity v2.40.0, странична навигация и избран опростен китайски"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Панел с показатели за сесията и оставаща квота на моделите над пръстена до селектора на модели"></a>
 </p>
 
-<p align="center"><sub>Настройки за Antigravity 2.40.0 · Показатели за сесията и квоти на моделите</sub></p>
+<p align="center"><sub>Настройки за Antigravity 2.40.0</sub></p>
 
 ## Контроли в чата
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Меню за избор на модел в чата и плъзгач за нивото на разсъждение"></a><br>
-        <sub>Меню за избор на модел в чата и плъзгач за нивото на разсъждение</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Подсказка за Fast mode при GPT-6.2 Sol: 2× скорост и по-голям разход на квота"></a><br>
         <sub>Подсказка за Fast mode при GPT-6.2 Sol: 2× скорост и по-голям разход на квота</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Настройки на Orchestrator: Gemini 4 Neon планира, а GPT-6.2 Sol изпълнява"></a><br>
         <sub>Настройки на Orchestrator: Gemini 4 Neon планира, а GPT-6.2 Sol изпълнява</sub>

@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Dịch giao diện, theo dõi hạn mức và mang mô hình của riêng bạn vào Antigravity.</strong></p>
+  <p><strong>Chuyển đổi giữa Gemini và ChatGPT trong Google Antigravity và xem hạn mức còn lại ngay trong cuộc trò chuyện.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Các bản phát hành trên GitHub"></a>
@@ -16,6 +16,13 @@
 
 [Bắt đầu nhanh](#bắt-đầu-nhanh) · [Điều khiển trò chuyện](#điều-khiển-trò-chuyện) · [Tài khoản và mô hình](#tài-khoản-và-mô-hình) · [Phiên và mạng](#phiên-và-mạng) · [Cập nhật và khôi phục](#cập-nhật-và-khôi-phục) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Menu chọn mô hình trò chuyện và thanh trượt mức suy luận"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Bảng chỉ số phiên và hạn mức mô hình còn lại mở phía trên vòng tròn cạnh bộ chọn mô hình"></a>
+</p>
+
+<p align="center"><sub>Menu chọn mô hình trò chuyện và thanh trượt mức suy luận · Chỉ số phiên và hạn mức mô hình</sub></p>
+
 ## Bắt đầu nhanh
 
 [Tải regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) cho **Windows x64** và chạy trực tiếp, không cần cài đặt. Cửa sổ thiết lập hỗ trợ 19 ngôn ngữ ở góc dưới bên trái.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.40.0, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Bảng chỉ số phiên và hạn mức mô hình còn lại mở phía trên vòng tròn cạnh bộ chọn mô hình"></a>
 </p>
 
-<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.40.0 · Chỉ số phiên và hạn mức mô hình</sub></p>
+<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.40.0</sub></p>
 
 ## Điều khiển trò chuyện
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Menu chọn mô hình trò chuyện và thanh trượt mức suy luận"></a><br>
-        <sub>Menu chọn mô hình trò chuyện và thanh trượt mức suy luận</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Chú giải chế độ nhanh của GPT-6.2 Sol: tốc độ 2× và mức dùng cao hơn"></a><br>
         <sub>Chú giải chế độ nhanh của GPT-6.2 Sol: tốc độ 2× và mức dùng cao hơn</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch và GPT-6.2 Sol thực thi"></a><br>
         <sub>Cài đặt Orchestrator: Gemini 4 Neon lập kế hoạch và GPT-6.2 Sol thực thi</sub>

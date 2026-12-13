@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Antigravity の UI を日本語化し、利用枠を確認し、自分のモデルを使う。</strong></p>
+  <p><strong>Google Antigravity で Gemini と ChatGPT を切り替え、チャット画面で利用枠の残りを確認できます。</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub リリース一覧"></a>
@@ -16,6 +16,13 @@
 
 [クイックスタート](#クイックスタート) · [チャット拡張](#チャット拡張) · [アカウントとモデル](#アカウントとモデル) · [セッションとネットワーク](#セッションとネットワーク) · [アップデートと復元](#アップデートと復元) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="チャットのモデル選択メニューと推論レベルのスライダー"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="モデル選択メニュー横のリング上に開いたセッション指標とモデルの残り利用枠パネル"></a>
+</p>
+
+<p align="center"><sub>チャットのモデル選択メニューと推論レベルのスライダー · 会話メトリクスとモデル残り利用枠</sub></p>
+
 ## クイックスタート
 
 **Windows x64** 向けの [regravity.exe をダウンロード](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)してそのまま実行します（インストール不要）。設定画面は左下から 19 言語に切り替えられます。
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="モデル選択メニュー横のリング上に開いたセッション指標とモデルの残り利用枠パネル"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.40.0 での設定画面 · 会話メトリクスとモデル残り利用枠</sub></p>
+<p align="center"><sub>Antigravity 2.40.0 での設定画面</sub></p>
 
 ## チャット拡張
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="チャットのモデル選択メニューと推論レベルのスライダー"></a><br>
-        <sub>チャットのモデル選択メニューと推論レベルのスライダー</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol の高速モードのツールチップ：2 倍の速度とより多くの利用枠消費"></a><br>
         <sub>GPT-6.2 Sol の高速モードのツールチップ：2 倍の速度とより多くの利用枠消費</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行"></a><br>
         <sub>Orchestrator の設定：Gemini 4 Neon が計画し、GPT-6.2 Sol が実行</sub>

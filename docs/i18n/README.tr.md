@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Antigravity arayüzünü çevirin, kotaları izleyin ve kendi modellerinizi kullanın.</strong></p>
+  <p><strong>Google Antigravity’de Gemini ile ChatGPT arasında geçiş yapın ve kalan kotanızı doğrudan sohbette görün.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Sürümleri"></a>
@@ -16,6 +16,13 @@
 
 [Hızlı başlangıç](#hızlı-başlangıç) · [Sohbet denetimleri](#sohbet-denetimleri) · [Hesaplar ve modeller](#hesaplar-ve-modeller) · [Oturumlar ve ağ](#oturumlar-ve-ağ) · [Güncelleme ve geri yükleme](#güncelleme-ve-geri-yükleme) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
+</p>
+
+<p align="center"><sub>Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı · Oturum metrikleri ve model kotaları</sub></p>
+
 ## Hızlı başlangıç
 
 **Windows x64** için [regravity.exe dosyasını indirin](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) ve kurulum yapmadan doğrudan çalıştırın. Ayar penceresi sol alttan değiştirilebilen 19 dili destekler.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.40.0 kurulumu · Oturum metrikleri ve model kotaları</sub></p>
+<p align="center"><sub>Antigravity 2.40.0 kurulumu</sub></p>
 
 ## Sohbet denetimleri
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı"></a><br>
-        <sub>Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol için hızlı mod ipucu: 2× hız ve daha yüksek kullanım"></a><br>
         <sub>GPT-6.2 Sol için hızlı mod ipucu: 2× hız ve daha yüksek kullanım</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür"></a><br>
         <sub>Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür</sub>

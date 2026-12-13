@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Oberfläche übersetzen, Kontingente im Blick behalten und eigene Modelle in Antigravity nutzen.</strong></p>
+  <p><strong>Wechsle in Google Antigravity zwischen Gemini und ChatGPT und sieh dein verbleibendes Kontingent direkt im Chat.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub-Versionen"></a>
@@ -16,6 +16,13 @@
 
 [Schnellstart](#schnellstart) · [Chat-Funktionen](#chat-funktionen) · [Modelle](#konten-und-modelle) · [Sitzungen](#sitzungen-und-netzwerk) · [Wiederherstellen](#aktualisieren-und-wiederherstellen) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Modellauswahl im Chat und Regler für Denkaufwand"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Sitzungsmetrik- und Modellkontingent-Panel über dem Ring neben der Modellauswahl"></a>
+</p>
+
+<p align="center"><sub>Modellauswahl im Chat und Regler für Denkaufwand · Sitzungsmetriken und Modellkontingente</sub></p>
+
 ## Schnellstart
 
 [regravity.exe herunterladen](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) für **Windows x64** und direkt starten. Das Einstellungsfenster unterstützt 19 Sprachen.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity-Einstellungsfenster mit Antigravity v2.40.0, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Sitzungsmetrik- und Modellkontingent-Panel über dem Ring neben der Modellauswahl"></a>
 </p>
 
-<p align="center"><sub>Einrichtung unter Antigravity 2.40.0 · Sitzungsmetriken und Modellkontingente</sub></p>
+<p align="center"><sub>Einrichtung unter Antigravity 2.40.0</sub></p>
 
 ## Chat-Funktionen
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Modellauswahl im Chat und Regler für Denkaufwand"></a><br>
-        <sub>Modellauswahl im Chat und Regler für Denkaufwand</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Fast-Modus-Hinweis für GPT-6.2 Sol: 2× Geschwindigkeit und höherer Verbrauch"></a><br>
         <sub>Fast-Modus-Hinweis für GPT-6.2 Sol: 2× Geschwindigkeit und höherer Verbrauch</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator-Einstellungen: Gemini 4 Neon plant und GPT-6.2 Sol führt aus"></a><br>
         <sub>Orchestrator-Einstellungen: Gemini 4 Neon plant und GPT-6.2 Sol führt aus</sub>

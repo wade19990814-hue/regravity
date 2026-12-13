@@ -1,6 +1,6 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Přeložte rozhraní, sledujte kvóty a připojte k Antigravity vlastní modely.</strong></p>
+  <p><strong>V Google Antigravity přepínejte mezi Gemini a ChatGPT a sledujte zbývající kvótu přímo v chatu.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Vydání na GitHubu"></a>
@@ -16,6 +16,13 @@
 
 [Rychlý start](#rychlý-start) · [Ovládání chatu](#ovládání-chatu) · [Účty a modely](#účty-a-modely) · [Relace a síť](#relace-a-síť) · [Aktualizace a obnovení](#aktualizace-a-obnovení) · [CLI](#powershell)
 
+<p align="center">
+  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Nabídka modelů chatu a posuvník úrovně uvažování"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Panel metrik relace a zbývajících kvót modelů nad kroužkem vedle výběru modelu"></a>
+</p>
+
+<p align="center"><sub>Nabídka modelů chatu a posuvník úrovně uvažování · Metriky relace a kvóty modelů</sub></p>
+
 ## Rychlý start
 
 [Stáhněte regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) pro **Windows x64** a rovnou jej spusťte. V levém dolním rohu okna nastavení lze přepínat mezi 19 jazyky.
@@ -29,10 +36,9 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.40.0, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel metrik relace a zbývajících kvót modelů nad kroužkem vedle výběru modelu"></a>
 </p>
 
-<p align="center"><sub>Nastavení pro Antigravity 2.40.0 · Metriky relace a kvóty modelů</sub></p>
+<p align="center"><sub>Nastavení pro Antigravity 2.40.0</sub></p>
 
 ## Ovládání chatu
 
@@ -70,17 +76,13 @@
 
 <table>
   <tr>
-    <td width="35%" valign="top">
-      <p align="center">
-        <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="305" alt="Nabídka modelů chatu a posuvník úrovně uvažování"></a><br>
-        <sub>Nabídka modelů chatu a posuvník úrovně uvažování</sub>
-      </p>
-    </td>
-    <td width="65%" valign="middle">
+    <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Nápověda rychlého režimu pro GPT-6.2 Sol: 2× vyšší rychlost a vyšší spotřeba"></a><br>
         <sub>Nápověda rychlého režimu pro GPT-6.2 Sol: 2× vyšší rychlost a vyšší spotřeba</sub>
       </p>
+    </td>
+    <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí"></a><br>
         <sub>Nastavení Orchestratoru: Gemini 4 Neon plánuje a GPT-6.2 Sol provádí</sub>
