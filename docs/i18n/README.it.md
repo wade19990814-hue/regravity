@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Avvio rapido](#avvio-rapido) · [Controlli della chat](#controlli-della-chat) · [Modelli](#account-e-modelli) · [Sessioni](#sessioni-e-rete) · [Ripristino](#aggiornamento-e-ripristino) · [CLI](#powershell)
+[Avvio rapido](#avvio-rapido) · [Controlli della chat](#controlli-della-chat) · [Modelli](#account-e-modelli) · [Sessioni](#sessioni-e-rete) · [Plugin](#plugin-per-antigravity) · [Ripristino](#aggiornamento-e-ripristino) · [CLI](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Selettore del modello di chat e cursore del livello di ragionamento"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Selettore del modello di chat e cursore del livello di ragionamento · Metriche di sessione e quote dei modelli</sub></p>
 
 ## Avvio rapido
+
+> [!TIP]
+> **Due modi per usare Regravity (da soli o insieme senza conflitti):**
+> - **Strumento desktop `regravity.exe` (Windows x64, qui sotto)** — applica una volta le modifiche al client (18 traduzioni dell’interfaccia, anello delle quote in chat, cursore del ragionamento, barra mobile, cambio account Google e modelli esterni con instradamento), oltre a viste autonome per sessioni e rete. Puoi chiudere `regravity.exe` dopo aver applicato.
+> - **[Plugin Regravity](#plugin-per-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — plugin senza patch integrato nella barra laterale e nel riquadro ausiliario di Antigravity (Sessioni, Uso e salute della cache, Verifica rete e speed test, strumenti dell’Agente, memoria post-compattazione e protezioni di sicurezza); sopravvive agli aggiornamenti del client.
 
 [Scarica regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) per **Windows x64** e avvialo direttamente, senza installazione. La finestra di configurazione supporta 19 lingue.
 
@@ -49,7 +54,7 @@
 | **Barra di stato mobile** | Segui le chat in background, individua le richieste di approvazione e fai clic su una riga per tornarci. Comprimi la barra o regola opacità e suono dal pannello integrato. |
 | **Supporto memoria post-compattazione** | Dopo la compattazione di una chat lunga, l’invocazione successiva riceve un riepilogo unico di richieste, passaggi attivi, errori recenti, file e stato Git disponibile. |
 
-Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~/.gemini/config/hooks.json`, utilizzando Node.js, Python 3 o PowerShell. Il riepilogo filtra i segreti comuni e applica un limite predefinito di 16 KiB. Lascialo disattivato se preferisci non includere dettagli dell’area di lavoro nel contesto del modello. Su macOS, Linux o su Windows senza modificare il client puoi usare il plugin autonomo per Antigravity 2.39+ in [Regravity](../../plugins/regravity/README.md).
+I primi tre controlli applicano la patch a `app.asar` facendo clic su **Applica modifiche**. Il **supporto memoria post-compattazione** ha effetto immediato senza riavvio: registra un hook `PreInvocation` in `~/.gemini/config/hooks.json` (tramite Node.js, Python 3 o PowerShell), filtra i segreti comuni e limita il riepilogo a 16 KiB (lascialo spento se preferisci non includere dettagli dell’area di lavoro). Se installi anche il [Plugin Regravity](#plugin-per-antigravity), entrambi condividono lo stato evitando doppi inserimenti.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra di stato mobile in modalità chiara con mini-capsula compressa e in modalità scura con il pannello delle impostazioni integrato"></a>
 
@@ -63,10 +68,11 @@ Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~
 ## Account e modelli
 
 > [!IMPORTANT]
-> Il cambio di account Google e i modelli esterni richiedono una versione verificata di Antigravity (attualmente **2.40.0** su Windows x64). Se fai affidamento su queste funzioni, attendi un rilascio compatibile di Regravity prima di aggiornare Antigravity.
+> Le funzioni che modificano il client (traduzione, controlli in chat, cambio account Google e modelli esterni) richiedono una versione verificata di Antigravity (attualmente **2.40.0** su Windows x64). Attendi un rilascio compatibile prima di aggiornare se dipendi da modelli esterni o cambio account; gli strumenti senza patch (Sessioni, Uso, Rete, Supporto memoria e il [Plugin Regravity](#plugin-per-antigravity)) continuano a funzionare dopo gli aggiornamenti.
 
 - **Account Google**: Accedi in Antigravity, poi fai clic su **Salva account attuale** in **Account Google**. Usa **Aggiungi account Google** per aggiungere altri account condividendo progetti e cronologia locali, verificare i piani `FREE`/`PRO`/`ULTRA` e le quote, e cambiare account tramite **Cambia e riavvia**.
-- **ChatGPT e servizi personalizzati**: In **Fornitori e modelli**, accedi a ChatGPT o aggiungi servizi personalizzati compatibili con OpenAI (**Chat Completions** o **Responses**, inclusi gateway locali in loopback). Scegli i modelli, verificali in blocco con **Testa selezionati**, attiva **Fast mode** (modalità rapida) sui modelli ChatGPT supportati e abilita facoltativamente l’esecuzione in Orchestrator per tipo di fornitore.
+- **ChatGPT e servizi personalizzati**: In **Fornitori e modelli**, accedi a ChatGPT, usa **Scansiona locale** (`扫描本机`) per rilevare server locali o aggiungi servizi personalizzati (**Chat Completions**, **Responses** o **Anthropic Messages**). Scegli i modelli, verificali con **Testa selezionati**, attiva **Fast mode** e abilita facoltativamente Orchestrator.
+- **Instradamento modelli**: In **Instradamento modelli** (`模型调度`), attiva il **fallback automatico su 429 ed errori** (con rotazione account ChatGPT, catene per modello e cooldown) o indirizza separatamente i sub-agenti di ricerca in sola lettura.
 - **Privacy e pulizia**: Ogni fornitore ha un interruttore indipendente; disattivarlo conserva chiavi e selezioni salvate. **Nascondi dati account** oscura percorsi, account, URL, indirizzi IP e log in tutta l’app.
 
 <p align="center">
@@ -93,7 +99,7 @@ Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~
 
 ## Sessioni e rete
 
-Questi strumenti funzionano in Regravity senza modificare Antigravity.
+Questi strumenti in sola lettura funzionano direttamente nella finestra di `regravity.exe` senza modificare Antigravity — oppure nativamente dentro Antigravity tramite il [Plugin Regravity](#plugin-per-antigravity).
 
 - **Uso sessioni** mostra i token totali, gli accessi alla cache, l’attività giornaliera e l’utilizzo per modello. Filtra le chat recenti per area di lavoro o parola chiave.
 - **Sessioni** cerca nella cronologia locale. Leggi in Markdown, comprimi ragionamenti e chiamate agli strumenti, aggiungi segnalibri con note, esporta in Markdown o sposta le vecchie sessioni nel Cestino.
@@ -107,6 +113,21 @@ Questi strumenti funzionano in Regravity senza modificare Antigravity.
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Controllo rete con proxy e regioni di uscita IPv4/IPv6 mascherate, speed test e stato dei servizi IA"></a>
 </p>
+
+## Plugin per Antigravity
+
+Su **Windows, macOS e Linux** (**Antigravity 2.39+** con **Node.js 22.5+**), il plugin senza patch in [`plugins/regravity`](../../plugins/regravity/README.md) si apre direttamente dalla barra laterale sinistra o dal riquadro laterale (`+`) di Antigravity senza modificare `app.asar`:
+
+- **Spazio a 4 schede e strumenti dell’Agente**: Sfoglia le **Sessioni** locali (note nei segnalibri, allega pillola di passaggio consegne alla chat, esporta `.md` in `~/Downloads`), controlla **Uso e salute della cache**, avvia **Verifica rete e speed test Cloudflare** o chiedilo direttamente all’Agente in chat (`~115 token` a riposo).
+- **Hook istantanei**: Attiva o sospendi **Supporto memoria post-compattazione** (attivo per impostazione predefinita), **Promemoria fine attività lunghe** e **Conferma comandi distruttivi / file sensibili** senza riavviare (`0 ms` di overhead quando disattivati).
+
+**Installazione o aggiornamento con un clic tramite l’Agente (incolla questo prompt nella chat di Antigravity):**
+
+```text
+Installa (o aggiorna) il plugin Regravity per me: verifica che sia installato Node.js 22.5+, scarica solo la cartella plugins/regravity da https://github.com/wadewu-ml/regravity nella cartella globale dei plugin di Antigravity (~/.gemini/config/plugins/regravity su macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity su Windows), rimuovi i file temporanei e non modificare manualmente ~/.gemini/config/config.json. Conferma che il plugin e il server regravity_studio siano pronti e dammi il link [Regravity](customization://regravity).
+```
+
+Consulta la **[Guida al Plugin Regravity](../../plugins/regravity/README.md)** per l’installazione manuale e il confronto con `regravity.exe`.
 
 ## Aggiornamento e ripristino
 

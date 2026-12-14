@@ -21,7 +21,7 @@ for (const file of guides) {
     }
     const targets = new Set();
     for (const [, link] of source.matchAll(/(?:href="|src="|\]\()([^"\s)]+)/g)) {
-        if (/^(?:https?:|#)/.test(link)) continue;
+        if (/^(?:https?:|customization:|#)/.test(link)) continue;
         const target = path.resolve(root, path.dirname(file), link.split('#')[0]);
         if (!fs.existsSync(target)) fail('missing ' + link);
         targets.add(target);

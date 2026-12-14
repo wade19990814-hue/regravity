@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Bắt đầu nhanh](#bắt-đầu-nhanh) · [Điều khiển trò chuyện](#điều-khiển-trò-chuyện) · [Tài khoản và mô hình](#tài-khoản-và-mô-hình) · [Phiên và mạng](#phiên-và-mạng) · [Cập nhật và khôi phục](#cập-nhật-và-khôi-phục) · [CLI](#powershell)
+[Bắt đầu nhanh](#bắt-đầu-nhanh) · [Điều khiển trò chuyện](#điều-khiển-trò-chuyện) · [Tài khoản và mô hình](#tài-khoản-và-mô-hình) · [Phiên và mạng](#phiên-và-mạng) · [Plugin](#plugin-antigravity) · [Cập nhật và khôi phục](#cập-nhật-và-khôi-phục) · [CLI](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Menu chọn mô hình trò chuyện và thanh trượt mức suy luận"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Menu chọn mô hình trò chuyện và thanh trượt mức suy luận · Chỉ số phiên và hạn mức mô hình</sub></p>
 
 ## Bắt đầu nhanh
+
+> [!TIP]
+> **Hai cách sử dụng Regravity (dùng riêng hoặc cài song song không xung đột):**
+> - **Công cụ `regravity.exe` trên máy tính (Windows x64, bên dưới)** — áp dụng một lần các nâng cấp cấp ứng dụng (18 ngôn ngữ giao diện, vòng hạn mức trong khung chat, thanh trượt suy luận, thanh nổi, chuyển tài khoản Google, mô hình bên ngoài và điều phối), kèm sẵn công cụ phiên & mạng độc lập. Có thể đóng `regravity.exe` sau khi áp dụng.
+> - **[Plugin Regravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — plugin không vá tệp, chạy trực tiếp trong thanh bên và khung phụ của Antigravity (Phiên, Mức dùng & kiểm tra bộ nhớ đệm, Kiểm tra mạng & đo tốc độ, công cụ Agent, ghi nhớ sau nén và rào chắn an toàn); tự giữ nguyên khi cập nhật Antigravity.
 
 [Tải regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) cho **Windows x64** và chạy trực tiếp, không cần cài đặt. Cửa sổ thiết lập hỗ trợ 19 ngôn ngữ ở góc dưới bên trái.
 
@@ -49,7 +54,7 @@
 | **Thanh trạng thái nổi** | Theo dõi hội thoại chạy nền, nhận biết yêu cầu chờ duyệt và nhấp vào một dòng để quay lại. Có thể thu gọn thanh hoặc chỉnh độ mờ và âm báo trong ngăn cài đặt. |
 | **Hỗ trợ ghi nhớ sau nén** | Sau khi cuộc trò chuyện dài bị nén, lần gọi tiếp theo được bổ sung một bản tóm tắt một lần gồm yêu cầu, bước đang làm, lỗi gần đây, tệp liên quan và trạng thái Git hiện có. |
 
-**Hỗ trợ ghi nhớ sau nén** có hiệu lực ngay lập tức. Tính năng này cài hook `PreInvocation` vào `~/.gemini/config/hooks.json`, sử dụng Node.js, Python 3 hoặc PowerShell. Bản tóm tắt tự lọc các khóa bí mật phổ biến và giới hạn mặc định ở 16 KiB. Hãy để tắt nếu bạn không muốn đưa thông tin không gian làm việc vào ngữ cảnh mô hình. Trên macOS, Linux hoặc khi không muốn vá ứng dụng trên Windows, bạn có thể dùng trực tiếp plugin độc lập cho Antigravity 2.39+ tại [Regravity](../../plugins/regravity/README.md).
+Ba tùy chọn đầu vá `app.asar` khi nhấn **Áp dụng thay đổi**. **Hỗ trợ ghi nhớ sau nén** có hiệu lực ngay không cần khởi động lại: đăng ký hook `PreInvocation` trong `~/.gemini/config/hooks.json` (dùng Node.js, Python 3 hoặc PowerShell), tự lọc khóa bí mật và giới hạn ở 16 KiB (để tắt nếu không muốn đưa thông tin không gian làm việc vào ngữ cảnh). Nếu cài thêm [Plugin Regravity](#plugin-antigravity), cả hai tự chia sẻ trạng thái và không chèn trùng lặp.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp"></a>
 
@@ -63,10 +68,11 @@
 ## Tài khoản và mô hình
 
 > [!IMPORTANT]
-> Chuyển đổi tài khoản Google và mô hình bên ngoài yêu cầu bản dựng Antigravity đã xác minh (hiện tại là **2.40.0** trên Windows x64). Nếu phụ thuộc vào hai tính năng này, hãy tạm hoãn cập nhật Antigravity cho đến khi có bản phát hành Regravity tương ứng.
+> Các tính năng vá ứng dụng (dịch giao diện, tiện ích khung chat, chuyển tài khoản Google và mô hình bên ngoài) yêu cầu bản dựng Antigravity đã xác minh (hiện là **2.40.0** trên Windows x64). Hãy hoãn cập nhật nếu bạn phụ thuộc vào mô hình ngoài hoặc chuyển tài khoản cho đến khi có bản Regravity tương ứng; các công cụ không vá (Phiên, Mức dùng, Mạng, Ghi nhớ sau nén và [Plugin Regravity](#plugin-antigravity)) vẫn hoạt động bình thường sau khi cập nhật.
 
 - **Tài khoản Google**: Đăng nhập trong Antigravity rồi nhấn **Lưu tài khoản hiện tại** tại mục **Tài khoản Google**. Dùng **Thêm tài khoản Google** để thêm nhiều tài khoản dùng chung dự án và lịch sử cục bộ, xem gói `FREE`/`PRO`/`ULTRA` cùng hạn mức, và chuyển đổi qua **Chuyển và khởi động lại**.
-- **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT hoặc thêm dịch vụ tương thích OpenAI (**Chat Completions** hoặc **Responses**, bao gồm cổng loopback cục bộ). Chọn mô hình, kiểm tra hàng loạt bằng **Kiểm tra mục đã chọn**, bật/tắt **Fast mode** (chế độ nhanh) trên các mô hình ChatGPT được hỗ trợ và tùy chọn bật thực thi Orchestrator cho từng loại nhà cung cấp.
+- **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT, nhấn **Quét máy cục bộ** (`扫描本机`) để tìm cổng mô hình nội bộ hoặc thêm dịch vụ (**Chat Completions**, **Responses** hay **Anthropic Messages**). Chọn mô hình, kiểm tra bằng **Kiểm tra mục đã chọn**, bật **Fast mode** và tùy chọn Orchestrator.
+- **Điều phối mô hình**: Trong **Điều phối mô hình** (`模型调度`), bật **tự động chuyển dự phòng khi lỗi / 429** (luân chuyển tài khoản ChatGPT, chuỗi dự phòng theo mô hình và thời gian nghỉ) hoặc phân luồng tác nhân con chỉ đọc sang mô hình riêng.
 - **Quyền riêng tư & dọn dẹp**: Mỗi nhà cung cấp có công tắc độc lập; khi tắt vẫn giữ nguyên khóa và lựa chọn đã lưu. **Ẩn thông tin tài khoản** giúp che đường dẫn, tài khoản, URL, địa chỉ IP và nhật ký trên toàn ứng dụng.
 
 <p align="center">
@@ -93,7 +99,7 @@
 
 ## Phiên và mạng
 
-Các công cụ này hoạt động ngay trong Regravity mà không cần vá Antigravity.
+Các công cụ chỉ đọc này hoạt động trực tiếp trong cửa sổ `regravity.exe` mà không cần vá Antigravity — hoặc chạy ngay bên trong Antigravity thông qua [Plugin Regravity](#plugin-antigravity).
 
 - **Mức dùng phiên** hiển thị tổng token, tỷ lệ trúng bộ nhớ đệm, hoạt động theo ngày và mức dùng theo mô hình. Lọc các cuộc trò chuyện gần đây theo không gian làm việc hoặc từ khóa.
 - **Quản lý phiên** tìm kiếm lịch sử cục bộ. Đọc Markdown, thu gọn khối suy nghĩ và lệnh gọi công cụ, đánh dấu kèm ghi chú, xuất ra Markdown hoặc chuyển phiên cũ vào Thùng rác.
@@ -107,6 +113,21 @@ Các công cụ này hoạt động ngay trong Regravity mà không cần vá An
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Kiểm tra mạng hiển thị proxy và vùng IPv4/IPv6 đã che, đo tốc độ và trạng thái kết nối dịch vụ AI"></a>
 </p>
+
+## Plugin Antigravity
+
+Trên **Windows, macOS và Linux** (**Antigravity 2.39+** với **Node.js 22.5+**), plugin độc lập không vá tệp tại [`plugins/regravity`](../../plugins/regravity/README.md) mở ngay từ thanh bên trái hoặc khung phụ (`+`) của Antigravity mà không sửa `app.asar`:
+
+- **Bảng 4 tab & công cụ Agent**: Duyệt **Phiên** cục bộ (ghi chú dấu trang, đính kèm viên thuốc bàn giao vào khung chat, xuất `.md` vào `~/Downloads`), xem **Mức dùng & sức khỏe bộ nhớ đệm**, chạy **Kiểm tra mạng & đo tốc độ Cloudflare**, hoặc nhờ Agent tra cứu ngay trong chat (`~115 tokens` khi chờ).
+- **Hook bật/tắt tức thì**: Chuyển đổi **Hỗ trợ ghi nhớ sau nén** (bật mặc định), **Nhắc hoàn thành tác vụ dài** và **Xác nhận lệnh nguy hiểm / tệp nhạy cảm** không cần khởi động lại (`0 ms` chi phí khi tắt).
+
+**Cài đặt hoặc cập nhật một chạm bằng Agent (dán câu lệnh này vào khung chat Antigravity):**
+
+```text
+Hãy cài đặt (hoặc cập nhật) plugin Regravity giúp tôi: kiểm tra máy đã có Node.js 22.5+, chỉ tải thư mục plugins/regravity từ https://github.com/wadewu-ml/regravity vào thư mục plugin toàn cục của Antigravity (~/.gemini/config/plugins/regravity trên macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity trên Windows), dọn tệp tạm và không sửa thủ công ~/.gemini/config/config.json. Xác nhận plugin cùng máy chủ regravity_studio đã sẵn sàng rồi gửi tôi liên kết [Regravity](customization://regravity).
+```
+
+Xem **[Hướng dẫn Plugin Regravity](../../plugins/regravity/README.md)** để biết cách cài thủ công và bảng so sánh với `regravity.exe`.
 
 ## Cập nhật và khôi phục
 

@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Rychlý start](#rychlý-start) · [Ovládání chatu](#ovládání-chatu) · [Účty a modely](#účty-a-modely) · [Relace a síť](#relace-a-síť) · [Aktualizace a obnovení](#aktualizace-a-obnovení) · [CLI](#powershell)
+[Rychlý start](#rychlý-start) · [Ovládání chatu](#ovládání-chatu) · [Účty a modely](#účty-a-modely) · [Relace a síť](#relace-a-síť) · [Plugin](#plugin-pro-antigravity) · [Aktualizace a obnovení](#aktualizace-a-obnovení) · [CLI](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Nabídka modelů chatu a posuvník úrovně uvažování"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Nabídka modelů chatu a posuvník úrovně uvažování · Metriky relace a kvóty modelů</sub></p>
 
 ## Rychlý start
+
+> [!TIP]
+> **Dva způsoby použití Regravity (samostatně nebo společně bez kolizí):**
+> - **Desktopový nástroj `regravity.exe` (Windows x64, níže)** — jednorázově aplikuje klientská rozšíření (18 překladů rozhraní, kroužek kvót v chatu, posuvník uvažování, plovoucí lišta, přepínání účtů Google a externí modely se směrováním) a obsahuje vlastní karty relací a sítě. Po použití lze `regravity.exe` zavřít.
+> - **[Plugin Regravity](#plugin-pro-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — bezúpravový plugin přímo v levém postranním panelu a bočním podokně Antigravity (Relace, Využití a stav mezipaměti, Test sítě a rychlosti, nástroje Agenta, podpora paměti po zhuštění a bezpečnostní pojistky); zůstává zachován i po aktualizacích klienta.
 
 [Stáhněte regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) pro **Windows x64** a rovnou jej spusťte. V levém dolním rohu okna nastavení lze přepínat mezi 19 jazyky.
 
@@ -49,7 +54,7 @@
 | **Plovoucí stavový řádek** | Sledujte chaty na pozadí, upozornění na schválení a kliknutím na řádek se vraťte do konverzace. V zasouvacím panelu lze lištu sbalit nebo upravit průhlednost a zvuk. |
 | **Podpora paměti po zhuštění** | Po zhuštění dlouhého chatu doplní příští volání jednorázové shrnutí požadavků, rozpracovaných kroků, nedávných chyb, souborů a dostupného stavu Gitu. |
 
-**Podpora paměti po zhuštění** platí okamžitě. Zaregistruje hook `PreInvocation` do `~/.gemini/config/hooks.json` s využitím Node.js, Pythonu 3 nebo PowerShellu. Shrnutí filtruje běžné citlivé klíče a má výchozí limit 16 KiB. Nechte ji vypnutou, pokud nechcete do kontextu modelu přidávat podrobnosti o pracovním prostoru. Na macOS, Linuxu nebo na Windows bez úpravy klienta můžete použít samostatný plugin pro Antigravity 2.39+ v [Regravity](../../plugins/regravity/README.md).
+První tři prvky upravují `app.asar` po kliknutí na **Použít změny**. **Podpora paměti po zhuštění** platí okamžitě bez restartu: zaregistruje hook `PreInvocation` do `~/.gemini/config/hooks.json` (přes Node.js, Python 3 nebo PowerShell), filtruje citlivé klíče a omezuje shrnutí na 16 KiB (ponechte vypnuté, nechcete-li přidávat údaje o pracovním prostoru). Při současné instalaci [Pluginu Regravity](#plugin-pro-antigravity) oba sdílejí stav a nevkládají duplicity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení"></a>
 
@@ -63,10 +68,11 @@
 ## Účty a modely
 
 > [!IMPORTANT]
-> Přepínání účtů Google a externí modely vyžadují ověřené sestavení Antigravity (aktuálně **2.40.0** pro Windows x64). Pokud na nich závisíte, odložte aktualizaci Antigravity, dokud nevyjde odpovídající vydání Regravity.
+> Funkce upravující klienta (překlad rozhraní, prvky v chatu, přepínání účtů Google a externí modely) vyžadují ověřené sestavení Antigravity (aktuálně **2.40.0** pro Windows x64). Pokud spoléháte na externí modely či přepínání účtů, vyčkejte s aktualizací na kompatibilní vydání Regravity; bezúpravové nástroje (Relace, Využití, Síť, Podpora paměti a [Plugin Regravity](#plugin-pro-antigravity)) fungují dál i po aktualizacích.
 
 - **Účty Google**: Přihlaste se v Antigravity a v části **Účty Google** (`Google 账号`) klikněte na **Uložit aktuální účet**. Pomocí **Přidat účet Google** přidáte další účty se společnými místními projekty a historií, zkontrolujete úrovně `FREE`/`PRO`/`ULTRA` i kvóty a přepnete je tlačítkem **Přepnout a restartovat**.
-- **ChatGPT a vlastní služby**: V části **Poskytovatelé a modely** (`供应商和模型`) se přihlaste k ChatGPT nebo přidejte vlastní služby kompatibilní s OpenAI (**Chat Completions** či **Responses**, včetně místních loopback bran). Vyberte modely, hromadně je ověřte přes **Otestovat vybrané**, zapněte rychlý režim (**Fast mode**) u podporovaných modelů ChatGPT a volitelně povolte provádění v Orchestratoru pro jednotlivé typy poskytovatelů.
+- **ChatGPT a vlastní služby**: V části **Poskytovatelé a modely** (`供应商和模型`) se přihlaste k ChatGPT, klikněte na **Prohledat místní** (`扫描本机`) pro nalezení lokálních serverů nebo přidejte služby (**Chat Completions**, **Responses** či **Anthropic Messages**). Vyberte modely, ověřte je přes **Otestovat vybrané**, zapněte **Fast mode** a volitelně Orchestrator.
+- **Směrování modelů**: V části **Směrování modelů** (`模型调度`) zapněte **automatický fallback při 429 a chybách** (rotace účtů ChatGPT, záložní řetězce podle modelu a ochranné prodlevy) nebo odděleně směrujte podagenty určené jen ke čtení.
 - **Soukromí a správa**: Každý poskytovatel má samostatný přepínač; vypnutím zůstanou uložené klíče i vybrané modely zachovány. **Skrýt údaje o účtech** (`隐私打码`) zamaskuje cesty, účty, adresy URL, IP adresy a protokoly v celé aplikaci.
 
 <p align="center">
@@ -93,7 +99,7 @@
 
 ## Relace a síť
 
-Tyto nástroje fungují přímo v Regravity bez úpravy Antigravity.
+Tyto nástroje v režimu jen pro čtení fungují přímo v okně `regravity.exe` bez úpravy Antigravity — nebo nativně uvnitř Antigravity přes [Plugin Regravity](#plugin-pro-antigravity).
 
 - **Využití relací** zobrazuje součty tokenů, zásahy do mezipaměti, denní aktivitu a využití podle modelů. Nedávné chaty lze filtrovat podle pracovního prostoru nebo klíčového slova.
 - **Relace** prohledává místní historii. Čtěte Markdown, sbalujte myšlenkové postupy a volání nástrojů, přidávejte záložky s poznámkami, exportujte do Markdownu nebo přesouvejte staré relace do Koše.
@@ -107,6 +113,21 @@ Tyto nástroje fungují přímo v Regravity bez úpravy Antigravity.
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Test sítě se skrytým proxy a výstupními regiony IPv4/IPv6, měřením rychlosti a dostupností AI služeb"></a>
 </p>
+
+## Plugin pro Antigravity
+
+Na **Windows, macOS a Linuxu** (**Antigravity 2.39+** s **Node.js 22.5+**) běží samostatný plugin z [`plugins/regravity`](../../plugins/regravity/README.md) přímo v levém postranním panelu nebo v bočním podokně (`+`) Antigravity bez zásahu do `app.asar`:
+
+- **4kartové prostředí a nástroje Agenta**: Procházejte místní **Relace** (poznámky v záložkách, připojení předávací kapsle do chatu, export `.md` do `~/Downloads`), sledujte **Využití a stav cache**, spusťte **Test sítě a rychlosti Cloudflare** nebo požádejte Agenta přímo v chatu (`~115 tokenů` v klidu).
+- **Okamžité hooky**: Přepínejte **Podporu paměti po zhuštění** (ve výchozím stavu ZAP.), **Upozornění po dlouhé úloze** a **Potvrzení nebezpečných příkazů / citlivých souborů** bez restartu (`0 ms` režie při vypnutí).
+
+**Instalace nebo aktualizace jedním kliknutím pomocí Agenta (vložte pokyn do chatu Antigravity):**
+
+```text
+Nainstaluj (nebo aktualizuj) mi plugin Regravity: ověř přítomnost Node.js 22.5+, stáhni pouze adresář plugins/regravity z https://github.com/wadewu-ml/regravity do mé globální složky pluginů Antigravity (~/.gemini/config/plugins/regravity na macOS/Linuxu, %USERPROFILE%\.gemini\config\plugins\regravity na Windows), ukliď dočasné soubory a neupravuj ručně ~/.gemini/config/config.json. Potvrď připravenost pluginu i serveru regravity_studio a pošli mi odkaz [Regravity](customization://regravity).
+```
+
+Ruční instalaci a porovnání s `regravity.exe` najdete v **[Příručce k pluginu Regravity](../../plugins/regravity/README.md)**.
 
 ## Aktualizace a obnovení
 

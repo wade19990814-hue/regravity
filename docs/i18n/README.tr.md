@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Hızlı başlangıç](#hızlı-başlangıç) · [Sohbet denetimleri](#sohbet-denetimleri) · [Hesaplar ve modeller](#hesaplar-ve-modeller) · [Oturumlar ve ağ](#oturumlar-ve-ağ) · [Güncelleme ve geri yükleme](#güncelleme-ve-geri-yükleme) · [CLI](#powershell)
+[Hızlı başlangıç](#hızlı-başlangıç) · [Sohbet denetimleri](#sohbet-denetimleri) · [Hesaplar ve modeller](#hesaplar-ve-modeller) · [Oturumlar ve ağ](#oturumlar-ve-ağ) · [Eklenti](#antigravity-eklentisi) · [Güncelleme ve geri yükleme](#güncelleme-ve-geri-yükleme) · [CLI](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı · Oturum metrikleri ve model kotaları</sub></p>
 
 ## Hızlı başlangıç
+
+> [!TIP]
+> **Regravity'yi kullanmanın iki yolu (tek başına veya çakışmadan birlikte):**
+> - **`regravity.exe` masaüstü kurulum aracı (Windows x64, aşağıda)** — istemci düzeyindeki geliştirmeleri tek seferde uygular (18 arayüz çevirisi, sohbette kota halkası, düşünme kaydırıcısı, yüzen durum çubuğu, Google çoklu hesap geçişi ve dış modeller / yönlendirme) ve bağımsız oturum/ağ görünümleri sunar. Uyguladıktan sonra kapatabilirsiniz.
+> - **[Regravity Eklentisi](#antigravity-eklentisi) (Windows / macOS / Linux, Antigravity 2.39+)** — Antigravity'nin sol kenar çubuğunda ve yan panelinde çalışan yamasız eklenti (Oturumlar, Kullanım ve önbellek sağlığı, Ağ ve hız testi, Ajan araçları, sıkıştırma sonrası hafıza desteği ve güvenlik korumaları); istemci güncellemelerinde korunur.
 
 **Windows x64** için [regravity.exe dosyasını indirin](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) ve kurulum yapmadan doğrudan çalıştırın. Ayar penceresi sol alttan değiştirilebilen 19 dili destekler.
 
@@ -49,7 +54,7 @@
 | **Yüzen durum çubuğu** | Arka plandaki sohbetleri izleyin, onay isteklerini fark edin ve ilgili sohbete dönmek için bir satıra tıklayın. Çubuğu daraltın veya çekmecesinden opaklık ve sesi ayarlayın. |
 | **Sıkıştırma sonrası hafıza desteği** | Uzun bir sohbet sıkıştırıldıktan sonraki ilk çağrıya isteklerin, etkin adımların, son hataların, dosyaların ve mevcut Git durumunun tek seferlik bir özetini ekler. |
 
-**Sıkıştırma sonrası hafıza desteği** anında devreye girer. Node.js, Python 3 veya PowerShell kullanarak `~/.gemini/config/hooks.json` dosyasına bir `PreInvocation` kancası kaydeder. Özet, yaygın gizli bilgileri filtreler ve varsayılan olarak 16 KiB sınırını kullanır. Çalışma alanı ayrıntılarının model bağlamına eklenmesini istemiyorsanız kapalı bırakın. macOS, Linux veya Windows’ta istemciyi yamalamadan kullanmak için bağımsız Antigravity 2.39+ eklentisi [Regravity](../../plugins/regravity/README.md) paketini kurabilirsiniz.
+İlk üç denetim **Değişiklikleri uygula** tıklandığında `app.asar` dosyasını yamalar. **Sıkıştırma sonrası hafıza desteği** yeniden başlatma gerektirmeden anında devreye girer: Node.js, Python 3 veya PowerShell ile `~/.gemini/config/hooks.json` içine bir `PreInvocation` kancası kaydeder, gizli bilgileri süzer ve özeti 16 KiB ile sınırlar (çalışma alanı ayrıntılarını bağlama eklemek istemiyorsanız kapalı tutun). [Regravity Eklentisi](#antigravity-eklentisi) ile birlikte kurulduğunda durumu paylaşarak çift eklemeyi önler.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
 
@@ -63,10 +68,11 @@
 ## Hesaplar ve modeller
 
 > [!IMPORTANT]
-> Google hesabı değiştirme ve harici modeller doğrulanmış bir Antigravity derlemesi gerektirir (şu anda Windows x64 üzerinde **2.40.0**). Bu özelliklere güveniyorsanız uyumlu bir Regravity sürümü yayınlanana kadar Antigravity'yi güncellemeyi erteleyin.
+> İstemciyi yamalayan özellikler (arayüz çevirisi, sohbet denetimleri, Google hesap geçişi ve harici modeller) doğrulanmış bir Antigravity derlemesi gerektirir (şu anda Windows x64 üzerinde **2.40.0**). Harici modellere veya hesap geçişine güveniyorsanız uyumlu sürüm çıkana kadar güncellemeyi erteleyin; yamasız araçlar (Oturumlar, Kullanım, Ağ testi, Hafıza desteği ve [Regravity Eklentisi](#antigravity-eklentisi)) güncellemelerden etkilenmez.
 
 - **Google hesapları**: Antigravity içinde oturum açın, ardından **Google hesapları** bölümünde **Geçerli hesabı kaydet** düğmesine tıklayın. Yerel projeleri ve geçmişi paylaşan ek hesaplar eklemek için **Google hesabı ekle** düğmesini kullanın, `FREE`/`PRO`/`ULTRA` kademelerini ve kotaları inceleyin ve **Değiştir ve yeniden başlat** ile geçiş yapın.
-- **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** bölümünde ChatGPT oturumu açın veya OpenAI uyumlu özel hizmetler ekleyin (**Chat Completions** ya da **Responses**, yerel geri döngü ağ geçitleri dahil). Modelleri seçin, **Seçilenleri test et** ile toplu doğrulayın, desteklenen ChatGPT modellerinde **Fast mode** (hızlı mod) düğmesini açıp kapatın ve sağlayıcı türüne göre Orchestrator yürütmesini isteğe bağlı olarak etkinleştirin.
+- **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** bölümünde ChatGPT oturumu açın, yerel sunucuları bulmak için **Yereli tara** (`扫描本机`) düğmesini kullanın veya özel hizmetler ekleyin (**Chat Completions**, **Responses** ya da **Anthropic Messages**). Modelleri seçin, **Seçilenleri test et** ile toplu doğrulayın, **Fast mode**'u ve isteğe bağlı Orchestrator yürütmesini yönetin.
+- **Model yönlendirme**: **Model yönlendirme** (`模型调度`) altında **429 ve hatalarda otomatik yedek geçişi** (ChatGPT hesap dönüşümü, model bazlı yedek zincirleri ve bekleme süreleriyle) etkinleştirin veya salt okunur araştırma alt ajanlarını ayrı yönlendirin.
 - **Gizlilik ve temizlik**: Her sağlayıcının bağımsız bir anahtarı vardır; kapatıldığında kayıtlı anahtarlar ve seçimler korunur. **Hesap bilgilerini gizle** uygulama genelinde yolları, hesapları, URL'leri, IP adreslerini ve günlükleri maskeler.
 
 <p align="center">
@@ -93,7 +99,7 @@
 
 ## Oturumlar ve ağ
 
-Bu araçlar Antigravity'ye yama uygulamadan doğrudan Regravity içinde çalışır.
+Bu salt okunur araçlar Antigravity'ye yama uygulamadan doğrudan `regravity.exe` penceresinde veya aşağıdaki [Regravity Eklentisi](#antigravity-eklentisi) ile doğrudan Antigravity içinde çalışır.
 
 - **Oturum kullanımı**, toplam token sayılarını, önbellek isabetlerini, güne göre etkinliği ve modele göre kullanımı gösterir. Son sohbetleri çalışma alanına veya anahtar sözcüğe göre filtreleyin.
 - **Oturumlar**, yerel geçmişte arama yapar. Markdown okuyun, düşünme bloklarını ve araç çağrılarını daraltın, notlarla yer imi ekleyin, Markdown olarak dışa aktarın veya eski oturumları Geri Dönüşüm Kutusu'na taşıyın.
@@ -107,6 +113,21 @@ Bu araçlar Antigravity'ye yama uygulamadan doğrudan Regravity içinde çalış
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Gizlenmiş proxy ve IPv4/IPv6 çıkış bölgeleri, hız testi ve yapay zekâ servis erişilebilirliğini gösteren ağ kontrolü"></a>
 </p>
+
+## Antigravity eklentisi
+
+**Windows, macOS ve Linux** üzerinde (**Antigravity 2.39+** ve **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) içindeki yamasız eklenti `app.asar` dosyasına dokunmadan doğrudan Antigravity sol kenar çubuğundan veya yan panelden (`+` menüsü) açılır:
+
+- **4 sekmeli çalışma alanı ve Ajan araçları**: Yerel **Oturumlar** (yer imi notları, sohbete devir kapsülü ekleme, `~/Downloads` klasörüne `.md` aktarma), **Kullanım ve önbellek sağlığı**, **Ağ kontrolü ve Cloudflare hız testi** ya da doğrudan sohbetten Ajan çağrısı (`~115 token` boşta bağlam yükü).
+- **Anında etkinleşen kancalar**: **Sıkıştırma sonrası hafıza desteği** (varsayılan AÇIK), **Uzun görev bitiş bildirimi** ve **Yıkıcı komut / hassas dosya onayı** anahtarlarını yeniden başlatmadan değiştirin (kapalıyken `0 ms` ek yük).
+
+**Antigravity Ajanı ile tek tıkla kurulum veya güncelleme (bu istemi sohbete yapıştırın):**
+
+```text
+Regravity eklentisini benim için kur (veya güncelle): Node.js 22.5+ kurulu olduğunu doğrula, https://github.com/wadewu-ml/regravity adresinden yalnızca plugins/regravity dizinini genel Antigravity eklenti klasörüme (macOS/Linux'ta ~/.gemini/config/plugins/regravity, Windows'ta %USERPROFILE%\.gemini\config\plugins\regravity) indir, geçici dosyaları temizle ve ~/.gemini/config/config.json dosyasını elle düzenleme. Eklentinin ve regravity_studio sunucusunun hazır olduğunu doğrulayıp bana [Regravity](customization://regravity) bağlantısını ver.
+```
+
+Manuel kurulum ve `regravity.exe` ile karşılaştırma için **[Regravity Eklenti Kılavuzu](../../plugins/regravity/README.md)** sayfasına bakın.
 
 ## Güncelleme ve geri yükleme
 

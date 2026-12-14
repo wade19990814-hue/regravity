@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Quick start](#quick-start) · [Chat controls](#chat-controls) · [Models](#accounts-and-models) · [Sessions](#sessions-and-network) · [Restore](#update-and-restore) · [CLI](#powershell)
+[Quick start](#quick-start) · [Chat controls](#chat-controls) · [Models](#accounts-and-models) · [Sessions](#sessions-and-network) · [Plugin](#antigravity-plugin) · [Restore](#update-and-restore) · [CLI](#powershell)
 
 <p align="center">
   <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="34%" alt="Chat model picker and thinking-effort slider"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Chat model picker and thinking-effort slider · Session metrics and model quotas</sub></p>
 
 ## Quick start
+
+> [!TIP]
+> **Two ways to use Regravity (use either alone, or both together without conflict):**
+> - **`regravity.exe` desktop setup tool (Windows x64, below)** — patches the client once to add 18 UI translations, the inline quota ring, thinking-effort slider, floating HUD, Google multi-account switching, and external models / routing, plus standalone session & network views. Close `regravity.exe` after applying.
+> - **[Regravity Plugin](#antigravity-plugin) (Windows / macOS / Linux, Antigravity 2.39+)** — zero-patch plugin running natively inside Antigravity's sidebar and side pane (Sessions, Usage & cache health, Network check & speed test, Agent tools, Post-compact memory aid, and Safety guardrails); survives Antigravity updates automatically.
 
 [Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) for **Windows x64**. Run it directly. Setup supports 19 languages.
 
@@ -49,7 +54,7 @@
 | **Floating status bar** | Follow background chats, spot approval requests and click a row to return. Collapse the bar or adjust opacity and sound in its drawer. |
 | **Post-compact memory aid** | After a long chat is compressed, the next invocation gets a one-time recap of requests, active steps, recent errors, files and available Git status. |
 
-The memory aid takes effect immediately. It installs a `PreInvocation` hook in `~/.gemini/config/hooks.json`, using Node.js, Python 3 or PowerShell. The recap filters common secrets and defaults to a 16 KiB limit. Leave it off if you prefer to keep workspace details out of model context. On macOS, Linux, or if you prefer a zero-patch install on Windows, use the standalone Antigravity 2.39+ plugin in [Regravity](./plugins/regravity/README.md).
+The first three controls patch `app.asar` when you click **Apply changes**. **Post-compact memory aid** takes effect immediately without restarting: it registers a global `PreInvocation` hook in `~/.gemini/config/hooks.json` (using Node.js, Python 3, or PowerShell), filters common secrets, and caps recaps at 16 KiB (leave it off if you prefer to keep workspace details out of model context). If you also install the [Regravity Plugin](#antigravity-plugin), both hooks share state and deduplicate automatically.
 
 <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
 
@@ -63,10 +68,11 @@ The memory aid takes effect immediately. It installs a `PreInvocation` hook in `
 ## Accounts and models
 
 > [!IMPORTANT]
-> Google account switching and external models require a verified Antigravity build (currently **2.40.0** on Windows x64). Hold off updating Antigravity if you rely on them until a matching Regravity release arrives.
+> Client-patched features (UI translation, chat overlays, Google account switching, and external models) require a verified Antigravity build (currently **2.40.0** on Windows x64). Hold off updating Antigravity if you rely on external models or account switching until a matching Regravity release arrives; zero-patch tools (Sessions, Usage, Network check, Memory aid, and the [Regravity Plugin](#antigravity-plugin)) keep working across client updates.
 
 - **Google accounts**: Sign in inside Antigravity, then click **Save current account** in **Google accounts** (`Google 账号`). Use **Add Google account** to add more accounts with shared local projects and history, inspect `FREE`/`PRO`/`ULTRA` tiers and quotas, and switch via **Switch and restart**.
-- **ChatGPT & custom services**: In **Providers and models** (`供应商和模型`), sign in to ChatGPT or add custom OpenAI-compatible services (**Chat Completions** or **Responses**, including local loopback gateways). Pick models, batch-test with **Test selected**, toggle **Fast mode** on supported ChatGPT models, and optionally enable Orchestrator execution per provider type.
+- **ChatGPT & custom services**: In **Providers and models** (`供应商和模型`), sign in to ChatGPT, use **Scan local** (`扫描本机`) to detect local loopback servers, or add custom services (**Chat Completions**, **Responses**, or **Anthropic Messages**). Pick models, batch-test with **Test selected**, toggle **Fast mode** on supported ChatGPT models, and optionally enable Orchestrator execution per provider type.
+- **Model routing**: In **Model routing** (`模型调度`), enable **Auto-fallback on 429 & errors** (with optional ChatGPT account rotation, per-model fallback chains, and cooldowns) or route read-only research subagents separately.
 - **Privacy & cleanup**: Each provider has an independent switch; disabling keeps saved keys and selections. **Hide account details** (`隐私打码`) masks paths, accounts, URLs, IP addresses, and logs across the app.
 
 <p align="center">
@@ -93,7 +99,7 @@ The memory aid takes effect immediately. It installs a `PreInvocation` hook in `
 
 ## Sessions and network
 
-These tools work in Regravity without patching Antigravity.
+These read-only tools work directly inside the `regravity.exe` window without patching Antigravity — or natively inside Antigravity via the [Regravity Plugin](#antigravity-plugin) below.
 
 - **Session usage** shows token totals, cache hits, activity by day and usage by model. Filter recent chats by workspace or keyword.
 - **Sessions** searches local history. Read Markdown, collapse thoughts and tool calls, bookmark with notes, export to Markdown or move old sessions to the Recycle Bin.
@@ -107,6 +113,21 @@ These tools work in Regravity without patching Antigravity.
 <p align="center">
   <a href="./docs/images/network-check.webp"><img src="./docs/images/network-check.webp" width="58%" alt="Network check showing masked proxy and IPv4/IPv6 exit regions, speed test, and AI service availability"></a>
 </p>
+
+## Antigravity plugin
+
+For **Windows, macOS, and Linux** (**Antigravity 2.39+** with **Node.js 22.5+**), the standalone zero-patch plugin in [`plugins/regravity`](./plugins/regravity/README.md) runs right inside Antigravity's left sidebar or chat side pane (`+` menu) without modifying `app.asar`:
+
+- **4-tab workspace & Agent tools**: Browse and search local **Sessions** (bookmark notes, attach handoff pill to chat, export `.md` to `~/Downloads`), inspect **Usage** & cache health, run **Network check** & Cloudflare speed tests, or ask the Agent directly in chat (`~115 tokens` idle context).
+- **Instant lifecycle hooks**: Toggle **Post-compact memory aid** (default ON), **Long-task completion reminder**, and **Destructive command / Sensitive file guardrails** live without restarting (disabled hooks incur `0 ms` overhead).
+
+**One-click install or update — paste this prompt into Antigravity chat:**
+
+```text
+Install (or update) the Regravity plugin for me: verify Node.js 22.5+ is installed, fetch only the plugins/regravity directory from https://github.com/wadewu-ml/regravity into my global Antigravity plugins folder (~/.gemini/config/plugins/regravity on macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity on Windows), clean up any temporary files, and do not hand-edit ~/.gemini/config/config.json. Confirm the plugin and regravity_studio MCP server are ready, then give me the [Regravity](customization://regravity) link.
+```
+
+See the full **[Regravity Plugin Guide](./plugins/regravity/README.md)** for manual installation, chat prompt examples, and a feature comparison with `regravity.exe`.
 
 ## Update and restore
 

@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[快速上手](#快速上手) · [对话增强](#对话增强) · [账号与模型](#账号与模型) · [会话与网络](#会话与网络) · [更新与还原](#更新与还原) · [命令行](#powershell)
+[快速上手](#快速上手) · [对话增强](#对话增强) · [账号与模型](#账号与模型) · [会话与网络](#会话与网络) · [独立插件](#独立插件) · [更新与还原](#更新与还原) · [命令行](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="对话模型选择菜单与思考强度滑块"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>对话模型选择菜单与思考强度滑块 · 会话指标与模型剩余额度</sub></p>
 
 ## 快速上手
+
+> [!TIP]
+> **两种使用形态（可单独使用，也可同时安装，互不冲突）：**
+> - **`regravity.exe` 桌面设置工具（Windows x64，见下文）**：一次应用客户端级增强（18 种界面汉化、对话内额度圆环、思考强度滑块、后台悬浮状态条、Google 多账号切换、接入外部模型与自动回退调度），同时也自带独立的会话与网络工具。应用补丁后即可关闭软件。
+> - **[Regravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：免补丁直接嵌入 Antigravity 左侧边栏与对话右侧辅助栏（会话管理、用量与缓存体检、网络检测与测速、Agent 对话工具、压缩防失忆与安全护栏），客户端升级后自动保留、无需重打补丁。
 
 [下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)，在 **Windows x64** 上双击运行，无需安装。左下角可以切换设置窗口的 19 种语言。
 
@@ -49,7 +54,7 @@
 | **悬浮状态条** | 切到其他窗口后仍能看到任务进度和待确认请求。点击一行返回对应会话，也可以收起状态条、调透明度或开启提示音。 |
 | **压缩防遗忘** | 长对话压缩后的下一次调用会补充一次摘要，包括用户要求、进行中的步骤、近期报错、相关文件和可用的 Git 状态。 |
 
-**压缩防遗忘** 即开即用。它在 `~/.gemini/config/hooks.json` 注册 `PreInvocation` 钩子，依次尝试 Node.js、Python 3 和 PowerShell。摘要会过滤常见密钥，默认上限为 16 KiB。如果不希望将工作区信息补入模型上下文，请保持关闭。在 macOS、Linux 上，或不想修改客户端的 Windows 用户，也可以直接安装免补丁的 Antigravity 2.39+ 独立插件 [Regravity](../../plugins/regravity/README.md)。
+前 3 项控件会在点击 **应用更改** 时写入客户端补丁；**压缩防遗忘** 则是即开即用、无需重启，它在 `~/.gemini/config/hooks.json` 注册全局 `PreInvocation` 钩子（依次使用 Node.js、Python 3 或 PowerShell），自动过滤常见密钥并将摘要限制在 16 KiB 内（若不希望将工作区信息带入模型上下文，请保持关闭）。若同时安装了下方的 [Regravity 独立插件](#独立插件)，两边的压缩防失忆会自动共享状态去重，不会重复注入。
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="后台悬浮状态条：浅色展开卡片与折叠迷你丸，以及深色模式内置设置抽屉"></a>
 
@@ -63,10 +68,11 @@
 ## 账号与模型
 
 > [!IMPORTANT]
-> Google 账号切换与外部模型接入需要与已验证的 Antigravity 版本匹配（当前为 Windows x64 **2.40.0**）。若重度依赖这两项功能，建议等 Regravity 适配新版后再升级 Antigravity。
+> 需要修改客户端的功能（界面汉化、对话悬浮控件、Google 账号切换与外部模型接入）要求与已验证的 Antigravity 版本匹配（当前为 Windows x64 **2.40.0**）。若重度依赖外部模型或账号切换，建议等 Regravity 适配新版后再升级客户端；免补丁功能（会话管理、会话用量、网络检测、压缩防遗忘以及 [Regravity 独立插件](#独立插件)）不受客户端升级影响。
 
 - **Google 多账号**：在 Antigravity 登录后，于 **Google 账号** 点击 **保存当前账号**；点 **添加 Google 账号** 可继续添加更多账号（共用本地项目与对话历史），支持查看 `FREE`/`PRO`/`ULTRA` 订阅等级与额度并通过 **切换并重启** 切换。
-- **ChatGPT 与自定义服务**：在 **供应商和模型** 登录 ChatGPT 或添加自定义 OpenAI 兼容服务（支持 **Chat Completions** 与 **Responses**，以及本地回环网关）；勾选模型后可点 **测试所选模型** 批量验证，支持为 ChatGPT 模型开启 **快速模式**，并可按供应商独立开启 Orchestrator 执行。
+- **ChatGPT 与自定义服务**：在 **供应商和模型** 登录 ChatGPT，点 **扫描本机** 自动发现本地模型网关，或添加自定义服务（支持 **Chat Completions**、**Responses** 与 **Anthropic Messages**）；勾选模型后可点 **测试所选模型** 批量验证，支持为 ChatGPT 模型开启 **快速模式**，并可按供应商独立开启 Orchestrator 执行。
+- **模型调度与自动回退**：在 **模型调度** 中开启 **429 / 报错自动回退**（支持优先轮换其他已登录 ChatGPT 账号、设置默认与单模型接力链及冷却时间），也可将只读检索类子任务自动分流给指定模型。
 - **独立开关与隐私**：每个供应商独立控制，关闭时保留配置与所选模型；侧栏底部的 **隐私打码** 会同步隐藏路径、账号、服务地址、IP 与日志。
 
 <p align="center">
@@ -93,7 +99,7 @@
 
 ## 会话与网络
 
-这三项可以直接在 Regravity 中使用，无需修改 Antigravity。
+以下三项只读工具可直接在 `regravity.exe` 窗口中使用（无需给客户端打补丁），也可以通过下方的 [Regravity 独立插件](#独立插件) 直接嵌入 Antigravity 内部使用。
 
 - **会话用量** 汇总 token、缓存命中率、活跃热力图、每日趋势与模型分布。可以按工作区或关键词筛选近期会话。
 - **会话管理** 支持全文搜索、折叠思考与工具调用、收藏备注、导出 Markdown，也能将旧会话移入回收站。
@@ -107,6 +113,21 @@
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="网络检测：脱敏代理与 IPv4/IPv6 出口地区、带宽测速及 AI 服务连通性"></a>
 </p>
+
+## 独立插件
+
+面向 **Windows、macOS 和 Linux**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**），[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 提供了完全免补丁的原生插件，可从 Antigravity 左侧边栏或对话右侧辅助面板（`+` 菜单）直接打开：
+
+- **四合一工作台与 Agent 工具**：内置 **会话管理**（收藏备注、一键将交接胶囊附加到当前对话、导出 `.md` 到 `~/Downloads`）、**会话用量与缓存体检**、**网络检测与带宽测速**，也可直接在聊天中让 Agent 检索历史会话、收藏或跑网络诊断（空闲上下文仅占约 `115 tokens`）。
+- **即时生效的守护钩子**：在插件 **功能增强** 页可随时开关 **压缩防失忆**（默认开启）、**长任务完成提醒** 以及 **高危终端命令 / 敏感文件访问确认**（关闭项零进程开销，无需重启客户端）。
+
+**让 Antigravity Agent 一键安装 / 更新——复制下方提示词发送到任意 Antigravity 对话：**
+
+```text
+请帮我安装（或更新）Regravity 插件：先检查本机 Node.js 版本（建议 22.5+），然后从 https://github.com/wadewu-ml/regravity 仅拉取 plugins/regravity 目录，安装到本机 Antigravity 全局插件目录（macOS/Linux 为 ~/.gemini/config/plugins/regravity，Windows 为 %USERPROFILE%\.gemini\config\plugins\regravity），清理临时文件且不要手动修改 ~/.gemini/config/config.json。完成后确认插件与 regravity_studio 服务已就绪，并给我 [Regravity](customization://regravity) 管理链接。
+```
+
+手动安装路径、对话提示词示例及与 `regravity.exe` 的完整功能对照表见 **[Regravity 独立插件中文指南](../../plugins/regravity/README.zh-CN.md)**。
 
 ## 更新与还原
 

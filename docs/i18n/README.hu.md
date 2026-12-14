@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Gyors kezdés](#gyors-kezdés) · [Csevegésvezérlők](#csevegésvezérlők) · [Fiókok és modellek](#fiókok-és-modellek) · [Munkamenetek és hálózat](#munkamenetek-és-hálózat) · [Frissítés és visszaállítás](#frissítés-és-visszaállítás) · [CLI](#powershell)
+[Gyors kezdés](#gyors-kezdés) · [Csevegésvezérlők](#csevegésvezérlők) · [Fiókok és modellek](#fiókok-és-modellek) · [Munkamenetek és hálózat](#munkamenetek-és-hálózat) · [Bővítmény](#antigravity-bővítmény) · [Frissítés és visszaállítás](#frissítés-és-visszaállítás) · [CLI](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Csevegési modellválasztó és gondolkodási szint csúszkája"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Csevegési modellválasztó és gondolkodási szint csúszkája · Munkamenet-metrikák és modellkvóták</sub></p>
 
 ## Gyors kezdés
+
+> [!TIP]
+> **Kétféle használati mód (külön-külön vagy ütközés nélkül együtt is):**
+> - **`regravity.exe` asztali beállítóeszköz (Windows x64, alább)** — egyszeri alkalmazással aktiválja a kliensszintű bővítéseket (18 felületfordítás, csevegésbeli kvótagyűrű, gondolkodási csúszka, lebegő állapotsor, Google-fiókváltás, külső modellek és irányítás), valamint önálló munkamenet- és hálózati nézeteket kínál. Alkalmazás után bezárható.
+> - **[Regravity bővítmény](#antigravity-bővítmény) (Windows / macOS / Linux, Antigravity 2.39+)** — módosításmentes bővítmény közvetlenül az Antigravity oldalsávjában és mellékpaneljén (Munkamenetek, Használat és gyorsítótár-állapot, Hálózat- és sebességteszt, Ügynökeszközök, tömörítés utáni memóriasegéd és biztonsági korlátok); kliensfrissítések után is megmarad.
 
 [Töltse le a regravity.exe fájlt](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) **Windows x64** rendszerre, és futtassa közvetlenül. A beállítóablak bal alsó sarkában 19 nyelv közül választhat.
 
@@ -49,7 +54,7 @@
 | **Lebegő állapotsor** | Kövesse a háttérben futó csevegéseket és a jóváhagyási kéréseket, majd kattintson egy sorra a visszatéréshez. A lenyíló fiókban összecsukhatja a sávot, illetve állíthatja az átlátszóságot és a hangjelzést. |
 | **Tömörítés utáni memóriasegéd** | Egy hosszú csevegés tömörítése után a következő hívás egyszeri összefoglalót kap a kérésekről, az aktív lépésekről, a legutóbbi hibákról, a fájlokról és az elérhető Git-állapotról. |
 
-A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocation` hookot telepít a `~/.gemini/config/hooks.json` fájlba Node.js, Python 3 vagy PowerShell használatával. Az összefoglaló kiszűri a gyakori titkos kulcsokat, alapértelmezett korlátja pedig 16 KiB. Hagyja kikapcsolva, ha nem szeretné, hogy a munkaterület részletei bekerüljenek a modell kontextusába. macOS-en, Linuxon vagy Windows alatt kliensmódosítás nélkül használhatod az önálló Antigravity 2.39+ bővítményt is: [Regravity](../../plugins/regravity/README.md).
+Az első három vezérlő a **Módosítások alkalmazása** gombra kattintva módosítja az `app.asar` csomagot. A **Tömörítés utáni memóriasegéd** újraindítás nélkül azonnal életbe lép: egy `PreInvocation` hookot regisztrál a `~/.gemini/config/hooks.json` fájlba (Node.js, Python 3 vagy PowerShell segítségével), kiszűri a titkos kulcsokat, és 16 KiB-ra korlátozza az összefoglalót (hagyja kikapcsolva, ha nem szeretne munkaterület-adatokat a kontextusba). A [Regravity bővítménnyel](#antigravity-bővítmény) együtt telepítve a két hook megosztja az állapotot, így nem dupláz.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal"></a>
 
@@ -63,10 +68,11 @@ A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocati
 ## Fiókok és modellek
 
 > [!IMPORTANT]
-> A Google-fiókváltás és a külső modellek ellenőrzött Antigravity-kiadást igényelnek (jelenleg **2.40.0** Windows x64 rendszeren). Ha ezekre támaszkodik, halassza el az Antigravity frissítését a hozzá illő Regravity-kiadás megjelenéséig.
+> A klienst módosító funkciók (felületfordítás, csevegésvezérlők, Google-fiókváltás és külső modellek) ellenőrzött Antigravity-kiadást igényelnek (jelenleg **2.40.0** Windows x64 rendszeren). Ha külső modellekre vagy fiókváltásra támaszkodik, várja meg az illeszkedő Regravity-kiadást a frissítéssel; a módosításmentes eszközök (Munkamenetek, Használat, Hálózat, Memóriasegéd és a [Regravity bővítmény](#antigravity-bővítmény)) frissítés után is működnek.
 
 - **Google-fiókok**: Jelentkezzen be az Antigravityben, majd a **Google-fiókok** (`Google 账号`) részben kattintson a **Jelenlegi fiók mentése** gombra. A **Google-fiók hozzáadása** gombbal további fiókokat vehet fel közös helyi projektekkel és előzményekkel, áttekintheti a `FREE`/`PRO`/`ULTRA` szinteket és kereteket, a **Váltás és újraindítás** gombbal pedig válthat közöttük.
-- **ChatGPT és egyéni szolgáltatások**: A **Szolgáltatók és modellek** (`供应商和模型`) részben jelentkezzen be a ChatGPT-be, vagy adjon hozzá egyéni OpenAI-kompatibilis szolgáltatásokat (**Chat Completions** vagy **Responses**, beleértve a helyi loopback átjárókat). Válasszon modelleket, ellenőrizze őket kötegelten a **Kijelöltek tesztelése** gombbal, kapcsolja be a gyors módot (**Fast mode**) a támogatott ChatGPT-modelleknél, és igény szerint engedélyezze az Orchestrator-végrehajtást szolgáltatótípusonként.
+- **ChatGPT és egyéni szolgáltatások**: A **Szolgáltatók és modellek** (`供应商和模型`) részben jelentkezzen be a ChatGPT-be, keressen helyi szervereket a **Helyi keresés** (`扫描本机`) gombbal, vagy adjon hozzá szolgáltatásokat (**Chat Completions**, **Responses** vagy **Anthropic Messages**). Válasszon modelleket, tesztelje őket a **Kijelöltek tesztelése** gombbal, kapcsolja be a **Fast mode**-ot és igény szerint az Orchestratort.
+- **Modellirányítás**: A **Modellirányítás** (`模型调度`) alatt kapcsolja be az **automatikus tartalékváltást 429 és hibák esetén** (ChatGPT-fiókrotációval, modellenkénti tartaléklánccal és pihentetéssel), vagy irányítsa külön a csak olvasható kutató alügynököket.
 - **Adatvédelem és karbantartás**: Minden szolgáltató külön kapcsolóval rendelkezik; kikapcsoláskor a mentett kulcsok és modellkijelölések megmaradnak. A **Fiókadatok elrejtése** (`隐私打码`) az egész alkalmazásban kitakarja az elérési utakat, a fiókokat, az URL-címeket, az IP-címeket és a naplókat.
 
 <p align="center">
@@ -93,7 +99,7 @@ A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocati
 
 ## Munkamenetek és hálózat
 
-Ezek az eszközök az Antigravity módosítása nélkül, közvetlenül a Regravityben működnek.
+Ezek a csak olvasható eszközök az Antigravity módosítása nélkül működnek a `regravity.exe` ablakában — vagy közvetlenül az Antigravityn belül a [Regravity bővítmény](#antigravity-bővítmény) segítségével.
 
 - **Munkamenet-használat**: összesíti a tokeneket, a gyorsítótár-találatokat, a napi aktivitást és a modellek szerinti megoszlást. A legutóbbi csevegések munkaterület vagy kulcsszó alapján szűrhetők.
 - **Munkamenetek**: keresés a helyi előzményekben. Olvasson Markdownt, csukja össze a gondolatmeneteket és az eszközhívásokat, könyvjelzőzzön jegyzetekkel, exportáljon Markdownba, vagy helyezze a régi munkameneteket a Lomtárba.
@@ -107,6 +113,21 @@ Ezek az eszközök az Antigravity módosítása nélkül, közvetlenül a Regrav
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Hálózat-ellenőrzés maszkolt proxyval és IPv4/IPv6 kilépési régiókkal, sebességteszttel és AI-szolgáltatások állapotával"></a>
 </p>
+
+## Antigravity bővítmény
+
+**Windows, macOS és Linux** rendszeren (**Antigravity 2.39+** és **Node.js 22.5+**) a [`plugins/regravity`](../../plugins/regravity/README.md) önálló bővítmény az `app.asar` érintése nélkül közvetlenül a bal oldalsávból vagy az oldalsó mellékpanelről (`+`) nyílik meg:
+
+- **4 lapos munkaterület és Ügynökeszközök**: Helyi **Munkamenetek** böngészése (könyvjelző-jegyzetek, átadási kapszula csatolása a csevegéshez, `.md`-export a `~/Downloads` mappába), **Használat és gyorsítótár-állapot**, **Hálózat- és Cloudflare-sebességteszt**, vagy közvetlen kérés a csevegésben (`~115 token` tétlen kontextus).
+- **Azonnali hookok**: A **Tömörítés utáni memóriasegéd** (alapértelmezetten BE), a **Hosszú feladat vége értesítés** és a **Veszélyes parancsok / érzékeny fájlok megerősítése** újraindítás nélkül kapcsolható (`0 ms` terhelés kikapcsolva).
+
+**Egykattintásos telepítés vagy frissítés az Ügynökkel (illessze be az Antigravity csevegésbe):**
+
+```text
+Telepítsd (vagy frissítsd) a Regravity bővítményt: ellenőrizd a Node.js 22.5+ meglétét, töltsd le kizárólag a plugins/regravity mappát a https://github.com/wadewu-ml/regravity tárolóból a globális Antigravity bővítménymappámba (~/.gemini/config/plugins/regravity macOS/Linux alatt, %USERPROFILE%\.gemini\config\plugins\regravity Windows alatt), töröld az ideiglenes fájlokat, és ne szerkeszd kézzel a ~/.gemini/config/config.json fájlt. Erősítsd meg, hogy a bővítmény és a regravity_studio szerver készen áll, majd add meg a [Regravity](customization://regravity) hivatkozást.
+```
+
+A kézi telepítéshez és a `regravity.exe` összehasonlításához lásd a **[Regravity bővítmény útmutatóját](../../plugins/regravity/README.md)**.
 
 ## Frissítés és visszaállítás
 

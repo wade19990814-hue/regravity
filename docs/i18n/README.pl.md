@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Szybki start](#szybki-start) · [Sterowanie czatem](#sterowanie-czatem) · [Konta i modele](#konta-i-modele) · [Sesje i sieć](#sesje-i-sieć) · [Aktualizacje i przywracanie](#aktualizacje-i-przywracanie) · [CLI](#powershell)
+[Szybki start](#szybki-start) · [Sterowanie czatem](#sterowanie-czatem) · [Konta i modele](#konta-i-modele) · [Sesje i sieć](#sesje-i-sieć) · [Wtyczka](#wtyczka-antigravity) · [Aktualizacje i przywracanie](#aktualizacje-i-przywracanie) · [CLI](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Menu wyboru modelu czatu i suwak poziomu rozumowania"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Menu wyboru modelu czatu i suwak poziomu rozumowania · Metryki sesji i limity modeli</sub></p>
 
 ## Szybki start
+
+> [!TIP]
+> **Dwa sposoby korzystania z Regravity (osobno lub razem bez konfliktów):**
+> - **Narzędzie pulpitowe `regravity.exe` (Windows x64, poniżej)** — jednorazowo nakłada rozszerzenia klienta (18 tłumaczeń interfejsu, pierścień limitów w czacie, suwak rozumowania, pływający pasek, przełączanie kont Google oraz zewnętrzne modele i routing), a także zawiera własne widoki sesji i sieci. Po zastosowaniu możesz zamknąć `regravity.exe`.
+> - **[Wtyczka Regravity](#wtyczka-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — bezłatkowa wtyczka działająca bezpośrednio w pasku bocznym i panelu pomocniczym Antigravity (Sesje, Zużycie i kondycja pamięci podręcznej, Test sieci i prędkości, narzędzia Agenta, wsparcie pamięci po kompresji i zabezpieczenia); pozostaje aktywna po aktualizacjach klienta.
 
 [Pobierz regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) dla **Windows x64** i uruchom bezpośrednio. W lewym dolnym rogu okna ustawień można przełączać 19 języków.
 
@@ -49,7 +54,7 @@
 | **Pływający pasek stanu** | Śledź rozmowy w tle, zauważaj prośby o zatwierdzenie i kliknij wiersz, aby wrócić do czatu. W wysuwanym panelu zwiniesz pasek lub zmienisz przezroczystość i dźwięk. |
 | **Wsparcie pamięci po kompresji** | Po skompresowaniu długiej rozmowy kolejne wywołanie otrzyma jednorazowe podsumowanie wymagań, aktywnych kroków, ostatnich błędów, plików i dostępnego stanu Git. |
 
-**Wsparcie pamięci po kompresji** działa od razu po włączeniu. Rejestruje hook `PreInvocation` w `~/.gemini/config/hooks.json`, korzystając z Node.js, Pythona 3 lub PowerShella. Podsumowanie filtruje typowe klucze i sekrety, a domyślny limit wynosi 16 KiB. Pozostaw opcję wyłączoną, jeśli nie chcesz dodawać szczegółów przestrzeni roboczej do kontekstu modelu. Na macOS, Linux lub na Windows bez modyfikacji klienta możesz użyć samodzielnej wtyczki dla Antigravity 2.39+: [Regravity](../../plugins/regravity/README.md).
+Pierwsze trzy opcje modyfikują `app.asar` po kliknięciu **Zastosuj zmiany**. **Wsparcie pamięci po kompresji** działa natychmiast bez restartu: rejestruje hook `PreInvocation` w `~/.gemini/config/hooks.json` (przez Node.js, Pythona 3 lub PowerShella), filtruje sekrety i ogranicza podsumowanie do 16 KiB (pozostaw wyłączone, jeśli nie chcesz dodawać szczegółów przestrzeni roboczej). Przy jednoczesnej instalacji [Wtyczki Regravity](#wtyczka-antigravity) oba mechanizmy współdzielą stan i nie powielają podsumowań.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień"></a>
 
@@ -63,10 +68,11 @@
 ## Konta i modele
 
 > [!IMPORTANT]
-> Przełączanie kont Google oraz zewnętrzne modele wymagają zweryfikowanej wersji Antigravity (obecnie **2.40.0** dla Windows x64). Jeśli z nich korzystasz, wstrzymaj się z aktualizacją Antigravity do czasu wydania pasującej wersji Regravity.
+> Funkcje modyfikujące klienta (tłumaczenie, dodatki w czacie, przełączanie kont Google i zewnętrzne modele) wymagają zweryfikowanej wersji Antigravity (obecnie **2.40.0** dla Windows x64). Wstrzymaj aktualizację, jeśli korzystasz z modeli zewnętrznych lub zmiany kont, do wydania zgodnej wersji Regravity; narzędzia bez łatania (Sesje, Zużycie, Test sieci, Wsparcie pamięci oraz [Wtyczka Regravity](#wtyczka-antigravity)) działają bez zmian po aktualizacjach.
 
 - **Konta Google**: Zaloguj się w Antigravity, a następnie w sekcji **Konta Google** (`Google 账号`) kliknij **Zapisz bieżące konto**. Użyj **Dodaj konto Google**, aby dodawać kolejne konta ze wspólnymi lokalnymi projektami i historią, sprawdzać poziomy `FREE`/`PRO`/`ULTRA` oraz limity i przełączać je przyciskiem **Przełącz i uruchom ponownie**.
-- **ChatGPT i własne usługi**: W sekcji **Dostawcy i modele** (`供应商和模型`) zaloguj się do ChatGPT lub dodaj własne usługi zgodne z OpenAI (**Chat Completions** lub **Responses**, w tym lokalne bramy loopback). Wybierz modele, przetestuj je zbiorczo przyciskiem **Testuj wybrane**, włącz tryb szybki (**Fast mode**) dla obsługiwanych modeli ChatGPT i opcjonalnie włącz wykonywanie w Orchestratorze osobno dla każdego typu dostawcy.
+- **ChatGPT i własne usługi**: W sekcji **Dostawcy i modele** (`供应商和模型`) zaloguj się do ChatGPT, użyj **Skanuj lokalnie** (`扫描本机`) do wykrycia lokalnych serwerów lub dodaj usługi (**Chat Completions**, **Responses** albo **Anthropic Messages**). Wybierz modele, przetestuj je przez **Testuj wybrane**, włącz **Fast mode** i opcjonalnie Orchestratora.
+- **Routing modeli**: W sekcji **Routing modeli** (`模型调度`) włącz **automatyczne przełączanie awaryjne przy 429 i błędach** (rotacja kont ChatGPT, łańcuchy zapasowe dla modeli i czasy odnowienia) lub osobno kieruj podagenty badawcze tylko do odczytu.
 - **Prywatność i porządek**: Każdy dostawca ma niezależny przełącznik — wyłączenie zachowuje zapisane klucze i wybrane modele. **Ukryj dane kont** (`隐私打码`) maskuje ścieżki, konta, adresy URL, adresy IP i dzienniki w całej aplikacji.
 
 <p align="center">
@@ -93,7 +99,7 @@
 
 ## Sesje i sieć
 
-Te narzędzia działają bezpośrednio w Regravity bez modyfikowania Antigravity.
+Te narzędzia tylko do odczytu działają bezpośrednio w oknie `regravity.exe` bez modyfikowania Antigravity — albo natywnie wewnątrz Antigravity poprzez [Wtyczkę Regravity](#wtyczka-antigravity).
 
 - **Zużycie sesji** podsumowuje liczbę tokenów, trafienia w pamięć podręczną, aktywność dzienną i podział na modele. Ostatnie rozmowy można filtrować według przestrzeni roboczej lub słowa kluczowego.
 - **Sesje** przeszukuje lokalną historię. Czytaj Markdown, zwijaj bloki rozumowania i wywołania narzędzi, dodawaj zakładki z notatkami, eksportuj do Markdowna lub przenoś stare sesje do Kosza.
@@ -107,6 +113,21 @@ Te narzędzia działają bezpośrednio w Regravity bez modyfikowania Antigravity
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Test sieci z zamaskowanym proxy i regionami wyjścia IPv4/IPv6, testem prędkości oraz dostępnością usług AI"></a>
 </p>
+
+## Wtyczka Antigravity
+
+Na systemach **Windows, macOS i Linux** (**Antigravity 2.39+** z **Node.js 22.5+**) samodzielna wtyczka z [`plugins/regravity`](../../plugins/regravity/README.md) uruchamia się z lewego paska bocznego lub panelu bocznego (`+`) Antigravity bez ingerencji w `app.asar`:
+
+- **4 karty i narzędzia Agenta**: Przeglądaj lokalne **Sesje** (notatki w zakładkach, dołączanie pigułki przekazania do czatu, eksport `.md` do `~/Downloads`), sprawdzaj **Zużycie i kondycję cache**, uruchamiaj **Test sieci i prędkości Cloudflare** albo poproś Agenta bezpośrednio na czacie (`~115 tokenów` w spoczynku).
+- **Natychmiastowe hooki**: Przełączaj **Wsparcie pamięci po kompresji** (domyślnie WŁ.), **Powiadomienie po długim zadaniu** oraz **Potwierdzenie niebezpiecznych poleceń / wrażliwych plików** bez restartu (`0 ms` narzutu po wyłączeniu).
+
+**Instalacja lub aktualizacja jednym kliknięciem przez Agenta (wklej polecenie do czatu Antigravity):**
+
+```text
+Zainstaluj (lub zaktualizuj) wtyczkę Regravity: sprawdź, czy zainstalowany jest Node.js 22.5+, pobierz wyłącznie katalog plugins/regravity z https://github.com/wadewu-ml/regravity do mojego globalnego folderu wtyczek Antigravity (~/.gemini/config/plugins/regravity w macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity w Windows), usuń pliki tymczasowe i nie edytuj ręcznie ~/.gemini/config/config.json. Potwierdź gotowość wtyczki oraz serwera regravity_studio i podaj link [Regravity](customization://regravity).
+```
+
+Szczegóły i porównanie z `regravity.exe` znajdziesz w **[Przewodniku po wtyczce Regravity](../../plugins/regravity/README.md)**.
 
 ## Aktualizacje i przywracanie
 

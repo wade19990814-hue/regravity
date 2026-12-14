@@ -14,7 +14,7 @@
   </p>
 </div>
 
-[Mulai cepat](#mulai-cepat) · [Kontrol obrolan](#kontrol-obrolan) · [Akun dan model](#akun-dan-model) · [Sesi dan jaringan](#sesi-dan-jaringan) · [Pembaruan dan pemulihan](#pembaruan-dan-pemulihan) · [CLI](#powershell)
+[Mulai cepat](#mulai-cepat) · [Kontrol obrolan](#kontrol-obrolan) · [Akun dan model](#akun-dan-model) · [Sesi dan jaringan](#sesi-dan-jaringan) · [Plugin](#plugin-antigravity) · [Pembaruan dan pemulihan](#pembaruan-dan-pemulihan) · [CLI](#powershell)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Pemilih model obrolan dan penggeser tingkat penalaran"></a>
@@ -24,6 +24,11 @@
 <p align="center"><sub>Pemilih model obrolan dan penggeser tingkat penalaran · Metrik sesi dan kuota model</sub></p>
 
 ## Mulai cepat
+
+> [!TIP]
+> **Dua cara menggunakan Regravity (terpisah atau bersamaan tanpa bentrok):**
+> - **Alat desktop `regravity.exe` (Windows x64, di bawah)** — menerapkan peningkatan tingkat klien sekali jalan (18 terjemahan antarmuka, cincin kuota di obrolan, penggeser penalaran, bilah status mengambang, ganti akun Google, serta model eksternal & perutean), lengkap dengan tampilan sesi dan jaringan mandiri. Tutup `regravity.exe` setelah diterapkan.
+> - **[Plugin Regravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — plugin tanpa tambalan yang berjalan langsung di bilah sisi dan panel samping Antigravity (Sesi, Penggunaan & kesehatan cache, Cek jaringan & kecepatan, alat Agen, pengingat pascapemadatan, serta pelindung keamanan); tetap aktif melewati pembaruan klien.
 
 [Unduh regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) untuk **Windows x64** dan jalankan langsung tanpa instalasi. Jendela pengaturan mendukung 19 bahasa yang dapat diganti di kiri bawah.
 
@@ -49,7 +54,7 @@
 | **Bilah status mengambang** | Pantau obrolan latar belakang, lihat permintaan persetujuan, dan klik baris untuk kembali ke percakapan terkait. Ciutkan bilah atau atur opasitas serta suara di lacinya. |
 | **Pengingat pascapemadatan** | Setelah obrolan panjang dipadatkan, pemanggilan berikutnya mendapat ringkasan satu kali berisi permintaan, langkah aktif, galat terbaru, berkas terkait, dan status Git yang tersedia. |
 
-**Pengingat pascapemadatan** langsung berlaku. Fitur ini memasang hook `PreInvocation` di `~/.gemini/config/hooks.json` menggunakan Node.js, Python 3, atau PowerShell. Ringkasan menyaring rahasia umum dan dibatasi 16 KiB secara bawaan. Biarkan nonaktif jika Anda tidak ingin menyertakan detail ruang kerja ke dalam konteks model. Di macOS, Linux, atau di Windows tanpa menambal klien, Anda dapat menggunakan plugin mandiri Antigravity 2.39+ di [Regravity](../../plugins/regravity/README.md).
+Tiga kontrol pertama menambal `app.asar` saat Anda mengklik **Terapkan perubahan**. **Pengingat pascapemadatan** berlaku seketika tanpa mulai ulang: mendaftarkan hook `PreInvocation` di `~/.gemini/config/hooks.json` (menggunakan Node.js, Python 3, atau PowerShell), menyaring rahasia umum, dan membatasi ringkasan hingga 16 KiB (biarkan mati jika tidak ingin menyertakan detail ruang kerja). Jika Anda juga memasang [Plugin Regravity](#plugin-antigravity), keduanya berbagi status sehingga tidak menyisipkan duplikat.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Bilah status mengambang dalam mode terang dengan pil mini ringkas dan mode gelap dengan laci pengaturan langsung"></a>
 
@@ -63,10 +68,11 @@
 ## Akun dan model
 
 > [!IMPORTANT]
-> Pergantian akun Google dan model eksternal memerlukan build Antigravity yang terverifikasi (saat ini **2.40.0** di Windows x64). Tunda pembaruan Antigravity jika Anda bergantung pada keduanya hingga rilis Regravity yang sesuai tersedia.
+> Fitur penambal klien (terjemahan antarmuka, kontrol obrolan, pergantian akun Google, dan model eksternal) memerlukan build Antigravity terverifikasi (saat ini **2.40.0** di Windows x64). Tunda pembaruan klien jika Anda mengandalkan model eksternal atau ganti akun hingga rilis Regravity yang cocok tersedia; alat tanpa tambalan (Sesi, Penggunaan, Cek jaringan, Pengingat memori, dan [Plugin Regravity](#plugin-antigravity)) tetap berfungsi lintas pembaruan.
 
 - **Akun Google**: Masuk di dalam Antigravity, lalu klik **Simpan akun saat ini** pada menu **Akun Google**. Gunakan **Tambah akun Google** untuk menambahkan akun lain dengan proyek dan riwayat lokal bersama, periksa paket `FREE`/`PRO`/`ULTRA` beserta kuota, dan beralih melalui **Beralih dan mulai ulang**.
-- **ChatGPT & layanan kustom**: Di **Penyedia dan model**, masuk ke ChatGPT atau tambahkan layanan kustom kompatibel OpenAI (**Chat Completions** atau **Responses**, termasuk gateway loopback lokal). Pilih model, uji massal dengan **Uji yang dipilih**, nyalakan **Fast mode** (mode cepat) pada model ChatGPT yang didukung, dan aktifkan eksekusi Orchestrator secara opsional per jenis penyedia.
+- **ChatGPT & layanan kustom**: Di **Penyedia dan model**, masuk ke ChatGPT, klik **Pindai lokal** (`扫描本机`) untuk mendeteksi server lokal, atau tambahkan layanan kustom (**Chat Completions**, **Responses**, atau **Anthropic Messages**). Pilih model, uji massal dengan **Uji yang dipilih**, nyalakan **Fast mode**, dan aktifkan Orchestrator secara opsional.
+- **Perutean model**: Di **Perutean model** (`模型调度`), aktifkan **fallback otomatis saat 429 & galat** (rotasi akun ChatGPT, rantai fallback per model, dan jeda pemulihan) atau arahkan sub-agen riset baca-saja secara terpisah.
 - **Privasi & pembersihan**: Setiap penyedia memiliki sakelar independen; menonaktifkannya tetap menyimpan kunci dan pilihan model. **Sembunyikan detail akun** menyamarkan jalur, akun, URL, alamat IP, dan log di seluruh aplikasi.
 
 <p align="center">
@@ -93,7 +99,7 @@
 
 ## Sesi dan jaringan
 
-Alat-alat ini bekerja langsung di Regravity tanpa menambal Antigravity.
+Alat baca-saja ini bekerja langsung di jendela `regravity.exe` tanpa menambal Antigravity — atau secara bawaan di dalam Antigravity melalui [Plugin Regravity](#plugin-antigravity).
 
 - **Penggunaan sesi** menampilkan total token, rasio hit cache, aktivitas harian, dan pemakaian per model. Saring obrolan terbaru berdasarkan ruang kerja atau kata kunci.
 - **Sesi** mencari riwayat lokal. Baca Markdown, ciutkan blok pemikiran dan pemanggilan alat, tandai dengan catatan, ekspor ke Markdown, atau pindahkan sesi lama ke Recycle Bin.
@@ -107,6 +113,21 @@ Alat-alat ini bekerja langsung di Regravity tanpa menambal Antigravity.
 <p align="center">
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Cek jaringan menampilkan proxy dan wilayah keluar IPv4/IPv6 tersamarkan, uji kecepatan, serta ketersediaan layanan AI"></a>
 </p>
+
+## Plugin Antigravity
+
+Di **Windows, macOS, dan Linux** (**Antigravity 2.39+** dengan **Node.js 22.5+**), plugin tanpa tambalan di [`plugins/regravity`](../../plugins/regravity/README.md) berjalan langsung dari bilah sisi kiri atau panel samping (`+`) Antigravity tanpa mengubah `app.asar`:
+
+- **Ruang kerja 4 tab & alat Agen**: Telusuri **Sesi** lokal (catatan markah, lampirkan pil serah-terima ke obrolan, ekspor `.md` ke `~/Downloads`), cek **Penggunaan & kesehatan cache**, jalankan **Cek jaringan & uji kecepatan Cloudflare**, atau minta langsung ke Agen di obrolan (`~115 token` saat siaga).
+- **Hook instan**: Ubah sakelar **Pengingat pascapemadatan** (aktif bawaan), **Pengingat selesai tugas panjang**, serta **Konfirmasi perintah berbahaya / berkas sensitif** tanpa mulai ulang (`0 ms` beban saat mati).
+
+**Instalasi atau pembaruan satu klik lewat Agen (tempel perintah ini ke obrolan Antigravity):**
+
+```text
+Tolong pasang (atau perbarui) plugin Regravity: pastikan Node.js 22.5+ terpasang, ambil hanya direktori plugins/regravity dari https://github.com/wadewu-ml/regravity ke folder plugin global Antigravity saya (~/.gemini/config/plugins/regravity di macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity di Windows), bersihkan berkas sementara, dan jangan mengedit manual ~/.gemini/config/config.json. Pastikan plugin dan server regravity_studio siap, lalu berikan tautan [Regravity](customization://regravity).
+```
+
+Lihat **[Panduan Plugin Regravity](../../plugins/regravity/README.md)** untuk pemasangan manual dan perbandingan lengkap dengan `regravity.exe`.
 
 ## Pembaruan dan pemulihan
 
