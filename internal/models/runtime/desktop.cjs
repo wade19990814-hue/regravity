@@ -18,6 +18,8 @@ const { startBridge } = require('./bridge.cjs');
 const {customServices, testModel} = require('./custom-services.cjs');
 const { selectModels, subscriptionModel, readSelection } = require('./model-selection.cjs');
 const { deliverChatGPT } = require('./login-links.cjs');
+const { detectLocalServices } = require('./local-discovery.cjs');
+const { normalizeRoutingConfig, isRoutingActive, parseTargetKey } = require('./fallback.cjs');
 
 const installKey = createHash('sha256').update(fs.realpathSync.native(path.dirname(process.resourcesPath)).toLowerCase()).digest('hex').slice(0, 24);
 const directory = path.join(process.env.LOCALAPPDATA, 'Regravity', 'models', installKey);
@@ -26,6 +28,10 @@ const services = customServices(directory, safeStorage, send);
 let custom = [];
 let savedCustomIds = [];
 let disabledProviders = new Set();
+let routing = normalizeRoutingConfig();
+let hasSavedRouting = false;
+const chatAuthInstances = new Map();
+const accountFileFor = id => path.join(directory, id === 'default' ? 'chatgpt-account.json' : `chatgpt-siwc-${id}.json`);
 const subscriptionEnabled = () => !disabledProviders.has('chatgpt');
 const activeCustom = () => custom.filter(row => !disabledProviders.has(row.serviceId));
 const selectionKey = row => row.authType === 'custom' ? 'custom:' + row.id : row.model;
@@ -118,12 +124,16 @@ const ready = app.whenReady().then(async () => {
   accounts = createChatGPTAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
       encrypt: s => safeStorage.encryptString(s), decrypt: b => safeStorage.decryptString(b) },
-    createAuth: options => createChatGPTAuth({ ...options,
-    fetch: (url, options) => {
-      const stage = new URL(url).pathname === '/.well-known/openid-configuration' ? 'openid-configuration'
-        : options.method === 'POST' ? 'OAuth' : 'JWKS';
-      return requestOpenAI(send, url, options, stage, record);
-    } }) });
+    createAuth: options => {
+      const instance = createChatGPTAuth({ ...options,
+      fetch: (url, options) => {
+        const stage = new URL(url).pathname === '/.well-known/openid-configuration' ? 'openid-configuration'
+          : options.method === 'POST' ? 'OAuth' : 'JWKS';
+        return requestOpenAI(send, url, options, stage, record);
+      } });
+      chatAuthInstances.set(options.storageFile, instance);
+      return instance;
+    } });
   try {
     if (fs.existsSync(modelsFile)) {
       const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
@@ -132,6 +142,10 @@ const ready = app.whenReady().then(async () => {
         savedCustomIds = config.custom;
         try { custom = services.resolve(savedCustomIds, savedCustomIds); }
         catch { record('custom-selection-unavailable'); }
+      }
+      if (!Array.isArray(config) && config && typeof config === 'object' && Object.hasOwn(config, 'routing')) {
+        routing = normalizeRoutingConfig(config.routing);
+        hasSavedRouting = true;
       }
       active = readSelection(Array.isArray(config) ? config : config.models);
       executor = config.executor === true;
@@ -169,7 +183,12 @@ async function manage(action, value, signal) {
   if (busy) throw providerError('busy');
   busy = true;
   try {
-    if (action.startsWith('service-')) {
+    if (action === 'service-detect-local') {
+      const deadline = AbortSignal.timeout(15000);
+      const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+      const detectedLocalServices = await detectLocalServices(send, requestSignal);
+      return { ...await view(false), detectedLocalServices };
+    } else if (action.startsWith('service-')) {
       const input = JSON.parse(value);
       const deadline = AbortSignal.timeout(120000);
       const requestSignal = signal ? AbortSignal.any([signal,deadline]) : deadline;
@@ -232,7 +251,15 @@ async function manage(action, value, signal) {
       if (!result.accounts.length) saveModels([]);
       else if (subscriptionEnabled() && result.accounts.some(row => row.active && row.sharing)) await refreshCatalogue();
       if (result.warning) throw new Error(result.warning);
-    } else if (action === 'restart' && active.length) {
+    } else if (action === 'routing-save') {
+      const input = JSON.parse(value);
+      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid routing configuration');
+      const nextRouting = normalizeRoutingConfig(input);
+      writeSelection(active, executor, savedCustomIds, disabledProviders, customExecutor, nextRouting, true);
+      routing = nextRouting;
+      hasSavedRouting = true;
+      record('routing-saved');
+    } else if (action === 'restart' && (active.length || isRoutingActive(routing))) {
       return restart();
     } else throw new Error('Unknown action');
     return view();
@@ -321,10 +348,12 @@ async function view(withGoogle = true) {
     canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
-    selected: active[0]?.model, selectedModels: active.map(row => row.model), chatDelivery, googleDelivery: '' };
+    selected: active[0]?.model, selectedModels: active.map(row => row.model), routing: normalizeRoutingConfig(routing), chatDelivery, googleDelivery: '' };
 }
-function writeSelection(rows, enableExecutor, ids, disabled, enableCustomExecutor = customExecutor) {
-  atomicWrite(modelsFile, JSON.stringify({models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]}));
+function writeSelection(rows, enableExecutor, ids, disabled, enableCustomExecutor = customExecutor, nextRouting = routing, persistRouting = hasSavedRouting) {
+  const payload = {models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]};
+  if (persistRouting) payload.routing = normalizeRoutingConfig(nextRouting);
+  atomicWrite(modelsFile, JSON.stringify(payload));
 }
 function removeService(id) {
   const service = services.list().find(service => service.id === id);
@@ -336,12 +365,20 @@ function removeService(id) {
   const nextCustomExecutor = customExecutor && retainedCustom.length > 0;
   const disabled = new Set(disabledProviders);
   const wasDisabled = disabled.delete(id);
-  if (wasDisabled || retainedIds.length !== savedCustomIds.length || nextCustomExecutor !== customExecutor) {
+  const removedTargets = new Set([...modelIds].map(modelId => 'custom:' + modelId));
+  const nextRouting = hasSavedRouting ? normalizeRoutingConfig({
+    ...routing,
+    fallbackChain: routing.fallbackChain.filter(key => !removedTargets.has(key)),
+    researchRoute: removedTargets.has(routing.researchRoute) ? '' : routing.researchRoute,
+    auxiliaryRoute: removedTargets.has(routing.auxiliaryRoute) ? '' : routing.auxiliaryRoute,
+  }) : routing;
+  const routingChanged = hasSavedRouting && JSON.stringify(nextRouting) !== JSON.stringify(routing);
+  if (wasDisabled || retainedIds.length !== savedCustomIds.length || nextCustomExecutor !== customExecutor || routingChanged) {
     // Drop references before deleting the registry entry that identifies their owner.
-    writeSelection(active, executor, retainedIds, disabled, nextCustomExecutor);
+    writeSelection(active, executor, retainedIds, disabled, nextCustomExecutor, nextRouting, hasSavedRouting);
     try { services.remove(id); }
     catch (error) {
-      writeSelection(active, executor, savedCustomIds, disabledProviders, customExecutor);
+      writeSelection(active, executor, savedCustomIds, disabledProviders, customExecutor, routing, hasSavedRouting);
       throw error;
     }
   } else services.remove(id);
@@ -349,6 +386,7 @@ function removeService(id) {
   disabledProviders = disabled;
   custom = retainedCustom;
   customExecutor = nextCustomExecutor;
+  routing = nextRouting;
 }
 function saveModels(rows, enableExecutor = executor && rows.length > 0, selectedCustom, providerChanges = {}, enableCustomExecutor = customExecutor) {
   const chosenCustom = selectedCustom === undefined ? custom : services.resolve(selectedCustom, savedCustomIds);
@@ -408,13 +446,91 @@ async function discover(timeout = 30000) {
 async function refreshCatalogue() {
   try { await discover(10000); } catch { record('catalogue-upgrade-deferred'); }
 }
-async function generate(row, request, effort, signal, onChunk) {
+function chatAccountAuth(accountId) {
+  let rows;
+  try { rows = accounts.list(); }
+  catch { return null; }
+  const row = rows.find(item => item.id === accountId && item.status === 'connected' && item.sharing);
+  if (!row) return null;
+  const instance = chatAuthInstances.get(accountFileFor(accountId));
+  if (!instance) return null;
+  try { return accounts.forSubject(instance.getSubject()); }
+  catch { return null; }
+}
+function eligibleChatAccounts(skipAccountIds) {
+  const skipped = skipAccountIds ? new Set(skipAccountIds) : null;
+  let rows;
+  try { rows = accounts.list(); }
+  catch { return []; }
+  const eligible = rows.filter(item => item.status === 'connected' && item.sharing && (!skipped || !skipped.has(item.id)));
+  eligible.sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0));
+  return eligible;
+}
+function resolveTarget(target) {
+  const key = typeof target === 'string' ? target : target?.key || '';
+  const accountId = typeof target === 'object' && target ? target.accountId : undefined;
+  const parsed = parseTargetKey(key);
+  if (!parsed) return null;
+  if (parsed.provider === 'native') {
+    return { kind: 'native', key, model: parsed.id, label: (typeof target === 'object' && target?.label) || `Native: ${parsed.id}` };
+  }
+  if (parsed.provider === 'custom') {
+    let row = activeCustom().find(item => item.id === parsed.id);
+    if (!row) {
+      try {
+        const [resolved] = services.resolve([parsed.id]);
+        if (resolved && !disabledProviders.has(resolved.serviceId)) row = resolved;
+      } catch { /* Unknown or unavailable custom model. */ }
+    }
+    if (!row) return null;
+    return { kind: 'external', key, row, label: (typeof target === 'object' && target?.label) || row.displayName || row.model };
+  }
+  if (parsed.provider === 'chatgpt') {
+    if (!subscriptionEnabled()) return null;
+    if (accountId) {
+      if (!chatAccountAuth(accountId)) return null;
+    } else if (!eligibleChatAccounts().length) {
+      return null;
+    }
+    const row = active.find(item => item.model === parsed.id)
+      || available.find(item => item.model === parsed.id)
+      || subscriptionModel({ slug: parsed.id });
+    return { kind: 'external', key, row, accountId, label: (typeof target === 'object' && target?.label) || row.displayName || row.model };
+  }
+  return null;
+}
+async function generate(row, request, effort, signal, onChunk, options = {}) {
+  const isFallback = options.isFallback === true;
+  const allowForeign = isFallback || options.allowForeignToolState === true;
   const subject = toolState.toolAccount(request.contents, safeStorage);
   const isCustom = row.authType === 'custom';
   const serviceSubject = 'custom:' + row.id;
-  if (subject && ((isCustom && subject !== serviceSubject) || (!isCustom && subject.startsWith('custom:'))))
+  if (!allowForeign && subject && ((isCustom && subject !== serviceSubject) || (!isCustom && subject.startsWith('custom:'))))
     throw providerError('tool_model');
-  const auth = isCustom ? null : subject ? accounts.forSubject(subject) : accounts.current();
+  let auth = null;
+  if (!isCustom) {
+    if (options.accountId) {
+      auth = chatAccountAuth(options.accountId);
+      if (!auth) throw providerError('account_removed');
+    } else if (options.skipAccountIds?.length) {
+      const candidate = eligibleChatAccounts(options.skipAccountIds)[0];
+      auth = candidate ? chatAccountAuth(candidate.id) : null;
+      if (!auth) throw providerError('sign_in');
+    } else if (!allowForeign && subject) {
+      auth = accounts.forSubject(subject);
+    } else if (subject && !subject.startsWith('custom:')) {
+      try { auth = accounts.forSubject(subject); }
+      catch {
+        const candidate = eligibleChatAccounts()[0];
+        auth = (candidate && chatAccountAuth(candidate.id)) || accounts.current();
+      }
+    } else if (isFallback) {
+      const candidate = eligibleChatAccounts()[0];
+      auth = (candidate && chatAccountAuth(candidate.id)) || accounts.current();
+    } else {
+      auth = accounts.current();
+    }
+  }
   const owner = JSON.stringify([isCustom ? serviceSubject : auth.getSubject(), row.model]);
   toolState.restore(request.contents, owner, safeStorage);
   const results = (request.contents || []).flatMap(c => c.parts || []).filter(p => p.functionResponse).length;
@@ -437,6 +553,12 @@ async function generate(row, request, effort, signal, onChunk) {
   }
   record('generation-completed', undefined, row.model);
 }
+async function generateForTarget(target, request, effort, signal, onChunk, options = {}) {
+  const resolved = resolveTarget(target);
+  if (!resolved || resolved.kind !== 'external') throw providerError('model_unavailable');
+  const accountId = options.accountId ?? resolved.accountId;
+  return generate(resolved.row, request, effort, signal, onChunk, { ...options, accountId });
+}
 async function endpoint(official, wsl) {
   isWsl = !!wsl;
   if (official !== 'https://daily-cloudcode-pa.googleapis.com') throw new Error('Unexpected Cloud Code endpoint');
@@ -445,10 +567,11 @@ async function endpoint(official, wsl) {
   bridgeReady = false;
   catalogueError = '';
   catalogueDiagnostic = undefined;
-  if (wsl || !connections().length) return official;
+  if (wsl || (!connections().length && !isRoutingActive(routing))) return official;
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
-      slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, record,
+      slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, generateForTarget, resolveTarget,
+      getRouting: () => routing, getChatGPTAccounts: () => accounts, record,
       onCatalogue(rows,error,catalogue) {
         runningModels = rows.map(selectionKey);
         catalogueError = error?.message || error;

@@ -1,0 +1,662 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createHash, randomUUID } = require('node:crypto');
+const { createRequire } = require('node:module');
+
+const { startBridge } = require('../runtime/bridge.cjs');
+const { SlotTable, groupId } = require('../runtime/vendor/native-models.cjs');
+const { customServices } = require('../runtime/custom-services.cjs');
+const { subscriptionModel } = require('../runtime/model-selection.cjs');
+const { protect } = require('../runtime/tool-state.cjs');
+
+const OFFICIAL = 'https://daily-cloudcode-pa.googleapis.com';
+
+function parseSseEvents(text) {
+  return text
+    .trim()
+    .split(/\r?\n\r?\n/)
+    .filter(Boolean)
+    .map(block => {
+      const dataLines = block
+        .split(/\r?\n/)
+        .filter(line => line.startsWith('data:'))
+        .map(line => line.slice(5).replace(/^ /, ''));
+      return JSON.parse(dataLines.join('\n')).response;
+    });
+}
+
+function anthropicSseResponse(text) {
+  const events = [
+    ['message_start', { type: 'message_start', message: { usage: { input_tokens: 12, output_tokens: 0 } } }],
+    ['content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }],
+    ['content_block_delta', { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } }],
+    ['content_block_stop', { type: 'content_block_stop', index: 0 }],
+    ['message_delta', { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 7 } }],
+    ['message_stop', { type: 'message_stop' }],
+  ];
+  const body = events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join('');
+  return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+}
+
+function setupDesktop(t, { fetch, startBridge: customStartBridge, prepareServer, languageServer } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-bridge-routing-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const resourcesPath = path.join(root, 'resources');
+  fs.mkdirSync(resourcesPath);
+  const key = createHash('sha256').update(fs.realpathSync.native(root).toLowerCase()).digest('hex').slice(0, 24);
+  const directory = path.join(root, 'Regravity', 'models', key);
+  fs.mkdirSync(directory, { recursive: true });
+  const ready = Promise.withResolvers();
+  const electron = {
+    net: { fetch },
+    safeStorage: {
+      isEncryptionAvailable: () => true,
+      encryptString: str => Buffer.from(str, 'utf8'),
+      decryptString: bytes => bytes.toString('utf8'),
+    },
+    app: { whenReady: () => ready.promise, hasSingleInstanceLock: () => true, on() {}, relaunch() {}, quit() {} },
+    ipcMain: { handle() {} },
+    BrowserWindow: { getAllWindows: () => [] },
+    clipboard: { writeText() {} },
+    shell: { openExternal: async () => {} },
+    dialog: { showMessageBoxSync: () => 0 },
+  };
+  let manage;
+  const entry = require.resolve('../runtime/desktop.cjs');
+  const fromEntry = createRequire(entry);
+  const deps = id => {
+    if (id === 'electron') return electron;
+    if (id === './bridge.cjs' && customStartBridge) return { startBridge: customStartBridge };
+    if (id === './server.cjs' && prepareServer) return { prepareServer };
+    if (id === './languageServer') return languageServer || { getLsPort: () => 0 };
+    if (id === './control.cjs') return { startControl: async (_, cb) => { manage = cb; } };
+    return fromEntry(id);
+  };
+  const mod = { exports: {} };
+  new Function('module', 'require', 'process', fs.readFileSync(entry, 'utf8'))(mod, deps, {
+    env: { LOCALAPPDATA: root },
+    resourcesPath,
+  });
+  return {
+    directory,
+    host: mod.exports,
+    start: ready.resolve,
+    action: (...args) => manage(...args),
+  };
+}
+
+test('native Gemini HTTP 429 fails over seamlessly to an external Anthropic custom model through startBridge', async t => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-fallback-anth-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+
+  const encryption = {
+    encryptString: s => Buffer.from(s, 'utf8'),
+    decryptString: b => b.toString('utf8'),
+  };
+  const anthropicCalls = [];
+  const nativeCalls = [];
+  const recorded = [];
+
+  const send = async (url, init) => {
+    if (url.startsWith(OFFICIAL + '/')) {
+      nativeCalls.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ error: { code: 429, message: 'Quota exceeded', status: 'RESOURCE_EXHAUSTED' } }), {
+        status: 429,
+        headers: { 'content-type': 'application/json', 'retry-after': '12' },
+      });
+    }
+    if (url === 'https://api.anthropic.example/v1/messages') {
+      anthropicCalls.push({ headers: init.headers, body: JSON.parse(init.body) });
+      return anthropicSseResponse('Recovered via Claude Sonnet!');
+    }
+    throw new Error('Unexpected URL: ' + url);
+  };
+
+  const services = customServices(tmpDir, encryption, send);
+  services.configure({ name: 'Anthropic', baseUrl: 'https://api.anthropic.example/v1', protocol: 'anthropic', key: 'sk-ant-test' });
+  const [{ id: serviceId }] = services.list();
+  services.addModel(serviceId, 'claude-sonnet-4-5', 200000);
+  const customRow = services.resolve([services.list()[0].models[0].id])[0];
+
+  const routing = {
+    fallbackEnabled: true,
+    fallbackChain: [`custom:${customRow.id}`],
+  };
+
+  const bridge = await startBridge({
+    official: OFFICIAL,
+    authorize: async () => true,
+    connections: () => [customRow],
+    slots: new SlotTable(),
+    send,
+    getRouting: () => routing,
+    record: (event, count, model) => recorded.push({ event, count, model }),
+    generate: (row, request, effort, signal, onChunk) => services.generate(row, request, signal, onChunk, effort),
+  });
+  t.after(() => bridge.close());
+
+  const res = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: JSON.stringify({
+      model: 'gemini-2.5-pro',
+      request: {
+        contents: [{ role: 'user', parts: [{ text: 'Explain failover.' }] }],
+      },
+    }),
+  });
+
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type') || '', /text\/event-stream/);
+  const chunks = parseSseEvents(await res.text());
+  assert.ok(chunks.length >= 2);
+  const noticePart = chunks[0].candidates[0].content.parts[0];
+  assert.equal(noticePart.thought, true);
+  assert.match(noticePart.text, /^\[Regravity Fallback\] HTTP 429 → claude-sonnet-4-5\n$/);
+  const combinedText = chunks
+    .flatMap(c => c.candidates?.[0]?.content?.parts || [])
+    .filter(p => !p.thought && typeof p.text === 'string')
+    .map(p => p.text)
+    .join('');
+  assert.equal(combinedText, 'Recovered via Claude Sonnet!');
+  assert.equal(nativeCalls.length, 1);
+  assert.equal(anthropicCalls.length, 1);
+  assert.equal(anthropicCalls[0].headers['x-api-key'], 'sk-ant-test');
+  assert.equal(anthropicCalls[0].headers['anthropic-version'], '2023-06-01');
+  assert.ok(recorded.some(e => e.event === 'fallback' && e.model === 'claude-sonnet-4-5'));
+});
+
+test('native Gemini HTTP 429 with responseMimeType application/json skips external fallback and returns original 429', async t => {
+  const customRow = { id: 'aabbccddeeff', authType: 'custom', model: 'backup-model', displayName: 'Backup Model' };
+  let externalCalled = false;
+  const recorded = [];
+  const originalErrorBody = JSON.stringify({ error: { code: 429, message: 'Rate limit hit', status: 'RESOURCE_EXHAUSTED' } });
+
+  const bridge = await startBridge({
+    official: OFFICIAL,
+    authorize: async () => true,
+    connections: () => [customRow],
+    slots: new SlotTable(),
+    getRouting: () => ({ fallbackEnabled: true, fallbackChain: [`custom:${customRow.id}`] }),
+    record: (event, count, model) => recorded.push({ event, count, model }),
+    send: async () => new Response(originalErrorBody, {
+      status: 429,
+      headers: { 'content-type': 'application/json', 'retry-after': '42' },
+    }),
+    generate: async () => {
+      externalCalled = true;
+    },
+  });
+  t.after(() => bridge.close());
+
+  const res = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gemini-2.5-pro',
+      request: {
+        generationConfig: { responseMimeType: 'application/json' },
+        contents: [{ role: 'user', parts: [{ text: 'Return JSON.' }] }],
+      },
+    }),
+  });
+
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('retry-after'), '42');
+  assert.equal(await res.text(), originalErrorBody);
+  assert.equal(externalCalled, false);
+  assert.equal(recorded.some(e => e.event === 'fallback'), false);
+});
+
+test('external model 503 fails over to second custom model, while mid-stream error after chunk never fails over', async t => {
+  const primaryRow = { id: '111111111111', authType: 'custom', model: 'primary-custom', displayName: 'Primary Custom', reasoningEfforts: [] };
+  const backupRow = { id: '222222222222', authType: 'custom', model: 'backup-custom', displayName: 'Backup Custom', reasoningEfforts: [] };
+  const calls = [];
+  const recorded = [];
+  let mode = 'pre-stream-503';
+
+  const bridge = await startBridge({
+    official: OFFICIAL,
+    authorize: async () => true,
+    connections: () => [primaryRow, backupRow],
+    slots: new SlotTable(),
+    getRouting: () => ({ fallbackEnabled: true, fallbackChain: [`custom:${backupRow.id}`] }),
+    record: (event, count, model) => recorded.push({ event, count, model }),
+    send: async () => { throw new Error('Should not hit official'); },
+    generate: async (row, _request, _effort, _signal, onChunk) => {
+      calls.push(row.id);
+      if (row.id === primaryRow.id) {
+        if (mode === 'pre-stream-503') {
+          throw Object.assign(new Error('Model provider returned HTTP 503: overloaded'), { status: 503 });
+        }
+        await onChunk({ candidates: [{ index: 0, content: { role: 'model', parts: [{ text: 'partial ' }] } }] });
+        throw Object.assign(new Error('Model provider returned HTTP 503: mid-stream drop'), { status: 503 });
+      }
+      await onChunk({
+        candidates: [{ index: 0, content: { role: 'model', parts: [{ text: 'Served by backup!' }] }, finishReason: 'STOP' }],
+      });
+    },
+  });
+  t.after(() => bridge.close());
+
+  const primaryModelId = groupId(primaryRow);
+
+  // Case 1: Pre-stream 503 -> clean failover to backupRow.
+  const res1 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: primaryModelId,
+      request: { contents: [{ role: 'user', parts: [{ text: 'Hello' }] }] },
+    }),
+  });
+  assert.equal(res1.status, 200);
+  const chunks1 = parseSseEvents(await res1.text());
+  assert.equal(chunks1.length, 2);
+  assert.equal(chunks1[0].candidates[0].content.parts[0].thought, true);
+  assert.match(chunks1[0].candidates[0].content.parts[0].text, /^\[Regravity Fallback\] HTTP 503 → Backup Custom\n$/);
+  assert.equal(chunks1[1].candidates[0].content.parts[0].text, 'Served by backup!');
+  assert.deepEqual(calls, [primaryRow.id, backupRow.id]);
+  assert.ok(recorded.some(e => e.event === 'fallback' && e.model === 'Backup Custom'));
+
+  // Case 2: Mid-stream 503 after first chunk -> NEVER fail over or splice backup output.
+  calls.length = 0;
+  recorded.length = 0;
+  mode = 'mid-stream-503';
+  let sawStreamError = false;
+  let partialText = '';
+  try {
+    const res2 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: primaryModelId,
+        request: { contents: [{ role: 'user', parts: [{ text: 'Stream me' }] }] },
+      }),
+    });
+    partialText = await res2.text();
+  } catch {
+    sawStreamError = true;
+  }
+  assert.deepEqual(calls, [primaryRow.id]);
+  assert.equal(recorded.some(e => e.event === 'fallback'), false);
+  assert.ok(sawStreamError || !partialText.includes('Served by backup!'));
+});
+
+test('smart routing routes read-only research subagents to native or external target while leaving write agents untouched', async t => {
+  const customResearch = { id: '333333333333', authType: 'custom', model: 'qwen3-8b', displayName: 'Local Qwen3', reasoningEfforts: [] };
+  let routing = {
+    smartRoutingEnabled: true,
+    researchRoute: 'native:gemini-3-flash',
+    auxiliaryRoute: '',
+  };
+  const nativeEnvelopes = [];
+  const externalCalls = [];
+  const recorded = [];
+
+  const bridge = await startBridge({
+    official: OFFICIAL,
+    authorize: async () => true,
+    connections: () => [customResearch],
+    slots: new SlotTable(),
+    getRouting: () => routing,
+    record: (event, count, model) => recorded.push({ event, count, model }),
+    send: async (_url, init) => {
+      const parsed = JSON.parse(init.body);
+      nativeEnvelopes.push(parsed);
+      const chunk = { candidates: [{ index: 0, content: { role: 'model', parts: [{ text: `native:${parsed.model}` }] }, finishReason: 'STOP' }] };
+      return new Response('data: ' + JSON.stringify({ response: chunk }) + '\r\n\r\n', {
+        status: 200,
+        headers: { 'content-type': 'text/event-stream' },
+      });
+    },
+    generate: async (row, request, _effort, _signal, onChunk) => {
+      externalCalls.push({ rowId: row.id, request });
+      await onChunk({
+        candidates: [{ index: 0, content: { role: 'model', parts: [{ text: `external:${row.model}` }] }, finishReason: 'STOP' }],
+      });
+    },
+  });
+  t.after(() => bridge.close());
+
+  const researchEnvelope = {
+    model: 'gemini-2.5-pro',
+    request: {
+      contents: [{ role: 'user', parts: [{ text: 'Find all references to startBridge.' }] }],
+      tools: [{
+        functionDeclarations: [
+          { name: 'read_file', parameters: { type: 'OBJECT' } },
+          { name: 'grep_search', parameters: { type: 'OBJECT' } },
+        ],
+      }],
+    },
+  };
+
+  // 1. Read-only research subagent routed to native:gemini-3-flash (envelope.model rewritten).
+  const resNative = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(researchEnvelope),
+  });
+  assert.equal(resNative.status, 200);
+  const chunksNative = parseSseEvents(await resNative.text());
+  assert.equal(chunksNative[0].candidates[0].content.parts[0].text, 'native:gemini-3-flash');
+  assert.equal(nativeEnvelopes.at(-1).model, 'gemini-3-flash');
+  assert.ok(recorded.some(e => e.event === 'smart-route' && e.model === 'Native: gemini-3-flash'));
+
+  // 2. Switch researchRoute dynamically to external custom model (no bridge restart needed).
+  recorded.length = 0;
+  routing = {
+    smartRoutingEnabled: true,
+    researchRoute: `custom:${customResearch.id}`,
+    auxiliaryRoute: '',
+  };
+  const nativeCountBefore = nativeEnvelopes.length;
+  const resExternal = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(researchEnvelope),
+  });
+  assert.equal(resExternal.status, 200);
+  const chunksExternal = parseSseEvents(await resExternal.text());
+  assert.equal(chunksExternal[0].candidates[0].content.parts[0].text, 'external:qwen3-8b');
+  assert.equal(nativeEnvelopes.length, nativeCountBefore);
+  assert.equal(externalCalls.length, 1);
+  assert.equal(externalCalls[0].rowId, customResearch.id);
+  assert.ok(recorded.some(e => e.event === 'smart-route' && e.model === 'Local Qwen3'));
+
+  // 3. Normal main request with edit_file stays on primary model untouched.
+  recorded.length = 0;
+  const mainEnvelope = {
+    model: 'gemini-2.5-pro',
+    request: {
+      contents: [{ role: 'user', parts: [{ text: 'Edit bridge.cjs.' }] }],
+      tools: [{
+        functionDeclarations: [
+          { name: 'read_file', parameters: { type: 'OBJECT' } },
+          { name: 'edit_file', parameters: { type: 'OBJECT' } },
+        ],
+      }],
+    },
+  };
+  const resMain = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(mainEnvelope),
+  });
+  assert.equal(resMain.status, 200);
+  const chunksMain = parseSseEvents(await resMain.text());
+  assert.equal(chunksMain[0].candidates[0].content.parts[0].text, 'native:gemini-2.5-pro');
+  assert.equal(nativeEnvelopes.at(-1).model, 'gemini-2.5-pro');
+  assert.equal(externalCalls.length, 1);
+  assert.equal(recorded.some(e => e.event === 'smart-route'), false);
+});
+
+test('desktop.cjs manages service-detect-local, routing-save persistence across reload, and native-only bridge startup', async t => {
+  const probedUrls = [];
+  let bridgeOptions;
+  const mockStartBridge = async opts => {
+    bridgeOptions = opts;
+    return { endpoint: 'http://127.0.0.1:43210/regravity', close() {} };
+  };
+
+  const fetchMock = async url => {
+    probedUrls.push(url);
+    if (url === 'http://127.0.0.1:11434/v1/models') {
+      return Response.json({ data: [{ id: 'qwen3:8b' }, { id: 'deepseek-r1:14b' }] });
+    }
+    throw new Error('ECONNREFUSED');
+  };
+
+  const env = setupDesktop(t, { fetch: fetchMock, startBridge: mockStartBridge });
+  env.start();
+
+  // With no external models and routing inactive, endpoint stays official.
+  assert.equal(await env.host.endpoint(OFFICIAL, false), OFFICIAL);
+  assert.equal(bridgeOptions, undefined);
+
+  // service-detect-local probes loopback services and returns view + detectedLocalServices.
+  const detected = await env.action('service-detect-local', '');
+  assert.equal(detected.detectedLocalServices.length, 1);
+  assert.deepEqual(detected.detectedLocalServices[0], {
+    id: 'ollama',
+    name: 'Ollama',
+    baseUrl: 'http://127.0.0.1:11434/v1',
+    protocol: 'chat',
+    models: ['qwen3:8b', 'deepseek-r1:14b'],
+  });
+  assert.ok(probedUrls.includes('http://127.0.0.1:11434/v1/models'));
+  assert.deepEqual(detected.routing, {
+    fallbackEnabled: false,
+    rotateChatGPTAccounts: false,
+    fallbackChain: [],
+    smartRoutingEnabled: false,
+    researchRoute: '',
+    auxiliaryRoute: '',
+  });
+
+  // routing-save normalizes, persists to model.json, and exposes live routing in view().
+  const savedView = await env.action('routing-save', JSON.stringify({
+    fallbackEnabled: true,
+    rotateChatGPTAccounts: true,
+    fallbackChain: ['native:gemini-2.5-flash', 'invalid-key', 'native:gemini-2.5-flash'],
+    smartRoutingEnabled: true,
+    researchRoute: 'native:gemini-3-flash',
+    auxiliaryRoute: 'bad:key',
+  }));
+  const expectedRouting = {
+    fallbackEnabled: true,
+    rotateChatGPTAccounts: true,
+    fallbackChain: ['native:gemini-2.5-flash'],
+    smartRoutingEnabled: true,
+    researchRoute: 'native:gemini-3-flash',
+    auxiliaryRoute: '',
+  };
+  assert.deepEqual(savedView.routing, expectedRouting);
+  const persisted = JSON.parse(fs.readFileSync(path.join(env.directory, 'model.json'), 'utf8'));
+  assert.deepEqual(persisted.routing, expectedRouting);
+
+  // Reloading in a fresh desktop instance restores routing and starts bridge even with zero external connections.
+  let reloadedBridgeOpts;
+  const reloaded = setupDesktop(t, {
+    fetch: fetchMock,
+    startBridge: async opts => {
+      reloadedBridgeOpts = opts;
+      return { endpoint: 'http://127.0.0.1:43211/regravity', close() {} };
+    },
+  });
+  fs.copyFileSync(path.join(env.directory, 'model.json'), path.join(reloaded.directory, 'model.json'));
+  reloaded.start();
+
+  // WSL still stays official even when routing is active.
+  assert.equal(await reloaded.host.endpoint(OFFICIAL, true), OFFICIAL);
+  assert.equal(reloadedBridgeOpts, undefined);
+
+  // Desktop mode starts local bridge because isRoutingActive(routing) is true.
+  assert.equal(await reloaded.host.endpoint(OFFICIAL, false), 'http://127.0.0.1:43211/regravity');
+  assert.ok(reloadedBridgeOpts);
+  assert.deepEqual(reloadedBridgeOpts.getRouting(), expectedRouting);
+  assert.deepEqual((await reloaded.action('status', 'delivery')).routing, expectedRouting);
+
+  // Live routing-save updates getRouting() immediately with no restart.
+  await reloaded.action('routing-save', JSON.stringify({
+    fallbackEnabled: false,
+    smartRoutingEnabled: true,
+    researchRoute: 'native:gemini-2.5-flash',
+  }));
+  assert.deepEqual(reloadedBridgeOpts.getRouting(), {
+    fallbackEnabled: false,
+    rotateChatGPTAccounts: false,
+    fallbackChain: [],
+    smartRoutingEnabled: true,
+    researchRoute: 'native:gemini-2.5-flash',
+    auxiliaryRoute: '',
+  });
+});
+
+test('desktop.cjs + startBridge rotates across connected ChatGPT accounts on 429 and strips foreign tool signatures on fallback', async t => {
+  const acct1Id = randomUUID();
+  const acct2Id = randomUUID();
+  const seenTokens = [];
+  const seenInputs = [];
+  let bridgeInstance;
+
+  const fetchMock = async (url, init) => {
+    if (url === 'https://api.openai.com/v1/models') {
+      return Response.json({ models: [{ visibility: 'list', slug: 'gpt-5.4', display_name: 'GPT-5.4' }] });
+    }
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    const auth = init.headers.authorization;
+    seenTokens.push(auth);
+    seenInputs.push(JSON.parse(init.body));
+    if (auth === 'Bearer token-acct-1') {
+      return new Response(JSON.stringify({
+        error: { code: 'subscription_sharing_usage_limit_exceeded', message: 'Quota exceeded' },
+      }), { status: 429, headers: { 'content-type': 'application/json' } });
+    }
+    const events = [
+      { type: 'response.output_text.delta', delta: 'Rotated to account 2!' },
+      { type: 'response.completed', response: { status: 'completed', output: [] } },
+    ];
+    return new Response(events.map(e => 'data: ' + JSON.stringify(e) + '\n\n').join(''), {
+      status: 200,
+      headers: { 'content-type': 'text/event-stream' },
+    });
+  };
+
+  const env = setupDesktop(t, {
+    fetch: fetchMock,
+    startBridge: async opts => {
+      bridgeInstance = await startBridge({ ...opts, authorize: async () => true });
+      t.after(() => bridgeInstance.close());
+      return bridgeInstance;
+    },
+  });
+
+  const writeAccount = (id, subject, email, accessToken) => {
+    const login = {
+      status: 'connected',
+      subject,
+      identity: { email },
+      scopes: ['chatgpt.tokens.use.direct'],
+      credentials: { accessToken, expiresAt: Date.now() + 3600000 },
+    };
+    const file = path.join(env.directory, `chatgpt-siwc-${id}.json`);
+    fs.writeFileSync(file, JSON.stringify({
+      version: 1,
+      encrypted: Buffer.from(JSON.stringify(login), 'utf8').toString('base64'),
+    }));
+  };
+
+  writeAccount(acct1Id, 'sub-acct-1', 'first@example.test', 'token-acct-1');
+  writeAccount(acct2Id, 'sub-acct-2', 'second@example.test', 'token-acct-2');
+  fs.writeFileSync(path.join(env.directory, 'chatgpt-accounts.json'), JSON.stringify({
+    version: 1,
+    active: acct1Id,
+    ids: [acct1Id, acct2Id],
+  }));
+
+  const subRow = subscriptionModel({ slug: 'gpt-5.4', display_name: 'GPT-5.4' });
+  fs.writeFileSync(path.join(env.directory, 'model.json'), JSON.stringify({
+    models: [subRow],
+    executor: false,
+    customExecutor: false,
+    custom: [],
+    disabledProviders: [],
+    routing: {
+      fallbackEnabled: false,
+      rotateChatGPTAccounts: true,
+      fallbackChain: [],
+      smartRoutingEnabled: false,
+      researchRoute: '',
+      auxiliaryRoute: '',
+    },
+  }));
+
+  env.start();
+  const endpointUrl = await env.host.endpoint(OFFICIAL, false);
+  assert.ok(endpointUrl.startsWith('http://127.0.0.1:'));
+
+  // Build a tool-result continuation carrying an Account 1 protected OpenAI reasoning signature.
+  const encryption = { encryptString: s => Buffer.from(s, 'utf8'), decryptString: b => b.toString('utf8') };
+  const rawSignature = Buffer.from('agy-openai-reasoning-v1:' + JSON.stringify({
+    call: { type: 'function_call', call_id: 'call_1', name: 'read_file', arguments: '{"path":"a.txt"}' },
+    prefix: [{ type: 'reasoning', encrypted_content: 'enc_acct_1' }],
+  })).toString('base64');
+  const callPart = {
+    functionCall: { id: 'call_1', name: 'read_file', args: { path: 'a.txt' } },
+    thoughtSignature: rawSignature,
+  };
+  protect([callPart], JSON.stringify(['sub-acct-1', 'gpt-5.4']), encryption);
+
+  const res = await fetch(endpointUrl + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: groupId(subRow),
+      request: {
+        contents: [
+          { role: 'user', parts: [{ text: 'Read a.txt' }] },
+          { role: 'model', parts: [callPart] },
+          { role: 'user', parts: [{ functionResponse: { id: 'call_1', name: 'read_file', response: { content: 'hello' } } }] },
+        ],
+      },
+    }),
+  });
+
+  assert.equal(res.status, 200);
+  const chunks = parseSseEvents(await res.text());
+  assert.ok(chunks.length >= 2);
+  assert.equal(chunks[0].candidates[0].content.parts[0].thought, true);
+  assert.match(chunks[0].candidates[0].content.parts[0].text, /\[Regravity Fallback\].*GPT-5\.4 \(second@example\.test\)/);
+  const visible = chunks
+    .flatMap(c => c.candidates?.[0]?.content?.parts || [])
+    .filter(p => !p.thought && typeof p.text === 'string')
+    .map(p => p.text)
+    .join('');
+  assert.equal(visible, 'Rotated to account 2!');
+  assert.deepEqual(seenTokens, ['Bearer token-acct-1', 'Bearer token-acct-2']);
+  // Account 1 saw its own restored reasoning signature, whereas Account 2 did NOT receive Account 1's encrypted reasoning!
+  assert.equal(seenInputs[0].input.some(item => item.encrypted_content === 'enc_acct_1'), true);
+  assert.equal(seenInputs[1].input.some(item => item.encrypted_content === 'enc_acct_1'), false);
+});
+
+test('desktop.cjs service-remove prunes deleted custom model targets from saved routing config', async t => {
+  const env = setupDesktop(t);
+  env.start();
+  await env.host.endpoint(OFFICIAL, false);
+
+  const afterSave = await env.action('service-save', JSON.stringify({
+    name: 'LocalOllama',
+    baseUrl: 'http://127.0.0.1:11434/v1',
+    protocol: 'chat',
+  }));
+  const serviceId = afterSave.customServices[0].id;
+  const afterModel = await env.action('service-model', JSON.stringify({ id: serviceId, model: 'qwen3:8b' }));
+  const modelId = afterModel.customServices[0].models[0].id;
+
+  await env.action('routing-save', JSON.stringify({
+    fallbackEnabled: true,
+    fallbackChain: [`custom:${modelId}`, 'native:gemini-2.5-flash'],
+    smartRoutingEnabled: true,
+    researchRoute: `custom:${modelId}`,
+    auxiliaryRoute: 'native:gemini-2.5-flash',
+  }));
+
+  const afterRemove = await env.action('service-remove', JSON.stringify({ id: serviceId }));
+  assert.deepEqual(afterRemove.routing, {
+    fallbackEnabled: true,
+    rotateChatGPTAccounts: false,
+    fallbackChain: ['native:gemini-2.5-flash'],
+    smartRoutingEnabled: true,
+    researchRoute: '',
+    auxiliaryRoute: 'native:gemini-2.5-flash',
+  });
+  const persisted = JSON.parse(fs.readFileSync(path.join(env.directory, 'model.json'), 'utf8'));
+  assert.deepEqual(persisted.routing, afterRemove.routing);
+});
