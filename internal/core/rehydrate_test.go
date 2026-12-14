@@ -756,8 +756,18 @@ func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
 	}
 	if logo, ok := manifest["logo"].(string); !ok || logo == "" {
 		t.Fatalf("expected relative logo path in plugin.json")
-	} else if _, err := os.Stat(filepath.Join(pluginDir, filepath.FromSlash(logo))); err != nil {
-		t.Fatalf("plugin logo missing at %s: %v", logo, err)
+	} else {
+		logoBytes, err := os.ReadFile(filepath.Join(pluginDir, filepath.FromSlash(logo)))
+		if err != nil {
+			t.Fatalf("plugin logo missing at %s: %v", logo, err)
+		}
+		appIconBytes, err := os.ReadFile(filepath.Join("..", "..", "build", "appicon.svg"))
+		if err != nil {
+			t.Fatalf("read build/appicon.svg: %v", err)
+		}
+		if !bytes.Equal(logoBytes, appIconBytes) {
+			t.Fatal("plugin logo drifted from build/appicon.svg")
+		}
 	}
 
 	// 2. Validate root hooks.json uses the flat PreInvocation handler format.
