@@ -49,7 +49,7 @@
 | **Floating status bar** | Follow background chats, spot approval requests and click a row to return. Collapse the bar or adjust opacity and sound in its drawer. |
 | **Post-compact memory aid** | After a long chat is compressed, the next invocation gets a one-time recap of requests, active steps, recent errors, files and available Git status. |
 
-The memory aid takes effect immediately. It installs a `PreInvocation` hook in `~/.gemini/config/hooks.json`, using Node.js, Python 3 or PowerShell. The recap filters common secrets and defaults to a 16 KiB limit. Leave it off if you prefer to keep workspace details out of model context.
+The memory aid takes effect immediately. It installs a `PreInvocation` hook in `~/.gemini/config/hooks.json`, using Node.js, Python 3 or PowerShell. The recap filters common secrets and defaults to a 16 KiB limit. Leave it off if you prefer to keep workspace details out of model context. On macOS, Linux, or if you prefer a zero-patch install on Windows, use the standalone Antigravity 2.39+ plugin in [Regravity Memory Aid](./plugins/regravity-memory-aid/README.md).
 
 <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
 

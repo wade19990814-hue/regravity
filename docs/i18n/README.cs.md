@@ -49,7 +49,7 @@
 | **Plovoucí stavový řádek** | Sledujte chaty na pozadí, upozornění na schválení a kliknutím na řádek se vraťte do konverzace. V zasouvacím panelu lze lištu sbalit nebo upravit průhlednost a zvuk. |
 | **Podpora paměti po zhuštění** | Po zhuštění dlouhého chatu doplní příští volání jednorázové shrnutí požadavků, rozpracovaných kroků, nedávných chyb, souborů a dostupného stavu Gitu. |
 
-**Podpora paměti po zhuštění** platí okamžitě. Zaregistruje hook `PreInvocation` do `~/.gemini/config/hooks.json` s využitím Node.js, Pythonu 3 nebo PowerShellu. Shrnutí filtruje běžné citlivé klíče a má výchozí limit 16 KiB. Nechte ji vypnutou, pokud nechcete do kontextu modelu přidávat podrobnosti o pracovním prostoru.
+**Podpora paměti po zhuštění** platí okamžitě. Zaregistruje hook `PreInvocation` do `~/.gemini/config/hooks.json` s využitím Node.js, Pythonu 3 nebo PowerShellu. Shrnutí filtruje běžné citlivé klíče a má výchozí limit 16 KiB. Nechte ji vypnutou, pokud nechcete do kontextu modelu přidávat podrobnosti o pracovním prostoru. Na macOS, Linuxu nebo na Windows bez úpravy klienta můžete použít samostatný plugin pro Antigravity 2.39+ v [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení"></a>
 

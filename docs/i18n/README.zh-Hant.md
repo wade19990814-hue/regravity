@@ -49,7 +49,7 @@
 | **懸浮狀態列** | 切換至其他視窗時追蹤背景對話與待確認請求，點選任一列即可跳回該對話。也可收合狀態列，或在內建抽屜調整透明度與提示音。 |
 | **壓縮防遺忘** | 長對話壓縮後的下一次呼叫會補充一次摘要，涵蓋使用者要求、進行中的步驟、近期錯誤、相關檔案與可用的 Git 狀態。 |
 
-**壓縮防遺忘** 開啟即生效。它會在 `~/.gemini/config/hooks.json` 註冊 `PreInvocation` 掛鉤，依序選用 Node.js、Python 3 或 PowerShell。摘要會過濾常見金鑰，預設上限為 16 KiB。若不希望將工作區資訊帶入模型上下文，請保持關閉。
+**壓縮防遺忘** 開啟即生效。它會在 `~/.gemini/config/hooks.json` 註冊 `PreInvocation` 掛鉤，依序選用 Node.js、Python 3 或 PowerShell。摘要會過濾常見金鑰，預設上限為 16 KiB。若不希望將工作區資訊帶入模型上下文，請保持關閉。在 macOS、Linux 上，或不想修改用戶端的 Windows 使用者，也可直接安裝免補丁的 Antigravity 2.39+ 獨立外掛 [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md)。
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="背景懸浮狀態列：淺色展開卡片與收合迷你膠囊，以及深色模式內建設定抽屜"></a>
 

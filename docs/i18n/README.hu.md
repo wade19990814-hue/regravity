@@ -49,7 +49,7 @@
 | **Lebegő állapotsor** | Kövesse a háttérben futó csevegéseket és a jóváhagyási kéréseket, majd kattintson egy sorra a visszatéréshez. A lenyíló fiókban összecsukhatja a sávot, illetve állíthatja az átlátszóságot és a hangjelzést. |
 | **Tömörítés utáni memóriasegéd** | Egy hosszú csevegés tömörítése után a következő hívás egyszeri összefoglalót kap a kérésekről, az aktív lépésekről, a legutóbbi hibákról, a fájlokról és az elérhető Git-állapotról. |
 
-A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocation` hookot telepít a `~/.gemini/config/hooks.json` fájlba Node.js, Python 3 vagy PowerShell használatával. Az összefoglaló kiszűri a gyakori titkos kulcsokat, alapértelmezett korlátja pedig 16 KiB. Hagyja kikapcsolva, ha nem szeretné, hogy a munkaterület részletei bekerüljenek a modell kontextusába.
+A **Tömörítés utáni memóriasegéd** azonnal életbe lép. Egy `PreInvocation` hookot telepít a `~/.gemini/config/hooks.json` fájlba Node.js, Python 3 vagy PowerShell használatával. Az összefoglaló kiszűri a gyakori titkos kulcsokat, alapértelmezett korlátja pedig 16 KiB. Hagyja kikapcsolva, ha nem szeretné, hogy a munkaterület részletei bekerüljenek a modell kontextusába. macOS-en, Linuxon vagy Windows alatt kliensmódosítás nélkül használhatod az önálló Antigravity 2.39+ bővítményt is: [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal"></a>
 

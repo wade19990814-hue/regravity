@@ -49,7 +49,7 @@
 | **Schwebende Statusleiste** | Verfolgen Sie Hintergrund-Chats, erkennen Sie Bestätigungsanfragen und springen Sie per Klick zurück. Einklappen, Deckkraft und Hinweiston lassen sich im integrierten Menü anpassen. |
 | **Komprimierungs-Gedächtnisstütze** | Nach dem Komprimieren langer Unterhaltungen erhält der nächste Aufruf einmalig eine Zusammenfassung aus Anforderungen, aktiven Schritten, jüngsten Fehlern, Dateien und verfügbarem Git-Status. |
 
-**Komprimierungs-Gedächtnisstütze** wirkt sofort. Sie registriert einen `PreInvocation`-Hook in `~/.gemini/config/hooks.json` über Node.js, Python 3 oder PowerShell. Die Zusammenfassung filtert gängige Geheimnisse und ist standardmäßig auf 16 KiB begrenzt. Lassen Sie die Option deaktiviert, wenn keine Arbeitsbereichsdetails in den Modellkontext einfließen sollen.
+**Komprimierungs-Gedächtnisstütze** wirkt sofort. Sie registriert einen `PreInvocation`-Hook in `~/.gemini/config/hooks.json` über Node.js, Python 3 oder PowerShell. Die Zusammenfassung filtert gängige Geheimnisse und ist standardmäßig auf 16 KiB begrenzt. Lassen Sie die Option deaktiviert, wenn keine Arbeitsbereichsdetails in den Modellkontext einfließen sollen. Auf macOS, Linux oder ohne Patch auf Windows kannst du stattdessen das eigenständige Antigravity-2.39+-Plugin [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md) nutzen.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Schwebende Statusleiste im hellen Modus mit eingeklappter Mini-Pille und im dunklen Modus mit geöffneter Einstellungsleiste"></a>
 
