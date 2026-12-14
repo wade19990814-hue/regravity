@@ -7,6 +7,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   let mode = 'providers', draft = null, confirmAction, loginAction;
   let customDraft = null, executorDraft = null, customExecutorDraft = null, editingService;
   let routingDraft = null, routingSavedMode = '';
+  let subscriptionDetailsTouched = false;
   let localScanSeq = 0, scanningLocal = false, localScanAttempted = false, localScanError = '', detectedLocalList = [], selectedLocalId = '';
   const providerChanges = new Map();
   const serviceTestRuns = new Map();
@@ -535,6 +536,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     drawSubscriptionModels();
   }
   function drawSubscriptionModels() {
+    if (!subscriptionDetailsTouched) el('subscriptionModels').open = providerEnabled('chatgpt');
     const installed = state.selectedModels;
     const ids = [...new Set([...installed, ...state.available])];
     const filter = el('modelFilter');
@@ -781,7 +783,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
 
       const previousCard = previous.get(s.id);
       const details = element('details','provider-models');
-      details.open = previousCard?.querySelector('details').open ?? true;
+      details.open = previousCard?.querySelector('details').open ?? providerEnabled(s.id);
       const summary = element('summary','',label('模型','Models'));
       const count = element('span','list-count');
       summary.append(count);
@@ -1905,7 +1907,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       const added = action === 'service-save' && !editingService &&
         result.customServices?.find(service => !state.customServices.some(old => old.id === service.id));
       render(result);
-      if (added) serviceCard(added.id)?.scrollIntoView({block:'nearest'});
+      if (added) {
+        const addedCard = serviceCard(added.id);
+        if (addedCard) {
+          addedCard.querySelector('details').open = true;
+          addedCard.scrollIntoView({block:'nearest'});
+        }
+      }
       if (action === 'service-model') {
         const {id,model} = JSON.parse(value);
         const input = serviceCard(id)?.querySelector('.service-manual input');
@@ -2000,7 +2008,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     customDraft = null; executorDraft = null; customExecutorDraft = null; routingDraft = null; routingSavedMode = '';
     epoch++; busy = false; state = null; draft = null;
     el('serviceCatalogues').replaceChildren();
-    el('subscriptionModels').open = true;
+    subscriptionDetailsTouched = false;
+    el('subscriptionModels').open = false;
     panel.querySelector('.manager-scroll').scrollTop = 0;
     mode = open ? nextMode : mode;
     panel.dataset.mode = mode;
@@ -2058,6 +2067,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   el('loginCancel').onclick = () => el('loginDialog').close();
   el('removeConfirm').onclick = () => { el('removeDialog').close(); confirmAction(); };
   el('removeCancel').onclick = () => el('removeDialog').close();
+  el('subscriptionModels').querySelector('summary').onclick = () => { subscriptionDetailsTouched = true; };
   el('modelFilter').oninput = drawSubscriptionModels;
   el('modelFilter').onkeydown = event => {
     if (event.key === 'Escape' && el('modelFilter').value) {

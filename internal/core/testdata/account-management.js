@@ -682,6 +682,11 @@ verify(async () => {
   await click('openModels');
   check('switching back to providers tab keeps routing nav badge active',
     el('modelsPanel').dataset.mode === 'providers' && el('routingNavBadge').textContent === '已开启', true);
+  await click('navGeneral');
+  await click('openModels');
+  check('reopening providers expands enabled providers and collapses disabled ones by default',
+    el('subscriptionModels').open === true &&
+    el('serviceCatalogues').querySelector('details').open === false, true);
   installation.CurrentLanguage = 'en';
   language.value = 'ja';
   language.dispatchEvent(new Event('change'));
