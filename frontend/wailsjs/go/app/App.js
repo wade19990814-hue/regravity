@@ -62,6 +62,10 @@ export function GetStatus() {
   return window['go']['app']['App']['GetStatus']();
 }
 
+export function GetUsageConversationTurns(arg1) {
+  return window['go']['app']['App']['GetUsageConversationTurns'](arg1);
+}
+
 export function GetUsageDashboard(arg1, arg2) {
   return window['go']['app']['App']['GetUsageDashboard'](arg1, arg2);
 }

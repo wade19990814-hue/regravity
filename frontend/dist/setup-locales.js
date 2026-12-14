@@ -576,7 +576,14 @@ const setupMessages = {
     "Loaded into pending changes": "In ausstehende Änderungen geladen",
     "Copy handoff": "Übergabe kopieren",
     "Copy a concise handoff summary for a new conversation": "Kompakte Übergabe-Zusammenfassung für ein neues Gespräch kopieren",
-    "Handoff summary copied to clipboard": "Übergabe-Zusammenfassung in die Zwischenablage kopiert"
+    "Handoff summary copied to clipboard": "Übergabe-Zusammenfassung in die Zwischenablage kopiert",
+    "Quick presets": "Schnellvorlagen",
+    "Copy redacted summary": "Anonymisierte Zusammenfassung kopieren",
+    "Redacted test summary copied": "Anonymisierte Testzusammenfassung kopiert",
+    "Recent turns (cache & model)": "Letzte Runden (Cache & Modell)",
+    "Switched": "Gewechselt",
+    "Compacted": "Komprimiert",
+    "Idle $1": "Pause $1"
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -1154,7 +1161,14 @@ const setupMessages = {
     "Loaded into pending changes": "Cargado en cambios pendientes",
     "Copy handoff": "Copiar traspaso",
     "Copy a concise handoff summary for a new conversation": "Copiar un resumen conciso de traspaso para una nueva conversación",
-    "Handoff summary copied to clipboard": "Resumen de traspaso copiado al portapapeles"
+    "Handoff summary copied to clipboard": "Resumen de traspaso copiado al portapapeles",
+    "Quick presets": "Preajustes rápidos",
+    "Copy redacted summary": "Copiar resumen anonimizado",
+    "Redacted test summary copied": "Resumen de prueba anonimizado copiado",
+    "Recent turns (cache & model)": "Turnos recientes (caché y modelo)",
+    "Switched": "Cambiado",
+    "Compacted": "Compactado",
+    "Idle $1": "Pausa $1"
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -1732,7 +1746,14 @@ const setupMessages = {
     "Loaded into pending changes": "Chargé dans les modifications en attente",
     "Copy handoff": "Copier le relais",
     "Copy a concise handoff summary for a new conversation": "Copier un résumé concis de reprise pour une nouvelle conversation",
-    "Handoff summary copied to clipboard": "Résumé de reprise copié dans le presse-papiers"
+    "Handoff summary copied to clipboard": "Résumé de reprise copié dans le presse-papiers",
+    "Quick presets": "Préréglages rapides",
+    "Copy redacted summary": "Copier le résumé anonymisé",
+    "Redacted test summary copied": "Résumé de test anonymisé copié",
+    "Recent turns (cache & model)": "Tours récents (cache et modèle)",
+    "Switched": "Changé",
+    "Compacted": "Compacté",
+    "Idle $1": "Pause $1"
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -2310,7 +2331,14 @@ const setupMessages = {
     "Loaded into pending changes": "保留中の変更に読み込み済み",
     "Copy handoff": "引き継ぎをコピー",
     "Copy a concise handoff summary for a new conversation": "新しい会話に貼り付けられる簡潔な引き継ぎ要約をコピー",
-    "Handoff summary copied to clipboard": "引き継ぎ要約をクリップボードにコピーしました"
+    "Handoff summary copied to clipboard": "引き継ぎ要約をクリップボードにコピーしました",
+    "Quick presets": "プリセット",
+    "Copy redacted summary": "匿名化サマリーをコピー",
+    "Redacted test summary copied": "匿名化テストサマリーをコピーしました",
+    "Recent turns (cache & model)": "直近のターン（キャッシュとモデル）",
+    "Switched": "切替",
+    "Compacted": "圧縮",
+    "Idle $1": "間隔 $1"
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -2888,7 +2916,14 @@ const setupMessages = {
     "Loaded into pending changes": "대기 중인 변경 사항에 불러옴",
     "Copy handoff": "인수인계 복사",
     "Copy a concise handoff summary for a new conversation": "새 대화에 붙여넣을 간결한 인수인계 요약 복사",
-    "Handoff summary copied to clipboard": "인수인계 요약이 클립보드에 복사되었습니다"
+    "Handoff summary copied to clipboard": "인수인계 요약이 클립보드에 복사되었습니다",
+    "Quick presets": "빠른 프리셋",
+    "Copy redacted summary": "익명화된 요약 복사",
+    "Redacted test summary copied": "익명화된 테스트 요약을 복사했습니다",
+    "Recent turns (cache & model)": "최근 턴(캐시 및 모델)",
+    "Switched": "전환됨",
+    "Compacted": "압축됨",
+    "Idle $1": "공백 $1"
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -3466,7 +3501,14 @@ const setupMessages = {
     "Loaded into pending changes": "Carregado nas alterações pendentes",
     "Copy handoff": "Copiar resumo de transição",
     "Copy a concise handoff summary for a new conversation": "Copiar um resumo conciso de transição para uma nova conversa",
-    "Handoff summary copied to clipboard": "Resumo de transição copiado para a área de transferência"
+    "Handoff summary copied to clipboard": "Resumo de transição copiado para a área de transferência",
+    "Quick presets": "Predefinições rápidas",
+    "Copy redacted summary": "Copiar resumo anonimizado",
+    "Redacted test summary copied": "Resumo de teste anonimizado copiado",
+    "Recent turns (cache & model)": "Turnos recentes (cache e modelo)",
+    "Switched": "Alterado",
+    "Compacted": "Compactado",
+    "Idle $1": "Pausa $1"
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -4044,7 +4086,14 @@ const setupMessages = {
     "Loaded into pending changes": "Загружено в ожидающие изменения",
     "Copy handoff": "Скопировать передачу",
     "Copy a concise handoff summary for a new conversation": "Скопировать краткую сводку для продолжения задачи в новом чате",
-    "Handoff summary copied to clipboard": "Сводка передачи скопирована в буфер обмена"
+    "Handoff summary copied to clipboard": "Сводка передачи скопирована в буфер обмена",
+    "Quick presets": "Быстрые пресеты",
+    "Copy redacted summary": "Копировать обезличенную сводку",
+    "Redacted test summary copied": "Обезличенная сводка теста скопирована",
+    "Recent turns (cache & model)": "Последние ходы (кеш и модель)",
+    "Switched": "Смена",
+    "Compacted": "Сжато",
+    "Idle $1": "Пауза $1"
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -4622,7 +4671,14 @@ const setupMessages = {
     "Loaded into pending changes": "Bekleyen değişikliklere yüklendi",
     "Copy handoff": "Devir özetini kopyala",
     "Copy a concise handoff summary for a new conversation": "Yeni bir sohbete yapıştırmak için kısa devir özetini kopyala",
-    "Handoff summary copied to clipboard": "Devir özeti panoya kopyalandı"
+    "Handoff summary copied to clipboard": "Devir özeti panoya kopyalandı",
+    "Quick presets": "Hızlı ön ayarlar",
+    "Copy redacted summary": "Gizlenmiş özeti kopyala",
+    "Redacted test summary copied": "Gizlenmiş test özeti kopyalandı",
+    "Recent turns (cache & model)": "Son turlar (önbellek ve model)",
+    "Switched": "Değişti",
+    "Compacted": "Sıkıştırıldı",
+    "Idle $1": "Boşta $1"
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -5200,7 +5256,14 @@ const setupMessages = {
     "Loaded into pending changes": "Đã tải vào thay đổi chờ áp dụng",
     "Copy handoff": "Sao chép bàn giao",
     "Copy a concise handoff summary for a new conversation": "Sao chép tóm tắt bàn giao gọn nhẹ để dán sang cuộc trò chuyện mới",
-    "Handoff summary copied to clipboard": "Đã sao chép tóm tắt bàn giao vào bảng nhớ tạm"
+    "Handoff summary copied to clipboard": "Đã sao chép tóm tắt bàn giao vào bảng nhớ tạm",
+    "Quick presets": "Mẫu thiết lập nhanh",
+    "Copy redacted summary": "Sao chép tóm tắt đã ẩn danh",
+    "Redacted test summary copied": "Đã sao chép tóm tắt kiểm tra đã ẩn danh",
+    "Recent turns (cache & model)": "Các lượt gần đây (bộ nhớ đệm & mô hình)",
+    "Switched": "Đổi",
+    "Compacted": "Đã nén",
+    "Idle $1": "Cách $1"
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -5778,7 +5841,14 @@ const setupMessages = {
     "Loaded into pending changes": "已載入待套用",
     "Copy handoff": "複製交接摘要",
     "Copy a concise handoff summary for a new conversation": "複製適合貼到新工作階段的精簡交接摘要",
-    "Handoff summary copied to clipboard": "已複製交接摘要至剪貼簿"
+    "Handoff summary copied to clipboard": "已複製交接摘要至剪貼簿",
+    "Quick presets": "常用預設",
+    "Copy redacted summary": "複製脫敏摘要",
+    "Redacted test summary copied": "已複製脫敏測試摘要",
+    "Recent turns (cache & model)": "近期輪次（快取與模型變化）",
+    "Switched": "切換",
+    "Compacted": "壓縮",
+    "Idle $1": "間隔 $1"
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -6356,7 +6426,14 @@ const setupMessages = {
     "Loaded into pending changes": "Caricato nelle modifiche in sospeso",
     "Copy handoff": "Copia passaggio",
     "Copy a concise handoff summary for a new conversation": "Copia un riepilogo sintetico di passaggio per una nuova conversazione",
-    "Handoff summary copied to clipboard": "Riepilogo di passaggio copiato negli appunti"
+    "Handoff summary copied to clipboard": "Riepilogo di passaggio copiato negli appunti",
+    "Quick presets": "Preset rapidi",
+    "Copy redacted summary": "Copia riepilogo anonimizzato",
+    "Redacted test summary copied": "Riepilogo test anonimizzato copiato",
+    "Recent turns (cache & model)": "Turni recenti (cache e modello)",
+    "Switched": "Cambiato",
+    "Compacted": "Compattato",
+    "Idle $1": "Pausa $1"
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -6934,7 +7011,14 @@ const setupMessages = {
     "Loaded into pending changes": "تم التحميل في التغييرات المعلّقة",
     "Copy handoff": "نسخ ملخص المتابعة",
     "Copy a concise handoff summary for a new conversation": "نسخ ملخص متابعة موجز للصقه في محادثة جديدة",
-    "Handoff summary copied to clipboard": "تم نسخ ملخص المتابعة إلى الحافظة"
+    "Handoff summary copied to clipboard": "تم نسخ ملخص المتابعة إلى الحافظة",
+    "Quick presets": "إعدادات جاهزة سريعة",
+    "Copy redacted summary": "نسخ الملخص المنقّح",
+    "Redacted test summary copied": "تم نسخ ملخص الاختبار المنقّح",
+    "Recent turns (cache & model)": "الجولات الأخيرة (التخزين المؤقت والنموذج)",
+    "Switched": "تم التبديل",
+    "Compacted": "مضغوط",
+    "Idle $1": "فجوة $1"
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -7512,7 +7596,14 @@ const setupMessages = {
     "Loaded into pending changes": "Dimuat ke perubahan tertunda",
     "Copy handoff": "Salin ringkasan estafet",
     "Copy a concise handoff summary for a new conversation": "Salin ringkasan estafet singkat untuk percakapan baru",
-    "Handoff summary copied to clipboard": "Ringkasan estafet disalin ke papan klip"
+    "Handoff summary copied to clipboard": "Ringkasan estafet disalin ke papan klip",
+    "Quick presets": "Preset cepat",
+    "Copy redacted summary": "Salin ringkasan tersamarkan",
+    "Redacted test summary copied": "Ringkasan uji tersamarkan disalin",
+    "Recent turns (cache & model)": "Giliran terbaru (cache & model)",
+    "Switched": "Berubah",
+    "Compacted": "Dipadatkan",
+    "Idle $1": "Jeda $1"
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -8090,7 +8181,14 @@ const setupMessages = {
     "Loaded into pending changes": "Wczytano do oczekujących zmian",
     "Copy handoff": "Kopiuj przekazanie",
     "Copy a concise handoff summary for a new conversation": "Skopiuj zwięzłe podsumowanie przekazania do nowej rozmowy",
-    "Handoff summary copied to clipboard": "Podsumowanie przekazania skopiowano do schowka"
+    "Handoff summary copied to clipboard": "Podsumowanie przekazania skopiowano do schowka",
+    "Quick presets": "Szybkie presety",
+    "Copy redacted summary": "Kopiuj zanonimizowane podsumowanie",
+    "Redacted test summary copied": "Skopiowano zanonimizowane podsumowanie testu",
+    "Recent turns (cache & model)": "Ostatnie tury (pamięć podręczna i model)",
+    "Switched": "Zmiana",
+    "Compacted": "Skompresowano",
+    "Idle $1": "Przerwa $1"
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -8668,7 +8766,14 @@ const setupMessages = {
     "Loaded into pending changes": "Načteno do čekajících změn",
     "Copy handoff": "Kopírovat předání",
     "Copy a concise handoff summary for a new conversation": "Zkopírovat stručné shrnutí předání pro novou konverzaci",
-    "Handoff summary copied to clipboard": "Shrnutí předání bylo zkopírováno do schránky"
+    "Handoff summary copied to clipboard": "Shrnutí předání bylo zkopírováno do schránky",
+    "Quick presets": "Rychlé předvolby",
+    "Copy redacted summary": "Kopírovat anonymizované shrnutí",
+    "Redacted test summary copied": "Anonymizované shrnutí testu zkopírováno",
+    "Recent turns (cache & model)": "Poslední kola (mezipaměť a model)",
+    "Switched": "Změněno",
+    "Compacted": "Komprimováno",
+    "Idle $1": "Pauza $1"
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -9246,7 +9351,14 @@ const setupMessages = {
     "Loaded into pending changes": "Betöltve a függőben lévő módosításokba",
     "Copy handoff": "Átadás másolása",
     "Copy a concise handoff summary for a new conversation": "Rövid átadási összefoglaló másolása új beszélgetéshez",
-    "Handoff summary copied to clipboard": "Átadási összefoglaló a vágólapra másolva"
+    "Handoff summary copied to clipboard": "Átadási összefoglaló a vágólapra másolva",
+    "Quick presets": "Gyors előbeállítások",
+    "Copy redacted summary": "Anonimizált összegzés másolása",
+    "Redacted test summary copied": "Anonimizált tesztösszegzés másolva",
+    "Recent turns (cache & model)": "Legutóbbi körök (gyorsítótár és modell)",
+    "Switched": "Váltva",
+    "Compacted": "Tömörítve",
+    "Idle $1": "Szünet $1"
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -9824,6 +9936,13 @@ const setupMessages = {
     "Loaded into pending changes": "Заредено в чакащите промени",
     "Copy handoff": "Копирай предаване",
     "Copy a concise handoff summary for a new conversation": "Копиране на кратко резюме за продължаване в нов разговор",
-    "Handoff summary copied to clipboard": "Резюмето за предаване е копирано в клипборда"
+    "Handoff summary copied to clipboard": "Резюмето за предаване е копирано в клипборда",
+    "Quick presets": "Бързи шаблони",
+    "Copy redacted summary": "Копирай анонимизирано резюме",
+    "Redacted test summary copied": "Анонимизираното резюме на теста е копирано",
+    "Recent turns (cache & model)": "Последни ходове (кеш и модел)",
+    "Switched": "Сменен",
+    "Compacted": "Компресирано",
+    "Idle $1": "Пауза $1"
   }
 };

@@ -240,3 +240,50 @@ func TestScannerPopulatesSubagentMetadata(t *testing.T) {
 		t.Fatalf("subagent metadata missing: %+v", byID["sub-1"])
 	}
 }
+
+func TestGetConversationTurns(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 15, 10, 0, 0, 0, time.Local)
+	db, err := sql.Open("sqlite", filepath.Join(convDir, "turn-test-1.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+		CREATE TABLE gen_metadata (idx INTEGER PRIMARY KEY, data BLOB);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Turn 1: cold input (0% cache hit), Gemini.
+	u1 := makeUsageProto(1437, 2000, 300, 0, 0, 0, 0, false)
+	// Turn 2: warm cache (80% cache hit), Gemini.
+	u2 := makeUsageProto(1437, 400, 200, 0, 1600, 0, 0, false)
+	// Turn 3: model switched to Claude with low cache (10%).
+	u3 := makeUsageProto(1438, 1800, 250, 0, 200, 0, 0, false)
+	for i, u := range [][]byte{u1, u2, u3} {
+		meta := append(encodeBytesField(1, makeTimestampProto(now.Add(time.Duration(i)*time.Minute))), encodeBytesField(9, u)...)
+		if _, err := db.Exec(`INSERT INTO steps VALUES (?, 15, ?)`, i+1, meta); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_ = db.Close()
+
+	svc := NewService(root, filepath.Join(t.TempDir(), "usage-cache.json"))
+	turns, err := svc.GetConversationTurns("turn-test-1", 10)
+	if err != nil {
+		t.Fatalf("GetConversationTurns: %v", err)
+	}
+	if len(turns) != 3 {
+		t.Fatalf("expected 3 turns, got %d: %+v", len(turns), turns)
+	}
+	if turns[0].CacheRate != 0 || turns[1].CacheRate < 0.79 || turns[1].CacheRate > 0.81 || turns[2].CacheRate < 0.09 || turns[2].CacheRate > 0.11 {
+		t.Fatalf("unexpected cache rates: %+v", turns)
+	}
+	if _, err := svc.GetConversationTurns("../escape", 10); err == nil {
+		t.Fatal("expected invalid id error for path traversal")
+	}
+}

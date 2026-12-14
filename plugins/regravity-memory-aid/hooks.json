@@ -1,0 +1,11 @@
+{
+  "regravity-compact-rehydrate": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/rehydrate.cjs",
+        "timeout": 10
+      }
+    ]
+  }
+}

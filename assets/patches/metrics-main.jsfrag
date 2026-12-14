@@ -549,6 +549,95 @@
     const autoQuotaFreshMs = 12000;
     let pendingQuota;
     let lastQuotaFresh = { origin: '', token: '', at: 0 };
+
+    // Conservative local quota pacing tracker (keyed per account + bucket + reset cycle).
+    // Returns estimated ms until depletion ONLY when sustained burn is observed and
+    // current pace would exhaust the bucket before its scheduled reset.
+    const quotaPaceSamples = new Map();
+    const paceMinGapMs = 15_000;
+    const paceMinSpanMs = 120_000;
+    const paceMinDrop = 0.02;
+    const paceMaxIdleMs = 30 * 60_000;
+    const paceMaxSamples = 16;
+
+    function updateBucketPace(accountKey, bucket, now) {
+        if (!Number.isFinite(bucket?.fraction) || bucket.fraction <= 0 || bucket.fraction >= 1) {
+            return null;
+        }
+        const bucketId = String(bucket.id || bucket.window || bucket.name || '').trim().toLowerCase();
+        if (!bucketId) return null;
+        const resetKey = typeof bucket.reset === 'string' ? bucket.reset : '';
+        const key = `${accountKey}|${bucketId}`;
+        const maxAgeMs = /(?:weekly|7d)/i.test(bucketId + '|' + (bucket.window || ''))
+            ? 24 * 3600_000
+            : 2 * 3600_000;
+
+        let series = quotaPaceSamples.get(key);
+        if (!series || (resetKey && series.reset && series.reset !== resetKey)) {
+            series = { reset: resetKey, points: [] };
+            quotaPaceSamples.set(key, series);
+        }
+        if (resetKey && !series.reset) series.reset = resetKey;
+
+        const pts = series.points;
+        const prev = pts.length ? pts[pts.length - 1] : null;
+        // Quota increased (refill/reset) -> discard prior cycle samples.
+        if (prev && bucket.fraction > prev.f + 0.01) {
+            pts.length = 0;
+        }
+        const latest = pts.length ? pts[pts.length - 1] : null;
+        if (!latest || now - latest.t >= paceMinGapMs || Math.abs(bucket.fraction - latest.f) >= 0.002) {
+            pts.push({ t: now, f: bucket.fraction });
+        } else {
+            latest.t = now;
+            latest.f = bucket.fraction;
+        }
+        const cutoff = now - maxAgeMs;
+        while (pts.length > paceMaxSamples || (pts.length > 1 && pts[0].t < cutoff)) {
+            pts.shift();
+        }
+        if (pts.length < 3) return null;
+
+        const first = pts[0];
+        const last = pts[pts.length - 1];
+        const totalSpan = last.t - first.t;
+        const totalDrop = first.f - last.f;
+        if (totalSpan < paceMinSpanMs || totalDrop < paceMinDrop) return null;
+
+        const dropRates = [];
+        let lastDropAt = 0;
+        for (let i = 1; i < pts.length; i++) {
+            const dt = pts[i].t - pts[i - 1].t;
+            const df = pts[i - 1].f - pts[i].f;
+            if (dt >= paceMinGapMs && df > 0.0005) {
+                dropRates.push(df / dt);
+                lastDropAt = pts[i].t;
+            }
+        }
+        if (!dropRates.length || (now - lastDropAt) > paceMaxIdleMs) return null;
+
+        const overallRate = totalDrop / totalSpan;
+        dropRates.sort((a, b) => a - b);
+        const mid = Math.floor(dropRates.length / 2);
+        const medianRate = dropRates.length % 2 === 1
+            ? dropRates[mid]
+            : (dropRates[mid - 1] + dropRates[mid]) / 2;
+        const paceRate = dropRates.length >= 2
+            ? Math.max(overallRate * 0.5, Math.min(medianRate, overallRate * 1.5))
+            : overallRate;
+        if (!Number.isFinite(paceRate) || paceRate <= 0) return null;
+
+        const etaMs = Math.round(last.f / paceRate);
+        if (!Number.isFinite(etaMs) || etaMs <= 0) return null;
+        if (resetKey) {
+            const resetMs = Date.parse(resetKey);
+            if (Number.isFinite(resetMs) && resetMs > now && etaMs >= (resetMs - now)) {
+                // On pace to last until reset — no depletion warning needed.
+                return null;
+            }
+        }
+        return etaMs;
+    }
     ipcMain.handle('regravity:model-quota', async (event, force = false) => {
         if (!isLocalHubTopFrame(event)) return null;
         const conn = resolveLsConnection(event);
@@ -587,6 +676,8 @@
         const summary = summaryPayload?.response;
         if (!summary || (summary.groups != null && !Array.isArray(summary.groups))) return null;
         const rawGroups = summary.groups ?? [];
+        const accountKey = String(statusPayload?.userStatus?.email || conn.token || conn.origin || 'default');
+        const sampleNow = Date.now();
         const groups = [];
         for (const group of rawGroups) {
             const rawBuckets = Array.isArray(group?.buckets) ? group.buckets : [];
@@ -596,15 +687,20 @@
             groups.push({
                 name: group?.displayName || '',
                 modelIds: extractGroupModels(group),
-                buckets: activeBuckets.map((bucket) => ({
-                    id: bucket?.bucketId || '',
-                    name: bucket?.displayName || bucket?.window || '',
-                    window: bucket?.window || '',
-                    fraction: !bucket?.disabled && Number.isFinite(bucket?.remainingFraction)
-                        && bucket.remainingFraction >= 0 && bucket.remainingFraction <= 1
-                        ? bucket.remainingFraction : null,
-                    reset: !bucket?.disabled && typeof bucket?.resetTime === 'string' ? bucket.resetTime : null,
-                })),
+                buckets: activeBuckets.map((bucket) => {
+                    const normalized = {
+                        id: bucket?.bucketId || '',
+                        name: bucket?.displayName || bucket?.window || '',
+                        window: bucket?.window || '',
+                        fraction: !bucket?.disabled && Number.isFinite(bucket?.remainingFraction)
+                            && bucket.remainingFraction >= 0 && bucket.remainingFraction <= 1
+                            ? bucket.remainingFraction : null,
+                        reset: !bucket?.disabled && typeof bucket?.resetTime === 'string' ? bucket.resetTime : null,
+                    };
+                    const etaMs = updateBucketPace(accountKey, normalized, sampleNow);
+                    if (etaMs !== null) normalized.etaMs = etaMs;
+                    return normalized;
+                }),
             });
         }
         return {

@@ -224,6 +224,18 @@ func (a *App) GetUsageDashboard(rangeKey string, forceRefresh bool) (*tokenusage
 	return a.usageSvc.Query(rangeKey, forceRefresh)
 }
 
+// GetUsageConversationTurns returns recent per-turn token and cache-rate
+// statistics for one conversation so users can inspect cache drops or model switches.
+func (a *App) GetUsageConversationTurns(sessionID string) ([]tokenusage.TurnUsage, error) {
+	a.usageOnce.Do(func() {
+		a.usageSvc, a.usageErr = tokenusage.NewDefaultService()
+	})
+	if a.usageErr != nil {
+		return nil, a.usageErr
+	}
+	return a.usageSvc.GetConversationTurns(sessionID, 12)
+}
+
 func formatAppError(err error) any {
 	if err == core.ErrAntigravityNotFound {
 		return "antigravity_not_found"

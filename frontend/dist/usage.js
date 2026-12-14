@@ -18,7 +18,22 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
   let convSort = 'recent';
   let convShowSubagents = false;
   const expandedConvs = new Set();
+  const turnCache = new Map();
   const maskedWorkspaceIndex = new Map();
+
+  function loadConversationTurns(convId) {
+    if (!convId || turnCache.has(convId)) return;
+    const app = backend();
+    if (!app?.GetUsageConversationTurns) return;
+    turnCache.set(convId, { loading: true, items: null });
+    app.GetUsageConversationTurns(convId).then(items => {
+      turnCache.set(convId, { loading: false, items: Array.isArray(items) ? items : [] });
+      if (expandedConvs.has(convId)) renderConversations();
+    }).catch(() => {
+      turnCache.set(convId, { loading: false, items: [] });
+      if (expandedConvs.has(convId)) renderConversations();
+    });
+  }
 
   function maskedWorkspace(ws) {
     if (!ws || !privacy?.checked) return ws;
@@ -612,7 +627,10 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       btn.append(left, right);
       btn.onclick = () => {
         if (expandedConvs.has(conv.id)) expandedConvs.delete(conv.id);
-        else expandedConvs.add(conv.id);
+        else {
+          expandedConvs.add(conv.id);
+          loadConversationTurns(conv.id);
+        }
         renderConversations();
       };
       li.append(btn);
@@ -635,6 +653,87 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             label('缓存', 'Cache') + ' ' + formatCompact(m.cache);
           row.append(name, stats);
           detail.append(row);
+        }
+        const turnState = conv.id ? turnCache.get(conv.id) : null;
+        if (turnState?.items?.length) {
+          const turnsBox = document.createElement('div');
+          turnsBox.className = 'usage-turns-box';
+          const turnsHead = document.createElement('div');
+          turnsHead.className = 'usage-turns-head';
+          turnsHead.textContent = label('近期轮次（缓存与模型变化）', 'Recent turns (cache & model)');
+          turnsBox.append(turnsHead);
+          const turnsList = document.createElement('div');
+          turnsList.className = 'usage-turns-list';
+          let prevModel = '';
+          let prevCacheRate = -1;
+          let prevTotalIn = 0;
+          let prevTsMs = 0;
+          const formatIdleGap = ms => {
+            const mins = Math.floor(ms / 60000);
+            if (mins < 60) return mins + 'm';
+            const hrs = Math.floor(mins / 60);
+            const rem = mins % 60;
+            return rem ? (hrs + 'h ' + rem + 'm') : (hrs + 'h');
+          };
+          const appendTag = (parent, cls, text) => {
+            const badge = document.createElement('span');
+            badge.className = cls;
+            badge.textContent = text;
+            parent.append(' ', badge);
+          };
+          for (const turn of turnState.items) {
+            const tr = document.createElement('div');
+            tr.className = 'usage-turn-row';
+            const totalIn = (turn.input || 0) + (turn.cacheRead || 0) + (turn.cacheWrite || 0);
+            const totalOut = (turn.output || 0) + (turn.thinking || 0);
+            const switched = Boolean(prevModel && turn.model !== prevModel);
+            const compacted = prevTotalIn >= 30000 && totalIn > 0 && totalIn <= prevTotalIn * 0.65;
+            const isDrop = prevCacheRate >= 0.6 && turn.cacheRate >= 0 && turn.cacheRate < 0.3;
+            const idleGapMs = (prevTsMs > 0 && turn.timestampMs > prevTsMs) ? (turn.timestampMs - prevTsMs) : 0;
+            const isIdleDrop = isDrop && !switched && !compacted && idleGapMs >= 5 * 60 * 1000;
+
+            const idxEl = document.createElement('span');
+            idxEl.className = 'usage-turn-idx';
+            idxEl.textContent = '#' + turn.index;
+            const modelEl = document.createElement('span');
+            modelEl.className = 'usage-turn-model';
+            modelEl.textContent = turn.model;
+            if (switched) appendTag(modelEl, 'usage-turn-switch', label('切换', 'Switched'));
+            if (compacted) appendTag(modelEl, 'usage-turn-tag is-compact', label('压缩', 'Compacted'));
+            else if (isIdleDrop) appendTag(modelEl, 'usage-turn-tag is-idle', label('间隔 $1', 'Idle $1').replace('$1', formatIdleGap(idleGapMs)));
+
+            const inEl = document.createElement('span');
+            inEl.className = 'usage-turn-metric';
+            inEl.textContent = label('输入', 'In') + ' ' + formatCompact(totalIn);
+            if (prevTotalIn > 0 && totalIn - prevTotalIn >= 25000) {
+              const deltaEl = document.createElement('span');
+              deltaEl.className = 'usage-turn-delta';
+              deltaEl.textContent = '+' + formatCompact(totalIn - prevTotalIn);
+              inEl.append(' ', deltaEl);
+            }
+            const cacheEl = document.createElement('span');
+            cacheEl.className = 'usage-turn-metric' + (isDrop ? ' is-cache-drop' : '');
+            cacheEl.textContent = label('缓存', 'Cache') + ' ' + (turn.cacheRate >= 0 ? Math.round(turn.cacheRate * 100) + '%' : '—');
+            const outEl = document.createElement('span');
+            outEl.className = 'usage-turn-metric';
+            outEl.textContent = label('输出', 'Out') + ' ' + formatCompact(totalOut);
+            const tipParts = [];
+            if (turn.timestampMs) tipParts.push(formatTimestamp(turn.timestampMs));
+            tipParts.push(
+              label('输入', 'In') + ' ' + formatExact(totalIn) + ' · ' +
+              label('缓存', 'Cache') + ' ' + formatExact(turn.cacheRead || 0) + ' · ' +
+              label('输出', 'Out') + ' ' + formatExact(totalOut)
+            );
+            tr.title = tipParts.join(' — ');
+            tr.append(idxEl, modelEl, inEl, cacheEl, outEl);
+            turnsList.append(tr);
+            prevModel = turn.model;
+            if (turn.cacheRate >= 0) prevCacheRate = turn.cacheRate;
+            if (totalIn > 0) prevTotalIn = totalIn;
+            if (turn.timestampMs > 0) prevTsMs = turn.timestampMs;
+          }
+          turnsBox.append(turnsList);
+          detail.append(turnsBox);
         }
         if (onOpenSession && conv.id) {
           const actions = document.createElement('div');
@@ -704,6 +803,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       }
       return;
     }
+    if (forceRefresh) turnCache.clear();
     const seq = ++reqSeq;
     loading = true;
     if (refreshBtn) refreshBtn.disabled = true;

@@ -728,3 +728,122 @@ if (enabled) /[/]/.test(value);const nested={description: ` + "`" + `Matched ${/
 		t.Fatal("URL string should have been filtered out")
 	}
 }
+
+func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
+	pluginDir := filepath.Join("..", "..", "plugins", "regravity-memory-aid")
+
+	// 1. Validate plugin.json only declares supported Antigravity 2.39+ manifest keys.
+	manifestBytes, err := os.ReadFile(filepath.Join(pluginDir, "plugin.json"))
+	if err != nil {
+		t.Fatalf("read plugin.json: %v", err)
+	}
+	var manifest map[string]any
+	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
+		t.Fatalf("parse plugin.json: %v", err)
+	}
+	allowedKeys := map[string]bool{
+		"name": true, "displayName": true, "version": true, "description": true,
+		"author": true, "homepage": true, "repository": true, "logo": true,
+		"suggestedPrompts": true, "disabled": true,
+	}
+	for k := range manifest {
+		if !allowedKeys[k] {
+			t.Fatalf("unsupported top-level plugin.json field %q", k)
+		}
+	}
+	if manifest["name"] != "regravity-memory-aid" {
+		t.Fatalf("unexpected plugin name: %v", manifest["name"])
+	}
+	if logo, ok := manifest["logo"].(string); !ok || logo == "" {
+		t.Fatalf("expected relative logo path in plugin.json")
+	} else if _, err := os.Stat(filepath.Join(pluginDir, filepath.FromSlash(logo))); err != nil {
+		t.Fatalf("plugin logo missing at %s: %v", logo, err)
+	}
+
+	// 2. Validate root hooks.json uses the flat PreInvocation handler format.
+	hooksBytes, err := os.ReadFile(filepath.Join(pluginDir, "hooks.json"))
+	if err != nil {
+		t.Fatalf("read hooks.json: %v", err)
+	}
+	var hooksMap map[string]struct {
+		PreInvocation []struct {
+			Type    string `json:"type"`
+			Command string `json:"command"`
+			Timeout int    `json:"timeout"`
+		} `json:"PreInvocation"`
+	}
+	if err := json.Unmarshal(hooksBytes, &hooksMap); err != nil {
+		t.Fatalf("parse hooks.json: %v", err)
+	}
+	entry, ok := hooksMap[RehydrateHookName]
+	if !ok || len(entry.PreInvocation) != 1 || entry.PreInvocation[0].Type != "command" {
+		t.Fatalf("unexpected plugin hooks.json entry: %+v", hooksMap)
+	}
+	if entry.PreInvocation[0].Command != "node ./scripts/rehydrate.cjs" {
+		t.Fatalf("unexpected portable hook command: %q", entry.PreInvocation[0].Command)
+	}
+
+	// 3. Keep the standalone plugin script byte-identical to the embedded hook script.
+	pluginScript, err := os.ReadFile(filepath.Join(pluginDir, "scripts", "rehydrate.cjs"))
+	if err != nil {
+		t.Fatalf("read plugin script: %v", err)
+	}
+	if !bytes.Equal(pluginScript, rehydrateNodeScript) {
+		t.Fatal("plugins/regravity-memory-aid/scripts/rehydrate.cjs drifted from internal/core/rehydrate_hook.cjs")
+	}
+
+	// 4. Verify running from pluginDir works and deduplicates with an existing global hook.
+	nodeBin, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not installed")
+	}
+	convDir := t.TempDir()
+	trPath := filepath.Join(convDir, "transcript.jsonl")
+	trData := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>发布 A</USER_REQUEST>"}`,
+		`{"step_index":1,"type":"USER_INPUT","content":"<USER_REQUEST>改做 B，不要发布 A</USER_REQUEST>"}`,
+		`{"step_index":2,"type":"CHECKPOINT","created_at":"2026-12-15T03:00:00Z"}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(trPath, []byte(trData), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	runFromPlugin := func() map[string]any {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, nodeBin, "./scripts/rehydrate.cjs")
+		cmd.Dir = pluginDir
+		hideWindow(cmd)
+		payload, _ := json.Marshal(map[string]any{"transcriptPath": trPath})
+		cmd.Stdin = bytes.NewReader(payload)
+		out, runErr := cmd.CombinedOutput()
+		if runErr != nil {
+			t.Fatalf("plugin hook execution failed: %v\n%s", runErr, out)
+		}
+		var res map[string]any
+		if err := json.Unmarshal(bytes.TrimSpace(out), &res); err != nil {
+			t.Fatalf("invalid plugin hook JSON: %v\n%s", err, out)
+		}
+		return res
+	}
+
+	first := runFromPlugin()
+	steps, ok := first["injectSteps"].([]any)
+	if !ok || len(steps) != 1 {
+		t.Fatalf("expected 1 injected step from plugin hook, got %v", first)
+	}
+	msg := steps[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+	if !strings.Contains(msg, "改做 B，不要发布 A") {
+		t.Fatalf("plugin hook recap missing mid-turn correction: %s", msg)
+	}
+
+	// Running the global hook (or a second call) against the same transcript must deduplicate to {}.
+	globalScript := filepath.Join(t.TempDir(), "regravity_compact_rehydrate.cjs")
+	if err := os.WriteFile(globalScript, rehydrateNodeScript, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	second := runHookCommand(t, "node", globalScript, map[string]any{"transcriptPath": trPath})
+	if len(second) != 0 {
+		t.Fatalf("expected global hook to deduplicate against plugin state, got %v", second)
+	}
+}

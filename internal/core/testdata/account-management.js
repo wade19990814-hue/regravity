@@ -376,7 +376,15 @@ verify(async () => {
   check('test selected reports per-model results below the form',
     el('serviceCatalogues').querySelector('.service-test-results').textContent.includes('聊天通过 · 工具调用失败') &&
     el('serviceCatalogues').querySelector('.service-test-detail').textContent.includes('模型未调用测试工具'), true);
-  await click(el('serviceCatalogues').querySelector('.service-test-head button'));
+  let copiedTestSummary = '';
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copiedTestSummary = text; } } });
+  await click(el('serviceCatalogues').querySelector('.service-test-copy'));
+  delete navigator.clipboard;
+  check('copy redacted summary includes protocol and failure stage without exposing URL',
+    copiedTestSummary.includes('Protocol: Chat Completions') &&
+    copiedTestSummary.includes('chat_ok_tool_failed') &&
+    !copiedTestSummary.includes('127.0.0.1'), true);
+  await click(el('serviceCatalogues').querySelector('.service-test-clear'));
   check('clearing test results removes the summary panel', el('serviceCatalogues').querySelector('.service-test-results'), null);
   state.canCancelServiceTest = true;
   await click('modelRefresh');
@@ -468,9 +476,16 @@ verify(async () => {
   check('retry clears the running custom executor and its model',
     !state.runningCustomExecutor && !state.runningModels.includes('custom:custom-id') && hidden('modelApply'),true);
   await click('addService');
+  check('quick presets are visible when adding a custom service', !hidden('servicePresets'), true);
+  await click(el('servicePresetChips').querySelector('[data-preset="deepseek"]'));
+  check('clicking DeepSeek preset fills name, base URL and protocol',
+    el('serviceName').value === 'DeepSeek' && el('serviceUrl').value === 'https://api.deepseek.com/v1' && el('serviceProtocol').value === 'chat', true);
   el('serviceName').value = 'Local'; el('serviceUrl').value = 'http://127.0.0.1:3425/v1';
   await click(el('serviceForm').querySelector('[type="submit"]'));
   check('recreating the same service leaves it off without a restart or a pending change',!localSwitch().checked && hidden('modelApply') && actions.at(-1) === 'service-save',true);
+  await click(el('serviceCatalogues').querySelector('button'));
+  check('quick presets stay hidden while editing an existing service', hidden('servicePresets'), true);
+  await click('serviceCancel');
   installation.CurrentLanguage = 'en';
   language.value = 'ja';
   language.dispatchEvent(new Event('change'));

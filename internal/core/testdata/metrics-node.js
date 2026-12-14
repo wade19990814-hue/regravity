@@ -178,6 +178,43 @@ async function test() {
         replyStatus({ ok: false });
         assert.deepEqual(await empty, { groups: [], models: [] });
 
+        // 1b. Conservative quota pacing estimator (sustained burn before reset vs reset/safe pace).
+        const realNow = Date.now;
+        try {
+            let fakeNow = Date.parse('2026-12-15T10:00:00Z');
+            Date.now = () => fakeNow;
+            const paceSample = async (fraction, resetIso) => {
+                const p = quota(hub, true);
+                replySummary({
+                    ok: true,
+                    json: async () => ({
+                        response: {
+                            groups: [{
+                                displayName: 'Gemini',
+                                buckets: [{ bucketId: 'gemini:5h', window: '5h', remainingFraction: fraction, resetTime: resetIso }],
+                            }],
+                        },
+                    }),
+                });
+                replyStatus({ ok: true, json: async () => ({ userStatus: { email: 'pace@example.com' } }) });
+                return (await p).groups[0].buckets[0];
+            };
+            const resetIso = '2026-12-15T15:00:00Z';
+            // 1st and 2nd samples (<3 samples) must not guess ETA.
+            assert.equal((await paceSample(0.80, resetIso)).etaMs, undefined);
+            fakeNow += 60_000;
+            assert.equal((await paceSample(0.75, resetIso)).etaMs, undefined);
+            // 3rd sample spanning 2m with 10% drop -> 5%/min -> 0.70 / 0.05 = 14m (well before 5h reset).
+            fakeNow += 60_000;
+            const burning = await paceSample(0.70, resetIso);
+            assert.ok(burning.etaMs >= 13 * 60_000 && burning.etaMs <= 15 * 60_000, 'expected ~14m ETA, got ' + burning.etaMs);
+            // If quota jumps back up (refill/reset), earlier samples are cleared.
+            fakeNow += 60_000;
+            assert.equal((await paceSample(0.95, resetIso)).etaMs, undefined);
+        } finally {
+            Date.now = realNow;
+        }
+
         // 2. Read-only SQLite fallback path (when no LS session is attached).
         assert.deepEqual(await handle(event, id), {
             used: 1600, limit: 10000, speed: 192, streamingSpeed: 240, overallSpeed: 192, cacheRate: 0.5, firstToken: 1.25,

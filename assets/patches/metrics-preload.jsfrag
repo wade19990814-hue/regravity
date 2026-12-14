@@ -188,26 +188,33 @@
             : labels.resets + ' · ' + exact;
     }
 
+    function formatCompactDuration(deltaMs) {
+        if (!Number.isFinite(deltaMs) || deltaMs <= 0) return '';
+        const totalMin = Math.ceil(deltaMs / 60000);
+        if (totalMin < 1) return '<' + unitMinute.format(1);
+        const days = Math.floor(totalMin / 1440);
+        const hrs = Math.floor((totalMin % 1440) / 60);
+        const mins = totalMin % 60;
+        const sep = labels.language === 'zh-CN' || labels.language === 'zh-Hant' ? '' : ' ';
+        if (days > 0) return hrs > 0 ? unitDay.format(days) + sep + unitHour.format(hrs) : unitDay.format(days);
+        if (hrs > 0) return mins > 0 ? unitHour.format(hrs) + sep + unitMinute.format(mins) : unitHour.format(hrs);
+        return unitMinute.format(mins);
+    }
+
     function formatResetDuration(iso) {
         if (typeof iso !== 'string' || !iso) return '';
         const targetMs = Date.parse(iso);
         if (!Number.isFinite(targetMs)) return '';
-        const deltaMs = targetMs - Date.now();
-        if (deltaMs <= 0) return '';
-        const totalMin = Math.ceil(deltaMs / 60000);
-        let time;
-        if (totalMin < 1) {
-            time = '<' + unitMinute.format(1);
-        } else {
-            const days = Math.floor(totalMin / 1440);
-            const hrs = Math.floor((totalMin % 1440) / 60);
-            const mins = totalMin % 60;
-            const sep = labels.language === 'zh-CN' ? '' : ' ';
-            if (days > 0) time = hrs > 0 ? unitDay.format(days) + sep + unitHour.format(hrs) : unitDay.format(days);
-            else if (hrs > 0) time = mins > 0 ? unitHour.format(hrs) + sep + unitMinute.format(mins) : unitHour.format(hrs);
-            else time = unitMinute.format(mins);
-        }
+        const time = formatCompactDuration(targetMs - Date.now());
+        if (!time) return '';
         return labels.resetsIn ? labels.resetsIn.replace('{time}', time) : time;
+    }
+
+    function formatDepleteEta(etaMs) {
+        if (!Number.isFinite(etaMs) || etaMs <= 0) return '';
+        const time = formatCompactDuration(etaMs);
+        if (!time) return '';
+        return labels.etaDeplete ? labels.etaDeplete.replace('{time}', time) : ('~' + time);
     }
 
     function expandAliases(label, models) {
@@ -447,6 +454,7 @@
             '.ai18n-quota-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-variant-numeric: tabular-nums; }',
             '.ai18n-quota-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ai18n-muted); }',
             '.ai18n-quota-reset { color: inherit; }',
+            '.ai18n-quota-eta { color: light-dark(#b45309, #fbbf24); }',
             '.ai18n-quota-reading { display: inline-flex; align-items: center; gap: 6px; flex: none; }',
             '.ai18n-quota bdi { font-weight: 400; }',
             '.ai18n-quota-ring { display: block; flex: none; inline-size: 14px; block-size: 14px; border-radius: 50%;',
@@ -512,6 +520,12 @@
                         const resetEl = el('span', 'ai18n-quota-reset', resetText);
                         if (tooltip) resetEl.title = tooltip;
                         labelEl.append(' · ', resetEl);
+                    }
+                }
+                if (Number.isFinite(bucket.etaMs) && bucket.etaMs > 0) {
+                    const etaText = formatDepleteEta(bucket.etaMs);
+                    if (etaText) {
+                        labelEl.append(' · ', el('span', 'ai18n-quota-eta', etaText));
                     }
                 }
                 const balance = el('bdi');

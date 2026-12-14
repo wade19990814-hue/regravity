@@ -19,7 +19,8 @@
     "pillCompact": "Ring only",
     "ctxSystem": "System & tools",
     "ctxChat": "Chat",
-    "ctxFree": "Free"
+    "ctxFree": "Free",
+    "etaDeplete": "~{time} left"
   },
   "zh-CN": {
     "quota": "模型剩余额度",
@@ -41,7 +42,8 @@
     "pillCompact": "极简圆环",
     "ctxSystem": "说明与工具",
     "ctxChat": "对话",
-    "ctxFree": "剩余"
+    "ctxFree": "剩余",
+    "etaDeplete": "约{time}耗尽"
   },
   "zh-Hant": {
     "quota": "模型剩餘額度",
@@ -63,7 +65,8 @@
     "pillCompact": "極簡圓環",
     "ctxSystem": "說明與工具",
     "ctxChat": "對話",
-    "ctxFree": "剩餘"
+    "ctxFree": "剩餘",
+    "etaDeplete": "約{time}耗盡"
   },
   "ja": {
     "quota": "モデルの残り利用枠",
@@ -85,7 +88,8 @@
     "pillCompact": "リングのみ",
     "ctxSystem": "指示とツール",
     "ctxChat": "会話",
-    "ctxFree": "空き"
+    "ctxFree": "空き",
+    "etaDeplete": "約{time}で枯渇"
   },
   "ko": {
     "quota": "모델별 남은 한도",
@@ -107,7 +111,8 @@
     "pillCompact": "링만 표시",
     "ctxSystem": "지침 및 도구",
     "ctxChat": "대화",
-    "ctxFree": "여유"
+    "ctxFree": "여유",
+    "etaDeplete": "약 {time} 남음"
   },
   "de": {
     "quota": "Verbleibendes Modellkontingent",
@@ -129,7 +134,8 @@
     "pillCompact": "Nur Ring",
     "ctxSystem": "System & Tools",
     "ctxChat": "Chat",
-    "ctxFree": "Frei"
+    "ctxFree": "Frei",
+    "etaDeplete": "ca. {time} übrig"
   },
   "es": {
     "quota": "Cuota restante por modelo",
@@ -151,7 +157,8 @@
     "pillCompact": "Solo anillo",
     "ctxSystem": "Sistema y herr.",
     "ctxChat": "Chat",
-    "ctxFree": "Libre"
+    "ctxFree": "Libre",
+    "etaDeplete": "~{time} restantes"
   },
   "fr": {
     "quota": "Quota restant par modèle",
@@ -173,7 +180,8 @@
     "pillCompact": "Anneau seul",
     "ctxSystem": "Système & outils",
     "ctxChat": "Chat",
-    "ctxFree": "Libre"
+    "ctxFree": "Libre",
+    "etaDeplete": "~{time} restantes"
   },
   "pt-BR": {
     "quota": "Cota restante por modelo",
@@ -195,7 +203,8 @@
     "pillCompact": "Só anel",
     "ctxSystem": "Sistema e ferr.",
     "ctxChat": "Chat",
-    "ctxFree": "Livre"
+    "ctxFree": "Livre",
+    "etaDeplete": "~{time} restantes"
   },
   "ru": {
     "quota": "Остаток квоты по моделям",
@@ -217,7 +226,8 @@
     "pillCompact": "Только кольцо",
     "ctxSystem": "Система и инстр.",
     "ctxChat": "Чат",
-    "ctxFree": "Свободно"
+    "ctxFree": "Свободно",
+    "etaDeplete": "~{time} до исчерп."
   },
   "tr": {
     "quota": "Kalan model kotası",
@@ -239,7 +249,8 @@
     "pillCompact": "Yalnızca halka",
     "ctxSystem": "Sistem ve araçlar",
     "ctxChat": "Sohbet",
-    "ctxFree": "Boş"
+    "ctxFree": "Boş",
+    "etaDeplete": "~{time} kaldı"
   },
   "vi": {
     "quota": "Hạn mức mô hình còn lại",
@@ -261,7 +272,8 @@
     "pillCompact": "Chỉ vòng tròn",
     "ctxSystem": "Hệ thống & công cụ",
     "ctxChat": "Trò chuyện",
-    "ctxFree": "Còn lại"
+    "ctxFree": "Còn lại",
+    "etaDeplete": "còn ~{time}"
   },
   "it": {
     "quota": "Quota residua del modello",
@@ -283,7 +295,8 @@
     "pillCompact": "Solo anello",
     "ctxSystem": "Sistema e strum.",
     "ctxChat": "Chat",
-    "ctxFree": "Libero"
+    "ctxFree": "Libero",
+    "etaDeplete": "~{time} rimasti"
   },
   "ar": {
     "quota": "حصة النموذج المتبقية",
@@ -305,7 +318,8 @@
     "pillCompact": "الحلقة فقط",
     "ctxSystem": "النظام والأدوات",
     "ctxChat": "المحادثة",
-    "ctxFree": "المتبقي"
+    "ctxFree": "المتبقي",
+    "etaDeplete": "متبقي ~{time}"
   },
   "id": {
     "quota": "Sisa kuota model",
@@ -327,7 +341,8 @@
     "pillCompact": "Cincin saja",
     "ctxSystem": "Sistem & alat",
     "ctxChat": "Obrolan",
-    "ctxFree": "Tersisa"
+    "ctxFree": "Tersisa",
+    "etaDeplete": "tersisa ~{time}"
   },
   "pl": {
     "quota": "Pozostały limit modelu",
@@ -349,7 +364,8 @@
     "pillCompact": "Tylko pierścień",
     "ctxSystem": "System i narzędzia",
     "ctxChat": "Czat",
-    "ctxFree": "Wolne"
+    "ctxFree": "Wolne",
+    "etaDeplete": "zostało ~{time}"
   },
   "cs": {
     "quota": "Zbývající kvóta modelu",
@@ -371,7 +387,8 @@
     "pillCompact": "Jen kroužek",
     "ctxSystem": "Systém a nástroje",
     "ctxChat": "Chat",
-    "ctxFree": "Volné"
+    "ctxFree": "Volné",
+    "etaDeplete": "zbývá ~{time}"
   },
   "hu": {
     "quota": "Fennmaradó modellkeret",
@@ -393,7 +410,8 @@
     "pillCompact": "Csak gyűrű",
     "ctxSystem": "Rendszer és eszk.",
     "ctxChat": "Csevegés",
-    "ctxFree": "Szabad"
+    "ctxFree": "Szabad",
+    "etaDeplete": "~{time} maradt"
   },
   "bg": {
     "quota": "Оставаща квота на модела",
@@ -415,6 +433,7 @@
     "pillCompact": "Само пръстен",
     "ctxSystem": "Система и инстр.",
     "ctxChat": "Чат",
-    "ctxFree": "Свободни"
+    "ctxFree": "Свободни",
+    "etaDeplete": "остават ~{time}"
   }
 }

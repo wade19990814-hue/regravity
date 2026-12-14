@@ -856,6 +856,10 @@
   <dialog class="modal-box" id="serviceDialog" aria-labelledby="serviceTitle">
     <form id="serviceForm">
       <h3 id="serviceTitle"></h3>
+      <div class="service-presets hidden" id="servicePresets">
+        <span class="service-presets-label" data-en="Quick presets">常用预设</span>
+        <div class="service-preset-chips" id="servicePresetChips" role="group"></div>
+      </div>
       <label class="alias-field"><span data-en="Service name">服务名称</span><input id="serviceName" required maxlength="80"></label>
       <label class="alias-field"><span data-en="API base URL">API 地址</span><input id="serviceUrl" required type="url" placeholder="https://api.example.com/v1"></label>
       <label class="alias-field"><span data-en="Protocol">协议</span><select id="serviceProtocol"><option value="chat">Chat Completions</option><option value="responses">Responses</option></select></label>

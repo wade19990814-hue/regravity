@@ -447,7 +447,7 @@
   const accountsPanel = createAccountsPanel({
     backend, status: () => currentStatus, refresh: refreshStatus,
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
-    errorText, showOperationError,
+    errorText, showOperationError, copyText,
     onToggle(open) {
       if (!open && (activeView === 'models' || activeView === 'google')) applyNavState('general');
     }

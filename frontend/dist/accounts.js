@@ -1,6 +1,6 @@
 'use strict';
 
-function createAccountsPanel({backend, status, refresh, label, errorText, showOperationError, onToggle}) {
+function createAccountsPanel({backend, status, refresh, label, errorText, showOperationError, copyText, onToggle}) {
   const el = id => document.getElementById(id);
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
@@ -576,14 +576,69 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const title = runState.cancelled ? label('测试已取消','Test canceled') : label('测试完成','Test complete');
     return parts.length ? title + ' · ' + parts.join(' · ') : title;
   }
+  const SERVICE_PRESETS = [
+    { id: 'openrouter', label: 'OpenRouter', name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', protocol: 'chat', local: false },
+    { id: 'deepseek', label: 'DeepSeek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', protocol: 'chat', local: false },
+    { id: 'siliconflow', label: 'SiliconFlow', name: 'SiliconFlow', baseUrl: 'https://api.siliconflow.cn/v1', protocol: 'chat', local: false },
+    { id: 'openai', label: 'OpenAI API', name: 'OpenAI API', baseUrl: 'https://api.openai.com/v1', protocol: 'responses', local: false },
+    { id: 'ollama', label: 'Ollama', name: 'Ollama', baseUrl: 'http://127.0.0.1:11434/v1', protocol: 'chat', local: true },
+    { id: 'lmstudio', label: 'LM Studio', name: 'LM Studio', baseUrl: 'http://127.0.0.1:1234/v1', protocol: 'chat', local: true },
+  ];
+
+  function redactTestText(raw) {
+    return String(raw || '')
+      .replace(/https?:\/\/[^\s"'<>]+/gi, '[URL]')
+      .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [REDACTED]')
+      .replace(/\b(?:sk-|ya29\.|AIza)[A-Za-z0-9._-]{8,}/g, '[REDACTED]')
+      .replace(/[A-Za-z]:\\[^\s"'<>]+/g, '[PATH]')
+      .trim();
+  }
+
+  function formatProtocolLabel(protocol) {
+    return protocol === 'responses' ? 'Responses' : 'Chat Completions';
+  }
+
+  function buildRedactedTestReport(service, runState) {
+    const lines = [
+      'Regravity custom service test summary (redacted)',
+      'Protocol: ' + formatProtocolLabel(service.protocol),
+    ];
+    const appVer = status()?.AppVersion;
+    if (appVer) lines.push('Antigravity: v' + appVer);
+    for (const item of runState.items) {
+      if (item.status !== 'fail' && item.status !== 'partial') continue;
+      const stage = item.status === 'partial' ? 'chat_ok_tool_failed' : 'chat_failed';
+      const elapsed = item.elapsedMs ? ` (${formatElapsed(item.elapsedMs)})` : '';
+      const rawDetail = item.diagnostic ? errorText(item.diagnostic) : item.error ? errorText(item.error) : item.detail;
+      const cleanDetail = redactTestText(rawDetail);
+      lines.push(`- ${item.model} [${stage}]${elapsed}${cleanDetail ? ': ' + cleanDetail : ''}`);
+    }
+    return lines.join('\n') + '\n';
+  }
+
   function renderServiceTestResults(service) {
     const runState = serviceTestRuns.get(service.id);
     if (!runState || !runState.items.length) return null;
     const box = element('div','service-test-results');
     const head = element('div','service-test-head');
-    head.append(element('span','',testSummary(runState)));
+    head.append(element('span','', testSummary(runState) + ' · ' + formatProtocolLabel(service.protocol)));
     if (!runState.running) {
-      head.append(actionButton(label('清除','Clear'), () => { serviceTestRuns.delete(service.id); drawServiceModels(); }));
+      const actions = element('div','service-test-actions');
+      const hasFailures = runState.items.some(i => i.status === 'fail' || i.status === 'partial');
+      if (hasFailures) {
+        const copyBtn = actionButton(label('复制脱敏摘要','Copy redacted summary'), async () => {
+          const report = buildRedactedTestReport(service, runState);
+          const ok = copyText ? await copyText(report) : false;
+          if (ok) notice(label('已复制脱敏测试摘要','Redacted test summary copied'), 'ok');
+          else notice(label('复制失败','Copy failed'), 'error');
+        });
+        copyBtn.classList.add('service-test-copy');
+        actions.append(copyBtn);
+      }
+      const clearBtn = actionButton(label('清除','Clear'), () => { serviceTestRuns.delete(service.id); drawServiceModels(); });
+      clearBtn.classList.add('service-test-clear');
+      actions.append(clearBtn);
+      head.append(actions);
     }
     const ul = element('ul','service-test-list');
     for (const item of runState.items) {
@@ -885,6 +940,27 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   el('settingsReapply').onclick = () => { el('modelSettings').close(); run('enable'); };
   el('customExecutorReapply').onclick = () => run('enable');
   el('settingsCancel').onclick = () => el('modelSettings').close();
+  function renderServicePresets(activeId) {
+    const wrap = el('servicePresets'), chips = el('servicePresetChips');
+    if (!wrap || !chips) return;
+    hide(wrap, Boolean(editingService));
+    if (editingService) return;
+    chips.replaceChildren(...SERVICE_PRESETS.map(preset => {
+      const btn = element('button', 'service-preset-chip', preset.label);
+      btn.type = 'button';
+      btn.dataset.preset = preset.id;
+      btn.setAttribute('aria-pressed', String(preset.id === activeId));
+      btn.onclick = () => {
+        el('serviceName').value = preset.name;
+        el('serviceUrl').value = preset.baseUrl;
+        el('serviceProtocol').value = preset.protocol;
+        renderServicePresets(preset.id);
+        (preset.local ? el('serviceName') : el('serviceKey')).focus();
+      };
+      return btn;
+    }));
+  }
+
   function editService(service) {
     editingService = service;
     el('serviceTitle').textContent = service ? label('编辑服务','Edit service') : label('添加服务','Add service');
@@ -893,6 +969,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('serviceProtocol').value = service?.protocol || 'chat'; el('serviceProtocol').disabled = !!service;
     el('serviceKey').value = '';
     el('serviceKey').placeholder = service?.hasKey ? label('留空保留已有密钥','Leave blank to keep the key') : label('免鉴权服务可留空','Optional for services without authentication');
+    renderServicePresets('');
     el('serviceDialog').showModal(); el('serviceName').focus();
   }
   el('addService').onclick = () => editService();

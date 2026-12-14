@@ -36,6 +36,8 @@ export function GetSessionMarkdown(arg1:string,arg2:boolean):Promise<string>;
 
 export function GetStatus():Promise<core.Status>;
 
+export function GetUsageConversationTurns(arg1:string):Promise<Array<usage.TurnUsage>>;
+
 export function GetUsageDashboard(arg1:string,arg2:boolean):Promise<usage.Dashboard>;
 
 export function GetVersion():Promise<string>;

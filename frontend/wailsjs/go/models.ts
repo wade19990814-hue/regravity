@@ -960,6 +960,37 @@ export namespace usage {
 	}
 	
 	
+	
+	export class TurnUsage {
+	    index: number;
+	    timestampMs: number;
+	    model: string;
+	    input: number;
+	    thinking: number;
+	    output: number;
+	    cacheRead: number;
+	    cacheWrite: number;
+	    total: number;
+	    cacheRate: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new TurnUsage(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.index = source["index"];
+	        this.timestampMs = source["timestampMs"];
+	        this.model = source["model"];
+	        this.input = source["input"];
+	        this.thinking = source["thinking"];
+	        this.output = source["output"];
+	        this.cacheRead = source["cacheRead"];
+	        this.cacheWrite = source["cacheWrite"];
+	        this.total = source["total"];
+	        this.cacheRate = source["cacheRate"];
+	    }
+	}
 
 }
 

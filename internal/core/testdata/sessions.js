@@ -223,6 +223,14 @@ window.go = {
         ],
         meta: { scannedCount: 2, cachedCount: 0, durationMs: 5 },
       }),
+      GetUsageConversationTurns: async (id) => id === 'bbbbbbbb-1111-2222-3333-444444444444' ? [
+        { index: 1, timestampMs: Date.UTC(2026, 11, 2, 8, 50), model: 'gemini-4-neon-high', input: 4000, thinking: 100, output: 100, cacheRead: 36000, cacheWrite: 0, total: 40200, cacheRate: 0.9 },
+        { index: 2, timestampMs: Date.UTC(2026, 11, 2, 8, 51), model: 'gemini-4-neon-high', input: 10000, thinking: 50, output: 150, cacheRead: 80000, cacheWrite: 0, total: 90200, cacheRate: 0.89 },
+        { index: 3, timestampMs: Date.UTC(2026, 11, 2, 8, 52), model: 'claude-sonnet', input: 81000, thinking: 50, output: 150, cacheRead: 9000, cacheWrite: 0, total: 90200, cacheRate: 0.1 },
+        { index: 4, timestampMs: Date.UTC(2026, 11, 2, 8, 53), model: 'claude-sonnet', input: 20000, thinking: 50, output: 150, cacheRead: 20000, cacheWrite: 0, total: 40200, cacheRate: 0.5 },
+        { index: 5, timestampMs: Date.UTC(2026, 11, 2, 8, 54), model: 'claude-sonnet', input: 4000, thinking: 50, output: 150, cacheRead: 36000, cacheWrite: 0, total: 40200, cacheRate: 0.9 },
+        { index: 6, timestampMs: Date.UTC(2026, 11, 2, 9, 6), model: 'claude-sonnet', input: 38000, thinking: 50, output: 150, cacheRead: 2000, cacheWrite: 0, total: 40200, cacheRate: 0.05 },
+      ] : [],
       ListSessions: async (query, workspace, sortBy) => {
         const q = (query || '').trim().toLowerCase();
         const available = hideUsageTargetFromSessions ? sessionItems.filter(s => s.id !== 'bbbbbbbb-1111-2222-3333-444444444444') : sessionItems;
@@ -589,7 +597,15 @@ verify(async () => {
   await settle(20);
 
   byId('usageConversations').querySelector('.usage-conv-row').click();
-  await settle(30);
+  await settle(40);
+  check('expanded usage conversation renders recent turns with model switch and cache drop',
+    Boolean(byId('usageConversations').querySelector('.usage-turns-box')) &&
+    Boolean(byId('usageConversations').querySelector('.usage-turn-switch')) &&
+    Boolean(byId('usageConversations').querySelector('.is-cache-drop')), true);
+  check('usage turns attribute input spike, compaction, and idle cache drop',
+    Boolean(byId('usageConversations').querySelector('.usage-turn-delta')) &&
+    Boolean(byId('usageConversations').querySelector('.usage-turn-tag.is-compact')) &&
+    Boolean(byId('usageConversations').querySelector('.usage-turn-tag.is-idle')?.textContent.includes('12m')), true);
   const openFromUsage = byId('usageConversations').querySelector('.usage-open-session-btn');
   check('usage expanded conversation renders Open session button', Boolean(openFromUsage), true);
   openFromUsage.click();
