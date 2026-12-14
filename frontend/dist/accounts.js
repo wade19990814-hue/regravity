@@ -6,6 +6,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   let installation, state, busy = false, epoch = 0;
   let mode = 'providers', draft = null, confirmAction, loginAction;
   let customDraft = null, executorDraft = null, customExecutorDraft = null, editingService;
+  let routingDraft = null, routingSavedMode = '';
+  let localScanSeq = 0, scanningLocal = false, localScanAttempted = false, localScanError = '', detectedLocalList = [], selectedLocalId = '';
   const providerChanges = new Map();
   const serviceTestRuns = new Map();
   const googleQuotas = new Map();
@@ -33,6 +35,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   privacy.onchange = () => {
     try { localStorage.setItem('hideAccountDetails', privacy.checked ? 'on' : 'off'); } catch { /* Session only. */ }
     if (online()) { drawAccounts(); drawModels(); }
+    if (el('serviceDialog').open) renderLocalDetected();
     el('modelStatus').textContent = privacy.checked ? maskedNotice : lastNotice;
   };
   function element(tag, className, text) {
@@ -495,6 +498,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     }
     hide(el('goToModels'), !needsModel);
     el('modelSave').disabled = !pending || busy || !!needsModel;
+    if (online()) drawRouting();
   }
   function modelChip(id, name, custom, disabled = false, onChange) {
     const chip = element('label','model-chip');
@@ -577,6 +581,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     return parts.length ? title + ' · ' + parts.join(' · ') : title;
   }
   const SERVICE_PRESETS = [
+    { id: 'anthropic', label: 'Anthropic', name: 'Anthropic', baseUrl: 'https://api.anthropic.com/v1', protocol: 'anthropic', local: false, modelPlaceholder: 'claude-sonnet-4-6' },
     { id: 'openrouter', label: 'OpenRouter', name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', protocol: 'chat', local: false },
     { id: 'deepseek', label: 'DeepSeek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', protocol: 'chat', local: false },
     { id: 'siliconflow', label: 'SiliconFlow', name: 'SiliconFlow', baseUrl: 'https://api.siliconflow.cn/v1', protocol: 'chat', local: false },
@@ -595,6 +600,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
 
   function formatProtocolLabel(protocol) {
+    if (protocol === 'anthropic') return 'Anthropic Messages';
     return protocol === 'responses' ? 'Responses' : 'Chat Completions';
   }
 
@@ -758,8 +764,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       section.serviceId = s.id;
       const head = element('div','provider-card-head');
       const who = element('div','account-identity');
-      const name = serviceName(s), protocol = s.protocol === 'chat' ? 'Chat Completions' : 'Responses';
-      who.append(element('h3','account-name',name),element('span','account-detail',privacy.checked ? protocol : s.baseUrl + ' · ' + protocol));
+      const name = serviceName(s), protocol = formatProtocolLabel(s.protocol);
+      const titleRow = element('div','service-card-title-row');
+      const protocolBadge = element('span','protocol-badge',protocol);
+      protocolBadge.dataset.protocol = s.protocol || 'chat';
+      titleRow.append(element('h3','account-name',name),protocolBadge);
+      who.append(titleRow);
+      if (!privacy.checked && s.baseUrl) who.append(element('span','account-detail',s.baseUrl));
       const actions = element('div','account-actions');
       const remove = actionButton(label('移除','Remove'),() => run('service-remove',JSON.stringify({id:s.id})));
       remove.classList.add('danger-action');
@@ -796,7 +807,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       const bulk = element('div','model-bulk');
       bulkButtons(bulk,list);
       const form = element('form','service-manual'), input = document.createElement('input');
-      input.placeholder = label('模型 ID','Model ID'); input.setAttribute('aria-label',input.placeholder); input.required = true;
+      const modelPlaceholder = label('模型 ID','Model ID');
+      input.placeholder = s.protocol === 'anthropic' ? 'claude-sonnet-4-6' : modelPlaceholder;
+      input.setAttribute('aria-label',modelPlaceholder); input.required = true;
       const add = element('button','row-action',label('手动添加','Add manually')); add.type = 'submit';
       form.append(input,add);
       form.onsubmit = e => {
@@ -951,18 +964,332 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       btn.dataset.preset = preset.id;
       btn.setAttribute('aria-pressed', String(preset.id === activeId));
       btn.onclick = () => {
+        selectedLocalId = '';
         el('serviceName').value = preset.name;
         el('serviceUrl').value = preset.baseUrl;
         el('serviceProtocol').value = preset.protocol;
+        if (preset.local) el('serviceKey').value = '';
         renderServicePresets(preset.id);
+        renderLocalDetected();
         (preset.local ? el('serviceName') : el('serviceKey')).focus();
       };
       return btn;
     }));
   }
 
+  function renderLocalDetected() {
+    const scanBtn = el('serviceDetectLocal');
+    const results = el('serviceLocalResults');
+    const chips = el('serviceLocalChips');
+    const note = el('serviceLocalNote');
+    if (!scanBtn || !results || !chips || !note) return;
+    scanBtn.disabled = scanningLocal || !online();
+    scanBtn.textContent = scanningLocal ? label('正在扫描…','Scanning…') : label('扫描本机模型','Scan local models');
+    if (editingService || (!scanningLocal && !localScanAttempted)) {
+      hide(results, true);
+      chips.replaceChildren();
+      note.textContent = '';
+      note.dataset.state = '';
+      hide(note, true);
+      return;
+    }
+    hide(results, false);
+    if (scanningLocal) {
+      hide(chips, true);
+      chips.replaceChildren();
+      note.textContent = label('正在扫描…','Scanning…');
+      note.dataset.state = '';
+      hide(note, false);
+      return;
+    }
+    if (localScanError) {
+      hide(chips, true);
+      chips.replaceChildren();
+      note.textContent = privacy.checked ? hiddenDetails() : localScanError;
+      note.dataset.state = 'error';
+      hide(note, false);
+      return;
+    }
+    if (detectedLocalList.length) {
+      hide(note, true);
+      note.textContent = '';
+      note.dataset.state = '';
+      hide(chips, false);
+      chips.replaceChildren(...detectedLocalList.map(svc => {
+        const svcId = svc.id || svc.name;
+        const count = Array.isArray(svc.models) ? svc.models.length : 0;
+        const text = count > 0 ? `${svc.name} (${count})` : svc.name;
+        const chip = element('button', 'service-preset-chip service-local-chip', text);
+        chip.type = 'button';
+        chip.dataset.localService = svcId;
+        chip.setAttribute('aria-pressed', String(svcId === selectedLocalId));
+        if (!privacy.checked && svc.baseUrl) chip.title = svc.baseUrl;
+        chip.onclick = () => {
+          selectedLocalId = svcId;
+          el('serviceName').value = svc.name || '';
+          el('serviceUrl').value = svc.baseUrl || '';
+          el('serviceProtocol').value = svc.protocol || 'chat';
+          el('serviceKey').value = '';
+          renderServicePresets('');
+          renderLocalDetected();
+          el('serviceForm').querySelector('[type="submit"]')?.focus();
+        };
+        return chip;
+      }));
+      return;
+    }
+    hide(chips, true);
+    chips.replaceChildren();
+    note.textContent = label('未检测到运行中的本机模型服务（Ollama / LM Studio / llama.cpp）','No running local model services found (Ollama / LM Studio / llama.cpp).');
+    note.dataset.state = '';
+    hide(note, false);
+  }
+
+  async function detectLocalServices() {
+    if (scanningLocal || editingService || !online() || !status()?.AppDir) return;
+    const seq = ++localScanSeq;
+    const dir = status().AppDir;
+    scanningLocal = true;
+    localScanAttempted = true;
+    localScanError = '';
+    detectedLocalList = [];
+    selectedLocalId = '';
+    renderLocalDetected();
+    try {
+      const result = await backend().ModelAccountAction(dir, 'service-detect-local', '');
+      if (seq !== localScanSeq || editingService || !el('serviceDialog').open) return;
+      const list = Array.isArray(result?.detectedLocalServices) ? result.detectedLocalServices : [];
+      detectedLocalList = list.filter(item => item && item.name && item.baseUrl);
+    } catch (error) {
+      if (seq !== localScanSeq || editingService || !el('serviceDialog').open) return;
+      localScanError = errorText(error);
+    } finally {
+      if (seq === localScanSeq) {
+        scanningLocal = false;
+        renderLocalDetected();
+      }
+    }
+  }
+
+  const ROUTING_MAX_CHAIN = 8;
+  const NATIVE_FLASH_KEY = 'native:gemini-3-flash';
+  function normalizeRouting(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const chain = Array.isArray(src.fallbackChain)
+      ? [...new Set(src.fallbackChain.map(v => String(v || '').trim()).filter(Boolean))].slice(0, ROUTING_MAX_CHAIN)
+      : [];
+    return {
+      fallbackEnabled: !!src.fallbackEnabled,
+      rotateChatGPTAccounts: !!src.rotateChatGPTAccounts,
+      fallbackChain: chain,
+      smartRoutingEnabled: !!src.smartRoutingEnabled,
+      researchRoute: typeof src.researchRoute === 'string' ? src.researchRoute.trim() : '',
+      auxiliaryRoute: typeof src.auxiliaryRoute === 'string' ? src.auxiliaryRoute.trim() : '',
+    };
+  }
+  function appliedRouting() {
+    return normalizeRouting(state?.routing);
+  }
+  function currentRouting() {
+    return routingDraft ? normalizeRouting(routingDraft) : appliedRouting();
+  }
+  function routingEqual(a, b) {
+    return a.fallbackEnabled === b.fallbackEnabled &&
+      a.rotateChatGPTAccounts === b.rotateChatGPTAccounts &&
+      a.smartRoutingEnabled === b.smartRoutingEnabled &&
+      a.researchRoute === b.researchRoute &&
+      a.auxiliaryRoute === b.auxiliaryRoute &&
+      a.fallbackChain.length === b.fallbackChain.length &&
+      a.fallbackChain.every((item, idx) => item === b.fallbackChain[idx]);
+  }
+  function routingDirty() {
+    return !!routingDraft && !routingEqual(normalizeRouting(routingDraft), appliedRouting());
+  }
+  function updateRoutingDraft(mutator) {
+    const next = currentRouting();
+    mutator(next);
+    const normalized = normalizeRouting(next);
+    routingDraft = routingEqual(normalized, appliedRouting()) ? null : normalized;
+    routingSavedMode = '';
+    drawRouting();
+  }
+  function availableRoutingTargets() {
+    const options = [{ key: NATIVE_FLASH_KEY, label: label('Gemini 3 Flash（原生）','Gemini 3 Flash (Native)') }];
+    const seen = new Set([NATIVE_FLASH_KEY]);
+    if (providerEnabled('chatgpt')) {
+      const names = state?.modelNames || {};
+      const chatModels = [...(draft || state?.selectedModels || [])];
+      for (const slug of chatModels) {
+        const key = 'chatgpt:' + slug;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        options.push({ key, label: 'ChatGPT · ' + (names[slug] || slug) });
+      }
+    }
+    const chosenCustom = customDraft || new Set(state?.selectedCustom || []);
+    for (const service of state?.customServices || []) {
+      if (!providerEnabled(service.id)) continue;
+      const svcLabel = serviceName(service);
+      for (const [idx, model] of (service.models || []).entries()) {
+        if (!chosenCustom.has(model.id)) continue;
+        const key = 'custom:' + model.id;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        options.push({ key, label: svcLabel + ' · ' + modelName(model.displayName || model.model, idx) });
+      }
+    }
+    return options;
+  }
+  function routingTargetLabel(key, targetMap) {
+    if (targetMap.has(key)) return targetMap.get(key);
+    if (key === NATIVE_FLASH_KEY) return label('Gemini 3 Flash（原生）','Gemini 3 Flash (Native)');
+    if (key.startsWith('native:')) return key.slice(7) + ' (' + label('原生','Native') + ')';
+    if (key.startsWith('chatgpt:')) {
+      const slug = key.slice(8);
+      return 'ChatGPT · ' + (state?.modelNames?.[slug] || slug);
+    }
+    if (key.startsWith('custom:')) {
+      const id = key.slice(7);
+      for (const service of state?.customServices || []) {
+        const idx = (service.models || []).findIndex(m => m.id === id);
+        if (idx >= 0) {
+          const m = service.models[idx];
+          return serviceName(service) + ' · ' + modelName(m.displayName || m.model, idx);
+        }
+      }
+      return (privacy.checked ? label('自定义模型','Custom model') : id) + ' · ' + label('不可用','Unavailable');
+    }
+    return privacy.checked ? label('自定义模型','Custom model') : key;
+  }
+  function drawRouting() {
+    if (!online() || !el('routingSection')) return;
+    const r = currentRouting();
+    const dirty = routingDirty();
+    const targets = availableRoutingTargets();
+    const targetMap = new Map(targets.map(t => [t.key, t.label]));
+
+    const statusEl = el('routingStatus');
+    if (dirty) {
+      statusEl.textContent = label('有未保存更改','Unsaved changes');
+      statusEl.dataset.state = 'pending';
+      hide(statusEl, false);
+    } else if (r.fallbackEnabled || r.smartRoutingEnabled) {
+      statusEl.textContent = label('已开启','Enabled');
+      statusEl.dataset.state = 'ok';
+      hide(statusEl, false);
+    } else {
+      statusEl.textContent = '';
+      statusEl.dataset.state = '';
+      hide(statusEl, true);
+    }
+
+    el('routingFallbackEnabled').checked = r.fallbackEnabled;
+    hide(el('routingFallbackControls'), !r.fallbackEnabled);
+    const showRotate = (state?.accounts?.length || 0) >= 2 || r.rotateChatGPTAccounts;
+    hide(el('routingRotateRow'), !showRotate);
+    el('routingRotateChatGPT').checked = r.rotateChatGPTAccounts;
+
+    const listEl = el('routingFallbackList');
+    const items = r.fallbackChain.map((key, idx) => {
+      const li = element('li', 'routing-chain-item');
+      li.dataset.target = key;
+      li.append(
+        element('span', 'routing-chain-index', String(idx + 1)),
+        element('bdi', 'routing-chain-name', routingTargetLabel(key, targetMap)),
+      );
+      const actions = element('div', 'routing-chain-actions');
+      const up = element('button', 'routing-chain-btn routing-move-up', '↑');
+      up.type = 'button';
+      up.disabled = busy || idx === 0;
+      up.title = label('上移','Move up');
+      up.setAttribute('aria-label', up.title);
+      up.onclick = () => updateRoutingDraft(next => {
+        if (idx > 0 && idx < next.fallbackChain.length) {
+          [next.fallbackChain[idx - 1], next.fallbackChain[idx]] = [next.fallbackChain[idx], next.fallbackChain[idx - 1]];
+        }
+      });
+      const down = element('button', 'routing-chain-btn routing-move-down', '↓');
+      down.type = 'button';
+      down.disabled = busy || idx === r.fallbackChain.length - 1;
+      down.title = label('下移','Move down');
+      down.setAttribute('aria-label', down.title);
+      down.onclick = () => updateRoutingDraft(next => {
+        if (idx >= 0 && idx < next.fallbackChain.length - 1) {
+          [next.fallbackChain[idx], next.fallbackChain[idx + 1]] = [next.fallbackChain[idx + 1], next.fallbackChain[idx]];
+        }
+      });
+      const remove = element('button', 'routing-chain-btn routing-remove danger-action', '×');
+      remove.type = 'button';
+      remove.disabled = busy;
+      remove.title = label('移除','Remove');
+      remove.setAttribute('aria-label', remove.title);
+      remove.onclick = () => updateRoutingDraft(next => {
+        next.fallbackChain.splice(idx, 1);
+      });
+      actions.append(up, down, remove);
+      li.append(actions);
+      return li;
+    });
+    listEl.replaceChildren(...items);
+    hide(el('routingFallbackEmpty'), r.fallbackChain.length > 0);
+    el('routingFallbackCount').textContent = r.fallbackChain.length + ' / ' + ROUTING_MAX_CHAIN;
+
+    const addSelect = el('routingFallbackSelect');
+    const prevAddVal = addSelect.value;
+    const remaining = targets.filter(t => !r.fallbackChain.includes(t.key));
+    addSelect.setAttribute('aria-label', label('接力目标','Fallback target'));
+    if (remaining.length) {
+      addSelect.replaceChildren(...remaining.map(t => new Option(t.label, t.key)));
+      if (remaining.some(t => t.key === prevAddVal)) addSelect.value = prevAddVal;
+    } else {
+      addSelect.replaceChildren(new Option(label('没有更多可选目标','No more targets available'), ''));
+    }
+    const canAdd = !busy && r.fallbackChain.length < ROUTING_MAX_CHAIN && remaining.length > 0;
+    addSelect.disabled = !canAdd;
+    el('routingFallbackAdd').disabled = !canAdd;
+
+    el('routingSmartEnabled').checked = r.smartRoutingEnabled;
+    hide(el('routingSmartControls'), !r.smartRoutingEnabled);
+    const fillRouteSelect = (selectEl, selectedKey) => {
+      const opts = [new Option(label('保持当前模型','Keep current model'), '')];
+      for (const t of targets) opts.push(new Option(t.label, t.key));
+      if (selectedKey && !targetMap.has(selectedKey)) {
+        opts.push(new Option(routingTargetLabel(selectedKey, targetMap), selectedKey));
+      }
+      selectEl.replaceChildren(...opts);
+      selectEl.value = selectedKey || '';
+      selectEl.disabled = busy;
+    };
+    fillRouteSelect(el('routingResearchRoute'), r.researchRoute);
+    fillRouteSelect(el('routingAuxiliaryRoute'), r.auxiliaryRoute);
+
+    const fb = el('routingFeedback');
+    if (dirty) {
+      fb.textContent = label('有未保存更改','Unsaved changes');
+      fb.dataset.state = 'pending';
+    } else if (routingSavedMode === 'immediate') {
+      fb.textContent = label('调度设置已保存并即时生效','Routing settings saved and active immediately');
+      fb.dataset.state = 'ok';
+    } else if (routingSavedMode === 'restart') {
+      fb.textContent = label('调度设置已保存。当前尚无运行中的外部模型，重启 Antigravity 后启用代理桥接生效。','Routing settings saved. Restart Antigravity to activate the bridge.');
+      fb.dataset.state = 'ok';
+    } else {
+      fb.textContent = '';
+      fb.dataset.state = '';
+    }
+    hide(el('routingDiscard'), !dirty);
+    el('routingDiscard').disabled = busy || !dirty;
+    el('routingSave').disabled = busy || !dirty;
+  }
+
   function editService(service) {
     editingService = service;
+    localScanSeq++;
+    scanningLocal = false;
+    localScanAttempted = false;
+    localScanError = '';
+    detectedLocalList = [];
+    selectedLocalId = '';
     el('serviceTitle').textContent = service ? label('编辑服务','Edit service') : label('添加服务','Add service');
     el('serviceName').value = service?.name || '';
     el('serviceUrl').value = service?.baseUrl || ''; el('serviceUrl').disabled = !!service;
@@ -970,11 +1297,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('serviceKey').value = '';
     el('serviceKey').placeholder = service?.hasKey ? label('留空保留已有密钥','Leave blank to keep the key') : label('免鉴权服务可留空','Optional for services without authentication');
     renderServicePresets('');
+    renderLocalDetected();
     el('serviceDialog').showModal(); el('serviceName').focus();
   }
   el('addService').onclick = () => editService();
+  el('serviceDetectLocal').onclick = detectLocalServices;
   el('serviceCancel').onclick = () => el('serviceDialog').close();
-  el('serviceDialog').onclose = () => {el('serviceKey').value = '';};
+  el('serviceDialog').onclose = () => { el('serviceKey').value = ''; localScanSeq++; scanningLocal = false; };
   el('serviceForm').onsubmit = e => {
     e.preventDefault();
     const key = el('serviceKey').value, id = editingService?.id;
@@ -1044,7 +1373,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     syncChoice();
   }
   function render(value) {
-    if (!value) { providerChanges.clear(); serviceTestRuns.clear(); customExecutorDraft = null; el('serviceCatalogues').replaceChildren(); }
+    if (!value) { providerChanges.clear(); serviceTestRuns.clear(); customExecutorDraft = null; routingDraft = null; routingSavedMode = ''; el('serviceCatalogues').replaceChildren(); }
     else if (!value.offline && !value.customError && Array.isArray(value.disabledProviders)) {
       const providers = new Set(['chatgpt',...value.customServices.map(service => service.id)]);
       for (const id of serviceTestRuns.keys()) {
@@ -1285,6 +1614,14 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         result = await call('list');
         if (!valid()) return;
       }
+      if (action === 'routing-save') {
+        routingDraft = null;
+        const bridgeActive = result.bridgeActive === true || (Array.isArray(result.runningModels) && result.runningModels.length > 0);
+        routingSavedMode = bridgeActive ? 'immediate' : 'restart';
+        message = bridgeActive
+          ? label('调度设置已保存并即时生效','Routing settings saved and active immediately')
+          : label('调度设置已保存。当前尚无运行中的外部模型，重启 Antigravity 后启用代理桥接生效。','Routing settings saved. Restart Antigravity to activate the bridge.');
+      }
       const added = action === 'service-save' && !editingService &&
         result.customServices?.find(service => !state.customServices.some(old => old.id === service.id));
       render(result);
@@ -1348,7 +1685,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     badge.dataset.state = st?.AccountModels ? 'on' : 'off';
   }
   function hasUnsavedDrafts() {
-    return visible() && online() && computeDraftState().draftChanged;
+    return visible() && online() && (computeDraftState().draftChanged || routingDirty());
   }
   function toggle(open, nextMode = 'providers', resetDrafts = false) {
     const wasVisible = visible();
@@ -1357,7 +1694,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (open && wasVisible && modeChanged && state && !busy) {
       if (resetDrafts) {
         providerChanges.clear();
-        draft = null; customDraft = null; executorDraft = null; customExecutorDraft = null;
+        draft = null; customDraft = null; executorDraft = null; customExecutorDraft = null; routingDraft = null; routingSavedMode = '';
       }
       mode = nextMode;
       panel.dataset.mode = mode;
@@ -1373,7 +1710,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       return;
     }
     providerChanges.clear();
-    customDraft = null; executorDraft = null; customExecutorDraft = null;
+    customDraft = null; executorDraft = null; customExecutorDraft = null; routingDraft = null; routingSavedMode = '';
     epoch++; busy = false; state = null; draft = null;
     el('serviceCatalogues').replaceChildren();
     el('subscriptionModels').open = true;
@@ -1441,6 +1778,22 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   };
   el('executor').onchange = () => { executorDraft = el('executor').checked; syncChoice(); };
   el('customExecutor').onchange = () => { customExecutorDraft = el('customExecutor').checked; syncChoice(); };
+  el('routingFallbackEnabled').onchange = () => updateRoutingDraft(r => { r.fallbackEnabled = el('routingFallbackEnabled').checked; });
+  el('routingRotateChatGPT').onchange = () => updateRoutingDraft(r => { r.rotateChatGPTAccounts = el('routingRotateChatGPT').checked; });
+  el('routingFallbackAdd').onclick = () => {
+    const key = el('routingFallbackSelect').value;
+    if (!key) return;
+    updateRoutingDraft(r => {
+      if (r.fallbackChain.length < ROUTING_MAX_CHAIN && !r.fallbackChain.includes(key)) {
+        r.fallbackChain.push(key);
+      }
+    });
+  };
+  el('routingSmartEnabled').onchange = () => updateRoutingDraft(r => { r.smartRoutingEnabled = el('routingSmartEnabled').checked; });
+  el('routingResearchRoute').onchange = () => updateRoutingDraft(r => { r.researchRoute = el('routingResearchRoute').value; });
+  el('routingAuxiliaryRoute').onchange = () => updateRoutingDraft(r => { r.auxiliaryRoute = el('routingAuxiliaryRoute').value; });
+  el('routingDiscard').onclick = () => { routingDraft = null; routingSavedMode = ''; drawRouting(); };
+  el('routingSave').onclick = () => run('routing-save', JSON.stringify(currentRouting()));
   el('modelDiscard').onclick = () => {
     draft = null; customDraft = null; executorDraft = null; customExecutorDraft = null; providerChanges.clear();
     render(state); notice();
@@ -1456,6 +1809,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (visible() && changed) {
         providerChanges.clear();
         customDraft = null;
+        routingDraft = null;
+        routingSavedMode = '';
         epoch++; busy = false; draft = null; el('modelFilter').value = '';
         render(null); run('status');
       }
@@ -1464,6 +1819,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       installationDetail();
       el('managerMenu').querySelector('summary').setAttribute('aria-label', label('更多操作','More actions'));
       if (visible()) render(state);
+      if (el('serviceDialog').open) renderLocalDetected();
     }
   };
 }

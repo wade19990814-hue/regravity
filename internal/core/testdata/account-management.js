@@ -6,12 +6,15 @@ const account = {id: 'sample', active: true, status: 'connected', sharing: true,
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
 const state = {canRemoveSelectedService:true,disabledProviders:[],customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
-  sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1']};
+  sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1'],
+  routing: {fallbackEnabled:false, rotateChatGPTAccounts:false, fallbackChain:[], smartRoutingEnabled:false, researchRoute:'', auxiliaryRoute:''}};
 const available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
 const actions = [];
 let firstList = true;
 let toolTestDiagnostic = {key:'test_tool'};
 let stalledTest;
+let detectedLocalServices = [];
+let lastRoutingSave = null;
 window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
@@ -62,8 +65,18 @@ window.go = {app: {App: {
     }
     if (action === 'service-save') {
       const input = JSON.parse(value);
-      check('new service defaults to Chat Completions', input.protocol, 'chat');
-      state.customServices = [{id:'local',name:input.name,baseUrl:input.baseUrl,protocol:input.protocol,models:[]}];
+      if (input.name === 'Local') check('new service defaults to Chat Completions', input.protocol, 'chat');
+      const id = input.protocol === 'anthropic' ? 'anthropic-svc' : 'local';
+      const existing = state.customServices.find(s => s.id === id);
+      if (existing) Object.assign(existing, {name:input.name,baseUrl:input.baseUrl,protocol:input.protocol});
+      else state.customServices.push({id,name:input.name,baseUrl:input.baseUrl,protocol:input.protocol,models:[]});
+    }
+    if (action === 'service-detect-local') {
+      return structuredClone({...state, detectedLocalServices});
+    }
+    if (action === 'routing-save') {
+      lastRoutingSave = JSON.parse(value);
+      state.routing = structuredClone(lastRoutingSave);
     }
     if (action === 'service-model') {
       const input = JSON.parse(value), models = state.customServices[0].models;
@@ -145,7 +158,7 @@ verify(async () => {
   check('entry belongs to the side navigation', el('openModels').parentElement.className, 'side-nav');
   await click('navGoogle');
   check('Google accounts opens as its own section without provider tabs',
-    el('modelsTitle').textContent === 'Google 账号' && el('modelsPanel').dataset.mode === 'google' && hidden('providerNotes') && hidden('chatSection') && hidden('customSection'), true);
+    el('modelsTitle').textContent === 'Google 账号' && el('modelsPanel').dataset.mode === 'google' && hidden('providerNotes') && hidden('chatSection') && hidden('customSection') && hidden('routingSection'), true);
   await click('openModels');
   check('entry and page share the provider name', el('openModels').querySelector('[data-en]').textContent === '供应商和模型' && el('modelsTitle').textContent === '供应商和模型',true);
   check('providers mode hides the Google section', el('modelsPanel').dataset.mode === 'providers' && hidden('googleSection') && !hidden('chatSection') && !hidden('customSection'), true);
@@ -477,15 +490,113 @@ verify(async () => {
     !state.runningCustomExecutor && !state.runningModels.includes('custom:custom-id') && hidden('modelApply'),true);
   await click('addService');
   check('quick presets are visible when adding a custom service', !hidden('servicePresets'), true);
+  check('Anthropic Messages protocol option exists', Boolean(el('serviceProtocol').querySelector('option[value="anthropic"]')), true);
+  await click(el('servicePresetChips').querySelector('[data-preset="anthropic"]'));
+  check('clicking Anthropic preset fills name, base URL and anthropic protocol',
+    el('serviceName').value === 'Anthropic' && el('serviceUrl').value === 'https://api.anthropic.com/v1' && el('serviceProtocol').value === 'anthropic', true);
+  detectedLocalServices = [];
+  await click('serviceDetectLocal');
+  check('empty local scan shows concise not-found notice',
+    !hidden('serviceLocalNote') && el('serviceLocalNote').textContent.includes('Ollama / LM Studio / llama.cpp'), true);
+  detectedLocalServices = [
+    {id:'ollama', name:'Ollama', baseUrl:'http://127.0.0.1:11434/v1', protocol:'chat', models:['qwen3:8b', 'llama3.2']},
+    {id:'lmstudio', name:'LM Studio', baseUrl:'http://127.0.0.1:1234/v1', protocol:'chat', models:['gemma-3']},
+  ];
+  await click('serviceDetectLocal');
+  const ollamaChip = el('serviceLocalChips').querySelector('[data-local-service="ollama"]');
+  check('local scan displays detected services as clickable chips with model counts',
+    ollamaChip?.textContent === 'Ollama (2)' && el('serviceLocalChips').textContent.includes('LM Studio (1)'), true);
+  el('serviceKey').value = 'sk-should-clear';
+  await click(ollamaChip);
+  check('clicking detected local chip prefills name, URL, chat protocol and clears API key',
+    el('serviceName').value === 'Ollama' && el('serviceUrl').value === 'http://127.0.0.1:11434/v1' && el('serviceProtocol').value === 'chat' && el('serviceKey').value === '', true);
   await click(el('servicePresetChips').querySelector('[data-preset="deepseek"]'));
   check('clicking DeepSeek preset fills name, base URL and protocol',
     el('serviceName').value === 'DeepSeek' && el('serviceUrl').value === 'https://api.deepseek.com/v1' && el('serviceProtocol').value === 'chat', true);
   el('serviceName').value = 'Local'; el('serviceUrl').value = 'http://127.0.0.1:3425/v1';
   await click(el('serviceForm').querySelector('[type="submit"]'));
   check('recreating the same service leaves it off without a restart or a pending change',!localSwitch().checked && hidden('modelApply') && actions.at(-1) === 'service-save',true);
+  await click('addService');
+  await click(el('servicePresetChips').querySelector('[data-preset="anthropic"]'));
+  await click(el('serviceForm').querySelector('[type="submit"]'));
+  const anthropicCard = [...el('serviceCatalogues').querySelectorAll('.provider-card')].find(card => card.textContent.includes('Anthropic Messages'));
+  check('Anthropic custom service card displays protocol badge and default model placeholder',
+    Boolean(anthropicCard) && anthropicCard.querySelector('.protocol-badge')?.textContent === 'Anthropic Messages' &&
+    anthropicCard.querySelector('.service-manual input')?.placeholder === 'claude-sonnet-4-6', true);
   await click(el('serviceCatalogues').querySelector('button'));
   check('quick presets stay hidden while editing an existing service', hidden('servicePresets'), true);
   await click('serviceCancel');
+
+  // Fallback Chain & Smart Routing tests
+  state.disabledProviders = [];
+  state.selectedModels = ['test-model-1', 'test-model-6'];
+  state.runningModels = ['test-model-1'];
+  state.customServices = [{
+    id: 'anthropic-svc',
+    name: 'Anthropic',
+    baseUrl: 'https://api.anthropic.com/v1',
+    protocol: 'anthropic',
+    models: [{id: 'claude-1', model: 'claude-sonnet-4-6', displayName: 'Claude Sonnet 4.6'}],
+  }];
+  state.selectedCustom = ['claude-1'];
+  await click('modelRefresh');
+  check('routing card defaults to disabled switches with save disabled',
+    !hidden('routingSection') && !el('routingFallbackEnabled').checked && hidden('routingFallbackControls') &&
+    !el('routingSmartEnabled').checked && hidden('routingSmartControls') && el('routingSave').disabled, true);
+  await click('routingFallbackEnabled');
+  check('enabling fallback reveals chain controls, ChatGPT rotation switch, and pending state',
+    !hidden('routingFallbackControls') && !hidden('routingRotateRow') && !el('routingSave').disabled &&
+    el('routingStatus').textContent === '有未保存更改', true);
+  await click('routingRotateChatGPT');
+  el('routingFallbackSelect').value = 'native:gemini-3-flash';
+  await click('routingFallbackAdd');
+  el('routingFallbackSelect').value = 'chatgpt:test-model-1';
+  await click('routingFallbackAdd');
+  el('routingFallbackSelect').value = 'custom:claude-1';
+  await click('routingFallbackAdd');
+  const chainTargets = () => [...el('routingFallbackList').querySelectorAll('.routing-chain-item')].map(li => li.dataset.target);
+  check('fallback targets are added in order', chainTargets().join(','), 'native:gemini-3-flash,chatgpt:test-model-1,custom:claude-1');
+  await click(el('routingFallbackList').children[1].querySelector('.routing-move-up'));
+  check('moving a fallback target up reorders the chain', chainTargets().join(','), 'chatgpt:test-model-1,native:gemini-3-flash,custom:claude-1');
+  await click(el('routingFallbackList').children[0].querySelector('.routing-move-down'));
+  check('moving a fallback target down reorders the chain', chainTargets().join(','), 'native:gemini-3-flash,chatgpt:test-model-1,custom:claude-1');
+  await click(el('routingFallbackList').children[1].querySelector('.routing-remove'));
+  check('removing a fallback target updates the chain', chainTargets().join(','), 'native:gemini-3-flash,custom:claude-1');
+  await click('accountPrivacy');
+  check('privacy masking hides custom service and model names in routing chain',
+    !/Anthropic|Claude Sonnet/.test(el('routingSection').textContent), true);
+  await click('accountPrivacy');
+  await click('routingSave');
+  check('saving fallback chain calls routing-save with normalized payload and shows immediate feedback',
+    actions.at(-1) === 'routing-save' &&
+    lastRoutingSave.fallbackEnabled === true &&
+    lastRoutingSave.rotateChatGPTAccounts === true &&
+    lastRoutingSave.fallbackChain.join(',') === 'native:gemini-3-flash,custom:claude-1' &&
+    el('routingSave').disabled &&
+    el('routingFeedback').textContent.includes('即时生效'), true);
+
+  await click('routingSmartEnabled');
+  check('enabling smart routing reveals subtask route selectors', !hidden('routingSmartControls'), true);
+  el('routingResearchRoute').value = 'native:gemini-3-flash';
+  el('routingResearchRoute').dispatchEvent(new Event('change'));
+  el('routingAuxiliaryRoute').value = 'custom:claude-1';
+  el('routingAuxiliaryRoute').dispatchEvent(new Event('change'));
+  check('smart routing edits mark settings unsaved and enable discard', !el('routingSave').disabled && !hidden('routingDiscard'), true);
+  await click('routingDiscard');
+  check('discard restores applied smart routing state', !el('routingSmartEnabled').checked && el('routingSave').disabled, true);
+  await click('routingSmartEnabled');
+  el('routingResearchRoute').value = 'native:gemini-3-flash';
+  el('routingResearchRoute').dispatchEvent(new Event('change'));
+  el('routingAuxiliaryRoute').value = 'custom:claude-1';
+  el('routingAuxiliaryRoute').dispatchEvent(new Event('change'));
+  state.runningModels = [];
+  await click('routingSave');
+  check('saving smart routing persists routes and notes restart when bridge has no running external models',
+    lastRoutingSave.smartRoutingEnabled === true &&
+    lastRoutingSave.researchRoute === 'native:gemini-3-flash' &&
+    lastRoutingSave.auxiliaryRoute === 'custom:claude-1' &&
+    el('routingSave').disabled &&
+    el('routingFeedback').textContent.includes('重启 Antigravity'), true);
   installation.CurrentLanguage = 'en';
   language.value = 'ja';
   language.dispatchEvent(new Event('change'));
