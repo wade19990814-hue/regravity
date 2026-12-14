@@ -49,7 +49,7 @@
 | **Barra de estado flotante** | Sigue chats en segundo plano, detecta solicitudes de aprobación y haz clic en una fila para volver. Contrae la barra o ajusta la opacidad y el sonido desde su panel. |
 | **Apoyo de memoria poscompactación** | Tras compactarse un chat largo, la siguiente invocación recibe un resumen único con peticiones, pasos activos, errores recientes, archivos y estado de Git disponible. |
 
-**Apoyo de memoria poscompactación** surte efecto al instante. Instala un hook `PreInvocation` en `~/.gemini/config/hooks.json` mediante Node.js, Python 3 o PowerShell. El resumen filtra secretos habituales y tiene un límite predeterminado de 16 KiB. Déjalo desactivado si prefieres no incluir detalles del espacio de trabajo en el contexto del modelo. En macOS, Linux o si prefieres no parchear Windows, puedes usar el complemento independiente para Antigravity 2.39+ en [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
+**Apoyo de memoria poscompactación** surte efecto al instante. Instala un hook `PreInvocation` en `~/.gemini/config/hooks.json` mediante Node.js, Python 3 o PowerShell. El resumen filtra secretos habituales y tiene un límite predeterminado de 16 KiB. Déjalo desactivado si prefieres no incluir detalles del espacio de trabajo en el contexto del modelo. En macOS, Linux o si prefieres no parchear Windows, puedes usar el complemento independiente para Antigravity 2.39+ en [Regravity](../../plugins/regravity/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de estado flotante en modo claro con minicápsula contraída y en modo oscuro con panel de ajustes integrado"></a>
 

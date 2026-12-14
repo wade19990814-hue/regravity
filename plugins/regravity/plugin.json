@@ -1,8 +1,8 @@
 {
-  "name": "regravity-memory-aid",
-  "displayName": "Regravity Memory Aid",
+  "name": "regravity",
+  "displayName": "Regravity",
   "version": "1.0.0",
-  "description": "Keeps workspace state, active steps, and user corrections intact after conversation compaction.",
+  "description": "Post-compact memory aid, local session search & handoff, and token usage analytics inside Antigravity.",
   "author": {
     "name": "Regravity",
     "url": "https://github.com/wadewu-ml/regravity"

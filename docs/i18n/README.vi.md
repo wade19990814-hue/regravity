@@ -49,7 +49,7 @@
 | **Thanh trạng thái nổi** | Theo dõi hội thoại chạy nền, nhận biết yêu cầu chờ duyệt và nhấp vào một dòng để quay lại. Có thể thu gọn thanh hoặc chỉnh độ mờ và âm báo trong ngăn cài đặt. |
 | **Hỗ trợ ghi nhớ sau nén** | Sau khi cuộc trò chuyện dài bị nén, lần gọi tiếp theo được bổ sung một bản tóm tắt một lần gồm yêu cầu, bước đang làm, lỗi gần đây, tệp liên quan và trạng thái Git hiện có. |
 
-**Hỗ trợ ghi nhớ sau nén** có hiệu lực ngay lập tức. Tính năng này cài hook `PreInvocation` vào `~/.gemini/config/hooks.json`, sử dụng Node.js, Python 3 hoặc PowerShell. Bản tóm tắt tự lọc các khóa bí mật phổ biến và giới hạn mặc định ở 16 KiB. Hãy để tắt nếu bạn không muốn đưa thông tin không gian làm việc vào ngữ cảnh mô hình. Trên macOS, Linux hoặc khi không muốn vá ứng dụng trên Windows, bạn có thể dùng trực tiếp plugin độc lập cho Antigravity 2.39+ tại [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
+**Hỗ trợ ghi nhớ sau nén** có hiệu lực ngay lập tức. Tính năng này cài hook `PreInvocation` vào `~/.gemini/config/hooks.json`, sử dụng Node.js, Python 3 hoặc PowerShell. Bản tóm tắt tự lọc các khóa bí mật phổ biến và giới hạn mặc định ở 16 KiB. Hãy để tắt nếu bạn không muốn đưa thông tin không gian làm việc vào ngữ cảnh mô hình. Trên macOS, Linux hoặc khi không muốn vá ứng dụng trên Windows, bạn có thể dùng trực tiếp plugin độc lập cho Antigravity 2.39+ tại [Regravity](../../plugins/regravity/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp"></a>
 

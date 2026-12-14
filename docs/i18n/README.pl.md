@@ -49,7 +49,7 @@
 | **Pływający pasek stanu** | Śledź rozmowy w tle, zauważaj prośby o zatwierdzenie i kliknij wiersz, aby wrócić do czatu. W wysuwanym panelu zwiniesz pasek lub zmienisz przezroczystość i dźwięk. |
 | **Wsparcie pamięci po kompresji** | Po skompresowaniu długiej rozmowy kolejne wywołanie otrzyma jednorazowe podsumowanie wymagań, aktywnych kroków, ostatnich błędów, plików i dostępnego stanu Git. |
 
-**Wsparcie pamięci po kompresji** działa od razu po włączeniu. Rejestruje hook `PreInvocation` w `~/.gemini/config/hooks.json`, korzystając z Node.js, Pythona 3 lub PowerShella. Podsumowanie filtruje typowe klucze i sekrety, a domyślny limit wynosi 16 KiB. Pozostaw opcję wyłączoną, jeśli nie chcesz dodawać szczegółów przestrzeni roboczej do kontekstu modelu. Na macOS, Linux lub na Windows bez modyfikacji klienta możesz użyć samodzielnej wtyczki dla Antigravity 2.39+: [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
+**Wsparcie pamięci po kompresji** działa od razu po włączeniu. Rejestruje hook `PreInvocation` w `~/.gemini/config/hooks.json`, korzystając z Node.js, Pythona 3 lub PowerShella. Podsumowanie filtruje typowe klucze i sekrety, a domyślny limit wynosi 16 KiB. Pozostaw opcję wyłączoną, jeśli nie chcesz dodawać szczegółów przestrzeni roboczej do kontekstu modelu. Na macOS, Linux lub na Windows bez modyfikacji klienta możesz użyć samodzielnej wtyczki dla Antigravity 2.39+: [Regravity](../../plugins/regravity/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień"></a>
 

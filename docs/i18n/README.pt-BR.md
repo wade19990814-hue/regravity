@@ -49,7 +49,7 @@
 | **Barra de status flutuante** | Acompanhe conversas em segundo plano, veja pedidos de aprovação e clique em uma linha para voltar. Recolha a barra ou ajuste opacidade e alerta sonoro no painel integrado. |
 | **Auxílio de memória pós-compactação** | Após a compactação de uma conversa longa, a chamada seguinte recebe um resumo único com pedidos, etapas ativas, erros recentes, arquivos e status do Git disponível. |
 
-O auxílio de memória entra em vigor imediatamente. Ele registra um hook `PreInvocation` em `~/.gemini/config/hooks.json`, usando Node.js, Python 3 ou PowerShell. O resumo filtra credenciais comuns e usa limite padrão de 16 KiB. Deixe-o desativado se preferir não enviar detalhes do espaço de trabalho ao contexto do modelo. No macOS, Linux ou sem aplicar patch no Windows, você também pode usar o plugin independente para Antigravity 2.39+ em [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
+O auxílio de memória entra em vigor imediatamente. Ele registra um hook `PreInvocation` em `~/.gemini/config/hooks.json`, usando Node.js, Python 3 ou PowerShell. O resumo filtra credenciais comuns e usa limite padrão de 16 KiB. Deixe-o desativado se preferir não enviar detalhes do espaço de trabalho ao contexto do modelo. No macOS, Linux ou sem aplicar patch no Windows, você também pode usar o plugin independente para Antigravity 2.39+ em [Regravity](../../plugins/regravity/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de status flutuante no modo claro com minipílula recolhida e no modo escuro com o painel de configurações integrado"></a>
 

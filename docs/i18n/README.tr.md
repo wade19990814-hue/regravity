@@ -49,7 +49,7 @@
 | **Yüzen durum çubuğu** | Arka plandaki sohbetleri izleyin, onay isteklerini fark edin ve ilgili sohbete dönmek için bir satıra tıklayın. Çubuğu daraltın veya çekmecesinden opaklık ve sesi ayarlayın. |
 | **Sıkıştırma sonrası hafıza desteği** | Uzun bir sohbet sıkıştırıldıktan sonraki ilk çağrıya isteklerin, etkin adımların, son hataların, dosyaların ve mevcut Git durumunun tek seferlik bir özetini ekler. |
 
-**Sıkıştırma sonrası hafıza desteği** anında devreye girer. Node.js, Python 3 veya PowerShell kullanarak `~/.gemini/config/hooks.json` dosyasına bir `PreInvocation` kancası kaydeder. Özet, yaygın gizli bilgileri filtreler ve varsayılan olarak 16 KiB sınırını kullanır. Çalışma alanı ayrıntılarının model bağlamına eklenmesini istemiyorsanız kapalı bırakın. macOS, Linux veya Windows’ta istemciyi yamalamadan kullanmak için bağımsız Antigravity 2.39+ eklentisi [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md) paketini kurabilirsiniz.
+**Sıkıştırma sonrası hafıza desteği** anında devreye girer. Node.js, Python 3 veya PowerShell kullanarak `~/.gemini/config/hooks.json` dosyasına bir `PreInvocation` kancası kaydeder. Özet, yaygın gizli bilgileri filtreler ve varsayılan olarak 16 KiB sınırını kullanır. Çalışma alanı ayrıntılarının model bağlamına eklenmesini istemiyorsanız kapalı bırakın. macOS, Linux veya Windows’ta istemciyi yamalamadan kullanmak için bağımsız Antigravity 2.39+ eklentisi [Regravity](../../plugins/regravity/README.md) paketini kurabilirsiniz.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
 

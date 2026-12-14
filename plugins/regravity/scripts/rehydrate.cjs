@@ -398,6 +398,19 @@ function buildRecoveryMarkdown(data) {
 }
 
 function main() {
+    const pluginDataDir = process.env.PLUGIN_DATA;
+    if (pluginDataDir) {
+        try {
+            const cfg = JSON.parse(fs.readFileSync(path.join(pluginDataDir, 'settings.json'), 'utf8'));
+            if (cfg && cfg.memoryAidEnabled === false) {
+                emit({});
+                return;
+            }
+        } catch {
+            // Default enabled when settings.json does not exist or cannot be read.
+        }
+    }
+
     let rawInput = '';
     try {
         rawInput = fs.readFileSync(0, 'utf8');

@@ -49,7 +49,7 @@
 | **Bilah status mengambang** | Pantau obrolan latar belakang, lihat permintaan persetujuan, dan klik baris untuk kembali ke percakapan terkait. Ciutkan bilah atau atur opasitas serta suara di lacinya. |
 | **Pengingat pascapemadatan** | Setelah obrolan panjang dipadatkan, pemanggilan berikutnya mendapat ringkasan satu kali berisi permintaan, langkah aktif, galat terbaru, berkas terkait, dan status Git yang tersedia. |
 
-**Pengingat pascapemadatan** langsung berlaku. Fitur ini memasang hook `PreInvocation` di `~/.gemini/config/hooks.json` menggunakan Node.js, Python 3, atau PowerShell. Ringkasan menyaring rahasia umum dan dibatasi 16 KiB secara bawaan. Biarkan nonaktif jika Anda tidak ingin menyertakan detail ruang kerja ke dalam konteks model. Di macOS, Linux, atau di Windows tanpa menambal klien, Anda dapat menggunakan plugin mandiri Antigravity 2.39+ di [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
+**Pengingat pascapemadatan** langsung berlaku. Fitur ini memasang hook `PreInvocation` di `~/.gemini/config/hooks.json` menggunakan Node.js, Python 3, atau PowerShell. Ringkasan menyaring rahasia umum dan dibatasi 16 KiB secara bawaan. Biarkan nonaktif jika Anda tidak ingin menyertakan detail ruang kerja ke dalam konteks model. Di macOS, Linux, atau di Windows tanpa menambal klien, Anda dapat menggunakan plugin mandiri Antigravity 2.39+ di [Regravity](../../plugins/regravity/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Bilah status mengambang dalam mode terang dengan pil mini ringkas dan mode gelap dengan laci pengaturan langsung"></a>
 

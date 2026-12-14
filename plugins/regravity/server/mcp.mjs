@@ -1,0 +1,1684 @@
+#!/usr/bin/env node
+// Regravity — zero-dependency cross-platform MCP Server + MCP App.
+// Read-only on Antigravity conversation data (~/.gemini/antigravity); stores
+// bookmarks and incremental usage cache strictly inside --data-dir (PLUGIN_DATA).
+
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+
+let DatabaseSync = null;
+try {
+  ({ DatabaseSync } = await import('node:sqlite'));
+} catch {
+  // Degrades gracefully on Node builds without node:sqlite (transcripts still work).
+}
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const APP_URI = 'ui://regravity/app.html';
+const APP_HTML_PATH = path.join(__dirname, 'app.html');
+const SERVER_INFO = { name: 'regravity', version: '1.0.0' };
+const PROTOCOL_VERSION = '2025-03-26';
+
+// Parse CLI flags (--data-dir, --antigravity-dir).
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--data-dir=')) out.dataDir = a.slice('--data-dir='.length);
+    else if (a === '--data-dir' && argv[i + 1]) out.dataDir = argv[++i];
+    else if (a.startsWith('--antigravity-dir=')) out.agDir = a.slice('--antigravity-dir='.length);
+    else if (a === '--antigravity-dir' && argv[i + 1]) out.agDir = argv[++i];
+  }
+  return out;
+}
+
+const cliArgs = parseArgs(process.argv.slice(2));
+const AG_DIR = path.resolve(
+  cliArgs.agDir || process.env.ANTIGRAVITY_DATA_DIR || path.join(os.homedir(), '.gemini', 'antigravity'),
+);
+const PLUGIN_DATA_DIR = path.resolve(
+  cliArgs.dataDir || process.env.PLUGIN_DATA || path.join(__dirname, '..', '.data'),
+);
+const BOOKMARKS_PATH = path.join(PLUGIN_DATA_DIR, 'bookmarks.json');
+const USAGE_CACHE_PATH = path.join(PLUGIN_DATA_DIR, 'usage-cache-v1.json');
+const SETTINGS_PATH = path.join(PLUGIN_DATA_DIR, 'settings.json');
+
+const SESSION_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;
+const CONV_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+
+function ensureDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+function writeJsonAtomic(filePath, obj) {
+  ensureDir(path.dirname(filePath));
+  const tmp = `${filePath}.tmp.${process.pid}.${Date.now()}`;
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { mode: 0o600 });
+  fs.renameSync(tmp, filePath);
+}
+
+// ---------------------------------------------------------------------------
+// Secret redaction & prompt retention (mirrors Regravity core)
+// ---------------------------------------------------------------------------
+
+const SECRET_RES = [
+  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/gi,
+  /\b(?:ya29\.[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16})\b/g,
+  /\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|bot[_-]?token|password|passwd|secret)["']?\s*[:=]\s*)(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^\s"',;}{]+)/gi,
+  /([?&](?:api[_-]?key|access[_-]?token|token|client[_-]?secret|key|secret)=)[^&\s"'#]+/gi,
+];
+
+function redactSecrets(text) {
+  if (!text) return '';
+  let out = String(text);
+  out = out.replace(SECRET_RES[0], '[REDACTED_KEY]');
+  out = out.replace(SECRET_RES[1], 'Bearer [REDACTED]');
+  out = out.replace(SECRET_RES[2], '[REDACTED]');
+  out = out.replace(SECRET_RES[3], '$1[REDACTED]');
+  out = out.replace(SECRET_RES[4], '$1[REDACTED]');
+  return out;
+}
+
+function truncateText(text, limit) {
+  const s = String(text || '');
+  if (s.length <= limit) return s;
+  return s.slice(0, Math.max(0, limit - 1)).trimEnd() + '…';
+}
+
+const TRIVIAL_ACKS = new Set([
+  'ok', 'okay', 'yes', 'yep', 'yeah', 'yup', 'sure', 'fine', 'go', 'go ahead',
+  'continue', 'proceed', 'done', 'thanks', 'thank you', 'thx', 'lgtm',
+  'sounds good', 'looks good', 'good', 'great', 'nice', 'next', 'retry', 'try again',
+  '好', '好的', '好吧', '行', '可以', '嗯', '嗯嗯', '继续', '继续吧', '按这个来',
+  '可以的', '没问题', '确认', '是的', '对', '对的', '谢谢', '感谢', '收到', '明白',
+  '知道了', '下一步', '开始吧', '动手吧', '做吧',
+]);
+
+function isTrivialAck(text) {
+  const norm = String(text || '').trim().toLowerCase().replace(/[.,!?;:。！？…~]+$/g, '').trim();
+  return norm.length > 0 && TRIVIAL_ACKS.has(norm);
+}
+
+function selectPromptLines(prompts) {
+  const n = prompts.length;
+  if (!n) return [];
+  const trimmed = prompts.map(p => truncateText(p, 240));
+  const totalChars = trimmed.reduce((s, x) => s + x.length, 0);
+  let keptIndices;
+  if (n <= 8 && totalChars <= 2400) {
+    keptIndices = Array.from({ length: n }, (_, i) => i);
+  } else {
+    const kept = new Set([0, n - 1]);
+    let used = trimmed[0].length + (n > 1 ? trimmed[n - 1].length : 0);
+    for (let i = n - 2; i >= 1 && kept.size < 8; i--) {
+      if (isTrivialAck(prompts[i]) || used + trimmed[i].length > 2400) continue;
+      kept.add(i);
+      used += trimmed[i].length;
+    }
+    for (let i = n - 2; i >= 1 && kept.size < 8; i--) {
+      if (kept.has(i) || used + trimmed[i].length > 2400) continue;
+      kept.add(i);
+      used += trimmed[i].length;
+    }
+    keptIndices = Array.from(kept).sort((a, b) => a - b);
+  }
+  const lines = [];
+  if (n > 1) lines.push('> Chronological order — later explicit instructions supersede earlier ones.');
+  let prev = -1;
+  for (const idx of keptIndices) {
+    if (prev >= 0 && idx > prev + 1) {
+      lines.push(idx === prev + 2 ? `- (… #${prev + 2} omitted …)` : `- (… #${prev + 2}–#${idx} omitted …)`);
+    }
+    const label = idx === 0 && n > 1 ? '#1, Initial' : `#${idx + 1}`;
+    lines.push(`- (${label}) ${trimmed[idx]}`);
+    prev = idx;
+  }
+  return lines;
+}
+
+// ---------------------------------------------------------------------------
+// Protobuf decoding (mirrors internal/usage/protobuf.go)
+// ---------------------------------------------------------------------------
+
+const BUILTIN_MODEL_ENUMS = {
+  246: 'Gemini 2.5 Pro', 327: 'Gemini 2.5 Pro', 331: 'Gemini 2.5 Pro',
+  281: 'Claude Sonnet 4', 282: 'Claude Sonnet 4',
+  290: 'Claude Opus 4', 291: 'Claude Opus 4',
+  312: 'Gemini 2.5 Flash', 313: 'Gemini 2.5 Flash', 329: 'Gemini 2.5 Flash', 332: 'Gemini 2.5 Flash',
+  330: 'Gemini 2.5 Flash Lite',
+  333: 'Claude Sonnet 4.5', 334: 'Claude Sonnet 4.5',
+  340: 'Claude Haiku 4.5', 341: 'Claude Haiku 4.5',
+  342: 'GPT-OSS 120B',
+  1007: 'Gemini 3 Pro', 1008: 'Gemini 3 Pro',
+  1012: 'Claude Opus 4.5',
+  1018: 'Gemini 3 Flash',
+  1026: 'Claude Opus 4.6',
+  1035: 'Claude Sonnet 4.6',
+  1036: 'Gemini 3.1 Pro', 1037: 'Gemini 3.1 Pro',
+  1318: 'Gemini 3.8 Flash', 1319: 'Gemini 3.8 Flash', 1320: 'Gemini 3.8 Flash', 1322: 'Gemini 3.8 Flash',
+  1400: 'Claude Opus 5.5', 1401: 'Claude Opus 5.5', 1402: 'Claude Opus 5.5',
+  1403: 'Claude Sonnet 5.5', 1404: 'Claude Sonnet 5.5', 1405: 'Claude Sonnet 5.5',
+  1417: 'Gemini 4 Argon', 1418: 'Gemini 4 Argon', 1419: 'Gemini 4 Argon',
+  1427: 'Gemini 4 Carbon', 1670: 'Gemini 4 Carbon',
+  1437: 'Gemini 4 Neon', 1438: 'Gemini 4 Neon',
+  1525: 'Gemini 4 Hydrogen', 1526: 'Gemini 4 Hydrogen', 1527: 'Gemini 4 Hydrogen', 1528: 'Gemini 4 Hydrogen',
+  1530: 'Gemini 4 Hydrogen', 1531: 'Gemini 4 Hydrogen', 1578: 'Gemini 4 Hydrogen',
+  1667: 'Gemini Pro Orchestrator',
+  1668: 'Gemini Argon Orchestrator', 1681: 'Gemini Argon Orchestrator',
+  1669: 'Gemini Flash Worker',
+};
+
+function readVarint(buf, offset) {
+  let val = 0n;
+  let shift = 0n;
+  let i = offset;
+  while (i < buf.length && shift < 70n) {
+    const b = buf[i++];
+    val |= BigInt(b & 0x7f) << shift;
+    if ((b & 0x80) === 0) return { val, next: i };
+    shift += 7n;
+  }
+  return null;
+}
+
+function safeTokenNum(big) {
+  if (big <= 0n || big > 9007199254740991n) return 0;
+  return Number(big);
+}
+
+function visitProtoFields(buf, fn) {
+  if (!buf || !buf.length) return;
+  let offset = 0;
+  while (offset < buf.length) {
+    const tagRes = readVarint(buf, offset);
+    if (!tagRes) break;
+    offset = tagRes.next;
+    const fieldNum = Number(tagRes.val >> 3n);
+    const wireType = Number(tagRes.val & 7n);
+    if (fieldNum <= 0) break;
+    if (wireType === 0) {
+      const vRes = readVarint(buf, offset);
+      if (!vRes) break;
+      offset = vRes.next;
+      fn(fieldNum, 0, vRes.val, null);
+    } else if (wireType === 1) {
+      if (offset + 8 > buf.length) break;
+      fn(fieldNum, 1, 0n, buf.subarray(offset, offset + 8));
+      offset += 8;
+    } else if (wireType === 2) {
+      const lenRes = readVarint(buf, offset);
+      if (!lenRes) break;
+      const len = Number(lenRes.val);
+      offset = lenRes.next;
+      if (len < 0 || offset + len > buf.length) break;
+      fn(fieldNum, 2, 0n, buf.subarray(offset, offset + len));
+      offset += len;
+    } else if (wireType === 5) {
+      if (offset + 4 > buf.length) break;
+      fn(fieldNum, 5, 0n, buf.subarray(offset, offset + 4));
+      offset += 4;
+    } else {
+      break;
+    }
+  }
+}
+
+function parsePackedVarints(buf) {
+  const out = [];
+  let offset = 0;
+  while (offset < buf.length) {
+    const r = readVarint(buf, offset);
+    if (!r) break;
+    offset = r.next;
+    const n = safeTokenNum(r.val);
+    if (n >= 0) out.push(n);
+  }
+  return out;
+}
+
+function parseProtoTimestampMs(buf) {
+  let secs = 0;
+  let nanos = 0;
+  let hasSecs = false;
+  visitProtoFields(buf, (f, w, v) => {
+    if (w !== 0) return;
+    if (f === 1) { secs = safeTokenNum(v); hasSecs = true; }
+    else if (f === 2) nanos = safeTokenNum(v);
+  });
+  if (!hasSecs || secs <= 0) return 0;
+  return secs * 1000 + Math.floor(nanos / 1_000_000);
+}
+
+function parseUsageProto(buf) {
+  if (!buf || !buf.length) return null;
+  let modelEnum = 0, input = 0, rawCombined = 0, hasRawCombined = false;
+  let cacheWrite = 0, cacheRead = 0, thinking = 0, responseOut = 0, hasResponseOut = false, saw = false;
+  visitProtoFields(buf, (f, w, v) => {
+    if (w !== 0) return;
+    const n = safeTokenNum(v);
+    if (f === 1) { saw = true; modelEnum = n; }
+    else if (f === 2) { saw = true; input = n; }
+    else if (f === 3) { saw = true; rawCombined = n; hasRawCombined = true; }
+    else if (f === 4) { saw = true; cacheWrite = n; }
+    else if (f === 5) { saw = true; cacheRead = n; }
+    else if (f === 6) { saw = true; }
+    else if (f === 9) { saw = true; thinking = n; }
+    else if (f === 10) { saw = true; responseOut = n; hasResponseOut = true; }
+  });
+  if (!saw) return null;
+  let output = 0;
+  if (hasResponseOut) output = responseOut;
+  else if (hasRawCombined && rawCombined > thinking) output = rawCombined - thinking;
+  const total = input + output + thinking + cacheRead + cacheWrite;
+  return { modelEnum, input, thinking, output, cacheRead, cacheWrite, total, hasUsageData: total > 0 };
+}
+
+function parseStepMetadataProto(buf) {
+  const out = { timestampMs: 0, usage: null, fallbackModelEnum: 0 };
+  visitProtoFields(buf, (f, w, v, b) => {
+    if (f === 1 && w === 2) { const ts = parseProtoTimestampMs(b); if (ts > 0) out.timestampMs = ts; }
+    else if (f === 9 && w === 2) { const u = parseUsageProto(b); if (u) out.usage = u; }
+    else if (f === 11 && w === 0) out.fallbackModelEnum = safeTokenNum(v);
+  });
+  return out;
+}
+
+function parseGenMetadataProto(buf) {
+  const out = { stepIndices: [], modelEnumNumeric: 0, modelEnumPlaceholder: '', responseModel: '', usage: null };
+  visitProtoFields(buf, (f, w, v, b) => {
+    if (f === 2 && w === 2) out.stepIndices.push(...parsePackedVarints(b));
+    else if (f === 2 && w === 0) out.stepIndices.push(safeTokenNum(v));
+    else if (f === 1 && w === 2) {
+      visitProtoFields(b, (inf, inw, iv, ib) => {
+        if (inf === 3 && inw === 0) out.modelEnumNumeric = safeTokenNum(iv);
+        else if (inf === 4 && inw === 2) { const u = parseUsageProto(ib); if (u) out.usage = u; }
+        else if (inf === 19 && inw === 2) { const s = Buffer.from(ib).toString('utf8').trim(); if (s) out.responseModel = s; }
+        else if (inf === 20 && inw === 2) {
+          let key = '', val = '';
+          visitProtoFields(ib, (kf, kw, _, kb) => {
+            if (kw !== 2) return;
+            if (kf === 1) key = Buffer.from(kb).toString('utf8');
+            else if (kf === 2) val = Buffer.from(kb).toString('utf8').trim();
+          });
+          if (key === 'model_enum' && val) out.modelEnumPlaceholder = val;
+        }
+      });
+    }
+  });
+  return out;
+}
+
+function lookupModelEnum(raw) {
+  if (!raw) return '';
+  if (raw === 'MODEL_OPENAI_GPT_OSS_120B_MEDIUM') return BUILTIN_MODEL_ENUMS[342];
+  if (raw.startsWith('MODEL_PLACEHOLDER_M')) {
+    const n = Number.parseInt(raw.slice('MODEL_PLACEHOLDER_M'.length), 10);
+    if (Number.isFinite(n) && BUILTIN_MODEL_ENUMS[1000 + n]) return BUILTIN_MODEL_ENUMS[1000 + n];
+  }
+  const n = Number.parseInt(raw, 10);
+  if (Number.isFinite(n) && String(n) === raw && BUILTIN_MODEL_ENUMS[n]) return BUILTIN_MODEL_ENUMS[n];
+  return '';
+}
+
+function resolveModelName(responseModel, placeholder, numericEnum) {
+  const fromPlaceholder = lookupModelEnum(placeholder);
+  if (fromPlaceholder) return fromPlaceholder;
+  if (numericEnum > 0 && BUILTIN_MODEL_ENUMS[numericEnum]) return BUILTIN_MODEL_ENUMS[numericEnum];
+  if (responseModel) {
+    const fromResp = lookupModelEnum(responseModel);
+    if (fromResp) return fromResp;
+    const s = responseModel.trim();
+    const idx = s.lastIndexOf('/');
+    return idx >= 0 && idx < s.length - 1 ? s.slice(idx + 1) : s;
+  }
+  if (placeholder) return placeholder;
+  if (numericEnum > 0) return `Model #${numericEnum}`;
+  return 'Unknown';
+}
+
+// ---------------------------------------------------------------------------
+// Read-only SQLite helpers & conversation metadata
+// ---------------------------------------------------------------------------
+
+function openReadOnlySqlite(dbPath) {
+  if (!DatabaseSync || !fs.existsSync(dbPath)) return null;
+  try {
+    return new DatabaseSync(dbPath, { readOnly: true });
+  } catch {
+    return null;
+  }
+}
+
+function extractWorkspaceName(rawUris) {
+  if (!rawUris) return '';
+  let list = [];
+  if (Array.isArray(rawUris)) list = rawUris;
+  else if (typeof rawUris === 'string') {
+    try { const parsed = JSON.parse(rawUris); if (Array.isArray(parsed)) list = parsed; } catch { list = [rawUris]; }
+  }
+  for (const item of list) {
+    if (typeof item !== 'string' || !item.trim()) continue;
+    let p = item.trim();
+    if (p.startsWith('file://')) {
+      try { p = decodeURIComponent(new URL(p).pathname); } catch { p = p.replace(/^file:\/+/i, ''); }
+    }
+    p = p.replace(/\\/g, '/').replace(/\/+$/, '');
+    const base = p.split('/').pop();
+    if (base) return base;
+  }
+  return '';
+}
+
+function readConversationSummaries() {
+  const map = new Map();
+  const dbPath = path.join(AG_DIR, 'conversation_summaries.db');
+  const db = openReadOnlySqlite(dbPath);
+  if (!db) return map;
+  try {
+    const cols = db.prepare('PRAGMA table_info(conversation_summaries)').all().map(c => c.name);
+    const hasParent = cols.includes('parent_conversation_id');
+    const hasDepth = cols.includes('nesting_depth');
+    const hasAgent = cols.includes('agent_name');
+    const sql = `SELECT conversation_id, title, last_modified_time, workspace_uris${hasParent ? ', parent_conversation_id' : ''}${hasDepth ? ', nesting_depth' : ''}${hasAgent ? ', agent_name' : ''} FROM conversation_summaries`;
+    for (const row of db.prepare(sql).all()) {
+      const id = String(row.conversation_id || '').trim();
+      if (!id) continue;
+      const ts = row.last_modified_time ? Date.parse(row.last_modified_time) : 0;
+      const isSubagent = Boolean((hasParent && row.parent_conversation_id) || (hasDepth && Number(row.nesting_depth) > 0));
+      map.set(id, {
+        title: String(row.title || '').trim(),
+        workspace: extractWorkspaceName(row.workspace_uris),
+        lastActiveMs: Number.isFinite(ts) ? ts : 0,
+        isSubagent,
+        agentName: hasAgent ? String(row.agent_name || '').trim() : '',
+      });
+    }
+  } catch {
+    // Ignore schema differences or locked db.
+  } finally {
+    try { db.close(); } catch {}
+  }
+  return map;
+}
+
+// ---------------------------------------------------------------------------
+// Sessions reader, bookmarks, Markdown & Handoff
+// ---------------------------------------------------------------------------
+
+function transcriptPathFor(id, preferFull = false) {
+  const logsDir = path.join(AG_DIR, 'brain', id, '.system_generated', 'logs');
+  const full = path.join(logsDir, 'transcript_full.jsonl');
+  const compact = path.join(logsDir, 'transcript.jsonl');
+  if (preferFull) {
+    if (fs.existsSync(full)) return full;
+    if (fs.existsSync(compact)) return compact;
+  } else {
+    if (fs.existsSync(compact)) return compact;
+    if (fs.existsSync(full)) return full;
+  }
+  return '';
+}
+
+function isIdentChar(ch) {
+  return Boolean(ch) && /[A-Za-z0-9_]/.test(ch);
+}
+
+// Parses top-level protobuf text `archived: true|1|false|0`, ignoring quoted strings,
+// comments, and nested message blocks (mirrors internal/sessions/service.go).
+function parseAnnotationArchived(raw) {
+  let archived = false;
+  let depth = 0;
+  for (let i = 0; i < raw.length;) {
+    const c = raw[i];
+    if (c === '"' || c === "'") {
+      const quote = c;
+      i++;
+      while (i < raw.length) {
+        if (raw[i] === '\\' && i + 1 < raw.length) { i += 2; continue; }
+        if (raw[i] === quote) { i++; break; }
+        i++;
+      }
+    } else if (c === '#') {
+      while (i < raw.length && raw[i] !== '\n') i++;
+    } else if (c === '{' || c === '<') {
+      depth++;
+      i++;
+    } else if (c === '}' || c === '>') {
+      if (depth > 0) depth--;
+      i++;
+    } else if (depth === 0 && isIdentChar(c)) {
+      const start = i;
+      while (i < raw.length && isIdentChar(raw[i])) i++;
+      if (raw.slice(start, i) !== 'archived') continue;
+      let j = i;
+      while (j < raw.length && (raw[j] === ' ' || raw[j] === '\t' || raw[j] === '\r' || raw[j] === '\n')) j++;
+      if (j >= raw.length || raw[j] !== ':') continue;
+      j++;
+      while (j < raw.length && (raw[j] === ' ' || raw[j] === '\t' || raw[j] === '\r' || raw[j] === '\n')) j++;
+      const valStart = j;
+      while (j < raw.length && isIdentChar(raw[j])) j++;
+      const val = raw.slice(valStart, j);
+      if (val === 'true' || val === '1') archived = true;
+      else if (val === 'false' || val === '0') archived = false;
+      i = j;
+    } else {
+      i++;
+    }
+  }
+  return archived;
+}
+
+function isSessionArchived(id) {
+  const p = path.join(AG_DIR, 'annotations', `${id}.pbtxt`);
+  try {
+    return parseAnnotationArchived(fs.readFileSync(p, 'utf8'));
+  } catch {
+    return false;
+  }
+}
+
+function cleanUserContent(raw) {
+  if (!raw) return '';
+  let body = String(raw);
+  const m = /<USER_REQUEST>\s*([\s\S]*?)\s*<\/USER_REQUEST>/i.exec(body);
+  if (m) body = m[1];
+  else body = body.replace(/<CONTEXT_SUMMARY>[\s\S]*?<\/CONTEXT_SUMMARY>/gi, '');
+  body = body.replace(/<ADDITIONAL_METADATA>[\s\S]*?<\/ADDITIONAL_METADATA>/gi, '');
+  body = body.replace(/<USER_SETTINGS_CHANGE>[\s\S]*?<\/USER_SETTINGS_CHANGE>/gi, '');
+  body = body.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+  return body.trim();
+}
+
+const transcriptCache = new Map();
+
+function parseTranscript(filePath) {
+  const st = fs.statSync(filePath);
+  const cached = transcriptCache.get(filePath);
+  if (cached && cached.size === st.size && cached.mtimeMs === st.mtimeMs) return cached.data;
+
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const byStep = new Map();
+  const order = [];
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line || (!line.includes('"USER_INPUT"') && !line.includes('"PLANNER_RESPONSE"'))) continue;
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || (e.type !== 'USER_INPUT' && e.type !== 'PLANNER_RESPONSE')) continue;
+    const idx = Number.isInteger(e.step_index) ? e.step_index : order.length;
+    if (!byStep.has(idx)) order.push(idx);
+    byStep.set(idx, e);
+  }
+
+  const messages = [];
+  let firstUserText = '';
+  let lastActivityMs = 0;
+  const searchParts = [];
+
+  for (const idx of order) {
+    const e = byStep.get(idx);
+    const ts = e.created_at ? Date.parse(e.created_at) : 0;
+    const tsMs = Number.isFinite(ts) ? ts : 0;
+    if (tsMs > lastActivityMs) lastActivityMs = tsMs;
+    if (e.type === 'USER_INPUT') {
+      const content = cleanUserContent(e.content);
+      if (!content) continue;
+      if (!firstUserText) firstUserText = content;
+      messages.push({ stepIndex: idx, role: 'user', timestampMs: tsMs, content });
+      searchParts.push(content);
+    } else if (e.type === 'PLANNER_RESPONSE') {
+      const content = String(e.content || '').replace(/\r\n/g, '\n').trim();
+      const thinking = String(e.thinking || '').replace(/\r\n/g, '\n').trim();
+      const toolNames = Array.isArray(e.tool_calls)
+        ? e.tool_calls.map(c => String(c?.name || '').trim()).filter(Boolean)
+        : [];
+      if (!content && !thinking && !toolNames.length) continue;
+      messages.push({
+        stepIndex: idx,
+        role: 'assistant',
+        timestampMs: tsMs,
+        model: String(e.model || '').trim(),
+        content,
+        thinking,
+        toolNames,
+      });
+      if (content) searchParts.push(content);
+    }
+  }
+
+  const data = {
+    messages,
+    firstUserText,
+    lastActivityMs,
+    searchText: searchParts.join('\n').toLowerCase(),
+  };
+  transcriptCache.set(filePath, { size: st.size, mtimeMs: st.mtimeMs, data });
+  if (transcriptCache.size > 200) transcriptCache.delete(transcriptCache.keys().next().value);
+  return data;
+}
+
+function loadSettings() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf8'));
+    return { memoryAidEnabled: parsed?.memoryAidEnabled !== false };
+  } catch {
+    return { memoryAidEnabled: true };
+  }
+}
+
+function isGlobalMemoryAidHookActive() {
+  try {
+    const hooksPath = path.join(os.homedir(), '.gemini', 'config', 'hooks.json');
+    const parsed = JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
+    const entry = parsed?.['regravity-compact-rehydrate'];
+    if (!entry || entry.enabled === false) return false;
+    return Array.isArray(entry.PreInvocation) && entry.PreInvocation.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function getSettingsPayload() {
+  return {
+    ...loadSettings(),
+    globalHookActive: isGlobalMemoryAidHookActive(),
+  };
+}
+
+function saveSettings(patch) {
+  const cur = loadSettings();
+  const next = {
+    memoryAidEnabled: typeof patch?.memoryAidEnabled === 'boolean' ? patch.memoryAidEnabled : cur.memoryAidEnabled,
+  };
+  writeJsonAtomic(SETTINGS_PATH, { version: 1, ...next });
+  return {
+    ...next,
+    globalHookActive: isGlobalMemoryAidHookActive(),
+  };
+}
+
+function loadBookmarks() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(BOOKMARKS_PATH, 'utf8'));
+    return Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveBookmarksList(list) {
+  writeJsonAtomic(BOOKMARKS_PATH, { version: 1, bookmarks: list });
+}
+
+function saveBookmark(req) {
+  const sessionId = String(req?.sessionId || '').trim();
+  if (!SESSION_ID_RE.test(sessionId)) throw new Error('Invalid session ID');
+  const list = loadBookmarks();
+  const nowMs = Date.now();
+  const stepIndex = Number.isInteger(req.stepIndex) ? req.stepIndex : -1;
+  const excerpt = truncateText(String(req.excerpt || '').trim(), 600);
+  const note = String(req.note || '').trim();
+  const role = ['user', 'assistant', 'session'].includes(req.role) ? req.role : (stepIndex < 0 ? 'session' : 'assistant');
+  const idx = list.findIndex(b => (req.id && b.id === req.id) || (b.sessionId === sessionId && b.stepIndex === stepIndex));
+  let saved;
+  if (idx >= 0) {
+    saved = {
+      ...list[idx],
+      sessionTitle: String(req.sessionTitle || '').trim() || list[idx].sessionTitle,
+      workspace: String(req.workspace || '').trim() || list[idx].workspace,
+      excerpt: excerpt || list[idx].excerpt,
+      note,
+      updatedAtMs: nowMs,
+    };
+    list[idx] = saved;
+  } else {
+    saved = {
+      id: crypto.randomBytes(8).toString('hex'),
+      sessionId,
+      sessionTitle: String(req.sessionTitle || '').trim(),
+      workspace: String(req.workspace || '').trim(),
+      stepIndex,
+      role,
+      excerpt,
+      note,
+      createdAtMs: nowMs,
+      updatedAtMs: nowMs,
+    };
+    list.push(saved);
+  }
+  saveBookmarksList(list);
+  return saved;
+}
+
+function deleteBookmark(id) {
+  const target = String(id || '').trim();
+  if (!target) throw new Error('Bookmark ID is required');
+  const list = loadBookmarks().filter(b => b.id !== target);
+  saveBookmarksList(list);
+  return { deleted: target };
+}
+
+function fastSessionSizeAndMtime(id, trPath) {
+  let sizeBytes = 0, latestMs = 0;
+  const cands = [
+    path.join(AG_DIR, 'conversations', `${id}.db`),
+    path.join(AG_DIR, 'conversations', `${id}.db-wal`),
+    path.join(AG_DIR, 'annotations', `${id}.pbtxt`),
+  ];
+  if (trPath) cands.push(trPath);
+  for (const p of cands) {
+    try {
+      const st = fs.statSync(p);
+      sizeBytes += st.size;
+      if (st.mtimeMs > latestMs) latestMs = Math.floor(st.mtimeMs);
+    } catch {}
+  }
+  return { sizeBytes, latestMs };
+}
+
+function readFirstUserPromptFast(filePath) {
+  try {
+    const fd = fs.openSync(filePath, 'r');
+    try {
+      const buf = Buffer.alloc(16384);
+      const n = fs.readSync(fd, buf, 0, buf.length, 0);
+      const chunk = buf.subarray(0, n).toString('utf8');
+      for (const line of chunk.split(/\r?\n/)) {
+        if (!line.includes('"USER_INPUT"')) continue;
+        try {
+          const e = JSON.parse(line);
+          if (e?.type === 'USER_INPUT' && e.content) {
+            const cleaned = cleanUserContent(e.content);
+            if (cleaned) return cleaned;
+          }
+        } catch {}
+      }
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {}
+  return '';
+}
+
+function fallbackTitle(firstUser, id) {
+  const clean = String(firstUser || '').replace(/\s+/g, ' ').trim();
+  if (clean) return truncateText(clean, 64);
+  return id.slice(0, 8);
+}
+
+function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortBy = 'recent', includeSubagents = false, limit = 300 } = {}) {
+  const metas = readConversationSummaries();
+  const bookmarks = loadBookmarks();
+  const bmCountBySession = new Map();
+  const sessionBookmarkedSet = new Set();
+  for (const b of bookmarks) {
+    bmCountBySession.set(b.sessionId, (bmCountBySession.get(b.sessionId) || 0) + 1);
+    if (b.stepIndex < 0) sessionBookmarkedSet.add(b.sessionId);
+  }
+
+  const idSet = new Set();
+  for (const id of metas.keys()) if (SESSION_ID_RE.test(id)) idSet.add(id);
+  for (const sub of ['brain', 'conversations']) {
+    const d = path.join(AG_DIR, sub);
+    if (!fs.existsSync(d)) continue;
+    for (const ent of fs.readdirSync(d, { withFileTypes: true })) {
+      const id = sub === 'conversations' ? ent.name.replace(/\.db$/i, '') : ent.name;
+      if (sub === 'conversations' && !ent.name.endsWith('.db')) continue;
+      if (SESSION_ID_RE.test(id)) idSet.add(id);
+    }
+  }
+
+  const q = String(query || '').trim().toLowerCase();
+  const wsFilter = String(workspace || '').trim().toLowerCase();
+  const workspaceCounts = new Map();
+  const sessions = [];
+  let totalSizeBytes = 0;
+  let allCount = 0;
+  let activeCount = 0;
+  let archivedCount = 0;
+  let subagentCount = 0;
+
+  for (const id of idSet) {
+    const meta = metas.get(id) || { title: '', workspace: '', lastActiveMs: 0, isSubagent: false, agentName: '' };
+    if (meta.isSubagent) subagentCount++;
+    if (!includeSubagents && meta.isSubagent) continue;
+
+    allCount++;
+    if (meta.workspace) workspaceCounts.set(meta.workspace, (workspaceCounts.get(meta.workspace) || 0) + 1);
+
+    const archived = isSessionArchived(id);
+    if (archived) archivedCount++;
+    else activeCount++;
+
+    if (archiveFilter === 'active' && archived) continue;
+    if (archiveFilter === 'archived' && !archived) continue;
+    if (wsFilter && meta.workspace.toLowerCase() !== wsFilter) continue;
+
+    const trPath = transcriptPathFor(id, false);
+    const { sizeBytes, latestMs } = fastSessionSizeAndMtime(id, trPath);
+    let parsed = null;
+    let firstUserText = '';
+    if (!meta.title && trPath && !q) {
+      firstUserText = readFirstUserPromptFast(trPath);
+    }
+    if (q && trPath) {
+      try { parsed = parseTranscript(trPath); } catch {}
+    }
+    const title = meta.title || fallbackTitle(parsed?.firstUserText || firstUserText, id);
+    const lastActiveMs = Math.max(meta.lastActiveMs || 0, parsed?.lastActivityMs || 0, latestMs || 0);
+    let snippet = '';
+    if (q) {
+      const titleHit = title.toLowerCase().includes(q) || meta.workspace.toLowerCase().includes(q);
+      const bodyHit = parsed?.searchText?.includes(q);
+      if (!titleHit && !bodyHit) continue;
+      if (bodyHit && parsed) {
+        const hitMsg = parsed.messages.find(m => m.content.toLowerCase().includes(q));
+        if (hitMsg) {
+          const pos = hitMsg.content.toLowerCase().indexOf(q);
+          const start = Math.max(0, pos - 36);
+          snippet = (start > 0 ? '…' : '') + truncateText(hitMsg.content.slice(start).replace(/\s+/g, ' '), 120);
+        }
+      }
+    }
+
+    totalSizeBytes += sizeBytes;
+    sessions.push({
+      id,
+      title,
+      workspace: meta.workspace,
+      lastActiveMs,
+      sizeBytes,
+      messageCount: parsed ? parsed.messages.length : 0,
+      hasTranscript: Boolean(trPath),
+      archived,
+      isSubagent: meta.isSubagent,
+      agentName: meta.agentName,
+      bookmarkCount: bmCountBySession.get(id) || 0,
+      sessionBookmarked: sessionBookmarkedSet.has(id),
+      snippet,
+    });
+  }
+
+  sessions.sort((a, b) => {
+    if (sortBy === 'size') return (b.sizeBytes - a.sizeBytes) || (b.lastActiveMs - a.lastActiveMs);
+    if (sortBy === 'oldest') {
+      const ta = a.lastActiveMs || Number.MAX_SAFE_INTEGER;
+      const tb = b.lastActiveMs || Number.MAX_SAFE_INTEGER;
+      return (ta - tb) || (b.sizeBytes - a.sizeBytes);
+    }
+    if (sortBy === 'workspace') {
+      const wa = (a.workspace || '\uffff').toLowerCase();
+      const wb = (b.workspace || '\uffff').toLowerCase();
+      const cmp = wa.localeCompare(wb);
+      if (cmp !== 0) return cmp;
+      return (b.lastActiveMs - a.lastActiveMs) || (b.sizeBytes - a.sizeBytes);
+    }
+    return (b.lastActiveMs - a.lastActiveMs) || (b.sizeBytes - a.sizeBytes);
+  });
+
+  const cap = Math.max(1, Math.min(500, Number(limit) || 300));
+  const workspaces = Array.from(workspaceCounts.keys()).sort((a, b) => (workspaceCounts.get(b) - workspaceCounts.get(a)) || a.localeCompare(b));
+  const wsCountsObj = Object.fromEntries(workspaceCounts.entries());
+  return {
+    allCount,
+    totalCount: sessions.length,
+    totalSizeBytes,
+    activeCount,
+    archivedCount,
+    subagentCount,
+    bookmarkCount: bookmarks.length,
+    workspaces,
+    workspaceCounts: wsCountsObj,
+    sessions: sessions.slice(0, cap),
+  };
+}
+
+function getSessionDetail(sessionId) {
+  const id = String(sessionId || '').trim();
+  if (!SESSION_ID_RE.test(id)) throw new Error('Invalid session ID');
+  const metas = readConversationSummaries();
+  const meta = metas.get(id) || { title: '', workspace: '', lastActiveMs: 0, isSubagent: false, agentName: '' };
+  const trPath = transcriptPathFor(id, true);
+  const parsed = trPath ? parseTranscript(trPath) : { messages: [], firstUserText: '', lastActivityMs: 0 };
+  const { sizeBytes, latestMs } = fastSessionSizeAndMtime(id, trPath);
+  const bookmarks = loadBookmarks().filter(b => b.sessionId === id);
+  const byStep = new Map();
+  let sessionBm = null;
+  for (const b of bookmarks) {
+    if (b.stepIndex < 0) sessionBm = b;
+    else byStep.set(b.stepIndex, b);
+  }
+  const messages = parsed.messages.map(m => {
+    const bm = byStep.get(m.stepIndex);
+    return bm ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note } : m;
+  });
+  return {
+    id,
+    title: meta.title || fallbackTitle(parsed.firstUserText, id),
+    workspace: meta.workspace,
+    lastActiveMs: Math.max(meta.lastActiveMs || 0, parsed.lastActivityMs || 0, latestMs || 0),
+    sizeBytes,
+    messageCount: messages.length,
+    archived: isSessionArchived(id),
+    isSubagent: meta.isSubagent,
+    agentName: meta.agentName,
+    sessionBookmarked: Boolean(sessionBm),
+    sessionBookmarkId: sessionBm?.id || '',
+    sessionNote: sessionBm?.note || '',
+    messages,
+  };
+}
+
+function renderSessionMarkdown(sessionId, includeTools = true) {
+  const detail = getSessionDetail(sessionId);
+  if (!detail.messages.length) throw new Error('No messages found in this session.');
+  const lines = [`# ${detail.title}`, ''];
+  if (detail.workspace) lines.push(`- **Workspace**: ${detail.workspace}`);
+  if (detail.lastActiveMs > 0) lines.push(`- **Last active**: ${new Date(detail.lastActiveMs).toISOString()}`);
+  lines.push(`- **Session ID**: \`${detail.id}\``, '', '---', '');
+  for (const m of detail.messages) {
+    if (!m.content && (!includeTools || !m.toolNames?.length)) continue;
+    const heading = m.role === 'user' ? '## User' : `## Assistant${m.model ? ` (\`${m.model}\`)` : ''}`;
+    lines.push(heading, '');
+    if (m.content) lines.push(m.content, '');
+    if (includeTools && m.toolNames?.length) lines.push(`> Tools used: \`${m.toolNames.join('`, `')}\``, '');
+    if (m.bookmarked && m.note) lines.push(`> **Bookmark note**: ${m.note}`, '');
+  }
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+const WRITE_TOOLS = new Set(['write_file', 'edit_file', 'replace_file_content', 'multi_replace_file_content', 'write_to_file']);
+const PATH_KEYS = ['Path', 'TargetFile', 'AbsolutePath', 'path', 'file_path', 'filepath'];
+const EPHEMERAL_RE = /[\\/]\.gemini[\\/][^\\/]+[\\/]brain[\\/][^\\/]+[\\/](?:scratch|\.system_generated)(?:[\\/]|$)/i;
+
+function unwrapArg(v) {
+  if (typeof v !== 'string' || v.length < 2) return v;
+  const f = v[0], l = v[v.length - 1];
+  if ((f === '"' && l === '"') || (f === '[' && l === ']') || (f === '{' && l === '}')) {
+    try { return JSON.parse(v); } catch {}
+  }
+  return v;
+}
+
+function renderSessionHandoff(sessionId) {
+  const detail = getSessionDetail(sessionId);
+  if (!detail.messages.length) throw new Error('No messages found in this session.');
+
+  const prompts = [];
+  const bookmarkLines = [];
+  let latestAssistant = '';
+  if (detail.sessionBookmarked && detail.sessionNote) {
+    bookmarkLines.push(`- **Session note**: ${truncateText(redactSecrets(detail.sessionNote).replace(/\s+/g, ' '), 240)}`);
+  }
+  for (const m of detail.messages) {
+    const clean = redactSecrets(m.content).replace(/\s+/g, ' ').trim();
+    if (m.role === 'user') {
+      if (clean && !/^\/compact$/i.test(clean)) prompts.push(clean);
+    } else if (clean) {
+      latestAssistant = clean;
+    }
+    if (m.bookmarked) {
+      const note = truncateText(redactSecrets(m.note || '').replace(/\s+/g, ' ').trim(), 180);
+      const ex = truncateText(clean, 180);
+      if (note && ex) bookmarkLines.push(`- **Note**: ${note} — "${ex}"`);
+      else if (note) bookmarkLines.push(`- **Note**: ${note}`);
+      else if (ex) bookmarkLines.push(`- "${ex}"`);
+    }
+  }
+
+  // Extract active steps, edited files, and recent errors from raw transcript.
+  let activeSteps = [];
+  const edited = [], seenEdited = new Set();
+  const errors = [], seenErrors = new Set();
+  const trPath = transcriptPathFor(detail.id);
+  if (trPath) {
+    try {
+      const raw = fs.readFileSync(trPath, 'utf8');
+      for (const line of raw.split(/\r?\n/)) {
+        if (!line || (!line.includes('"tool_calls"') && !line.includes('"ERROR"') && !line.includes('Command exited with code '))) continue;
+        let obj;
+        try { obj = JSON.parse(line); } catch { continue; }
+        if (obj.type === 'GENERIC') {
+          let errLine = '';
+          if (obj.status === 'ERROR') {
+            errLine = String(obj.error || obj.content || '').replace(/^Created At:.*$/gm, '').replace(/^Completed At:.*$/gm, '').replace(/^Encountered error in step execution:\s*/i, '').replace(/\s+/g, ' ').trim();
+          } else if (obj.status === 'DONE' && typeof obj.content === 'string') {
+            const m = /Command exited with code (?!0\b)(-?\d+)\./.exec(obj.content);
+            if (m) errLine = `Command exited with code ${m[1]}`;
+          }
+          if (errLine) {
+            const r = truncateText(redactSecrets(errLine), 180);
+            if (!seenErrors.has(r)) { seenErrors.add(r); errors.push(r); }
+          }
+        }
+        if (Array.isArray(obj.tool_calls)) {
+          for (const call of obj.tool_calls) {
+            const name = String(call?.name || '');
+            const args = call?.args || {};
+            if (name === 'update_steps') {
+              const steps = unwrapArg(args.steps);
+              if (Array.isArray(steps)) {
+                const hasActive = steps.some(s => ['in_progress', 'pending', 'failed'].includes(String(s?.status || '')));
+                activeSteps = hasActive
+                  ? steps.map(s => `- [${String(s?.status || 'pending').trim()}] ${truncateText(redactSecrets(String(s?.title || '').replace(/\s+/g, ' ').trim()), 140)}`).filter(s => !s.endsWith('] '))
+                  : [];
+              }
+            } else if (WRITE_TOOLS.has(name)) {
+              for (const k of PATH_KEYS) {
+                const v = unwrapArg(args[k]);
+                if (typeof v === 'string' && v.trim() && !EPHEMERAL_RE.test(v)) {
+                  const key = process.platform === 'win32' ? v.replace(/\\/g, '/').toLowerCase() : v.replace(/\\/g, '/');
+                  if (!seenEdited.has(key)) { seenEdited.add(key); edited.push(redactSecrets(v.trim())); }
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+    } catch {}
+  }
+
+  const out = [
+    `# Session Handoff: ${redactSecrets(detail.title)}`,
+    '',
+    'Continue this task from the previous conversation snapshot below.',
+    '',
+  ];
+  if (detail.workspace) out.push(`- **Workspace**: ${redactSecrets(detail.workspace)}`);
+  out.push(`- **Source session**: \`${detail.id}\``);
+  const promptLines = selectPromptLines(prompts);
+  if (promptLines.length) out.push('', '## User Requests', ...promptLines);
+  if (bookmarkLines.length) out.push('', '## Bookmarked Notes', ...bookmarkLines);
+  if (activeSteps.length) out.push('', '## Active Plan & Steps', ...activeSteps);
+  if (edited.length) out.push('', '## Recently Modified Files', ...edited.slice(-15).map(p => `- ${p}`));
+  if (errors.length) out.push('', '## Recent Errors', ...errors.slice(-4).map(e => `- ${e}`));
+  if (latestAssistant) out.push('', '## Latest Assistant Response (Excerpt)', truncateText(latestAssistant, 600));
+  return out.join('\n') + '\n';
+}
+
+// ---------------------------------------------------------------------------
+// Read-only Session Usage scanner & per-turn cache analyzer
+// ---------------------------------------------------------------------------
+
+function emptyTotals() {
+  return { input: 0, thinking: 0, output: 0, cacheRead: 0, cacheWrite: 0, cache: 0, total: 0, turns: 0 };
+}
+
+function addTotals(dst, src) {
+  dst.input += src.input;
+  dst.thinking += src.thinking;
+  dst.output += src.output;
+  dst.cacheRead += src.cacheRead;
+  dst.cacheWrite += src.cacheWrite;
+  dst.cache += src.cache;
+  dst.total += src.total;
+  dst.turns += src.turns;
+}
+
+function formatLocalDay(ms) {
+  const d = new Date(ms);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function scanConversationDb(dbPath, fp, fallbackMs) {
+  const result = { fp, lastActiveMs: fallbackMs || fp.dbMtimeMs, buckets: [] };
+  const db = openReadOnlySqlite(dbPath);
+  if (!db) return result;
+  try {
+    let createdAtMs = 0;
+    try {
+      const r0 = db.prepare('SELECT metadata FROM steps WHERE idx = 0').get();
+      if (r0?.metadata) createdAtMs = parseStepMetadataProto(r0.metadata).timestampMs;
+    } catch {}
+
+    const steps = new Map();
+    try {
+      for (const r of db.prepare('SELECT idx, metadata FROM steps WHERE step_type = 15').all()) {
+        if (!r?.metadata) continue;
+        const p = parseStepMetadataProto(r.metadata);
+        steps.set(r.idx, { tsMs: p.timestampMs, usage: p.usage, fallbackEnum: p.fallbackModelEnum, consumed: false });
+      }
+    } catch {}
+
+    const buckets = new Map();
+    const recordTurn = (tsMs, model, u) => {
+      if (!u || !u.hasUsageData) return;
+      const effTs = tsMs > 0 ? tsMs : (createdAtMs || fallbackMs || fp.dbMtimeMs);
+      if (effTs > result.lastActiveMs) result.lastActiveMs = effTs;
+      const day = formatLocalDay(effTs);
+      const key = `${day}\0${model}`;
+      let agg = buckets.get(key);
+      if (!agg) { agg = { day, model, ...emptyTotals() }; buckets.set(key, agg); }
+      addTotals(agg, {
+        input: u.input, thinking: u.thinking, output: u.output,
+        cacheRead: u.cacheRead, cacheWrite: u.cacheWrite, cache: u.cacheRead + u.cacheWrite,
+        total: u.total, turns: 1,
+      });
+    };
+
+    try {
+      for (const r of db.prepare('SELECT data FROM gen_metadata').all()) {
+        if (!r?.data) continue;
+        const gm = parseGenMetadataProto(r.data);
+        let tsMs = 0, stepFallback = 0;
+        for (const idx of gm.stepIndices) {
+          const st = steps.get(idx);
+          if (st) {
+            if (!tsMs && st.tsMs > 0) tsMs = st.tsMs;
+            if (!stepFallback && st.fallbackEnum > 0) stepFallback = st.fallbackEnum;
+          }
+        }
+        if (gm.usage?.hasUsageData) {
+          const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || gm.usage.modelEnum || stepFallback);
+          recordTurn(tsMs, model, gm.usage);
+          for (const idx of gm.stepIndices) { const st = steps.get(idx); if (st) st.consumed = true; }
+        } else {
+          for (const idx of gm.stepIndices) {
+            const st = steps.get(idx);
+            if (st && !st.consumed && st.usage?.hasUsageData) {
+              const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || st.usage.modelEnum || st.fallbackEnum);
+              recordTurn(st.tsMs, model, st.usage);
+              st.consumed = true;
+            }
+          }
+        }
+      }
+    } catch {}
+
+    for (const st of steps.values()) {
+      if (st.consumed || !st.usage?.hasUsageData) continue;
+      recordTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), st.usage);
+    }
+
+    result.buckets = Array.from(buckets.values());
+  } finally {
+    try { db.close(); } catch {}
+  }
+  return result;
+}
+
+function getConversationTurns(sessionId, limit = 12) {
+  const id = String(sessionId || '').trim();
+  if (!CONV_ID_RE.test(id)) throw new Error('Invalid conversation ID');
+  const dbPath = path.join(AG_DIR, 'conversations', `${id}.db`);
+  const db = openReadOnlySqlite(dbPath);
+  if (!db) return [];
+  try {
+    let createdAtMs = 0;
+    try {
+      const r0 = db.prepare('SELECT metadata FROM steps WHERE idx = 0').get();
+      if (r0?.metadata) createdAtMs = parseStepMetadataProto(r0.metadata).timestampMs;
+    } catch {}
+
+    const steps = new Map();
+    const stepOrder = [];
+    try {
+      for (const r of db.prepare('SELECT idx, metadata FROM steps WHERE step_type = 15 ORDER BY idx ASC').all()) {
+        if (!r?.metadata) continue;
+        const p = parseStepMetadataProto(r.metadata);
+        steps.set(r.idx, { tsMs: p.timestampMs, usage: p.usage, fallbackEnum: p.fallbackModelEnum, consumed: false });
+        stepOrder.push(r.idx);
+      }
+    } catch {}
+
+    const turns = [];
+    const pushTurn = (tsMs, model, u) => {
+      if (!u?.hasUsageData) return;
+      const totalIn = u.input + u.cacheRead + u.cacheWrite;
+      turns.push({
+        index: turns.length + 1,
+        timestampMs: tsMs || createdAtMs,
+        model,
+        input: u.input,
+        thinking: u.thinking,
+        output: u.output,
+        cacheRead: u.cacheRead,
+        cacheWrite: u.cacheWrite,
+        total: u.total,
+        cacheRate: totalIn > 0 ? u.cacheRead / totalIn : -1,
+      });
+    };
+
+    try {
+      for (const r of db.prepare('SELECT data FROM gen_metadata ORDER BY rowid ASC').all()) {
+        if (!r?.data) continue;
+        const gm = parseGenMetadataProto(r.data);
+        let tsMs = 0, stepFallback = 0;
+        for (const idx of gm.stepIndices) {
+          const st = steps.get(idx);
+          if (st) {
+            if (!tsMs && st.tsMs > 0) tsMs = st.tsMs;
+            if (!stepFallback && st.fallbackEnum > 0) stepFallback = st.fallbackEnum;
+          }
+        }
+        if (gm.usage?.hasUsageData) {
+          const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || gm.usage.modelEnum || stepFallback);
+          pushTurn(tsMs, model, gm.usage);
+          for (const idx of gm.stepIndices) { const st = steps.get(idx); if (st) st.consumed = true; }
+        } else {
+          for (const idx of gm.stepIndices) {
+            const st = steps.get(idx);
+            if (st && !st.consumed && st.usage?.hasUsageData) {
+              const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || st.usage.modelEnum || st.fallbackEnum);
+              pushTurn(st.tsMs, model, st.usage);
+              st.consumed = true;
+            }
+          }
+        }
+      }
+    } catch {}
+
+    for (const idx of stepOrder) {
+      const st = steps.get(idx);
+      if (!st || st.consumed || !st.usage?.hasUsageData) continue;
+      pushTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), st.usage);
+    }
+
+    return turns.slice(-Math.max(1, Math.min(50, limit)));
+  } finally {
+    try { db.close(); } catch {}
+  }
+}
+
+function loadUsageDiskCache() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(USAGE_CACHE_PATH, 'utf8'));
+    if (parsed?.version === 1 && parsed.entries && typeof parsed.entries === 'object') return parsed.entries;
+  } catch {}
+  return {};
+}
+
+function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
+  const validRanges = new Set(['today', '7d', '30d', 'month', 'all']);
+  const range = validRanges.has(rangeKey) ? rangeKey : '30d';
+  const startMs = Date.now();
+  const metas = readConversationSummaries();
+  const entries = loadUsageDiskCache();
+  const convDir = path.join(AG_DIR, 'conversations');
+
+  let scannedCount = 0, cachedCount = 0, dirty = false;
+  const present = new Set();
+
+  if (fs.existsSync(convDir)) {
+    for (const ent of fs.readdirSync(convDir, { withFileTypes: true })) {
+      if (!ent.isFile() || !ent.name.endsWith('.db')) continue;
+      const id = ent.name.slice(0, -3);
+      if (!CONV_ID_RE.test(id)) continue;
+      present.add(id);
+      const dbPath = path.join(convDir, ent.name);
+      const walPath = dbPath + '-wal';
+      let dbSt, walSt = null;
+      try { dbSt = fs.statSync(dbPath); } catch { continue; }
+      try { walSt = fs.statSync(walPath); } catch {}
+      const fp = {
+        dbSize: dbSt.size,
+        dbMtimeMs: Math.floor(dbSt.mtimeMs),
+        walSize: walSt ? walSt.size : 0,
+        walMtimeMs: walSt ? Math.floor(walSt.mtimeMs) : 0,
+      };
+      const prev = entries[id];
+      if (!forceRefresh && prev?.fp &&
+          prev.fp.dbSize === fp.dbSize && prev.fp.dbMtimeMs === fp.dbMtimeMs &&
+          prev.fp.walSize === fp.walSize && prev.fp.walMtimeMs === fp.walMtimeMs) {
+        cachedCount++;
+        continue;
+      }
+      entries[id] = scanConversationDb(dbPath, fp, metas.get(id)?.lastActiveMs || 0);
+      scannedCount++;
+      dirty = true;
+    }
+  }
+
+  for (const id of Object.keys(entries)) {
+    if (!present.has(id)) { delete entries[id]; dirty = true; }
+  }
+  if (dirty) {
+    try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 1, entries }); } catch {}
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let trendStartDate = null;
+  if (range === 'today') trendStartDate = new Date(today.getTime());
+  else if (range === '7d') trendStartDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+  else if (range === '30d') trendStartDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
+  else if (range === 'month') trendStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
+  const startDay = trendStartDate ? formatLocalDay(trendStartDate.getTime()) : '';
+
+  const summary = { ...emptyTotals(), conversations: 0 };
+  const activityByDay = new Map();
+  const trendMap = new Map();
+  const modelMap = new Map();
+  const conversations = [];
+  let earliestTrendDay = '';
+
+  for (const [id, entry] of Object.entries(entries)) {
+    const convTotals = emptyTotals();
+    const convModels = new Map();
+    for (const b of entry.buckets || []) {
+      let act = activityByDay.get(b.day);
+      if (!act) { act = { date: b.day, total: 0, turns: 0 }; activityByDay.set(b.day, act); }
+      act.total += b.total || 0;
+      act.turns += b.turns || 0;
+
+      if (startDay && b.day < startDay) continue;
+      if (!earliestTrendDay || b.day < earliestTrendDay) earliestTrendDay = b.day;
+      addTotals(convTotals, b);
+      let dayAgg = trendMap.get(b.day);
+      if (!dayAgg) { dayAgg = { date: b.day, ...emptyTotals() }; trendMap.set(b.day, dayAgg); }
+      addTotals(dayAgg, b);
+      let mAgg = modelMap.get(b.model);
+      if (!mAgg) { mAgg = { model: b.model, ...emptyTotals() }; modelMap.set(b.model, mAgg); }
+      addTotals(mAgg, b);
+      let cm = convModels.get(b.model);
+      if (!cm) { cm = { model: b.model, ...emptyTotals() }; convModels.set(b.model, cm); }
+      addTotals(cm, b);
+    }
+    if (convTotals.turns === 0) continue;
+    summary.conversations++;
+    addTotals(summary, convTotals);
+    const meta = metas.get(id) || { title: '', workspace: '', lastActiveMs: 0, isSubagent: false, agentName: '' };
+    conversations.push({
+      id,
+      title: meta.title || id.slice(0, 8),
+      workspace: meta.workspace,
+      lastActiveMs: Math.max(meta.lastActiveMs || 0, entry.lastActiveMs || 0),
+      isSubagent: meta.isSubagent,
+      agentName: meta.agentName,
+      ...convTotals,
+      models: Array.from(convModels.values()).sort((a, b) => b.total - a.total),
+    });
+  }
+
+  conversations.sort((a, b) => (b.lastActiveMs - a.lastActiveMs) || (b.total - a.total));
+  const models = Array.from(modelMap.values()).sort((a, b) => b.total - a.total);
+
+  // Build calendar-year activity grid (Jan 1 to Dec 31 of current year, Sunday-Saturday weeks).
+  const yearStart = new Date(today.getFullYear(), 0, 1);
+  const yearEnd = new Date(today.getFullYear(), 11, 31);
+  const gridStart = new Date(yearStart.getFullYear(), yearStart.getMonth(), yearStart.getDate() - yearStart.getDay());
+  const gridEnd = new Date(yearEnd.getFullYear(), yearEnd.getMonth(), yearEnd.getDate() + (6 - yearEnd.getDay()));
+  const activity = [];
+  for (let d = new Date(gridStart.getTime()); d <= gridEnd; d.setDate(d.getDate() + 1)) {
+    if (d.getFullYear() !== today.getFullYear()) {
+      activity.push({ date: '', total: 0, turns: 0 });
+      continue;
+    }
+    const key = formatLocalDay(d.getTime());
+    activity.push(activityByDay.get(key) || { date: key, total: 0, turns: 0 });
+  }
+
+  // Build continuous daily trend series for the selected range.
+  let seriesStart = trendStartDate;
+  if (!seriesStart) {
+    seriesStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
+    if (earliestTrendDay) {
+      const parts = earliestTrendDay.split('-').map(Number);
+      if (parts.length === 3 && parts.every(Number.isFinite)) {
+        seriesStart = new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+    }
+  }
+  const trend = [];
+  for (let d = new Date(seriesStart.getTime()); d <= today; d.setDate(d.getDate() + 1)) {
+    const key = formatLocalDay(d.getTime());
+    trend.push(trendMap.get(key) || { date: key, ...emptyTotals() });
+  }
+
+  return {
+    range,
+    sqliteAvailable: Boolean(DatabaseSync),
+    summary,
+    activity,
+    trend,
+    models,
+    conversations: conversations.slice(0, 200),
+    meta: { scannedCount, cachedCount, durationMs: Date.now() - startMs },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// MCP tool & resource definitions
+// ---------------------------------------------------------------------------
+
+const TOOLS = [
+  {
+    name: 'open_sessions_usage',
+    title: 'Regravity',
+    description: 'Open the interactive Regravity workspace to browse, search, bookmark, and hand off local Antigravity conversations, and inspect token usage and per-turn cache hit rates.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tab: { type: 'string', enum: ['sessions', 'usage', 'features'], description: 'Initial view tab (defaults to sessions).' },
+        range: { type: 'string', enum: ['today', '7d', '30d', 'month', 'all'], description: 'Initial usage range (defaults to 30d).' },
+        query: { type: 'string', description: 'Optional initial search query.' },
+      },
+    },
+    _meta: {
+      ui: { resourceUri: APP_URI },
+      'com.google.antigravity/ui': {
+        entrypoints: [
+          { type: 'global', title: 'Regravity' },
+          { type: 'aux_pane', title: 'Regravity', hideFloatingComposer: true },
+        ],
+      },
+    },
+  },
+  {
+    name: 'search_sessions',
+    title: 'Search local sessions',
+    description: 'Search local Antigravity conversation history read-only by keyword or workspace.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Substring to match in session title, workspace, or transcript.' },
+        workspace: { type: 'string', description: 'Optional workspace name filter.' },
+        limit: { type: 'integer', description: 'Maximum results (default 15, max 50).' },
+      },
+    },
+  },
+  {
+    name: 'get_session_handoff',
+    title: 'Generate session handoff summary',
+    description: 'Generate a concise, secret-redacted Markdown handoff summary (chronological user requests, active steps, modified files, recent errors, bookmarks) for any local Antigravity session ID.',
+    inputSchema: {
+      type: 'object',
+      required: ['sessionId'],
+      properties: {
+        sessionId: { type: 'string', description: 'Conversation UUID.' },
+      },
+    },
+  },
+  {
+    name: 'get_usage_summary',
+    title: 'Summarize local token usage',
+    description: 'Summarize Antigravity token totals, cache hit rate, and model breakdown for a time range.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        range: { type: 'string', enum: ['today', '7d', '30d', 'month', 'all'], description: 'Time range (default 30d).' },
+      },
+    },
+  },
+  // App-only tools (invisible to the model; called by app.html via app.callServerTool)
+  {
+    name: 'app_list_sessions',
+    description: 'App-only: list local sessions.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' }, workspace: { type: 'string' }, archiveFilter: { type: 'string' }, sortBy: { type: 'string' }, includeSubagents: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_session_detail',
+    description: 'App-only: read session detail.',
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_session_markdown',
+    description: 'App-only: export session Markdown.',
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' }, includeTools: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_session_handoff',
+    description: 'App-only: build handoff summary.',
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_list_bookmarks',
+    description: 'App-only: list bookmarks.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_save_bookmark',
+    description: 'App-only: save or update bookmark.',
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { id: { type: 'string' }, sessionId: { type: 'string' }, sessionTitle: { type: 'string' }, workspace: { type: 'string' }, stepIndex: { type: 'integer' }, role: { type: 'string' }, excerpt: { type: 'string' }, note: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_delete_bookmark',
+    description: 'App-only: delete bookmark.',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_usage_dashboard',
+    description: 'App-only: read usage dashboard.',
+    inputSchema: { type: 'object', properties: { range: { type: 'string' }, forceRefresh: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_conversation_turns',
+    description: 'App-only: read per-turn token & cache breakdown.',
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_settings',
+    description: 'App-only: read Regravity plugin settings.',
+    inputSchema: { type: 'object', properties: {} },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_set_settings',
+    description: 'App-only: update Regravity plugin settings.',
+    inputSchema: { type: 'object', properties: { memoryAidEnabled: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+];
+
+function toolResult(text, structured) {
+  const res = { content: [{ type: 'text', text }] };
+  if (structured !== undefined) res.structuredContent = structured;
+  return res;
+}
+
+function handleToolCall(name, args = {}) {
+  switch (name) {
+    case 'open_sessions_usage': {
+      const tab = ['sessions', 'usage', 'features'].includes(args.tab) ? args.tab : 'sessions';
+      const range = ['today', '7d', '30d', 'month', 'all'].includes(args.range) ? args.range : '30d';
+      const query = String(args.query || '');
+      const initialSessions = listSessions({ query, limit: 80 });
+      const settings = getSettingsPayload();
+      return toolResult(
+        `Opened Regravity (${initialSessions.totalCount} local sessions available).`,
+        { tab, range, query, initialSessions, settings },
+      );
+    }
+    case 'search_sessions': {
+      const limit = Math.max(1, Math.min(50, Number(args.limit) || 15));
+      const res = listSessions({ query: args.query || '', workspace: args.workspace || '', limit });
+      const lines = res.sessions.map(s =>
+        `- ${s.title} (\`${s.id}\`) · ${s.workspace || 'no workspace'} · ${s.messageCount} msgs${s.snippet ? ` — ${s.snippet}` : ''}`,
+      );
+      return toolResult(lines.length ? lines.join('\n') : 'No matching sessions found.', res);
+    }
+    case 'get_session_handoff': {
+      const md = renderSessionHandoff(args.sessionId);
+      return toolResult(md, { sessionId: args.sessionId, markdown: md });
+    }
+    case 'get_usage_summary': {
+      const dash = queryUsageDashboard(args.range || '30d', false);
+      const s = dash.summary;
+      const totalIn = s.input + s.cacheRead + s.cacheWrite;
+      const hitPct = totalIn > 0 ? `${Math.round((s.cacheRead / totalIn) * 100)}%` : 'N/A';
+      const topModels = dash.models.slice(0, 5).map(m => `${m.model}: ${m.total.toLocaleString()} tokens (${m.turns} turns)`).join('\n');
+      const text = `Usage (${dash.range}): ${s.total.toLocaleString()} total tokens across ${s.conversations} conversations (${s.turns} turns), cache hit rate ${hitPct}.\n${topModels}`;
+      return toolResult(text, { range: dash.range, summary: s, models: dash.models.slice(0, 10) });
+    }
+    case 'app_list_sessions': {
+      const res = listSessions(args);
+      return toolResult(`${res.totalCount} sessions`, res);
+    }
+    case 'app_get_session_detail': {
+      const detail = getSessionDetail(args.sessionId);
+      return toolResult(detail.title, detail);
+    }
+    case 'app_get_session_markdown': {
+      const markdown = renderSessionMarkdown(args.sessionId, args.includeTools !== false);
+      return toolResult(markdown, { markdown });
+    }
+    case 'app_get_session_handoff': {
+      const markdown = renderSessionHandoff(args.sessionId);
+      return toolResult(markdown, { markdown });
+    }
+    case 'app_list_bookmarks': {
+      const q = String(args.query || '').trim().toLowerCase();
+      const all = loadBookmarks()
+        .filter(b => !q || `${b.note}\n${b.excerpt}\n${b.sessionTitle}\n${b.workspace}`.toLowerCase().includes(q))
+        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+      return toolResult(`${all.length} bookmarks`, { bookmarks: all });
+    }
+    case 'app_save_bookmark': {
+      const saved = saveBookmark(args);
+      return toolResult('Saved bookmark', { bookmark: saved });
+    }
+    case 'app_delete_bookmark': {
+      const res = deleteBookmark(args.id);
+      return toolResult('Deleted bookmark', res);
+    }
+    case 'app_get_usage_dashboard': {
+      const dash = queryUsageDashboard(args.range || '30d', Boolean(args.forceRefresh));
+      return toolResult(`Usage (${dash.range})`, dash);
+    }
+    case 'app_get_conversation_turns': {
+      const turns = getConversationTurns(args.sessionId, 12);
+      return toolResult(`${turns.length} turns`, { turns });
+    }
+    case 'app_get_settings': {
+      const settings = getSettingsPayload();
+      return toolResult(`Memory Aid ${settings.memoryAidEnabled ? 'enabled' : 'disabled'}`, settings);
+    }
+    case 'app_set_settings': {
+      const settings = saveSettings(args);
+      return toolResult(`Memory Aid ${settings.memoryAidEnabled ? 'enabled' : 'disabled'}`, settings);
+    }
+    default:
+      throw new Error(`Unknown tool: ${name}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stdio JSON-RPC 2.0 server loop
+// ---------------------------------------------------------------------------
+
+function send(msg) {
+  process.stdout.write(JSON.stringify(msg) + '\n');
+}
+
+function handleMessage(msg) {
+  if (!msg || typeof msg !== 'object') return;
+  const { id, method, params } = msg;
+  const hasId = id !== undefined && id !== null;
+
+  try {
+    if (method === 'initialize') {
+      if (hasId) {
+        send({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            protocolVersion: typeof params?.protocolVersion === 'string' ? params.protocolVersion : PROTOCOL_VERSION,
+            capabilities: { tools: {}, resources: {} },
+            serverInfo: SERVER_INFO,
+          },
+        });
+      }
+      return;
+    }
+    if (method === 'notifications/initialized' || method === 'notifications/cancelled') return;
+    if (method === 'ping') {
+      if (hasId) send({ jsonrpc: '2.0', id, result: {} });
+      return;
+    }
+    if (method === 'tools/list') {
+      if (hasId) send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
+      return;
+    }
+    if (method === 'resources/list') {
+      if (hasId) {
+        send({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            resources: [
+              {
+                uri: APP_URI,
+                name: 'Regravity Studio',
+                mimeType: 'text/html;profile=mcp-app',
+                _meta: { ui: { prefersBorder: false } },
+              },
+            ],
+          },
+        });
+      }
+      return;
+    }
+    if (method === 'resources/read') {
+      if (!hasId) return;
+      if (params?.uri !== APP_URI) {
+        send({ jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown resource URI: ${params?.uri}` } });
+        return;
+      }
+      const html = fs.readFileSync(APP_HTML_PATH, 'utf8');
+      send({
+        jsonrpc: '2.0',
+        id,
+        result: {
+          contents: [
+            {
+              uri: APP_URI,
+              mimeType: 'text/html;profile=mcp-app',
+              text: html,
+              _meta: { ui: { prefersBorder: false } },
+            },
+          ],
+        },
+      });
+      return;
+    }
+    if (method === 'tools/call') {
+      if (!hasId) return;
+      try {
+        const result = handleToolCall(params?.name, params?.arguments || {});
+        send({ jsonrpc: '2.0', id, result });
+      } catch (err) {
+        send({
+          jsonrpc: '2.0',
+          id,
+          result: { isError: true, content: [{ type: 'text', text: String(err?.message || err) }] },
+        });
+      }
+      return;
+    }
+    if (hasId) {
+      send({ jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${method}` } });
+    }
+  } catch (err) {
+    if (hasId) {
+      send({ jsonrpc: '2.0', id, error: { code: -32603, message: String(err?.message || err) } });
+    }
+  }
+}
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+rl.on('line', line => {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+  try {
+    handleMessage(JSON.parse(trimmed));
+  } catch (err) {
+    process.stderr.write(`[regravity] JSON parse error: ${err.message}\n`);
+  }
+});

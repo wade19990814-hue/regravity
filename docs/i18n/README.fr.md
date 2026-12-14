@@ -49,7 +49,7 @@
 | **Barre d’état flottante** | Suivez les conversations en arrière-plan, repérez les demandes d’approbation et cliquez sur une ligne pour y revenir. Réduisez la barre ou réglez l’opacité et le son dans son tiroir. |
 | **Aide-mémoire après compactage** | Après la compression d’une longue conversation, l’appel suivant reçoit un rappel unique des demandes, étapes actives, erreurs récentes, fichiers et état Git disponible. |
 
-**Aide-mémoire après compactage** prend effet immédiatement. L’option installe un hook `PreInvocation` dans `~/.gemini/config/hooks.json` via Node.js, Python 3 ou PowerShell. Le rappel filtre les secrets courants et se limite par défaut à 16 Kio. Laissez-la désactivée si vous préférez ne pas injecter de détails de l’espace de travail dans le contexte du modèle. Sur macOS, Linux ou sans patch sur Windows, vous pouvez utiliser l’extension autonome pour Antigravity 2.39+ dans [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
+**Aide-mémoire après compactage** prend effet immédiatement. L’option installe un hook `PreInvocation` dans `~/.gemini/config/hooks.json` via Node.js, Python 3 ou PowerShell. Le rappel filtre les secrets courants et se limite par défaut à 16 Kio. Laissez-la désactivée si vous préférez ne pas injecter de détails de l’espace de travail dans le contexte du modèle. Sur macOS, Linux ou sans patch sur Windows, vous pouvez utiliser l’extension autonome pour Antigravity 2.39+ dans [Regravity](../../plugins/regravity/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barre d’état flottante en mode clair avec mini-pilule réduite et en mode sombre avec tiroir de réglages intégré"></a>
 

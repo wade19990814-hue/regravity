@@ -49,7 +49,7 @@
 | **Barra di stato mobile** | Segui le chat in background, individua le richieste di approvazione e fai clic su una riga per tornarci. Comprimi la barra o regola opacità e suono dal pannello integrato. |
 | **Supporto memoria post-compattazione** | Dopo la compattazione di una chat lunga, l’invocazione successiva riceve un riepilogo unico di richieste, passaggi attivi, errori recenti, file e stato Git disponibile. |
 
-Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~/.gemini/config/hooks.json`, utilizzando Node.js, Python 3 o PowerShell. Il riepilogo filtra i segreti comuni e applica un limite predefinito di 16 KiB. Lascialo disattivato se preferisci non includere dettagli dell’area di lavoro nel contesto del modello. Su macOS, Linux o su Windows senza modificare il client puoi usare il plugin autonomo per Antigravity 2.39+ in [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md).
+Il supporto memoria ha effetto immediato. Installa un hook `PreInvocation` in `~/.gemini/config/hooks.json`, utilizzando Node.js, Python 3 o PowerShell. Il riepilogo filtra i segreti comuni e applica un limite predefinito di 16 KiB. Lascialo disattivato se preferisci non includere dettagli dell’area di lavoro nel contesto del modello. Su macOS, Linux o su Windows senza modificare il client puoi usare il plugin autonomo per Antigravity 2.39+ in [Regravity](../../plugins/regravity/README.md).
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra di stato mobile in modalità chiara con mini-capsula compressa e in modalità scura con il pannello delle impostazioni integrato"></a>
 

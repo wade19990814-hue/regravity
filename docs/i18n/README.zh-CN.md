@@ -49,7 +49,7 @@
 | **悬浮状态条** | 切到其他窗口后仍能看到任务进度和待确认请求。点击一行返回对应会话，也可以收起状态条、调透明度或开启提示音。 |
 | **压缩防遗忘** | 长对话压缩后的下一次调用会补充一次摘要，包括用户要求、进行中的步骤、近期报错、相关文件和可用的 Git 状态。 |
 
-**压缩防遗忘** 即开即用。它在 `~/.gemini/config/hooks.json` 注册 `PreInvocation` 钩子，依次尝试 Node.js、Python 3 和 PowerShell。摘要会过滤常见密钥，默认上限为 16 KiB。如果不希望将工作区信息补入模型上下文，请保持关闭。在 macOS、Linux 上，或不想修改客户端的 Windows 用户，也可以直接安装免补丁的 Antigravity 2.39+ 独立插件 [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md)。
+**压缩防遗忘** 即开即用。它在 `~/.gemini/config/hooks.json` 注册 `PreInvocation` 钩子，依次尝试 Node.js、Python 3 和 PowerShell。摘要会过滤常见密钥，默认上限为 16 KiB。如果不希望将工作区信息补入模型上下文，请保持关闭。在 macOS、Linux 上，或不想修改客户端的 Windows 用户，也可以直接安装免补丁的 Antigravity 2.39+ 独立插件 [Regravity](../../plugins/regravity/README.md)。
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="后台悬浮状态条：浅色展开卡片与折叠迷你丸，以及深色模式内置设置抽屉"></a>
 

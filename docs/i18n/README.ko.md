@@ -49,7 +49,7 @@
 | **플로팅 상태 표시줄** | 백그라운드 대화와 승인 요청을 확인하고 행을 클릭해 해당 대화로 돌아갑니다. 표시줄을 접거나 서랍에서 투명도와 알림음을 조절할 수 있습니다. |
 | **압축 후 기억 보조** | 긴 대화가 압축된 직후 다음 호출에 사용자 요청, 진행 중인 단계, 최근 오류, 관련 파일, 사용 가능한 Git 상태 요약을 한 번 보충합니다. |
 
-**압축 후 기억 보조**는 켜는 즉시 적용됩니다. Node.js, Python 3 또는 PowerShell을 사용해 `~/.gemini/config/hooks.json`에 `PreInvocation` 훅을 등록합니다. 요약은 일반적인 비밀 키를 걸러내며 기본 한도는 16 KiB입니다. 작업 공간 정보를 모델 컨텍스트에 넣지 않으려면 꺼 두세요. macOS·Linux 또는 클라이언트를 패치하지 않고 쓰고 싶은 Windows 환경에서는 패치 없는 Antigravity 2.39+ 단독 플러그인 [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md)를 바로 설치할 수 있습니다.
+**압축 후 기억 보조**는 켜는 즉시 적용됩니다. Node.js, Python 3 또는 PowerShell을 사용해 `~/.gemini/config/hooks.json`에 `PreInvocation` 훅을 등록합니다. 요약은 일반적인 비밀 키를 걸러내며 기본 한도는 16 KiB입니다. 작업 공간 정보를 모델 컨텍스트에 넣지 않으려면 꺼 두세요. macOS·Linux 또는 클라이언트를 패치하지 않고 쓰고 싶은 Windows 환경에서는 패치 없는 Antigravity 2.39+ 단독 플러그인 [Regravity](../../plugins/regravity/README.md)를 바로 설치할 수 있습니다.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="라이트 모드의 플로팅 상태 표시줄과 접힌 미니 필, 그리고 인라인 설정 서랍이 열린 다크 모드"></a>
 

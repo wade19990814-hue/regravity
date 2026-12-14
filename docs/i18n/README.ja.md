@@ -49,7 +49,7 @@
 | **フローティングステータスバー** | バックグラウンドの会話や承認待ちを追跡し、行をクリックして該当チャットへ戻れます。バーの折りたたみ、ドロワーでの不透明度や通知音の調整にも対応します。 |
 | **圧縮後の記憶補助** | 長い会話が圧縮された直後の呼び出しに、依頼内容、進行中のステップ、直近のエラー、関連ファイル、利用可能な Git 状態の要約を 1 回だけ補います。 |
 
-**圧縮後の記憶補助** は切り替えると即座に有効になります。Node.js、Python 3、または PowerShell を使って `~/.gemini/config/hooks.json` に `PreInvocation` フックを登録します。要約では一般的な機密情報がフィルタリングされ、既定の上限は 16 KiB です。ワークスペースの情報をモデルコンテキストに含めたくない場合はオフのままにしてください。macOS や Linux、またはクライアントを改変したくない Windows 環境では、パッチ不要の Antigravity 2.39+ 向け単体プラグイン [Regravity Memory Aid](../../plugins/regravity-memory-aid/README.md) も利用できます。
+**圧縮後の記憶補助** は切り替えると即座に有効になります。Node.js、Python 3、または PowerShell を使って `~/.gemini/config/hooks.json` に `PreInvocation` フックを登録します。要約では一般的な機密情報がフィルタリングされ、既定の上限は 16 KiB です。ワークスペースの情報をモデルコンテキストに含めたくない場合はオフのままにしてください。macOS や Linux、またはクライアントを改変したくない Windows 環境では、パッチ不要の Antigravity 2.39+ 向け単体プラグイン [Regravity](../../plugins/regravity/README.md) も利用できます。
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="ライトモードのフローティングステータスバーと折りたたみミニピル、および内蔵設定ドロワーを開いたダークモード表示"></a>
 

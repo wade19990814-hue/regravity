@@ -729,10 +729,10 @@ if (enabled) /[/]/.test(value);const nested={description: ` + "`" + `Matched ${/
 	}
 }
 
-func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
-	pluginDir := filepath.Join("..", "..", "plugins", "regravity-memory-aid")
+func TestStandaloneRegravityPluginBundle(t *testing.T) {
+	pluginDir := filepath.Join("..", "..", "plugins", "regravity")
 
-	// 1. Validate plugin.json only declares supported Antigravity 2.39+ manifest keys.
+	// 1. Validate plugin.json only declares supported Antigravity 2.39+ manifest keys and official logo.
 	manifestBytes, err := os.ReadFile(filepath.Join(pluginDir, "plugin.json"))
 	if err != nil {
 		t.Fatalf("read plugin.json: %v", err)
@@ -751,26 +751,26 @@ func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
 			t.Fatalf("unsupported top-level plugin.json field %q", k)
 		}
 	}
-	if manifest["name"] != "regravity-memory-aid" {
-		t.Fatalf("unexpected plugin name: %v", manifest["name"])
+	if manifest["name"] != "regravity" || manifest["displayName"] != "Regravity" {
+		t.Fatalf("unexpected plugin identity: %v / %v", manifest["name"], manifest["displayName"])
 	}
-	if logo, ok := manifest["logo"].(string); !ok || logo == "" {
+	logo, ok := manifest["logo"].(string)
+	if !ok || logo == "" {
 		t.Fatalf("expected relative logo path in plugin.json")
-	} else {
-		logoBytes, err := os.ReadFile(filepath.Join(pluginDir, filepath.FromSlash(logo)))
-		if err != nil {
-			t.Fatalf("plugin logo missing at %s: %v", logo, err)
-		}
-		appIconBytes, err := os.ReadFile(filepath.Join("..", "..", "build", "appicon.svg"))
-		if err != nil {
-			t.Fatalf("read build/appicon.svg: %v", err)
-		}
-		if !bytes.Equal(logoBytes, appIconBytes) {
-			t.Fatal("plugin logo drifted from build/appicon.svg")
-		}
+	}
+	logoBytes, err := os.ReadFile(filepath.Join(pluginDir, filepath.FromSlash(logo)))
+	if err != nil {
+		t.Fatalf("plugin logo missing at %s: %v", logo, err)
+	}
+	appIconBytes, err := os.ReadFile(filepath.Join("..", "..", "build", "appicon.svg"))
+	if err != nil {
+		t.Fatalf("read build/appicon.svg: %v", err)
+	}
+	if !bytes.Equal(logoBytes, appIconBytes) {
+		t.Fatal("plugins/regravity/assets/logo.svg drifted from build/appicon.svg")
 	}
 
-	// 2. Validate root hooks.json uses the flat PreInvocation handler format.
+	// 2. Validate root hooks.json and byte-identical rehydrate script.
 	hooksBytes, err := os.ReadFile(filepath.Join(pluginDir, "hooks.json"))
 	if err != nil {
 		t.Fatalf("read hooks.json: %v", err)
@@ -792,21 +792,42 @@ func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
 	if entry.PreInvocation[0].Command != "node ./scripts/rehydrate.cjs" {
 		t.Fatalf("unexpected portable hook command: %q", entry.PreInvocation[0].Command)
 	}
-
-	// 3. Keep the standalone plugin script byte-identical to the embedded hook script.
 	pluginScript, err := os.ReadFile(filepath.Join(pluginDir, "scripts", "rehydrate.cjs"))
 	if err != nil {
 		t.Fatalf("read plugin script: %v", err)
 	}
 	if !bytes.Equal(pluginScript, rehydrateNodeScript) {
-		t.Fatal("plugins/regravity-memory-aid/scripts/rehydrate.cjs drifted from internal/core/rehydrate_hook.cjs")
+		t.Fatal("plugins/regravity/scripts/rehydrate.cjs drifted from internal/core/rehydrate_hook.cjs")
 	}
 
-	// 4. Verify running from pluginDir works and deduplicates with an existing global hook.
+	// 3. Validate mcp_config.json uses portable ${PLUGIN_ROOT} and ${PLUGIN_DATA}.
+	mcpRaw, err := os.ReadFile(filepath.Join(pluginDir, "mcp_config.json"))
+	if err != nil {
+		t.Fatalf("read mcp_config.json: %v", err)
+	}
+	var mcpCfg struct {
+		McpServers map[string]struct {
+			Command string   `json:"command"`
+			Args    []string `json:"args"`
+		} `json:"mcpServers"`
+	}
+	if err := json.Unmarshal(mcpRaw, &mcpCfg); err != nil {
+		t.Fatalf("parse mcp_config.json: %v", err)
+	}
+	srv, ok := mcpCfg.McpServers["studio"]
+	if !ok || srv.Command != "node" || len(srv.Args) != 2 ||
+		srv.Args[0] != "${PLUGIN_ROOT}/server/mcp.mjs" ||
+		srv.Args[1] != "--data-dir=${PLUGIN_DATA}" {
+		t.Fatalf("unexpected mcp_config.json studio entry: %+v", srv)
+	}
+
+	// 4. Verify runtime hook execution + deduplication AND MCP App end-to-end stdio JSON-RPC.
 	nodeBin, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("node not installed")
 	}
+
+	// 4a. Hook execution + deduplication against global hook.
 	convDir := t.TempDir()
 	trPath := filepath.Join(convDir, "transcript.jsonl")
 	trData := strings.Join([]string{
@@ -817,7 +838,6 @@ func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
 	if err := os.WriteFile(trPath, []byte(trData), 0o600); err != nil {
 		t.Fatal(err)
 	}
-
 	runFromPlugin := func() map[string]any {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
@@ -836,7 +856,6 @@ func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
 		}
 		return res
 	}
-
 	first := runFromPlugin()
 	steps, ok := first["injectSteps"].([]any)
 	if !ok || len(steps) != 1 {
@@ -846,8 +865,6 @@ func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
 	if !strings.Contains(msg, "改做 B，不要发布 A") {
 		t.Fatalf("plugin hook recap missing mid-turn correction: %s", msg)
 	}
-
-	// Running the global hook (or a second call) against the same transcript must deduplicate to {}.
 	globalScript := filepath.Join(t.TempDir(), "regravity_compact_rehydrate.cjs")
 	if err := os.WriteFile(globalScript, rehydrateNodeScript, 0o700); err != nil {
 		t.Fatal(err)
@@ -855,5 +872,141 @@ func TestStandaloneMemoryAidPluginBundle(t *testing.T) {
 	second := runHookCommand(t, "node", globalScript, map[string]any{"transcriptPath": trPath})
 	if len(second) != 0 {
 		t.Fatalf("expected global hook to deduplicate against plugin state, got %v", second)
+	}
+
+	// 4b. Verify app.html inline script compiles cleanly under Node vm.
+	appCheckCmd := exec.Command(nodeBin, "-e", `const fs=require('fs'),vm=require('vm');const h=fs.readFileSync(process.argv[1],'utf8');const m=h.match(/<script>([\s\S]*?)<\/script>/);if(!m)throw new Error('missing script');new vm.Script(m[1],{filename:'app.html'});`, filepath.Join(pluginDir, "server", "app.html"))
+	hideWindow(appCheckCmd)
+	if out, err := appCheckCmd.CombinedOutput(); err != nil {
+		t.Fatalf("app.html inline JS check failed: %v\n%s", err, out)
+	}
+
+	// 4c. End-to-end stdio JSON-RPC test against a synthetic Antigravity data dir.
+	agDir := t.TempDir()
+	dataDir := t.TempDir()
+	sid := "dddddddd-1111-2222-3333-444444444444"
+	logsDir := filepath.Join(agDir, "brain", sid, ".system_generated", "logs")
+	if err := os.MkdirAll(logsDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sessionTr := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-15T01:00:00Z","content":"<USER_REQUEST>发布 A，token Bearer secret_tok_1234567890</USER_REQUEST>"}`,
+		`{"step_index":1,"type":"USER_INPUT","created_at":"2026-12-15T01:01:00Z","content":"<USER_REQUEST>改做 B，不要发布 A</USER_REQUEST>"}`,
+		`{"step_index":2,"type":"PLANNER_RESPONSE","created_at":"2026-12-15T01:02:00Z","content":"Done switching to B.","tool_calls":[{"name":"edit_file","args":{"Path":"\"D:/repo/b.go\""}}]}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(logsDir, "transcript.jsonl"), []byte(sessionTr), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	annDir := filepath.Join(agDir, "annotations")
+	if err := os.MkdirAll(annDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(annDir, sid+".pbtxt"), []byte(`title:"Compact Archived"  archived:true  archival_status_timestamp:{seconds:1}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	reqs := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
+		`{"jsonrpc":"2.0","id":3,"method":"resources/read","params":{"uri":"ui://regravity/app.html"}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"open_sessions_usage","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"app_save_bookmark","arguments":{"sessionId":"` + sid + `","stepIndex":1,"role":"user","excerpt":"改做 B","note":"Keep constraint"}}}`,
+		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"app_get_session_handoff","arguments":{"sessionId":"` + sid + `"}}}`,
+		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"app_list_bookmarks","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"app_get_usage_dashboard","arguments":{"range":"30d"}}}`,
+		`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"app_get_settings","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"memoryAidEnabled":false}}}`,
+	}, "\n") + "\n"
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, nodeBin, filepath.Join(pluginDir, "server", "mcp.mjs"),
+		"--data-dir="+dataDir, "--antigravity-dir="+agDir)
+	hideWindow(cmd)
+	cmd.Stdin = strings.NewReader(reqs)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("mcp.mjs failed: %v\n%s", err, out)
+	}
+	byID := map[int]map[string]any{}
+	for _, ln := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		var m map[string]any
+		if err := json.Unmarshal([]byte(ln), &m); err != nil {
+			t.Fatalf("invalid JSON-RPC line %q: %v", ln, err)
+		}
+		if idFloat, ok := m["id"].(float64); ok {
+			byID[int(idFloat)] = m
+		}
+	}
+	if len(byID) != 10 {
+		t.Fatalf("expected 10 JSON-RPC responses, got %d:\n%s", len(byID), out)
+	}
+	res3 := byID[3]["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)
+	if res3["mimeType"] != "text/html;profile=mcp-app" || !strings.Contains(res3["text"].(string), "ui/initialize") {
+		t.Fatalf("unexpected MCP App resource payload: %v", res3["mimeType"])
+	}
+	initSessions := byID[4]["result"].(map[string]any)["structuredContent"].(map[string]any)["initialSessions"].(map[string]any)
+	if initSessions["archivedCount"].(float64) != 1 {
+		t.Fatalf("expected compact .pbtxt archived session to be detected (archivedCount=1), got %v", initSessions["archivedCount"])
+	}
+	handoffMD := byID[6]["result"].(map[string]any)["structuredContent"].(map[string]any)["markdown"].(string)
+	for _, want := range []string{"改做 B，不要发布 A", "Keep constraint", "D:/repo/b.go", "Bearer [REDACTED]"} {
+		if !strings.Contains(handoffMD, want) {
+			t.Fatalf("plugin handoff missing %q:\n%s", want, handoffMD)
+		}
+	}
+	if strings.Contains(handoffMD, "secret_tok_1234567890") {
+		t.Fatalf("secret leaked in plugin handoff:\n%s", handoffMD)
+	}
+	bms := byID[7]["result"].(map[string]any)["structuredContent"].(map[string]any)["bookmarks"].([]any)
+	if len(bms) != 1 {
+		t.Fatalf("expected 1 persisted bookmark, got %d", len(bms))
+	}
+	dash := byID[8]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	activity := dash["activity"].([]any)
+	trend := dash["trend"].([]any)
+	if len(activity) < 365 || len(trend) != 30 {
+		t.Fatalf("expected full-year activity grid (>=365) and 30-day continuous trend, got activity=%d trend=%d", len(activity), len(trend))
+	}
+	if s9 := byID[9]["result"].(map[string]any)["structuredContent"].(map[string]any); s9["memoryAidEnabled"] != true {
+		t.Fatalf("expected default memoryAidEnabled=true, got %v", s9)
+	}
+	if s10 := byID[10]["result"].(map[string]any)["structuredContent"].(map[string]any); s10["memoryAidEnabled"] != false {
+		t.Fatalf("expected updated memoryAidEnabled=false, got %v", s10)
+	}
+
+	// 4d. Verify plugin hook honors PLUGIN_DATA/settings.json (memoryAidEnabled=false -> {}).
+	toggleConvDir := t.TempDir()
+	toggleTr := filepath.Join(toggleConvDir, "transcript.jsonl")
+	if err := os.WriteFile(toggleTr, []byte(trData), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	runHookWithPluginData := func() map[string]any {
+		ctx2, cancel2 := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel2()
+		c := exec.CommandContext(ctx2, nodeBin, "./scripts/rehydrate.cjs")
+		c.Dir = pluginDir
+		c.Env = append(os.Environ(), "PLUGIN_DATA="+dataDir)
+		hideWindow(c)
+		payload, _ := json.Marshal(map[string]any{"transcriptPath": toggleTr})
+		c.Stdin = bytes.NewReader(payload)
+		rawOut, rErr := c.CombinedOutput()
+		if rErr != nil {
+			t.Fatalf("plugin hook with PLUGIN_DATA failed: %v\n%s", rErr, rawOut)
+		}
+		var parsed map[string]any
+		if err := json.Unmarshal(bytes.TrimSpace(rawOut), &parsed); err != nil {
+			t.Fatalf("invalid hook JSON: %v\n%s", err, rawOut)
+		}
+		return parsed
+	}
+	if disabledRes := runHookWithPluginData(); len(disabledRes) != 0 {
+		t.Fatalf("expected {} when memoryAidEnabled=false in PLUGIN_DATA/settings.json, got %v", disabledRes)
+	}
+	if err := os.WriteFile(filepath.Join(dataDir, "settings.json"), []byte(`{"version":1,"memoryAidEnabled":true}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if enabledRes := runHookWithPluginData(); len(enabledRes["injectSteps"].([]any)) != 1 {
+		t.Fatalf("expected injection once memoryAidEnabled=true again, got %v", enabledRes)
 	}
 }
