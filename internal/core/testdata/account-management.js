@@ -590,13 +590,23 @@ verify(async () => {
   el('routingAuxiliaryRoute').value = 'custom:claude-1';
   el('routingAuxiliaryRoute').dispatchEvent(new Event('change'));
   state.runningModels = [];
+  state.bridgeReady = false;
   await click('routingSave');
-  check('saving smart routing persists routes and notes restart when bridge has no running external models',
+  check('saving smart routing persists routes and notes restart when bridge is not ready',
     lastRoutingSave.smartRoutingEnabled === true &&
     lastRoutingSave.researchRoute === 'native:gemini-3-flash' &&
     lastRoutingSave.auxiliaryRoute === 'custom:claude-1' &&
     el('routingSave').disabled &&
     el('routingFeedback').textContent.includes('重启 Antigravity'), true);
+  state.bridgeReady = true;
+  el('routingAuxiliaryRoute').value = '';
+  el('routingAuxiliaryRoute').dispatchEvent(new Event('change'));
+  await click('routingSave');
+  check('native-only routing with bridgeReady true shows immediate activation feedback even with no external runningModels',
+    lastRoutingSave.auxiliaryRoute === '' &&
+    el('routingSave').disabled &&
+    el('routingFeedback').textContent.includes('即时生效'), true);
+  delete state.bridgeReady;
   installation.CurrentLanguage = 'en';
   language.value = 'ja';
   language.dispatchEvent(new Event('change'));

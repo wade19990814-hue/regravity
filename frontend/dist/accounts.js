@@ -1616,7 +1616,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       }
       if (action === 'routing-save') {
         routingDraft = null;
-        const bridgeActive = result.bridgeActive === true || (Array.isArray(result.runningModels) && result.runningModels.length > 0);
+        const bridgeActive = typeof result.bridgeReady === 'boolean'
+          ? result.bridgeReady
+          : (Array.isArray(result.runningModels) && result.runningModels.length > 0);
         routingSavedMode = bridgeActive ? 'immediate' : 'restart';
         message = bridgeActive
           ? label('调度设置已保存并即时生效','Routing settings saved and active immediately')
