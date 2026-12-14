@@ -171,6 +171,7 @@
   var elNavFeatures = document.getElementById('navFeatures');
   var elNavGoogle = document.getElementById('navGoogle');
   var elOpenModels = document.getElementById('openModels');
+  var elNavRouting = document.getElementById('navRouting');
   var elNavUsage = document.getElementById('navUsage');
   var elNavSessions = document.getElementById('navSessions');
   var elNavNetcheck = document.getElementById('navNetcheck');
@@ -390,6 +391,7 @@
     ['features', elNavFeatures, elFeaturesPanel],
     ['google', elNavGoogle, null],
     ['models', elOpenModels, null],
+    ['routing', elNavRouting, null],
     ['usage', elNavUsage, elUsagePanel],
     ['sessions', elNavSessions, elSessionsPanel],
     ['netcheck', elNavNetcheck, elNetcheckPanel],
@@ -408,7 +410,7 @@
 
   function switchView(target, forceLeave) {
     if (isOperating || target === activeView) return;
-    if (activeView === 'models' && !forceLeave && accountsPanel.hasUnsavedDrafts()) {
+    if ((activeView === 'models' || activeView === 'routing') && !forceLeave && accountsPanel.hasUnsavedDrafts()) {
       pendingView = target;
       elUnsavedModal.showModal();
       document.getElementById('btnUnsavedStay').focus();
@@ -424,12 +426,12 @@
     if (prev === 'netcheck' && target !== 'netcheck') {
       netcheckPanel.toggle(false);
     }
-    if (target === 'models' || target === 'google') {
+    if (target === 'models' || target === 'google' || target === 'routing') {
       applyNavState(target);
-      accountsPanel.toggle(true, target === 'google' ? 'google' : 'providers', Boolean(forceLeave));
+      accountsPanel.toggle(true, target === 'google' ? 'google' : target === 'routing' ? 'routing' : 'providers', Boolean(forceLeave));
       return;
     }
-    if (prev === 'models' || prev === 'google') {
+    if (prev === 'models' || prev === 'google' || prev === 'routing') {
       accountsPanel.toggle(false);
     }
     applyNavState(target);
@@ -449,7 +451,7 @@
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
     errorText, showOperationError, copyText,
     onToggle(open) {
-      if (!open && (activeView === 'models' || activeView === 'google')) applyNavState('general');
+      if (!open && (activeView === 'models' || activeView === 'google' || activeView === 'routing')) applyNavState('general');
     }
   });
   function formatShortTime(ms) {
@@ -549,7 +551,7 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
-    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavUsage, elNavSessions, elNavNetcheck, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
+    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavRouting, elNavUsage, elNavSessions, elNavNetcheck, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
       btn.disabled = operating;
     });
     if (operating) {

@@ -10,7 +10,7 @@ const { createHash, randomUUID } = require('node:crypto');
 const { createChatGPTAuth, CHATGPT_AUTH_ISSUER, OPENAI_API_BASE_URL, chatGPTRequestError } = require('./vendor/siwc.cjs');
 const { createChatGPTAccounts } = require('./vendor/siwc-accounts.cjs');
 const { googleProfiles } = require('./google-profiles.cjs');
-const { SlotTable, groupId, subscriptionPickerLabels } = require('./vendor/native-models.cjs');
+const { SlotTable, groupId, subscriptionPickerLabels, externalModel } = require('./vendor/native-models.cjs');
 const { generateResponses } = require('./vendor/responses.cjs');
 const toolState = require('./tool-state.cjs');
 const { requestOpenAI } = require('./openai-network.cjs');
@@ -19,7 +19,7 @@ const {customServices, testModel} = require('./custom-services.cjs');
 const { selectModels, subscriptionModel, readSelection } = require('./model-selection.cjs');
 const { deliverChatGPT } = require('./login-links.cjs');
 const { detectLocalServices } = require('./local-discovery.cjs');
-const { normalizeRoutingConfig, isRoutingActive, parseTargetKey } = require('./fallback.cjs');
+const { normalizeRoutingConfig, isRoutingActive, parseTargetKey, createCooldownTracker } = require('./fallback.cjs');
 
 const installKey = createHash('sha256').update(fs.realpathSync.native(path.dirname(process.resourcesPath)).toLowerCase()).digest('hex').slice(0, 24);
 const directory = path.join(process.env.LOCALAPPDATA, 'Regravity', 'models', installKey);
@@ -30,6 +30,33 @@ let savedCustomIds = [];
 let disabledProviders = new Set();
 let routing = normalizeRoutingConfig();
 let hasSavedRouting = false;
+const routingCooldowns = createCooldownTracker();
+const MAX_ROUTING_RECENT = 15;
+const routingActivity = {
+  fallbackCount: 0,
+  smartRouteCount: 0,
+  cooldownSkipCount: 0,
+  recent: [],
+};
+function recordRoutingEvent(ev) {
+  if (!ev || typeof ev !== 'object') return;
+  if (ev.type === 'fallback') routingActivity.fallbackCount++;
+  else if (ev.type === 'smart-route') routingActivity.smartRouteCount++;
+  else if (ev.type === 'cooldown-skip') routingActivity.cooldownSkipCount++;
+  routingActivity.recent.unshift({
+    time: Date.now(),
+    type: ev.type,
+    subtask: ev.subtask || '',
+    fromKey: ev.fromKey || '',
+    fromLabel: ev.fromLabel || '',
+    toKey: ev.toKey || '',
+    toLabel: ev.toLabel || '',
+    reason: ev.reason || '',
+  });
+  if (routingActivity.recent.length > MAX_ROUTING_RECENT) {
+    routingActivity.recent.length = MAX_ROUTING_RECENT;
+  }
+}
 const chatAuthInstances = new Map();
 const accountFileFor = id => path.join(directory, id === 'default' ? 'chatgpt-account.json' : `chatgpt-siwc-${id}.json`);
 const subscriptionEnabled = () => !disabledProviders.has('chatgpt');
@@ -68,6 +95,39 @@ let serviceTest;
 let accounts, bridge, available = [], active = [], busy = false;
 let speedAccount, speedFile, fastModels = new Set();
 let pickerLabels = new Map();
+let nativeModels = [];
+
+function extractNativeModels(catalogue) {
+  const models = catalogue?.models;
+  if (!models || typeof models !== 'object') return [];
+  const orderedIds = [];
+  const seen = new Set();
+  for (const sort of catalogue.agentModelSorts || []) {
+    for (const group of sort?.groups || []) {
+      for (const id of group?.modelIds || []) {
+        if (typeof id === 'string' && !seen.has(id)) {
+          seen.add(id);
+          orderedIds.push(id);
+        }
+      }
+    }
+  }
+  for (const id of Object.keys(models)) {
+    if (!seen.has(id)) {
+      seen.add(id);
+      orderedIds.push(id);
+    }
+  }
+  const out = [];
+  for (const id of orderedIds) {
+    if (externalModel(id)) continue;
+    const entry = models[id];
+    const label = typeof entry?.displayName === 'string' ? entry.displayName.trim() : '';
+    if (!label) continue;
+    out.push({ id, label });
+  }
+  return out;
+}
 
 function chatFrame(frame) {
   if (!frame || frame.parent || !/^https?:\/\/127\.0\.0\.1:\d+\//.test(frame.url)) return false;
@@ -259,6 +319,10 @@ async function manage(action, value, signal) {
       routing = nextRouting;
       hasSavedRouting = true;
       record('routing-saved');
+    } else if (action === 'routing-clear-cooldowns') {
+      const target = typeof value === 'string' ? value.trim() : '';
+      routingCooldowns.clear(target);
+      record('routing-cooldowns-cleared');
     } else if (action === 'restart' && (active.length || isRoutingActive(routing))) {
       return restart();
     } else throw new Error('Unknown action');
@@ -348,7 +412,16 @@ async function view(withGoogle = true) {
     canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
-    selected: active[0]?.model, selectedModels: active.map(row => row.model), routing: normalizeRoutingConfig(routing), chatDelivery, googleDelivery: '' };
+    selected: active[0]?.model, selectedModels: active.map(row => row.model), nativeModels,
+    routing: normalizeRoutingConfig(routing),
+    routingStats: {
+      fallbackCount: routingActivity.fallbackCount,
+      smartRouteCount: routingActivity.smartRouteCount,
+      cooldownSkipCount: routingActivity.cooldownSkipCount,
+      cooldowns: routingCooldowns.list(),
+      recent: routingActivity.recent.slice(0, MAX_ROUTING_RECENT),
+    },
+    chatDelivery, googleDelivery: '' };
 }
 function writeSelection(rows, enableExecutor, ids, disabled, enableCustomExecutor = customExecutor, nextRouting = routing, persistRouting = hasSavedRouting) {
   const payload = {models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]};
@@ -369,6 +442,10 @@ function removeService(id) {
   const nextRouting = hasSavedRouting ? normalizeRoutingConfig({
     ...routing,
     fallbackChain: routing.fallbackChain.filter(key => !removedTargets.has(key)),
+    fallbackRules: (routing.fallbackRules || [])
+      .filter(rule => !removedTargets.has(rule.match))
+      .map(rule => ({ ...rule, chain: rule.chain.filter(key => !removedTargets.has(key)) }))
+      .filter(rule => rule.chain.length > 0),
     researchRoute: removedTargets.has(routing.researchRoute) ? '' : routing.researchRoute,
     auxiliaryRoute: removedTargets.has(routing.auxiliaryRoute) ? '' : routing.auxiliaryRoute,
   }) : routing;
@@ -472,14 +549,15 @@ function resolveTarget(target) {
   const parsed = parseTargetKey(key);
   if (!parsed) return null;
   if (parsed.provider === 'native') {
-    return { kind: 'native', key, model: parsed.id, label: (typeof target === 'object' && target?.label) || `Native: ${parsed.id}` };
+    const known = nativeModels.find(item => item.id === parsed.id);
+    return { kind: 'native', key, model: parsed.id, label: (typeof target === 'object' && target?.label) || known?.label || parsed.id };
   }
   if (parsed.provider === 'custom') {
     let row = activeCustom().find(item => item.id === parsed.id);
     if (!row) {
       try {
         const [resolved] = services.resolve([parsed.id]);
-        if (resolved && !disabledProviders.has(resolved.serviceId)) row = resolved;
+        if (resolved) row = resolved;
       } catch { /* Unknown or unavailable custom model. */ }
     }
     if (!row) return null;
@@ -571,12 +649,13 @@ async function endpoint(official, wsl) {
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
       slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, generateForTarget, resolveTarget,
-      getRouting: () => routing, getChatGPTAccounts: () => accounts, record,
+      getRouting: () => routing, getChatGPTAccounts: () => accounts, cooldowns: routingCooldowns, onRoutingEvent: recordRoutingEvent, record,
       onCatalogue(rows,error,catalogue) {
         runningModels = rows.map(selectionKey);
         catalogueError = error?.message || error;
         catalogueDiagnostic = error?.diagnostic;
         pickerLabels = subscriptionPickerLabels(catalogue);
+        nativeModels = extractNativeModels(catalogue);
         notifySpeed();
       } }).catch(error => {bridge = undefined; throw error;});
     const result = (await bridge).endpoint;

@@ -68,6 +68,18 @@
           <span class="nav-badge" id="accountsDetail"></span>
         </button>
 
+        <button type="button" class="nav-item" id="navRouting" role="tab" aria-selected="false" aria-controls="modelsPanel" aria-expanded="false">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5" cy="5.5" r="2"/>
+            <circle cx="15" cy="5.5" r="2"/>
+            <circle cx="15" cy="14.5" r="2"/>
+            <path d="M7 5.5h6"/>
+            <path d="M7 5.5c3 0 2.5 9 6 9"/>
+          </svg>
+          <span class="nav-label" data-en="Model routing">模型调度</span>
+          <span class="nav-badge" id="routingNavBadge"></span>
+        </button>
+
         <button type="button" class="nav-item" id="navUsage" role="tab" aria-selected="false" aria-controls="usagePanel">
           <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="4.5" y1="16" x2="4.5" y2="10.5"/>
@@ -363,7 +375,10 @@
               <section id="customSection">
                 <div class="group-head">
                   <h3 data-en="Custom services">自定义服务</h3>
-                  <button type="button" class="btn-sm btn-outline group-action-btn" id="addService" data-en="Add service">添加服务</button>
+                  <div class="account-actions">
+                    <button type="button" class="btn-sm btn-outline" id="scanLocalServices" data-en="Scan local">扫描本机</button>
+                    <button type="button" class="btn-sm btn-outline group-action-btn" id="addService" data-en="Add service">添加服务</button>
+                  </div>
                 </div>
                 <div id="serviceCatalogues"></div>
               </section>
@@ -371,66 +386,95 @@
                 <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
               <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
                 <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
-                <section id="routingSection" class="card provider-card routing-card" aria-labelledby="routingHeading">
-                  <div class="provider-card-head">
-                    <div class="routing-head-title">
-                      <h3 id="routingHeading" data-en="Failover &amp; smart routing">故障接力与智能路由</h3>
-                      <span class="account-detail hidden" id="routingStatus"></span>
-                    </div>
-                    <span class="timing-tag timing-instant" data-en="Takes effect immediately">开关即时生效</span>
-                  </div>
-                  <div class="catalog-card-body routing-card-body">
-                    <div class="routing-group" id="routingFallbackGroup">
-                      <label class="routing-toggle-row" for="routingFallbackEnabled">
-                        <span class="routing-toggle-title" data-en="Auto-fallback on 429 &amp; errors">启用 429 / 报错自动接力</span>
-                        <input class="setting-switch" type="checkbox" role="switch" id="routingFallbackEnabled">
-                      </label>
-                      <div class="routing-subpanel hidden" id="routingFallbackControls">
-                        <label class="routing-toggle-row routing-subtoggle hidden" id="routingRotateRow" for="routingRotateChatGPT">
-                          <span class="routing-toggle-subtitle" data-en="Rotate other ChatGPT accounts first">优先轮换其他 ChatGPT 账号</span>
-                          <input class="setting-switch" type="checkbox" role="switch" id="routingRotateChatGPT">
-                        </label>
-                        <ol class="routing-chain-list" id="routingFallbackList"></ol>
-                        <p class="routing-empty hidden" id="routingFallbackEmpty" data-en="No fallback targets added yet.">尚未添加接力目标。</p>
-                        <div class="routing-add-row">
-                          <select id="routingFallbackSelect" class="routing-select"></select>
-                          <button type="button" class="btn-sm btn-outline" id="routingFallbackAdd" data-en="Add">添加</button>
-                          <span class="list-count" id="routingFallbackCount"></span>
-                        </div>
-                        <p class="routing-note" data-en="Fallback only switches before streaming starts and sends the request to the selected fallback provider.">自动接力仅在开始输出前切换，并将请求发送至所选接力供应商。</p>
-                      </div>
-                    </div>
-
-                    <div class="routing-group" id="routingSmartGroup">
-                      <label class="routing-toggle-row" for="routingSmartEnabled">
-                        <span class="routing-toggle-title" data-en="Smart subtask routing">按子任务自动省额路由</span>
-                        <input class="setting-switch" type="checkbox" role="switch" id="routingSmartEnabled">
-                      </label>
-                      <div class="routing-subpanel hidden" id="routingSmartControls">
-                        <div class="routing-route-grid">
-                          <label class="routing-field">
-                            <span data-en="Read-only research subagents">只读探索子代理（Research）</span>
-                            <select id="routingResearchRoute" class="routing-select"></select>
-                          </label>
-                          <label class="routing-field">
-                            <span data-en="Background helper tasks (titles &amp; summaries)">后台辅助调用（标题与摘要）</span>
-                            <select id="routingAuxiliaryRoute" class="routing-select"></select>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="routing-footer">
-                      <span class="routing-feedback" id="routingFeedback" role="status"></span>
-                      <div class="routing-footer-actions">
-                        <button type="button" class="btn-sm btn-ghost hidden" id="routingDiscard" data-en="Cancel changes">取消更改</button>
-                        <button type="button" class="btn-sm btn-primary" id="routingSave" data-en="Save routing settings" disabled>保存调度设置</button>
-                      </div>
-                    </div>
-                  </div>
-                </section>
                 <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
                 <p class="models-compat-note" id="modelsCompatNote" data-en="Account switching and external models require a supported Antigravity build. Wait for a matching Regravity update before updating Antigravity.">账号切换与第三方模型需匹配已适配的 Antigravity 版本；如依赖此功能，建议待 Regravity 适配后再更新 Antigravity。</p>
+              </div>
+              <div id="routingSection" class="routing-page">
+                <div class="routing-hint-banner hidden" id="routingNativeHint">
+                  <span class="routing-hint-text" id="routingNativeHintText"></span>
+                  <button type="button" class="btn-sm btn-outline hidden" id="routingNativeReapply" data-en="Reapply">重新应用</button>
+                </div>
+
+                <section class="card provider-card routing-card" id="routingFallbackGroup" aria-labelledby="routingFallbackHeading">
+                  <div class="provider-card-head routing-card-head">
+                    <div class="routing-toggle-copy">
+                      <h3 id="routingFallbackHeading" data-en="Auto-fallback on 429 &amp; errors">429 / 报错自动接力</h3>
+                      <span class="routing-toggle-desc" data-en="Switch to the next fallback model before output starts on rate limits, quota exhaustion, or 5xx errors.">主模型遇到限流、额度耗尽或 5xx 时，在输出前按序切换备选模型继续完成任务。</span>
+                    </div>
+                    <input class="setting-switch" type="checkbox" role="switch" id="routingFallbackEnabled" aria-labelledby="routingFallbackHeading">
+                  </div>
+                  <div class="catalog-card-body routing-card-body" id="routingFallbackControls">
+                    <label class="routing-toggle-row routing-subtoggle hidden" id="routingRotateRow" for="routingRotateChatGPT">
+                      <span class="routing-toggle-subtitle" data-en="Rotate other ChatGPT accounts first">优先轮换其他 ChatGPT 账号</span>
+                      <input class="setting-switch" type="checkbox" role="switch" id="routingRotateChatGPT">
+                    </label>
+                    <div class="routing-chain-head">
+                      <span class="routing-chain-label" data-en="Default fallback order">默认接力顺序</span>
+                      <span class="list-count" id="routingFallbackCount"></span>
+                    </div>
+                    <ol class="routing-chain-list" id="routingFallbackList"></ol>
+                    <div class="routing-add-row">
+                      <select id="routingFallbackSelect" class="routing-select"></select>
+                    </div>
+                    <div class="routing-rules-block" id="routingRulesBlock">
+                      <div class="routing-chain-head">
+                        <span class="routing-chain-label" data-en="Per-model fallback rules">按主模型专属接力</span>
+                        <span class="routing-rules-sub" data-en="Overrides default order for specific primary models">可为特定主模型单独指定接力链，优先于默认顺序</span>
+                      </div>
+                      <div class="routing-rules-list" id="routingRulesList"></div>
+                      <div class="routing-add-row">
+                        <select id="routingRuleAddSelect" class="routing-select"></select>
+                      </div>
+                    </div>
+                    <p class="routing-warn hidden" id="routingFallbackWarn" data-en="Add at least one fallback model or enable ChatGPT rotation for auto-fallback to take effect.">尚未添加接力目标，当前开关暂不会触发接力。</p>
+                  </div>
+                </section>
+
+                <section class="card provider-card routing-card" id="routingSmartGroup" aria-labelledby="routingSmartHeading">
+                  <div class="provider-card-head routing-card-head">
+                    <div class="routing-toggle-copy">
+                      <h3 id="routingSmartHeading" data-en="Smart subtask routing">按子任务自动省额路由</h3>
+                      <span class="routing-toggle-desc" data-en="Route isolated read-only research subagents and background title/summary calls without breaking main chat cache.">将独立的只读探索子代理与后台标题/摘要分流到指定模型，不破坏主对话缓存。</span>
+                    </div>
+                    <input class="setting-switch" type="checkbox" role="switch" id="routingSmartEnabled" aria-labelledby="routingSmartHeading">
+                  </div>
+                  <div class="catalog-card-body routing-card-body" id="routingSmartControls">
+                    <div class="routing-route-grid">
+                      <label class="routing-field">
+                        <span data-en="Read-only research subagents">只读探索子代理（Research）</span>
+                        <select id="routingResearchRoute" class="routing-select"></select>
+                      </label>
+                      <label class="routing-field">
+                        <span data-en="Background helper tasks (titles &amp; summaries)">后台辅助调用（标题与摘要）</span>
+                        <select id="routingAuxiliaryRoute" class="routing-select"></select>
+                      </label>
+                    </div>
+                    <p class="routing-warn hidden" id="routingSmartWarn" data-en="Choose at least one target model above for subtask routing to take effect.">尚未指定分流模型，当前仍全部使用主模型。</p>
+                  </div>
+                </section>
+
+                <section class="card provider-card routing-card" id="routingActivityGroup" aria-labelledby="routingActivityHeading">
+                  <div class="provider-card-head routing-activity-head">
+                    <div class="routing-activity-title">
+                      <h3 id="routingActivityHeading" data-en="Routing activity">调度动态</h3>
+                      <span class="routing-activity-summary" id="routingActivitySummary"></span>
+                    </div>
+                    <button type="button" class="btn-sm btn-outline hidden" id="routingClearCooldowns" data-en="Clear cooldowns">重置冷却</button>
+                  </div>
+                  <div class="catalog-card-body routing-card-body">
+                    <div class="routing-cooldowns hidden" id="routingCooldowns"></div>
+                    <ul class="routing-recent-list" id="routingRecentList"></ul>
+                    <p class="routing-empty" id="routingRecentEmpty" data-en="No failover or smart routing events in this session yet.">本次运行尚未触发接力或分流。</p>
+                  </div>
+                </section>
+
+                <div class="routing-footer hidden" id="routingFooter">
+                  <span class="routing-feedback" id="routingFeedback" role="status"></span>
+                  <div class="routing-footer-actions">
+                    <button type="button" class="btn-sm btn-ghost hidden" id="routingDiscard" data-en="Cancel changes">取消更改</button>
+                    <button type="button" class="btn-sm btn-primary" id="routingSave" data-en="Save routing settings" disabled>保存调度设置</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

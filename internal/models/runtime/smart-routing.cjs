@@ -2,19 +2,24 @@
 
 const { normalizeRoutingConfig, isCompatibleWithExternal, parseTargetKey } = require('./fallback.cjs');
 
-// Strict read-only allowlist for research/exploration subagents.
+// Strict read-only allowlist for research/exploration subagents,
+// including Antigravity's side-effect-free subagent messaging/status tools.
 const READ_ONLY_TOOLS = new Set([
   'read_file',
   'view_file',
+  'view_file_content',
   'view_file_outline',
   'view_code_item',
+  'list_code_definitions',
   'read_notebook',
   'grep_search',
+  'grep_files',
   'grep',
   'rg',
   'ripgrep',
   'find_by_name',
   'find_files',
+  'find_in_files',
   'glob',
   'list_dir',
   'ls',
@@ -30,10 +35,18 @@ const READ_ONLY_TOOLS = new Set([
   'web_fetch',
   'list_resources',
   'read_resource',
+  'read_lints',
+  'get_diagnostics',
   'git_status',
   'git_diff',
   'git_log',
   'git_show',
+  'send_message',
+  'read_board',
+  'update_focus',
+  'update_steps',
+  'list_plugin_accounts',
+  'search_marketplace',
 ]);
 
 // Core codebase/web search & file-read tools; at least one must be declared
@@ -218,9 +231,26 @@ function resolveSmartRoute(envelope, routingConfig) {
   return target;
 }
 
+function resolveSmartRouteDetail(envelope, routingConfig) {
+  const cfg = normalizeRoutingConfig(routingConfig);
+  if (!cfg.smartRoutingEnabled) return null;
+  const subtask = classifySubtask(envelope);
+  const target = subtask === 'research' ? cfg.researchRoute
+    : subtask === 'auxiliary' ? cfg.auxiliaryRoute
+    : '';
+  if (!target) return null;
+  const parsed = parseTargetKey(target);
+  if (!parsed) return null;
+  if (parsed.isExternal && !isCompatibleWithExternal(envelope?.request).ok) {
+    return null;
+  }
+  return { subtask, target };
+}
+
 module.exports = {
   classifySubtask,
   resolveSmartRoute,
+  resolveSmartRouteDetail,
   READ_ONLY_TOOLS,
   WRITE_OR_EXEC_TOOLS,
 };

@@ -78,6 +78,13 @@ window.go = {app: {App: {
       lastRoutingSave = JSON.parse(value);
       state.routing = structuredClone(lastRoutingSave);
     }
+    if (action === 'routing-clear-cooldowns') {
+      if (state.routingStats?.cooldowns) {
+        state.routingStats.cooldowns = value
+          ? state.routingStats.cooldowns.filter(cd => cd.id !== value && cd.key !== value)
+          : [];
+      }
+    }
     if (action === 'service-model') {
       const input = JSON.parse(value), models = state.customServices[0].models;
       if (!models.length) models.push({id:'custom-id',model:input.model,automaticContext:8192},
@@ -527,10 +534,16 @@ verify(async () => {
   check('quick presets stay hidden while editing an existing service', hidden('servicePresets'), true);
   await click('serviceCancel');
 
-  // Fallback Chain & Smart Routing tests
-  state.disabledProviders = [];
+  // Dedicated Model Routing tab tests
+  await click('scanLocalServices');
+  check('scan local button opens service dialog and triggers scan immediately',
+    el('serviceDialog').open && actions.at(-1) === 'service-detect-local', true);
+  await click('serviceCancel');
+
+  state.disabledProviders = ['anthropic-svc'];
   state.selectedModels = ['test-model-1', 'test-model-6'];
   state.runningModels = ['test-model-1'];
+  delete state.nativeModels;
   state.customServices = [{
     id: 'anthropic-svc',
     name: 'Anthropic',
@@ -539,64 +552,123 @@ verify(async () => {
     models: [{id: 'claude-1', model: 'claude-sonnet-4-6', displayName: 'Claude Sonnet 4.6'}],
   }];
   state.selectedCustom = ['claude-1'];
+  await click('navRouting');
+  check('routing tab switches modelsPanel into dedicated routing mode and shows reapply hint before nativeModels arrive',
+    el('modelsPanel').dataset.mode === 'routing' && el('modelsTitle').textContent === '模型调度' &&
+    !hidden('routingNativeHint') && !hidden('routingNativeReapply') &&
+    el('routingNavBadge').textContent === '', true);
+
+  state.nativeModels = [{id: 'gemini-4-argon', label: 'Gemini 4 Argon'}];
   await click('modelRefresh');
-  check('routing card defaults to disabled switches with save disabled',
-    !hidden('routingSection') && !el('routingFallbackEnabled').checked && hidden('routingFallbackControls') &&
-    !el('routingSmartEnabled').checked && hidden('routingSmartControls') && el('routingSave').disabled, true);
+  check('routing page shows both cards expanded in paused state by default, hides native hint, and includes chat-disabled custom models',
+    hidden('routingNativeHint') && !el('routingFallbackEnabled').checked &&
+    !hidden('routingFallbackControls') && el('routingFallbackControls').classList.contains('is-paused') &&
+    !el('routingSmartEnabled').checked &&
+    !hidden('routingSmartControls') && el('routingSmartControls').classList.contains('is-paused') &&
+    hidden('routingFallbackWarn') && hidden('routingSmartWarn') && hidden('routingFooter') &&
+    !el('routingFallbackSelect').textContent.includes('Gemini 3 Flash') &&
+    el('routingFallbackSelect').textContent.includes('Claude Sonnet 4.6'), true);
   await click('routingFallbackEnabled');
-  check('enabling fallback reveals chain controls, ChatGPT rotation switch, and pending state',
-    !hidden('routingFallbackControls') && !hidden('routingRotateRow') && !el('routingSave').disabled &&
-    el('routingStatus').textContent === '有未保存更改', true);
+  check('enabling fallback clears paused state and shows empty-target warning and single footer pending indicator',
+    !el('routingFallbackControls').classList.contains('is-paused') && !hidden('routingRotateRow') && !hidden('routingFallbackWarn') &&
+    !hidden('routingFooter') && !el('routingSave').disabled && el('routingFeedback').textContent === '有未保存更改', true);
   await click('routingRotateChatGPT');
-  el('routingFallbackSelect').value = 'native:gemini-3-flash';
-  await click('routingFallbackAdd');
-  el('routingFallbackSelect').value = 'chatgpt:test-model-1';
-  await click('routingFallbackAdd');
-  el('routingFallbackSelect').value = 'custom:claude-1';
-  await click('routingFallbackAdd');
+  check('enabling ChatGPT rotation clears the empty-target warning', hidden('routingFallbackWarn'), true);
+  const pickFallback = val => {
+    el('routingFallbackSelect').value = val;
+    el('routingFallbackSelect').dispatchEvent(new Event('change'));
+  };
+  pickFallback('native:gemini-4-argon');
+  pickFallback('chatgpt:test-model-1');
+  pickFallback('custom:claude-1');
   const chainTargets = () => [...el('routingFallbackList').querySelectorAll('.routing-chain-item')].map(li => li.dataset.target);
-  check('fallback targets are added in order', chainTargets().join(','), 'native:gemini-3-flash,chatgpt:test-model-1,custom:claude-1');
+  check('selecting fallback targets adds them immediately in order and resets placeholder',
+    chainTargets().join(',') === 'native:gemini-4-argon,chatgpt:test-model-1,custom:claude-1' &&
+    el('routingFallbackSelect').value === '', true);
   await click(el('routingFallbackList').children[1].querySelector('.routing-move-up'));
-  check('moving a fallback target up reorders the chain', chainTargets().join(','), 'chatgpt:test-model-1,native:gemini-3-flash,custom:claude-1');
+  check('moving a fallback target up reorders the chain', chainTargets().join(','), 'chatgpt:test-model-1,native:gemini-4-argon,custom:claude-1');
   await click(el('routingFallbackList').children[0].querySelector('.routing-move-down'));
-  check('moving a fallback target down reorders the chain', chainTargets().join(','), 'native:gemini-3-flash,chatgpt:test-model-1,custom:claude-1');
+  check('moving a fallback target down reorders the chain', chainTargets().join(','), 'native:gemini-4-argon,chatgpt:test-model-1,custom:claude-1');
   await click(el('routingFallbackList').children[1].querySelector('.routing-remove'));
-  check('removing a fallback target updates the chain', chainTargets().join(','), 'native:gemini-3-flash,custom:claude-1');
+  check('removing a fallback target updates the chain', chainTargets().join(','), 'native:gemini-4-argon,custom:claude-1');
   await click('accountPrivacy');
   check('privacy masking hides custom service and model names in routing chain',
     !/Anthropic|Claude Sonnet/.test(el('routingSection').textContent), true);
   await click('accountPrivacy');
   await click('routingSave');
-  check('saving fallback chain calls routing-save with normalized payload and shows immediate feedback',
+  check('saving fallback chain calls routing-save with normalized payload, lights nav badge, and shows immediate feedback',
     actions.at(-1) === 'routing-save' &&
     lastRoutingSave.fallbackEnabled === true &&
     lastRoutingSave.rotateChatGPTAccounts === true &&
-    lastRoutingSave.fallbackChain.join(',') === 'native:gemini-3-flash,custom:claude-1' &&
-    el('routingSave').disabled &&
+    lastRoutingSave.fallbackChain.join(',') === 'native:gemini-4-argon,custom:claude-1' &&
+    hidden('routingSave') && !hidden('routingFooter') &&
+    el('routingNavBadge').textContent === '已开启' &&
     el('routingFeedback').textContent.includes('即时生效'), true);
 
-  await click('routingSmartEnabled');
-  check('enabling smart routing reveals subtask route selectors', !hidden('routingSmartControls'), true);
-  el('routingResearchRoute').value = 'native:gemini-3-flash';
+  // Per-model fallback rule UI + save
+  el('routingRuleAddSelect').value = 'native:gemini-4-argon';
+  el('routingRuleAddSelect').dispatchEvent(new Event('change'));
+  const ruleRow = el('routingRulesList').querySelector('.routing-rule-row[data-match="native:gemini-4-argon"]');
+  check('selecting a primary model creates a per-model fallback rule row', Boolean(ruleRow), true);
+  const rulePick = ruleRow.querySelector('.routing-rule-add-select');
+  rulePick.value = 'custom:claude-1';
+  rulePick.dispatchEvent(new Event('change'));
+  await click('routingSave');
+  check('per-model fallback rule persists cleanly via routing-save',
+    Array.isArray(lastRoutingSave.fallbackRules) &&
+    lastRoutingSave.fallbackRules.length === 1 &&
+    lastRoutingSave.fallbackRules[0].match === 'native:gemini-4-argon' &&
+    lastRoutingSave.fallbackRules[0].chain.join(',') === 'custom:claude-1', true);
+
+  // Live routing activity, cooldown pills, clear action, and privacy masking
+  state.routingStats = {
+    fallbackCount: 2,
+    smartRouteCount: 5,
+    cooldownSkipCount: 1,
+    cooldowns: [{ id: 'native:gemini-4-argon', key: 'native:gemini-4-argon', label: 'Gemini 4 Argon', reason: 'HTTP 429', remainingMs: 85000 }],
+    recent: [
+      { time: Date.now(), type: 'fallback', fromKey: 'native:gemini-4-argon', fromLabel: 'Gemini 4 Argon', toKey: 'custom:claude-1', toLabel: 'Claude Sonnet 4.6', reason: 'HTTP 429' },
+      { time: Date.now(), type: 'smart-route', subtask: 'research', toKey: 'custom:claude-1', toLabel: 'Claude Sonnet 4.6', reason: 'research' },
+    ],
+  };
+  await click('modelRefresh');
+  check('routing activity displays counts, cooldown pill, and recent events',
+    el('routingActivitySummary').textContent.includes('2') &&
+    el('routingActivitySummary').textContent.includes('5') &&
+    !hidden('routingCooldowns') && !hidden('routingClearCooldowns') &&
+    el('routingRecentList').children.length === 2 && hidden('routingRecentEmpty'), true);
+  await click('accountPrivacy');
+  check('privacy mode masks custom names in routing activity log',
+    !/Anthropic|Claude Sonnet/.test(el('routingActivityGroup').textContent), true);
+  await click('accountPrivacy');
+  await click('routingClearCooldowns');
+  check('clear cooldowns calls routing-clear-cooldowns and hides cooldown strip',
+    actions.at(-1) === 'routing-clear-cooldowns' && hidden('routingCooldowns') && hidden('routingClearCooldowns'), true);
+
+  // Picking a first smart-routing model while paused auto-enables smart routing cleanly.
+  el('routingResearchRoute').value = 'native:gemini-4-argon';
   el('routingResearchRoute').dispatchEvent(new Event('change'));
-  el('routingAuxiliaryRoute').value = 'custom:claude-1';
-  el('routingAuxiliaryRoute').dispatchEvent(new Event('change'));
-  check('smart routing edits mark settings unsaved and enable discard', !el('routingSave').disabled && !hidden('routingDiscard'), true);
+  check('picking the first smart-routing target auto-enables the switch and clears paused styling',
+    el('routingSmartEnabled').checked && !el('routingSmartControls').classList.contains('is-paused') &&
+    hidden('routingSmartWarn') && !el('routingSave').disabled && !hidden('routingDiscard'), true);
   await click('routingDiscard');
-  check('discard restores applied smart routing state', !el('routingSmartEnabled').checked && el('routingSave').disabled, true);
+  check('discard restores applied smart routing state',
+    !el('routingSmartEnabled').checked && el('routingSmartControls').classList.contains('is-paused') && hidden('routingFooter'), true);
   await click('routingSmartEnabled');
-  el('routingResearchRoute').value = 'native:gemini-3-flash';
+  check('enabling smart routing without targets shows empty-target warning', !hidden('routingSmartWarn'), true);
+  el('routingResearchRoute').value = 'native:gemini-4-argon';
   el('routingResearchRoute').dispatchEvent(new Event('change'));
   el('routingAuxiliaryRoute').value = 'custom:claude-1';
   el('routingAuxiliaryRoute').dispatchEvent(new Event('change'));
+  check('selecting both subtask targets clears warning', hidden('routingSmartWarn'), true);
   state.runningModels = [];
   state.bridgeReady = false;
   await click('routingSave');
   check('saving smart routing persists routes and notes restart when bridge is not ready',
     lastRoutingSave.smartRoutingEnabled === true &&
-    lastRoutingSave.researchRoute === 'native:gemini-3-flash' &&
+    lastRoutingSave.researchRoute === 'native:gemini-4-argon' &&
     lastRoutingSave.auxiliaryRoute === 'custom:claude-1' &&
-    el('routingSave').disabled &&
+    hidden('routingSave') &&
     el('routingFeedback').textContent.includes('重启 Antigravity'), true);
   state.bridgeReady = true;
   el('routingAuxiliaryRoute').value = '';
@@ -604,9 +676,12 @@ verify(async () => {
   await click('routingSave');
   check('native-only routing with bridgeReady true shows immediate activation feedback even with no external runningModels',
     lastRoutingSave.auxiliaryRoute === '' &&
-    el('routingSave').disabled &&
+    hidden('routingSave') &&
     el('routingFeedback').textContent.includes('即时生效'), true);
   delete state.bridgeReady;
+  await click('openModels');
+  check('switching back to providers tab keeps routing nav badge active',
+    el('modelsPanel').dataset.mode === 'providers' && el('routingNavBadge').textContent === '已开启', true);
   installation.CurrentLanguage = 'en';
   language.value = 'ja';
   language.dispatchEvent(new Event('change'));

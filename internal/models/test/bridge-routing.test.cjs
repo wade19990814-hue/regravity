@@ -435,6 +435,7 @@ test('desktop.cjs manages service-detect-local, routing-save persistence across 
     fallbackEnabled: false,
     rotateChatGPTAccounts: false,
     fallbackChain: [],
+    fallbackRules: [],
     smartRoutingEnabled: false,
     researchRoute: '',
     auxiliaryRoute: '',
@@ -453,6 +454,7 @@ test('desktop.cjs manages service-detect-local, routing-save persistence across 
     fallbackEnabled: true,
     rotateChatGPTAccounts: true,
     fallbackChain: ['native:gemini-2.5-flash'],
+    fallbackRules: [],
     smartRoutingEnabled: true,
     researchRoute: 'native:gemini-3-flash',
     auxiliaryRoute: '',
@@ -493,6 +495,7 @@ test('desktop.cjs manages service-detect-local, routing-save persistence across 
     fallbackEnabled: false,
     rotateChatGPTAccounts: false,
     fallbackChain: [],
+    fallbackRules: [],
     smartRoutingEnabled: true,
     researchRoute: 'native:gemini-2.5-flash',
     auxiliaryRoute: '',
@@ -672,6 +675,7 @@ test('desktop.cjs service-remove prunes deleted custom model targets from saved 
   await env.action('routing-save', JSON.stringify({
     fallbackEnabled: true,
     fallbackChain: [`custom:${modelId}`, 'native:gemini-2.5-flash'],
+    fallbackRules: [{ match: 'native:gemini-2.5-pro', chain: [`custom:${modelId}`, 'native:gemini-2.5-flash'] }],
     smartRoutingEnabled: true,
     researchRoute: `custom:${modelId}`,
     auxiliaryRoute: 'native:gemini-2.5-flash',
@@ -682,10 +686,171 @@ test('desktop.cjs service-remove prunes deleted custom model targets from saved 
     fallbackEnabled: true,
     rotateChatGPTAccounts: false,
     fallbackChain: ['native:gemini-2.5-flash'],
+    fallbackRules: [{ match: 'native:gemini-2.5-pro', chain: ['native:gemini-2.5-flash'] }],
     smartRoutingEnabled: true,
     researchRoute: '',
     auxiliaryRoute: 'native:gemini-2.5-flash',
   });
   const persisted = JSON.parse(fs.readFileSync(path.join(env.directory, 'model.json'), 'utf8'));
   assert.deepEqual(persisted.routing, afterRemove.routing);
+});
+
+test('desktop.cjs exposes real non-external nativeModels from live Antigravity catalogue', async t => {
+  let captured;
+  const env = setupDesktop(t, {
+    startBridge: async opts => {
+      captured = opts;
+      return { endpoint: 'http://127.0.0.1:41999', close() {} };
+    },
+  });
+  env.start();
+  await env.host.endpoint(OFFICIAL, false);
+  await env.action('routing-save', JSON.stringify({
+    fallbackEnabled: true,
+    fallbackChain: ['native:gemini-2.5-flash'],
+    smartRoutingEnabled: false,
+    researchRoute: '',
+    auxiliaryRoute: '',
+  }));
+  await env.host.endpoint(OFFICIAL, false);
+
+  const subRow = subscriptionModel({ slug: 'gpt-5.4', display_name: 'GPT-5.4' });
+  const extId = groupId(subRow);
+  captured.onCatalogue([subRow], null, {
+    models: {
+      'gemini-2.5-pro': { displayName: 'Gemini 2.5 Pro' },
+      'gemini-2.5-flash': { displayName: 'Gemini 2.5 Flash' },
+      [extId]: { displayName: 'GPT-5.4' },
+      'hidden-no-name': {},
+    },
+    agentModelSorts: [
+      { groups: [{ modelIds: ['gemini-2.5-flash', extId, 'gemini-2.5-pro'] }] },
+    ],
+  });
+
+  const snap = await env.action('status', '');
+  assert.deepEqual(snap.nativeModels, [
+    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+    { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro' },
+  ]);
+  const resolved = captured.resolveTarget('native:gemini-2.5-flash');
+  assert.equal(resolved.kind, 'native');
+  assert.equal(resolved.model, 'gemini-2.5-flash');
+  assert.equal(resolved.label, 'Gemini 2.5 Flash');
+
+  // Custom models from a chat-disabled custom service remain routable when explicitly configured.
+  const afterSvc = await env.action('service-save', JSON.stringify({
+    name: 'CheapRoute',
+    baseUrl: 'http://127.0.0.1:11434/v1',
+    protocol: 'chat',
+  }));
+  const svcId = afterSvc.customServices[0].id;
+  const afterMod = await env.action('service-model', JSON.stringify({ id: svcId, model: 'glm-5.3-flash' }));
+  const customId = afterMod.customServices[0].models[0].id;
+  const afterDisable = await env.action('select-models', JSON.stringify({
+    models: [],
+    custom: [customId],
+    providerChanges: { [svcId]: false },
+  }));
+  assert.equal(afterDisable.disabledProviders.includes(svcId), true);
+  const resolvedCustom = captured.resolveTarget('custom:' + customId);
+  assert.equal(resolvedCustom.kind, 'external');
+  assert.equal(resolvedCustom.row.id, customId);
+  assert.equal(resolvedCustom.row.model, 'glm-5.3-flash');
+});
+
+test('non-streaming generateContent supports smart routing, per-model fallbackRules, cooldown skipping, and routingStats', async t => {
+  const seenModels = [];
+  let failPro = true;
+  const officialFetch = async (url, init) => {
+    const body = JSON.parse(Buffer.from(init.body).toString('utf8'));
+    seenModels.push({ path: new URL(url).pathname, model: body.model });
+    if (body.model === 'gemini-2.5-pro' && failPro) {
+      return new Response(JSON.stringify({ error: { code: 429, message: 'quota' } }), {
+        status: 429,
+        headers: { 'content-type': 'application/json', 'retry-after': '120' },
+      });
+    }
+    return new Response(JSON.stringify({
+      response: {
+        candidates: [{ index: 0, content: { role: 'model', parts: [{ text: `reply-from-${body.model}` }] }, finishReason: 'STOP' }],
+      },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+
+  let capturedBridge;
+  const env = setupDesktop(t, {
+    fetch: officialFetch,
+    startBridge: async opts => {
+      capturedBridge = await startBridge({ ...opts, authorize: async () => true });
+      return capturedBridge;
+    },
+  });
+  t.after(() => capturedBridge?.close?.());
+  env.start();
+  await env.host.endpoint(OFFICIAL, false);
+
+  await env.action('routing-save', JSON.stringify({
+    fallbackEnabled: true,
+    fallbackChain: ['native:gemini-2.5-flash'],
+    fallbackRules: [{ match: 'native:gemini-2.5-pro', chain: ['native:claude-opus-4-6'] }],
+    smartRoutingEnabled: true,
+    researchRoute: '',
+    auxiliaryRoute: 'native:gemini-2.5-flash',
+  }));
+  const endpointUrl = await env.host.endpoint(OFFICIAL, false);
+
+  // 1. Non-streaming auxiliary title request routes to gemini-2.5-flash.
+  const auxRes = await fetch(endpointUrl + '/v1internal:generateContent', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gemini-2.5-pro',
+      requestType: 'title_generation',
+      request: { contents: [{ role: 'user', parts: [{ text: 'User asked about caching' }] }] },
+    }),
+  });
+  assert.equal(auxRes.status, 200);
+  const auxJson = await auxRes.json();
+  assert.equal(auxJson.response.candidates[0].content.parts[0].text, 'reply-from-gemini-2.5-flash');
+
+  // 2. Main non-streaming gemini-2.5-pro 429 uses per-model rule (claude-opus-4-6), NOT default chain (gemini-2.5-flash).
+  seenModels.length = 0;
+  const fbRes1 = await fetch(endpointUrl + '/v1internal:generateContent', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gemini-2.5-pro',
+      request: { contents: [{ role: 'user', parts: [{ text: 'Design a parser' }] }] },
+    }),
+  });
+  assert.equal(fbRes1.status, 200);
+  const fbJson1 = await fbRes1.json();
+  assert.equal(fbJson1.response.candidates[0].content.parts[0].text, 'reply-from-claude-opus-4-6');
+  assert.deepEqual(seenModels.map(x => x.model), ['gemini-2.5-pro', 'claude-opus-4-6']);
+
+  // 3. Second call immediately skips gemini-2.5-pro via cooldown and goes straight to claude-opus-4-6.
+  seenModels.length = 0;
+  const fbRes2 = await fetch(endpointUrl + '/v1internal:generateContent', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: 'gemini-2.5-pro',
+      request: { contents: [{ role: 'user', parts: [{ text: 'Next step' }] }] },
+    }),
+  });
+  assert.equal(fbRes2.status, 200);
+  assert.deepEqual(seenModels.map(x => x.model), ['claude-opus-4-6']);
+
+  // 4. Desktop status exposes routingStats counts, cooldown entry, and recent log; clearing cooldowns restores primary.
+  const snap = await env.action('status', '');
+  assert.equal(snap.routingStats.smartRouteCount, 1);
+  assert.equal(snap.routingStats.fallbackCount, 1);
+  assert.equal(snap.routingStats.cooldownSkipCount, 1);
+  assert.equal(snap.routingStats.cooldowns.length, 1);
+  assert.equal(snap.routingStats.cooldowns[0].key, 'native:gemini-2.5-pro');
+  assert.ok(snap.routingStats.recent.length >= 3);
+
+  const cleared = await env.action('routing-clear-cooldowns', '');
+  assert.equal(cleared.routingStats.cooldowns.length, 0);
 });

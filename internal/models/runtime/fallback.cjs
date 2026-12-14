@@ -1,6 +1,10 @@
 'use strict';
 
 const MAX_FALLBACK_CHAIN = 8;
+const MAX_FALLBACK_RULES = 16;
+const MIN_COOLDOWN_MS = 15_000;
+const DEFAULT_COOLDOWN_MS = 120_000;
+const MAX_COOLDOWN_MS = 1_800_000;
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504, 529]);
 const ALLOWED_TOOL_MODES = new Set(['AUTO', 'ANY', 'NONE']);
 const RETRYABLE_DIAGNOSTIC_KEYS = new Set(['quota', 'rate_limit', 'unavailable']);
@@ -50,17 +54,37 @@ function parseTargetKey(key) {
   return null;
 }
 
-function normalizeRoutingConfig(raw) {
-  const input = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const fallbackChain = [];
+function normalizeChain(rawChain, excludeKey = '') {
+  const chain = [];
   const seen = new Set();
-  if (Array.isArray(input.fallbackChain)) {
-    for (const item of input.fallbackChain) {
-      if (fallbackChain.length >= MAX_FALLBACK_CHAIN) break;
+  if (excludeKey) seen.add(excludeKey);
+  if (Array.isArray(rawChain)) {
+    for (const item of rawChain) {
+      if (chain.length >= MAX_FALLBACK_CHAIN) break;
       if (typeof item !== 'string' || seen.has(item)) continue;
       if (!parseTargetKey(item)) continue;
       seen.add(item);
-      fallbackChain.push(item);
+      chain.push(item);
+    }
+  }
+  return chain;
+}
+
+function normalizeRoutingConfig(raw) {
+  const input = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const fallbackChain = normalizeChain(input.fallbackChain);
+  const fallbackRules = [];
+  const seenMatches = new Set();
+  if (Array.isArray(input.fallbackRules)) {
+    for (const rule of input.fallbackRules) {
+      if (fallbackRules.length >= MAX_FALLBACK_RULES) break;
+      if (!rule || typeof rule !== 'object') continue;
+      const match = typeof rule.match === 'string' ? rule.match.trim() : '';
+      if (!match || seenMatches.has(match) || !parseTargetKey(match)) continue;
+      const chain = normalizeChain(rule.chain, match);
+      if (!chain.length) continue;
+      seenMatches.add(match);
+      fallbackRules.push({ match, chain });
     }
   }
   const researchRoute = typeof input.researchRoute === 'string' && parseTargetKey(input.researchRoute)
@@ -71,6 +95,7 @@ function normalizeRoutingConfig(raw) {
     fallbackEnabled: input.fallbackEnabled === true,
     rotateChatGPTAccounts: input.rotateChatGPTAccounts === true,
     fallbackChain,
+    fallbackRules,
     smartRoutingEnabled: input.smartRoutingEnabled === true,
     researchRoute,
     auxiliaryRoute,
@@ -80,7 +105,7 @@ function normalizeRoutingConfig(raw) {
 function isRoutingActive(cfg) {
   const normalized = normalizeRoutingConfig(cfg);
   return Boolean(
-    (normalized.fallbackEnabled && (normalized.rotateChatGPTAccounts || normalized.fallbackChain.length > 0)) ||
+    (normalized.fallbackEnabled && (normalized.rotateChatGPTAccounts || normalized.fallbackChain.length > 0 || normalized.fallbackRules.length > 0)) ||
     (normalized.smartRoutingEnabled && (normalized.researchRoute || normalized.auxiliaryRoute))
   );
 }
@@ -255,48 +280,196 @@ function fallbackNoticeChunk(reason, label) {
   };
 }
 
-async function executeWithFallback({ primaryTarget, candidates = [], request, signal, runTarget, onChunk, onFallback, labelLookup }) {
+function parseRetryAfterMs(error, nowMs = Date.now()) {
+  if (!error || typeof error !== 'object') return 0;
+  if (Number.isFinite(error.retryAfterMs) && error.retryAfterMs > 0) {
+    return Math.max(MIN_COOLDOWN_MS, Math.min(MAX_COOLDOWN_MS, Math.round(error.retryAfterMs)));
+  }
+  const raw = error.retryAfter ?? error.upstreamResponse?.headers?.['retry-after'] ?? error.headers?.['retry-after'];
+  if (raw == null || raw === '') return 0;
+  const text = String(raw).trim();
+  if (/^\d+(?:\.\d+)?$/.test(text)) {
+    const ms = Math.round(Number(text) * 1000);
+    return Math.max(MIN_COOLDOWN_MS, Math.min(MAX_COOLDOWN_MS, ms));
+  }
+  const parsedDate = Date.parse(text);
+  if (Number.isFinite(parsedDate) && parsedDate > nowMs) {
+    return Math.max(MIN_COOLDOWN_MS, Math.min(MAX_COOLDOWN_MS, parsedDate - nowMs));
+  }
+  return 0;
+}
+
+function createCooldownTracker({ now = Date.now, baseMs = DEFAULT_COOLDOWN_MS, maxMs = 600_000 } = {}) {
+  const entries = new Map();
+  function prune(current) {
+    for (const [id, entry] of entries) {
+      if (entry.until <= current) entries.delete(id);
+    }
+  }
+  return {
+    get(id) {
+      if (!id) return null;
+      const current = now();
+      const entry = entries.get(id);
+      if (!entry) return null;
+      if (entry.until <= current) {
+        entries.delete(id);
+        return null;
+      }
+      return { ...entry, remainingMs: Math.max(0, entry.until - current) };
+    },
+    isCoolingDown(id) {
+      return Boolean(this.get(id));
+    },
+    markFailure(id, { key = id, label = '', reason = '', error } = {}) {
+      if (!id) return null;
+      const current = now();
+      prune(current);
+      const prev = entries.get(id);
+      const failures = (prev ? prev.failures : 0) + 1;
+      const retryMs = parseRetryAfterMs(error, current);
+      const backoffMs = Math.min(maxMs, baseMs * Math.pow(2, Math.min(failures - 1, 3)));
+      const durationMs = retryMs || backoffMs;
+      const next = {
+        id,
+        key: key || id,
+        label: label || key || id,
+        reason: singleLine(reason || formatFallbackReason(error)),
+        failures,
+        until: current + durationMs,
+        updatedAt: current,
+      };
+      entries.set(id, next);
+      return { ...next, remainingMs: durationMs };
+    },
+    markSuccess(id) {
+      if (id) entries.delete(id);
+    },
+    clear(idOrKey = '') {
+      if (!idOrKey) {
+        entries.clear();
+        return;
+      }
+      entries.delete(idOrKey);
+      for (const [id, entry] of entries) {
+        if (entry.key === idOrKey) entries.delete(id);
+      }
+    },
+    list() {
+      const current = now();
+      prune(current);
+      return [...entries.values()]
+        .map(entry => ({
+          id: entry.id,
+          key: entry.key,
+          label: entry.label,
+          reason: entry.reason,
+          failures: entry.failures,
+          until: entry.until,
+          remainingMs: Math.max(0, entry.until - current),
+        }))
+        .sort((a, b) => a.until - b.until);
+    },
+  };
+}
+
+async function executeWithFallback({
+  primaryTarget,
+  candidates = [],
+  request,
+  signal,
+  runTarget,
+  onChunk,
+  onFallback,
+  onCooldownSkip,
+  labelLookup,
+  cooldowns,
+  emitNotice = true,
+}) {
   let streamed = false;
   const emitPrimary = async chunk => {
     streamed = true;
     await onChunk(chunk);
   };
 
-  let primaryError;
-  try {
-    const result = await runTarget(primaryTarget, emitPrimary);
-    return { target: primaryTarget, fallbackUsed: false, result };
-  } catch (err) {
-    // Never splice a different model/provider once any chunk has been streamed.
-    if (streamed || signal?.aborted || !isRetryableError(err, signal)) throw err;
-    primaryError = err;
-  }
-
-  const externalCompat = isCompatibleWithExternal(request);
-  const seen = new Set();
   const primaryId = targetIdentityOf(primaryTarget);
+  const externalCompat = isCompatibleWithExternal(request);
+
+  // Deduplicate and filter compatible candidates up front.
+  const seen = new Set();
   if (primaryId) seen.add(primaryId);
-
-  const failures = [];
-  let lastError = primaryError;
-
+  const usableCandidates = [];
   for (const candidate of candidates || []) {
-    if (signal?.aborted) throw signal.reason || Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
     if (!candidate) continue;
     const candidateId = targetIdentityOf(candidate);
     if (!candidateId || seen.has(candidateId)) continue;
     seen.add(candidateId);
     if (isExternalTarget(candidate) && !externalCompat.ok) continue;
+    usableCandidates.push(candidate);
+  }
 
-    await onFallback?.({ from: primaryTarget, to: candidate, error: lastError });
+  const primaryCooldown = cooldowns && primaryId ? cooldowns.get(primaryId) : null;
+  const healthyCandidates = cooldowns
+    ? usableCandidates.filter(c => !cooldowns.isCoolingDown(targetIdentityOf(c)))
+    : usableCandidates;
+  const coolingCandidates = cooldowns
+    ? usableCandidates.filter(c => cooldowns.isCoolingDown(targetIdentityOf(c)))
+    : [];
+
+  let primaryError = null;
+  let skippedPrimaryByCooldown = false;
+
+  // Skip the primary immediately when it is actively cooling down AND a healthy fallback exists.
+  if (primaryCooldown && healthyCandidates.length > 0) {
+    skippedPrimaryByCooldown = true;
+    primaryError = Object.assign(
+      new Error(`Primary target cooling down (${primaryCooldown.reason || 'rate limited'})`),
+      { code: 'cooldown', cooldown: primaryCooldown }
+    );
+  } else {
+    try {
+      const result = await runTarget(primaryTarget, emitPrimary);
+      if (cooldowns && primaryId) cooldowns.markSuccess(primaryId);
+      return { target: primaryTarget, fallbackUsed: false, result };
+    } catch (err) {
+      // Never splice a different model/provider once any chunk has been streamed.
+      if (streamed || signal?.aborted || !isRetryableError(err, signal)) throw err;
+      if (cooldowns && primaryId) {
+        cooldowns.markFailure(primaryId, {
+          key: targetKeyOf(primaryTarget),
+          label: formatTargetLabel(primaryTarget, labelLookup),
+          reason: formatFallbackReason(err),
+          error: err,
+        });
+      }
+      primaryError = err;
+    }
+  }
+
+  // Prefer healthy candidates first, then cooling candidates as last resort.
+  const orderedCandidates = [...healthyCandidates, ...coolingCandidates];
+  const failures = [];
+  let lastError = primaryError;
+
+  for (const candidate of orderedCandidates) {
+    if (signal?.aborted) throw signal.reason || Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
+    const candidateId = targetIdentityOf(candidate);
+
+    if (skippedPrimaryByCooldown && failures.length === 0) {
+      await onCooldownSkip?.({ from: primaryTarget, to: candidate, cooldown: primaryCooldown });
+    } else {
+      await onFallback?.({ from: primaryTarget, to: candidate, error: lastError });
+    }
     if (signal?.aborted) throw signal.reason || Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
 
-    const reason = formatFallbackReason(primaryError);
+    const reason = skippedPrimaryByCooldown
+      ? `cooldown (${primaryCooldown.reason || '429'})`
+      : formatFallbackReason(primaryError);
     const label = formatTargetLabel(candidate, labelLookup);
     let noticeSent = false;
     const emitFallback = async chunk => {
       streamed = true;
-      if (!noticeSent) {
+      if (emitNotice && !noticeSent) {
         noticeSent = true;
         await onChunk(fallbackNoticeChunk(reason, label));
       }
@@ -305,9 +478,18 @@ async function executeWithFallback({ primaryTarget, candidates = [], request, si
 
     try {
       const result = await runTarget(candidate, emitFallback);
-      return { target: candidate, fallbackUsed: true, result };
+      if (cooldowns && candidateId) cooldowns.markSuccess(candidateId);
+      return { target: candidate, fallbackUsed: true, skippedPrimaryByCooldown, result };
     } catch (err) {
       if (streamed || signal?.aborted || isAbortError(err)) throw err;
+      if (cooldowns && candidateId && isRetryableError(err, signal)) {
+        cooldowns.markFailure(candidateId, {
+          key: targetKeyOf(candidate),
+          label,
+          reason: formatFallbackReason(err),
+          error: err,
+        });
+      }
       failures.push({
         target: candidate,
         error: err,
@@ -333,4 +515,7 @@ module.exports = {
   executeWithFallback,
   parseTargetKey,
   formatTargetLabel,
+  formatFallbackReason,
+  createCooldownTracker,
+  parseRetryAfterMs,
 };

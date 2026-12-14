@@ -12,6 +12,8 @@ const {
   executeWithFallback,
   parseTargetKey,
   formatTargetLabel,
+  createCooldownTracker,
+  parseRetryAfterMs,
 } = require('../runtime/fallback.cjs');
 
 const {
@@ -49,6 +51,7 @@ test('normalizeRoutingConfig validates, deduplicates, caps at 8, and applies saf
     fallbackEnabled: false,
     rotateChatGPTAccounts: false,
     fallbackChain: [],
+    fallbackRules: [],
     smartRoutingEnabled: false,
     researchRoute: '',
     auxiliaryRoute: '',
@@ -101,6 +104,7 @@ test('isRoutingActive reflects enabled fallback or smart routing rules', () => {
   assert.equal(isRoutingActive({ fallbackEnabled: true, fallbackChain: [] }), false);
   assert.equal(isRoutingActive({ fallbackEnabled: true, rotateChatGPTAccounts: true }), true);
   assert.equal(isRoutingActive({ fallbackEnabled: true, fallbackChain: ['native:gemini-3-flash'] }), true);
+  assert.equal(isRoutingActive({ fallbackEnabled: true, fallbackChain: [], fallbackRules: [{ match: 'native:gemini-2.5-pro', chain: ['chatgpt:gpt-5.4'] }] }), true);
   assert.equal(isRoutingActive({ fallbackEnabled: false, fallbackChain: ['native:gemini-3-flash'] }), false);
   assert.equal(isRoutingActive({ smartRoutingEnabled: true, researchRoute: '', auxiliaryRoute: '' }), false);
   assert.equal(isRoutingActive({ smartRoutingEnabled: true, researchRoute: 'native:gemini-3-flash' }), true);
@@ -544,4 +548,104 @@ test('classifySubtask and resolveSmartRoute: auxiliary helpers vs ordinary text-
   assert.equal(classifySubtask(jsonAuxiliary), 'auxiliary');
   assert.equal(resolveSmartRoute(jsonAuxiliary, cfg), '');
   assert.equal(resolveSmartRoute(jsonAuxiliary, { ...cfg, auxiliaryRoute: 'native:gemini-3-flash' }), 'native:gemini-3-flash');
+});
+
+test('classifySubtask matches Antigravity research subagents that include send_message and update_focus', () => {
+  const realResearchSubagent = {
+    request: {
+      tools: [{
+        functionDeclarations: [
+          { name: 'read_file' },
+          { name: 'grep_search' },
+          { name: 'find_by_name' },
+          { name: 'send_message' },
+          { name: 'update_focus' },
+        ],
+      }],
+      contents: [{ role: 'user', parts: [{ text: 'Find all usages of startBridge in the repo.' }] }],
+    },
+  };
+  assert.equal(classifySubtask(realResearchSubagent), 'research');
+
+  // Messaging-only agent without any read/search core tool must stay 'main'.
+  const messagingOnly = {
+    request: {
+      tools: [{ functionDeclarations: [{ name: 'send_message' }, { name: 'update_focus' }] }],
+      contents: [{ role: 'user', parts: [{ text: 'Ping the worker.' }] }],
+    },
+  };
+  assert.equal(classifySubtask(messagingOnly), 'main');
+});
+
+test('normalizeRoutingConfig validates fallbackRules and CooldownTracker skips cooling primary when healthy fallback exists', async () => {
+  const cfg = normalizeRoutingConfig({
+    fallbackEnabled: true,
+    fallbackRules: [
+      { match: 'native:gemini-2.5-pro', chain: ['native:gemini-2.5-pro', 'chatgpt:gpt-5.4', 'chatgpt:gpt-5.4', 'custom:claude-1'] },
+      { match: 'native:gemini-2.5-pro', chain: ['custom:ignored-dup'] },
+      { match: 'native:empty-rule', chain: [] },
+      { match: 'bad:key', chain: ['chatgpt:gpt-5.4'] },
+    ],
+  });
+  assert.deepEqual(cfg.fallbackRules, [
+    { match: 'native:gemini-2.5-pro', chain: ['chatgpt:gpt-5.4', 'custom:claude-1'] },
+  ]);
+
+  let now = 1_000_000;
+  const tracker = createCooldownTracker({ now: () => now, baseMs: 60_000, maxMs: 300_000 });
+  assert.equal(parseRetryAfterMs({ retryAfter: '45' }, now), 45_000);
+  assert.equal(parseRetryAfterMs({ retryAfter: '5' }, now), 15_000);
+
+  const calls = [];
+  const skipped = [];
+  // 1st call: primary fails with 429 + Retry-After 90s -> enters cooldown, falls back to backup.
+  await executeWithFallback({
+    primaryTarget: 'native:gemini-2.5-pro',
+    candidates: ['chatgpt:gpt-5.4'],
+    request: {},
+    cooldowns: tracker,
+    onChunk: async () => {},
+    onCooldownSkip: ev => skipped.push(ev),
+    runTarget: async (target, emit) => {
+      calls.push(target);
+      if (target === 'native:gemini-2.5-pro') throw Object.assign(new Error('HTTP 429'), { status: 429, retryAfter: '90' });
+      await emit({ candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+    },
+  });
+  assert.deepEqual(calls, ['native:gemini-2.5-pro', 'chatgpt:gpt-5.4']);
+  assert.equal(tracker.isCoolingDown('native:gemini-2.5-pro'), true);
+  assert.equal(tracker.list()[0].remainingMs, 90_000);
+
+  // 2nd call during cooldown: primary is skipped completely!
+  calls.length = 0;
+  await executeWithFallback({
+    primaryTarget: 'native:gemini-2.5-pro',
+    candidates: ['chatgpt:gpt-5.4'],
+    request: {},
+    cooldowns: tracker,
+    onChunk: async () => {},
+    onCooldownSkip: ev => skipped.push(ev),
+    runTarget: async (target, emit) => {
+      calls.push(target);
+      await emit({ candidates: [{ content: { parts: [{ text: 'fast-skip' }] } }] });
+    },
+  });
+  assert.deepEqual(calls, ['chatgpt:gpt-5.4']);
+  assert.equal(skipped.length, 1);
+
+  // Clearing cooldown restores primary probing immediately.
+  tracker.clear('native:gemini-2.5-pro');
+  calls.length = 0;
+  await executeWithFallback({
+    primaryTarget: 'native:gemini-2.5-pro',
+    candidates: ['chatgpt:gpt-5.4'],
+    request: {},
+    cooldowns: tracker,
+    onChunk: async () => {},
+    runTarget: async (target, emit) => {
+      calls.push(target);
+      await emit({ candidates: [{ content: { parts: [{ text: 'back-to-primary' }] } }] });
+    },
+  });
+  assert.deepEqual(calls, ['native:gemini-2.5-pro']);
 });

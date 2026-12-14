@@ -17,13 +17,15 @@ const {
   executeWithFallback,
   parseTargetKey,
   formatTargetLabel,
+  formatFallbackReason,
 } = require('./fallback.cjs');
-const { resolveSmartRoute } = require('./smart-routing.cjs');
+const { resolveSmartRouteDetail } = require('./smart-routing.cjs');
 
 const NATIVE_STREAM_PASSTHROUGH = Symbol('native-stream-passthrough');
 
 const catalog = '/v1internal:fetchAvailableModels';
 const generation = '/v1internal:streamGenerateContent';
+const nonStreamGeneration = '/v1internal:generateContent';
 // Read-only Cloud Code routes also serve the native project and plugin menus.
 const nativeGet = /^\/v1internal(?:\/(?:agentPlugins(?:\/[\w-]+)?|buildWithGooglePlugins|cascadeNuxes|webDocsOptions|health)|:(?:getCodeAssistGlobalUserSetting|listAgents|listCloudAICompanionProjects|listInstances|listRemoteRepositories|marketplaces))$/;
 const drop = new Set(['host', 'connection', 'transfer-encoding', 'content-length',
@@ -49,6 +51,34 @@ function languagePeer(languageProcess) {
     return true;
   };
 }
+function mergeExternalChunks(chunks) {
+  const parts = [];
+  let finishReason;
+  let usageMetadata;
+  for (const chunk of chunks || []) {
+    if (!chunk || typeof chunk !== 'object') continue;
+    if (chunk.usageMetadata) usageMetadata = chunk.usageMetadata;
+    const cand = chunk.candidates?.[0];
+    if (!cand) continue;
+    if (cand.finishReason) finishReason = cand.finishReason;
+    for (const part of cand.content?.parts || []) {
+      if (!part || typeof part !== 'object') continue;
+      const last = parts[parts.length - 1];
+      if (typeof part.text === 'string' && !part.thought && last && typeof last.text === 'string' && !last.thought &&
+          Object.keys(part).length === 1 && Object.keys(last).length === 1) {
+        last.text += part.text;
+      } else {
+        parts.push(part);
+      }
+    }
+  }
+  const candidate = { index: 0, content: { role: 'model', parts } };
+  if (finishReason) candidate.finishReason = finishReason;
+  const response = { candidates: [candidate] };
+  if (usageMetadata) response.usageMetadata = usageMetadata;
+  return { response };
+}
+
 async function startBridge({
   official,
   connections,
@@ -58,6 +88,8 @@ async function startBridge({
   resolveTarget,
   getRouting,
   getChatGPTAccounts,
+  cooldowns,
+  onRoutingEvent,
   send,
   record,
   onCatalogue = () => {},
@@ -120,7 +152,11 @@ async function startBridge({
         if (resolveTargetEntry(candidate)) candidates.push(candidate);
       }
     }
-    for (const key of routing.fallbackChain) {
+    const matchedRule = Array.isArray(routing.fallbackRules)
+      ? routing.fallbackRules.find(rule => rule.match === primaryKey)
+      : null;
+    const chain = matchedRule ? matchedRule.chain : routing.fallbackChain;
+    for (const key of chain) {
       if (key === primaryKey) continue;
       const parsed = parseTargetKey(key);
       if (!parsed) continue;
@@ -155,19 +191,34 @@ async function startBridge({
         return;
       }
       let body = await readBody(req, 64 * 1024 * 1024, 'Request exceeds 64 MiB');
-      if (pathname === generation) {
+      if (pathname === generation || pathname === nonStreamGeneration) {
+        const isStreaming = pathname === generation;
         const envelope = JSON.parse(body);
         const model = envelope.model ?? envelope.request?.model;
         const routing = getRouting ? normalizeRoutingConfig(getRouting()) : null;
-        const rawSmartTarget = routing ? resolveSmartRoute(envelope, routing) : '';
+        const smartMatch = routing ? resolveSmartRouteDetail(envelope, routing) : null;
+        const rawSmartTarget = smartMatch?.target || '';
         const smartEntry = rawSmartTarget ? resolveTargetEntry(rawSmartTarget) : null;
 
+        const bufferedChunks = [];
         const writeSseChunk = async chunk => {
           if (chunk === NATIVE_STREAM_PASSTHROUGH) return;
+          if (!isStreaming) {
+            bufferedChunks.push(chunk);
+            return;
+          }
           if (!res.headersSent) res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
           if (!res.write('data: ' + JSON.stringify({ response: chunk }) + '\r\n\r\n')) {
             await once(res, 'drain', { signal: controller.signal });
           }
+        };
+        const finishExternal = () => {
+          if (!isStreaming && !res.headersSent) {
+            res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+            res.end(JSON.stringify(mergeExternalChunks(bufferedChunks)));
+            return;
+          }
+          if (!res.writableEnded) res.end();
         };
 
         const forwardNative = async (targetModel, emit, { isFallback, canRetry }) => {
@@ -209,21 +260,23 @@ async function startBridge({
           }
           const outgoing = Object.fromEntries([...response.headers].filter(([key]) => !drop.has(key) && key !== 'content-encoding'));
           if (!response.ok) {
+            const retryAfter = response.headers.get('retry-after');
             if (isFallback) {
               await response.body?.cancel?.().catch(() => {});
-              throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+              throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status, retryAfter });
             }
             if (canRetry && isRetryableStatus(response.status)) {
               const errorBody = Buffer.from(await response.arrayBuffer());
               const err = new Error(`HTTP ${response.status}`);
               err.status = response.status;
+              if (retryAfter) err.retryAfter = retryAfter;
               err.upstreamResponse = { status: response.status, headers: outgoing, body: errorBody };
               throw err;
             }
           }
           const isSse = (response.headers.get('content-type') || '').includes('text/event-stream');
           if (isFallback) {
-            if (isSse) await emit(NATIVE_STREAM_PASSTHROUGH);
+            if (isStreaming && isSse) await emit(NATIVE_STREAM_PASSTHROUGH);
             else res.writeHead(response.status, outgoing);
           } else {
             await emit?.(NATIVE_STREAM_PASSTHROUGH);
@@ -273,7 +326,17 @@ async function startBridge({
           isSmartRouted = true;
           primaryKey = rawSmartTarget;
           primaryLabel = smartEntry.label;
+          const origKey = /^[a-z0-9_.-]{1,100}$/i.test(model || '') ? 'native:' + model : '';
           record('smart-route', undefined, formatTargetLabel(rawSmartTarget, labelLookup));
+          onRoutingEvent?.({
+            type: 'smart-route',
+            subtask: smartMatch?.subtask || '',
+            fromKey: origKey,
+            fromLabel: origKey ? formatTargetLabel(origKey, labelLookup) : '',
+            toKey: rawSmartTarget,
+            toLabel: formatTargetLabel(rawSmartTarget, labelLookup),
+            reason: smartMatch?.subtask || '',
+          });
           if (smartEntry.kind === 'native') {
             primaryIsNative = true;
             primaryNativeModel = smartEntry.model;
@@ -319,6 +382,7 @@ async function startBridge({
         }) : [];
 
         if (candidates.length > 0) {
+          const targetKey = item => (typeof item === 'string' ? item : item?.key || '');
           await executeWithFallback({
             primaryTarget,
             candidates,
@@ -326,10 +390,35 @@ async function startBridge({
             signal: controller.signal,
             onChunk: writeSseChunk,
             labelLookup,
-            onFallback: ({ to }) => {
+            cooldowns,
+            emitNotice: isStreaming,
+            onCooldownSkip: ({ from, to, cooldown }) => {
               if (res.headersSent) throw Object.assign(new Error('Response headers already sent'), { status: 400 });
-              const safeTarget = typeof to === 'string' ? to : to?.key || to;
-              record('fallback', undefined, formatTargetLabel(safeTarget, labelLookup));
+              const fromKey = targetKey(from);
+              const toKey = targetKey(to);
+              record('fallback', undefined, formatTargetLabel(toKey || to, labelLookup));
+              onRoutingEvent?.({
+                type: 'cooldown-skip',
+                fromKey,
+                fromLabel: formatTargetLabel(from, labelLookup),
+                toKey,
+                toLabel: formatTargetLabel(to, labelLookup),
+                reason: cooldown?.reason || 'cooldown',
+              });
+            },
+            onFallback: ({ from, to, error }) => {
+              if (res.headersSent) throw Object.assign(new Error('Response headers already sent'), { status: 400 });
+              const fromKey = targetKey(from);
+              const toKey = targetKey(to);
+              record('fallback', undefined, formatTargetLabel(toKey || to, labelLookup));
+              onRoutingEvent?.({
+                type: 'fallback',
+                fromKey,
+                fromLabel: formatTargetLabel(from, labelLookup),
+                toKey,
+                toLabel: formatTargetLabel(to, labelLookup),
+                reason: formatFallbackReason(error),
+              });
             },
             runTarget: async (target, emit) => {
               const isPrimary = target === primaryTarget;
@@ -361,7 +450,7 @@ async function startBridge({
               }
             },
           });
-          if (!res.writableEnded) res.end();
+          finishExternal();
           return;
         }
 
@@ -377,7 +466,7 @@ async function startBridge({
           primaryConnection,
           primaryEffort,
         });
-        if (!res.writableEnded) res.end();
+        finishExternal();
         return;
       }
       const headers = {};

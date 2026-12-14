@@ -224,8 +224,8 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   line-height: 1.4;
 }
 
-#openModels { column-gap: 6px; }
-#openModels .nav-icon { margin-inline-end: 5px; }
+#openModels, #navRouting { column-gap: 6px; }
+#openModels .nav-icon, #navRouting .nav-icon { margin-inline-end: 5px; }
 .nav-badge {
   max-width: 38%;
   overflow-wrap: anywhere;
@@ -1050,7 +1050,13 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
 .models-panel[data-mode="google"] #providerNotes,
 .models-panel[data-mode="google"] #modelApply { display: none !important; }
 .models-panel[data-mode="providers"] #googleSection,
+.models-panel[data-mode="providers"] #routingSection,
 .models-panel[data-mode="providers"] #modelsSubtitle { display: none !important; }
+.models-panel[data-mode="routing"] #googleSection,
+.models-panel[data-mode="routing"] #chatSection,
+.models-panel[data-mode="routing"] #customSection,
+.models-panel[data-mode="routing"] #providerNotes,
+.models-panel[data-mode="routing"] #modelApply { display: none !important; }
 
 .manager-header-bar {
   flex: none;
@@ -1518,51 +1524,112 @@ dialog.model-settings { width: min(720px, 94vw); }
 .service-test-status[data-state="fail"] { color: var(--danger); }
 .service-test-detail { font-size: 11.5px; color: var(--secondary); overflow-wrap: anywhere; }
 
-/* Failover & smart routing card */
-.routing-head-title {
+/* Model routing page */
+.routing-page {
+  display: grid;
+  gap: 14px;
+}
+.routing-hint-banner {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.routing-hint-text {
+  flex: 1 1 auto;
   min-width: 0;
 }
-.routing-head-title .account-detail[data-state="pending"] {
-  color: var(--accent-ink);
-  font-weight: 550;
+.routing-card-head {
+  align-items: flex-start;
+  gap: 14px;
 }
-.routing-head-title .account-detail[data-state="ok"] {
-  color: var(--ok);
-  font-weight: 550;
+.routing-card-head .setting-switch {
+  flex: none;
+  margin-top: 2px;
 }
 .routing-card-body {
-  gap: 12px;
+  gap: 10px;
+  transition: opacity 150ms ease;
 }
-.routing-group {
-  display: grid;
-  gap: 8px;
+.routing-card-body.is-paused {
+  opacity: .72;
 }
-.routing-group + .routing-group {
-  padding-top: 12px;
-  border-top: 1px solid var(--line-subtle);
+.routing-card-body.is-paused:hover,
+.routing-card-body.is-paused:focus-within {
+  opacity: .94;
 }
 .routing-toggle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   min-height: 28px;
   cursor: pointer;
 }
-.routing-toggle-title {
-  font-size: 13.5px;
-  font-weight: 550;
-  color: var(--ink);
+.routing-toggle-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.routing-toggle-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--secondary);
 }
 .routing-toggle-subtitle {
   font-size: 13px;
+  color: var(--ink);
+}
+.routing-subtoggle {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+.routing-chain-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.routing-chain-label {
+  font-size: 12.5px;
+  font-weight: 550;
   color: var(--secondary);
 }
-.routing-subpanel {
+.routing-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  color: var(--warn-ink, var(--warn));
+  font-size: 12px;
+  line-height: 1.45;
+}
+.routing-rules-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-subtle);
+}
+.routing-rules-sub {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.routing-rules-list {
+  display: grid;
+  gap: 8px;
+}
+.routing-rules-list:empty {
+  display: none;
+}
+.routing-rule-row {
   display: grid;
   gap: 8px;
   padding: 10px 12px;
@@ -1570,9 +1637,160 @@ dialog.model-settings { width: min(720px, 94vw); }
   background: var(--canvas);
   border: 1px solid var(--line-subtle);
 }
-.routing-subtoggle {
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--line-subtle);
+.routing-rule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.routing-rule-match {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.routing-rule-targets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.routing-rule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px 3px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.routing-rule-chip-idx {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+.routing-rule-chip-remove {
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.routing-rule-chip-remove:hover:enabled {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.routing-rule-add-select {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  min-width: 150px;
+  max-width: 240px;
+}
+.routing-activity-head {
+  align-items: center;
+  gap: 10px;
+}
+.routing-activity-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.routing-activity-summary {
+  font-size: 12.5px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.routing-cooldowns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.routing-cooldown-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 28%, transparent);
+  color: var(--warn-ink, var(--warn));
+  font-size: 12px;
+}
+.routing-cooldown-clear {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.routing-cooldown-clear:hover:enabled {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+}
+.routing-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.routing-recent-list:empty {
+  display: none;
+}
+.routing-recent-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--canvas);
+  border: 1px solid var(--line-subtle);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.routing-recent-time {
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.routing-recent-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.routing-recent-tag[data-type="fallback"],
+.routing-recent-tag[data-type="cooldown-skip"] {
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--warn-ink, var(--warn));
+}
+.routing-recent-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.routing-recent-reason {
+  color: var(--secondary);
+  font-size: 12px;
 }
 .routing-chain-list {
   list-style: none;
@@ -1664,13 +1882,23 @@ dialog.model-settings { width: min(720px, 94vw); }
   min-width: 0;
 }
 .routing-select {
-  padding: 6px 9px;
+  height: 34px;
+  padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   font-size: 13px;
   max-width: 100%;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.routing-select:hover:enabled {
+  border-color: var(--switch-track);
+}
+.routing-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  outline: none;
 }
 .routing-note {
   margin: 0;
@@ -1699,8 +1927,10 @@ dialog.model-settings { width: min(720px, 94vw); }
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line-subtle);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 .routing-feedback {
   font-size: 12.5px;
