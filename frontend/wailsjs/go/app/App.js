@@ -50,6 +50,10 @@ export function GetSessionDetail(arg1) {
   return window['go']['app']['App']['GetSessionDetail'](arg1);
 }
 
+export function GetSessionHandoff(arg1) {
+  return window['go']['app']['App']['GetSessionHandoff'](arg1);
+}
+
 export function GetSessionMarkdown(arg1, arg2) {
   return window['go']['app']['App']['GetSessionMarkdown'](arg1, arg2);
 }

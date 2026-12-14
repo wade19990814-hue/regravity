@@ -26,6 +26,17 @@
     "版本不匹配": "Version mismatch",
     "。": ".",
     " 状态文件与实际内容不一致，以 app.asar 的实际内容为准。": " The saved state differs from the installed archive. Showing the archive’s settings.",
+    "检测到 Antigravity 已更新（$1 → $2），上次的设置当前未生效。": "Antigravity updated ($1 → $2). Your previous customization is not active.",
+    "检测到 Antigravity 已更新，上次的设置当前未生效。": "Antigravity updated. Your previous customization is not active.",
+    "检测到 Antigravity 已恢复为官方原版，上次的设置当前未生效。": "Antigravity is back on the original build. Your previous customization is not active.",
+    "可一键载入：$1。": "Ready to load: $1.",
+    "供应商和模型兼容当前版本，可在「供应商和模型」页重新启用。": "Providers and models are compatible with this build and can be re-enabled in Providers and models.",
+    "供应商和模型暂未适配当前版本；其他增强及会话管理、用量统计仍可正常使用。": "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.",
+    "载入上次设置": "Load previous setup",
+    "已载入待应用": "Loaded into pending changes",
+    "会话指标": "Session metrics",
+    "思考强度滑块": "Thinking effort slider",
+    "悬浮状态条": "Floating status bar",
     "应用后会重启 Antigravity": "Applying changes restarts Antigravity",
     "重新检测": "Detect again",
     "选择目录": "Choose folder",
@@ -201,6 +212,10 @@
   var elStatusPill = document.getElementById('statusPill');
   var elStatusLabel = document.getElementById('statusLabel');
   var elStatusDesc = document.getElementById('statusDesc');
+  var elUpdateRecoveryBox = document.getElementById('updateRecoveryBox');
+  var elUpdateRecoveryTitle = document.getElementById('updateRecoveryTitle');
+  var elUpdateRecoveryDetail = document.getElementById('updateRecoveryDetail');
+  var elBtnLoadPreviousSetup = document.getElementById('btnLoadPreviousSetup');
   var elProgressBox = document.getElementById('progressBox');
   var elProgressStage = document.getElementById('progressStage');
   var elProgressDetail = document.getElementById('progressDetail');
@@ -303,10 +318,14 @@
     if (Array.from(languageSelect.options).some(option => option.value === savedLanguage)) setupLanguage = savedLanguage;
   } catch (err) { /* Keep the default when storage is unavailable. */ }
 
-  var staticLabels = Array.from(document.querySelectorAll('[data-en], [data-en-title]'), function (element) {
-    var attribute = element.hasAttribute('data-en-title') ? 'title' : 'textContent';
-    return {element: element, attribute: attribute, chinese: element[attribute],
-      english: attribute === 'title' ? element.dataset.enTitle : element.dataset.en};
+  var staticLabels = [];
+  document.querySelectorAll('[data-en], [data-en-title]').forEach(function (element) {
+    if (element.hasAttribute('data-en')) {
+      staticLabels.push({element: element, attribute: 'textContent', chinese: element.textContent, english: element.dataset.en});
+    }
+    if (element.hasAttribute('data-en-title')) {
+      staticLabels.push({element: element, attribute: 'title', chinese: element.title, english: element.dataset.enTitle});
+    }
   });
 
   function fromEnglish(text) {
@@ -540,8 +559,8 @@
     } else {
       elProgressBox.classList.add('hidden');
     }
-    [elBtnPrimaryAction, elBtnSecondaryAction, elBtnRestore, elBtnChangePath, elCheckUpdate, languageSelect].forEach(function (btn) {
-      btn.disabled = operating;
+    [elBtnPrimaryAction, elBtnSecondaryAction, elBtnRestore, elBtnChangePath, elBtnLoadPreviousSetup, elCheckUpdate, languageSelect].forEach(function (btn) {
+      if (btn) btn.disabled = operating;
     });
     Array.prototype.forEach.call(elLocaleChips.querySelectorAll('.chip'), function (chip) {
       chip.disabled = operating || !currentStatus;
@@ -552,6 +571,77 @@
 
   function isCustomized(st) {
     return !!(st && (st.AccountModels || st.SessionMetrics || st.EffortSlider || st.FloatingHud || st.CurrentLanguage && st.CurrentLanguage !== 'en'));
+  }
+
+  function hasSavedCustomization(prev) {
+    if (!prev) return false;
+    if (prev.Language && prev.Language !== 'en' && prev.Language !== 'unknown') return true;
+    return Boolean(prev.HasFeatures && (prev.SessionMetrics || prev.EffortSlider || prev.FloatingHud || prev.AccountModels));
+  }
+
+  function getRestorablePreviousItems(prev) {
+    if (!prev) return [];
+    const items = [];
+    if (prev.Language && prev.Language !== 'en' && prev.Language !== 'unknown') {
+      const match = locales.find(function (loc) { return loc.code === prev.Language; });
+      items.push(match ? match.name : prev.Language);
+    }
+    if (prev.HasFeatures) {
+      if (prev.SessionMetrics) items.push(t('会话指标'));
+      if (prev.EffortSlider) items.push(t('思考强度滑块'));
+      if (prev.FloatingHud) items.push(t('悬浮状态条'));
+    }
+    return items;
+  }
+
+  function isPreviousSetupLoaded(prev) {
+    if (!prev) return false;
+    const targetLocale = prev.Language && prev.Language !== 'unknown' ? prev.Language : 'en';
+    if (selectedLocale !== targetLocale) return false;
+    if (prev.HasFeatures) {
+      if (Boolean(prev.SessionMetrics) !== elSessionMetrics.checked) return false;
+      if (Boolean(prev.EffortSlider) !== elEffortSlider.checked) return false;
+      if (Boolean(prev.FloatingHud) !== elFloatingHud.checked) return false;
+    }
+    return true;
+  }
+
+  function renderUpdateRecovery(st) {
+    if (!elUpdateRecoveryBox) return false;
+    const prev = st?.PreviousSetup;
+    const show = Boolean(st && st.StateIsStale && !isCustomized(st) && hasSavedCustomization(prev));
+    elUpdateRecoveryBox.classList.toggle('hidden', !show);
+    if (!show) return false;
+
+    if (prev.AppVersion && st.AppVersion && prev.AppVersion !== st.AppVersion) {
+      elUpdateRecoveryTitle.textContent = t('检测到 Antigravity 已更新（$1 → $2），上次的设置当前未生效。')
+        .replace('$1', 'v' + prev.AppVersion)
+        .replace('$2', 'v' + st.AppVersion);
+    } else if (st.CleanBackupStatus === 'version-mismatch') {
+      elUpdateRecoveryTitle.textContent = t('检测到 Antigravity 已更新，上次的设置当前未生效。');
+    } else {
+      elUpdateRecoveryTitle.textContent = t('检测到 Antigravity 已恢复为官方原版，上次的设置当前未生效。');
+    }
+
+    const restorable = getRestorablePreviousItems(prev);
+    const sep = (setupLanguage === 'zh-CN' || setupLanguage === 'zh-Hant' || setupLanguage === 'ja') ? '、' : ', ';
+    const details = [];
+    if (restorable.length) {
+      details.push(t('可一键载入：$1。').replace('$1', restorable.join(sep)));
+    }
+    if (prev.HasFeatures && prev.AccountModels) {
+      details.push(st.AccountModelsSupported
+        ? t('供应商和模型兼容当前版本，可在「供应商和模型」页重新启用。')
+        : t('供应商和模型暂未适配当前版本；其他增强及会话管理、用量统计仍可正常使用。'));
+    }
+    elUpdateRecoveryDetail.textContent = details.join(' ');
+
+    const canLoad = restorable.length > 0;
+    const loaded = canLoad && isPreviousSetupLoaded(prev);
+    elBtnLoadPreviousSetup.classList.toggle('hidden', !canLoad);
+    elBtnLoadPreviousSetup.disabled = isOperating || loaded;
+    elBtnLoadPreviousSetup.textContent = loaded ? t('已载入待应用') : t('载入上次设置');
+    return true;
   }
 
   function setStatus(st, selectInstalled) {
@@ -618,6 +708,7 @@
     elStatusLabel.textContent = '';
     elStatusDesc.textContent = '';
     if (!st) {
+      renderUpdateRecovery(null);
       if (!missing) {
         const disconnected = statusFailure.kind === 'disconnected';
         elStatusPill.className = 'status-pill danger';
@@ -631,11 +722,15 @@
     elBtnRestore.classList.toggle('hidden', !customized);
     elRestoreRow.classList.toggle('hidden', !customized);
 
+    const showingRecovery = renderUpdateRecovery(st);
     if (st.CleanBackupStatus && st.CleanBackupStatus !== 'valid') {
-      const backup = {missing: '尚未创建', invalid: '校验失败', patched: '已打过补丁', 'version-mismatch': '版本不匹配'};
-      elStatusDesc.textContent += t(' 干净备份状态：') + t(backup[st.CleanBackupStatus] || st.CleanBackupStatus) + t('。');
+      const skipExpectedMismatch = showingRecovery && st.CleanBackupStatus === 'version-mismatch';
+      if (!skipExpectedMismatch) {
+        const backup = {missing: '尚未创建', invalid: '校验失败', patched: '已打过补丁', 'version-mismatch': '版本不匹配'};
+        elStatusDesc.textContent += t(' 干净备份状态：') + t(backup[st.CleanBackupStatus] || st.CleanBackupStatus) + t('。');
+      }
     }
-    if (st.StateIsStale) {
+    if (st.StateIsStale && !showingRecovery) {
       elStatusDesc.textContent += t(' 状态文件与实际内容不一致，以 app.asar 的实际内容为准。');
     }
   }
@@ -713,6 +808,7 @@
     });
     elChangeSummary.textContent = changes.join('  •  ');
     renderRehydrateDetail(elCompactRehydrate.checked);
+    renderUpdateRecovery(currentStatus);
   }
 
   // Arrow keys move focus within the responsive grid. Enter or Space selects.
@@ -947,6 +1043,21 @@
   });
   elBtnSecondaryAction.addEventListener('click', launchApp);
   elBtnChangePath.addEventListener('click', handleChangePath);
+  if (elBtnLoadPreviousSetup) {
+    elBtnLoadPreviousSetup.addEventListener('click', function () {
+      const prev = currentStatus?.PreviousSetup;
+      if (!prev || isOperating) return;
+      if (prev.Language && prev.Language !== 'unknown') {
+        selectedLocale = prev.Language;
+      }
+      if (prev.HasFeatures) {
+        elSessionMetrics.checked = Boolean(prev.SessionMetrics);
+        elEffortSlider.checked = Boolean(prev.EffortSlider);
+        elFloatingHud.checked = Boolean(prev.FloatingHud);
+      }
+      renderChips();
+    });
+  }
   elBtnRestore.addEventListener('click', function () {
     elRestoreConfirmModal.showModal();
   });

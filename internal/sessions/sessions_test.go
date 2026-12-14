@@ -423,3 +423,66 @@ func TestSubagentMetadata(t *testing.T) {
 		t.Fatalf("expected detail subagent metadata, got %+v", detail)
 	}
 }
+
+func TestRenderHandoffSummary(t *testing.T) {
+	dataDir := t.TempDir()
+	bmPath := filepath.Join(t.TempDir(), "bookmarks.json")
+	sid := "cccccccc-1111-2222-3333-444444444444"
+	logsDir := filepath.Join(dataDir, "brain", sid, ".system_generated", "logs")
+	if err := os.MkdirAll(logsDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-13T01:00:00Z","content":"<USER_REQUEST>发布 A，使用 Bearer secret_token_1234567890</USER_REQUEST>"}`,
+		`{"step_index":1,"type":"USER_INPUT","created_at":"2026-12-13T01:01:00Z","content":"<USER_REQUEST>改做 B，不要发布 A</USER_REQUEST>"}`,
+		`{"step_index":2,"type":"PLANNER_RESPONSE","created_at":"2026-12-13T01:02:00Z","content":"Switched to B and updated parser.","tool_calls":[{"name":"update_steps","args":{"steps":"[{\"status\":\"done\",\"title\":\"Inspect parser\"},{\"status\":\"in_progress\",\"title\":\"Verify B output\"}]"}},{"name":"edit_file","args":{"Path":"\"D:/repo/parser.go\""}},{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\cccccccc\\\\scratch\\\\tmp.txt\""}}]}`,
+		`{"step_index":3,"type":"GENERIC","status":"ERROR","error":"Encountered error in step execution: test B mismatch"}`,
+		`{"step_index":4,"type":"USER_INPUT","created_at":"2026-12-13T01:03:00Z","content":"<USER_REQUEST>继续</USER_REQUEST>"}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(logsDir, "transcript.jsonl"), []byte(lines), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	svc := NewService(dataDir, bmPath)
+	if _, err := svc.SaveBookmark(SaveBookmarkRequest{
+		SessionID: sid,
+		StepIndex: 1,
+		Role:      "user",
+		Excerpt:   "改做 B，不要发布 A",
+		Note:      "Hard constraint",
+	}); err != nil {
+		t.Fatalf("SaveBookmark: %v", err)
+	}
+
+	handoff, err := svc.RenderHandoff(sid)
+	if err != nil {
+		t.Fatalf("RenderHandoff: %v", err)
+	}
+	for _, want := range []string{
+		"# Session Handoff:",
+		"later explicit instructions supersede earlier ones",
+		"- (#1, Initial) 发布 A，使用 Bearer [REDACTED]",
+		"- (#2) 改做 B，不要发布 A",
+		"- (#3) 继续",
+		"## Bookmarked Notes",
+		"Hard constraint",
+		"## Active Plan & Steps",
+		"- [in_progress] Verify B output",
+		"## Recently Modified Files",
+		"- D:/repo/parser.go",
+		"## Recent Errors",
+		"test B mismatch",
+		"## Latest Assistant Response (Excerpt)",
+		"Switched to B and updated parser.",
+	} {
+		if !strings.Contains(handoff, want) {
+			t.Fatalf("RenderHandoff missing %q:\n%s", want, handoff)
+		}
+	}
+	if strings.Contains(handoff, "secret_token_1234567890") {
+		t.Fatalf("secret leaked in handoff:\n%s", handoff)
+	}
+	if strings.Contains(handoff, "scratch\\tmp.txt") {
+		t.Fatalf("ephemeral scratch file leaked in handoff:\n%s", handoff)
+	}
+}

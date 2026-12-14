@@ -40,6 +40,7 @@ export namespace app {
 export namespace core {
 	
 	export class ApplyResult {
+	    AlreadyEnglish: boolean;
 	    Locale: string;
 	    LocaleName: string;
 	    BackupPath: string;
@@ -54,6 +55,7 @@ export namespace core {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.AlreadyEnglish = source["AlreadyEnglish"];
 	        this.Locale = source["Locale"];
 	        this.LocaleName = source["LocaleName"];
 	        this.BackupPath = source["BackupPath"];
@@ -121,6 +123,30 @@ export namespace core {
 	        this.Relaunched = source["Relaunched"];
 	    }
 	}
+	export class SavedSetup {
+	    Language: string;
+	    AppVersion: string;
+	    SessionMetrics: boolean;
+	    EffortSlider: boolean;
+	    FloatingHud: boolean;
+	    AccountModels: boolean;
+	    HasFeatures: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new SavedSetup(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.Language = source["Language"];
+	        this.AppVersion = source["AppVersion"];
+	        this.SessionMetrics = source["SessionMetrics"];
+	        this.EffortSlider = source["EffortSlider"];
+	        this.FloatingHud = source["FloatingHud"];
+	        this.AccountModels = source["AccountModels"];
+	        this.HasFeatures = source["HasFeatures"];
+	    }
+	}
 	export class Status {
 	    AppDir: string;
 	    ResourcesDir: string;
@@ -141,6 +167,7 @@ export namespace core {
 	    CleanBackupStatus: string;
 	    LastPatchedAt?: string;
 	    StateIsStale: boolean;
+	    PreviousSetup?: SavedSetup;
 	
 	    static createFrom(source: any = {}) {
 	        return new Status(source);
@@ -167,7 +194,26 @@ export namespace core {
 	        this.CleanBackupStatus = source["CleanBackupStatus"];
 	        this.LastPatchedAt = source["LastPatchedAt"];
 	        this.StateIsStale = source["StateIsStale"];
+	        this.PreviousSetup = this.convertValues(source["PreviousSetup"], SavedSetup);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 
 }

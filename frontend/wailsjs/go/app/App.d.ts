@@ -30,6 +30,8 @@ export function GetNetworkEnv():Promise<netcheck.ProxyEnvInfo>;
 
 export function GetSessionDetail(arg1:string):Promise<sessions.SessionDetail>;
 
+export function GetSessionHandoff(arg1:string):Promise<string>;
+
 export function GetSessionMarkdown(arg1:string,arg2:boolean):Promise<string>;
 
 export function GetStatus():Promise<core.Status>;

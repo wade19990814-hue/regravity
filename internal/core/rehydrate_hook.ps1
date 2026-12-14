@@ -26,6 +26,79 @@ function Limit-Text([string]$Text, [int]$Limit) {
     return $Text.Substring(0, [Math]::Max(0, $Limit - 1)).TrimEnd() + '…'
 }
 
+$maxPromptItems = 8
+$maxPromptChars = 2400
+$promptItemLimit = 240
+$trivialAcks = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($ack in @(
+    'ok', 'okay', 'yes', 'yep', 'yeah', 'yup', 'sure', 'fine', 'go', 'go ahead',
+    'continue', 'proceed', 'done', 'thanks', 'thank you', 'thx', 'lgtm',
+    'sounds good', 'looks good', 'good', 'great', 'nice', 'next', 'retry', 'try again',
+    '好', '好的', '好吧', '行', '可以', '嗯', '嗯嗯', '继续', '继续吧', '按这个来',
+    '可以的', '没问题', '确认', '是的', '对', '对的', '谢谢', '感谢', '收到', '明白',
+    '知道了', '下一步', '开始吧', '动手吧', '做吧'
+)) { [void]$trivialAcks.Add($ack) }
+
+function Test-TrivialAck([string]$Text) {
+    if (-not $Text) { return $false }
+    $norm = ([regex]::Replace($Text.Trim().ToLowerInvariant(), '[.,!?;:。！？…~]+$', '')).Trim()
+    return ($norm.Length -gt 0 -and $trivialAcks.Contains($norm))
+}
+
+function Select-UserPromptLines([string[]]$Prompts) {
+    $n = $Prompts.Count
+    $out = [Collections.Generic.List[string]]::new()
+    if ($n -eq 0) { return ,$out }
+
+    $trimmed = New-Object string[] $n
+    $totalChars = 0
+    for ($k = 0; $k -lt $n; $k++) {
+        $trimmed[$k] = Limit-Text $Prompts[$k] $promptItemLimit
+        $totalChars += $trimmed[$k].Length
+    }
+
+    $keptList = [Collections.Generic.List[int]]::new()
+    if ($n -le $maxPromptItems -and $totalChars -le $maxPromptChars) {
+        for ($k = 0; $k -lt $n; $k++) { $keptList.Add($k) }
+    } else {
+        $kept = [Collections.Generic.HashSet[int]]::new()
+        [void]$kept.Add(0)
+        [void]$kept.Add($n - 1)
+        $usedChars = $trimmed[0].Length
+        if ($n -gt 1) { $usedChars += $trimmed[$n - 1].Length }
+        for ($k = $n - 2; $k -ge 1 -and $kept.Count -lt $maxPromptItems; $k--) {
+            if (Test-TrivialAck $Prompts[$k]) { continue }
+            if (($usedChars + $trimmed[$k].Length) -gt $maxPromptChars) { continue }
+            if ($kept.Add($k)) { $usedChars += $trimmed[$k].Length }
+        }
+        for ($k = $n - 2; $k -ge 1 -and $kept.Count -lt $maxPromptItems; $k--) {
+            if ($kept.Contains($k)) { continue }
+            if (($usedChars + $trimmed[$k].Length) -gt $maxPromptChars) { continue }
+            if ($kept.Add($k)) { $usedChars += $trimmed[$k].Length }
+        }
+        foreach ($idx in $kept) { $keptList.Add($idx) }
+        $keptList.Sort()
+    }
+
+    if ($n -gt 1) {
+        $out.Add('> Chronological order — later explicit instructions supersede earlier ones.')
+    }
+    $prev = -1
+    foreach ($idx in $keptList) {
+        if ($prev -ge 0 -and $idx -gt ($prev + 1)) {
+            if ($idx -eq ($prev + 2)) {
+                $out.Add("- (… #$($prev + 2) omitted …)")
+            } else {
+                $out.Add("- (… #$($prev + 2)–#$idx omitted …)")
+            }
+        }
+        $tag = if ($idx -eq 0 -and $n -gt 1) { '#1, Initial' } else { "#$($idx + 1)" }
+        $out.Add("- ($tag) " + $trimmed[$idx])
+        $prev = $idx
+    }
+    return ,$out
+}
+
 function Test-EphemeralPath([string]$PathText) {
     if (-not $PathText) { return $false }
     return [regex]::IsMatch($PathText, '[\\/]\.gemini[\\/][^\\/]+[\\/]brain[\\/][^\\/]+[\\/](?:scratch|\.system_generated)(?:[\\/]|$)', 'IgnoreCase')
@@ -519,19 +592,8 @@ try {
         $blocks.Add(@{ Priority = 5; Title = '### Pinned Reference Docs'; Items = $list })
     }
     if ($prompts.Count -gt 0) {
-        $list = [Collections.Generic.List[string]]::new()
-        if ($prompts.Count -le 3) {
-            for ($j = 0; $j -lt $prompts.Count; $j++) {
-                $list.Add("- (#$($j + 1)) " + (Limit-Text $prompts[$j] 240))
-            }
-        } else {
-            $list.Add('- (Initial) ' + (Limit-Text $prompts[0] 240))
-            $startIdx = $prompts.Count - 2
-            for ($j = $startIdx; $j -lt $prompts.Count; $j++) {
-                $list.Add("- (#$($j + 1)) " + (Limit-Text $prompts[$j] 240))
-            }
-        }
-        $blocks.Add(@{ Priority = 6; Title = '### User Requests'; Items = $list })
+        $list = Select-UserPromptLines $prompts
+        $blocks.Add(@{ Priority = 6; Title = '### User Requests'; Items = $list; TrimFromFront = $true })
     }
     if ($inspected.Count -gt 0) {
         $list = [Collections.Generic.List[string]]::new(); foreach ($p in $inspected) { $list.Add('- ' + (Redact-Secrets $p)) }
@@ -560,7 +622,13 @@ try {
         $sorted = @($blocks | Sort-Object { $_.Priority } -Descending)
         foreach ($blk in $sorted) {
             while ($blk.Items.Count -gt 0 -and $utf8NoBom.GetByteCount($md) -gt $maxBytes) {
-                $blk.Items.RemoveAt($blk.Items.Count - 1)
+                if ($blk.TrimFromFront) {
+                    $dropIdx = if ($blk.Items.Count -gt 1 -and $blk.Items[0].StartsWith('> ')) { 1 } else { 0 }
+                    $blk.Items.RemoveAt($dropIdx)
+                    if ($blk.Items.Count -eq 1 -and $blk.Items[0].StartsWith('> ')) { $blk.Items.Clear() }
+                } else {
+                    $blk.Items.RemoveAt($blk.Items.Count - 1)
+                }
                 $md = Render-Blocks
             }
             if ($utf8NoBom.GetByteCount($md) -le $maxBytes) { break }

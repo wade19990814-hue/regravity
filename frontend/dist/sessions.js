@@ -78,6 +78,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   let searchTimer = null;
   let bmSearchTimer = null;
   let copyTimer = null;
+  let handoffCopyTimer = null;
 
   function formatBytes(bytes) {
     const n = Number(bytes || 0);
@@ -1641,6 +1642,26 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     }
   }
 
+  async function copyHandoff() {
+    const app = backend();
+    if (!app?.GetSessionHandoff || !selectedId) return;
+    try {
+      const md = await app.GetSessionHandoff(selectedId);
+      const copied = copyText ? await copyText(md) : (await navigator.clipboard.writeText(md), true);
+      if (!copied) throw new Error(label('复制失败', 'Copy failed'));
+      const btn = el('sessionCopyHandoff');
+      if (btn) {
+        const orig = label('复制交接摘要', 'Copy handoff');
+        btn.textContent = label('已复制', 'Copied');
+        clearTimeout(handoffCopyTimer);
+        handoffCopyTimer = setTimeout(() => { btn.textContent = orig; }, 1600);
+      }
+      setStatus(label('已复制交接摘要到剪贴板', 'Handoff summary copied to clipboard'), false);
+    } catch (err) {
+      setStatus(errorText(err), true);
+    }
+  }
+
   async function copyMarkdown() {
     const app = backend();
     if (!app?.GetSessionMarkdown || !selectedId) return;
@@ -1839,6 +1860,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   });
   el('sessionShowTools')?.addEventListener('change', () => renderDetail());
   el('sessionShowThinking')?.addEventListener('change', () => renderDetail());
+  el('sessionCopyHandoff')?.addEventListener('click', copyHandoff);
   el('sessionCopyMd')?.addEventListener('click', copyMarkdown);
   el('sessionExportMd')?.addEventListener('click', exportMarkdown);
   el('sessionRecycleOne')?.addEventListener('click', () => {

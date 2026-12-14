@@ -48,6 +48,16 @@ func (a *App) GetSessionMarkdown(sessionID string, includeTools bool) (string, e
 	return svc.RenderMarkdown(sessionID, includeTools)
 }
 
+// GetSessionHandoff renders a concise, redacted handoff summary for starting a
+// fresh conversation with prior task context.
+func (a *App) GetSessionHandoff(sessionID string) (string, error) {
+	svc, err := a.sessionService()
+	if err != nil {
+		return "", err
+	}
+	return svc.RenderHandoff(sessionID)
+}
+
 // ExportSessionMarkdown opens a native Save dialog and writes a session as Markdown.
 func (a *App) ExportSessionMarkdown(sessionID string, includeTools bool, dialogTitle string) (string, error) {
 	if a.ctx == nil {

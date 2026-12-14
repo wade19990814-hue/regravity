@@ -296,6 +296,9 @@ async function test() {
         const writesOnly = await handle(usageHub({inputTokens: 100, cacheWriteTokens: 250}), id);
         assert.equal(writesOnly.used, 350);
         assert.equal(writesOnly.cacheRate, 0);
+        const coldInputOnly = await handle(usageHub({inputTokens: 26081}), id);
+        assert.equal(coldInputOnly.used, 26081);
+        assert.equal(coldInputOnly.cacheRate, 0, 'proto3-omitted zero cacheReadTokens must not fall back to stale SQLite cacheRate');
 
         // 4. RPC failure falls back cleanly to SQLite.
         const failingHub = {

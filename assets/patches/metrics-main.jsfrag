@@ -319,8 +319,9 @@
         const cacheRead = parseWholeNumber(usage?.cacheReadTokens ?? usage?.cacheReadInputTokens ?? usage?.cachedContentTokenCount);
         const parts = [input, cacheWrite, cacheRead].filter(value => value !== null);
         const totalInput = parts.length ? parts.reduce((sum, count) => sum + count, 0) : null;
-        const cacheRate = totalInput > 0 && (cacheRead !== null || cacheWrite !== null)
-            ? (cacheRead ?? 0) / totalInput : null;
+        // Proto3 JSON omits zero-valued cacheReadTokens/cacheWriteTokens just like SQLite protobuf blobs.
+        // Whenever input token usage is present, an omitted cache-read field represents 0% cache hit rather than missing data.
+        const cacheRate = totalInput > 0 ? (cacheRead ?? 0) / totalInput : null;
         return { totalInput, cacheRate };
     }
 

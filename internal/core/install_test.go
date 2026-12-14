@@ -484,3 +484,64 @@ func TestPruneSafetyBackups(t *testing.T) {
 		t.Fatalf("expected warning note on recycle failure, got %q", notes)
 	}
 }
+
+func TestStatusDetectsUpdateAndFeatureReset(t *testing.T) {
+	p := fixtureInstall(t, syntheticAsar)
+	svc := newTestService(t)
+
+	// 1. Stock English with optional features enabled: overwriting app.asar with an
+	// unpatched archive must still flag StateIsStale and preserve PreviousSetup.
+	if _, err := svc.ApplyLocale(Options{
+		AppDir:         p.AppDir,
+		Locale:         EnglishLocale,
+		SessionMetrics: new(true),
+		FloatingHud:    new(true),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	st, err := svc.GetStatus(p.AppDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.StateIsStale {
+		t.Fatalf("expected fresh state immediately after apply, got %+v", st)
+	}
+	if st.PreviousSetup == nil || !st.PreviousSetup.HasFeatures || !st.PreviousSetup.SessionMetrics || !st.PreviousSetup.FloatingHud || st.PreviousSetup.EffortSlider {
+		t.Fatalf("unexpected PreviousSetup after English feature apply: %+v", st.PreviousSetup)
+	}
+
+	// Simulate an Antigravity update replacing app.asar with a clean newer build.
+	newerPkg := []byte(`{"name":"antigravity","version":"10.0.0"}`)
+	if err := WritePatched(p.CleanBackupPath, p.AsarPath, []Patch{{Path: "package.json", Data: newerPkg}}); err != nil {
+		t.Fatal(err)
+	}
+	afterUpdate, err := svc.GetStatus(p.AppDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !afterUpdate.StateIsStale {
+		t.Fatalf("expected StateIsStale=true after update wiped English features: %+v", afterUpdate)
+	}
+	if afterUpdate.AppVersion != "10.0.0" || afterUpdate.CleanBackupStatus != cleanBackupVersionDiff {
+		t.Fatalf("unexpected version/backup status after update: %+v", afterUpdate)
+	}
+	if afterUpdate.PreviousSetup == nil || afterUpdate.PreviousSetup.AppVersion == "" || afterUpdate.PreviousSetup.AppVersion == "10.0.0" || !afterUpdate.PreviousSetup.SessionMetrics || !afterUpdate.PreviousSetup.FloatingHud {
+		t.Fatalf("expected PreviousSetup to record pre-update setup, got %+v", afterUpdate.PreviousSetup)
+	}
+
+	// 2. Legacy state files without features/appVersion remain compatible.
+	legacyState := `{"language":"en","patchedAt":"2026-10-01T00:00:00Z","toolVersion":"4.0.0"}` + "\n"
+	if err := os.WriteFile(p.StatePath, []byte(legacyState), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	legacySt, err := svc.GetStatus(p.AppDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if legacySt.StateIsStale {
+		t.Fatalf("legacy state matching current language should not report stale: %+v", legacySt)
+	}
+	if legacySt.PreviousSetup == nil || legacySt.PreviousSetup.HasFeatures || legacySt.PreviousSetup.Language != EnglishLocale {
+		t.Fatalf("unexpected legacy PreviousSetup: %+v", legacySt.PreviousSetup)
+	}
+}

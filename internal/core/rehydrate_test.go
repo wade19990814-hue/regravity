@@ -427,9 +427,9 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 				t.Fatalf("expected tracked conversation to inject after mid-turn compaction with >12 parallel tool steps (%s), got %v", tc.runtime, midRes)
 			}
 
-			// Case 4: Filters bare /compact, deduplicates middle turns while preserving Initial + last 2
-			// true turn numbers, pins anchor docs against eviction, excludes brain/scratch & .system_generated,
-			// and deduplicates Windows path variants.
+			// Case 4: Filters bare /compact, retains recent turns within budget with explicit
+			// omission marker + superseding note, pins anchor docs against eviction, excludes
+			// brain/scratch & .system_generated, and deduplicates Windows path variants.
 			filterDir := filepath.Join(dir, "filter")
 			_ = os.MkdirAll(filterDir, 0o755)
 			filterTr := filepath.Join(filterDir, "transcript.jsonl")
@@ -459,11 +459,20 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			if strings.Contains(fMsg, "/compact") {
 				t.Fatalf("bare /compact command should be excluded: %s", fMsg)
 			}
-			if !strings.Contains(fMsg, "- (Initial) Initial goal") || !strings.Contains(fMsg, "- (#9) Turn 9") || !strings.Contains(fMsg, "- (#10) Turn 10") {
-				t.Fatalf("expected Initial and last two true turn numbers (#9, #10), got: %s", fMsg)
+			for _, want := range []string{
+				"later explicit instructions supersede earlier ones",
+				"- (#1, Initial) Initial goal",
+				"- (… #2–#3 omitted …)",
+				"- (#4) Turn 4",
+				"- (#9) Turn 9",
+				"- (#10) Turn 10",
+			} {
+				if !strings.Contains(fMsg, want) {
+					t.Fatalf("expected %q in filtered prompt list (%s), got:\n%s", want, tc.runtime, fMsg)
+				}
 			}
-			if strings.Contains(fMsg, "Turn 4") || strings.Contains(fMsg, "(#2)") {
-				t.Fatalf("redundant middle turns should be omitted in favor of Initial + last 2 turns: %s", fMsg)
+			if strings.Contains(fMsg, "(#2)") || strings.Contains(fMsg, "(#3)") {
+				t.Fatalf("oldest overflow middle turns (#2, #3) should be omitted in favor of #1 + recent 7 turns: %s", fMsg)
 			}
 			if strings.Contains(fMsg, "scratch\\temp.mjs") || strings.Contains(fMsg, ".system_generated") {
 				t.Fatalf("ephemeral scratch/.system_generated paths should be excluded: %s", fMsg)
@@ -476,6 +485,73 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			}
 			if strings.Contains(fMsg, "d:\\repo\\App.go") {
 				t.Fatalf("read path matching edited path case/slash-insensitively should be deduplicated out of inspected list: %s", fMsg)
+			}
+
+			// Case 4b: Mid-conversation pivot is preserved chronologically even with trailing short acks.
+			pivotDir := filepath.Join(dir, "pivot")
+			_ = os.MkdirAll(pivotDir, 0o755)
+			pivotTr := filepath.Join(pivotDir, "transcript.jsonl")
+			pivotLines := []string{
+				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>发布 A</USER_REQUEST>"}`,
+				`{"step_index":1,"type":"USER_INPUT","content":"<USER_REQUEST>改做 B，不要发布 A</USER_REQUEST>"}`,
+				`{"step_index":2,"type":"USER_INPUT","content":"<USER_REQUEST>核对数字</USER_REQUEST>"}`,
+				`{"step_index":3,"type":"USER_INPUT","content":"<USER_REQUEST>修改标签</USER_REQUEST>"}`,
+				`{"step_index":4,"type":"USER_INPUT","content":"<USER_REQUEST>继续</USER_REQUEST>"}`,
+				`{"step_index":5,"type":"CHECKPOINT","created_at":"2026-12-13T03:00:00Z"}`,
+			}
+			_ = os.WriteFile(pivotTr, []byte(strings.Join(pivotLines, "\n")+"\n"), 0o600)
+			pivotRes := runHookCommand(t, tc.runtime, scriptPath, map[string]any{"transcriptPath": pivotTr})
+			pSteps, ok := pivotRes["injectSteps"].([]any)
+			if !ok || len(pSteps) != 1 {
+				t.Fatalf("expected 1 injected step in pivot case (%s), got %v", tc.runtime, pivotRes)
+			}
+			pMsg := pSteps[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			for _, want := range []string{
+				"later explicit instructions supersede earlier ones",
+				"- (#1, Initial) 发布 A",
+				"- (#2) 改做 B，不要发布 A",
+				"- (#3) 核对数字",
+				"- (#4) 修改标签",
+				"- (#5) 继续",
+			} {
+				if !strings.Contains(pMsg, want) {
+					t.Fatalf("pivot recovery (%s) missing %q:\n%s", tc.runtime, want, pMsg)
+				}
+			}
+
+			// Case 4c: Trivial acks ("继续"/"好的"/"ok") must not crowd out earlier substantive corrections.
+			ackDir := filepath.Join(dir, "acks")
+			_ = os.MkdirAll(ackDir, 0o755)
+			ackTr := filepath.Join(ackDir, "transcript.jsonl")
+			ackLines := []string{
+				`{"step_index":0,"type":"USER_INPUT","content":"<USER_REQUEST>发布 A</USER_REQUEST>"}`,
+				`{"step_index":1,"type":"USER_INPUT","content":"<USER_REQUEST>改做 B，不要发布 A</USER_REQUEST>"}`,
+				`{"step_index":2,"type":"USER_INPUT","content":"<USER_REQUEST>补齐日志</USER_REQUEST>"}`,
+				`{"step_index":3,"type":"USER_INPUT","content":"<USER_REQUEST>核对数字</USER_REQUEST>"}`,
+				`{"step_index":4,"type":"USER_INPUT","content":"<USER_REQUEST>修改标签</USER_REQUEST>"}`,
+				`{"step_index":5,"type":"USER_INPUT","content":"<USER_REQUEST>跑回归测试</USER_REQUEST>"}`,
+				`{"step_index":6,"type":"USER_INPUT","content":"<USER_REQUEST>好的</USER_REQUEST>"}`,
+				`{"step_index":7,"type":"USER_INPUT","content":"<USER_REQUEST>继续</USER_REQUEST>"}`,
+				`{"step_index":8,"type":"USER_INPUT","content":"<USER_REQUEST>ok.</USER_REQUEST>"}`,
+				`{"step_index":9,"type":"USER_INPUT","content":"<USER_REQUEST>继续</USER_REQUEST>"}`,
+				`{"step_index":10,"type":"CHECKPOINT","created_at":"2026-12-13T04:00:00Z"}`,
+			}
+			_ = os.WriteFile(ackTr, []byte(strings.Join(ackLines, "\n")+"\n"), 0o600)
+			ackRes := runHookCommand(t, tc.runtime, scriptPath, map[string]any{"transcriptPath": ackTr})
+			aSteps, ok := ackRes["injectSteps"].([]any)
+			if !ok || len(aSteps) != 1 {
+				t.Fatalf("expected 1 injected step in ack case (%s), got %v", tc.runtime, ackRes)
+			}
+			aMsg := aSteps[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			for _, want := range []string{
+				"- (#1, Initial) 发布 A",
+				"- (#2) 改做 B，不要发布 A",
+				"- (#6) 跑回归测试",
+				"- (#10) 继续",
+			} {
+				if !strings.Contains(aMsg, want) {
+					t.Fatalf("ack crowd-out protection (%s) missing %q:\n%s", tc.runtime, want, aMsg)
+				}
 			}
 
 			// Case 5: Rich hard-state recovery (historical media warning, workspace git snapshot,

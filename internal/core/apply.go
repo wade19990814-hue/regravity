@@ -171,7 +171,7 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 		}
 	}
 
-	writeState(p, locale.Language)
+	writeState(p, locale.Language, installed.identity.Version, features)
 	s.refreshHookAfterApply()
 	if backupPath != "" {
 		s.pruneSafetyBackups(p.ResourcesDir, backupPath)
@@ -438,7 +438,11 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 		if err := assertArchiveUnchanged(p.AsarPath, initialHash); err != nil {
 			return nil, txn.failWithRollback("refreshing the clean backup", err)
 		}
-		writeState(p, EnglishLocale)
+		version := ""
+		if expectedIdentity != nil {
+			version = expectedIdentity.Version
+		}
+		writeState(p, EnglishLocale, version, archiveFeatures{})
 		s.progress("已经是官方英文版本", "")
 		return &RestoreResult{AlreadyEnglish: true}, nil
 	}
@@ -464,7 +468,11 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 		return nil, txn.failWithRollback("restoring the clean archive", err)
 	}
 
-	writeState(p, EnglishLocale)
+	version := ""
+	if expectedIdentity != nil {
+		version = expectedIdentity.Version
+	}
+	writeState(p, EnglishLocale, version, archiveFeatures{})
 	s.pruneSafetyBackups(p.ResourcesDir, backupPath)
 
 	result := &RestoreResult{

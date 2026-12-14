@@ -565,7 +565,18 @@ const setupMessages = {
     "Rate limited (403)": "Limitiert (403)",
     "IP banned (403)": "IP gesperrt (403)",
     "Last check": "Letzte Prüfung",
-    "Last speed test": "Letzter Speedtest"
+    "Last speed test": "Letzter Speedtest",
+    "Load previous setup": "Vorherige Einstellungen laden",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity wurde aktualisiert ($1 → $2). Deine vorherigen Anpassungen sind nicht aktiv.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity wurde aktualisiert. Deine vorherigen Anpassungen sind nicht aktiv.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity läuft wieder im Originalzustand. Deine vorherigen Anpassungen sind nicht aktiv.",
+    "Ready to load: $1.": "Bereit zum Laden: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Anbieter und Modelle sind mit dieser Version kompatibel und können unter „Anbieter und Modelle“ wieder aktiviert werden.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Anbieter und Modelle werden von dieser Version noch nicht unterstützt. Andere Funktionen, Sitzungen und Sitzungsnutzung funktionieren weiterhin.",
+    "Loaded into pending changes": "In ausstehende Änderungen geladen",
+    "Copy handoff": "Übergabe kopieren",
+    "Copy a concise handoff summary for a new conversation": "Kompakte Übergabe-Zusammenfassung für ein neues Gespräch kopieren",
+    "Handoff summary copied to clipboard": "Übergabe-Zusammenfassung in die Zwischenablage kopiert"
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -1132,7 +1143,18 @@ const setupMessages = {
     "Rate limited (403)": "Limitado (403)",
     "IP banned (403)": "IP bloqueada (403)",
     "Last check": "Última prueba",
-    "Last speed test": "Última velocidad"
+    "Last speed test": "Última velocidad",
+    "Load previous setup": "Cargar configuración anterior",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity se actualizó ($1 → $2). Tu personalización anterior no está activa.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity se actualizó. Tu personalización anterior no está activa.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity volvió a la versión original. Tu personalización anterior no está activa.",
+    "Ready to load: $1.": "Listo para cargar: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Proveedores y modelos es compatible con esta versión y puede reactivarse en Proveedores y modelos.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Proveedores y modelos aún no es compatible con esta versión. Las demás funciones, Sesiones y Uso de sesiones siguen funcionando.",
+    "Loaded into pending changes": "Cargado en cambios pendientes",
+    "Copy handoff": "Copiar traspaso",
+    "Copy a concise handoff summary for a new conversation": "Copiar un resumen conciso de traspaso para una nueva conversación",
+    "Handoff summary copied to clipboard": "Resumen de traspaso copiado al portapapeles"
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -1699,7 +1721,18 @@ const setupMessages = {
     "Rate limited (403)": "Limité (403)",
     "IP banned (403)": "IP bannie (403)",
     "Last check": "Dernier test",
-    "Last speed test": "Dernier débit"
+    "Last speed test": "Dernier débit",
+    "Load previous setup": "Charger la configuration précédente",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity a été mis à jour ($1 → $2). Votre personnalisation précédente n’est pas active.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity a été mis à jour. Votre personnalisation précédente n’est pas active.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity est revenu à la version d’origine. Votre personnalisation précédente n’est pas active.",
+    "Ready to load: $1.": "Prêt à charger : $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Fournisseurs et modèles est compatible avec cette version et peut être réactivé dans Fournisseurs et modèles.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Fournisseurs et modèles n’est pas encore pris en charge sur cette version. Les autres fonctionnalités, Sessions et Utilisation des sessions fonctionnent toujours.",
+    "Loaded into pending changes": "Chargé dans les modifications en attente",
+    "Copy handoff": "Copier le relais",
+    "Copy a concise handoff summary for a new conversation": "Copier un résumé concis de reprise pour une nouvelle conversation",
+    "Handoff summary copied to clipboard": "Résumé de reprise copié dans le presse-papiers"
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -2266,7 +2299,18 @@ const setupMessages = {
     "Rate limited (403)": "制限中 (403)",
     "IP banned (403)": "IP 制限 (403)",
     "Last check": "前回診断",
-    "Last speed test": "前回測速"
+    "Last speed test": "前回測速",
+    "Load previous setup": "前回の設定を読み込む",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity が更新されました（$1 → $2）。前回のカスタマイズは無効になっています。",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity が更新されました。前回のカスタマイズは無効になっています。",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity が公式版に戻っています。前回のカスタマイズは無効になっています。",
+    "Ready to load: $1.": "読み込み可能：$1。",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "プロバイダーとモデルはこのバージョンに対応しています。「プロバイダーとモデル」から再度有効にできます。",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "プロバイダーとモデルはこのバージョンに未対応です。その他の機能、セッション、使用量統計は引き続き利用できます。",
+    "Loaded into pending changes": "保留中の変更に読み込み済み",
+    "Copy handoff": "引き継ぎをコピー",
+    "Copy a concise handoff summary for a new conversation": "新しい会話に貼り付けられる簡潔な引き継ぎ要約をコピー",
+    "Handoff summary copied to clipboard": "引き継ぎ要約をクリップボードにコピーしました"
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -2833,7 +2877,18 @@ const setupMessages = {
     "Rate limited (403)": "요청 제한 (403)",
     "IP banned (403)": "IP 차단 (403)",
     "Last check": "최근 진단",
-    "Last speed test": "최근 속도 측정"
+    "Last speed test": "최근 속도 측정",
+    "Load previous setup": "이전 설정 불러오기",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity가 업데이트되었습니다($1 → $2). 이전 사용자 지정이 비활성화되었습니다.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity가 업데이트되었습니다. 이전 사용자 지정이 비활성화되었습니다.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity가 원본 빌드로 돌아갔습니다. 이전 사용자 지정이 비활성화되었습니다.",
+    "Ready to load: $1.": "불러올 항목: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "공급자 및 모델은 이 버전과 호환되며 '공급자 및 모델'에서 다시 활성화할 수 있습니다.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "공급자 및 모델은 아직 이 버전을 지원하지 않습니다. 다른 기능, 세션 및 세션 사용량은 계속 사용할 수 있습니다.",
+    "Loaded into pending changes": "대기 중인 변경 사항에 불러옴",
+    "Copy handoff": "인수인계 복사",
+    "Copy a concise handoff summary for a new conversation": "새 대화에 붙여넣을 간결한 인수인계 요약 복사",
+    "Handoff summary copied to clipboard": "인수인계 요약이 클립보드에 복사되었습니다"
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -3400,7 +3455,18 @@ const setupMessages = {
     "Rate limited (403)": "Limitado (403)",
     "IP banned (403)": "IP banido (403)",
     "Last check": "Último teste",
-    "Last speed test": "Última velocidade"
+    "Last speed test": "Última velocidade",
+    "Load previous setup": "Carregar configuração anterior",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "O Antigravity foi atualizado ($1 → $2). Sua personalização anterior não está ativa.",
+    "Antigravity updated. Your previous customization is not active.": "O Antigravity foi atualizado. Sua personalização anterior não está ativa.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "O Antigravity voltou à versão original. Sua personalização anterior não está ativa.",
+    "Ready to load: $1.": "Pronto para carregar: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Provedores e modelos é compatível com esta versão e pode ser reativado em Provedores e modelos.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Provedores e modelos ainda não é compatível com esta versão. Outros recursos, Sessões e Uso de sessões continuam funcionando.",
+    "Loaded into pending changes": "Carregado nas alterações pendentes",
+    "Copy handoff": "Copiar resumo de transição",
+    "Copy a concise handoff summary for a new conversation": "Copiar um resumo conciso de transição para uma nova conversa",
+    "Handoff summary copied to clipboard": "Resumo de transição copiado para a área de transferência"
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -3967,7 +4033,18 @@ const setupMessages = {
     "Rate limited (403)": "Лимит (403)",
     "IP banned (403)": "IP заблокирован (403)",
     "Last check": "Проверка",
-    "Last speed test": "Замер скорости"
+    "Last speed test": "Замер скорости",
+    "Load previous setup": "Загрузить прежние настройки",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity обновился ($1 → $2). Прежние настройки сейчас не активны.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity обновился. Прежние настройки сейчас не активны.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity вернулся к оригинальной сборке. Прежние настройки сейчас не активны.",
+    "Ready to load: $1.": "Готово к загрузке: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Раздел «Провайдеры и модели» совместим с этой версией — его можно снова включить на вкладке «Провайдеры и модели».",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Провайдеры и модели пока не поддерживают эту версию. Остальные функции, «Сессии» и «Использование» продолжают работать.",
+    "Loaded into pending changes": "Загружено в ожидающие изменения",
+    "Copy handoff": "Скопировать передачу",
+    "Copy a concise handoff summary for a new conversation": "Скопировать краткую сводку для продолжения задачи в новом чате",
+    "Handoff summary copied to clipboard": "Сводка передачи скопирована в буфер обмена"
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -4534,7 +4611,18 @@ const setupMessages = {
     "Rate limited (403)": "Hız sınırı (403)",
     "IP banned (403)": "IP yasaklı (403)",
     "Last check": "Son test",
-    "Last speed test": "Son hız testi"
+    "Last speed test": "Son hız testi",
+    "Load previous setup": "Önceki ayarları yükle",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity güncellendi ($1 → $2). Önceki özelleştirmeleriniz etkin değil.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity güncellendi. Önceki özelleştirmeleriniz etkin değil.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity orijinal sürüme döndü. Önceki özelleştirmeleriniz etkin değil.",
+    "Ready to load: $1.": "Yüklemeye hazır: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Sağlayıcılar ve modeller bu sürümle uyumludur ve Sağlayıcılar ve modeller sekmesinden yeniden etkinleştirilebilir.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Sağlayıcılar ve modeller henüz bu sürümü desteklemiyor. Diğer özellikler, Oturumlar ve Oturum kullanımı çalışmaya devam eder.",
+    "Loaded into pending changes": "Bekleyen değişikliklere yüklendi",
+    "Copy handoff": "Devir özetini kopyala",
+    "Copy a concise handoff summary for a new conversation": "Yeni bir sohbete yapıştırmak için kısa devir özetini kopyala",
+    "Handoff summary copied to clipboard": "Devir özeti panoya kopyalandı"
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -5101,7 +5189,18 @@ const setupMessages = {
     "Rate limited (403)": "Giới hạn (403)",
     "IP banned (403)": "IP bị cấm (403)",
     "Last check": "Kiểm tra lúc",
-    "Last speed test": "Đo tốc độ lúc"
+    "Last speed test": "Đo tốc độ lúc",
+    "Load previous setup": "Tải thiết lập trước đó",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity đã cập nhật ($1 → $2). Tùy chỉnh trước đó hiện không hoạt động.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity đã cập nhật. Tùy chỉnh trước đó hiện không hoạt động.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity đã trở về bản gốc. Tùy chỉnh trước đó hiện không hoạt động.",
+    "Ready to load: $1.": "Sẵn sàng tải: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Nhà cung cấp và mô hình tương thích với bản này và có thể bật lại trong mục Nhà cung cấp và mô hình.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Nhà cung cấp và mô hình chưa hỗ trợ bản này. Các tính năng khác, Phiên trò chuyện và Mức sử dụng vẫn hoạt động.",
+    "Loaded into pending changes": "Đã tải vào thay đổi chờ áp dụng",
+    "Copy handoff": "Sao chép bàn giao",
+    "Copy a concise handoff summary for a new conversation": "Sao chép tóm tắt bàn giao gọn nhẹ để dán sang cuộc trò chuyện mới",
+    "Handoff summary copied to clipboard": "Đã sao chép tóm tắt bàn giao vào bảng nhớ tạm"
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -5668,7 +5767,18 @@ const setupMessages = {
     "Rate limited (403)": "頻率受限 (403)",
     "IP banned (403)": "IP 封鎖 (403)",
     "Last check": "上次檢測",
-    "Last speed test": "上次測速"
+    "Last speed test": "上次測速",
+    "Load previous setup": "載入上次設定",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "偵測到 Antigravity 已更新（$1 → $2），上次的設定目前未生效。",
+    "Antigravity updated. Your previous customization is not active.": "偵測到 Antigravity 已更新，上次的設定目前未生效。",
+    "Antigravity is back on the original build. Your previous customization is not active.": "偵測到 Antigravity 已恢復為官方原版，上次的設定目前未生效。",
+    "Ready to load: $1.": "可一鍵載入：$1。",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "供應商與模型相容目前版本，可在「供應商與模型」頁重新啟用。",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "供應商與模型暫未支援目前版本；其他增強以及工作階段管理、用量統計仍可正常使用。",
+    "Loaded into pending changes": "已載入待套用",
+    "Copy handoff": "複製交接摘要",
+    "Copy a concise handoff summary for a new conversation": "複製適合貼到新工作階段的精簡交接摘要",
+    "Handoff summary copied to clipboard": "已複製交接摘要至剪貼簿"
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -6235,7 +6345,18 @@ const setupMessages = {
     "Rate limited (403)": "Limitato (403)",
     "IP banned (403)": "IP bloccato (403)",
     "Last check": "Ultima verifica",
-    "Last speed test": "Ultimo speed test"
+    "Last speed test": "Ultimo speed test",
+    "Load previous setup": "Carica configurazione precedente",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity è stato aggiornato ($1 → $2). La personalizzazione precedente non è attiva.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity è stato aggiornato. La personalizzazione precedente non è attiva.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity è tornato alla versione originale. La personalizzazione precedente non è attiva.",
+    "Ready to load: $1.": "Pronto da caricare: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Provider e modelli è compatibile con questa versione e può essere riattivato in Provider e modelli.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Provider e modelli non è ancora supportato su questa versione. Le altre funzioni, Sessioni e Utilizzo sessioni funzionano comunque.",
+    "Loaded into pending changes": "Caricato nelle modifiche in sospeso",
+    "Copy handoff": "Copia passaggio",
+    "Copy a concise handoff summary for a new conversation": "Copia un riepilogo sintetico di passaggio per una nuova conversazione",
+    "Handoff summary copied to clipboard": "Riepilogo di passaggio copiato negli appunti"
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -6802,7 +6923,18 @@ const setupMessages = {
     "Rate limited (403)": "مقيد (403)",
     "IP banned (403)": "IP محظور (403)",
     "Last check": "آخر فحص",
-    "Last speed test": "آخر اختبار سرعة"
+    "Last speed test": "آخر اختبار سرعة",
+    "Load previous setup": "تحميل الإعدادات السابقة",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "تم تحديث Antigravity ($1 → $2). تخصيصاتك السابقة غير مفعّلة حالياً.",
+    "Antigravity updated. Your previous customization is not active.": "تم تحديث Antigravity. تخصيصاتك السابقة غير مفعّلة حالياً.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "عاد Antigravity إلى الإصدار الأصلي. تخصيصاتك السابقة غير مفعّلة حالياً.",
+    "Ready to load: $1.": "جاهز للتحميل: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "المزودون والنماذج متوافقة مع هذا الإصدار ويمكن إعادة تفعيلها من قسم المزودون والنماذج.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "المزودون والنماذج غير مدعومة بعد في هذا الإصدار. تظل الميزات الأخرى والجلسات واستخدام الجلسات تعمل بشكل طبيعي.",
+    "Loaded into pending changes": "تم التحميل في التغييرات المعلّقة",
+    "Copy handoff": "نسخ ملخص المتابعة",
+    "Copy a concise handoff summary for a new conversation": "نسخ ملخص متابعة موجز للصقه في محادثة جديدة",
+    "Handoff summary copied to clipboard": "تم نسخ ملخص المتابعة إلى الحافظة"
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -7369,7 +7501,18 @@ const setupMessages = {
     "Rate limited (403)": "Dibatasi (403)",
     "IP banned (403)": "IP diblokir (403)",
     "Last check": "Cek terakhir",
-    "Last speed test": "Tes kecepatan"
+    "Last speed test": "Tes kecepatan",
+    "Load previous setup": "Muat pengaturan sebelumnya",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity diperbarui ($1 → $2). Penyesuaian sebelumnya tidak aktif.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity diperbarui. Penyesuaian sebelumnya tidak aktif.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity kembali ke versi asli. Penyesuaian sebelumnya tidak aktif.",
+    "Ready to load: $1.": "Siap dimuat: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Penyedia dan model kompatibel dengan versi ini dan dapat diaktifkan kembali di Penyedia dan model.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Penyedia dan model belum didukung di versi ini. Fitur lain, Sesi, dan Penggunaan sesi tetap berfungsi.",
+    "Loaded into pending changes": "Dimuat ke perubahan tertunda",
+    "Copy handoff": "Salin ringkasan estafet",
+    "Copy a concise handoff summary for a new conversation": "Salin ringkasan estafet singkat untuk percakapan baru",
+    "Handoff summary copied to clipboard": "Ringkasan estafet disalin ke papan klip"
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -7936,7 +8079,18 @@ const setupMessages = {
     "Rate limited (403)": "Limit (403)",
     "IP banned (403)": "IP zablokowane (403)",
     "Last check": "Ostatni test",
-    "Last speed test": "Ostatni pomiar"
+    "Last speed test": "Ostatni pomiar",
+    "Load previous setup": "Wczytaj poprzednią konfigurację",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity został zaktualizowany ($1 → $2). Poprzednia konfiguracja nie jest aktywna.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity został zaktualizowany. Poprzednia konfiguracja nie jest aktywna.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity wrócił do oryginalnej wersji. Poprzednia konfiguracja nie jest aktywna.",
+    "Ready to load: $1.": "Gotowe do wczytania: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Dostawcy i modele są zgodni z tą wersją i można ich ponownie włączyć w zakładce Dostawcy i modele.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Dostawcy i modele nie obsługują jeszcze tej wersji. Pozostałe funkcje, Sesje i Zużycie sesji nadal działają.",
+    "Loaded into pending changes": "Wczytano do oczekujących zmian",
+    "Copy handoff": "Kopiuj przekazanie",
+    "Copy a concise handoff summary for a new conversation": "Skopiuj zwięzłe podsumowanie przekazania do nowej rozmowy",
+    "Handoff summary copied to clipboard": "Podsumowanie przekazania skopiowano do schowka"
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -8503,7 +8657,18 @@ const setupMessages = {
     "Rate limited (403)": "Omezeno (403)",
     "IP banned (403)": "IP zablokována (403)",
     "Last check": "Poslední test",
-    "Last speed test": "Poslední rychlost"
+    "Last speed test": "Poslední rychlost",
+    "Load previous setup": "Načíst předchozí nastavení",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity byl aktualizován ($1 → $2). Předchozí úpravy nejsou aktivní.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity byl aktualizován. Předchozí úpravy nejsou aktivní.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity je zpět v původní verzi. Předchozí úpravy nejsou aktivní.",
+    "Ready to load: $1.": "Připraveno k načtení: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "Poskytovatelé a modely jsou kompatibilní s touto verzí a lze je znovu zapnout v sekci Poskytovatelé a modely.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "Poskytovatelé a modely zatím tuto verzi nepodporují. Ostatní funkce, Relace a Využití relací fungují dál.",
+    "Loaded into pending changes": "Načteno do čekajících změn",
+    "Copy handoff": "Kopírovat předání",
+    "Copy a concise handoff summary for a new conversation": "Zkopírovat stručné shrnutí předání pro novou konverzaci",
+    "Handoff summary copied to clipboard": "Shrnutí předání bylo zkopírováno do schránky"
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -9070,7 +9235,18 @@ const setupMessages = {
     "Rate limited (403)": "Korlátozva (403)",
     "IP banned (403)": "IP kitiltva (403)",
     "Last check": "Utolsó teszt",
-    "Last speed test": "Utolsó sebességteszt"
+    "Last speed test": "Utolsó sebességteszt",
+    "Load previous setup": "Előző beállítások betöltése",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Az Antigravity frissült ($1 → $2). Az előző testreszabások jelenleg nem aktívak.",
+    "Antigravity updated. Your previous customization is not active.": "Az Antigravity frissült. Az előző testreszabások jelenleg nem aktívak.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Az Antigravity visszaállt az eredeti verzióra. Az előző testreszabások jelenleg nem aktívak.",
+    "Ready to load: $1.": "Betölthető: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "A Szolgáltatók és modellek kompatibilis ezzel a verzióval, és újra engedélyezhető a Szolgáltatók és modellek lapon.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "A Szolgáltatók és modellek még nem támogatja ezt a verziót. A többi funkció, a Munkamenetek és a Használat továbbra is működik.",
+    "Loaded into pending changes": "Betöltve a függőben lévő módosításokba",
+    "Copy handoff": "Átadás másolása",
+    "Copy a concise handoff summary for a new conversation": "Rövid átadási összefoglaló másolása új beszélgetéshez",
+    "Handoff summary copied to clipboard": "Átadási összefoglaló a vágólapra másolva"
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -9637,6 +9813,17 @@ const setupMessages = {
     "Rate limited (403)": "Ограничено (403)",
     "IP banned (403)": "IP блокиран (403)",
     "Last check": "Последна проверка",
-    "Last speed test": "Последна скорост"
+    "Last speed test": "Последна скорост",
+    "Load previous setup": "Зареди предишните настройки",
+    "Antigravity updated ($1 → $2). Your previous customization is not active.": "Antigravity бе обновен ($1 → $2). Предишните ви настройки не са активни.",
+    "Antigravity updated. Your previous customization is not active.": "Antigravity бе обновен. Предишните ви настройки не са активни.",
+    "Antigravity is back on the original build. Your previous customization is not active.": "Antigravity е върнат към оригиналната версия. Предишните ви настройки не са активни.",
+    "Ready to load: $1.": "Готово за зареждане: $1.",
+    "Providers and models are compatible with this build and can be re-enabled in Providers and models.": "„Доставчици и модели“ е съвместим с тази версия и може да се включи отново от раздела „Доставчици и модели“.",
+    "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.": "„Доставчици и модели“ все още не се поддържа за тази версия. Другите функции, Сесии и Използване продължават да работят.",
+    "Loaded into pending changes": "Заредено в чакащите промени",
+    "Copy handoff": "Копирай предаване",
+    "Copy a concise handoff summary for a new conversation": "Копиране на кратко резюме за продължаване в нов разговор",
+    "Handoff summary copied to clipboard": "Резюмето за предаване е копирано в клипборда"
   }
 };

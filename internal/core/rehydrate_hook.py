@@ -25,6 +25,71 @@ PINNED_BASENAMES = {
     "protocol.md", "active.md", "memory.md",
 }
 ACTIVE_STEP_STATUSES = {"in_progress", "pending", "failed"}
+MAX_PROMPT_ITEMS = 8
+MAX_PROMPT_CHARS = 2400
+PROMPT_ITEM_LIMIT = 240
+TRIVIAL_ACKS = {
+    "ok", "okay", "yes", "yep", "yeah", "yup", "sure", "fine", "go", "go ahead",
+    "continue", "proceed", "done", "thanks", "thank you", "thx", "lgtm",
+    "sounds good", "looks good", "good", "great", "nice", "next", "retry", "try again",
+    "好", "好的", "好吧", "行", "可以", "嗯", "嗯嗯", "继续", "继续吧", "按这个来",
+    "可以的", "没问题", "确认", "是的", "对", "对的", "谢谢", "感谢", "收到", "明白",
+    "知道了", "下一步", "开始吧", "动手吧", "做吧",
+}
+TRAILING_ACK_PUNCT_RE = re.compile(r"[.,!?;:。！？…~]+$")
+
+
+def is_trivial_ack(text):
+    norm = TRAILING_ACK_PUNCT_RE.sub("", str(text or "").strip().lower()).strip()
+    return bool(norm) and norm in TRIVIAL_ACKS
+
+
+def select_user_prompt_lines(prompts):
+    n = len(prompts)
+    if not n:
+        return []
+    trimmed = [truncate_text(item, PROMPT_ITEM_LIMIT) for item in prompts]
+    total_chars = sum(len(item) for item in trimmed)
+
+    if n <= MAX_PROMPT_ITEMS and total_chars <= MAX_PROMPT_CHARS:
+        kept_indices = list(range(n))
+    else:
+        kept = {0, n - 1}
+        used_chars = len(trimmed[0]) + (len(trimmed[n - 1]) if n > 1 else 0)
+        for i in range(n - 2, 0, -1):
+            if len(kept) >= MAX_PROMPT_ITEMS:
+                break
+            if is_trivial_ack(prompts[i]):
+                continue
+            if used_chars + len(trimmed[i]) > MAX_PROMPT_CHARS:
+                continue
+            kept.add(i)
+            used_chars += len(trimmed[i])
+        for i in range(n - 2, 0, -1):
+            if len(kept) >= MAX_PROMPT_ITEMS:
+                break
+            if i in kept:
+                continue
+            if used_chars + len(trimmed[i]) > MAX_PROMPT_CHARS:
+                continue
+            kept.add(i)
+            used_chars += len(trimmed[i])
+        kept_indices = sorted(kept)
+
+    lines = []
+    if n > 1:
+        lines.append("> Chronological order — later explicit instructions supersede earlier ones.")
+    prev = -1
+    for idx in kept_indices:
+        if prev >= 0 and idx > prev + 1:
+            if idx == prev + 2:
+                lines.append(f"- (… #{prev + 2} omitted …)")
+            else:
+                lines.append(f"- (… #{prev + 2}–#{idx} omitted …)")
+        tag = "#1, Initial" if (idx == 0 and n > 1) else f"#{idx + 1}"
+        lines.append(f"- ({tag}) {trimmed[idx]}")
+        prev = idx
+    return lines
 
 PEM_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----")
 BEARER_RE = re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]{12,}", re.IGNORECASE)
@@ -303,15 +368,7 @@ def build_recovery_markdown(
     if pinned_docs:
         blocks.append([5, "### Pinned Reference Docs", [f"- {redact(p)}" for p in pinned_docs]])
     if prompts:
-        if len(prompts) <= 3:
-            selected = [(f"#{i + 1}", item) for i, item in enumerate(prompts)]
-        else:
-            start_num = len(prompts) - 1
-            selected = [("Initial", prompts[0])] + [
-                (f"#{start_num + i}", item) for i, item in enumerate(prompts[-2:])
-            ]
-        req_items = [f"- ({tag}) {truncate_text(item, 240)}" for tag, item in selected]
-        blocks.append([6, "### User Requests", req_items])
+        blocks.append([6, "### User Requests", select_user_prompt_lines(prompts), True])
     if inspected:
         blocks.append([7, "### Recently Inspected Files", [f"- {redact(p)}" for p in inspected]])
     if actions:
@@ -319,7 +376,8 @@ def build_recovery_markdown(
 
     def render():
         out = list(header)
-        for _prio, title, items in blocks:
+        for blk in blocks:
+            title, items = blk[1], blk[2]
             if items:
                 out.extend(["", title] + items)
         return "\n".join(out)
@@ -327,8 +385,15 @@ def build_recovery_markdown(
     md = render()
     if len(md.encode("utf-8")) > MAX_BYTES:
         for blk in sorted(blocks, key=lambda b: b[0], reverse=True):
+            trim_front = len(blk) > 3 and blk[3]
             while blk[2] and len(md.encode("utf-8")) > MAX_BYTES:
-                blk[2].pop()
+                if trim_front:
+                    drop_idx = 1 if (len(blk[2]) > 1 and blk[2][0].startswith("> ")) else 0
+                    blk[2].pop(drop_idx)
+                    if len(blk[2]) == 1 and blk[2][0].startswith("> "):
+                        blk[2].clear()
+                else:
+                    blk[2].pop()
                 md = render()
             if len(md.encode("utf-8")) <= MAX_BYTES:
                 break

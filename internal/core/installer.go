@@ -170,8 +170,32 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 	}
 
 	stale := false
-	if state != nil && normalizeLanguage(state.Language) != currentLanguage {
-		stale = true
+	var prevSetup *SavedSetup
+	if state != nil {
+		prevLang := normalizeLanguage(state.Language)
+		prevSetup = &SavedSetup{
+			Language:   prevLang,
+			AppVersion: state.AppVersion,
+		}
+		if prevLang != currentLanguage {
+			stale = true
+		}
+		if state.AppVersion != "" && installed.identity.Version != "" && state.AppVersion != installed.identity.Version {
+			stale = true
+		}
+		if state.Features != nil {
+			prevSetup.HasFeatures = true
+			prevSetup.SessionMetrics = state.Features.SessionMetrics
+			prevSetup.EffortSlider = state.Features.EffortSlider
+			prevSetup.FloatingHud = state.Features.FloatingHud
+			prevSetup.AccountModels = state.Features.AccountModels
+			if state.Features.SessionMetrics != installed.features.sessionMetrics ||
+				state.Features.EffortSlider != installed.features.effortSlider ||
+				state.Features.FloatingHud != installed.features.floatingHud ||
+				state.Features.AccountModels != installed.features.accountModels {
+				stale = true
+			}
+		}
 	}
 
 	rehydrate, _ := s.GetRehydrateStatus()
@@ -201,6 +225,7 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 		CleanBackupStatus:       backupState,
 		LastPatchedAt:           statePatchedAt(state),
 		StateIsStale:            stale,
+		PreviousSetup:           prevSetup,
 	}, nil
 }
 

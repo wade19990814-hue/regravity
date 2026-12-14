@@ -148,13 +148,23 @@ func fileExists(p string) bool {
 	return err == nil && info.Mode().IsRegular()
 }
 
+// stateFeatures records which optional archive features were enabled at apply time.
+type stateFeatures struct {
+	SessionMetrics bool `json:"sessionMetrics,omitempty"`
+	EffortSlider   bool `json:"effortSlider,omitempty"`
+	FloatingHud    bool `json:"floatingHud,omitempty"`
+	AccountModels  bool `json:"accountModels,omitempty"`
+}
+
 // statePayload is what the marker records. asarSize is a staleness hint, not the
 // source of truth: the archive itself always wins.
 type statePayload struct {
-	Language    string `json:"language"`
-	PatchedAt   string `json:"patchedAt"`
-	AsarSize    *int64 `json:"asarSize"`
-	ToolVersion string `json:"toolVersion"`
+	Language    string         `json:"language"`
+	AppVersion  string         `json:"appVersion,omitempty"`
+	Features    *stateFeatures `json:"features,omitempty"`
+	PatchedAt   string         `json:"patchedAt"`
+	AsarSize    *int64         `json:"asarSize"`
+	ToolVersion string         `json:"toolVersion"`
 }
 
 // readState reads the current marker, falling back to a pre-rename one. A
@@ -185,10 +195,18 @@ func legacyPaths(p *paths) []string {
 	return out
 }
 
-// writeState records what language was just applied.
-func writeState(p *paths, language string) {
+// writeState records what language, Antigravity version, and archive features
+// were just applied.
+func writeState(p *paths, language, appVersion string, features archiveFeatures) {
 	payload := statePayload{
-		Language:    language,
+		Language:   language,
+		AppVersion: appVersion,
+		Features: &stateFeatures{
+			SessionMetrics: features.sessionMetrics,
+			EffortSlider:   features.effortSlider,
+			FloatingHud:    features.floatingHud,
+			AccountModels:  features.accountModels,
+		},
 		PatchedAt:   time.Now().UTC().Format(time.RFC3339),
 		ToolVersion: Version,
 	}

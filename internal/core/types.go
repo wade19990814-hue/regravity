@@ -15,6 +15,18 @@ func SameRelease(left, right *Identity) bool {
 	return left.Name == right.Name && left.Version == right.Version
 }
 
+// SavedSetup records the last customization Regravity wrote to its state file
+// so the UI can offer guided recovery after an Antigravity update resets app.asar.
+type SavedSetup struct {
+	Language       string
+	AppVersion     string
+	SessionMetrics bool
+	EffortSlider   bool
+	FloatingHud    bool
+	AccountModels  bool
+	HasFeatures    bool
+}
+
 // Status is what the tool reports about an installation.
 type Status struct {
 	AppDir          string
@@ -42,6 +54,7 @@ type Status struct {
 	CleanBackupStatus       string
 	LastPatchedAt           *string
 	StateIsStale            bool
+	PreviousSetup           *SavedSetup
 }
 
 // ApplyResult describes what an apply run did.

@@ -284,6 +284,7 @@ window.go = {
         };
       },
       GetSessionMarkdown: async (id, includeTools) => `# ${sessionDetails[id].title}\nTools=${includeTools}`,
+      GetSessionHandoff: async (id) => `# Session Handoff: ${sessionDetails[id].title}\n`,
       ExportSessionMarkdown: async (id, includeTools) => {
         exportedCalls.push({ id, includeTools });
         return 'C:\\Exports\\auth-refactor.md';
@@ -661,6 +662,14 @@ verify(async () => {
   await settle(40);
   check('sessions title switches to English', byId('sessionsTitle').textContent, 'Sessions');
   check('sessions refresh button switches to English', byId('sessionsRefresh').textContent, 'Refresh');
+  check('copy handoff button switches to English', byId('sessionCopyHandoff').textContent, 'Copy handoff');
   check('archive filter option switches to English',
     byId('sessionsArchiveFilter').querySelector('option[value="archived"]').textContent, 'Archived only');
+
+  const copiedBefore = copiedTexts.length;
+  byId('sessionCopyHandoff').click();
+  await settle(40);
+  check('copy handoff invokes clipboard with summary',
+    copiedTexts.length === copiedBefore + 1 && copiedTexts[copiedTexts.length - 1].includes('# Session Handoff: Auth Refactor Plan'), true);
+  check('copy handoff updates status text', byId('sessionsStatus').textContent, 'Handoff summary copied to clipboard');
 });

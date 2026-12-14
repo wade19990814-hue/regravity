@@ -27,6 +27,69 @@ const PINNED_BASENAMES = new Set([
     'protocol.md', 'active.md', 'memory.md',
 ]);
 const ACTIVE_STEP_STATUSES = new Set(['in_progress', 'pending', 'failed']);
+const MAX_PROMPT_ITEMS = 8;
+const MAX_PROMPT_CHARS = 2400;
+const PROMPT_ITEM_LIMIT = 240;
+const TRIVIAL_ACKS = new Set([
+    'ok', 'okay', 'yes', 'yep', 'yeah', 'yup', 'sure', 'fine', 'go', 'go ahead',
+    'continue', 'proceed', 'done', 'thanks', 'thank you', 'thx', 'lgtm',
+    'sounds good', 'looks good', 'good', 'great', 'nice', 'next', 'retry', 'try again',
+    '好', '好的', '好吧', '行', '可以', '嗯', '嗯嗯', '继续', '继续吧', '按这个来',
+    '可以的', '没问题', '确认', '是的', '对', '对的', '谢谢', '感谢', '收到', '明白',
+    '知道了', '下一步', '开始吧', '动手吧', '做吧',
+]);
+
+function isTrivialAck(text) {
+    const norm = String(text || '').trim().toLowerCase().replace(/[.,!?;:。！？…~]+$/g, '').trim();
+    return norm.length > 0 && TRIVIAL_ACKS.has(norm);
+}
+
+function selectUserPromptLines(prompts) {
+    const n = prompts.length;
+    if (!n) return [];
+    const trimmed = prompts.map(item => truncateText(item, PROMPT_ITEM_LIMIT));
+    const totalChars = trimmed.reduce((sum, item) => sum + item.length, 0);
+
+    let keptIndices;
+    if (n <= MAX_PROMPT_ITEMS && totalChars <= MAX_PROMPT_CHARS) {
+        keptIndices = Array.from({ length: n }, (_, i) => i);
+    } else {
+        const kept = new Set([0, n - 1]);
+        let usedChars = trimmed[0].length + (n > 1 ? trimmed[n - 1].length : 0);
+        for (let i = n - 2; i >= 1 && kept.size < MAX_PROMPT_ITEMS; i--) {
+            if (isTrivialAck(prompts[i])) continue;
+            if (usedChars + trimmed[i].length > MAX_PROMPT_CHARS) continue;
+            kept.add(i);
+            usedChars += trimmed[i].length;
+        }
+        for (let i = n - 2; i >= 1 && kept.size < MAX_PROMPT_ITEMS; i--) {
+            if (kept.has(i)) continue;
+            if (usedChars + trimmed[i].length > MAX_PROMPT_CHARS) continue;
+            kept.add(i);
+            usedChars += trimmed[i].length;
+        }
+        keptIndices = Array.from(kept).sort((a, b) => a - b);
+    }
+
+    const lines = [];
+    if (n > 1) {
+        lines.push('> Chronological order — later explicit instructions supersede earlier ones.');
+    }
+    let prev = -1;
+    for (const idx of keptIndices) {
+        if (prev >= 0 && idx > prev + 1) {
+            if (idx === prev + 2) {
+                lines.push(`- (… #${prev + 2} omitted …)`);
+            } else {
+                lines.push(`- (… #${prev + 2}–#${idx} omitted …)`);
+            }
+        }
+        const label = idx === 0 && n > 1 ? '#1, Initial' : '#' + (idx + 1);
+        lines.push(`- (${label}) ${trimmed[idx]}`);
+        prev = idx;
+    }
+    return lines;
+}
 
 const SECRET_PATTERNS = [
     /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g,
@@ -292,17 +355,7 @@ function buildRecoveryMarkdown(data) {
         blocks.push({ priority: 5, title: '### Pinned Reference Docs', items: data.pinnedDocs.map(p => '- ' + redactSecrets(p)) });
     }
     if (data.prompts.length) {
-        const selected = data.prompts.length <= 3
-            ? data.prompts.map((item, idx) => ({ label: '#' + (idx + 1), text: item }))
-            : [
-                { label: 'Initial', text: data.prompts[0] },
-                ...data.prompts.slice(-2).map((item, idx) => ({
-                    label: '#' + (data.prompts.length - 1 + idx),
-                    text: item,
-                })),
-            ];
-        const reqItems = selected.map(({ label, text }) => `- (${label}) ${truncateText(text, 240)}`);
-        blocks.push({ priority: 6, title: '### User Requests', items: reqItems });
+        blocks.push({ priority: 6, title: '### User Requests', items: selectUserPromptLines(data.prompts), trimFromFront: true });
     }
     if (data.inspectedFiles.length) {
         blocks.push({ priority: 7, title: '### Recently Inspected Files', items: data.inspectedFiles.map(p => '- ' + redactSecrets(p)) });
@@ -326,7 +379,13 @@ function buildRecoveryMarkdown(data) {
         const byLowestPriority = [...blocks].sort((a, b) => b.priority - a.priority);
         for (const blk of byLowestPriority) {
             while (blk.items.length > 0 && Buffer.byteLength(markdown, 'utf8') > MAX_BYTES) {
-                blk.items.pop();
+                if (blk.trimFromFront) {
+                    const dropIdx = blk.items.length > 1 && blk.items[0].startsWith('> ') ? 1 : 0;
+                    blk.items.splice(dropIdx, 1);
+                    if (blk.items.length === 1 && blk.items[0].startsWith('> ')) blk.items.length = 0;
+                } else {
+                    blk.items.pop();
+                }
                 markdown = render();
             }
             if (Buffer.byteLength(markdown, 'utf8') <= MAX_BYTES) break;

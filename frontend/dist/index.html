@@ -173,6 +173,13 @@
             </div>
             <div class="path-display" id="appPathDisplay" data-en="Looking for Antigravity…">正在检测安装位置…</div>
             <p class="status-desc" id="statusDesc" role="status"></p>
+            <div class="update-recovery hidden" id="updateRecoveryBox" role="status">
+              <div class="update-recovery-copy">
+                <div class="update-recovery-title" id="updateRecoveryTitle"></div>
+                <div class="update-recovery-detail" id="updateRecoveryDetail"></div>
+              </div>
+              <button type="button" class="btn-sm btn-primary" id="btnLoadPreviousSetup" data-en="Load previous setup">载入上次设置</button>
+            </div>
           </section>
 
           <div class="chips" id="localeChips" role="group" aria-labelledby="localeTitle"></div>
@@ -566,6 +573,7 @@
                     </div>
                     <div class="session-detail-actions">
                       <button type="button" class="btn-xs btn-outline session-star-btn" id="sessionBookmarkBtn" data-en="☆ Bookmark session">☆ 收藏会话</button>
+                      <button type="button" class="btn-xs btn-outline" id="sessionCopyHandoff" data-en="Copy handoff" title="复制适合粘贴到新会话的精简交接摘要" data-en-title="Copy a concise handoff summary for a new conversation">复制交接摘要</button>
                       <button type="button" class="btn-xs btn-outline" id="sessionCopyMd" data-en="Copy Markdown">复制 Markdown</button>
                       <button type="button" class="btn-xs btn-primary" id="sessionExportMd" data-en="Export .md">导出 .md</button>
                       <button type="button" class="btn-xs btn-danger-ghost" id="sessionRecycleOne" data-en="Recycle">移入回收站</button>
