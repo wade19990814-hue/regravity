@@ -17,7 +17,8 @@
     "opacity": "Opacity",
     "alwaysOnTop": "Always on top",
     "alwaysVisible": "Show while Antigravity is active",
-    "sound": "Sound alert"
+    "sound": "Sound alert",
+    "quiet": "quiet {t}"
   },
   "zh-CN": {
     "running": "运行中",
@@ -37,7 +38,8 @@
     "opacity": "透明度",
     "alwaysOnTop": "总是置顶",
     "alwaysVisible": "Antigravity 在前台时也显示",
-    "sound": "完成提示音"
+    "sound": "完成提示音",
+    "quiet": "静默 {t}"
   },
   "zh-Hant": {
     "running": "執行中",
@@ -57,7 +59,8 @@
     "opacity": "透明度",
     "alwaysOnTop": "永遠置頂",
     "alwaysVisible": "Antigravity 在前景時也顯示",
-    "sound": "完成提示音"
+    "sound": "完成提示音",
+    "quiet": "靜默 {t}"
   },
   "ja": {
     "running": "実行中",
@@ -77,7 +80,8 @@
     "opacity": "不透明度",
     "alwaysOnTop": "常に手前に表示",
     "alwaysVisible": "Antigravity の使用中も表示",
-    "sound": "通知音"
+    "sound": "通知音",
+    "quiet": "更新なし {t}"
   },
   "ko": {
     "running": "실행 중",
@@ -97,7 +101,8 @@
     "opacity": "투명도",
     "alwaysOnTop": "항상 위에 표시",
     "alwaysVisible": "Antigravity 사용 중에도 표시",
-    "sound": "알림음"
+    "sound": "알림음",
+    "quiet": "응답 없음 {t}"
   },
   "de": {
     "running": "Läuft",
@@ -117,7 +122,8 @@
     "opacity": "Deckkraft",
     "alwaysOnTop": "Immer im Vordergrund",
     "alwaysVisible": "Auch bei aktivem Antigravity anzeigen",
-    "sound": "Hinweiston"
+    "sound": "Hinweiston",
+    "quiet": "inaktiv {t}"
   },
   "es": {
     "running": "En curso",
@@ -137,7 +143,8 @@
     "opacity": "Opacidad",
     "alwaysOnTop": "Siempre visible encima",
     "alwaysVisible": "Mostrar con Antigravity activo",
-    "sound": "Sonido de aviso"
+    "sound": "Sonido de aviso",
+    "quiet": "sin cambios {t}"
   },
   "fr": {
     "running": "En cours",
@@ -157,7 +164,8 @@
     "opacity": "Opacité",
     "alwaysOnTop": "Toujours au premier plan",
     "alwaysVisible": "Afficher quand Antigravity est actif",
-    "sound": "Son de notification"
+    "sound": "Son de notification",
+    "quiet": "inactif {t}"
   },
   "pt-BR": {
     "running": "Em execução",
@@ -177,7 +185,8 @@
     "opacity": "Opacidade",
     "alwaysOnTop": "Sempre no topo",
     "alwaysVisible": "Mostrar com o Antigravity ativo",
-    "sound": "Alerta sonoro"
+    "sound": "Alerta sonoro",
+    "quiet": "sem atividade {t}"
   },
   "ru": {
     "running": "Выполняется",
@@ -197,7 +206,8 @@
     "opacity": "Прозрачность",
     "alwaysOnTop": "Поверх всех окон",
     "alwaysVisible": "Показывать при активном Antigravity",
-    "sound": "Звуковой сигнал"
+    "sound": "Звуковой сигнал",
+    "quiet": "тихо {t}"
   },
   "tr": {
     "running": "Çalışıyor",
@@ -217,7 +227,8 @@
     "opacity": "Opaklık",
     "alwaysOnTop": "Her zaman üstte",
     "alwaysVisible": "Antigravity etkinken de göster",
-    "sound": "Sesli uyarı"
+    "sound": "Sesli uyarı",
+    "quiet": "etkinlik yok {t}"
   },
   "vi": {
     "running": "Đang chạy",
@@ -237,7 +248,8 @@
     "opacity": "Độ mờ",
     "alwaysOnTop": "Luôn ở trên cùng",
     "alwaysVisible": "Hiện cả khi đang dùng Antigravity",
-    "sound": "Âm báo"
+    "sound": "Âm báo",
+    "quiet": "im lặng {t}"
   },
   "it": {
     "running": "In esecuzione",
@@ -257,7 +269,8 @@
     "opacity": "Opacità",
     "alwaysOnTop": "Sempre in primo piano",
     "alwaysVisible": "Mostra con Antigravity attivo",
-    "sound": "Avviso sonoro"
+    "sound": "Avviso sonoro",
+    "quiet": "fermo {t}"
   },
   "ar": {
     "running": "قيد التشغيل",
@@ -277,7 +290,8 @@
     "opacity": "الشفافية",
     "alwaysOnTop": "دائمًا في المقدمة",
     "alwaysVisible": "إظهار أثناء استخدام Antigravity",
-    "sound": "تنبيه صوتي"
+    "sound": "تنبيه صوتي",
+    "quiet": "بلا نشاط {t}"
   },
   "id": {
     "running": "Berjalan",
@@ -297,7 +311,8 @@
     "opacity": "Opasitas",
     "alwaysOnTop": "Selalu di atas",
     "alwaysVisible": "Tampilkan saat Antigravity aktif",
-    "sound": "Suara notifikasi"
+    "sound": "Suara notifikasi",
+    "quiet": "hening {t}"
   },
   "pl": {
     "running": "Działa",
@@ -317,7 +332,8 @@
     "opacity": "Przezroczystość",
     "alwaysOnTop": "Zawsze na wierzchu",
     "alwaysVisible": "Pokazuj przy aktywnym Antigravity",
-    "sound": "Dźwięk powiadomienia"
+    "sound": "Dźwięk powiadomienia",
+    "quiet": "cisza {t}"
   },
   "cs": {
     "running": "Běží",
@@ -337,7 +353,8 @@
     "opacity": "Průhlednost",
     "alwaysOnTop": "Vždy nahoře",
     "alwaysVisible": "Zobrazit i při aktivním Antigravity",
-    "sound": "Zvukové upozornění"
+    "sound": "Zvukové upozornění",
+    "quiet": "bez aktivity {t}"
   },
   "hu": {
     "running": "Fut",
@@ -357,7 +374,8 @@
     "opacity": "Átlátszóság",
     "alwaysOnTop": "Mindig felül",
     "alwaysVisible": "Megjelenítés aktív Antigravity mellett is",
-    "sound": "Hangjelzés"
+    "sound": "Hangjelzés",
+    "quiet": "tétlen {t}"
   },
   "bg": {
     "running": "Изпълнява се",
@@ -377,6 +395,7 @@
     "opacity": "Прозрачност",
     "alwaysOnTop": "Винаги отгоре",
     "alwaysVisible": "Показвай при активен Antigravity",
-    "sound": "Звуков сигнал"
+    "sound": "Звуков сигнал",
+    "quiet": "без активност {t}"
   }
 }

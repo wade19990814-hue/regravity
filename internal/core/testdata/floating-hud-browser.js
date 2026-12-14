@@ -324,6 +324,32 @@ async function main() {
         await sendCdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: Math.round(panelCenter.x), y: Math.round(panelCenter.y), button: 'none', buttons: 0 });
         await new Promise((r) => setTimeout(r, 250));
         assert.equal(await panelOpacity(), 1, 'hovered card is fully opaque');
+
+        // 7. Running rows quiet for >= 3 minutes show subtle quiet duration; active rows stay clean.
+        const quietCheck = await evalJs(`(() => {
+            const now = Date.now();
+            window.agHudRender({
+                dark: true,
+                totalCount: 2,
+                counts: { running: 2 },
+                prefs: { opacity: 1, alwaysOnTop: true, collapsed: false },
+                rows: [
+                    { id: '${convoId}', state: 'running', title: 'Stalled build', workspace: 'regravity', since: now - 300000, lastActivityAt: now - 245000 },
+                    { id: '22222222-2222-2222-2222-222222222222', state: 'running', title: 'Active build', workspace: 'regravity', since: now - 300000, lastActivityAt: now - 5000 },
+                ],
+            });
+            const st = [...document.querySelectorAll('#list .st')];
+            const btns = [...document.querySelectorAll('#list .row')];
+            return {
+                texts: st.map((el) => el.textContent),
+                quietFlags: st.map((el) => el.classList.contains('is-quiet')),
+                titles: btns.map((el) => el.title),
+            };
+        })()`);
+        assert.deepEqual(quietCheck.texts, ['Running · quiet 4m', 'Running'], 'only tasks silent >=3m display quiet age');
+        assert.deepEqual(quietCheck.quietFlags, [true, false], 'only silent tasks receive .is-quiet styling');
+        assert.equal(quietCheck.titles[0], 'Stalled build — quiet 4m', 'tooltip includes quiet age');
+        assert.equal(quietCheck.titles[1], 'Active build', 'active row tooltip stays clean');
     } finally {
         try { ws?.close(); } catch {}
         try { proc.kill(); } catch {}

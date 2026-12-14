@@ -830,6 +830,52 @@ async function test() {
         await advance(900);
         localHubs = [hub1];
 
+        // Quick (<8s) done transitions still appear in the HUD without chiming, while
+        // lastActivityAt tracks actual lastModifiedTime progression across polls.
+        const idQuick = '77777777-7777-7777-7777-777777777777';
+        const idQuiet = '77777777-7777-7777-7777-777777777778';
+        focusedWindow = null;
+        currentSummaries = {
+            [idQuick]: {
+                annotations: { title: 'Quick lookup' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                lastModifiedTime: '2026-12-03T10:15:00Z',
+            },
+            [idQuiet]: {
+                annotations: { title: 'Long build' },
+                status: 'CASCADE_RUN_STATUS_RUNNING',
+                lastModifiedTime: '2026-12-03T10:15:00Z',
+            },
+        };
+        await advance(3600);
+        hud = hudInstances.at(-1);
+        const quietStart = hud.renders.at(-1).rows.find((r) => r.id === idQuiet)?.lastActivityAt;
+        assert.ok(quietStart > 0, 'running row records initial lastActivityAt');
+        const seqBeforeQuickDone = hud.renders.at(-1).alertSeq;
+        currentSummaries[idQuick] = {
+            ...currentSummaries[idQuick],
+            status: 'CASCADE_RUN_STATUS_IDLE',
+            lastModifiedTime: '2026-12-03T10:15:03Z',
+        };
+        await advance(3000);
+        const afterQuick = hud.renders.at(-1);
+        assert.equal(afterQuick.rows.some((r) => r.id === idQuick && r.state === 'done'), true, 'quick done row still appears in HUD');
+        assert.equal(afterQuick.alertSeq, seqBeforeQuickDone, 'trivial <8s done completion suppresses sound chime');
+        assert.equal(
+            afterQuick.rows.find((r) => r.id === idQuiet)?.lastActivityAt,
+            quietStart,
+            'lastActivityAt stays unchanged when lastModifiedTime does not advance',
+        );
+        currentSummaries[idQuiet] = {
+            ...currentSummaries[idQuiet],
+            lastModifiedTime: '2026-12-03T10:15:06Z',
+        };
+        await advance(3000);
+        assert.ok(
+            hud.renders.at(-1).rows.find((r) => r.id === idQuiet)?.lastActivityAt > quietStart,
+            'lastActivityAt updates when lastModifiedTime advances',
+        );
+
         // render-process-gone destroys the dead HUD window so it can be recreated cleanly.
         const deadHud = hud;
         deadHud.emitWc('render-process-gone');
