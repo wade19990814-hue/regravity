@@ -41,9 +41,14 @@ try {
     if ($Browser -or $Release) { $vetArgs += '-tags', 'browser' }
     & go @vetArgs ./...
     if ($LASTEXITCODE -ne 0) { throw "go vet failed ($LASTEXITCODE)." }
-    foreach ($script in Get-ChildItem -LiteralPath 'frontend/dist' -Filter '*.js' -File) {
+    $jsTargets = @(
+        Get-ChildItem -LiteralPath 'frontend/dist' -Filter '*.js' -File
+        Get-ChildItem -LiteralPath 'plugins/regravity/scripts' -Filter '*.cjs' -File
+        Get-ChildItem -LiteralPath 'plugins/regravity/server' -Filter '*.mjs' -File
+    )
+    foreach ($script in $jsTargets) {
         & node --check $script.FullName
-        if ($LASTEXITCODE -ne 0) { throw "Syntax error in $($script.Name)." }
+        if ($LASTEXITCODE -ne 0) { throw "Syntax error in $($script.FullName)." }
     }
 
     Write-Host 'Running provider runtime tests'

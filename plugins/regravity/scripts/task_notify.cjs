@@ -24,32 +24,54 @@ function loadSettings() {
 
 function readLastUserTurnMs(transcriptPath) {
   if (!transcriptPath) return 0;
+  let fd = -1;
   try {
     const st = fs.statSync(transcriptPath);
     if (!st.isFile() || st.size <= 0) return 0;
-    const readLen = Math.min(st.size, 65536);
-    const fd = fs.openSync(transcriptPath, 'r');
-    let chunk = '';
-    try {
-      const buf = Buffer.alloc(readLen);
-      const n = fs.readSync(fd, buf, 0, readLen, st.size - readLen);
-      chunk = buf.subarray(0, n).toString('utf8');
-    } finally {
-      fs.closeSync(fd);
-    }
-    const lines = chunk.split(/\r?\n/);
-    for (let i = lines.length - 1; i >= 0; i--) {
-      const line = lines[i];
-      if (!line.includes('"USER_INPUT"')) continue;
-      try {
-        const obj = JSON.parse(line);
-        if (obj?.type === 'USER_INPUT' && obj.created_at) {
-          const ts = Date.parse(obj.created_at);
-          if (Number.isFinite(ts) && ts > 0) return ts;
+    fd = fs.openSync(transcriptPath, 'r');
+    const chunkSize = 65536;
+    const maxBytes = 2 * 1024 * 1024;
+    let pos = st.size;
+    let scanned = 0;
+    let carry = Buffer.alloc(0);
+    const buf = Buffer.allocUnsafe(chunkSize);
+    while (pos > 0 && scanned < maxBytes) {
+      const readLen = Math.min(chunkSize, pos, maxBytes - scanned);
+      pos -= readLen;
+      scanned += readLen;
+      const n = fs.readSync(fd, buf, 0, readLen, pos);
+      const combined = carry.length ? Buffer.concat([buf.subarray(0, n), carry]) : buf.subarray(0, n);
+      let text;
+      if (pos > 0) {
+        const nl = combined.indexOf(0x0a);
+        if (nl < 0) {
+          carry = Buffer.from(combined);
+          continue;
         }
-      } catch {}
+        carry = Buffer.from(combined.subarray(0, nl));
+        text = combined.subarray(nl + 1).toString('utf8');
+      } else {
+        carry = Buffer.alloc(0);
+        text = combined.toString('utf8');
+      }
+      const lines = text.split(/\r?\n/);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const line = lines[i];
+        if (!line || !line.includes('"USER_INPUT"')) continue;
+        try {
+          const obj = JSON.parse(line);
+          if (obj?.type === 'USER_INPUT' && obj.created_at) {
+            const ts = Date.parse(obj.created_at);
+            if (Number.isFinite(ts) && ts > 0) return ts;
+          }
+        } catch {}
+      }
     }
-  } catch {}
+  } catch {} finally {
+    if (fd !== -1) {
+      try { fs.closeSync(fd); } catch {}
+    }
+  }
   return 0;
 }
 
@@ -84,14 +106,17 @@ function triggerNotification(title, body, playSound) {
         stdio: 'ignore',
         windowsHide: true,
       });
+      child.on('error', () => {});
       child.unref();
     } else if (process.platform === 'darwin') {
       const soundPart = playSound ? ' sound name "Glass"' : '';
       const script = `display notification "${safeBody}" with title "${safeTitle}"${soundPart}`;
       const child = spawn('osascript', ['-e', script], { detached: true, stdio: 'ignore' });
+      child.on('error', () => {});
       child.unref();
     } else {
       const child = spawn('notify-send', [safeTitle, safeBody], { detached: true, stdio: 'ignore' });
+      child.on('error', () => {});
       child.unref();
     }
   } catch {
@@ -139,6 +164,7 @@ function main() {
 
   // Skip real OS popup when running under automated tests.
   if (process.env.REGRAVITY_NOTIFY_DRY_RUN === '1') {
+    process.stderr.write(`[dry-run] ${msg}\n`);
     emit({});
     return;
   }

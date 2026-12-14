@@ -12,5 +12,10 @@
     "type": "git",
     "url": "https://github.com/wadewu-ml/regravity"
   },
-  "logo": "assets/logo.svg"
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Search my previous sessions and build a redacted handoff summary",
+    "Summarize my Antigravity token usage and cache hit rate over the last 30 days",
+    "Run an AI network connectivity check and diagnose exit region or proxy issues"
+  ]
 }

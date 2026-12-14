@@ -3,6 +3,7 @@
 // Read-only on Antigravity conversation data (~/.gemini/antigravity); stores
 // bookmarks and incremental usage cache strictly inside --data-dir (PLUGIN_DATA).
 
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -24,7 +25,7 @@ const APP_HTML_PATH = path.join(__dirname, 'app.html');
 const SERVER_INFO = { name: 'regravity', version: '1.0.0' };
 const PROTOCOL_VERSION = '2025-03-26';
 
-// Parse CLI flags (--data-dir, --antigravity-dir, --hooks-path).
+// Parse CLI flags (--data-dir, --antigravity-dir, --hooks-path, --export-dir).
 function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
@@ -35,6 +36,8 @@ function parseArgs(argv) {
     else if (a === '--antigravity-dir' && argv[i + 1]) out.agDir = argv[++i];
     else if (a.startsWith('--hooks-path=')) out.hooksPath = a.slice('--hooks-path='.length);
     else if (a === '--hooks-path' && argv[i + 1]) out.hooksPath = argv[++i];
+    else if (a.startsWith('--export-dir=')) out.exportDir = a.slice('--export-dir='.length);
+    else if (a === '--export-dir' && argv[i + 1]) out.exportDir = argv[++i];
   }
   return out;
 }
@@ -479,10 +482,30 @@ function parseAnnotationArchived(raw) {
   return archived;
 }
 
+const annotationCache = new Map();
+
+function listAnnotationIds() {
+  const set = new Set();
+  const dir = path.join(AG_DIR, 'annotations');
+  try {
+    if (!fs.existsSync(dir)) return set;
+    for (const name of fs.readdirSync(dir)) {
+      if (name.endsWith('.pbtxt')) set.add(name.slice(0, -6));
+    }
+  } catch {}
+  return set;
+}
+
 function isSessionArchived(id) {
   const p = path.join(AG_DIR, 'annotations', `${id}.pbtxt`);
   try {
-    return parseAnnotationArchived(fs.readFileSync(p, 'utf8'));
+    const st = fs.statSync(p);
+    const cached = annotationCache.get(p);
+    if (cached && cached.size === st.size && cached.mtimeMs === st.mtimeMs) return cached.archived;
+    const archived = parseAnnotationArchived(fs.readFileSync(p, 'utf8'));
+    annotationCache.set(p, { size: st.size, mtimeMs: st.mtimeMs, archived });
+    if (annotationCache.size > 600) annotationCache.delete(annotationCache.keys().next().value);
+    return archived;
   } catch {
     return false;
   }
@@ -746,13 +769,13 @@ function deleteBookmark(id) {
   return { deleted: target };
 }
 
-function fastSessionSizeAndMtime(id, trPath) {
+function fastSessionSizeAndMtime(id, trPath, hasAnnotation = true) {
   let sizeBytes = 0, latestMs = 0;
   const cands = [
     path.join(AG_DIR, 'conversations', `${id}.db`),
     path.join(AG_DIR, 'conversations', `${id}.db-wal`),
-    path.join(AG_DIR, 'annotations', `${id}.pbtxt`),
   ];
+  if (hasAnnotation) cands.push(path.join(AG_DIR, 'annotations', `${id}.pbtxt`));
   if (trPath) cands.push(trPath);
   for (const p of cands) {
     try {
@@ -818,6 +841,7 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
 
   const q = String(query || '').trim().toLowerCase();
   const wsFilter = String(workspace || '').trim().toLowerCase();
+  const annIds = listAnnotationIds();
   const workspaceCounts = new Map();
   const sessions = [];
   let totalSizeBytes = 0;
@@ -834,7 +858,8 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
     allCount++;
     if (meta.workspace) workspaceCounts.set(meta.workspace, (workspaceCounts.get(meta.workspace) || 0) + 1);
 
-    const archived = isSessionArchived(id);
+    const hasAnn = annIds.has(id);
+    const archived = hasAnn ? isSessionArchived(id) : false;
     if (archived) archivedCount++;
     else activeCount++;
 
@@ -843,7 +868,7 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
     if (wsFilter && meta.workspace.toLowerCase() !== wsFilter) continue;
 
     const trPath = transcriptPathFor(id, false);
-    const { sizeBytes, latestMs } = fastSessionSizeAndMtime(id, trPath);
+    const { sizeBytes, latestMs } = fastSessionSizeAndMtime(id, trPath, hasAnn);
     let parsed = null;
     let firstUserText = '';
     if (!meta.title && trPath && !q) {
@@ -957,7 +982,7 @@ function getSessionDetail(sessionId) {
   };
 }
 
-function renderSessionMarkdown(sessionId, includeTools = true) {
+function renderSessionMarkdown(sessionId, includeTools = true, includeThinking = false) {
   const detail = getSessionDetail(sessionId);
   if (!detail.messages.length) throw new Error('No messages found in this session.');
   const lines = [`# ${detail.title}`, ''];
@@ -965,14 +990,101 @@ function renderSessionMarkdown(sessionId, includeTools = true) {
   if (detail.lastActiveMs > 0) lines.push(`- **Last active**: ${new Date(detail.lastActiveMs).toISOString()}`);
   lines.push(`- **Session ID**: \`${detail.id}\``, '', '---', '');
   for (const m of detail.messages) {
-    if (!m.content && (!includeTools || !m.toolNames?.length)) continue;
+    const hasThink = includeThinking && Boolean(m.thinking);
+    const hasTools = includeTools && Boolean(m.toolNames?.length);
+    if (!m.content && !hasThink && !hasTools) continue;
     const heading = m.role === 'user' ? '## User' : `## Assistant${m.model ? ` (\`${m.model}\`)` : ''}`;
     lines.push(heading, '');
+    if (hasThink) {
+      lines.push('<details>', '<summary>Thinking</summary>', '', m.thinking, '', '</details>', '');
+    }
     if (m.content) lines.push(m.content, '');
-    if (includeTools && m.toolNames?.length) lines.push(`> Tools used: \`${m.toolNames.join('`, `')}\``, '');
+    if (hasTools) lines.push(`> Tools used: \`${m.toolNames.join('`, `')}\``, '');
     if (m.bookmarked && m.note) lines.push(`> **Bookmark note**: ${m.note}`, '');
   }
   return lines.join('\n').trimEnd() + '\n';
+}
+
+function resolveExportDir() {
+  if (cliArgs.exportDir) {
+    const custom = path.resolve(cliArgs.exportDir);
+    ensureDir(custom);
+    return custom;
+  }
+  const downloads = path.join(os.homedir(), 'Downloads');
+  try {
+    if (fs.statSync(downloads).isDirectory()) return downloads;
+  } catch {}
+  const fallback = path.join(PLUGIN_DATA_DIR, 'exports');
+  ensureDir(fallback);
+  return fallback;
+}
+
+function exportSessionMarkdown(sessionId, { includeTools = true, includeThinking = false } = {}) {
+  const detail = getSessionDetail(sessionId);
+  const markdown = renderSessionMarkdown(sessionId, includeTools, includeThinking);
+  const targetDir = resolveExportDir();
+  const baseName = String(detail.title || detail.id)
+    .replace(/[<>:"/\\|?*\x00-\x1f]+/g, '-')
+    .replace(/^\.+|\.+$/g, '')
+    .replace(/\s+/g, ' ')
+    .slice(0, 60)
+    .trim() || detail.id;
+
+  for (let n = 1; n <= 999; n++) {
+    const fileName = n === 1 ? `${baseName}.md` : `${baseName} (${n}).md`;
+    const candidate = path.join(targetDir, fileName);
+    try {
+      const fd = fs.openSync(candidate, 'wx', 0o600);
+      try {
+        fs.writeFileSync(fd, markdown, 'utf8');
+      } finally {
+        fs.closeSync(fd);
+      }
+      return {
+        fileName,
+        savedPath: candidate,
+        folderName: path.basename(targetDir),
+      };
+    } catch (err) {
+      if (err?.code === 'EEXIST') continue;
+      throw err;
+    }
+  }
+  throw new Error('Could not allocate unique export filename.');
+}
+
+function writeSystemClipboard(text) {
+  const str = String(text ?? '');
+  if (process.platform === 'win32') {
+    // Prefix UTF-16LE BOM so Windows clip.exe writes CF_UNICODETEXT without codepage mojibake.
+    const utf16Bom = Buffer.from('\ufeff' + str, 'utf16le');
+    execFileSync('clip.exe', [], { input: utf16Bom, timeout: 4000, windowsHide: true });
+    return { copied: true };
+  }
+  if (process.platform === 'darwin') {
+    execFileSync('pbcopy', [], {
+      input: Buffer.from(str, 'utf8'),
+      env: { ...process.env, LANG: 'en_US.UTF-8' },
+      timeout: 4000,
+    });
+    return { copied: true };
+  }
+  const cmds = [
+    ['wl-copy', []],
+    ['xclip', ['-selection', 'clipboard']],
+    ['xsel', ['--clipboard', '--input']],
+  ];
+  let lastErr = null;
+  for (const [bin, args] of cmds) {
+    try {
+      execFileSync(bin, args, { input: Buffer.from(str, 'utf8'), timeout: 4000 });
+      return { copied: true };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw new Error(lastErr?.message || 'System clipboard utility unavailable.');
 }
 
 const WRITE_TOOLS = new Set(['write_file', 'edit_file', 'replace_file_content', 'multi_replace_file_content', 'write_to_file']);
@@ -1360,7 +1472,7 @@ function estimateCostUsd(modelName, t) {
   return inputCost + outputCost + crCost + cwCost;
 }
 
-function analyzeCacheAlerts(conversations) {
+function analyzeCacheAlerts(conversations, startDay = '') {
   if (!DatabaseSync || !conversations.length) return [];
   const alerts = [];
   const candidates = conversations.filter(c => !c.isSubagent && c.turns >= 4).slice(0, 14);
@@ -1377,6 +1489,7 @@ function analyzeCacheAlerts(conversations) {
       const turns = getConversationTurns(c.id, 14);
       let prevModel = '', prevRate = -1, prevIn = 0;
       for (const t of turns) {
+        if (startDay && t.timestampMs > 0 && formatLocalDay(t.timestampMs) < startDay) continue;
         const tIn = (t.input || 0) + (t.cacheRead || 0) + (t.cacheWrite || 0);
         const switched = Boolean(prevModel && t.model !== prevModel);
         if (switched) switches++;
@@ -1475,7 +1588,7 @@ function analyzeCacheAlerts(conversations) {
   const workspaces = Array.from(workspaceMap.values())
     .map(w => ({ ...w, estimatedCostUsd: Math.round(w.estimatedCostUsd * 100) / 100 }))
     .sort((a, b) => b.total - a.total);
-  const cacheAlerts = analyzeCacheAlerts(conversations);
+  const cacheAlerts = analyzeCacheAlerts(conversations, startDay);
 
   // Build calendar-year activity grid (Jan 1 to Dec 31 of current year, Sunday-Saturday weeks).
   const yearStart = new Date(today.getFullYear(), 0, 1);
@@ -1626,7 +1739,19 @@ const TOOLS = [
   {
     name: 'app_get_session_markdown',
     description: 'App-only: export session Markdown.',
-    inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' }, includeTools: { type: 'boolean' } } },
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' }, includeTools: { type: 'boolean' }, includeThinking: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_export_session_markdown',
+    description: 'App-only: save session Markdown file to local Downloads folder.',
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' }, includeTools: { type: 'boolean' }, includeThinking: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_write_clipboard',
+    description: 'App-only: write plain text to system clipboard when sandboxed iframe clipboard is unavailable.',
+    inputSchema: { type: 'object', required: ['text'], properties: { text: { type: 'string' } } },
     _meta: { ui: { visibility: ['app'] } },
   },
   {
@@ -1731,26 +1856,46 @@ function toolResult(text, structured) {
   return res;
 }
 
+function formatBytesShort(bytes) {
+  const n = Number(bytes || 0);
+  if (!Number.isFinite(n) || n <= 0) return '0 B';
+  if (n >= 1048576) return `${(n / 1048576).toFixed(1)} MB`;
+  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${Math.round(n)} B`;
+}
+
 async function handleToolCall(name, args = {}) {
   switch (name) {
     case 'open_regravity': {
       const tab = ['sessions', 'usage', 'network', 'features'].includes(args.tab) ? args.tab : 'sessions';
       const range = ['today', '7d', '30d', 'month', 'all'].includes(args.range) ? args.range : '30d';
       const query = String(args.query || '');
-      const initialSessions = listSessions({ query, limit: 300 });
+      const initialSessions = tab === 'sessions' ? listSessions({ query, limit: 150 }) : null;
       const settings = getSettingsPayload();
       return toolResult(
-        `Opened Regravity (${initialSessions.totalCount} local sessions available).`,
+        initialSessions
+          ? `Opened Regravity (${initialSessions.totalCount} local sessions available).`
+          : `Opened Regravity (${tab}).`,
         { tab, range, query, initialSessions, settings },
       );
     }
     case 'search_sessions': {
       const limit = Math.max(1, Math.min(50, Number(args.limit) || 15));
       const res = listSessions({ query: args.query || '', workspace: args.workspace || '', limit });
-      const lines = res.sessions.map(s =>
-        `- ${s.title} (\`${s.id}\`) · ${s.workspace || 'no workspace'} · ${s.messageCount} msgs${s.snippet ? ` — ${s.snippet}` : ''}`,
-      );
-      return toolResult(lines.length ? lines.join('\n') : 'No matching sessions found.', res);
+      const safeSessions = res.sessions.map(s => ({
+        ...s,
+        title: redactSecrets(s.title),
+        workspace: redactSecrets(s.workspace),
+        snippet: s.snippet ? redactSecrets(s.snippet) : '',
+      }));
+      const lines = safeSessions.map(s => {
+        const metaParts = [s.workspace || 'no workspace'];
+        if (s.messageCount > 0) metaParts.push(`${s.messageCount} msgs`);
+        else if (s.sizeBytes > 0) metaParts.push(formatBytesShort(s.sizeBytes));
+        if (s.lastActiveMs > 0) metaParts.push(new Date(s.lastActiveMs).toISOString().slice(0, 10));
+        return `- ${s.title} (\`${s.id}\`) · ${metaParts.join(' · ')}${s.snippet ? ` — ${s.snippet}` : ''}`;
+      });
+      return toolResult(lines.length ? lines.join('\n') : 'No matching sessions found.', { ...res, sessions: safeSessions });
     }
     case 'search_bookmarks': {
       const q = String(args.query || '').trim().toLowerCase();
@@ -1790,8 +1935,19 @@ async function handleToolCall(name, args = {}) {
       return toolResult(detail.title, detail);
     }
     case 'app_get_session_markdown': {
-      const markdown = renderSessionMarkdown(args.sessionId, args.includeTools !== false);
+      const markdown = renderSessionMarkdown(args.sessionId, args.includeTools !== false, Boolean(args.includeThinking));
       return toolResult(markdown, { markdown });
+    }
+    case 'app_export_session_markdown': {
+      const exported = exportSessionMarkdown(args.sessionId, {
+        includeTools: args.includeTools !== false,
+        includeThinking: Boolean(args.includeThinking),
+      });
+      return toolResult(`Exported ${exported.fileName}`, exported);
+    }
+    case 'app_write_clipboard': {
+      const res = writeSystemClipboard(args.text);
+      return toolResult('Copied to clipboard', res);
     }
     case 'app_get_session_handoff': {
       const markdown = renderSessionHandoff(args.sessionId);

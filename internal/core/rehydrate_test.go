@@ -754,6 +754,10 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if manifest["name"] != "regravity" || manifest["displayName"] != "Regravity" {
 		t.Fatalf("unexpected plugin identity: %v / %v", manifest["name"], manifest["displayName"])
 	}
+	prompts, ok := manifest["suggestedPrompts"].([]any)
+	if !ok || len(prompts) != 3 {
+		t.Fatalf("expected 3 suggestedPrompts in plugin.json, got %v", manifest["suggestedPrompts"])
+	}
 	logo, ok := manifest["logo"].(string)
 	if !ok || logo == "" {
 		t.Fatalf("expected relative logo path in plugin.json")
@@ -916,7 +920,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	sessionTr := strings.Join([]string{
 		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-15T01:00:00Z","content":"<USER_REQUEST>发布 A，token Bearer secret_tok_1234567890</USER_REQUEST>"}`,
 		`{"step_index":1,"type":"USER_INPUT","created_at":"2026-12-15T01:01:00Z","content":"<USER_REQUEST>改做 B，不要发布 A</USER_REQUEST>"}`,
-		`{"step_index":2,"type":"PLANNER_RESPONSE","created_at":"2026-12-15T01:02:00Z","content":"Done switching to B.","tool_calls":[{"name":"edit_file","args":{"Path":"\"D:/repo/b.go\""}}]}`,
+		`{"step_index":2,"type":"PLANNER_RESPONSE","created_at":"2026-12-15T01:02:00Z","thinking":"Verify constraints first.","content":"Done switching to B.","tool_calls":[{"name":"edit_file","args":{"Path":"\"D:/repo/b.go\""}}]}`,
 	}, "\n") + "\n"
 	if err := os.WriteFile(filepath.Join(logsDir, "transcript.jsonl"), []byte(sessionTr), 0o600); err != nil {
 		t.Fatal(err)
@@ -943,17 +947,22 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		`{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"query":"Keep constraint"}}}`,
 		`{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"app_get_diagnostics","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"app_clear_usage_cache","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"search_sessions","arguments":{"query":"Bearer"}}}`,
+		`{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"search_sessions","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"app_export_session_markdown","arguments":{"sessionId":"` + sid + `","includeTools":true,"includeThinking":true}}}`,
+		`{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"app_export_session_markdown","arguments":{"sessionId":"` + sid + `","includeTools":true,"includeThinking":false}}}`,
 	}, "\n") + "\n"
 
 	tempHooksPath := filepath.Join(t.TempDir(), "hooks.json")
 	if err := os.WriteFile(tempHooksPath, hooksBytes, 0o600); err != nil {
 		t.Fatal(err)
 	}
+	exportDir := t.TempDir()
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, nodeBin, filepath.Join(pluginDir, "server", "mcp.mjs"),
-		"--data-dir="+dataDir, "--antigravity-dir="+agDir, "--hooks-path="+tempHooksPath)
+		"--data-dir="+dataDir, "--antigravity-dir="+agDir, "--hooks-path="+tempHooksPath, "--export-dir="+exportDir)
 	hideWindow(cmd)
 	cmd.Stdin = strings.NewReader(reqs)
 	out, err := cmd.CombinedOutput()
@@ -970,8 +979,8 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 			byID[int(idFloat)] = m
 		}
 	}
-	if len(byID) != 13 {
-		t.Fatalf("expected 13 JSON-RPC responses, got %d:\n%s", len(byID), out)
+	if len(byID) != 17 {
+		t.Fatalf("expected 17 JSON-RPC responses, got %d:\n%s", len(byID), out)
 	}
 	res3 := byID[3]["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)
 	if res3["mimeType"] != "text/html;profile=mcp-app" || !strings.Contains(res3["text"].(string), "ui/initialize") {
@@ -1026,9 +1035,32 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if diag := byID[12]["result"].(map[string]any)["structuredContent"].(map[string]any); len(diag["hooks"].([]any)) != 3 || diag["bookmarkCount"].(float64) != 1 {
 		t.Fatalf("unexpected diagnostics payload: %v", diag)
 	}
+	// Verify search_sessions redacts inline secrets and avoids misleading "0 msgs" when unparsed.
+	searchWithQuery := byID[14]["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if strings.Contains(searchWithQuery, "secret_tok_1234567890") || !strings.Contains(searchWithQuery, "Bearer [REDACTED]") {
+		t.Fatalf("expected search_sessions snippet to redact secrets, got:\n%s", searchWithQuery)
+	}
+	searchNoQuery := byID[15]["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if strings.Contains(searchNoQuery, "0 msgs") {
+		t.Fatalf("expected search_sessions without query to omit misleading '0 msgs', got:\n%s", searchNoQuery)
+	}
+	// Verify non-overwriting server-side Markdown export + optional thinking block inclusion.
+	exp1 := byID[16]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	exp2 := byID[17]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if exp1["fileName"] == exp2["fileName"] {
+		t.Fatalf("expected second export to allocate collision-safe filename, both got %v", exp1["fileName"])
+	}
+	exp1Bytes, err := os.ReadFile(exp1["savedPath"].(string))
+	if err != nil || !strings.Contains(string(exp1Bytes), "Verify constraints first.") {
+		t.Fatalf("expected exported markdown with includeThinking=true to contain thinking block, err=%v:\n%s", err, exp1Bytes)
+	}
+	exp2Bytes, err := os.ReadFile(exp2["savedPath"].(string))
+	if err != nil || strings.Contains(string(exp2Bytes), "Verify constraints first.") {
+		t.Fatalf("expected exported markdown with includeThinking=false to omit thinking block, err=%v:\n%s", err, exp2Bytes)
+	}
 
 	// 4d. Verify plugin hooks honor PLUGIN_DATA/settings.json (rehydrate, safety_guard, task_notify).
-	runPluginScript := func(scriptRel string, payload map[string]any, extraEnv ...string) map[string]any {
+	runPluginScriptWithStderr := func(scriptRel string, payload map[string]any, extraEnv ...string) (map[string]any, string) {
 		ctx2, cancel2 := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel2()
 		c := exec.CommandContext(ctx2, nodeBin, scriptRel)
@@ -1037,33 +1069,50 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		hideWindow(c)
 		rawIn, _ := json.Marshal(payload)
 		c.Stdin = bytes.NewReader(rawIn)
-		rawOut, rErr := c.CombinedOutput()
-		if rErr != nil {
-			t.Fatalf("plugin hook %s failed: %v\n%s", scriptRel, rErr, rawOut)
+		var stdoutBuf, stderrBuf bytes.Buffer
+		c.Stdout = &stdoutBuf
+		c.Stderr = &stderrBuf
+		if rErr := c.Run(); rErr != nil {
+			t.Fatalf("plugin hook %s failed: %v\nstdout: %s\nstderr: %s", scriptRel, rErr, stdoutBuf.String(), stderrBuf.String())
 		}
 		var parsed map[string]any
-		if err := json.Unmarshal(bytes.TrimSpace(rawOut), &parsed); err != nil {
-			t.Fatalf("invalid hook JSON from %s: %v\n%s", scriptRel, err, rawOut)
+		if err := json.Unmarshal(bytes.TrimSpace(stdoutBuf.Bytes()), &parsed); err != nil {
+			t.Fatalf("invalid hook JSON from %s: %v\n%s", scriptRel, err, stdoutBuf.String())
 		}
-		return parsed
+		return parsed, stderrBuf.String()
+	}
+	runPluginScript := func(scriptRel string, payload map[string]any, extraEnv ...string) map[string]any {
+		res, _ := runPluginScriptWithStderr(scriptRel, payload, extraEnv...)
+		return res
 	}
 
-	// Safety guard blocks destructive command & .env while explicitly returning {"decision":"allow"}
-	// on harmless calls (Antigravity PreToolHookResult treats {} as allow_tool=false!).
-	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
-		"toolCall": map[string]any{"name": "run_command", "args": map[string]any{"CommandLine": "git push --force origin main"}},
-	}); res["decision"] != "force_ask" {
-		t.Fatalf("expected force_ask on git push --force, got %v", res)
+	// Safety guard blocks destructive command & .env (including rm -rf /*, rm -fr ~, PowerShell path-first Remove-Item,
+	// and relative credential paths) while explicitly returning {"decision":"allow"} on harmless calls.
+	for _, dangerousCmd := range []string{
+		"git push --force origin main",
+		"rm -rf /*",
+		"rm -fr ~",
+		`Remove-Item C:\* -Recurse -Force`,
+	} {
+		if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+			"toolCall": map[string]any{"name": "run_command", "args": map[string]any{"CommandLine": dangerousCmd}},
+		}); res["decision"] != "force_ask" {
+			t.Fatalf("expected force_ask on %q, got %v", dangerousCmd, res)
+		}
 	}
-	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
-		"toolCall": map[string]any{"name": "run_command", "args": map[string]any{"CommandLine": "git status"}},
-	}); res["decision"] != "allow" {
-		t.Fatalf("expected decision=allow on harmless git status, got %v", res)
+	for _, safeCmd := range []string{"git status", "rm -rf ./dist", "git push --force-with-lease origin main"} {
+		if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+			"toolCall": map[string]any{"name": "run_command", "args": map[string]any{"CommandLine": safeCmd}},
+		}); res["decision"] != "allow" {
+			t.Fatalf("expected decision=allow on harmless %q, got %v", safeCmd, res)
+		}
 	}
-	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
-		"toolCall": map[string]any{"name": "read_file", "args": map[string]any{"Path": "/repo/.env"}},
-	}); res["decision"] != "force_ask" {
-		t.Fatalf("expected force_ask on .env access, got %v", res)
+	for _, sensitivePath := range []string{"/repo/.env", ".npmrc", ".ssh/id_ed25519"} {
+		if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+			"toolCall": map[string]any{"name": "read_file", "args": map[string]any{"Path": sensitivePath}},
+		}); res["decision"] != "force_ask" {
+			t.Fatalf("expected force_ask on %q access, got %v", sensitivePath, res)
+		}
 	}
 	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
 		"toolCall": map[string]any{"name": "read_file", "args": map[string]any{"Path": "/repo/.env.example"}},
@@ -1071,11 +1120,21 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatalf("expected decision=allow on .env.example, got %v", res)
 	}
 
-	// Stop task_notify dry run exits cleanly with {}.
-	if res := runPluginScript("./scripts/task_notify.cjs", map[string]any{
-		"terminationReason": "NO_TOOL_CALL", "fullyIdle": true, "transcriptPath": trPath,
-	}, "REGRAVITY_NOTIFY_DRY_RUN=1"); len(res) != 0 {
-		t.Fatalf("expected {} from task_notify Stop hook, got %v", res)
+	// Stop task_notify scans backward beyond 64 KB so long turns (>64 KB output) still fire notifications.
+	longTr := filepath.Join(t.TempDir(), "transcript.jsonl")
+	oldStart := time.Now().Add(-95 * time.Second).UTC().Format(time.RFC3339)
+	bigPad := strings.Repeat("x", 90000)
+	longLines := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","created_at":"` + oldStart + `","content":"Long build"}`,
+		`{"step_index":1,"type":"PLANNER_RESPONSE","content":"` + bigPad + `"}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(longTr, []byte(longLines), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if res, notifyStderr := runPluginScriptWithStderr("./scripts/task_notify.cjs", map[string]any{
+		"terminationReason": "NO_TOOL_CALL", "fullyIdle": true, "transcriptPath": longTr,
+	}, "REGRAVITY_NOTIFY_DRY_RUN=1"); len(res) != 0 || !strings.Contains(notifyStderr, "[dry-run] Antigravity finished your task") {
+		t.Fatalf("expected task_notify to locate USER_INPUT beyond 64 KB and fire dry-run notification, res=%v stderr=%q", res, notifyStderr)
 	}
 
 	// Rehydrate hook respects memoryAidEnabled=false -> {}, then true -> injectSteps;

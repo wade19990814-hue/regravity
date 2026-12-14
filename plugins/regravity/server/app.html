@@ -1695,10 +1695,8 @@
   function openExternalUrl(url) {
     if (!/^(?:https?:\/\/|mailto:)/i.test(url)) return;
     if (connected && hostCapabilities?.openLinks !== false) {
-      sendRequest('ui/open-link', { url }).catch(() => {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      });
-    } else {
+      sendRequest('ui/open-link', { url }).catch(() => {});
+    } else if (!connected) {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
@@ -1791,12 +1789,12 @@
       msgNotePlaceholder: 'Add an optional note for quick search later…',
       saveBookmark: 'Save', cancel: 'Cancel', remove: 'Remove', editNote: 'Edit note',
       attachHandoff: 'Attach to chat', copyHandoff: 'Copy handoff', copyMd: 'Copy Markdown', exportMd: 'Export .md',
-      copy: 'Copy', copied: 'Copied',
+      copy: 'Copy', copied: 'Copied', exportedShort: 'Saved',
       showTools: 'Show tools', showThinking: 'Show thinking',
       thinking: 'Thinking', toolsLabel: 'Tools', ranToolSteps: 'Ran $1 tool step(s)',
       userRole: 'User', assistantRole: 'Assistant', archived: 'Archived', subagent: 'Subagent',
       copiedHandoff: 'Handoff summary copied to clipboard.', copiedMd: 'Markdown copied to clipboard.',
-      exportedMd: 'Exported Markdown file.', attachedHandoff: 'Handoff attached to your next message.',
+      exportedMd: 'Exported Markdown file.', exportedMdTo: 'Saved to $1.', attachedHandoff: 'Handoff attached to your next message.',
       copyFailed: 'Copy failed.',
       usageTitle: 'Session usage',
       today: 'Today', d7: '7 days', d30: '30 days', month: 'This month', rangeAll: 'All',
@@ -1898,12 +1896,12 @@
       msgNotePlaceholder: '添加收藏备注（可选），方便以后搜索…',
       saveBookmark: '保存收藏', cancel: '取消', remove: '取消收藏', editNote: '编辑备注',
       attachHandoff: '附加到当前对话', copyHandoff: '复制交接摘要', copyMd: '复制 Markdown', exportMd: '导出 .md',
-      copy: '复制', copied: '已复制',
+      copy: '复制', copied: '已复制', exportedShort: '已导出',
       showTools: '显示工具', showThinking: '显示思考',
       thinking: '思考过程', toolsLabel: '调用工具', ranToolSteps: '执行了 $1 步工具调用',
       userRole: '用户', assistantRole: '助手', archived: '已归档', subagent: '子代理',
       copiedHandoff: '已复制交接摘要到剪贴板。', copiedMd: '已复制 Markdown 到剪贴板。',
-      exportedMd: '已导出 Markdown 文件。', attachedHandoff: '已将交接摘要附加到下一条消息。',
+      exportedMd: '已导出 Markdown 文件。', exportedMdTo: '已导出到 $1。', attachedHandoff: '已将交接摘要附加到下一条消息。',
       copyFailed: '复制失败。',
       usageTitle: '会话用量',
       today: '今日', d7: '近 7 天', d30: '近 30 天', month: '本月', rangeAll: '全部',
@@ -2174,10 +2172,15 @@
       ta.select();
       const ok = document.execCommand('copy');
       ta.remove();
-      return ok;
-    } catch {
-      return false;
+      if (ok) return true;
+    } catch {}
+    if (connected) {
+      try {
+        await callServerTool('app_write_clipboard', { text });
+        return true;
+      } catch {}
     }
+    return false;
   }
 
   function flashButton(btn, doneText) {
@@ -2675,6 +2678,7 @@
     if (onRemove) {
       const rmBtn = mk('button', 'btn btn-xs btn-danger-ghost', tr('remove'));
       rmBtn.type = 'button';
+      rmBtn.disabled = state.privacy;
       rmBtn.addEventListener('click', onRemove);
       editor.append(rmBtn);
     }
@@ -3345,6 +3349,7 @@
       });
       const rmBtn = mk('button', 'btn btn-xs btn-danger-ghost', tr('remove'));
       rmBtn.type = 'button';
+      rmBtn.disabled = state.privacy;
       rmBtn.addEventListener('click', async () => {
         await callServerTool('app_delete_bookmark', { id: b.id });
         await Promise.all([loadBookmarks(), loadSessions()]);
@@ -3758,7 +3763,7 @@
     card.classList.toggle('hidden', !alerts.length);
     if (!alerts.length) return;
     el('cacheAlertsBadge').textContent = tr('cacheAlertsCount', alerts.length);
-    el('cacheAlertsList').replaceChildren(...alerts.map((a, idx) => {
+    el('cacheAlertsList').replaceChildren(...alerts.map(a => {
       const row = mk('div', 'cache-alert-row');
       const tags = mk('div', 'cache-alert-tags');
       if (a.workspace) tags.append(mk('span', 'ws-pill', maskWs(a.workspace)));
@@ -3767,17 +3772,26 @@
       if (a.issues.includes('model_switch')) tags.append(mk('span', 'alert-tag is-info', tr('alertModelSwitch', a.switches || 2)));
 
       const main = mk('div', 'cache-alert-main', null,
-        mk('div', 'cache-alert-title', state.privacy ? `${tr('session')} #${idx + 1}` : a.title),
+        mk('div', 'cache-alert-title', maskTitle(a.id, a.title)),
         tags,
       );
       const actions = mk('div', 'cache-alert-actions');
       const inspectBtn = mk('button', 'btn btn-xs', tr('inspectTurns'));
       inspectBtn.type = 'button';
       inspectBtn.addEventListener('click', () => {
+        if (state.usageConvQuery || state.usageConvWorkspace || state.usageConvModel) {
+          state.usageConvQuery = '';
+          state.usageConvWorkspace = '';
+          state.usageConvModel = '';
+          if (el('usageConvSearch')) el('usageConvSearch').value = '';
+          if (el('usageConvWorkspace')) el('usageConvWorkspace').value = '';
+          if (el('usageConvModel')) el('usageConvModel').value = '';
+        }
         state.expandedConvs.add(a.id);
         loadConvTurns(a.id);
         renderUsageConvs();
-        el('usageConvs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const targetLi = Array.from(el('usageConvs')?.children || []).find(n => n.dataset?.convId === a.id);
+        (targetLi || el('usageConvs'))?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
       const openBtn = mk('button', 'btn btn-xs btn-ghost', tr('openSession'));
       openBtn.type = 'button';
@@ -3883,8 +3897,9 @@
     if (!rawItems.length) { list.replaceChildren(mk('p', 'empty-row', tr('noConvs'))); return; }
     if (!items.length) { list.replaceChildren(mk('p', 'empty-row', tr('noMatchedConvs'))); return; }
 
-    list.replaceChildren(...items.map((c, idx) => {
+    list.replaceChildren(...items.map(c => {
       const li = mk('li', 'usage-conv-item');
+      li.dataset.convId = c.id;
       const expanded = state.expandedConvs.has(c.id);
       const dispTotal = metricTotal(c), dispTurns = metricTurns(c);
 
@@ -3893,7 +3908,7 @@
       btn.setAttribute('aria-expanded', String(expanded));
 
       const left = mk('div', 'usage-conv-main', null,
-        mk('span', 'usage-conv-title', state.privacy ? `${tr('session')} #${idx + 1}` : c.title),
+        mk('span', 'usage-conv-title', maskTitle(c.id, c.title)),
       );
       const meta = mk('span', 'usage-conv-meta');
       if (c.isSubagent) meta.append(mk('span', 'subagent-pill', !state.privacy && c.agentName ? `${tr('subagent')} · ${c.agentName}` : tr('subagent')));
@@ -3926,7 +3941,9 @@
         }
 
         const tState = state.turnCache.get(c.id);
-        if (tState?.items?.length) {
+        if (tState?.loading) {
+          det.append(mk('div', 'usage-turns-box', null, mk('div', 'usage-turns-head', tr('loading'))));
+        } else if (tState?.items?.length) {
           const tBox = mk('div', 'usage-turns-box', null, mk('div', 'usage-turns-head', tr('recentTurns')));
           const tList = mk('div', 'usage-turns-list');
           let prevModel = '', prevRate = -1, prevIn = 0, prevTs = 0;
@@ -4021,6 +4038,40 @@
     return tr('netDirect');
   }
 
+  function recomputeNetReport(r) {
+    if (!r || !Array.isArray(r.probes)) return;
+    const coreFailed = r.probes.filter(p => p.category === 'core' && (p.status === 'blocked' || p.status === 'error'));
+    const aiBlocked = r.probes.filter(p => p.category === 'ai' && (p.status === 'blocked' || p.status === 'error'));
+    const anyWarn = r.probes.some(p => p.status === 'warn');
+    if (r.restrictedRegion || r.dualStackMismatch || coreFailed.some(p => p.id === 'antigravity_api' || p.id === 'google_oauth')) {
+      r.verdict = 'blocked';
+    } else if (coreFailed.length > 0 || aiBlocked.length > 0 || anyWarn || (r.warnings && r.warnings.length > 0)) {
+      r.verdict = 'warn';
+    } else {
+      r.verdict = 'ok';
+    }
+    const lines = [
+      '# Regravity Network Check (Redacted)',
+      `- **Mode**: ${r.mode}`,
+      `- **Verdict**: ${r.verdict}`,
+      `- **Proxy**: ${r.proxyMode}${r.proxyUsed ? ` (${r.proxyUsed})` : ''}`,
+    ];
+    if (r.ipv4?.available) {
+      lines.push(`- **IPv4 Exit**: ${r.ipv4.countryCode || '??'}${r.ipv4.country ? ` (${r.ipv4.country})` : ''} · ${r.ipv4.ipRedacted || '[redacted]'}${r.ipv4.asn ? ` · ${r.ipv4.asn}` : ''}`);
+    } else {
+      lines.push(`- **IPv4 Exit**: unavailable (${r.ipv4?.error || 'unknown'})`);
+    }
+    if (r.ipv6?.available) {
+      lines.push(`- **IPv6 Exit**: ${r.ipv6.countryCode || '??'}${r.ipv6.country ? ` (${r.ipv6.country})` : ''} · ${r.ipv6.ipRedacted || '[redacted]'}`);
+    }
+    if (r.warnings?.length) lines.push(`- **Warnings**: ${r.warnings.join(', ')}`);
+    lines.push('', '## Services');
+    for (const p of r.probes) {
+      lines.push(`- [${p.status}] ${p.name}${p.region ? ` (${p.region})` : ''}: ${p.detail || ''}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}`);
+    }
+    r.redactedReport = lines.join('\n') + '\n';
+  }
+
   function renderNetworkCheck() {
     const dot = el('netVerdictDot');
     const txt = el('netVerdictText');
@@ -4036,6 +4087,7 @@
     runBtn.textContent = state.netBusy ? tr('netChecking') : tr('netStart');
     el('netProxyDrawer').classList.toggle('hidden', !state.netProxyOpen);
     el('netProxyInput').classList.toggle('hidden', state.netProxyMode !== 'custom');
+    el('netProxyInput').type = state.privacy ? 'password' : 'text';
 
     if (state.netBusy) {
       dot.className = 'netcheck-verdict-dot busy';
@@ -4128,7 +4180,9 @@
             if (res?.probe && state.netReport?.probes) {
               const idx = state.netReport.probes.findIndex(x => x.id === p.id);
               if (idx >= 0) state.netReport.probes[idx] = res.probe;
+              recomputeNetReport(state.netReport);
               renderNetworkCheck();
+              updateFooterSummary();
             }
           } catch (err) {
             showToast(err.message, 'error');
@@ -4535,7 +4589,14 @@
     if (!state.detail) return;
     try {
       const res = await callServerTool('app_get_session_handoff', { sessionId: state.detail.id });
-      await sendRequest('ui/update-model-context', { content: [{ type: 'text', text: res?.markdown || '' }] });
+      const pillTitle = `Handoff: ${(state.detail.title || state.detail.id.slice(0, 8)).slice(0, 48)}`;
+      await sendRequest('ui/update-model-context', {
+        content: [{
+          type: 'text',
+          text: res?.markdown || '',
+          _meta: { 'com.google.antigravity/ui': { label: pillTitle } },
+        }],
+      });
       showToast(tr('attachedHandoff'));
     } catch (err) { showToast(err.message, 'error'); }
   });
@@ -4543,7 +4604,11 @@
   el('btnCopyMd').addEventListener('click', async () => {
     if (!state.detail) return;
     try {
-      const res = await callServerTool('app_get_session_markdown', { sessionId: state.detail.id, includeTools: state.showTools });
+      const res = await callServerTool('app_get_session_markdown', {
+        sessionId: state.detail.id,
+        includeTools: state.showTools,
+        includeThinking: state.showThinking,
+      });
       const ok = await copyText(res?.markdown || '');
       if (ok) { flashButton(el('btnCopyMd'), tr('copied')); showToast(tr('copiedMd')); }
       else showToast(tr('copyFailed'), 'error');
@@ -4553,16 +4618,14 @@
   el('btnExportMd').addEventListener('click', async () => {
     if (!state.detail) return;
     try {
-      const res = await callServerTool('app_get_session_markdown', { sessionId: state.detail.id, includeTools: state.showTools });
-      const md = res?.markdown || '';
-      const safeName = (state.detail.title || state.detail.id).replace(/[<>:"/\\|?*\x00-\x1f]+/g, '-').slice(0, 60).trim() || state.detail.id;
-      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `${safeName}.md`;
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(tr('exportedMd'));
+      const res = await callServerTool('app_export_session_markdown', {
+        sessionId: state.detail.id,
+        includeTools: state.showTools,
+        includeThinking: state.showThinking,
+      });
+      const loc = res?.folderName && res?.fileName ? `${res.folderName}/${res.fileName}` : (res?.fileName || 'Markdown');
+      flashButton(el('btnExportMd'), tr('exportedShort'));
+      showToast(tr('exportedMdTo', loc));
     } catch (err) { showToast(err.message, 'error'); }
   });
 
@@ -4632,6 +4695,9 @@
   }
   renderLabels();
 
+  let receivedInitialPayload = false;
+  let fallbackBootTimer = null;
+
   handlers.onHostContextChanged = applyHostContext;
   handlers.onToolInput = (params) => {
     const a = params?.arguments || {};
@@ -4640,11 +4706,13 @@
       state.range = a.range;
       for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
     }
-    if (['usage', 'network', 'features'].includes(a.tab)) switchTab(a.tab);
+    if (['sessions', 'usage', 'network', 'features'].includes(a.tab)) state.tab = a.tab;
   };
   handlers.onToolResult = (params) => {
     const sc = params?.structuredContent;
     if (!sc) return;
+    receivedInitialPayload = true;
+    clearTimeout(fallbackBootTimer);
     if (sc.settings && typeof sc.settings === 'object') {
       applySettings(sc.settings);
       renderFeatureSwitches();
@@ -4659,7 +4727,7 @@
       state.range = sc.range;
       for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
     }
-    if (['usage', 'network', 'features'].includes(sc.tab)) switchTab(sc.tab);
+    switchTab(['sessions', 'usage', 'network', 'features'].includes(sc.tab) ? sc.tab : state.tab);
   };
 
   (async function boot() {
@@ -4674,13 +4742,16 @@
       hostContext = initRes?.hostContext || {};
       applyHostContext(hostContext);
       sendNotification('ui/notifications/initialized', {});
-      callServerTool('app_get_settings').then(res => {
-        if (res && typeof res === 'object') {
-          applySettings(res);
-          renderFeatureSwitches();
-        }
-      }).catch(() => {});
-      if (!state.sessionsData) await loadSessions();
+      fallbackBootTimer = setTimeout(() => {
+        if (receivedInitialPayload) return;
+        callServerTool('app_get_settings').then(res => {
+          if (res && typeof res === 'object') {
+            applySettings(res);
+            renderFeatureSwitches();
+          }
+        }).catch(() => {});
+        switchTab(state.tab);
+      }, 120);
     } catch (err) {
       setStatus(`Bridge init: ${err.message}`, '', 'error');
     }
