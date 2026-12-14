@@ -6,8 +6,11 @@ const {randomUUID, createHash, randomBytes} = require('node:crypto');
 const {normalizeBaseUrl, httpError} = require('./vendor/provider-wire.cjs');
 const {generateChat} = require('./vendor/chat-completions.cjs');
 const {generateResponses} = require('./vendor/responses.cjs');
+const {generateAnthropic, ANTHROPIC_VERSION} = require('./vendor/anthropic.cjs');
 const {contextTokensOf, CUSTOM_CONTEXT_TOKENS, MIN_CONTEXT_TOKENS, MAX_CONTEXT_TOKENS} = require('./vendor/native-models.cjs');
 const {customEfforts, validEffort} = require('./vendor/reasoning.cjs');
+
+const PROTOCOLS = ['chat', 'responses', 'anthropic'];
 
 const validModel = id => typeof id === 'string' && id.length > 0 && id.length <= 256 && !/[\s\x00-\x1f]/u.test(id);
 const modelId = (service, model) => createHash('sha256').update(JSON.stringify([service,model])).digest('hex');
@@ -42,7 +45,7 @@ function customServices(directory, encryption, send) {
     try {
       const rows = JSON.parse(fs.readFileSync(file,'utf8'));
       if (!Array.isArray(rows) || !rows.every(s => s && typeof s.id === 'string' &&
-          typeof s.name === 'string' && typeof s.baseUrl === 'string' && ['chat','responses'].includes(s.protocol) &&
+          typeof s.name === 'string' && typeof s.baseUrl === 'string' && PROTOCOLS.includes(s.protocol) &&
           Array.isArray(s.catalogue) && s.catalogue.every(validModel) && Array.isArray(s.manual) && s.manual.every(validModel))) {
         throw Error('Invalid service data');
       }
@@ -83,7 +86,7 @@ function customServices(directory, encryption, send) {
   function configure(input) {
     const rows = read();
     const name = input.name?.trim(), baseUrl = normalizeBaseUrl(input.baseUrl), protocol = input.protocol || 'chat';
-    if (!name || name.length > 80 || !['chat','responses'].includes(protocol)) throw providerError('service_settings');
+    if (!name || name.length > 80 || !PROTOCOLS.includes(protocol)) throw providerError('service_settings');
     if (rows.some(s => s.name === name && s.id !== input.id)) throw Error('服务名称已存在。');
     const service = input.id ? find(rows,input.id) : {id:randomUUID(), catalogue:[], manual:[]};
     if (input.id && (baseUrl !== service.baseUrl || protocol !== service.protocol))
@@ -108,7 +111,10 @@ function customServices(directory, encryption, send) {
   }
   async function fetchModels(id, selected, signal) {
     const rows = read(), service = find(rows,id), {baseUrl,apiKey} = connection(service);
-    const response = await sendRequest(baseUrl + '/models', {headers:apiKey ? {authorization:'Bearer '+apiKey} : {},
+    const headers = service.protocol === 'anthropic'
+      ? { 'anthropic-version': ANTHROPIC_VERSION, ...(apiKey ? { 'x-api-key': apiKey } : {}) }
+      : (apiKey ? { authorization: 'Bearer ' + apiKey } : {});
+    const response = await sendRequest(baseUrl + '/models', {headers,
       redirect:'error', signal});
     if (!response.ok) throw await httpError(response);
     const {data} = await response.json();
@@ -178,9 +184,15 @@ function customServices(directory, encryption, send) {
   }
   function generate(row, request, signal, onChunk, reasoningEffort) {
     const service = find(read(),row.serviceId);
-    const adapter = service.protocol === 'chat' ? generateChat : service.protocol === 'responses' ? generateResponses : null;
+    const adapter = service.protocol === 'chat' ? generateChat
+      : service.protocol === 'responses' ? generateResponses
+      : service.protocol === 'anthropic' ? generateAnthropic
+      : null;
     if (!adapter) throw providerError('service_settings');
-    return adapter({connection:{...connection(service),model:row.model}, request, signal, onChunk, reasoningEffort, send:sendRequest});
+    const conn = { ...connection(service), model: row.model };
+    if (row.contextTokens != null) conn.contextTokens = row.contextTokens;
+    if (row.maxOutputTokens != null) conn.maxOutputTokens = row.maxOutputTokens;
+    return adapter({connection: conn, request, signal, onChunk, reasoningEffort, send:sendRequest});
   }
   return {list, resolve, configure, fetchModels, addModel, configureModels, remove, generate};
 }
