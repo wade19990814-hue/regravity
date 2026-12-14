@@ -378,6 +378,22 @@
       check('pill toggle survives quota refresh in new chat',
         Boolean(detailFor('right').querySelector('.ai18n-quota-head-row .ai18n-pill-toggle')), true);
 
+      quotaReply.groups[1].buckets[1].fraction = 0.45;
+      quotaReply.groups[1].buckets[1].etaMs = 5400000;
+      delete quotaReply.groups[1].buckets[1].etaInline;
+      quotaReply.groups[2].buckets[1].fraction = 0.18;
+      quotaReply.groups[2].buckets[1].etaMs = 1800000;
+      quotaReply.groups[2].buckets[1].etaInline = true;
+      control('right').click();
+      await settle(30);
+      control('right').click();
+      await settle(30);
+      const paceRows = [...detailFor('right').querySelectorAll('.ai18n-quota-row')];
+      check('mid-balance quota keeps ETA in tooltip only without cluttering the inline row',
+        !paceRows[0].querySelector('.ai18n-quota-eta') && paceRows[0].title.includes('耗尽'), true);
+      check('critical low-balance quota with etaInline renders inline amber ETA',
+        Boolean(paceRows[3]?.querySelector('.ai18n-quota-eta')?.textContent.includes('耗尽')), true);
+
       let finishOld;
       quotaReply = new Promise(resolve => { finishOld = resolve; });
       control('left').click();

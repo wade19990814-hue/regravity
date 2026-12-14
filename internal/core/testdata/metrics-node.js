@@ -204,10 +204,16 @@ async function test() {
             assert.equal((await paceSample(0.80, resetIso)).etaMs, undefined);
             fakeNow += 60_000;
             assert.equal((await paceSample(0.75, resetIso)).etaMs, undefined);
-            // 3rd sample spanning 2m with 10% drop -> 5%/min -> 0.70 / 0.05 = 14m (well before 5h reset).
+            // 3rd sample spanning 2m with 10% drop -> 5%/min -> 0.70 / 0.05 = 14m (tooltip-only: >25% & <10m span).
             fakeNow += 60_000;
             const burning = await paceSample(0.70, resetIso);
             assert.ok(burning.etaMs >= 13 * 60_000 && burning.etaMs <= 15 * 60_000, 'expected ~14m ETA, got ' + burning.etaMs);
+            assert.equal(burning.etaInline, undefined);
+            // Sustained burn >= 10m with remaining <= 25% promotes ETA to inline warning.
+            fakeNow += 9 * 60_000;
+            const critical = await paceSample(0.20, resetIso);
+            assert.ok(critical.etaMs > 0, 'expected critical ETA');
+            assert.equal(critical.etaInline, true);
             // If quota jumps back up (refill/reset), earlier samples are cleared.
             fakeNow += 60_000;
             assert.equal((await paceSample(0.95, resetIso)).etaMs, undefined);

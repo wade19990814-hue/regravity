@@ -556,6 +556,8 @@
     const quotaPaceSamples = new Map();
     const paceMinGapMs = 15_000;
     const paceMinSpanMs = 120_000;
+    const paceInlineMinSpanMs = 10 * 60_000;
+    const paceInlineMaxFraction = 0.25;
     const paceMinDrop = 0.02;
     const paceMaxIdleMs = 30 * 60_000;
     const paceMaxSamples = 16;
@@ -636,7 +638,10 @@
                 return null;
             }
         }
-        return etaMs;
+        return {
+            etaMs,
+            inline: totalSpan >= paceInlineMinSpanMs && last.f <= paceInlineMaxFraction,
+        };
     }
     ipcMain.handle('regravity:model-quota', async (event, force = false) => {
         if (!isLocalHubTopFrame(event)) return null;
@@ -697,8 +702,11 @@
                             ? bucket.remainingFraction : null,
                         reset: !bucket?.disabled && typeof bucket?.resetTime === 'string' ? bucket.resetTime : null,
                     };
-                    const etaMs = updateBucketPace(accountKey, normalized, sampleNow);
-                    if (etaMs !== null) normalized.etaMs = etaMs;
+                    const pace = updateBucketPace(accountKey, normalized, sampleNow);
+                    if (pace !== null) {
+                        normalized.etaMs = pace.etaMs;
+                        if (pace.inline) normalized.etaInline = true;
+                    }
                     return normalized;
                 }),
             });

@@ -512,7 +512,11 @@
             const buckets = [...(group.buckets ?? [])].sort((a, b) =>
                 periodRank(bucketPeriodKey(a)) - periodRank(bucketPeriodKey(b)));
             for (const bucket of buckets) {
-                const tooltip = formatResetTooltip(bucket.reset);
+                const resetTooltip = formatResetTooltip(bucket.reset);
+                const etaText = Number.isFinite(bucket.etaMs) && bucket.etaMs > 0
+                    ? formatDepleteEta(bucket.etaMs)
+                    : '';
+                const tooltip = [resetTooltip, etaText].filter(Boolean).join(' · ');
                 const labelEl = el('span', 'ai18n-quota-label', quotaPeriod(bucket));
                 if (Number.isFinite(bucket.fraction) && bucket.fraction < 1 && bucket.reset) {
                     const resetText = formatResetDuration(bucket.reset);
@@ -522,11 +526,8 @@
                         labelEl.append(' · ', resetEl);
                     }
                 }
-                if (Number.isFinite(bucket.etaMs) && bucket.etaMs > 0) {
-                    const etaText = formatDepleteEta(bucket.etaMs);
-                    if (etaText) {
-                        labelEl.append(' · ', el('span', 'ai18n-quota-eta', etaText));
-                    }
+                if (etaText && bucket.etaInline === true && Number.isFinite(bucket.fraction) && bucket.fraction <= 0.25) {
+                    labelEl.append(' · ', el('span', 'ai18n-quota-eta', etaText));
                 }
                 const balance = el('bdi');
                 balance.dir = 'ltr';
