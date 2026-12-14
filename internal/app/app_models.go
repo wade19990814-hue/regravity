@@ -100,8 +100,8 @@ func providerDirectory(dir string) (string, error) {
 
 func modelAccountAction(ctx context.Context, dir, action, value string) (map[string]any, error) {
 	switch action {
-	case "service-save", "service-remove", "service-list", "service-model", "service-model-settings", "service-test", "service-cancel-test":
-	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-quit", "restart":
+	case "service-save", "service-remove", "service-list", "service-model", "service-model-settings", "service-test", "service-cancel-test", "service-detect-local":
+	case "status", "list", "login", "add", "cancel-login", "switch", "select", "select-models", "logout", "google-quit", "restart", "routing-save":
 	default:
 		return nil, errors.New("未知的账号操作。")
 	}

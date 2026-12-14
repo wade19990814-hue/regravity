@@ -69,7 +69,7 @@ func providerSummary(state map[string]any) map[string]any {
 		service, _ := row.(map[string]any)
 		id, _ := service["id"].(string)
 		protocol := "unknown"
-		if service["protocol"] == "chat" || service["protocol"] == "responses" {
+		if service["protocol"] == "chat" || service["protocol"] == "responses" || service["protocol"] == "anthropic" {
 			protocol = service["protocol"].(string)
 		}
 		custom = append(custom, map[string]any{"enabled": !disabled[id], "protocol": protocol})
@@ -100,7 +100,8 @@ func safeEvent(event string) string {
 	switch event {
 	case "custom-selection-unavailable", "authorization-link-copied", "authorization-browser-opened", "selection",
 		"fast-preferences-unavailable", "models", "catalogue-upgrade-deferred", "tool-results", "tool-calls",
-		"generation-completed", "google-login-link-copied", "google-login-link-failed", "google-login-link-pending", "catalogue", "native-generation", "request-failed":
+		"generation-completed", "google-login-link-copied", "google-login-link-failed", "google-login-link-pending", "catalogue", "native-generation", "request-failed",
+		"routing-saved", "smart-route", "fallback":
 		return event
 	}
 	for _, code := range []string{"ERR_CONNECTION_CLOSED", "ERR_CONNECTION_RESET", "ERR_NETWORK_CHANGED", "ERR_TIMED_OUT", "ERR_NAME_NOT_RESOLVED"} {
