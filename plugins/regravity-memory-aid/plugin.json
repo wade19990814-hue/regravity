@@ -1,8 +1,8 @@
 {
   "name": "regravity-memory-aid",
-  "displayName": "Regravity Post-Compact Memory Aid",
+  "displayName": "Regravity Memory Aid",
   "version": "1.0.0",
-  "description": "Restores redacted workspace state, chronological user requests (preserving mid-conversation corrections), active steps, recent failures, and modified files after Antigravity compacts a long conversation. Zero app.asar patching; works on Windows, macOS, and Linux.",
+  "description": "Keeps workspace state, active steps, and user corrections intact after conversation compaction.",
   "author": {
     "name": "Regravity",
     "url": "https://github.com/wadewu-ml/regravity"
@@ -12,10 +12,5 @@
     "type": "git",
     "url": "https://github.com/wadewu-ml/regravity"
   },
-  "logo": "assets/logo.svg",
-  "suggestedPrompts": [
-    "Check whether the post-compact memory aid hook is active in this session",
-    "Review our active plan steps and modified files before continuing",
-    "Summarize current progress and constraints for a clean handoff"
-  ]
+  "logo": "assets/logo.svg"
 }
