@@ -90,8 +90,8 @@ async function startBridge({
     return resolveTargetEntry(key)?.label;
   }
   function chatAccountLabel(baseLabel, account) {
-    const tag = account?.account?.email || account?.account?.name || account?.id?.slice(0, 8) || '';
-    return tag ? `${baseLabel} (${tag})` : baseLabel;
+    const tag = typeof account?.id === 'string' && account.id ? account.id.slice(0, 8) : '';
+    return tag ? `${baseLabel} (#${tag})` : baseLabel;
   }
   function eligibleChatGPTAccounts() {
     try {
@@ -105,6 +105,7 @@ async function startBridge({
   }
   function buildFallbackCandidates({ routing, primaryKey, primaryAccountId, primaryEffort, primaryLabel }) {
     const candidates = [];
+    if (!routing.fallbackEnabled) return candidates;
     const parsedPrimary = parseTargetKey(primaryKey);
     if (routing.rotateChatGPTAccounts && parsedPrimary?.provider === 'chatgpt') {
       const baseLabel = primaryLabel || formatTargetLabel(primaryKey, labelLookup);
@@ -119,25 +120,23 @@ async function startBridge({
         if (resolveTargetEntry(candidate)) candidates.push(candidate);
       }
     }
-    if (routing.fallbackEnabled) {
-      for (const key of routing.fallbackChain) {
-        if (key === primaryKey) continue;
-        const parsed = parseTargetKey(key);
-        if (!parsed) continue;
-        if (parsed.provider === 'chatgpt' && routing.rotateChatGPTAccounts) {
-          const eligible = eligibleChatGPTAccounts();
-          if (eligible.length > 1) {
-            const baseEntry = resolveTargetEntry(key);
-            const baseLabel = baseEntry?.label || formatTargetLabel(key, labelLookup);
-            for (const acct of eligible) {
-              const candidate = { key, accountId: acct.id, label: chatAccountLabel(baseLabel, acct) };
-              if (resolveTargetEntry(candidate)) candidates.push(candidate);
-            }
-            continue;
+    for (const key of routing.fallbackChain) {
+      if (key === primaryKey) continue;
+      const parsed = parseTargetKey(key);
+      if (!parsed) continue;
+      if (parsed.provider === 'chatgpt' && routing.rotateChatGPTAccounts) {
+        const eligible = eligibleChatGPTAccounts();
+        if (eligible.length > 1) {
+          const baseEntry = resolveTargetEntry(key);
+          const baseLabel = baseEntry?.label || formatTargetLabel(key, labelLookup);
+          for (const acct of eligible) {
+            const candidate = { key, accountId: acct.id, label: chatAccountLabel(baseLabel, acct) };
+            if (resolveTargetEntry(candidate)) candidates.push(candidate);
           }
+          continue;
         }
-        if (resolveTargetEntry(key)) candidates.push(key);
       }
+      if (resolveTargetEntry(key)) candidates.push(key);
     }
     return candidates;
   }
@@ -329,7 +328,8 @@ async function startBridge({
             labelLookup,
             onFallback: ({ to }) => {
               if (res.headersSent) throw Object.assign(new Error('Response headers already sent'), { status: 400 });
-              record('fallback', undefined, formatTargetLabel(to, labelLookup));
+              const safeTarget = typeof to === 'string' ? to : to?.key || to;
+              record('fallback', undefined, formatTargetLabel(safeTarget, labelLookup));
             },
             runTarget: async (target, emit) => {
               const isPrimary = target === primaryTarget;

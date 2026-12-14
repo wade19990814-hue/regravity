@@ -569,7 +569,7 @@ test('desktop.cjs + startBridge rotates across connected ChatGPT accounts on 429
     custom: [],
     disabledProviders: [],
     routing: {
-      fallbackEnabled: false,
+      fallbackEnabled: true,
       rotateChatGPTAccounts: true,
       fallbackChain: [],
       smartRoutingEnabled: false,
@@ -612,8 +612,10 @@ test('desktop.cjs + startBridge rotates across connected ChatGPT accounts on 429
   assert.equal(res.status, 200);
   const chunks = parseSseEvents(await res.text());
   assert.ok(chunks.length >= 2);
+  const noticeText = chunks[0].candidates[0].content.parts[0].text;
   assert.equal(chunks[0].candidates[0].content.parts[0].thought, true);
-  assert.match(chunks[0].candidates[0].content.parts[0].text, /\[Regravity Fallback\].*GPT-5\.4 \(second@example\.test\)/);
+  assert.match(noticeText, new RegExp(`\\[Regravity Fallback\\].*GPT-5\\.4 \\(#${acct2Id.slice(0, 8)}\\)`));
+  assert.equal(noticeText.includes('second@example.test'), false);
   const visible = chunks
     .flatMap(c => c.candidates?.[0]?.content?.parts || [])
     .filter(p => !p.thought && typeof p.text === 'string')
@@ -624,6 +626,33 @@ test('desktop.cjs + startBridge rotates across connected ChatGPT accounts on 429
   // Account 1 saw its own restored reasoning signature, whereas Account 2 did NOT receive Account 1's encrypted reasoning!
   assert.equal(seenInputs[0].input.some(item => item.encrypted_content === 'enc_acct_1'), true);
   assert.equal(seenInputs[1].input.some(item => item.encrypted_content === 'enc_acct_1'), false);
+
+  // Verify events.jsonl contains the fallback event with NO PII (email).
+  const eventsLog = fs.readFileSync(path.join(env.directory, 'events.jsonl'), 'utf8');
+  assert.equal(eventsLog.includes('second@example.test'), false);
+  assert.equal(eventsLog.includes('first@example.test'), false);
+  assert.ok(eventsLog.includes('"event":"fallback"'));
+
+  // Turning off fallbackEnabled master switch disables ChatGPT account rotation even if rotateChatGPTAccounts remains true.
+  await env.action('routing-save', JSON.stringify({
+    fallbackEnabled: false,
+    rotateChatGPTAccounts: true,
+    fallbackChain: [],
+    smartRoutingEnabled: false,
+    researchRoute: '',
+    auxiliaryRoute: '',
+  }));
+  seenTokens.length = 0;
+  const resDisabled = await fetch(endpointUrl + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: groupId(subRow),
+      request: { contents: [{ role: 'user', parts: [{ text: 'Try again' }] }] },
+    }),
+  });
+  assert.equal(resDisabled.status, 400);
+  assert.deepEqual(seenTokens, ['Bearer token-acct-1']);
 });
 
 test('desktop.cjs service-remove prunes deleted custom model targets from saved routing config', async t => {
