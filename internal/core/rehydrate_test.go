@@ -770,27 +770,51 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatal("plugins/regravity/assets/logo.svg drifted from build/appicon.svg")
 	}
 
-	// 2. Validate root hooks.json and byte-identical rehydrate script.
+	// 2. Validate root hooks.json (PreInvocation + PreToolUse + Stop), skill, and byte-identical rehydrate script.
 	hooksBytes, err := os.ReadFile(filepath.Join(pluginDir, "hooks.json"))
 	if err != nil {
 		t.Fatalf("read hooks.json: %v", err)
 	}
 	var hooksMap map[string]struct {
+		Enabled       *bool `json:"enabled"`
 		PreInvocation []struct {
 			Type    string `json:"type"`
 			Command string `json:"command"`
 			Timeout int    `json:"timeout"`
 		} `json:"PreInvocation"`
+		PreToolUse []struct {
+			Matcher string `json:"matcher"`
+			Hooks   []struct {
+				Type    string `json:"type"`
+				Command string `json:"command"`
+				Timeout int    `json:"timeout"`
+			} `json:"hooks"`
+		} `json:"PreToolUse"`
+		Stop []struct {
+			Type    string `json:"type"`
+			Command string `json:"command"`
+			Timeout int    `json:"timeout"`
+		} `json:"Stop"`
 	}
 	if err := json.Unmarshal(hooksBytes, &hooksMap); err != nil {
 		t.Fatalf("parse hooks.json: %v", err)
 	}
 	entry, ok := hooksMap[RehydrateHookName]
-	if !ok || len(entry.PreInvocation) != 1 || entry.PreInvocation[0].Type != "command" {
-		t.Fatalf("unexpected plugin hooks.json entry: %+v", hooksMap)
+	if !ok || entry.Enabled == nil || !*entry.Enabled || len(entry.PreInvocation) != 1 || entry.PreInvocation[0].Command != "node ./scripts/rehydrate.cjs" {
+		t.Fatalf("unexpected plugin hooks.json PreInvocation entry: %+v", hooksMap)
 	}
-	if entry.PreInvocation[0].Command != "node ./scripts/rehydrate.cjs" {
-		t.Fatalf("unexpected portable hook command: %q", entry.PreInvocation[0].Command)
+	guardEntry, ok := hooksMap["regravity-safety-guard"]
+	if !ok || guardEntry.Enabled == nil || *guardEntry.Enabled || len(guardEntry.PreToolUse) != 1 || len(guardEntry.PreToolUse[0].Hooks) != 1 ||
+		guardEntry.PreToolUse[0].Hooks[0].Command != "node ./scripts/safety_guard.cjs" {
+		t.Fatalf("unexpected plugin hooks.json PreToolUse entry (expected enabled=false by default): %+v", hooksMap)
+	}
+	notifyEntry, ok := hooksMap["regravity-task-notify"]
+	if !ok || notifyEntry.Enabled == nil || *notifyEntry.Enabled || len(notifyEntry.Stop) != 1 || notifyEntry.Stop[0].Command != "node ./scripts/task_notify.cjs" {
+		t.Fatalf("unexpected plugin hooks.json Stop entry (expected enabled=false by default): %+v", hooksMap)
+	}
+	skillBytes, err := os.ReadFile(filepath.Join(pluginDir, "skills", "regravity", "SKILL.md"))
+	if err != nil || !strings.Contains(string(skillBytes), "open_regravity") || !strings.Contains(string(skillBytes), "search_bookmarks") {
+		t.Fatalf("expected skills/regravity/SKILL.md to reference open_regravity and search_bookmarks: err=%v", err)
 	}
 	pluginScript, err := os.ReadFile(filepath.Join(pluginDir, "scripts", "rehydrate.cjs"))
 	if err != nil {
@@ -909,19 +933,27 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`,
 		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
 		`{"jsonrpc":"2.0","id":3,"method":"resources/read","params":{"uri":"ui://regravity/app.html"}}`,
-		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"open_sessions_usage","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"open_regravity","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"app_save_bookmark","arguments":{"sessionId":"` + sid + `","stepIndex":1,"role":"user","excerpt":"改做 B","note":"Keep constraint"}}}`,
 		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"app_get_session_handoff","arguments":{"sessionId":"` + sid + `"}}}`,
 		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"app_list_bookmarks","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"app_get_usage_dashboard","arguments":{"range":"30d"}}}`,
 		`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"app_get_settings","arguments":{}}}`,
-		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"memoryAidEnabled":false}}}`,
+		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"memoryAidEnabled":false,"guardDangerousCommands":true,"guardSensitiveFiles":true,"notifyOnComplete":true,"notifyMinSeconds":15}}}`,
+		`{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"query":"Keep constraint"}}}`,
+		`{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"app_get_diagnostics","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"app_clear_usage_cache","arguments":{}}}`,
 	}, "\n") + "\n"
+
+	tempHooksPath := filepath.Join(t.TempDir(), "hooks.json")
+	if err := os.WriteFile(tempHooksPath, hooksBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, nodeBin, filepath.Join(pluginDir, "server", "mcp.mjs"),
-		"--data-dir="+dataDir, "--antigravity-dir="+agDir)
+		"--data-dir="+dataDir, "--antigravity-dir="+agDir, "--hooks-path="+tempHooksPath)
 	hideWindow(cmd)
 	cmd.Stdin = strings.NewReader(reqs)
 	out, err := cmd.CombinedOutput()
@@ -938,8 +970,8 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 			byID[int(idFloat)] = m
 		}
 	}
-	if len(byID) != 10 {
-		t.Fatalf("expected 10 JSON-RPC responses, got %d:\n%s", len(byID), out)
+	if len(byID) != 13 {
+		t.Fatalf("expected 13 JSON-RPC responses, got %d:\n%s", len(byID), out)
 	}
 	res3 := byID[3]["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)
 	if res3["mimeType"] != "text/html;profile=mcp-app" || !strings.Contains(res3["text"].(string), "ui/initialize") {
@@ -971,42 +1003,100 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if s9 := byID[9]["result"].(map[string]any)["structuredContent"].(map[string]any); s9["memoryAidEnabled"] != true {
 		t.Fatalf("expected default memoryAidEnabled=true, got %v", s9)
 	}
-	if s10 := byID[10]["result"].(map[string]any)["structuredContent"].(map[string]any); s10["memoryAidEnabled"] != false {
-		t.Fatalf("expected updated memoryAidEnabled=false, got %v", s10)
+	if s10 := byID[10]["result"].(map[string]any)["structuredContent"].(map[string]any); s10["memoryAidEnabled"] != false || s10["guardDangerousCommands"] != true || s10["guardSensitiveFiles"] != true || s10["notifyOnComplete"] != true {
+		t.Fatalf("expected updated settings, got %v", s10)
+	}
+	// Verify hooks.json enabled flags were synced alongside settings.json.
+	syncedHooksBytes, err := os.ReadFile(tempHooksPath)
+	if err != nil {
+		t.Fatalf("read synced hooks.json: %v", err)
+	}
+	var syncedHooks map[string]struct {
+		Enabled bool `json:"enabled"`
+	}
+	if err := json.Unmarshal(syncedHooksBytes, &syncedHooks); err != nil {
+		t.Fatalf("parse synced hooks.json: %v", err)
+	}
+	if syncedHooks[RehydrateHookName].Enabled || !syncedHooks["regravity-safety-guard"].Enabled || !syncedHooks["regravity-task-notify"].Enabled {
+		t.Fatalf("expected hooks.json enabled flags to mirror settings.json, got %+v", syncedHooks)
+	}
+	if bmSearch := byID[11]["result"].(map[string]any)["structuredContent"].(map[string]any)["bookmarks"].([]any); len(bmSearch) != 1 {
+		t.Fatalf("expected search_bookmarks to return 1 match, got %d", len(bmSearch))
+	}
+	if diag := byID[12]["result"].(map[string]any)["structuredContent"].(map[string]any); len(diag["hooks"].([]any)) != 3 || diag["bookmarkCount"].(float64) != 1 {
+		t.Fatalf("unexpected diagnostics payload: %v", diag)
 	}
 
-	// 4d. Verify plugin hook honors PLUGIN_DATA/settings.json (memoryAidEnabled=false -> {}).
+	// 4d. Verify plugin hooks honor PLUGIN_DATA/settings.json (rehydrate, safety_guard, task_notify).
+	runPluginScript := func(scriptRel string, payload map[string]any, extraEnv ...string) map[string]any {
+		ctx2, cancel2 := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel2()
+		c := exec.CommandContext(ctx2, nodeBin, scriptRel)
+		c.Dir = pluginDir
+		c.Env = append(append(os.Environ(), "PLUGIN_DATA="+dataDir), extraEnv...)
+		hideWindow(c)
+		rawIn, _ := json.Marshal(payload)
+		c.Stdin = bytes.NewReader(rawIn)
+		rawOut, rErr := c.CombinedOutput()
+		if rErr != nil {
+			t.Fatalf("plugin hook %s failed: %v\n%s", scriptRel, rErr, rawOut)
+		}
+		var parsed map[string]any
+		if err := json.Unmarshal(bytes.TrimSpace(rawOut), &parsed); err != nil {
+			t.Fatalf("invalid hook JSON from %s: %v\n%s", scriptRel, err, rawOut)
+		}
+		return parsed
+	}
+
+	// Safety guard blocks destructive command & .env while explicitly returning {"decision":"allow"}
+	// on harmless calls (Antigravity PreToolHookResult treats {} as allow_tool=false!).
+	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+		"toolCall": map[string]any{"name": "run_command", "args": map[string]any{"CommandLine": "git push --force origin main"}},
+	}); res["decision"] != "force_ask" {
+		t.Fatalf("expected force_ask on git push --force, got %v", res)
+	}
+	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+		"toolCall": map[string]any{"name": "run_command", "args": map[string]any{"CommandLine": "git status"}},
+	}); res["decision"] != "allow" {
+		t.Fatalf("expected decision=allow on harmless git status, got %v", res)
+	}
+	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+		"toolCall": map[string]any{"name": "read_file", "args": map[string]any{"Path": "/repo/.env"}},
+	}); res["decision"] != "force_ask" {
+		t.Fatalf("expected force_ask on .env access, got %v", res)
+	}
+	if res := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+		"toolCall": map[string]any{"name": "read_file", "args": map[string]any{"Path": "/repo/.env.example"}},
+	}); res["decision"] != "allow" {
+		t.Fatalf("expected decision=allow on .env.example, got %v", res)
+	}
+
+	// Stop task_notify dry run exits cleanly with {}.
+	if res := runPluginScript("./scripts/task_notify.cjs", map[string]any{
+		"terminationReason": "NO_TOOL_CALL", "fullyIdle": true, "transcriptPath": trPath,
+	}, "REGRAVITY_NOTIFY_DRY_RUN=1"); len(res) != 0 {
+		t.Fatalf("expected {} from task_notify Stop hook, got %v", res)
+	}
+
+	// Rehydrate hook respects memoryAidEnabled=false -> {}, then true -> injectSteps;
+	// safety_guard with both switches disabled must still emit {"decision":"allow"}.
 	toggleConvDir := t.TempDir()
 	toggleTr := filepath.Join(toggleConvDir, "transcript.jsonl")
 	if err := os.WriteFile(toggleTr, []byte(trData), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	runHookWithPluginData := func() map[string]any {
-		ctx2, cancel2 := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel2()
-		c := exec.CommandContext(ctx2, nodeBin, "./scripts/rehydrate.cjs")
-		c.Dir = pluginDir
-		c.Env = append(os.Environ(), "PLUGIN_DATA="+dataDir)
-		hideWindow(c)
-		payload, _ := json.Marshal(map[string]any{"transcriptPath": toggleTr})
-		c.Stdin = bytes.NewReader(payload)
-		rawOut, rErr := c.CombinedOutput()
-		if rErr != nil {
-			t.Fatalf("plugin hook with PLUGIN_DATA failed: %v\n%s", rErr, rawOut)
-		}
-		var parsed map[string]any
-		if err := json.Unmarshal(bytes.TrimSpace(rawOut), &parsed); err != nil {
-			t.Fatalf("invalid hook JSON: %v\n%s", err, rawOut)
-		}
-		return parsed
-	}
-	if disabledRes := runHookWithPluginData(); len(disabledRes) != 0 {
+	if disabledRes := runPluginScript("./scripts/rehydrate.cjs", map[string]any{"transcriptPath": toggleTr}); len(disabledRes) != 0 {
 		t.Fatalf("expected {} when memoryAidEnabled=false in PLUGIN_DATA/settings.json, got %v", disabledRes)
 	}
-	if err := os.WriteFile(filepath.Join(dataDir, "settings.json"), []byte(`{"version":1,"memoryAidEnabled":true}`+"\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dataDir, "settings.json"), []byte(`{"version":1,"memoryAidEnabled":true,"guardDangerousCommands":false,"guardSensitiveFiles":false}`+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if enabledRes := runHookWithPluginData(); len(enabledRes["injectSteps"].([]any)) != 1 {
+	if disabledGuard := runPluginScript("./scripts/safety_guard.cjs", map[string]any{
+		"toolCall": map[string]any{"name": "read_file", "args": map[string]any{"Path": "/repo/.env"}},
+	}); disabledGuard["decision"] != "allow" {
+		t.Fatalf("expected decision=allow when safety guard switches are disabled, got %v", disabledGuard)
+	}
+	if enabledRes := runPluginScript("./scripts/rehydrate.cjs", map[string]any{"transcriptPath": toggleTr}); len(enabledRes["injectSteps"].([]any)) != 1 {
 		t.Fatalf("expected injection once memoryAidEnabled=true again, got %v", enabledRes)
 	}
 }

@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { detectProxyEnv, getNetworkEnvSummary, runNetworkCheck, runSingleProbe, runSpeedStage } from './netcheck.mjs';
 
 let DatabaseSync = null;
 try {
@@ -23,7 +24,7 @@ const APP_HTML_PATH = path.join(__dirname, 'app.html');
 const SERVER_INFO = { name: 'regravity', version: '1.0.0' };
 const PROTOCOL_VERSION = '2025-03-26';
 
-// Parse CLI flags (--data-dir, --antigravity-dir).
+// Parse CLI flags (--data-dir, --antigravity-dir, --hooks-path).
 function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
@@ -32,6 +33,8 @@ function parseArgs(argv) {
     else if (a === '--data-dir' && argv[i + 1]) out.dataDir = argv[++i];
     else if (a.startsWith('--antigravity-dir=')) out.agDir = a.slice('--antigravity-dir='.length);
     else if (a === '--antigravity-dir' && argv[i + 1]) out.agDir = argv[++i];
+    else if (a.startsWith('--hooks-path=')) out.hooksPath = a.slice('--hooks-path='.length);
+    else if (a === '--hooks-path' && argv[i + 1]) out.hooksPath = argv[++i];
   }
   return out;
 }
@@ -43,6 +46,9 @@ const AG_DIR = path.resolve(
 const PLUGIN_DATA_DIR = path.resolve(
   cliArgs.dataDir || process.env.PLUGIN_DATA || path.join(__dirname, '..', '.data'),
 );
+const HOOKS_JSON_PATH = cliArgs.hooksPath
+  ? path.resolve(cliArgs.hooksPath)
+  : path.resolve(process.env.PLUGIN_ROOT || path.join(__dirname, '..'), 'hooks.json');
 const BOOKMARKS_PATH = path.join(PLUGIN_DATA_DIR, 'bookmarks.json');
 const USAGE_CACHE_PATH = path.join(PLUGIN_DATA_DIR, 'usage-cache-v1.json');
 const SETTINGS_PATH = path.join(PLUGIN_DATA_DIR, 'settings.json');
@@ -561,12 +567,29 @@ function parseTranscript(filePath) {
   return data;
 }
 
+const DEFAULT_SETTINGS = {
+  memoryAidEnabled: true,
+  notifyOnComplete: false,
+  notifyMinSeconds: 30,
+  notifySound: true,
+  guardDangerousCommands: false,
+  guardSensitiveFiles: false,
+};
+
 function loadSettings() {
   try {
     const parsed = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf8'));
-    return { memoryAidEnabled: parsed?.memoryAidEnabled !== false };
+    const minSec = Number(parsed?.notifyMinSeconds);
+    return {
+      memoryAidEnabled: parsed?.memoryAidEnabled !== false,
+      notifyOnComplete: Boolean(parsed?.notifyOnComplete),
+      notifyMinSeconds: Number.isFinite(minSec) ? Math.max(0, Math.min(600, Math.round(minSec))) : DEFAULT_SETTINGS.notifyMinSeconds,
+      notifySound: parsed?.notifySound !== false,
+      guardDangerousCommands: Boolean(parsed?.guardDangerousCommands),
+      guardSensitiveFiles: Boolean(parsed?.guardSensitiveFiles),
+    };
   } catch {
-    return { memoryAidEnabled: true };
+    return { ...DEFAULT_SETTINGS };
   }
 }
 
@@ -589,16 +612,77 @@ function getSettingsPayload() {
   };
 }
 
+function syncHooksJsonEnabled(settings) {
+  // Best-effort sync of per-hook "enabled" flags in plugin hooks.json so disabled hooks
+  // incur 0ms subprocess spawn overhead while scripts still check settings.json as a fallback.
+  if (!HOOKS_JSON_PATH || !fs.existsSync(HOOKS_JSON_PATH)) return;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(HOOKS_JSON_PATH, 'utf8'));
+    if (!parsed || typeof parsed !== 'object') return;
+    let changed = false;
+    const want = {
+      'regravity-compact-rehydrate': Boolean(settings.memoryAidEnabled),
+      'regravity-safety-guard': Boolean(settings.guardDangerousCommands || settings.guardSensitiveFiles),
+      'regravity-task-notify': Boolean(settings.notifyOnComplete),
+    };
+    for (const [key, enabled] of Object.entries(want)) {
+      if (parsed[key] && typeof parsed[key] === 'object' && parsed[key].enabled !== enabled) {
+        parsed[key].enabled = enabled;
+        changed = true;
+      }
+    }
+    if (changed) writeJsonAtomic(HOOKS_JSON_PATH, parsed);
+  } catch {
+    // Read-only plugin install: ignore silently; runtime scripts still honor settings.json.
+  }
+}
+
 function saveSettings(patch) {
   const cur = loadSettings();
+  const minSec = patch?.notifyMinSeconds !== undefined ? Number(patch.notifyMinSeconds) : cur.notifyMinSeconds;
   const next = {
     memoryAidEnabled: typeof patch?.memoryAidEnabled === 'boolean' ? patch.memoryAidEnabled : cur.memoryAidEnabled,
+    notifyOnComplete: typeof patch?.notifyOnComplete === 'boolean' ? patch.notifyOnComplete : cur.notifyOnComplete,
+    notifyMinSeconds: Number.isFinite(minSec) ? Math.max(0, Math.min(600, Math.round(minSec))) : cur.notifyMinSeconds,
+    notifySound: typeof patch?.notifySound === 'boolean' ? patch.notifySound : cur.notifySound,
+    guardDangerousCommands: typeof patch?.guardDangerousCommands === 'boolean' ? patch.guardDangerousCommands : cur.guardDangerousCommands,
+    guardSensitiveFiles: typeof patch?.guardSensitiveFiles === 'boolean' ? patch.guardSensitiveFiles : cur.guardSensitiveFiles,
   };
   writeJsonAtomic(SETTINGS_PATH, { version: 1, ...next });
+  syncHooksJsonEnabled(next);
   return {
     ...next,
     globalHookActive: isGlobalMemoryAidHookActive(),
   };
+}
+
+function fileSizeSafe(p) {
+  try { return fs.statSync(p).size; } catch { return 0; }
+}
+
+function getDiagnosticsPayload() {
+  const bookmarks = loadBookmarks();
+  return {
+    nodeVersion: process.version,
+    platform: process.platform,
+    sqliteAvailable: Boolean(DatabaseSync),
+    agDirExists: fs.existsSync(AG_DIR),
+    pluginDataDir: PLUGIN_DATA_DIR,
+    usageCacheBytes: fileSizeSafe(USAGE_CACHE_PATH),
+    bookmarksBytes: fileSizeSafe(BOOKMARKS_PATH),
+    settingsBytes: fileSizeSafe(SETTINGS_PATH),
+    bookmarkCount: bookmarks.length,
+    globalHookActive: isGlobalMemoryAidHookActive(),
+    hooks: ['PreInvocation', 'PreToolUse', 'Stop'],
+    proxyEnv: detectProxyEnv(),
+  };
+}
+
+function clearUsageCache() {
+  try {
+    if (fs.existsSync(USAGE_CACHE_PATH)) fs.unlinkSync(USAGE_CACHE_PATH);
+  } catch {}
+  return getDiagnosticsPayload();
 }
 
 function loadBookmarks() {
@@ -1253,16 +1337,88 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
   else if (range === 'month') trendStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
   const startDay = trendStartDate ? formatLocalDay(trendStartDate.getTime()) : '';
 
-  const summary = { ...emptyTotals(), conversations: 0 };
+// Approximate public API pricing ($ per 1M tokens) for equivalent cost estimation.
+function modelPricePer1M(modelName) {
+  const m = String(modelName || '').toLowerCase();
+  if (m.includes('opus')) return { in: 15, out: 75, cacheRead: 1.5, cacheWrite: 18.75 };
+  if (m.includes('sonnet')) return { in: 3, out: 15, cacheRead: 0.3, cacheWrite: 3.75 };
+  if (m.includes('haiku')) return { in: 0.8, out: 4, cacheRead: 0.08, cacheWrite: 1.0 };
+  if (m.includes('flash') && m.includes('lite')) return { in: 0.1, out: 0.4, cacheRead: 0.025, cacheWrite: 0.1 };
+  if (m.includes('flash') || m.includes('worker')) return { in: 0.3, out: 2.5, cacheRead: 0.075, cacheWrite: 0.3 };
+  if (m.includes('gemini') || m.includes('orchestrator')) return { in: 1.25, out: 10, cacheRead: 0.31, cacheWrite: 1.25 };
+  if (m.includes('gpt-5') || m.includes('o3') || m.includes('o4')) return { in: 2.5, out: 10, cacheRead: 0.625, cacheWrite: 2.5 };
+  if (m.includes('gpt')) return { in: 2, out: 8, cacheRead: 0.5, cacheWrite: 2 };
+  return { in: 1.5, out: 6, cacheRead: 0.3, cacheWrite: 1.5 };
+}
+
+function estimateCostUsd(modelName, t) {
+  const p = modelPricePer1M(modelName);
+  const inputCost = ((t.input || 0) / 1e6) * p.in;
+  const outputCost = (((t.output || 0) + (t.thinking || 0)) / 1e6) * p.out;
+  const crCost = ((t.cacheRead || 0) / 1e6) * p.cacheRead;
+  const cwCost = ((t.cacheWrite || 0) / 1e6) * p.cacheWrite;
+  return inputCost + outputCost + crCost + cwCost;
+}
+
+function analyzeCacheAlerts(conversations) {
+  if (!DatabaseSync || !conversations.length) return [];
+  const alerts = [];
+  const candidates = conversations.filter(c => !c.isSubagent && c.turns >= 4).slice(0, 14);
+  for (const c of candidates) {
+    const totalIn = (c.input || 0) + (c.cacheRead || 0) + (c.cacheWrite || 0);
+    if (totalIn < 40000) continue;
+    const avgCacheRate = c.cacheRead / totalIn;
+    const issues = [];
+    if (avgCacheRate < 0.42) issues.push('low_cache');
+
+    let switches = 0;
+    let drops = 0;
+    try {
+      const turns = getConversationTurns(c.id, 14);
+      let prevModel = '', prevRate = -1, prevIn = 0;
+      for (const t of turns) {
+        const tIn = (t.input || 0) + (t.cacheRead || 0) + (t.cacheWrite || 0);
+        const switched = Boolean(prevModel && t.model !== prevModel);
+        if (switched) switches++;
+        const compacted = prevIn >= 30000 && tIn > 0 && tIn <= prevIn * 0.65;
+        if (!compacted && prevRate >= 0.65 && t.cacheRate >= 0 && t.cacheRate < 0.25) drops++;
+        prevModel = t.model;
+        if (t.cacheRate >= 0) prevRate = t.cacheRate;
+        if (tIn > 0) prevIn = tIn;
+      }
+    } catch {}
+    if (drops >= 1) issues.push('cache_drop');
+    if (switches >= 2) issues.push('model_switch');
+    if (issues.length) {
+      alerts.push({
+        id: c.id,
+        title: c.title,
+        workspace: c.workspace,
+        turns: c.turns,
+        total: c.total,
+        avgCacheRate,
+        drops,
+        switches,
+        issues,
+      });
+    }
+    if (alerts.length >= 6) break;
+  }
+  return alerts;
+}
+
+  const summary = { ...emptyTotals(), conversations: 0, estimatedCostUsd: 0 };
   const activityByDay = new Map();
   const trendMap = new Map();
   const modelMap = new Map();
+  const workspaceMap = new Map();
   const conversations = [];
   let earliestTrendDay = '';
 
   for (const [id, entry] of Object.entries(entries)) {
     const convTotals = emptyTotals();
     const convModels = new Map();
+    let convCostUsd = 0;
     for (const b of entry.buckets || []) {
       let act = activityByDay.get(b.day);
       if (!act) { act = { date: b.day, total: 0, turns: 0 }; activityByDay.set(b.day, act); }
@@ -1271,21 +1427,33 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
 
       if (startDay && b.day < startDay) continue;
       if (!earliestTrendDay || b.day < earliestTrendDay) earliestTrendDay = b.day;
+      const bucketCost = estimateCostUsd(b.model, b);
+      convCostUsd += bucketCost;
       addTotals(convTotals, b);
       let dayAgg = trendMap.get(b.day);
       if (!dayAgg) { dayAgg = { date: b.day, ...emptyTotals() }; trendMap.set(b.day, dayAgg); }
       addTotals(dayAgg, b);
       let mAgg = modelMap.get(b.model);
-      if (!mAgg) { mAgg = { model: b.model, ...emptyTotals() }; modelMap.set(b.model, mAgg); }
+      if (!mAgg) { mAgg = { model: b.model, ...emptyTotals(), estimatedCostUsd: 0 }; modelMap.set(b.model, mAgg); }
       addTotals(mAgg, b);
+      mAgg.estimatedCostUsd += bucketCost;
       let cm = convModels.get(b.model);
-      if (!cm) { cm = { model: b.model, ...emptyTotals() }; convModels.set(b.model, cm); }
+      if (!cm) { cm = { model: b.model, ...emptyTotals(), estimatedCostUsd: 0 }; convModels.set(b.model, cm); }
       addTotals(cm, b);
+      cm.estimatedCostUsd += bucketCost;
     }
     if (convTotals.turns === 0) continue;
     summary.conversations++;
+    summary.estimatedCostUsd += convCostUsd;
     addTotals(summary, convTotals);
     const meta = metas.get(id) || { title: '', workspace: '', lastActiveMs: 0, isSubagent: false, agentName: '' };
+    const wsKey = meta.workspace || '';
+    let wAgg = workspaceMap.get(wsKey);
+    if (!wAgg) { wAgg = { workspace: wsKey, conversations: 0, ...emptyTotals(), estimatedCostUsd: 0 }; workspaceMap.set(wsKey, wAgg); }
+    wAgg.conversations++;
+    wAgg.estimatedCostUsd += convCostUsd;
+    addTotals(wAgg, convTotals);
+
     conversations.push({
       id,
       title: meta.title || id.slice(0, 8),
@@ -1293,13 +1461,21 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
       lastActiveMs: Math.max(meta.lastActiveMs || 0, entry.lastActiveMs || 0),
       isSubagent: meta.isSubagent,
       agentName: meta.agentName,
+      estimatedCostUsd: Math.round(convCostUsd * 100) / 100,
       ...convTotals,
-      models: Array.from(convModels.values()).sort((a, b) => b.total - a.total),
+      models: Array.from(convModels.values()).map(m => ({ ...m, estimatedCostUsd: Math.round(m.estimatedCostUsd * 100) / 100 })).sort((a, b) => b.total - a.total),
     });
   }
 
+  summary.estimatedCostUsd = Math.round(summary.estimatedCostUsd * 100) / 100;
   conversations.sort((a, b) => (b.lastActiveMs - a.lastActiveMs) || (b.total - a.total));
-  const models = Array.from(modelMap.values()).sort((a, b) => b.total - a.total);
+  const models = Array.from(modelMap.values())
+    .map(m => ({ ...m, estimatedCostUsd: Math.round(m.estimatedCostUsd * 100) / 100 }))
+    .sort((a, b) => b.total - a.total);
+  const workspaces = Array.from(workspaceMap.values())
+    .map(w => ({ ...w, estimatedCostUsd: Math.round(w.estimatedCostUsd * 100) / 100 }))
+    .sort((a, b) => b.total - a.total);
+  const cacheAlerts = analyzeCacheAlerts(conversations);
 
   // Build calendar-year activity grid (Jan 1 to Dec 31 of current year, Sunday-Saturday weeks).
   const yearStart = new Date(today.getFullYear(), 0, 1);
@@ -1340,6 +1516,8 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
     activity,
     trend,
     models,
+    workspaces,
+    cacheAlerts,
     conversations: conversations.slice(0, 200),
     meta: { scannedCount, cachedCount, durationMs: Date.now() - startMs },
   };
@@ -1351,13 +1529,13 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
 
 const TOOLS = [
   {
-    name: 'open_sessions_usage',
+    name: 'open_regravity',
     title: 'Regravity',
-    description: 'Open the interactive Regravity workspace to browse, search, bookmark, and hand off local Antigravity conversations, and inspect token usage and per-turn cache hit rates.',
+    description: 'Open the interactive Regravity panel (sessions, token usage, network check, and features).',
     inputSchema: {
       type: 'object',
       properties: {
-        tab: { type: 'string', enum: ['sessions', 'usage', 'features'], description: 'Initial view tab (defaults to sessions).' },
+        tab: { type: 'string', enum: ['sessions', 'usage', 'network', 'features'], description: 'Initial view tab (defaults to sessions).' },
         range: { type: 'string', enum: ['today', '7d', '30d', 'month', 'all'], description: 'Initial usage range (defaults to 30d).' },
         query: { type: 'string', description: 'Optional initial search query.' },
       },
@@ -1398,13 +1576,37 @@ const TOOLS = [
     },
   },
   {
+    name: 'search_bookmarks',
+    title: 'Search saved bookmarks & notes',
+    description: 'Search the user\'s saved Regravity bookmarks, notes, and highlighted excerpts across local Antigravity conversations.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Optional keyword to match in bookmark notes, excerpts, session titles, or workspaces.' },
+        limit: { type: 'integer', description: 'Maximum results (default 20, max 50).' },
+      },
+    },
+  },
+  {
     name: 'get_usage_summary',
     title: 'Summarize local token usage',
-    description: 'Summarize Antigravity token totals, cache hit rate, and model breakdown for a time range.',
+    description: 'Summarize Antigravity token totals, cache hit rate, estimated API equivalent cost, and model/workspace breakdown for a time range.',
     inputSchema: {
       type: 'object',
       properties: {
         range: { type: 'string', enum: ['today', '7d', '30d', 'month', 'all'], description: 'Time range (default 30d).' },
+      },
+    },
+  },
+  {
+    name: 'run_network_check',
+    title: 'Run AI network connectivity check',
+    description: 'Check connectivity, region availability, and latency for Google/Antigravity, OpenAI, Anthropic, GitHub, and optional web services. Returns a secret-redacted diagnostic report.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        mode: { type: 'string', enum: ['minimal', 'full'], description: 'minimal (AI & core only) or full (adds YouTube/Netflix/Google Search). Default minimal.' },
+        customProxy: { type: 'string', description: 'Optional HTTP proxy URL (e.g. http://127.0.0.1:7890).' },
       },
     },
   },
@@ -1472,7 +1674,53 @@ const TOOLS = [
   {
     name: 'app_set_settings',
     description: 'App-only: update Regravity plugin settings.',
-    inputSchema: { type: 'object', properties: { memoryAidEnabled: { type: 'boolean' } } },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        memoryAidEnabled: { type: 'boolean' },
+        notifyOnComplete: { type: 'boolean' },
+        notifyMinSeconds: { type: 'integer' },
+        notifySound: { type: 'boolean' },
+        guardDangerousCommands: { type: 'boolean' },
+        guardSensitiveFiles: { type: 'boolean' },
+      },
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_network_env',
+    description: 'App-only: detect local system/env proxy configuration.',
+    inputSchema: { type: 'object', properties: { customProxy: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_run_network_check',
+    description: 'App-only: run network connectivity diagnostics.',
+    inputSchema: { type: 'object', properties: { mode: { type: 'string' }, customProxy: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_retest_network_service',
+    description: 'App-only: retest a single network probe.',
+    inputSchema: { type: 'object', required: ['probeId'], properties: { probeId: { type: 'string' }, customProxy: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_run_speed_stage',
+    description: 'App-only: run a single stage (latency, download, upload) of the on-demand speed test.',
+    inputSchema: { type: 'object', required: ['stage'], properties: { stage: { type: 'string', enum: ['latency', 'download', 'upload'] }, customProxy: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_diagnostics',
+    description: 'App-only: inspect local environment and plugin storage.',
+    inputSchema: { type: 'object', properties: {} },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_clear_usage_cache',
+    description: 'App-only: clear incremental usage cache in PLUGIN_DATA.',
+    inputSchema: { type: 'object', properties: {} },
     _meta: { ui: { visibility: ['app'] } },
   },
 ];
@@ -1483,13 +1731,13 @@ function toolResult(text, structured) {
   return res;
 }
 
-function handleToolCall(name, args = {}) {
+async function handleToolCall(name, args = {}) {
   switch (name) {
-    case 'open_sessions_usage': {
-      const tab = ['sessions', 'usage', 'features'].includes(args.tab) ? args.tab : 'sessions';
+    case 'open_regravity': {
+      const tab = ['sessions', 'usage', 'network', 'features'].includes(args.tab) ? args.tab : 'sessions';
       const range = ['today', '7d', '30d', 'month', 'all'].includes(args.range) ? args.range : '30d';
       const query = String(args.query || '');
-      const initialSessions = listSessions({ query, limit: 80 });
+      const initialSessions = listSessions({ query, limit: 300 });
       const settings = getSettingsPayload();
       return toolResult(
         `Opened Regravity (${initialSessions.totalCount} local sessions available).`,
@@ -1504,6 +1752,18 @@ function handleToolCall(name, args = {}) {
       );
       return toolResult(lines.length ? lines.join('\n') : 'No matching sessions found.', res);
     }
+    case 'search_bookmarks': {
+      const q = String(args.query || '').trim().toLowerCase();
+      const limit = Math.max(1, Math.min(50, Number(args.limit) || 20));
+      const matched = loadBookmarks()
+        .filter(b => !q || `${b.note}\n${b.excerpt}\n${b.sessionTitle}\n${b.workspace}`.toLowerCase().includes(q))
+        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
+        .slice(0, limit);
+      const lines = matched.map(b =>
+        `- **${redactSecrets(b.sessionTitle || b.sessionId.slice(0, 8))}** (\`${b.sessionId}\`${b.workspace ? ` · ${b.workspace}` : ''})${b.note ? `\n  - Note: ${redactSecrets(b.note)}` : ''}${b.excerpt && b.stepIndex >= 0 ? `\n  - Excerpt: ${truncateText(redactSecrets(b.excerpt).replace(/\s+/g, ' '), 180)}` : ''}`,
+      );
+      return toolResult(lines.length ? lines.join('\n') : 'No matching bookmarks found.', { bookmarks: matched });
+    }
     case 'get_session_handoff': {
       const md = renderSessionHandoff(args.sessionId);
       return toolResult(md, { sessionId: args.sessionId, markdown: md });
@@ -1513,9 +1773,13 @@ function handleToolCall(name, args = {}) {
       const s = dash.summary;
       const totalIn = s.input + s.cacheRead + s.cacheWrite;
       const hitPct = totalIn > 0 ? `${Math.round((s.cacheRead / totalIn) * 100)}%` : 'N/A';
-      const topModels = dash.models.slice(0, 5).map(m => `${m.model}: ${m.total.toLocaleString()} tokens (${m.turns} turns)`).join('\n');
-      const text = `Usage (${dash.range}): ${s.total.toLocaleString()} total tokens across ${s.conversations} conversations (${s.turns} turns), cache hit rate ${hitPct}.\n${topModels}`;
-      return toolResult(text, { range: dash.range, summary: s, models: dash.models.slice(0, 10) });
+      const topModels = dash.models.slice(0, 5).map(m => `${m.model}: ${m.total.toLocaleString()} tokens (${m.turns} turns, ~$${m.estimatedCostUsd.toFixed(2)})`).join('\n');
+      const text = `Usage (${dash.range}): ${s.total.toLocaleString()} total tokens (~$${s.estimatedCostUsd.toFixed(2)} est. API equiv.) across ${s.conversations} conversations (${s.turns} turns), cache hit rate ${hitPct}.\n${topModels}`;
+      return toolResult(text, { range: dash.range, summary: s, models: dash.models.slice(0, 10), workspaces: dash.workspaces.slice(0, 10), cacheAlerts: dash.cacheAlerts });
+    }
+    case 'run_network_check': {
+      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '' });
+      return toolResult(report.redactedReport, report);
     }
     case 'app_list_sessions': {
       const res = listSessions(args);
@@ -1562,7 +1826,31 @@ function handleToolCall(name, args = {}) {
     }
     case 'app_set_settings': {
       const settings = saveSettings(args);
-      return toolResult(`Memory Aid ${settings.memoryAidEnabled ? 'enabled' : 'disabled'}`, settings);
+      return toolResult('Settings saved', settings);
+    }
+    case 'app_get_network_env': {
+      const res = getNetworkEnvSummary(args.customProxy || '');
+      return toolResult(`Proxy: ${res.proxyMode}`, res);
+    }
+    case 'app_run_network_check': {
+      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '' });
+      return toolResult(`Network check: ${report.verdict}`, report);
+    }
+    case 'app_retest_network_service': {
+      const probe = await runSingleProbe(args.probeId, args.customProxy || '');
+      return toolResult(`${probe.name}: ${probe.status}`, { probe });
+    }
+    case 'app_run_speed_stage': {
+      const res = await runSpeedStage({ stage: args.stage, customProxy: args.customProxy || '' });
+      return toolResult(`Speed ${res.stage}`, res);
+    }
+    case 'app_get_diagnostics': {
+      const diag = getDiagnosticsPayload();
+      return toolResult('Diagnostics ready', diag);
+    }
+    case 'app_clear_usage_cache': {
+      const diag = clearUsageCache();
+      return toolResult('Usage cache cleared', diag);
     }
     default:
       throw new Error(`Unknown tool: ${name}`);
@@ -1577,7 +1865,7 @@ function send(msg) {
   process.stdout.write(JSON.stringify(msg) + '\n');
 }
 
-function handleMessage(msg) {
+async function handleMessage(msg) {
   if (!msg || typeof msg !== 'object') return;
   const { id, method, params } = msg;
   const hasId = id !== undefined && id !== null;
@@ -1651,7 +1939,7 @@ function handleMessage(msg) {
     if (method === 'tools/call') {
       if (!hasId) return;
       try {
-        const result = handleToolCall(params?.name, params?.arguments || {});
+        const result = await handleToolCall(params?.name, params?.arguments || {});
         send({ jsonrpc: '2.0', id, result });
       } catch (err) {
         send({
@@ -1676,9 +1964,14 @@ const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity 
 rl.on('line', line => {
   const trimmed = line.trim();
   if (!trimmed) return;
+  let parsed;
   try {
-    handleMessage(JSON.parse(trimmed));
+    parsed = JSON.parse(trimmed);
   } catch (err) {
     process.stderr.write(`[regravity] JSON parse error: ${err.message}\n`);
+    return;
   }
+  Promise.resolve(handleMessage(parsed)).catch(err => {
+    process.stderr.write(`[regravity] Message handler error: ${err?.message || err}\n`);
+  });
 });

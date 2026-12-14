@@ -1,10 +1,36 @@
 {
   "regravity-compact-rehydrate": {
+    "enabled": true,
     "PreInvocation": [
       {
         "type": "command",
         "command": "node ./scripts/rehydrate.cjs",
         "timeout": 10
+      }
+    ]
+  },
+  "regravity-safety-guard": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file|replace_file_content|multi_replace_file_content|write_to_file|read_file|view_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/safety_guard.cjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "regravity-task-notify": {
+    "enabled": false,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./scripts/task_notify.cjs",
+        "timeout": 5
       }
     ]
   }

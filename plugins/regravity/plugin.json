@@ -2,7 +2,7 @@
   "name": "regravity",
   "displayName": "Regravity",
   "version": "1.0.0",
-  "description": "Post-compact memory aid, local session search & handoff, and token usage analytics inside Antigravity.",
+  "description": "Post-compact memory aid, local sessions & bookmark memory, token usage analytics, network check, and safety guardrails inside Antigravity.",
   "author": {
     "name": "Regravity",
     "url": "https://github.com/wadewu-ml/regravity"
