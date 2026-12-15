@@ -127,10 +127,13 @@ test('catalogue entries resolve adaptive vendor iconDetails for subscription and
   const customQwen = {id: '33333333-3333-3333-3333-333333333333', model: 'qwen3-coder-plus', authType: 'custom', reasoningEfforts: []};
   const customArkEndpoint = {id: '44444444-4444-4444-4444-444444444444', model: 'ep-20260101-abc123', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', authType: 'custom', reasoningEfforts: []};
   const customNamedKimi = {id: '55555555-5555-5555-5555-555555555555', model: 'prod-deployment', serviceName: '月之暗面代理', baseUrl: 'https://proxy.example.com/v1', authType: 'custom', reasoningEfforts: []};
+  const customHunyuanHy4 = {id: '77777777-7777-7777-7777-777777777777', model: 'hy-4-flash', displayName: 'Hy4 Flash (High)', serviceName: 'TokenRhythm', authType: 'custom', reasoningEfforts: []};
+  const customHunyuanName = {id: '88888888-8888-8888-8888-888888888888', model: 'custom-slot-1', displayName: 'Hy4 Flash (High)', authType: 'custom', reasoningEfforts: []};
+  const customHydrogen = {id: '99999999-9999-9999-9999-999999999999', model: 'hydrogen-internal', authType: 'custom', reasoningEfforts: []};
   const customUnknown = {id: '66666666-6666-6666-6666-666666666666', model: 'my-internal-model', serviceName: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', authType: 'custom', reasoningEfforts: []};
   const merged = injectCatalogue(
     {models: {}, agentModelSorts: [{groups: [{modelIds: []}]}]},
-    [sub, customDeepSeek, customQwen, customArkEndpoint, customNamedKimi, customUnknown],
+    [sub, customDeepSeek, customQwen, customArkEndpoint, customNamedKimi, customHunyuanHy4, customHunyuanName, customHydrogen, customUnknown],
     new SlotTable(),
   );
   assert.deepEqual(merged.catalogue.models['regravity-chatgpt-111111111111-high'].iconDetails, MODEL_ICONS.openai);
@@ -138,5 +141,8 @@ test('catalogue entries resolve adaptive vendor iconDetails for subscription and
   assert.deepEqual(merged.catalogue.models['regravity-custom-333333333333'].iconDetails, MODEL_ICONS.qwen);
   assert.deepEqual(merged.catalogue.models['regravity-custom-444444444444'].iconDetails, MODEL_ICONS.doubao);
   assert.deepEqual(merged.catalogue.models['regravity-custom-555555555555'].iconDetails, MODEL_ICONS.kimi);
+  assert.deepEqual(merged.catalogue.models['regravity-custom-777777777777'].iconDetails, MODEL_ICONS.hunyuan);
+  assert.deepEqual(merged.catalogue.models['regravity-custom-888888888888'].iconDetails, MODEL_ICONS.hunyuan);
+  assert.equal(Object.hasOwn(merged.catalogue.models['regravity-custom-999999999999'], 'iconDetails'), false);
   assert.equal(Object.hasOwn(merged.catalogue.models['regravity-custom-666666666666'], 'iconDetails'), false);
 });
