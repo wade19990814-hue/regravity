@@ -714,7 +714,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Automatische Chat-Titel, /compact-Zusammenfassungen und Kurzüberblicke",
     "+ Add rule for a model…": "+ Regel für ein Modell hinzufügen…",
     "No failover or smart routing events yet": "Noch keine Fallback- oder Routing-Ereignisse",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Wird beim Speichern ohne Antigravity-Neustart wirksam. Hauptchat-Fallback und Unteraufgaben-Routing arbeiten unabhängig."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Wird beim Speichern ohne Antigravity-Neustart wirksam. Hauptchat-Fallback und Unteraufgaben-Routing arbeiten unabhängig.",
+    "Load only": "Nur laden",
+    "Restore & apply": "Wiederherstellen & anwenden",
+    "Client enhancements": "Client-Erweiterungen",
+    "Enable all": "Alle aktivieren",
+    "Disable all": "Alle deaktivieren",
+    "Accounts & external models": "Konten & externe Modelle",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Google-Kontowechsel, ChatGPT / benutzerdefinierte Modelle und Modell-Routing aktivieren.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Wird zusammen mit deinen ausstehenden Sprach- und Funktionsänderungen in einem einzigen Neustart angewendet.",
+    "Previously enabled: $1.": "Zuvor aktiviert: $1.",
+    "Not supported on this build": "In dieser Version nicht unterstützt",
+    " · Accounts & external models: ": " · Konten & externe Modelle: "
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -1430,7 +1441,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Títulos automáticos, resúmenes /compact y breves recaps",
     "+ Add rule for a model…": "+ Añadir regla para un modelo…",
     "No failover or smart routing events yet": "Aún no hay eventos de respaldo ni enrutamiento",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Se aplica al guardar sin reiniciar Antigravity. El respaldo del chat principal y el enrutamiento de subtareas funcionan de forma independiente."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Se aplica al guardar sin reiniciar Antigravity. El respaldo del chat principal y el enrutamiento de subtareas funcionan de forma independiente.",
+    "Load only": "Solo cargar",
+    "Restore & apply": "Restaurar y aplicar",
+    "Client enhancements": "Mejoras del cliente",
+    "Enable all": "Activar todo",
+    "Disable all": "Desactivar todo",
+    "Accounts & external models": "Cuentas y modelos externos",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Activa el cambio de cuentas de Google, ChatGPT / modelos personalizados y el enrutamiento de modelos.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Se aplicará junto con tus cambios pendientes de idioma y funciones en un solo reinicio.",
+    "Previously enabled: $1.": "Activado anteriormente: $1.",
+    "Not supported on this build": "No compatible con esta versión",
+    " · Accounts & external models: ": " · Cuentas y modelos externos: "
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -2146,7 +2168,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Titres automatiques, résumés /compact et brefs récapitulatifs",
     "+ Add rule for a model…": "+ Ajouter une règle pour un modèle…",
     "No failover or smart routing events yet": "Aucun événement de bascule ou de routage pour le moment",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "S’applique à l’enregistrement sans redémarrer Antigravity. La bascule du chat principal et le routage des sous-tâches sont indépendants."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "S’applique à l’enregistrement sans redémarrer Antigravity. La bascule du chat principal et le routage des sous-tâches sont indépendants.",
+    "Load only": "Charger seulement",
+    "Restore & apply": "Restaurer et appliquer",
+    "Client enhancements": "Améliorations du client",
+    "Enable all": "Tout activer",
+    "Disable all": "Tout désactiver",
+    "Accounts & external models": "Comptes et modèles externes",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Active le changement de compte Google, ChatGPT / modèles personnalisés et le routage des modèles.",
+    "Will apply together with your pending language and feature changes in a single restart.": "S’appliquera avec vos modifications de langue et de fonctionnalités en un seul redémarrage.",
+    "Previously enabled: $1.": "Précédemment activé : $1.",
+    "Not supported on this build": "Non pris en charge sur cette version",
+    " · Accounts & external models: ": " · Comptes et modèles externes : "
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -2862,7 +2895,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "自動タイトル生成、/compact 圧縮要約などの軽量呼び出し",
     "+ Add rule for a model…": "+ モデル別ルールを追加…",
     "No failover or smart routing events yet": "フォールバックや振り分けはまだ発生していません",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "保存時に Antigravity の再起動なしで即時反映。メイン会話の自動フォールバックとサブタスク振り分けは独立して動作します。"
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "保存時に Antigravity の再起動なしで即時反映。メイン会話の自動フォールバックとサブタスク振り分けは独立して動作します。",
+    "Load only": "読み込むのみ",
+    "Restore & apply": "復元して適用",
+    "Client enhancements": "クライアント拡張",
+    "Enable all": "すべて有効化",
+    "Disable all": "すべて無効化",
+    "Accounts & external models": "アカウントと外部モデル",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Google アカウント切替、ChatGPT・カスタムモデル、モデルルーティングを有効にします。",
+    "Will apply together with your pending language and feature changes in a single restart.": "保留中の言語と機能の変更とまとめて 1 回の再起動で適用されます。",
+    "Previously enabled: $1.": "前回の有効項目：$1。",
+    "Not supported on this build": "このビルドでは未対応",
+    " · Accounts & external models: ": " · アカウントと外部モデル："
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -3578,7 +3622,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "자동 대화 제목, /compact 컨텍스트 요약 등 경량 호출",
     "+ Add rule for a model…": "+ 모델별 규칙 추가…",
     "No failover or smart routing events yet": "아직 대체 또는 라우팅 기록이 없습니다",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "저장 즉시 Antigravity 재시작 없이 적용됩니다. 메인 대화 자동 대체와 하위 작업 라우팅은 서로 독립적으로 동작합니다."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "저장 즉시 Antigravity 재시작 없이 적용됩니다. 메인 대화 자동 대체와 하위 작업 라우팅은 서로 독립적으로 동작합니다.",
+    "Load only": "불러오기만",
+    "Restore & apply": "복원 및 적용",
+    "Client enhancements": "클라이언트 확장",
+    "Enable all": "모두 켜기",
+    "Disable all": "모두 끄기",
+    "Accounts & external models": "계정 및 외부 모델",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Google 계정 전환, ChatGPT / 사용자 지정 모델 및 모델 라우팅을 활성화합니다.",
+    "Will apply together with your pending language and feature changes in a single restart.": "대기 중인 언어 및 기능 변경 사항과 함께 한 번의 재시작으로 적용됩니다.",
+    "Previously enabled: $1.": "이전 활성 항목: $1.",
+    "Not supported on this build": "이 버전에서는 미지원",
+    " · Accounts & external models: ": " · 계정 및 외부 모델: "
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -4294,7 +4349,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Títulos automáticos, resumos /compact e breves recaps",
     "+ Add rule for a model…": "+ Adicionar regra para um modelo…",
     "No failover or smart routing events yet": "Ainda sem eventos de alternância ou roteamento",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Aplicado ao salvar sem reiniciar o Antigravity. A alternância do chat principal e o roteamento de subtarefas operam de forma independente."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Aplicado ao salvar sem reiniciar o Antigravity. A alternância do chat principal e o roteamento de subtarefas operam de forma independente.",
+    "Load only": "Apenas carregar",
+    "Restore & apply": "Restaurar e aplicar",
+    "Client enhancements": "Melhorias do cliente",
+    "Enable all": "Ativar tudo",
+    "Disable all": "Desativar tudo",
+    "Accounts & external models": "Contas e modelos externos",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Ativa a troca de contas Google, ChatGPT / modelos personalizados e o roteamento de modelos.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Será aplicado junto com suas alterações pendentes de idioma e recursos em uma única reinicialização.",
+    "Previously enabled: $1.": "Ativado anteriormente: $1.",
+    "Not supported on this build": "Não suportado nesta versão",
+    " · Accounts & external models: ": " · Contas e modelos externos: "
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -5010,7 +5076,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Автозаголовки чатов, сводки /compact и краткие итоги",
     "+ Add rule for a model…": "+ Добавить правило для модели…",
     "No failover or smart routing events yet": "Событий переключения или маршрутизации пока нет",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Применяется при сохранении без перезапуска Antigravity. Автопереключение основного чата и маршрутизация подзадач работают независимо."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Применяется при сохранении без перезапуска Antigravity. Автопереключение основного чата и маршрутизация подзадач работают независимо.",
+    "Load only": "Только загрузить",
+    "Restore & apply": "Восстановить и применить",
+    "Client enhancements": "Улучшения клиента",
+    "Enable all": "Включить все",
+    "Disable all": "Отключить все",
+    "Accounts & external models": "Аккаунты и внешние модели",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Включает переключение аккаунтов Google, ChatGPT / свои модели и маршрутизацию моделей.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Применится вместе с ожидающими изменениями языка и функций за один перезапуск.",
+    "Previously enabled: $1.": "Ранее было включено: $1.",
+    "Not supported on this build": "Не поддерживается в этой сборке",
+    " · Accounts & external models: ": " · Аккаунты и внешние модели: "
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -5726,7 +5803,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Otomatik sohbet başlıkları, /compact özetleri ve kısa özetler",
     "+ Add rule for a model…": "+ Bir model için kural ekle…",
     "No failover or smart routing events yet": "Henüz yedekleme veya yönlendirme olayı yok",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Antigravity’yi yeniden başlatmadan kaydedince uygulanır. Ana sohbet yedeği ve alt görev yönlendirmesi birbirinden bağımsız çalışır."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Antigravity’yi yeniden başlatmadan kaydedince uygulanır. Ana sohbet yedeği ve alt görev yönlendirmesi birbirinden bağımsız çalışır.",
+    "Load only": "Yalnızca yükle",
+    "Restore & apply": "Geri yükle ve uygula",
+    "Client enhancements": "İstemci geliştirmeleri",
+    "Enable all": "Tümünü aç",
+    "Disable all": "Tümünü kapat",
+    "Accounts & external models": "Hesaplar ve harici modeller",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Google hesap geçişi, ChatGPT / özel modeller ve model yönlendirmeyi etkinleştirir.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Bekleyen dil ve özellik değişikliklerinizle birlikte tek bir yeniden başlatmada uygulanır.",
+    "Previously enabled: $1.": "Önceden etkin: $1.",
+    "Not supported on this build": "Bu sürümde desteklenmiyor",
+    " · Accounts & external models: ": " · Hesaplar ve harici modeller: "
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -6442,7 +6530,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Tự đặt tiêu đề hội thoại, tóm tắt /compact và tóm lược nhanh",
     "+ Add rule for a model…": "+ Thêm quy tắc cho mô hình…",
     "No failover or smart routing events yet": "Chưa có sự kiện dự phòng hay phân luồng nào",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Áp dụng ngay khi lưu mà không cần khởi động lại Antigravity. Dự phòng chat chính và phân luồng tác vụ phụ hoạt động độc lập."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Áp dụng ngay khi lưu mà không cần khởi động lại Antigravity. Dự phòng chat chính và phân luồng tác vụ phụ hoạt động độc lập.",
+    "Load only": "Chỉ tải",
+    "Restore & apply": "Khôi phục & áp dụng",
+    "Client enhancements": "Tiện ích ứng dụng",
+    "Enable all": "Bật tất cả",
+    "Disable all": "Tắt tất cả",
+    "Accounts & external models": "Tài khoản & mô hình ngoài",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Bật chuyển đổi tài khoản Google, ChatGPT / mô hình tùy chỉnh và điều phối mô hình.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Sẽ áp dụng cùng các thay đổi ngôn ngữ và tính năng đang chờ chỉ trong một lần khởi động lại.",
+    "Previously enabled: $1.": "Đã bật trước đó: $1.",
+    "Not supported on this build": "Chưa hỗ trợ bản dựng này",
+    " · Accounts & external models: ": " · Tài khoản & mô hình ngoài: "
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -7158,7 +7257,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "新對話自動命名、上下文壓縮摘要等輕量呼叫",
     "+ Add rule for a model…": "+ 選擇主模型新增規則…",
     "No failover or smart routing events yet": "本次執行尚未觸發接力或分流",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "儲存即生效，無需重啟 Antigravity。主對話兜底與子任務分流彼此獨立。"
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "儲存即生效，無需重啟 Antigravity。主對話兜底與子任務分流彼此獨立。",
+    "Load only": "僅載入",
+    "Restore & apply": "一鍵恢復並套用",
+    "Client enhancements": "用戶端增強",
+    "Enable all": "全部開啟",
+    "Disable all": "全部關閉",
+    "Accounts & external models": "帳號與外部模型",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "啟用 Google 多帳號切換、ChatGPT / 自訂模型與模型排程。",
+    "Will apply together with your pending language and feature changes in a single restart.": "將與待套用的語言和功能增強一併生效，僅重啟一次 Antigravity。",
+    "Previously enabled: $1.": "上次已開啟：$1。",
+    "Not supported on this build": "暫未適配此版本",
+    " · Accounts & external models: ": " · 帳號與外部模型："
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -7874,7 +7984,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Titoli automatici, riassunti /compact e brevi riepiloghi",
     "+ Add rule for a model…": "+ Aggiungi regola per un modello…",
     "No failover or smart routing events yet": "Nessun evento di fallback o instradamento finora",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Si applica al salvataggio senza riavviare Antigravity. Fallback della chat principale e instradamento delle sottoattività operano in modo indipendente."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Si applica al salvataggio senza riavviare Antigravity. Fallback della chat principale e instradamento delle sottoattività operano in modo indipendente.",
+    "Load only": "Carica soltanto",
+    "Restore & apply": "Ripristina e applica",
+    "Client enhancements": "Miglioramenti client",
+    "Enable all": "Attiva tutto",
+    "Disable all": "Disattiva tutto",
+    "Accounts & external models": "Account e modelli esterni",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Attiva il cambio account Google, ChatGPT / modelli personalizzati e l'instradamento modelli.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Verrà applicato insieme alle modifiche di lingua e funzionalità in sospeso con un solo riavvio.",
+    "Previously enabled: $1.": "Attivato in precedenza: $1.",
+    "Not supported on this build": "Non supportato in questa build",
+    " · Accounts & external models: ": " · Account e modelli esterni: "
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -8590,7 +8711,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "عناوين المحادثات التلقائية وملخصات /compact والملخصات السريعة",
     "+ Add rule for a model…": "+ إضافة قاعدة لنموذج…",
     "No failover or smart routing events yet": "لا توجد أحداث تبديل أو توجيه بعد",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "يُطبّق فور الحفظ دون إعادة تشغيل Antigravity. يعمل التبديل التلقائي للمحادثة الرئيسية وتوجيه المهام الفرعية بشكل مستقل."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "يُطبّق فور الحفظ دون إعادة تشغيل Antigravity. يعمل التبديل التلقائي للمحادثة الرئيسية وتوجيه المهام الفرعية بشكل مستقل.",
+    "Load only": "تحميل فقط",
+    "Restore & apply": "استعادة وتطبيق",
+    "Client enhancements": "تحسينات العميل",
+    "Enable all": "تفعيل الكل",
+    "Disable all": "تعطيل الكل",
+    "Accounts & external models": "الحسابات والنماذج الخارجية",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "يفعّل تبديل حسابات Google ونماذج ChatGPT والخدمات المخصصة وتوجيه النماذج.",
+    "Will apply together with your pending language and feature changes in a single restart.": "سيُطبّق مع تغييرات اللغة والميزات المعلّقة في إعادة تشغيل واحدة فقط.",
+    "Previously enabled: $1.": "المفعّل سابقًا: $1.",
+    "Not supported on this build": "غير مدعوم في هذا الإصدار",
+    " · Accounts & external models: ": " · الحسابات والنماذج الخارجية: "
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -9306,7 +9438,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Judul obrolan otomatis, ringkasan /compact, dan rekap singkat",
     "+ Add rule for a model…": "+ Tambah aturan untuk model…",
     "No failover or smart routing events yet": "Belum ada peristiwa fallback atau perutean",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Berlaku saat disimpan tanpa memulai ulang Antigravity. Fallback obrolan utama dan perutean subtugas bekerja secara terpisah."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Berlaku saat disimpan tanpa memulai ulang Antigravity. Fallback obrolan utama dan perutean subtugas bekerja secara terpisah.",
+    "Load only": "Muat saja",
+    "Restore & apply": "Pulihkan & terapkan",
+    "Client enhancements": "Peningkatan klien",
+    "Enable all": "Aktifkan semua",
+    "Disable all": "Nonaktifkan semua",
+    "Accounts & external models": "Akun & model eksternal",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Aktifkan pergantian akun Google, ChatGPT / model kustom, dan perutean model.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Akan diterapkan bersama perubahan bahasa dan fitur yang tertunda dalam satu kali mulai ulang.",
+    "Previously enabled: $1.": "Sebelumnya aktif: $1.",
+    "Not supported on this build": "Belum didukung di versi ini",
+    " · Accounts & external models: ": " · Akun & model eksternal: "
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -10022,7 +10165,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Automatyczne tytuły rozmów, streszczenia /compact i krótkie podsumowania",
     "+ Add rule for a model…": "+ Dodaj regułę dla modelu…",
     "No failover or smart routing events yet": "Brak zdarzeń przełączania lub trasowania",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Działa od razu po zapisaniu bez restartu Antigravity. Przełączanie czatu głównego i trasowanie podzadań działają niezależnie."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Działa od razu po zapisaniu bez restartu Antigravity. Przełączanie czatu głównego i trasowanie podzadań działają niezależnie.",
+    "Load only": "Tylko wczytaj",
+    "Restore & apply": "Przywróć i zastosuj",
+    "Client enhancements": "Rozszerzenia klienta",
+    "Enable all": "Włącz wszystko",
+    "Disable all": "Wyłącz wszystko",
+    "Accounts & external models": "Konta i modele zewnętrzne",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Włącza przełączanie kont Google, ChatGPT / własne modele oraz routing modeli.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Zostanie zastosowane razem z oczekującymi zmianami języka i funkcji w jednym restarcie.",
+    "Previously enabled: $1.": "Poprzednio włączono: $1.",
+    "Not supported on this build": "Nieobsługiwane w tej wersji",
+    " · Accounts & external models: ": " · Konta i modele zewnętrzne: "
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -10738,7 +10892,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Automatické názvy konverzací, souhrny /compact a stručné přehledy",
     "+ Add rule for a model…": "+ Přidat pravidlo pro model…",
     "No failover or smart routing events yet": "Zatím žádné události záskoku ani směrování",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Projeví se po uložení bez restartu Antigravity. Záskok hlavního chatu a směrování podúkolů fungují nezávisle."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Projeví se po uložení bez restartu Antigravity. Záskok hlavního chatu a směrování podúkolů fungují nezávisle.",
+    "Load only": "Jen načíst",
+    "Restore & apply": "Obnovit a použít",
+    "Client enhancements": "Rozšíření klienta",
+    "Enable all": "Zapnout vše",
+    "Disable all": "Vypnout vše",
+    "Accounts & external models": "Účty a externí modely",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Zapne přepínání účtů Google, ChatGPT / vlastní modely a směrování modelů.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Použije se společně s nevyřízenými změnami jazyka a funkcí při jediném restartu.",
+    "Previously enabled: $1.": "Dříve zapnuto: $1.",
+    "Not supported on this build": "V této verzi nepodporováno",
+    " · Accounts & external models: ": " · Účty a externí modely: "
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -11454,7 +11619,18 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Automatikus beszélgetéscímek, /compact összefoglalók és rövid áttekintések",
     "+ Add rule for a model…": "+ Szabály hozzáadása modellhez…",
     "No failover or smart routing events yet": "Még nincs tartalékváltási vagy irányítási esemény",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Mentéskor az Antigravity újraindítása nélkül életbe lép. A fő csevegés tartaléka és az alfeladat-irányítás egymástól függetlenül működik."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Mentéskor az Antigravity újraindítása nélkül életbe lép. A fő csevegés tartaléka és az alfeladat-irányítás egymástól függetlenül működik.",
+    "Load only": "Csak betöltés",
+    "Restore & apply": "Visszaállítás és alkalmazás",
+    "Client enhancements": "Kliensbővítmények",
+    "Enable all": "Összes bekapcsolása",
+    "Disable all": "Összes kikapcsolása",
+    "Accounts & external models": "Fiókok és külső modellek",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Engedélyezi a Google-fiókváltást, a ChatGPT / egyéni modelleket és a modellirányítást.",
+    "Will apply together with your pending language and feature changes in a single restart.": "A függőben lévő nyelvi és funkcióváltozásokkal együtt, egyetlen újraindítással lép életbe.",
+    "Previously enabled: $1.": "Korábban bekapcsolva: $1.",
+    "Not supported on this build": "Ebben a verzióban nem támogatott",
+    " · Accounts & external models: ": " · Fiókok és külső modellek: "
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -12170,6 +12346,17 @@ const setupMessages = {
     "Auto conversation titles, /compact context summaries, and brief recaps": "Автоматични заглавия, резюмета /compact и кратки прегледи",
     "+ Add rule for a model…": "+ Добавяне на правило за модел…",
     "No failover or smart routing events yet": "Все още няма събития за резерв или насочване",
-    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Прилага се при запис без рестарт на Antigravity. Резервът за основния чат и насочването на подзадачи работят независимо."
+    "Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.": "Прилага се при запис без рестарт на Antigravity. Резервът за основния чат и насочването на подзадачи работят независимо.",
+    "Load only": "Само зареди",
+    "Restore & apply": "Възстанови и приложи",
+    "Client enhancements": "Подобрения на клиента",
+    "Enable all": "Включи всички",
+    "Disable all": "Изключи всички",
+    "Accounts & external models": "Акаунти и външни модели",
+    "Enable Google account switching, ChatGPT / custom models, and model routing.": "Включва смяна на Google акаунти, ChatGPT / потребителски модели и маршрутизиране на модели.",
+    "Will apply together with your pending language and feature changes in a single restart.": "Ще се приложи заедно с чакащите промени за език и функции с един рестарт.",
+    "Previously enabled: $1.": "Предишно включени: $1.",
+    "Not supported on this build": "Не се поддържа в тази версия",
+    " · Accounts & external models: ": " · Акаунти и външни модели: "
   }
 };

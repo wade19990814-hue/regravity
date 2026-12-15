@@ -30,13 +30,20 @@
     "检测到 Antigravity 已更新，上次的设置当前未生效。": "Antigravity updated. Your previous customization is not active.",
     "检测到 Antigravity 已恢复为官方原版，上次的设置当前未生效。": "Antigravity is back on the original build. Your previous customization is not active.",
     "可一键载入：$1。": "Ready to load: $1.",
+    "上次已开启：$1。": "Previously enabled: $1.",
     "供应商和模型兼容当前版本，可在「供应商和模型」页重新启用。": "Providers and models are compatible with this build and can be re-enabled in Providers and models.",
     "供应商和模型暂未适配当前版本；其他增强及会话管理、用量统计仍可正常使用。": "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.",
     "载入上次设置": "Load previous setup",
+    "仅载入": "Load only",
+    "一键恢复并应用": "Restore & apply",
     "已载入待应用": "Loaded into pending changes",
+    "全部开启": "Enable all",
+    "全部关闭": "Disable all",
+    "暂未适配此版本": "Not supported on this build",
     "会话指标": "Session metrics",
     "思考强度滑块": "Thinking effort slider",
     "悬浮状态条": "Floating status bar",
+    "账号与外部模型": "Accounts & external models",
     "应用后会重启 Antigravity": "Applying changes restarts Antigravity",
     "重新检测": "Detect again",
     "选择目录": "Choose folder",
@@ -63,6 +70,7 @@
     "关闭": "Off",
     " · 思考强度滑块": " · Thinking effort slider: ",
     " · 悬浮状态条": " · Floating status bar: ",
+    " · 账号与外部模型": " · Accounts & external models: ",
     " · 压缩防遗忘：": " · Post-compact memory aid: ",
     " · 长任务完成提醒：": " · Long-task completion reminder: ",
     " · 高危终端命令二次确认：": " · Confirm destructive shell commands: ",
@@ -220,6 +228,7 @@
   var elUpdateRecoveryTitle = document.getElementById('updateRecoveryTitle');
   var elUpdateRecoveryDetail = document.getElementById('updateRecoveryDetail');
   var elBtnLoadPreviousSetup = document.getElementById('btnLoadPreviousSetup');
+  var elBtnApplyPreviousSetup = document.getElementById('btnApplyPreviousSetup');
   var elProgressBox = document.getElementById('progressBox');
   var elProgressStage = document.getElementById('progressStage');
   var elProgressDetail = document.getElementById('progressDetail');
@@ -232,9 +241,12 @@
   var elSessionMetrics = document.getElementById('sessionMetrics');
   var elEffortSlider = document.getElementById('effortSlider');
   var elFloatingHud = document.getElementById('floatingHud');
+  var elAccountModelsFeature = document.getElementById('accountModelsFeature');
   var elEffortSliderDetail = document.getElementById('effortSliderDetail');
   var elFloatingHudDetail = document.getElementById('floatingHudDetail');
   var elSessionMetricsDetail = document.getElementById('sessionMetricsDetail');
+  var elAccountModelsFeatureDetail = document.getElementById('accountModelsFeatureDetail');
+  var elBtnToggleAllClientFeatures = document.getElementById('btnToggleAllClientFeatures');
   var elCompactRehydrate = document.getElementById('compactRehydrate');
   var elCompactRehydrateDetail = document.getElementById('compactRehydrateDetail');
   var compactRehydrateBusy = false;
@@ -460,10 +472,39 @@
     }
   }
 
+  function hasPendingNonModelChanges() {
+    if (!currentStatus) return false;
+    return Boolean(
+      (selectedLocale && currentStatus.CurrentLanguage !== selectedLocale) ||
+      Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked ||
+      Boolean(currentStatus.EffortSlider) !== elEffortSlider.checked ||
+      Boolean(currentStatus.FloatingHud) !== elFloatingHud.checked
+    );
+  }
+
+  async function applyUnifiedWithModels(enabled, force) {
+    var app = backend();
+    if (!app) return;
+    if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(enabled);
+    var code = selectedLocale || currentStatus?.CurrentLanguage || 'zh-CN';
+    var metrics = elSessionMetrics.checked;
+    var slider = elEffortSlider.checked;
+    var hud = elFloatingHud.checked;
+    appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
+      t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
+      t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
+      t(' · 账号与外部模型') + (enabled ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
+    var result = await app.ApplyCustomization(code, metrics, slider, hud, Boolean(enabled), true, Boolean(force));
+    appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
+    return result;
+  }
+
   const accountsPanel = createAccountsPanel({
     backend, status: () => currentStatus, refresh: refreshStatus,
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
     errorText, showOperationError, copyText,
+    hasPendingSetup: hasPendingNonModelChanges,
+    applyWithModels: applyUnifiedWithModels,
     onToggle(open) {
       if (!open && (activeView === 'models' || activeView === 'google' || activeView === 'routing')) applyNavState('general');
     }
@@ -575,7 +616,7 @@
     } else {
       elProgressBox.classList.add('hidden');
     }
-    [elBtnPrimaryAction, elBtnSecondaryAction, elBtnRestore, elBtnChangePath, elBtnLoadPreviousSetup, elCheckUpdate, languageSelect].forEach(function (btn) {
+    [elBtnPrimaryAction, elBtnSecondaryAction, elBtnRestore, elBtnChangePath, elBtnLoadPreviousSetup, elBtnApplyPreviousSetup, elBtnToggleAllClientFeatures, elCheckUpdate, languageSelect].forEach(function (btn) {
       if (btn) btn.disabled = operating;
     });
     Array.prototype.forEach.call(elLocaleChips.querySelectorAll('.chip'), function (chip) {
@@ -595,7 +636,7 @@
     return Boolean(prev.HasFeatures && (prev.SessionMetrics || prev.EffortSlider || prev.FloatingHud || prev.AccountModels));
   }
 
-  function getRestorablePreviousItems(prev) {
+  function getRestorablePreviousItems(prev, st) {
     if (!prev) return [];
     const items = [];
     if (prev.Language && prev.Language !== 'en' && prev.Language !== 'unknown') {
@@ -606,11 +647,27 @@
       if (prev.SessionMetrics) items.push(t('会话指标'));
       if (prev.EffortSlider) items.push(t('思考强度滑块'));
       if (prev.FloatingHud) items.push(t('悬浮状态条'));
+      if (prev.AccountModels && st?.AccountModelsSupported !== false) items.push(t('账号与外部模型'));
     }
     return items;
   }
 
-  function isPreviousSetupLoaded(prev) {
+  function loadPreviousSetup(prev) {
+    if (!prev) return;
+    if (prev.Language && prev.Language !== 'unknown') {
+      selectedLocale = prev.Language;
+    }
+    if (prev.HasFeatures) {
+      elSessionMetrics.checked = Boolean(prev.SessionMetrics);
+      elEffortSlider.checked = Boolean(prev.EffortSlider);
+      elFloatingHud.checked = Boolean(prev.FloatingHud);
+      if (elAccountModelsFeature) {
+        elAccountModelsFeature.checked = Boolean(prev.AccountModels && currentStatus?.AccountModelsSupported !== false);
+      }
+    }
+  }
+
+  function isPreviousSetupLoaded(prev, st) {
     if (!prev) return false;
     const targetLocale = prev.Language && prev.Language !== 'unknown' ? prev.Language : 'en';
     if (selectedLocale !== targetLocale) return false;
@@ -618,6 +675,10 @@
       if (Boolean(prev.SessionMetrics) !== elSessionMetrics.checked) return false;
       if (Boolean(prev.EffortSlider) !== elEffortSlider.checked) return false;
       if (Boolean(prev.FloatingHud) !== elFloatingHud.checked) return false;
+      if (elAccountModelsFeature) {
+        const expectedModels = Boolean(prev.AccountModels && st?.AccountModelsSupported !== false);
+        if (expectedModels !== elAccountModelsFeature.checked) return false;
+      }
     }
     return true;
   }
@@ -639,28 +700,32 @@
       elUpdateRecoveryTitle.textContent = t('检测到 Antigravity 已恢复为官方原版，上次的设置当前未生效。');
     }
 
-    const restorable = getRestorablePreviousItems(prev);
+    const restorable = getRestorablePreviousItems(prev, st);
     const sep = (setupLanguage === 'zh-CN' || setupLanguage === 'zh-Hant' || setupLanguage === 'ja') ? '、' : ', ';
     const details = [];
     if (restorable.length) {
-      details.push(t('可一键载入：$1。').replace('$1', restorable.join(sep)));
+      details.push(t('上次已开启：$1。').replace('$1', restorable.join(sep)));
     }
-    if (prev.HasFeatures && prev.AccountModels) {
-      details.push(st.AccountModelsSupported
-        ? t('供应商和模型兼容当前版本，可在「供应商和模型」页重新启用。')
-        : t('供应商和模型暂未适配当前版本；其他增强及会话管理、用量统计仍可正常使用。'));
+    if (prev.HasFeatures && prev.AccountModels && st.AccountModelsSupported === false) {
+      details.push(t('供应商和模型暂未适配当前版本；其他增强及会话管理、用量统计仍可正常使用。'));
     }
     elUpdateRecoveryDetail.textContent = details.join(' ');
 
     const canLoad = restorable.length > 0;
-    const loaded = canLoad && isPreviousSetupLoaded(prev);
+    const loaded = canLoad && isPreviousSetupLoaded(prev, st);
     elBtnLoadPreviousSetup.classList.toggle('hidden', !canLoad);
     elBtnLoadPreviousSetup.disabled = isOperating || loaded;
-    elBtnLoadPreviousSetup.textContent = loaded ? t('已载入待应用') : t('载入上次设置');
+    elBtnLoadPreviousSetup.textContent = loaded ? t('已载入待应用') : t('仅载入');
+    if (elBtnApplyPreviousSetup) {
+      elBtnApplyPreviousSetup.classList.toggle('hidden', !canLoad);
+      elBtnApplyPreviousSetup.disabled = isOperating;
+      elBtnApplyPreviousSetup.textContent = t('一键恢复并应用');
+    }
     return true;
   }
 
   function setStatus(st, selectInstalled) {
+    const prevInstalled = currentStatus;
     currentStatus = st;
     statusFailure = null;
     accountsPanel.statusChanged(st);
@@ -669,6 +734,9 @@
       elSessionMetrics.checked = Boolean(st.SessionMetrics);
       elEffortSlider.checked = Boolean(st.EffortSlider);
       elFloatingHud.checked = Boolean(st.FloatingHud);
+      if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(st.AccountModels);
+    } else if (elAccountModelsFeature && prevInstalled && Boolean(prevInstalled.AccountModels) !== Boolean(st.AccountModels)) {
+      elAccountModelsFeature.checked = Boolean(st.AccountModels);
     }
     if (!compactRehydrateBusy) {
       elCompactRehydrate.checked = Boolean(st.CompactRehydrate);
@@ -808,6 +876,10 @@
     const installed = pending && locales.find(loc => loc.code === currentStatus.CurrentLanguage);
     elPendingLanguage.textContent = pending ? (installed?.name || currentStatus.LocaleName || currentStatus.CurrentLanguage) + ' → ' + pending.name : '';
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
+    var modelsSupported = currentStatus ? currentStatus.AccountModelsSupported !== false : false;
+    if (elAccountModelsFeature) {
+      elAccountModelsFeature.disabled = isOperating || !currentStatus || (!currentStatus.AccountModels && !modelsSupported);
+    }
     elCompactRehydrate.disabled = isOperating || compactRehydrateBusy || !backend()?.SetCompactRehydrate;
     var hookDisabled = isOperating || hookExtrasBusy || !backend()?.SetHookExtras;
     if (elTaskNotify) elTaskNotify.disabled = hookDisabled;
@@ -820,6 +892,11 @@
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
       elEffortSliderDetail.dataset.state = elFloatingHudDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
+      if (elAccountModelsFeatureDetail) {
+        elAccountModelsFeatureDetail.textContent = '';
+        elAccountModelsFeatureDetail.dataset.state = '';
+      }
+      if (elBtnToggleAllClientFeatures) elBtnToggleAllClientFeatures.classList.add('hidden');
       elChangeSummary.textContent = '';
       elActionHint.textContent = '';
       elNavGeneralDot.classList.add('hidden');
@@ -833,11 +910,21 @@
     var metricsChanged = Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked;
     var sliderChanged = Boolean(currentStatus.EffortSlider) !== elEffortSlider.checked;
     var hudChanged = Boolean(currentStatus.FloatingHud) !== elFloatingHud.checked;
-    var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged;
+    var accountModelsChanged = elAccountModelsFeature ? (Boolean(currentStatus.AccountModels) !== elAccountModelsFeature.checked) : false;
+    var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || accountModelsChanged;
     var canReapply = !hasChanges && isCustomized(currentStatus);
 
     elNavGeneralDot.classList.toggle('hidden', !languageChanged);
-    elNavFeaturesDot.classList.toggle('hidden', !(metricsChanged || sliderChanged || hudChanged));
+    elNavFeaturesDot.classList.toggle('hidden', !(metricsChanged || sliderChanged || hudChanged || accountModelsChanged));
+
+    if (elBtnToggleAllClientFeatures) {
+      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud];
+      if (elAccountModelsFeature && (modelsSupported || currentStatus.AccountModels)) toggleable.push(elAccountModelsFeature);
+      var allEnabled = toggleable.every(function (sw) { return sw.checked; });
+      elBtnToggleAllClientFeatures.classList.remove('hidden');
+      elBtnToggleAllClientFeatures.disabled = isOperating;
+      elBtnToggleAllClientFeatures.textContent = allEnabled ? t('全部关闭') : t('全部开启');
+    }
 
     if (hasChanges) {
       elStatusPill.className = 'status-pill pending';
@@ -871,9 +958,24 @@
         changes.push(title.textContent + ' · ' + node.textContent);
       }
     });
+    if (elAccountModelsFeatureDetail && elAccountModelsFeature) {
+      if (accountModelsChanged) {
+        elAccountModelsFeatureDetail.textContent = elAccountModelsFeature.checked ? t('应用后开启') : t('应用后关闭');
+        elAccountModelsFeatureDetail.dataset.state = 'pending';
+        const title = elAccountModelsFeatureDetail.closest('.feature-setting').querySelector('.feature-title');
+        changes.push(title.textContent + ' · ' + elAccountModelsFeatureDetail.textContent);
+      } else if (!modelsSupported && !currentStatus.AccountModels) {
+        elAccountModelsFeatureDetail.textContent = t('暂未适配此版本');
+        elAccountModelsFeatureDetail.dataset.state = '';
+      } else {
+        elAccountModelsFeatureDetail.textContent = '';
+        elAccountModelsFeatureDetail.dataset.state = '';
+      }
+    }
     elChangeSummary.textContent = changes.join('  •  ');
     renderRehydrateDetail(elCompactRehydrate.checked);
     renderUpdateRecovery(currentStatus);
+    if (accountsPanel.pendingSetupChanged) accountsPanel.pendingSetupChanged();
   }
 
   // Arrow keys move focus within the responsive grid. Enter or Space selects.
@@ -968,11 +1070,12 @@
     var metrics = elSessionMetrics.checked;
     var slider = elEffortSlider.checked;
     var hud = elFloatingHud.checked;
-    if (code === 'en' && !metrics && !slider && !hud && !currentStatus.AccountModels) {
+    var accountModels = elAccountModelsFeature ? elAccountModelsFeature.checked : Boolean(currentStatus?.AccountModels);
+    if (code === 'en' && !metrics && !slider && !hud && !accountModels) {
       doRestore(false);
       return;
     }
-    runApply(app, code, metrics, slider, hud, false);
+    runApply(app, code, metrics, slider, hud, accountModels, false);
   }
 
   function showOperationError(title, err, retry, maskedDetail) {
@@ -987,21 +1090,22 @@
     showMessage(title, maskedDetail ?? msg, true);
   }
 
-  async function runApply(app, code, metrics, slider, hud, force) {
+  async function runApply(app, code, metrics, slider, hud, accountModels, force) {
     setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
     appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
       t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
-      t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
+      t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
+      t(' · 账号与外部模型') + (accountModels ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
 
     let result, failure;
     try {
-      result = await app.ApplyCustomization(code, metrics, slider, hud, true, force);
+      result = await app.ApplyCustomization(code, metrics, slider, hud, Boolean(accountModels), true, force);
       appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
     } catch (err) {
       failure = err;
     }
     await refreshStatus().finally(() => setOperatingState(false));
-    if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, hud, true));
+    if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, hud, accountModels, true));
     else if (!result?.Relaunched) showMessage(t('已应用'), t('请手动打开 Antigravity。'));
   }
 
@@ -1020,6 +1124,7 @@
       elSessionMetrics.checked = false;
       elEffortSlider.checked = false;
       elFloatingHud.checked = false;
+      if (elAccountModelsFeature) elAccountModelsFeature.checked = false;
       appendLog('restore-complete', t('[完成] 已还原为官方英文'));
     } catch (err) {
       failure = err;
@@ -1077,6 +1182,7 @@
     elSessionMetrics.checked = Boolean(currentStatus.SessionMetrics);
     elEffortSlider.checked = Boolean(currentStatus.EffortSlider);
     elFloatingHud.checked = Boolean(currentStatus.FloatingHud);
+    if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(currentStatus.AccountModels);
     renderChips();
   });
   navViews.forEach(function ([name, item], idx) {
@@ -1112,15 +1218,28 @@
     elBtnLoadPreviousSetup.addEventListener('click', function () {
       const prev = currentStatus?.PreviousSetup;
       if (!prev || isOperating) return;
-      if (prev.Language && prev.Language !== 'unknown') {
-        selectedLocale = prev.Language;
-      }
-      if (prev.HasFeatures) {
-        elSessionMetrics.checked = Boolean(prev.SessionMetrics);
-        elEffortSlider.checked = Boolean(prev.EffortSlider);
-        elFloatingHud.checked = Boolean(prev.FloatingHud);
-      }
+      loadPreviousSetup(prev);
       renderChips();
+    });
+  }
+  if (elBtnApplyPreviousSetup) {
+    elBtnApplyPreviousSetup.addEventListener('click', function () {
+      const prev = currentStatus?.PreviousSetup;
+      if (!prev || isOperating) return;
+      loadPreviousSetup(prev);
+      renderChips();
+      doApply();
+    });
+  }
+  if (elBtnToggleAllClientFeatures) {
+    elBtnToggleAllClientFeatures.addEventListener('click', function () {
+      if (!currentStatus || isOperating) return;
+      var modelsSupported = currentStatus.AccountModelsSupported !== false;
+      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud];
+      if (elAccountModelsFeature && (modelsSupported || currentStatus.AccountModels)) toggleable.push(elAccountModelsFeature);
+      var target = !toggleable.every(function (sw) { return sw.checked; });
+      toggleable.forEach(function (sw) { sw.checked = target; });
+      renderPrimaryLabel();
     });
   }
   elBtnRestore.addEventListener('click', function () {
@@ -1129,6 +1248,7 @@
   elSessionMetrics.addEventListener('change', renderPrimaryLabel);
   elEffortSlider.addEventListener('change', renderPrimaryLabel);
   elFloatingHud.addEventListener('change', renderPrimaryLabel);
+  if (elAccountModelsFeature) elAccountModelsFeature.addEventListener('change', renderPrimaryLabel);
   elCompactRehydrate.addEventListener('change', async function () {
     var app = backend();
     if (!app?.SetCompactRehydrate || compactRehydrateBusy) return;

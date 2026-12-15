@@ -545,3 +545,58 @@ func TestStatusDetectsUpdateAndFeatureReset(t *testing.T) {
 		t.Fatalf("unexpected legacy PreviousSetup: %+v", legacySt.PreviousSetup)
 	}
 }
+
+func TestUserStateMirrorSurvivesWipedResourcesState(t *testing.T) {
+	mirrorDir := t.TempDir()
+	prevMirror := userStateMirrorRoot
+	userStateMirrorRoot = func() string { return mirrorDir }
+	t.Cleanup(func() { userStateMirrorRoot = prevMirror })
+
+	p := fixtureInstall(t, syntheticAsar)
+	svc := newTestService(t)
+
+	if _, err := svc.ApplyLocale(Options{
+		AppDir:         p.AppDir,
+		Locale:         "zh-CN",
+		SessionMetrics: new(true),
+		EffortSlider:   new(true),
+		FloatingHud:    new(false),
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Simulate an Antigravity installer update replacing app.asar AND deleting resources/regravity-state.json.
+	newerPkg := []byte(`{"name":"antigravity","version":"11.0.0"}`)
+	if err := WritePatched(p.CleanBackupPath, p.AsarPath, []Patch{{Path: "package.json", Data: newerPkg}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(p.StatePath); err != nil {
+		t.Fatal(err)
+	}
+
+	afterWipe, err := svc.GetStatus(p.AppDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !afterWipe.StateIsStale {
+		t.Fatalf("expected StateIsStale=true from user mirror after resources state wipe: %+v", afterWipe)
+	}
+	if afterWipe.PreviousSetup == nil || afterWipe.PreviousSetup.Language != "zh-CN" ||
+		!afterWipe.PreviousSetup.HasFeatures || !afterWipe.PreviousSetup.SessionMetrics ||
+		!afterWipe.PreviousSetup.EffortSlider || afterWipe.PreviousSetup.FloatingHud {
+		t.Fatalf("expected user mirror to restore PreviousSetup after wipe, got %+v", afterWipe.PreviousSetup)
+	}
+
+	// Explicit restore to official English updates both markers so recovery banner does not re-trigger.
+	if _, err := svc.RestoreOfficial(Options{AppDir: p.AppDir}); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.Remove(p.StatePath)
+	afterRestore, err := svc.GetStatus(p.AppDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if afterRestore.StateIsStale {
+		t.Fatalf("expected fresh English state after explicit restore, got %+v", afterRestore)
+	}
+}

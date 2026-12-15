@@ -499,6 +499,24 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   line-height: 1.45;
 }
 
+.update-recovery-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.group-section-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gate-pending-note {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
 .service-presets {
   margin-top: 10px;
   margin-bottom: 12px;

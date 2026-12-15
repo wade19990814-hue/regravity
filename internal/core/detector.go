@@ -1,6 +1,8 @@
 package core
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -153,6 +155,7 @@ type stateFeatures struct {
 	SessionMetrics bool `json:"sessionMetrics,omitempty"`
 	EffortSlider   bool `json:"effortSlider,omitempty"`
 	FloatingHud    bool `json:"floatingHud,omitempty"`
+	MessagePins    bool `json:"messagePins,omitempty"`
 	AccountModels  bool `json:"accountModels,omitempty"`
 }
 
@@ -167,10 +170,36 @@ type statePayload struct {
 	ToolVersion string         `json:"toolVersion"`
 }
 
-// readState reads the current marker, falling back to a pre-rename one. A
-// missing or unreadable marker means "unknown", never "English".
+// userStateMirrorRoot returns the user-scoped directory where Regravity keeps a
+// backup copy of each installation's last applied setup so an Antigravity
+// installer update that wipes resources/regravity-state.json does not erase
+// post-update recovery memory. Overridable in tests.
+var userStateMirrorRoot = func() string {
+	root, err := os.UserCacheDir()
+	if err != nil || strings.TrimSpace(root) == "" {
+		return ""
+	}
+	return filepath.Join(root, "Regravity", "setup-state")
+}
+
+func userStateMirrorPath(appDir string) string {
+	dir := userStateMirrorRoot()
+	if dir == "" || strings.TrimSpace(appDir) == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(appDir))))
+	return filepath.Join(dir, hex.EncodeToString(sum[:12])+".json")
+}
+
+// readState reads the current marker, falling back to a pre-rename marker and
+// finally to the user-scoped setup-state mirror (which survives Antigravity
+// updates that wipe resources/). A missing or unreadable marker means
+// "unknown", never "English".
 func readState(p *paths) *statePayload {
 	candidates := append([]string{p.StatePath}, legacyPaths(p)...)
+	if mirror := userStateMirrorPath(p.AppDir); mirror != "" {
+		candidates = append(candidates, mirror)
+	}
 	for _, candidate := range candidates {
 		data, err := os.ReadFile(candidate)
 		if err != nil {
@@ -205,6 +234,7 @@ func writeState(p *paths, language, appVersion string, features archiveFeatures)
 			SessionMetrics: features.sessionMetrics,
 			EffortSlider:   features.effortSlider,
 			FloatingHud:    features.floatingHud,
+			MessagePins:    features.messagePins,
 			AccountModels:  features.accountModels,
 		},
 		PatchedAt:   time.Now().UTC().Format(time.RFC3339),
@@ -220,6 +250,11 @@ func writeState(p *paths, language, appVersion string, features archiveFeatures)
 		return
 	}
 	data = append(data, '\n')
+	if mirror := userStateMirrorPath(p.AppDir); mirror != "" {
+		if err := os.MkdirAll(filepath.Dir(mirror), 0o755); err == nil {
+			_ = os.WriteFile(mirror, data, 0o600)
+		}
+	}
 	if err := os.WriteFile(p.StatePath, data, 0o644); err != nil {
 		// A missing marker degrades detection but must never fail the patch.
 		return

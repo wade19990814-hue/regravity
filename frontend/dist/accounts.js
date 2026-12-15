@@ -1,6 +1,6 @@
 'use strict';
 
-function createAccountsPanel({backend, status, refresh, label, errorText, showOperationError, copyText, onToggle}) {
+function createAccountsPanel({backend, status, refresh, label, errorText, showOperationError, copyText, hasPendingSetup, applyWithModels, onToggle}) {
   const el = id => document.getElementById(id);
   const panel = el('modelsPanel');
   let installation, state, busy = false, epoch = 0;
@@ -1771,6 +1771,15 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       ? label('账号切换与第三方模型需等待 Regravity 适配此 Antigravity 版本，界面翻译与其他增强功能不受影响。',
         'Account switching and external models need a Regravity update to support this Antigravity build. Translations and other features still work.')
       : '';
+    const gatePending = el('gatePendingNote');
+    if (gatePending) {
+      const showPending = !!st && !enabled && supported && Boolean(hasPendingSetup?.());
+      hide(gatePending, !showPending);
+      gatePending.textContent = showPending
+        ? label('将与待应用的语言和功能增强一并生效，仅重启一次 Antigravity。',
+          'Will apply together with your pending language and feature changes in a single restart.')
+        : '';
+    }
     hide(el('modelCheckUpdate'), !unsupported);
     el('modelsTitle').textContent = mode === 'google'
       ? label('Google 账号','Google accounts')
@@ -1963,7 +1972,11 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     else notice();
     try {
       if (changingFeature) {
-        await backend().SetAccountModels(dir, action === 'enable', force);
+        if (action === 'enable' && hasPendingSetup?.() && typeof applyWithModels === 'function') {
+          await applyWithModels(true, force);
+        } else {
+          await backend().SetAccountModels(dir, action === 'enable', force);
+        }
         await refresh();
       }
       if (!valid()) return;
@@ -2304,6 +2317,9 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         epoch++; busy = false; draft = null; el('modelFilter').value = '';
         render(null); run('status');
       }
+    },
+    pendingSetupChanged() {
+      if (visible()) controls();
     },
     languageChanged() {
       installationDetail();

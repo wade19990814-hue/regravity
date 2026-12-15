@@ -31,6 +31,13 @@ for (const file of jsFiles) {
   for (const match of src.matchAll(/\blabel\(\s*"[^"]*"\s*,\s*"([^"]+)"/g)) usedKeys.add(match[1]);
   for (const match of src.matchAll(/\blabel\(\s*'[^']*'\s*,\s*"([^"]+)"/g)) usedKeys.add(match[1]);
   for (const match of src.matchAll(/\blabel\(\s*"[^"]*"\s*,\s*'([^']+)'/g)) usedKeys.add(match[1]);
+  if (file === 'app.js') {
+    const mapMatch = src.match(/var englishMessages = (\{[\s\S]*?\n  \});/);
+    if (mapMatch) {
+      const englishMessages = JSON.parse(mapMatch[1]);
+      for (const val of Object.values(englishMessages)) usedKeys.add(val);
+    }
+  }
 }
 
 const locSrc = fs.readFileSync(path.join(distDir, 'setup-locales.js'), 'utf8');

@@ -144,8 +144,9 @@ func (a *App) SetAppDir(path string) (*core.Status, error) {
 	return st, nil
 }
 
-// ApplyCustomization installs a language pack with the selected features.
-func (a *App) ApplyCustomization(locale string, sessionMetrics, effortSlider, floatingHud, confirmed, force bool) (*core.ApplyResult, error) {
+// ApplyCustomization installs a language pack with all selected client-patch features
+// (including optional account switching and external models) in a single restart.
+func (a *App) ApplyCustomization(locale string, sessionMetrics, effortSlider, floatingHud, messagePins, accountModels, confirmed, force bool) (*core.ApplyResult, error) {
 	if !confirmed {
 		return nil, errors.New(confirmationRequired)
 	}
@@ -158,6 +159,8 @@ func (a *App) ApplyCustomization(locale string, sessionMetrics, effortSlider, fl
 	opts.SessionMetrics = &sessionMetrics
 	opts.EffortSlider = &effortSlider
 	opts.FloatingHud = &floatingHud
+	opts.MessagePins = &messagePins
+	opts.AccountModels = &accountModels
 	return a.svc.ApplyLocale(opts)
 }
 
