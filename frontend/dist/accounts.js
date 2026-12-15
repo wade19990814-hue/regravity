@@ -1371,10 +1371,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const placeholderText = atLimit
       ? label('已达接力上限（8 个）','Maximum 8 fallback targets reached')
       : remaining.length
-        ? label('选择要添加的备选模型…','Add a fallback model…')
+        ? label('+ 添加备选模型…','+ Add fallback…')
         : targets.length
           ? label('所有可用模型均已加入','All available models added')
-          : label('暂无可选模型，请先添加外部模型或重新应用设置','No models available yet. Add external models or reapply settings first.');
+          : label('暂无可选模型','No models available');
     const placeholder = new Option(placeholderText, '', true, true);
     placeholder.disabled = true;
     const addNodes = [placeholder];
@@ -1446,6 +1446,15 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       return row;
     });
     rulesListEl.replaceChildren(...ruleNodes);
+    const rulesCountEl = el('routingRulesCount');
+    if (rulesCountEl) {
+      rulesCountEl.textContent = r.fallbackRules.length > 0 ? String(r.fallbackRules.length) : '';
+      hide(rulesCountEl, r.fallbackRules.length === 0);
+    }
+    const rulesDisclosure = el('routingRulesBlock');
+    if (rulesDisclosure && r.fallbackRules.length > 0 && !rulesDisclosure.open) {
+      rulesDisclosure.open = true;
+    }
 
     const ruleAddSelect = el('routingRuleAddSelect');
     const usedMatches = new Set(r.fallbackRules.map(rule => rule.match));
@@ -1455,7 +1464,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const rulePhText = rulesAtLimit
       ? label('已达规则上限（16 条）','Maximum 16 per-model rules reached')
       : availableMatches.length
-        ? label('为主模型添加专属接力规则…','Add a rule for a primary model…')
+        ? label('+ 选择主模型添加规则…','+ Add rule for a model…')
         : targets.length
           ? label('所有模型均已配置规则','All models already have rules')
           : label('暂无可选模型','No models available');
@@ -1518,10 +1527,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         selectEl.value = '';
         return;
       }
+      const effortText = lv => lv === 'none'
+        ? effortOptionLabel(lv)
+        : label('思考', 'Thinking') + (document.documentElement.lang?.startsWith('zh') ? '：' : ': ') + effortOptionLabel(lv);
       const nodes = [new Option(label('思考：默认', 'Effort: Default'), '')];
-      for (const lv of levels) nodes.push(new Option(effortOptionLabel(lv), lv));
+      for (const lv of levels) nodes.push(new Option(effortText(lv), lv));
       if (selectedEffort && !levels.includes(selectedEffort)) {
-        nodes.push(new Option(effortOptionLabel(selectedEffort), selectedEffort));
+        nodes.push(new Option(effortText(selectedEffort), selectedEffort));
       }
       selectEl.replaceChildren(...nodes);
       selectEl.value = selectedEffort || '';
@@ -1676,7 +1688,13 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       return li;
     });
     recentList.replaceChildren(...recentNodes);
-    hide(el('routingRecentEmpty'), recentNodes.length > 0 || cdNodes.length > 0);
+    const hasActivity = recentNodes.length > 0 || cdNodes.length > 0;
+    hide(el('routingRecentEmpty'), hasActivity);
+    hide(el('routingActivityBody'), !hasActivity);
+    el('routingActivityGroup')?.classList.toggle('is-compact', !hasActivity);
+    if (!hasActivity && fbCount === 0 && srCount === 0 && cdSkipCount === 0) {
+      el('routingActivitySummary').textContent = label('本次运行尚未触发接力或分流','No failover or smart routing events yet');
+    }
   }
 
   function editService(service) {
@@ -1760,7 +1778,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         ? label('模型调度','Model routing')
         : label('供应商和模型','Providers and models');
     el('modelsSubtitle').textContent = mode === 'routing'
-      ? label('保存即生效，无需重启 Antigravity。统筹原生模型、ChatGPT 与自定义服务。','Applies on save without restarting Antigravity. Works across native, ChatGPT, and custom models.')
+      ? label('保存即生效，无需重启 Antigravity。主对话兜底与子任务分流彼此独立。','Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.')
       : label('切换账号会重启 Antigravity，本地项目与对话记录保持共用。','Switching restarts Antigravity. Local projects and conversations stay shared.');
     el('gateMessage').textContent = !st ? label('未检测到 Antigravity 安装位置','Antigravity installation not found')
       : !enabled ? (supported

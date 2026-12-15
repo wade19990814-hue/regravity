@@ -503,6 +503,9 @@ async function executeWithFallback({
       return { target: candidate, fallbackUsed: true, skippedPrimaryByCooldown, result };
     } catch (err) {
       if (streamed || signal?.aborted || isAbortError(err)) throw err;
+      if (candidate && typeof candidate === 'object' && candidate.requireRetryableToContinue && !isRetryableError(err, signal)) {
+        throw err;
+      }
       if (cooldowns && candidateId && isRetryableError(err, signal)) {
         cooldowns.markFailure(candidateId, {
           key: targetKeyOf(candidate),

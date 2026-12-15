@@ -19,7 +19,7 @@ const {
   formatTargetLabel,
   formatFallbackReason,
 } = require('./fallback.cjs');
-const { resolveSmartRouteDetail, diagnoseSmartRouteSkip } = require('./smart-routing.cjs');
+const { classifySubtask, resolveSmartRouteDetail, diagnoseSmartRouteSkip } = require('./smart-routing.cjs');
 
 const NATIVE_STREAM_PASSTHROUGH = Symbol('native-stream-passthrough');
 
@@ -196,6 +196,7 @@ async function startBridge({
         const envelope = JSON.parse(body);
         const model = envelope.model ?? envelope.request?.model;
         const routing = getRouting ? normalizeRoutingConfig(getRouting()) : null;
+        const subtask = classifySubtask(envelope);
         const smartMatch = routing ? resolveSmartRouteDetail(envelope, routing) : null;
         if (routing && !smartMatch) {
           const smartSkip = diagnoseSmartRouteSkip(envelope, routing);
@@ -327,10 +328,13 @@ async function startBridge({
         let isSmartRouted = false;
         let origTarget = null;
         let origKey = '';
+        let origAccountId;
+        let origEffort;
+        let origLabel = '';
 
         // Resolve the request's original target up front so smart-routed subtasks
-        // can automatically fall back to the default/original model if the routed
-        // target hits quota limits, errors, or becomes unavailable before output.
+        // can automatically fall back to the default/original model first if the
+        // routed target hits quota limits, errors, or becomes unavailable before output.
         if (externalModel(model)) {
           const rows = connections();
           const variant = resolveVariant(model, rows);
@@ -341,6 +345,9 @@ async function startBridge({
               const baseLabel = origConn.displayName || origConn.model;
               const acctId = origConn.authType === 'custom' ? undefined : eligibleChatGPTAccounts()[0]?.id;
               origKey = baseKey;
+              origAccountId = acctId;
+              origEffort = variant.effort;
+              origLabel = baseLabel;
               origTarget = (acctId || variant.effort)
                 ? { key: baseKey, ...(acctId ? { accountId: acctId } : {}), ...(variant.effort ? { effort: variant.effort } : {}), label: baseLabel }
                 : baseKey;
@@ -348,6 +355,7 @@ async function startBridge({
           }
         } else {
           origKey = /^[a-z0-9_.-]{1,100}$/i.test(model || '') ? 'native:' + model : 'native:default';
+          origLabel = formatTargetLabel(origKey);
           origTarget = origKey;
         }
 
@@ -407,16 +415,48 @@ async function startBridge({
           primaryLabel = formatTargetLabel(primaryKey);
         }
 
-        const candidates = routing ? buildFallbackCandidates({
-          routing,
-          primaryKey,
-          primaryAccountId,
-          primaryEffort,
-          primaryLabel,
-        }) : [];
-        if (isSmartRouted && origTarget && origKey && origKey !== primaryKey) {
-          const alreadyListed = candidates.some(c => (typeof c === 'string' ? c : c?.key) === origKey);
-          if (!alreadyListed) candidates.push(origTarget);
+        // Decouple main-chat auto-fallback from subtask smart routing (Plan B):
+        // - Background auxiliary calls (titles/summaries) NEVER enter the main fallback chain;
+        //   if smart-routed, they fall back only to their original lightweight model.
+        // - Smart-routed research subagents fall back to the original main model FIRST;
+        //   only if that original model itself hits a retryable error (429/5xx) and main
+        //   auto-fallback is enabled do they continue along the original model's fallback chain.
+        // - Main chat (and unrouted research running on the main model) uses normal fallback.
+        const candidates = [];
+        if (subtask === 'auxiliary') {
+          if (isSmartRouted && origTarget && origKey && origKey !== primaryKey) {
+            candidates.push(origTarget);
+          }
+        } else if (isSmartRouted) {
+          const origFallbackCandidate = origTarget && origKey && origKey !== primaryKey
+            ? (typeof origTarget === 'object'
+              ? { ...origTarget, requireRetryableToContinue: true }
+              : { key: origTarget, label: origLabel || formatTargetLabel(origTarget, labelLookup), requireRetryableToContinue: true })
+            : null;
+          if (origFallbackCandidate) candidates.push(origFallbackCandidate);
+          if (routing && origKey) {
+            const origChain = buildFallbackCandidates({
+              routing,
+              primaryKey: origKey,
+              primaryAccountId: origAccountId,
+              primaryEffort: origEffort,
+              primaryLabel: origLabel,
+            });
+            for (const item of origChain) {
+              const itemKey = typeof item === 'string' ? item : item?.key;
+              if (!itemKey) continue;
+              if (itemKey === primaryKey && (!item?.accountId || item.accountId === primaryAccountId)) continue;
+              candidates.push(item);
+            }
+          }
+        } else if (routing) {
+          candidates.push(...buildFallbackCandidates({
+            routing,
+            primaryKey,
+            primaryAccountId,
+            primaryEffort,
+            primaryLabel,
+          }));
         }
 
         if (candidates.length > 0) {

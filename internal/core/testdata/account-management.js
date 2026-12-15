@@ -575,11 +575,13 @@ verify(async () => {
 
   state.nativeModels = [{id: 'gemini-4-argon', label: 'Gemini 4 Argon'}];
   await click('modelRefresh');
-  check('routing page shows both cards expanded in paused state by default, hides native hint, and includes chat-disabled custom models',
+  check('routing page shows both cards expanded in paused state by default, collapses empty per-model rules and activity card, hides native hint, and includes chat-disabled custom models',
     hidden('routingNativeHint') && !el('routingFallbackEnabled').checked &&
     !hidden('routingFallbackControls') && el('routingFallbackControls').classList.contains('is-paused') &&
     !el('routingSmartEnabled').checked &&
     !hidden('routingSmartControls') && el('routingSmartControls').classList.contains('is-paused') &&
+    !el('routingRulesBlock').open && hidden('routingRulesCount') &&
+    el('routingActivityGroup').classList.contains('is-compact') && hidden('routingActivityBody') &&
     hidden('routingFallbackWarn') && hidden('routingSmartWarn') && hidden('routingFooter') &&
     !el('routingFallbackSelect').textContent.includes('Gemini 3 Flash') &&
     el('routingFallbackSelect').textContent.includes('Claude Sonnet 4.6'), true);
@@ -624,7 +626,8 @@ verify(async () => {
   el('routingRuleAddSelect').value = 'native:gemini-4-argon';
   el('routingRuleAddSelect').dispatchEvent(new Event('change'));
   const ruleRow = el('routingRulesList').querySelector('.routing-rule-row[data-match="native:gemini-4-argon"]');
-  check('selecting a primary model creates a per-model fallback rule row', Boolean(ruleRow), true);
+  check('selecting a primary model creates a per-model fallback rule row, opens disclosure, and shows rule count',
+    Boolean(ruleRow) && el('routingRulesBlock').open && !hidden('routingRulesCount') && el('routingRulesCount').textContent === '1', true);
   const rulePick = ruleRow.querySelector('.routing-rule-add-select');
   rulePick.value = 'custom:claude-1';
   rulePick.dispatchEvent(new Event('change'));
@@ -647,7 +650,8 @@ verify(async () => {
     ],
   };
   await click('modelRefresh');
-  check('routing activity displays counts, cooldown pill, and recent events',
+  check('routing activity expands from compact mode and displays counts, cooldown pill, and recent events',
+    !el('routingActivityGroup').classList.contains('is-compact') && !hidden('routingActivityBody') &&
     el('routingActivitySummary').textContent.includes('2') &&
     el('routingActivitySummary').textContent.includes('5') &&
     !hidden('routingCooldowns') && !hidden('routingClearCooldowns') &&

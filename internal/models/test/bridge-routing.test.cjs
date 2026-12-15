@@ -1146,3 +1146,157 @@ test('smart-routed subtask forwards configured effort and falls back to original
   assert.equal(customRequests.length, customBefore);
   assert.ok(routingEvents.some(e => e.type === 'cooldown-skip' && e.toKey === 'native:gemini-4-neon-medium'));
 });
+
+test('Plan B decoupling: research falls back to original model before main fallback chain, while auxiliary never touches main fallback chain', async t => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-plan-b-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+  const encryption = {
+    encryptString: s => Buffer.from(s, 'utf8'),
+    decryptString: b => b.toString('utf8'),
+  };
+
+  let nativeStatus = 200;
+  let smartStatus = 402;
+  const callLog = [];
+
+  const send = async (url, init) => {
+    if (url.startsWith(OFFICIAL + '/')) {
+      const body = JSON.parse(init.body);
+      callLog.push('native:' + body.model);
+      if (nativeStatus !== 200) {
+        return new Response(JSON.stringify({ error: { code: nativeStatus, message: `Native HTTP ${nativeStatus}` } }), {
+          status: nativeStatus,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      const sse = `data: ${JSON.stringify({ response: { candidates: [{ content: { role: 'model', parts: [{ text: 'from-native:' + body.model }] }, finishReason: 'STOP' }] } })}\r\n\r\n`;
+      return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    if (url === 'https://smart.example/v1/chat/completions') {
+      callLog.push('smart');
+      if (smartStatus !== 200) {
+        return new Response(JSON.stringify({ error: { message: 'quota exhausted' } }), {
+          status: smartStatus,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      const sse = [
+        { choices: [{ index: 0, delta: { role: 'assistant', content: 'from-smart' } }] },
+        { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+      ].map(e => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
+      return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    if (url === 'https://backup.example/v1/chat/completions') {
+      callLog.push('backup');
+      const sse = [
+        { choices: [{ index: 0, delta: { role: 'assistant', content: 'from-backup' } }] },
+        { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+      ].map(e => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
+      return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    throw new Error('Unexpected URL: ' + url);
+  };
+
+  const services = customServices(tmpDir, encryption, send);
+  services.configure({ name: 'SmartSvc', baseUrl: 'https://smart.example/v1', protocol: 'chat', key: 'sk-smart' });
+  services.configure({ name: 'BackupSvc', baseUrl: 'https://backup.example/v1', protocol: 'chat', key: 'sk-backup' });
+  const [svcSmart, svcBackup] = services.list();
+  services.addModel(svcSmart.id, 'cheap-model', 128000);
+  services.addModel(svcBackup.id, 'expensive-backup', 128000);
+  const smartRow = services.resolve([services.list()[0].models[0].id])[0];
+  const backupRow = services.resolve([services.list()[1].models[0].id])[0];
+
+  let routing = {
+    fallbackEnabled: true,
+    fallbackChain: [`custom:${backupRow.id}`],
+    smartRoutingEnabled: true,
+    researchRoute: `custom:${smartRow.id}`,
+    auxiliaryRoute: `custom:${smartRow.id}`,
+  };
+
+  const bridge = await startBridge({
+    official: OFFICIAL,
+    authorize: async () => true,
+    connections: () => [smartRow, backupRow],
+    slots: new SlotTable(),
+    send,
+    getRouting: () => routing,
+    record: () => {},
+    generate: (row, request, effort, signal, onChunk) => services.generate(row, request, signal, onChunk, effort),
+  });
+  t.after(() => bridge.close());
+
+  const researchBody = JSON.stringify({
+    model: 'gemini-4-neon-medium',
+    request: {
+      tools: [{ functionDeclarations: [{ name: 'read_file' }, { name: 'send_message' }] }],
+      contents: [{ role: 'user', parts: [{ text: 'Inspect code' }] }],
+    },
+  });
+  const auxiliaryBody = JSON.stringify({
+    model: 'gemini-3.5-flash-lite',
+    requestType: 'title_generation',
+    request: {
+      contents: [{ role: 'user', parts: [{ text: 'Summarize title' }] }],
+    },
+  });
+
+  // 1. Smart-routed research fails (402) -> MUST fall back to original native model FIRST, NOT backupRow.
+  callLog.length = 0;
+  nativeStatus = 200;
+  smartStatus = 402;
+  const r1 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: researchBody,
+  });
+  assert.equal(r1.status, 200);
+  assert.match(await r1.text(), /from-native:gemini-4-neon-medium/);
+  assert.deepEqual(callLog, ['smart', 'native:gemini-4-neon-medium']);
+
+  // 2. Smart-routed research fails (402) AND original native model ALSO hits 429 -> THEN uses original model's fallback chain (backupRow).
+  callLog.length = 0;
+  nativeStatus = 429;
+  const r2 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: researchBody,
+  });
+  assert.equal(r2.status, 200);
+  assert.match(await r2.text(), /from-backup/);
+  assert.deepEqual(callLog, ['smart', 'native:gemini-4-neon-medium', 'backup']);
+
+  // 3. Smart-routed research fails (402) AND original native returns non-retryable 400 -> stops, does NOT spill into backupRow.
+  callLog.length = 0;
+  nativeStatus = 400;
+  const r3 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: researchBody,
+  });
+  assert.equal(r3.status, 400);
+  assert.deepEqual(callLog, ['smart', 'native:gemini-4-neon-medium']);
+
+  // 4. Smart-routed auxiliary fails (402) AND original native fails (429) -> NEVER touches main fallback chain (backupRow).
+  callLog.length = 0;
+  nativeStatus = 429;
+  const r4 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: auxiliaryBody,
+  });
+  assert.equal(r4.status, 400);
+  assert.deepEqual(callLog, ['smart', 'native:gemini-3.5-flash-lite']);
+
+  // 5. Unrouted auxiliary (smartRouting disabled) hitting 429 -> NEVER touches main fallback chain (backupRow).
+  callLog.length = 0;
+  routing = { ...routing, smartRoutingEnabled: false };
+  nativeStatus = 429;
+  const r5 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: auxiliaryBody,
+  });
+  assert.equal(r5.status, 429);
+  assert.deepEqual(callLog, ['native:gemini-3.5-flash-lite']);
+});
