@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Скачать последнюю версию Regravity для Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Выпуски на GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Проверено с Antigravity App 2.40.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Проверено с Antigravity App 2.40.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Лицензия MIT"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@
 ## Аккаунты и модели
 
 > [!IMPORTANT]
-> Функции с патчем клиента (перевод интерфейса, элементы чата, переключение аккаунтов Google и внешние модели) требуют проверенной сборки Antigravity (сейчас **2.40.0** для Windows x64). Отложите обновление клиента, если вы используете внешние модели или смену аккаунтов, до выхода совместимой версии Regravity; инструменты без патча (Сессии, Расход, Сеть, Памятка и [Плагин Regravity](#плагин-для-antigravity)) продолжают работать после обновлений.
+> Функции с патчем клиента (перевод интерфейса, элементы чата, переключение аккаунтов Google и внешние модели) требуют проверенной сборки Antigravity (сейчас **2.40.1** для Windows x64). Отложите обновление клиента, если вы используете внешние модели или смену аккаунтов, до выхода совместимой версии Regravity; инструменты без патча (Сессии, Расход, Сеть, Памятка и [Плагин Regravity](#плагин-для-antigravity)) продолжают работать после обновлений.
 
 - **Аккаунты Google**: Войдите в Antigravity, затем нажмите **Сохранить текущий аккаунт** в разделе **Аккаунты Google**. Нажмите **Добавить аккаунт Google**, чтобы добавить другие аккаунты с общими локальными проектами и историей, проверяйте тарифы `FREE`/`PRO`/`ULTRA` и квоты и переключайтесь через **Переключить и перезапустить**.
 - **ChatGPT и пользовательские сервисы**: В разделе **Провайдеры и модели** войдите в ChatGPT, нажмите **Сканировать локально** (`扫描本机`) для поиска локальных серверов или добавьте сервисы (**Chat Completions**, **Responses** либо **Anthropic Messages**). Выберите модели, протестируйте их через **Проверить выбранные**, включайте **Fast mode** и при необходимости Orchestrator.

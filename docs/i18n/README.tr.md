@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Sürümleri"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.40.0 ile test edildi">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Antigravity App 2.40.1 ile test edildi">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT Lisansı"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@
 ## Hesaplar ve modeller
 
 > [!IMPORTANT]
-> İstemciyi yamalayan özellikler (arayüz çevirisi, sohbet denetimleri, Google hesap geçişi ve harici modeller) doğrulanmış bir Antigravity derlemesi gerektirir (şu anda Windows x64 üzerinde **2.40.0**). Harici modellere veya hesap geçişine güveniyorsanız uyumlu sürüm çıkana kadar güncellemeyi erteleyin; yamasız araçlar (Oturumlar, Kullanım, Ağ testi, Hafıza desteği ve [Regravity Eklentisi](#antigravity-eklentisi)) güncellemelerden etkilenmez.
+> İstemciyi yamalayan özellikler (arayüz çevirisi, sohbet denetimleri, Google hesap geçişi ve harici modeller) doğrulanmış bir Antigravity derlemesi gerektirir (şu anda Windows x64 üzerinde **2.40.1**). Harici modellere veya hesap geçişine güveniyorsanız uyumlu sürüm çıkana kadar güncellemeyi erteleyin; yamasız araçlar (Oturumlar, Kullanım, Ağ testi, Hafıza desteği ve [Regravity Eklentisi](#antigravity-eklentisi)) güncellemelerden etkilenmez.
 
 - **Google hesapları**: Antigravity içinde oturum açın, ardından **Google hesapları** bölümünde **Geçerli hesabı kaydet** düğmesine tıklayın. Yerel projeleri ve geçmişi paylaşan ek hesaplar eklemek için **Google hesabı ekle** düğmesini kullanın, `FREE`/`PRO`/`ULTRA` kademelerini ve kotaları inceleyin ve **Değiştir ve yeniden başlat** ile geçiş yapın.
 - **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** bölümünde ChatGPT oturumu açın, yerel sunucuları bulmak için **Yereli tara** (`扫描本机`) düğmesini kullanın veya özel hizmetler ekleyin (**Chat Completions**, **Responses** ya da **Anthropic Messages**). Modelleri seçin, **Seçilenleri test et** ile toplu doğrulayın, **Fast mode**'u ve isteğe bağlı Orchestrator yürütmesini yönetin.

@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="الإصدارات على GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity App 2.40.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity App 2.40.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="ترخيص MIT"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@
 ## الحسابات والنماذج
 
 > [!IMPORTANT]
-> تتطلّب الميزات التي تعدّل العميل (ترجمة الواجهة، عناصر المحادثة، تبديل حسابات Google والنماذج الخارجية) إصدارًا مُتحقّقًا منه من Antigravity (حاليًا **2.40.0** على Windows x64). انتظر تحديثًا متوافقًا من Regravity قبل الترقية إذا كنت تعتمد على النماذج الخارجية أو تبديل الحسابات؛ أما الأدوات غير المعدِّلة للعميل (الجلسات، الاستهلاك، الشبكة، التذكير و[إضافة Regravity](#إضافة-antigravity)) فتواصل العمل عبر التحديثات.
+> تتطلّب الميزات التي تعدّل العميل (ترجمة الواجهة، عناصر المحادثة، تبديل حسابات Google والنماذج الخارجية) إصدارًا مُتحقّقًا منه من Antigravity (حاليًا **2.40.1** على Windows x64). انتظر تحديثًا متوافقًا من Regravity قبل الترقية إذا كنت تعتمد على النماذج الخارجية أو تبديل الحسابات؛ أما الأدوات غير المعدِّلة للعميل (الجلسات، الاستهلاك، الشبكة، التذكير و[إضافة Regravity](#إضافة-antigravity)) فتواصل العمل عبر التحديثات.
 
 - **حسابات Google**: سجّل الدخول داخل Antigravity، ثم انقر على **حفظ الحساب الحالي** في قسم **حسابات Google**. استخدم **إضافة حساب Google** لإضافة حسابات أخرى تشترك في المشاريع المحلية وسجل المحادثات، والاطلاع على خطط `FREE`/`PRO`/`ULTRA` والحصص، والتبديل عبر **تبديل وإعادة التشغيل**.
 - **خدمات ChatGPT والخدمات المخصصة**: من **المزوّدون والنماذج** سجّل الدخول إلى ChatGPT، أو استخدم **فحص المحلي** (`扫描本机`) لاكتشاف الخوادم المحلية، أو أضف خدمات مخصصة (**Chat Completions** أو **Responses** أو **Anthropic Messages**). اختر النماذج، واختبرها عبر **اختبار المحدد**، وفعّل **Fast mode** وOrchestrator اختياريًا.

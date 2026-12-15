@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Kiadások a GitHubon"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.40.0 verzióval tesztelve">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Antigravity App 2.40.1 verzióval tesztelve">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-licenc"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@ Az első három vezérlő a **Módosítások alkalmazása** gombra kattintva mó
 ## Fiókok és modellek
 
 > [!IMPORTANT]
-> A klienst módosító funkciók (felületfordítás, csevegésvezérlők, Google-fiókváltás és külső modellek) ellenőrzött Antigravity-kiadást igényelnek (jelenleg **2.40.0** Windows x64 rendszeren). Ha külső modellekre vagy fiókváltásra támaszkodik, várja meg az illeszkedő Regravity-kiadást a frissítéssel; a módosításmentes eszközök (Munkamenetek, Használat, Hálózat, Memóriasegéd és a [Regravity bővítmény](#antigravity-bővítmény)) frissítés után is működnek.
+> A klienst módosító funkciók (felületfordítás, csevegésvezérlők, Google-fiókváltás és külső modellek) ellenőrzött Antigravity-kiadást igényelnek (jelenleg **2.40.1** Windows x64 rendszeren). Ha külső modellekre vagy fiókváltásra támaszkodik, várja meg az illeszkedő Regravity-kiadást a frissítéssel; a módosításmentes eszközök (Munkamenetek, Használat, Hálózat, Memóriasegéd és a [Regravity bővítmény](#antigravity-bővítmény)) frissítés után is működnek.
 
 - **Google-fiókok**: Jelentkezzen be az Antigravityben, majd a **Google-fiókok** (`Google 账号`) részben kattintson a **Jelenlegi fiók mentése** gombra. A **Google-fiók hozzáadása** gombbal további fiókokat vehet fel közös helyi projektekkel és előzményekkel, áttekintheti a `FREE`/`PRO`/`ULTRA` szinteket és kereteket, a **Váltás és újraindítás** gombbal pedig válthat közöttük.
 - **ChatGPT és egyéni szolgáltatások**: A **Szolgáltatók és modellek** (`供应商和模型`) részben jelentkezzen be a ChatGPT-be, keressen helyi szervereket a **Helyi keresés** (`扫描本机`) gombbal, vagy adjon hozzá szolgáltatásokat (**Chat Completions**, **Responses** vagy **Anthropic Messages**). Válasszon modelleket, tesztelje őket a **Kijelöltek tesztelése** gombbal, kapcsolja be a **Fast mode**-ot és igény szerint az Orchestratort.

@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Изтегляне на последната версия на Regravity за Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Издания в GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Тествано с Antigravity App 2.40.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Тествано с Antigravity App 2.40.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Лиценз MIT"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@
 ## Акаунти и модели
 
 > [!IMPORTANT]
-> Функциите, които модифицират клиента (превод, контроли в чата, смяна на Google акаунти и външни модели), изискват проверена версия на Antigravity (в момента **2.40.0** за Windows x64). Изчакайте съвместимо издание на Regravity преди обновяване, ако разчитате на външни модели или смяна на профили; инструментите без пач (Сесии, Използване, Мрежа, Памет след свиване и [Добавката Regravity](#добавка-за-antigravity)) продължават да работят след обновяване.
+> Функциите, които модифицират клиента (превод, контроли в чата, смяна на Google акаунти и външни модели), изискват проверена версия на Antigravity (в момента **2.40.1** за Windows x64). Изчакайте съвместимо издание на Regravity преди обновяване, ако разчитате на външни модели или смяна на профили; инструментите без пач (Сесии, Използване, Мрежа, Памет след свиване и [Добавката Regravity](#добавка-за-antigravity)) продължават да работят след обновяване.
 
 - **Google акаунти**: Влезте в Antigravity, след което натиснете **Запазване на текущия профил** в **Google акаунти**. Използвайте **Добавяне на акаунт в Google**, за да добавите още профили със споделени локални проекти и история на разговорите, да проверите плановете `FREE`/`PRO`/`ULTRA` и квотите и да превключвате чрез **Смяна и рестартиране**.
 - **ChatGPT и персонализирани услуги**: В **Доставчици и модели** влезте в ChatGPT, използвайте **Сканиране локално** (`扫描本机`) за откриване на локални сървъри или добавете услуги (**Chat Completions**, **Responses** или **Anthropic Messages**). Изберете модели, тествайте ги с **Тест на избраните**, включете **Fast mode** и по желание Orchestrator.

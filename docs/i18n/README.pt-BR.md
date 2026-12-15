@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Baixar a versão mais recente do Regravity para Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versões no GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Testado com Antigravity App 2.40.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Testado com Antigravity App 2.40.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licença MIT"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@ Os três primeiros controles aplicam patch no `app.asar` ao clicar em **Aplicar 
 ## Contas e modelos
 
 > [!IMPORTANT]
-> Recursos que aplicam patch no cliente (tradução, controles no chat, troca de contas Google e modelos externos) exigem uma compilação verificada do Antigravity (atualmente **2.40.0** no Windows x64). Aguarde uma versão compatível do Regravity antes de atualizar caso dependa de modelos externos ou troca de contas; ferramentas sem patch (Sessões, Uso, Rede, Auxílio de memória e o [Plugin Regravity](#plugin-do-antigravity)) continuam funcionando após atualizações.
+> Recursos que aplicam patch no cliente (tradução, controles no chat, troca de contas Google e modelos externos) exigem uma compilação verificada do Antigravity (atualmente **2.40.1** no Windows x64). Aguarde uma versão compatível do Regravity antes de atualizar caso dependa de modelos externos ou troca de contas; ferramentas sem patch (Sessões, Uso, Rede, Auxílio de memória e o [Plugin Regravity](#plugin-do-antigravity)) continuam funcionando após atualizações.
 
 - **Contas Google**: Entre no Antigravity e clique em **Salvar conta atual** em **Contas Google**. Use **Adicionar conta do Google** para adicionar mais contas compartilhando projetos e histórico locais, conferir planos `FREE`/`PRO`/`ULTRA` e cotas, e alternar com **Trocar e reiniciar**.
 - **ChatGPT e serviços personalizados**: Em **Provedores e modelos**, entre no ChatGPT, use **Escanear local** (`扫描本机`) para detectar servidores locais ou adicione serviços personalizados (**Chat Completions**, **Responses** ou **Anthropic Messages**). Escolha os modelos, teste em lote com **Testar selecionados**, alterne o **Fast mode** (modo rápido) nos modelos ChatGPT compatíveis e habilite opcionalmente a execução no Orchestrator.

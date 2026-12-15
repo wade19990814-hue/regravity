@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Télécharger la dernière version de Regravity pour Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versions sur GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Testé avec Antigravity App 2.40.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Testé avec Antigravity App 2.40.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licence MIT"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@ Les trois premières options modifient `app.asar` lorsque vous cliquez sur **App
 ## Comptes et modèles
 
 > [!IMPORTANT]
-> Les fonctions qui patchent le client (traduction, contrôles intégrés au chat, changement de compte Google et modèles externes) nécessitent une version vérifiée d’Antigravity (actuellement **2.40.0** sous Windows x64). Différez la mise à jour si vous dépendez des modèles externes ou du changement de compte ; les outils sans patch (Sessions, Utilisation, Réseau, Aide-mémoire et le [Plugin Regravity](#plugin-antigravity)) continuent de fonctionner après les mises à jour du client.
+> Les fonctions qui patchent le client (traduction, contrôles intégrés au chat, changement de compte Google et modèles externes) nécessitent une version vérifiée d’Antigravity (actuellement **2.40.1** sous Windows x64). Différez la mise à jour si vous dépendez des modèles externes ou du changement de compte ; les outils sans patch (Sessions, Utilisation, Réseau, Aide-mémoire et le [Plugin Regravity](#plugin-antigravity)) continuent de fonctionner après les mises à jour du client.
 
 - **Comptes Google** : Connectez-vous dans Antigravity, puis cliquez sur **Enregistrer le compte actuel** dans **Comptes Google** (`Google 账号`). Utilisez **Ajouter un compte Google** pour ajouter d’autres comptes partageant les projets et l’historique locaux, consulter les niveaux `FREE`/`PRO`/`ULTRA` et leurs quotas, puis basculer via **Changer et redémarrer**.
 - **ChatGPT et services personnalisés** : Dans **Fournisseurs et modèles** (`供应商和模型`), connectez-vous à ChatGPT, cliquez sur **Scanner en local** (`扫描本机`) pour détecter les passerelles locales ou ajoutez des services personnalisés (**Chat Completions**, **Responses** ou **Anthropic Messages**). Sélectionnez vos modèles, testez-les en lot avec **Tester la sélection**, activez le **mode rapide** sur les modèles ChatGPT compatibles et autorisez éventuellement l’exécution Orchestrator.

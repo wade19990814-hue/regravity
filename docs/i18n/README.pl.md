@@ -4,7 +4,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Pobierz najnowszą wersję Regravity dla Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Wydania na GitHubie"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.0_tested-26344D?style=for-the-badge" alt="Przetestowano z Antigravity App 2.40.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Przetestowano z Antigravity App 2.40.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licencja MIT"></a>
   </p>
   <p>
@@ -68,7 +68,7 @@ Pierwsze trzy opcje modyfikują `app.asar` po kliknięciu **Zastosuj zmiany**. *
 ## Konta i modele
 
 > [!IMPORTANT]
-> Funkcje modyfikujące klienta (tłumaczenie, dodatki w czacie, przełączanie kont Google i zewnętrzne modele) wymagają zweryfikowanej wersji Antigravity (obecnie **2.40.0** dla Windows x64). Wstrzymaj aktualizację, jeśli korzystasz z modeli zewnętrznych lub zmiany kont, do wydania zgodnej wersji Regravity; narzędzia bez łatania (Sesje, Zużycie, Test sieci, Wsparcie pamięci oraz [Wtyczka Regravity](#wtyczka-antigravity)) działają bez zmian po aktualizacjach.
+> Funkcje modyfikujące klienta (tłumaczenie, dodatki w czacie, przełączanie kont Google i zewnętrzne modele) wymagają zweryfikowanej wersji Antigravity (obecnie **2.40.1** dla Windows x64). Wstrzymaj aktualizację, jeśli korzystasz z modeli zewnętrznych lub zmiany kont, do wydania zgodnej wersji Regravity; narzędzia bez łatania (Sesje, Zużycie, Test sieci, Wsparcie pamięci oraz [Wtyczka Regravity](#wtyczka-antigravity)) działają bez zmian po aktualizacjach.
 
 - **Konta Google**: Zaloguj się w Antigravity, a następnie w sekcji **Konta Google** (`Google 账号`) kliknij **Zapisz bieżące konto**. Użyj **Dodaj konto Google**, aby dodawać kolejne konta ze wspólnymi lokalnymi projektami i historią, sprawdzać poziomy `FREE`/`PRO`/`ULTRA` oraz limity i przełączać je przyciskiem **Przełącz i uruchom ponownie**.
 - **ChatGPT i własne usługi**: W sekcji **Dostawcy i modele** (`供应商和模型`) zaloguj się do ChatGPT, użyj **Skanuj lokalnie** (`扫描本机`) do wykrycia lokalnych serwerów lub dodaj usługi (**Chat Completions**, **Responses** albo **Anthropic Messages**). Wybierz modele, przetestuj je przez **Testuj wybrane**, włącz **Fast mode** i opcjonalnie Orchestratora.
