@@ -73,7 +73,7 @@ První tři prvky upravují `app.asar` po kliknutí na **Použít změny**. **Po
 
 - **Účty Google**: Přihlaste se v Antigravity a v části **Účty Google** (`Google 账号`) klikněte na **Uložit aktuální účet**. Pomocí **Přidat účet Google** přidáte další účty se společnými místními projekty a historií, zkontrolujete úrovně `FREE`/`PRO`/`ULTRA` i kvóty a přepnete je tlačítkem **Přepnout a restartovat**.
 - **ChatGPT a vlastní služby**: V části **Poskytovatelé a modely** (`供应商和模型`) se přihlaste k ChatGPT, klikněte na **Prohledat místní** (`扫描本机`) pro nalezení lokálních serverů nebo přidejte služby (**Chat Completions**, **Responses** či **Anthropic Messages**). Vyberte modely, ověřte je přes **Otestovat vybrané**, zapněte **Fast mode** a volitelně Orchestrator.
-- **Směrování modelů**: V části **Směrování modelů** (`模型调度`) zapněte **automatický fallback při 429 a chybách** (rotace účtů ChatGPT, záložní řetězce podle modelu a ochranné prodlevy) nebo odděleně směrujte podagenty určené jen ke čtení.
+- **Směrování modelů**: V části **Směrování modelů** (`模型调度`) fungují nezávisle **automatický záskok hlavního chatu** (při 429/vyčerpání kvóty/5xx, s volitelnou rotací účtů ChatGPT, pravidly pro jednotlivé modely a pauzou) a **úsporné směrování podúkolů** (průzkumní subagenti jen pro čtení a titulky/souhrny na pozadí, s vlastní hloubkou uvažování a automatickým návratem k původnímu modelu).
 - **Soukromí a správa**: Každý poskytovatel má samostatný přepínač; vypnutím zůstanou uložené klíče i vybrané modely zachovány. **Skrýt údaje o účtech** (`隐私打码`) zamaskuje cesty, účty, adresy URL, IP adresy a protokoly v celé aplikaci.
 
 <p align="center">

@@ -75,7 +75,7 @@ The first three controls patch `app.asar` when you click **Apply changes**. **Po
 
 - **Google accounts**: Sign in inside Antigravity, then click **Save current account** in **Google accounts** (`Google 账号`). Use **Add Google account** to add more accounts with shared local projects and history, inspect `FREE`/`PRO`/`ULTRA` tiers and quotas, and switch via **Switch and restart**.
 - **ChatGPT & custom services**: In **Providers and models** (`供应商和模型`), sign in to ChatGPT, use **Scan local** (`扫描本机`) to detect local loopback servers, or add custom services (**Chat Completions**, **Responses**, or **Anthropic Messages**). Pick models, batch-test with **Test selected**, toggle **Fast mode** on supported ChatGPT models, and optionally enable Orchestrator execution per provider type.
-- **Model routing**: In **Model routing** (`模型调度`), enable **Auto-fallback on 429 & errors** (with optional ChatGPT account rotation, per-model fallback chains, and cooldowns) or route read-only research subagents separately.
+- **Model routing**: In **Model routing** (`模型调度`), **Main-chat auto-fallback** (429/quota/5xx failover with optional ChatGPT rotation, per-model chains, and cooldowns) and **Subtask cost-saving routing** (read-only research subagents and background titles/summaries, with per-subtask thinking effort and automatic fallback to the original model) operate independently.
 - **Privacy & cleanup**: Each provider has an independent switch; disabling keeps saved keys and selections. **Hide account details** (`隐私打码`) masks paths, accounts, URLs, IP addresses, and logs across the app.
 
 <p align="center">

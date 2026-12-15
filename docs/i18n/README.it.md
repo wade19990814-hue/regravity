@@ -73,7 +73,7 @@ I primi tre controlli applicano la patch a `app.asar` facendo clic su **Applica 
 
 - **Account Google**: Accedi in Antigravity, poi fai clic su **Salva account attuale** in **Account Google**. Usa **Aggiungi account Google** per aggiungere altri account condividendo progetti e cronologia locali, verificare i piani `FREE`/`PRO`/`ULTRA` e le quote, e cambiare account tramite **Cambia e riavvia**.
 - **ChatGPT e servizi personalizzati**: In **Fornitori e modelli**, accedi a ChatGPT, usa **Scansiona locale** (`扫描本机`) per rilevare server locali o aggiungi servizi personalizzati (**Chat Completions**, **Responses** o **Anthropic Messages**). Scegli i modelli, verificali con **Testa selezionati**, attiva **Fast mode** e abilita facoltativamente Orchestrator.
-- **Instradamento modelli**: In **Instradamento modelli** (`模型调度`), attiva il **fallback automatico su 429 ed errori** (con rotazione account ChatGPT, catene per modello e cooldown) o indirizza separatamente i sub-agenti di ricerca in sola lettura.
+- **Instradamento modelli**: In **Instradamento modelli** (`模型调度`), il **fallback automatico della chat principale** (su 429/quota/5xx, con rotazione opzionale account ChatGPT, catene per modello e pausa) e l’**instradamento economico delle sottoattività** (subagenti di ricerca in sola lettura e titoli/riassunti in background, con livello di ragionamento dedicato e ritorno automatico al modello originale) operano in modo indipendente.
 - **Privacy e pulizia**: Ogni fornitore ha un interruttore indipendente; disattivarlo conserva chiavi e selezioni salvate. **Nascondi dati account** oscura percorsi, account, URL, indirizzi IP e log in tutta l’app.
 
 <p align="center">

@@ -73,7 +73,7 @@ Os três primeiros controles aplicam patch no `app.asar` ao clicar em **Aplicar 
 
 - **Contas Google**: Entre no Antigravity e clique em **Salvar conta atual** em **Contas Google**. Use **Adicionar conta do Google** para adicionar mais contas compartilhando projetos e histórico locais, conferir planos `FREE`/`PRO`/`ULTRA` e cotas, e alternar com **Trocar e reiniciar**.
 - **ChatGPT e serviços personalizados**: Em **Provedores e modelos**, entre no ChatGPT, use **Escanear local** (`扫描本机`) para detectar servidores locais ou adicione serviços personalizados (**Chat Completions**, **Responses** ou **Anthropic Messages**). Escolha os modelos, teste em lote com **Testar selecionados**, alterne o **Fast mode** (modo rápido) nos modelos ChatGPT compatíveis e habilite opcionalmente a execução no Orchestrator.
-- **Roteamento de modelos**: Em **Roteamento de modelos** (`模型调度`), ative o **fallback automático em erros e 429** (com rotação de contas ChatGPT, cadeias por modelo e tempo de espera) ou direcione subagentes de pesquisa somente leitura separadamente.
+- **Roteamento de modelos**: Em **Roteamento de modelos** (`模型调度`), a **alternância automática do chat principal** (em 429/cota/5xx, com rotação opcional de contas ChatGPT, cadeias por modelo e pausa) e o **roteamento econômico de subtarefas** (subagentes de pesquisa somente leitura e títulos/resumos em segundo plano, com esforço de raciocínio próprio e retorno automático ao modelo original) funcionam de forma independente.
 - **Privacidade e limpeza**: Cada provedor tem um interruptor independente; desativar preserva chaves e seleções salvas. **Ocultar dados das contas** mascara caminhos, contas, URLs, endereços IP e logs em todo o aplicativo.
 
 <p align="center">

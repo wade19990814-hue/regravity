@@ -73,7 +73,7 @@ Tiga kontrol pertama menambal `app.asar` saat Anda mengklik **Terapkan perubahan
 
 - **Akun Google**: Masuk di dalam Antigravity, lalu klik **Simpan akun saat ini** pada menu **Akun Google**. Gunakan **Tambah akun Google** untuk menambahkan akun lain dengan proyek dan riwayat lokal bersama, periksa paket `FREE`/`PRO`/`ULTRA` beserta kuota, dan beralih melalui **Beralih dan mulai ulang**.
 - **ChatGPT & layanan kustom**: Di **Penyedia dan model**, masuk ke ChatGPT, klik **Pindai lokal** (`扫描本机`) untuk mendeteksi server lokal, atau tambahkan layanan kustom (**Chat Completions**, **Responses**, atau **Anthropic Messages**). Pilih model, uji massal dengan **Uji yang dipilih**, nyalakan **Fast mode**, dan aktifkan Orchestrator secara opsional.
-- **Perutean model**: Di **Perutean model** (`模型调度`), aktifkan **fallback otomatis saat 429 & galat** (rotasi akun ChatGPT, rantai fallback per model, dan jeda pemulihan) atau arahkan sub-agen riset baca-saja secara terpisah.
+- **Perutean model**: Di **Perutean model** (`模型调度`), **fallback otomatis obrolan utama** (saat 429/kuota habis/5xx, dengan rotasi akun ChatGPT opsional, rantai per model, dan jeda) serta **perutean hemat subtugas** (subagen riset baca-saja dan judul/ringkasan latar belakang, dengan tingkat penalaran tersendiri serta kembali otomatis ke model asli) bekerja secara terpisah.
 - **Privasi & pembersihan**: Setiap penyedia memiliki sakelar independen; menonaktifkannya tetap menyimpan kunci dan pilihan model. **Sembunyikan detail akun** menyamarkan jalur, akun, URL, alamat IP, dan log di seluruh aplikasi.
 
 <p align="center">

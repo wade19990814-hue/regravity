@@ -73,7 +73,7 @@ Pierwsze trzy opcje modyfikują `app.asar` po kliknięciu **Zastosuj zmiany**. *
 
 - **Konta Google**: Zaloguj się w Antigravity, a następnie w sekcji **Konta Google** (`Google 账号`) kliknij **Zapisz bieżące konto**. Użyj **Dodaj konto Google**, aby dodawać kolejne konta ze wspólnymi lokalnymi projektami i historią, sprawdzać poziomy `FREE`/`PRO`/`ULTRA` oraz limity i przełączać je przyciskiem **Przełącz i uruchom ponownie**.
 - **ChatGPT i własne usługi**: W sekcji **Dostawcy i modele** (`供应商和模型`) zaloguj się do ChatGPT, użyj **Skanuj lokalnie** (`扫描本机`) do wykrycia lokalnych serwerów lub dodaj usługi (**Chat Completions**, **Responses** albo **Anthropic Messages**). Wybierz modele, przetestuj je przez **Testuj wybrane**, włącz **Fast mode** i opcjonalnie Orchestratora.
-- **Routing modeli**: W sekcji **Routing modeli** (`模型调度`) włącz **automatyczne przełączanie awaryjne przy 429 i błędach** (rotacja kont ChatGPT, łańcuchy zapasowe dla modeli i czasy odnowienia) lub osobno kieruj podagenty badawcze tylko do odczytu.
+- **Routing modeli**: W sekcji **Routing modeli** (`模型调度`) niezależnie działają **automatyczne przełączanie czatu głównego** (przy 429/braku limitu/5xx, z opcjonalną rotacją kont ChatGPT, łańcuchami per model i przerwą) oraz **oszczędne trasowanie podzadań** (podagenci badawczy tylko do odczytu i tytuły/streszczenia w tle, z osobnym poziomem myślenia i automatycznym powrotem do modelu źródłowego).
 - **Prywatność i porządek**: Każdy dostawca ma niezależny przełącznik — wyłączenie zachowuje zapisane klucze i wybrane modele. **Ukryj dane kont** (`隐私打码`) maskuje ścieżki, konta, adresy URL, adresy IP i dzienniki w całej aplikacji.
 
 <p align="center">

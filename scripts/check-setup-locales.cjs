@@ -1,0 +1,86 @@
+'use strict';
+
+// Fast static check for setup UI localization parity and repository-wide LF line endings.
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const distDir = path.join(root, 'frontend/dist');
+
+const decodeHtml = text => text
+  .replace(/&amp;/g, '&')
+  .replace(/&quot;/g, '"')
+  .replace(/&lt;/g, '<')
+  .replace(/&gt;/g, '>')
+  .replace(/&#39;/g, "'");
+
+const html = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+const jsFiles = fs.readdirSync(distDir)
+  .filter(name => name.endsWith('.js') && name !== 'setup-locales.js' && name !== 'provider-diagnostics.js')
+  .sort();
+
+const usedKeys = new Set();
+for (const attr of ['data-en', 'data-en-title', 'data-en-placeholder', 'data-en-aria-label']) {
+  const re = new RegExp(attr + '="([^"]+)"', 'g');
+  for (const match of html.matchAll(re)) usedKeys.add(decodeHtml(match[1]));
+}
+for (const file of jsFiles) {
+  const src = fs.readFileSync(path.join(distDir, file), 'utf8');
+  for (const match of src.matchAll(/\blabel\(\s*'[^']*'\s*,\s*'([^']+)'/g)) usedKeys.add(match[1]);
+  for (const match of src.matchAll(/\blabel\(\s*"[^"]*"\s*,\s*"([^"]+)"/g)) usedKeys.add(match[1]);
+  for (const match of src.matchAll(/\blabel\(\s*'[^']*'\s*,\s*"([^"]+)"/g)) usedKeys.add(match[1]);
+  for (const match of src.matchAll(/\blabel\(\s*"[^"]*"\s*,\s*'([^']+)'/g)) usedKeys.add(match[1]);
+}
+
+const locSrc = fs.readFileSync(path.join(distDir, 'setup-locales.js'), 'utf8');
+const setupMessages = new Function(locSrc + '\nreturn setupMessages;')();
+const langs = Object.keys(setupMessages);
+if (langs.length !== 17) {
+  throw new Error(`Expected 17 non-en/zh languages in setup-locales.js, got ${langs.length}`);
+}
+
+const baselineLang = langs[0];
+const baselineMap = setupMessages[baselineLang];
+const baselineKeys = Object.keys(baselineMap);
+const errors = [];
+
+for (const lang of langs) {
+  const table = setupMessages[lang];
+  const missingUsed = [...usedKeys].filter(key => !Object.hasOwn(table, key) || !String(table[key] || '').trim());
+  if (missingUsed.length) {
+    errors.push(`${lang}: missing ${missingUsed.length} setup UI key(s): ${missingUsed.slice(0, 5).join(', ')}`);
+  }
+  const extraKeys = Object.keys(table).filter(key => !Object.hasOwn(baselineMap, key));
+  const lackingKeys = baselineKeys.filter(key => !Object.hasOwn(table, key));
+  if (extraKeys.length || lackingKeys.length) {
+    errors.push(`${lang}: key parity mismatch vs ${baselineLang} (+${extraKeys.length} / -${lackingKeys.length})`);
+  }
+}
+
+// Check LF line endings across all tracked text files.
+const textExts = new Set([
+  '.go', '.js', '.cjs', '.mjs', '.html', '.css', '.json', '.md',
+  '.ps1', '.yml', '.yaml', '.txt', '.svg', '.jsfrag', '.cssfrag', '.schema',
+]);
+const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
+  .trim()
+  .split(/\r?\n/)
+  .filter(Boolean);
+const crlfFiles = [];
+for (const rel of tracked) {
+  const ext = path.extname(rel).toLowerCase();
+  if (!textExts.has(ext) && !['VERSION', 'LICENSE', '.gitattributes', '.gitignore'].includes(rel)) continue;
+  const full = path.join(root, rel);
+  if (!fs.existsSync(full)) continue;
+  if (fs.readFileSync(full).includes(0x0d)) crlfFiles.push(rel);
+}
+if (crlfFiles.length) {
+  errors.push(`CRLF line endings found in ${crlfFiles.length} file(s): ${crlfFiles.slice(0, 10).join(', ')}`);
+}
+
+if (errors.length) {
+  throw new Error(errors.join('\n'));
+}
+
+console.log(`Checked setup-locales.js (${usedKeys.size} used keys across ${langs.length} languages) and LF endings (${tracked.length} tracked files).`);

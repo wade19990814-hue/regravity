@@ -30,7 +30,7 @@ $wailsJson = Join-Path $PSScriptRoot 'wails.json'
 $config = Get-Content -LiteralPath $wailsJson -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($config.info.productVersion -ne $version) {
     $config.info.productVersion = $version
-    $json = $config | ConvertTo-Json -Depth 10
+    $json = ($config | ConvertTo-Json -Depth 10) -replace "`r`n", "`n"
     [System.IO.File]::WriteAllText($wailsJson, $json + "`n", (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "wails.json productVersion -> $version"
 }
@@ -54,6 +54,12 @@ if ($Target -in @('all', 'gui')) {
         $wails = Get-Command (Join-Path $goBin 'wails.exe') -CommandType Application -ErrorAction Stop
     }
     $binDir = Join-Path $PSScriptRoot 'build\bin'
+    $guiPath = Join-Path $binDir 'regravity.exe'
+    $runningGui = @(Get-Process -Name regravity -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $guiPath })
+    if ($runningGui.Count -gt 0) {
+        $pids = ($runningGui | ForEach-Object Id) -join ', '
+        throw "Cannot overwrite $guiPath because it is currently running (PID: $pids). Close Regravity and rerun build.ps1."
+    }
     if (Test-Path -LiteralPath $binDir) {
         Get-ChildItem -LiteralPath $binDir -Force | Remove-Item -Recurse -Force
     }

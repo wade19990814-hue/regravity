@@ -73,7 +73,7 @@ Ba tùy chọn đầu vá `app.asar` khi nhấn **Áp dụng thay đổi**. **H�
 
 - **Tài khoản Google**: Đăng nhập trong Antigravity rồi nhấn **Lưu tài khoản hiện tại** tại mục **Tài khoản Google**. Dùng **Thêm tài khoản Google** để thêm nhiều tài khoản dùng chung dự án và lịch sử cục bộ, xem gói `FREE`/`PRO`/`ULTRA` cùng hạn mức, và chuyển đổi qua **Chuyển và khởi động lại**.
 - **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT, nhấn **Quét máy cục bộ** (`扫描本机`) để tìm cổng mô hình nội bộ hoặc thêm dịch vụ (**Chat Completions**, **Responses** hay **Anthropic Messages**). Chọn mô hình, kiểm tra bằng **Kiểm tra mục đã chọn**, bật **Fast mode** và tùy chọn Orchestrator.
-- **Điều phối mô hình**: Trong **Điều phối mô hình** (`模型调度`), bật **tự động chuyển dự phòng khi lỗi / 429** (luân chuyển tài khoản ChatGPT, chuỗi dự phòng theo mô hình và thời gian nghỉ) hoặc phân luồng tác nhân con chỉ đọc sang mô hình riêng.
+- **Điều phối mô hình**: Trong **Điều phối mô hình** (`模型调度`), **tự động dự phòng chat chính** (chuyển khi 429/hết hạn mức/5xx, tùy chọn luân chuyển tài khoản ChatGPT, chuỗi riêng theo mô hình và thời gian nghỉ) cùng **phân luồng tác vụ phụ tiết kiệm** (tác tử tìm hiểu chỉ đọc và tiêu đề/tóm tắt chạy nền, tùy chỉnh mức suy luận riêng và tự quay về mô hình gốc khi lỗi) hoạt động độc lập.
 - **Quyền riêng tư & dọn dẹp**: Mỗi nhà cung cấp có công tắc độc lập; khi tắt vẫn giữ nguyên khóa và lựa chọn đã lưu. **Ẩn thông tin tài khoản** giúp che đường dẫn, tài khoản, URL, địa chỉ IP và nhật ký trên toàn ứng dụng.
 
 <p align="center">

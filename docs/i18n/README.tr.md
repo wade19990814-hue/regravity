@@ -73,7 +73,7 @@
 
 - **Google hesapları**: Antigravity içinde oturum açın, ardından **Google hesapları** bölümünde **Geçerli hesabı kaydet** düğmesine tıklayın. Yerel projeleri ve geçmişi paylaşan ek hesaplar eklemek için **Google hesabı ekle** düğmesini kullanın, `FREE`/`PRO`/`ULTRA` kademelerini ve kotaları inceleyin ve **Değiştir ve yeniden başlat** ile geçiş yapın.
 - **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** bölümünde ChatGPT oturumu açın, yerel sunucuları bulmak için **Yereli tara** (`扫描本机`) düğmesini kullanın veya özel hizmetler ekleyin (**Chat Completions**, **Responses** ya da **Anthropic Messages**). Modelleri seçin, **Seçilenleri test et** ile toplu doğrulayın, **Fast mode**'u ve isteğe bağlı Orchestrator yürütmesini yönetin.
-- **Model yönlendirme**: **Model yönlendirme** (`模型调度`) altında **429 ve hatalarda otomatik yedek geçişi** (ChatGPT hesap dönüşümü, model bazlı yedek zincirleri ve bekleme süreleriyle) etkinleştirin veya salt okunur araştırma alt ajanlarını ayrı yönlendirin.
+- **Model yönlendirme**: **Model yönlendirme** (`模型调度`) altında **ana sohbet otomatik yedeği** (429/kota/5xx geçişi, isteğe bağlı ChatGPT hesap dönüşümü, modele özel zincirler ve bekleme süresi) ile **alt görev tasarruf yönlendirmesi** (salt okunur araştırma alt ajanları ve arka plan başlık/özetleri, görev bazlı düşünme seviyesi ve hata durumunda orijinal modele otomatik dönüş) birbirinden bağımsız çalışır.
 - **Gizlilik ve temizlik**: Her sağlayıcının bağımsız bir anahtarı vardır; kapatıldığında kayıtlı anahtarlar ve seçimler korunur. **Hesap bilgilerini gizle** uygulama genelinde yolları, hesapları, URL'leri, IP adreslerini ve günlükleri maskeler.
 
 <p align="center">

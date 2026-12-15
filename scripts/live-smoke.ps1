@@ -106,7 +106,8 @@ Manual checks in the relaunched app:
   2. Session metrics popover opens and shows quotas for the current conversation.
   3. Floating HUD: drag the card, click each icon button, open a conversation from it.
   4. Repeat the HUD drag on a display with scaling above 100% if one is available.
-  5. Provider models (if enabled) appear in the model picker and answer a short prompt.
+  5. Provider models (if enabled) appear in the model picker with vendor icons and answer a short prompt.
+  6. Model routing (if enabled): main-chat fallback and subtask routing/effort save cleanly and show live activity.
 '@
 } finally {
     if (Test-Path -LiteralPath $outDir) { Remove-Item -LiteralPath $outDir -Recurse -Force -ErrorAction SilentlyContinue }
