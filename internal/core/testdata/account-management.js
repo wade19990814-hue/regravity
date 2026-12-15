@@ -85,6 +85,21 @@ window.go = {app: {App: {
           : [];
       }
     }
+    if (action === 'routing-restart') {
+      const target = {
+        google: 'desktop',
+        executor: !!state.runningExecutor,
+        ...(typeof state.runningCustomExecutor === 'boolean' ? {customExecutor: state.runningCustomExecutor} : {}),
+        models: [...state.runningModels],
+      };
+      setTimeout(() => Object.assign(state, {
+        instanceId: 'routing-restart-' + actions.length,
+        bridgeReady: true,
+        serviceReady: true,
+        nativeModels: state.nativeModels?.length ? state.nativeModels : [{id: 'gemini-4-argon', label: 'Gemini 4 Argon'}],
+      }), 100);
+      return structuredClone({...state, target});
+    }
     if (action === 'service-model') {
       const input = JSON.parse(value), models = state.customServices[0].models;
       if (!models.length) models.push({id:'custom-id',model:input.model,automaticContext:8192},
@@ -664,13 +679,23 @@ verify(async () => {
   state.runningModels = [];
   state.bridgeReady = false;
   await click('routingSave');
-  check('saving smart routing persists routes and notes restart when bridge is not ready',
+  check('saving smart routing persists routes, shows warn restart nav badge, and surfaces bridge activation banner when bridge is not ready',
     lastRoutingSave.smartRoutingEnabled === true &&
     lastRoutingSave.researchRoute === 'native:gemini-4-argon' &&
     lastRoutingSave.auxiliaryRoute === 'custom:claude-1' &&
     hidden('routingSave') &&
+    el('routingNavBadge').textContent === '待重启' &&
+    el('routingNavBadge').dataset.state === 'warn' &&
+    !hidden('routingNativeHint') && !hidden('routingActivateBridge') &&
     el('routingFeedback').textContent.includes('重启 Antigravity'), true);
-  state.bridgeReady = true;
+  await click('routingActivateBridge');
+  await settle(650);
+  check('clicking activate bridge restarts via routing-restart, switches badge to active, and hides the pending-bridge banner',
+    actions.includes('routing-restart') &&
+    state.bridgeReady === true &&
+    hidden('routingNativeHint') &&
+    el('routingNavBadge').textContent === '已开启' &&
+    el('routingNavBadge').dataset.state === 'on', true);
   el('routingAuxiliaryRoute').value = '';
   el('routingAuxiliaryRoute').dispatchEvent(new Event('change'));
   await click('routingSave');

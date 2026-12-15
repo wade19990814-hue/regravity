@@ -19,7 +19,9 @@ const {
 const {
   classifySubtask,
   resolveSmartRoute,
+  diagnoseSmartRouteSkip,
   READ_ONLY_TOOLS,
+  RESEARCH_CORE_TOOLS,
   WRITE_OR_EXEC_TOOLS,
 } = require('../runtime/smart-routing.cjs');
 
@@ -648,4 +650,105 @@ test('normalizeRoutingConfig validates fallbackRules and CooldownTracker skips c
     },
   });
   assert.deepEqual(calls, ['native:gemini-2.5-pro']);
+});
+
+test('executeWithFallback: non-retryable candidate error (400/401) falls through to later candidates and records telemetry only on actual takeover', async () => {
+  const tried = [];
+  const fallbacks = [];
+  const tracker = createCooldownTracker({ baseMs: 60_000 });
+
+  // Case 1: primary 429 -> candidate 1 fails with HTTP 400 (e.g. cross-family signature) -> candidate 2 fails with 401 -> candidate 3 succeeds.
+  const outcome = await executeWithFallback({
+    primaryTarget: 'native:claude-sonnet-4-6',
+    candidates: ['native:gemini-2.5-pro', 'custom:expired-key', 'chatgpt:gpt-5.4'],
+    request: { contents: [{ role: 'user', parts: [{ text: 'Continue' }] }] },
+    cooldowns: tracker,
+    onChunk: async () => {},
+    onFallback: ev => fallbacks.push(ev),
+    runTarget: async (target, emit) => {
+      tried.push(target);
+      if (target === 'native:claude-sonnet-4-6') throw Object.assign(new Error('HTTP 429'), { status: 429 });
+      if (target === 'native:gemini-2.5-pro') throw Object.assign(new Error('HTTP 400: invalid signature'), { status: 400 });
+      if (target === 'custom:expired-key') throw Object.assign(new Error('HTTP 401: bad key'), { status: 401 });
+      await emit({ candidates: [{ content: { parts: [{ text: 'Rescued by GPT!' }] } }] });
+    },
+  });
+
+  assert.deepEqual(tried, ['native:claude-sonnet-4-6', 'native:gemini-2.5-pro', 'custom:expired-key', 'chatgpt:gpt-5.4']);
+  assert.equal(outcome.target, 'chatgpt:gpt-5.4');
+  // Non-retryable 400/401 candidates must NOT enter transient cooldowns, while 429 primary MUST.
+  assert.equal(tracker.isCoolingDown('native:claude-sonnet-4-6'), true);
+  assert.equal(tracker.isCoolingDown('native:gemini-2.5-pro'), false);
+  assert.equal(tracker.isCoolingDown('custom:expired-key'), false);
+  // Telemetry records ONLY the 1 candidate that actually took over, with primary's HTTP 429 reason!
+  assert.equal(fallbacks.length, 1);
+  assert.equal(fallbacks[0].from, 'native:claude-sonnet-4-6');
+  assert.equal(fallbacks[0].to, 'chatgpt:gpt-5.4');
+  assert.equal(fallbacks[0].error.status, 429);
+
+  // Case 2: when ALL fallback candidates fail, zero false-positive onFallback events are emitted.
+  fallbacks.length = 0;
+  await assert.rejects(
+    executeWithFallback({
+      primaryTarget: 'chatgpt:gpt-5.4',
+      candidates: ['custom:down-1', 'custom:down-2'],
+      request: { contents: [{ role: 'user', parts: [{ text: 'All down' }] }] },
+      onChunk: async () => {},
+      onFallback: ev => fallbacks.push(ev),
+      runTarget: async target => {
+        if (target === 'chatgpt:gpt-5.4') throw Object.assign(new Error('HTTP 429'), { status: 429 });
+        throw Object.assign(new Error('HTTP 503'), { status: 503 });
+      },
+    }),
+    err => err.status === 429 && err.fallbackErrors.length === 2
+  );
+  assert.equal(fallbacks.length, 0);
+});
+
+test('RESEARCH_CORE_TOOLS synonyms and diagnoseSmartRouteSkip near-miss redaction', () => {
+  for (const synonym of ['view_file_content', 'list_code_definitions', 'grep_files', 'find_in_files']) {
+    assert.ok(RESEARCH_CORE_TOOLS.has(synonym), `missing core synonym: ${synonym}`);
+    assert.equal(classifySubtask({
+      request: {
+        tools: [{ functionDeclarations: [{ name: synonym }, { name: 'send_message' }] }],
+        contents: [{ role: 'user', parts: [{ text: 'Search codebase' }] }],
+      },
+    }), 'research');
+  }
+
+  const cfg = {
+    smartRoutingEnabled: true,
+    researchRoute: 'native:gemini-2.5-flash',
+    auxiliaryRoute: 'native:gemini-2.5-flash',
+  };
+
+  // Normal coding turn with edit_file/run_command must NOT emit skip diagnostics.
+  assert.equal(diagnoseSmartRouteSkip({
+    request: {
+      tools: [{ functionDeclarations: [{ name: 'read_file' }, { name: 'edit_file' }, { name: 'run_command' }] }],
+      contents: [{ role: 'user', parts: [{ text: 'Edit file' }] }],
+    },
+  }, cfg), null);
+
+  // Read-only research near-miss blocked by an unlisted non-write tool reports sanitized tool name.
+  assert.deepEqual(diagnoseSmartRouteSkip({
+    request: {
+      tools: [{ functionDeclarations: [{ name: 'read_file' }, { name: 'future_readonly_symbol_probe' }] }],
+      contents: [{ role: 'user', parts: [{ text: 'Inspect symbols' }] }],
+    },
+  }, cfg), { count: 2, tag: 'tool:future_readonly_symbol_probe' });
+
+  // MCP tool names are redacted to 'tool:mcp' so server names never leak.
+  assert.deepEqual(diagnoseSmartRouteSkip({
+    request: {
+      tools: [{ functionDeclarations: [{ name: 'read_file' }, { name: 'mcp_private_corp_lookup' }] }],
+      contents: [{ role: 'user', parts: [{ text: 'Inspect' }] }],
+    },
+  }, cfg), { count: 2, tag: 'tool:mcp' });
+
+  // Tool-less short call with an unfamiliar requestType reports sanitized type tag.
+  assert.deepEqual(diagnoseSmartRouteSkip({
+    requestType: 'topic_label_v2',
+    request: { contents: [{ role: 'user', parts: [{ text: 'Hello' }] }] },
+  }, cfg), { count: 0, tag: 'type:topic_label_v2' });
 });

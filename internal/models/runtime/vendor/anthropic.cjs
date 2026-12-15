@@ -253,14 +253,34 @@ function thinkingFor(reasoningEffort) {
   return budget ? { type: 'enabled', budget_tokens: budget } : undefined;
 }
 
+function hasUnsignedActiveToolTurn(messages) {
+  if (!Array.isArray(messages) || messages.length < 2) return false;
+  let i = messages.length - 1;
+  while (i >= 1) {
+    const userMsg = messages[i];
+    if (userMsg?.role !== 'user' || !Array.isArray(userMsg.content) || !userMsg.content.some(b => b?.type === 'tool_result')) {
+      break;
+    }
+    const assistantMsg = messages[i - 1];
+    if (assistantMsg?.role !== 'assistant' || !Array.isArray(assistantMsg.content) || !isThinkingBlock(assistantMsg.content[0])) {
+      return true;
+    }
+    i -= 2;
+  }
+  return false;
+}
+
 function requestFor(connection, request, reasoningEffort) {
   validateRequest(connection, request);
   const config = request.generationConfig || {};
   const calling = request.toolConfig?.functionCallingConfig;
   const tools = anthropicToolsFor(request);
+  const messages = messagesForAnthropic(request);
   const forceAnyTool = tools.length > 0 && calling?.mode === 'ANY';
-  // Anthropic forbids forced tool_choice ("any") when extended thinking is enabled.
-  const thinking = forceAnyTool ? undefined : thinkingFor(reasoningEffort);
+  // Anthropic forbids extended thinking with forced tool_choice ("any") and rejects
+  // active tool-result continuations whose assistant tool_use turn lacks a signed thinking block
+  // (e.g., mid-turn failover from Gemini or ChatGPT).
+  const thinking = (forceAnyTool || hasUnsignedActiveToolTurn(messages)) ? undefined : thinkingFor(reasoningEffort);
 
   let maxTokens = positiveInt(config.maxOutputTokens) ?? positiveInt(connection.maxOutputTokens) ?? DEFAULT_MAX_TOKENS;
   if (thinking) {
@@ -270,7 +290,7 @@ function requestFor(connection, request, reasoningEffort) {
   const payload = {
     model: connection.model,
     max_tokens: maxTokens,
-    messages: messagesForAnthropic(request),
+    messages,
     stream: true,
   };
 

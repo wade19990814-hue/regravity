@@ -24,12 +24,14 @@ const { normalizeRoutingConfig, isRoutingActive, parseTargetKey, createCooldownT
 const installKey = createHash('sha256').update(fs.realpathSync.native(path.dirname(process.resourcesPath)).toLowerCase()).digest('hex').slice(0, 24);
 const directory = path.join(process.env.LOCALAPPDATA, 'Regravity', 'models', installKey);
 const modelsFile = path.join(directory, 'model.json');
+const nativeModelsFile = path.join(directory, 'native-models.json');
 const services = customServices(directory, safeStorage, send);
 let custom = [];
 let savedCustomIds = [];
 let disabledProviders = new Set();
 let routing = normalizeRoutingConfig();
 let hasSavedRouting = false;
+let routingBridge = false;
 const routingCooldowns = createCooldownTracker();
 const MAX_ROUTING_RECENT = 15;
 const routingActivity = {
@@ -96,6 +98,20 @@ let accounts, bridge, available = [], active = [], busy = false;
 let speedAccount, speedFile, fastModels = new Set();
 let pickerLabels = new Map();
 let nativeModels = [];
+
+function sanitizeNativeModels(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    const id = typeof item?.id === 'string' ? item.id.trim() : '';
+    const label = typeof item?.label === 'string' ? item.label.trim() : '';
+    if (!id || !label || seen.has(id) || externalModel(id) || !/^[a-zA-Z0-9._-]{1,120}$/.test(id)) continue;
+    seen.add(id);
+    out.push({ id, label });
+  }
+  return out;
+}
 
 function extractNativeModels(catalogue) {
   const models = catalogue?.models;
@@ -204,14 +220,20 @@ const ready = app.whenReady().then(async () => {
         catch { record('custom-selection-unavailable'); }
       }
       if (!Array.isArray(config) && config && typeof config === 'object' && Object.hasOwn(config, 'routing')) {
-        routing = normalizeRoutingConfig(config.routing);
-        hasSavedRouting = true;
+          routing = normalizeRoutingConfig(config.routing);
+          hasSavedRouting = true;
+        }
+        routingBridge = !Array.isArray(config) && config?.routingBridge === true;
+        active = readSelection(Array.isArray(config) ? config : config.models);
+        executor = config.executor === true;
+        customExecutor = config.customExecutor === true;
       }
-      active = readSelection(Array.isArray(config) ? config : config.models);
-      executor = config.executor === true;
-      customExecutor = config.customExecutor === true;
-    }
-  } catch { active = []; warn(providerError('selection_config')); }
+    } catch { active = []; warn(providerError('selection_config')); }
+    try {
+      if (fs.existsSync(nativeModelsFile)) {
+        nativeModels = sanitizeNativeModels(JSON.parse(fs.readFileSync(nativeModelsFile, 'utf8')));
+      }
+    } catch { /* Cached native model labels refresh automatically on next catalogue fetch. */ }
   if (subscriptionEnabled() && active.length) {
     try { if (accounts.current().getStatus().sharing) void refreshCatalogue(); }
     catch { /* The account panel reports unavailable logins independently. */ }
@@ -323,7 +345,12 @@ async function manage(action, value, signal) {
       const target = typeof value === 'string' ? value.trim() : '';
       routingCooldowns.clear(target);
       record('routing-cooldowns-cleared');
-    } else if (action === 'restart' && (active.length || isRoutingActive(routing))) {
+    } else if (action === 'routing-restart') {
+      routingBridge = true;
+      writeSelection(active, executor, savedCustomIds, disabledProviders, customExecutor, routing, hasSavedRouting);
+      record('routing-bridge-activated');
+      return restart();
+    } else if (action === 'restart' && (active.length || isRoutingActive(routing) || routingBridge)) {
       return restart();
     } else throw new Error('Unknown action');
     return view();
@@ -426,6 +453,7 @@ async function view(withGoogle = true) {
 function writeSelection(rows, enableExecutor, ids, disabled, enableCustomExecutor = customExecutor, nextRouting = routing, persistRouting = hasSavedRouting) {
   const payload = {models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]};
   if (persistRouting) payload.routing = normalizeRoutingConfig(nextRouting);
+  if (routingBridge) payload.routingBridge = true;
   atomicWrite(modelsFile, JSON.stringify(payload));
 }
 function removeService(id) {
@@ -645,7 +673,7 @@ async function endpoint(official, wsl) {
   bridgeReady = false;
   catalogueError = '';
   catalogueDiagnostic = undefined;
-  if (wsl || (!connections().length && !isRoutingActive(routing))) return official;
+  if (wsl || (!connections().length && !isRoutingActive(routing) && !routingBridge)) return official;
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
       slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, generateForTarget, resolveTarget,
@@ -655,7 +683,11 @@ async function endpoint(official, wsl) {
         catalogueError = error?.message || error;
         catalogueDiagnostic = error?.diagnostic;
         pickerLabels = subscriptionPickerLabels(catalogue);
-        nativeModels = extractNativeModels(catalogue);
+        const extracted = extractNativeModels(catalogue);
+        if (extracted.length) {
+          nativeModels = extracted;
+          try { atomicWrite(nativeModelsFile, JSON.stringify(extracted)); } catch {}
+        }
         notifySpeed();
       } }).catch(error => {bridge = undefined; throw error;});
     const result = (await bridge).endpoint;

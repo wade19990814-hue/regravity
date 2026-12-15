@@ -19,7 +19,7 @@ const {
   formatTargetLabel,
   formatFallbackReason,
 } = require('./fallback.cjs');
-const { resolveSmartRouteDetail } = require('./smart-routing.cjs');
+const { resolveSmartRouteDetail, diagnoseSmartRouteSkip } = require('./smart-routing.cjs');
 
 const NATIVE_STREAM_PASSTHROUGH = Symbol('native-stream-passthrough');
 
@@ -197,6 +197,10 @@ async function startBridge({
         const model = envelope.model ?? envelope.request?.model;
         const routing = getRouting ? normalizeRoutingConfig(getRouting()) : null;
         const smartMatch = routing ? resolveSmartRouteDetail(envelope, routing) : null;
+        if (routing && !smartMatch) {
+          const smartSkip = diagnoseSmartRouteSkip(envelope, routing);
+          if (smartSkip) record('smart-route-skip', smartSkip.count, smartSkip.tag);
+        }
         const rawSmartTarget = smartMatch?.target || '';
         const smartEntry = rawSmartTarget ? resolveTargetEntry(rawSmartTarget) : null;
 
@@ -393,7 +397,6 @@ async function startBridge({
             cooldowns,
             emitNotice: isStreaming,
             onCooldownSkip: ({ from, to, cooldown }) => {
-              if (res.headersSent) throw Object.assign(new Error('Response headers already sent'), { status: 400 });
               const fromKey = targetKey(from);
               const toKey = targetKey(to);
               record('fallback', undefined, formatTargetLabel(toKey || to, labelLookup));
@@ -407,7 +410,6 @@ async function startBridge({
               });
             },
             onFallback: ({ from, to, error }) => {
-              if (res.headersSent) throw Object.assign(new Error('Response headers already sent'), { status: 400 });
               const fromKey = targetKey(from);
               const toKey = targetKey(to);
               record('fallback', undefined, formatTargetLabel(toKey || to, labelLookup));

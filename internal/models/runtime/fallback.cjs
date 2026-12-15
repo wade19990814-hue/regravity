@@ -455,20 +455,28 @@ async function executeWithFallback({
     if (signal?.aborted) throw signal.reason || Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
     const candidateId = targetIdentityOf(candidate);
 
-    if (skippedPrimaryByCooldown && failures.length === 0) {
-      await onCooldownSkip?.({ from: primaryTarget, to: candidate, cooldown: primaryCooldown });
-    } else {
-      await onFallback?.({ from: primaryTarget, to: candidate, error: lastError });
-    }
-    if (signal?.aborted) throw signal.reason || Object.assign(new Error('The operation was aborted'), { name: 'AbortError' });
-
     const reason = skippedPrimaryByCooldown
       ? `cooldown (${primaryCooldown.reason || '429'})`
       : formatFallbackReason(primaryError);
     const label = formatTargetLabel(candidate, labelLookup);
     let noticeSent = false;
+    let takeoverRecorded = false;
+    const recordTakeover = async () => {
+      if (takeoverRecorded) return;
+      takeoverRecorded = true;
+      if (skippedPrimaryByCooldown && failures.length === 0) {
+        await onCooldownSkip?.({ from: primaryTarget, to: candidate, cooldown: primaryCooldown });
+      } else {
+        await onFallback?.({
+          from: primaryTarget,
+          to: candidate,
+          error: skippedPrimaryByCooldown ? lastError : primaryError,
+        });
+      }
+    };
     const emitFallback = async chunk => {
       streamed = true;
+      await recordTakeover();
       if (emitNotice && !noticeSent) {
         noticeSent = true;
         await onChunk(fallbackNoticeChunk(reason, label));
@@ -478,6 +486,7 @@ async function executeWithFallback({
 
     try {
       const result = await runTarget(candidate, emitFallback);
+      await recordTakeover();
       if (cooldowns && candidateId) cooldowns.markSuccess(candidateId);
       return { target: candidate, fallbackUsed: true, skippedPrimaryByCooldown, result };
     } catch (err) {
@@ -496,7 +505,6 @@ async function executeWithFallback({
         message: err?.message || String(err),
       });
       lastError = err;
-      if (!isRetryableError(err, signal)) break;
     }
   }
 

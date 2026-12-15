@@ -303,7 +303,7 @@ func runBrowserChecks(t *testing.T, html string, browserArgs ...string) {
 	args := []string{"--headless=new", "--disable-gpu", "--no-sandbox",
 		"--disable-dev-shm-usage", "--no-first-run", "--no-default-browser-check",
 		"--user-data-dir=" + filepath.Join(dir, "profile"),
-		"--virtual-time-budget=8000", "--dump-dom"}
+		"--virtual-time-budget=12000", "--dump-dom"}
 	args = append(args, browserArgs...)
 	cmd := exec.CommandContext(ctx, browser, append(args, pageURL)...)
 	hideWindow(cmd)

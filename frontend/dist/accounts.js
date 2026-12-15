@@ -1141,7 +1141,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     routingSavedMode = '';
     drawRouting();
   }
-  let routingActiveKnown = false;
+  let routingActiveKnown = false, routingBridgePendingKnown = false;
   function hasFallbackTargets(r) {
     return r.fallbackChain.length > 0 || r.rotateChatGPTAccounts || r.fallbackRules.some(rule => rule.chain.length > 0);
   }
@@ -1152,10 +1152,23 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function updateRoutingNavBadge() {
     const badge = el('routingNavBadge');
     if (!badge) return;
-    if (!status()?.AccountModels) routingActiveKnown = false;
-    else if (online()) routingActiveKnown = isRoutingEffective(appliedRouting());
-    badge.textContent = routingActiveKnown ? label('已开启','On') : '';
-    badge.dataset.state = routingActiveKnown ? 'on' : '';
+    if (!status()?.AccountModels) {
+      routingActiveKnown = false;
+      routingBridgePendingKnown = false;
+    } else if (online()) {
+      routingActiveKnown = isRoutingEffective(appliedRouting());
+      routingBridgePendingKnown = routingActiveKnown && state?.bridgeReady === false;
+    }
+    if (!routingActiveKnown) {
+      badge.textContent = '';
+      badge.dataset.state = '';
+    } else if (routingBridgePendingKnown) {
+      badge.textContent = label('待重启','Restart');
+      badge.dataset.state = 'warn';
+    } else {
+      badge.textContent = label('已开启','On');
+      badge.dataset.state = 'on';
+    }
   }
   function availableRoutingTargets() {
     const options = [];
@@ -1253,21 +1266,44 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
 
     const hasNativeField = Array.isArray(state?.nativeModels);
     const hasNativeModels = hasNativeField && state.nativeModels.length > 0;
+    const bridgeInactive = state?.bridgeReady === false;
+    const savedRoutingPendingBridge = bridgeInactive && isRoutingEffective(appliedRouting());
     const nativeHint = el('routingNativeHint');
+    const activateBtn = el('routingActivateBridge');
     if (!hasNativeField) {
       el('routingNativeHintText').textContent = label(
         '重新应用设置并重启 Antigravity 后，即可在此选择原生 Gemini 与 Claude 模型。',
         'Reapply settings and restart Antigravity to choose native Gemini and Claude models here.');
       hide(el('routingNativeReapply'), false);
       el('routingNativeReapply').disabled = busy;
+      hide(activateBtn, true);
+      hide(nativeHint, false);
+    } else if (savedRoutingPendingBridge) {
+      el('routingNativeHintText').textContent = !hasNativeModels
+        ? label(
+          '已保存调度规则。重启一次 Antigravity 即可启用本地调度桥接并加载原生 Gemini 与 Claude 模型。',
+          'Routing rules saved. Restart Antigravity once to activate the local routing bridge and load native Gemini and Claude models.')
+        : label(
+          '当前尚未启用本地调度桥接，重启一次 Antigravity 后调度规则即可生效。',
+          'The local routing bridge is not active yet. Restart Antigravity once for routing rules to take effect.');
+      hide(el('routingNativeReapply'), true);
+      hide(activateBtn, false);
+      activateBtn.disabled = busy;
       hide(nativeHint, false);
     } else if (!hasNativeModels) {
-      el('routingNativeHintText').textContent = label(
-        '保存任一调度规则或启用外部模型并重启 Antigravity 后，原生 Gemini 与 Claude 模型将自动加载。',
-        'Save a routing rule or enable an external model and restart Antigravity to load native Gemini and Claude models.');
+      el('routingNativeHintText').textContent = bridgeInactive
+        ? label(
+          '启用本地调度桥接并重启一次 Antigravity 后，即可直接选择原生 Gemini 与 Claude 模型，后续修改无需再重启。',
+          'Activate the local routing bridge and restart Antigravity once to load native Gemini and Claude models. Future changes apply without restarting.')
+        : label(
+          '在 Antigravity 中打开任意对话加载模型列表后，点击右上角「刷新状态」即可显示原生 Gemini 与 Claude 模型。',
+          'Once Antigravity loads its model list in chat, click Refresh above to see native Gemini and Claude models.');
       hide(el('routingNativeReapply'), true);
+      hide(activateBtn, !bridgeInactive);
+      activateBtn.disabled = busy;
       hide(nativeHint, false);
     } else {
+      hide(activateBtn, true);
       hide(nativeHint, true);
     }
 
@@ -1796,6 +1832,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     const chatAuth = ['add','login'].includes(action);
     const googleAction = action.startsWith('google-');
     const applying = action === 'select-models';
+    const activatingBridge = action === 'routing-restart';
     const copied = label('登录链接已复制。请粘贴到本机要使用的浏览器中完成登录。','Link copied. Paste it into your preferred browser on this computer to sign in.');
     let poll, checking = false, cancelled = false;
     busy = true;
@@ -1813,6 +1850,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     else if (action === 'google-capture') notice(label('正在保存当前 Google 账号…','Saving current Google account…'));
     else if (action === 'google-remove') notice(label('正在移除 Google 账号…','Removing Google account…'));
     else if (action === 'google-abandon') notice(label('正在取消…','Canceling…'));
+    else if (activatingBridge) notice(label('正在重启 Antigravity 以启用调度桥接…','Restarting Antigravity to activate the routing bridge…'));
     else if (action !== 'status') notice(label('正在应用设置…','Applying settings…'));
     else notice();
     try {
@@ -1865,8 +1903,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           result = await call('list');
         }
       }
-      if (applying || ['launch','enable'].includes(action)) {
-        const restarting = applying;
+      if (applying || activatingBridge || ['launch','enable'].includes(action)) {
+        const restarting = applying || activatingBridge;
         const {instanceId, target} = result;
         let confirmed = false;
         for (let i = 0; i < 20 && valid(); i++) {
@@ -1874,9 +1912,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           const newProfile = target && result.instanceId && result.instanceId !== instanceId && result.runningGoogle === target.google;
           if (applying && newProfile && result.catalogueError) throw Error(errorText(result.catalogueDiagnostic || result.catalogueError));
           confirmed = !result.offline && (!restarting || (newProfile && result.serviceReady &&
+            (!activatingBridge || result.bridgeReady !== false) &&
             result.runningExecutor === target.executor && result.runningCustomExecutor === target.customExecutor &&
             JSON.stringify(result.runningModels) === JSON.stringify(target.models)));
-          if (confirmed) break;
+          if (confirmed && (!activatingBridge || (Array.isArray(result.nativeModels) && result.nativeModels.length > 0) || i >= 8)) break;
           await wait(500);
         }
         if (valid() && restarting && !confirmed) throw Error(label('设置已保存，尚未确认新进程已载入。请重启 Antigravity 后刷新状态。',
@@ -1893,6 +1932,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         stage = 'list';
         result = await call('list');
         if (!valid()) return;
+      }
+      if (activatingBridge) {
+        routingSavedMode = '';
+        message = label('调度桥接已启用','Routing bridge active');
       }
       if (action === 'routing-save') {
         routingDraft = null;
@@ -2107,6 +2150,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   };
   el('routingClearCooldowns').onclick = () => run('routing-clear-cooldowns', '');
   el('routingNativeReapply').onclick = () => run('enable');
+  el('routingActivateBridge').onclick = () => run('routing-restart');
   el('routingSmartEnabled').onchange = () => updateRoutingDraft(r => { r.smartRoutingEnabled = el('routingSmartEnabled').checked; });
   el('routingResearchRoute').onchange = () => updateRoutingDraft(r => {
     const wasEmpty = !r.researchRoute && !r.auxiliaryRoute;
@@ -2134,6 +2178,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       installationDetail();
       if (visible() && changed) {
         routingActiveKnown = false;
+        routingBridgePendingKnown = false;
         providerChanges.clear();
         customDraft = null;
         routingDraft = null;

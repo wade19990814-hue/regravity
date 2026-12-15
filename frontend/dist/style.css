@@ -243,6 +243,11 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   color: var(--ok);
 }
 
+.nav-badge[data-state="warn"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
 .update-dot, .pending-dot {
   width: 7px;
   height: 7px;

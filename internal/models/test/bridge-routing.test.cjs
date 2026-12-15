@@ -854,3 +854,56 @@ test('non-streaming generateContent supports smart routing, per-model fallbackRu
   const cleared = await env.action('routing-clear-cooldowns', '');
   assert.equal(cleared.routingStats.cooldowns.length, 0);
 });
+
+test('desktop.cjs persists native-models.json across restarts and activates bridge via routing-restart', async t => {
+  let capturedOpts;
+  const env = setupDesktop(t, {
+    startBridge: async opts => {
+      capturedOpts = opts;
+      return { endpoint: 'http://127.0.0.1:42999/regravity', close() {} };
+    },
+  });
+  env.start();
+  // Pure native setup with no external connections and no saved routing starts on official endpoint.
+  assert.equal(await env.host.endpoint(OFFICIAL, false), OFFICIAL);
+  assert.equal((await env.action('status', '')).bridgeReady, false);
+
+  // Clicking Activate Bridge (routing-restart) sets routingBridge: true in model.json and triggers relaunch.
+  const restarted = await env.action('routing-restart', '');
+  assert.equal(restarted.target.google, 'desktop');
+  const savedModelJson = JSON.parse(fs.readFileSync(path.join(env.directory, 'model.json'), 'utf8'));
+  assert.equal(savedModelJson.routingBridge, true);
+
+  // Next instance starts local bridge immediately even before any routing rule or external model is configured!
+  const next = setupDesktop(t, {
+    startBridge: async opts => {
+      capturedOpts = opts;
+      return { endpoint: 'http://127.0.0.1:42999/regravity', close() {} };
+    },
+  });
+  fs.copyFileSync(path.join(env.directory, 'model.json'), path.join(next.directory, 'model.json'));
+  next.start();
+  assert.equal(await next.host.endpoint(OFFICIAL, false), 'http://127.0.0.1:42999/regravity');
+  assert.equal((await next.action('status', '')).bridgeReady, true);
+
+  // Catalogue populates nativeModels and persists native-models.json.
+  capturedOpts.onCatalogue([], null, {
+    models: {
+      'gemini-4-neon': { displayName: 'Gemini 4 Neon' },
+      'claude-sonnet-4-6': { displayName: 'Claude Sonnet 4.6' },
+    },
+    agentModelSorts: [{ groups: [{ modelIds: ['gemini-4-neon', 'claude-sonnet-4-6'] }] }],
+  });
+  assert.equal(fs.existsSync(path.join(next.directory, 'native-models.json')), true);
+
+  // A third cold boot loads cached nativeModels immediately before fetchAvailableModels runs.
+  const third = setupDesktop(t);
+  fs.copyFileSync(path.join(next.directory, 'native-models.json'), path.join(third.directory, 'native-models.json'));
+  third.start();
+  await third.host.endpoint(OFFICIAL, false);
+  const thirdSnap = await third.action('status', '');
+  assert.deepEqual(thirdSnap.nativeModels, [
+    { id: 'gemini-4-neon', label: 'Gemini 4 Neon' },
+    { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
+  ]);
+});

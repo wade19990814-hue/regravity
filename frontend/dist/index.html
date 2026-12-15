@@ -393,6 +393,7 @@
                 <div class="routing-hint-banner hidden" id="routingNativeHint">
                   <span class="routing-hint-text" id="routingNativeHintText"></span>
                   <button type="button" class="btn-sm btn-outline hidden" id="routingNativeReapply" data-en="Reapply">重新应用</button>
+                  <button type="button" class="btn-sm btn-primary hidden" id="routingActivateBridge" data-en="Restart Antigravity">重启 Antigravity</button>
                 </div>
 
                 <section class="card provider-card routing-card" id="routingFallbackGroup" aria-labelledby="routingFallbackHeading">
@@ -441,7 +442,7 @@
                   <div class="catalog-card-body routing-card-body" id="routingSmartControls">
                     <div class="routing-route-grid">
                       <label class="routing-field">
-                        <span data-en="Read-only research subagents">只读探索子代理（Research）</span>
+                        <span data-en="Read-only research subagents" title="仅负责搜索和阅读代码、不改文件也不跑命令的独立子代理" data-en-title="Isolated subagents that only search and read code without editing files or running commands">只读探索子代理（Research）</span>
                         <select id="routingResearchRoute" class="routing-select"></select>
                       </label>
                       <label class="routing-field">

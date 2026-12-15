@@ -54,14 +54,18 @@ const READ_ONLY_TOOLS = new Set([
 const RESEARCH_CORE_TOOLS = new Set([
   'read_file',
   'view_file',
+  'view_file_content',
   'view_file_outline',
   'view_code_item',
+  'list_code_definitions',
   'grep_search',
+  'grep_files',
   'grep',
   'rg',
   'ripgrep',
   'find_by_name',
   'find_files',
+  'find_in_files',
   'glob',
   'list_dir',
   'ls',
@@ -247,10 +251,54 @@ function resolveSmartRouteDetail(envelope, routingConfig) {
   return { subtask, target };
 }
 
+function diagnoseSmartRouteSkip(envelope, routingConfig) {
+  const cfg = normalizeRoutingConfig(routingConfig);
+  if (!cfg.smartRoutingEnabled || (!cfg.researchRoute && !cfg.auxiliaryRoute)) return null;
+  if (!envelope || typeof envelope !== 'object') return null;
+  const request = envelope.request && typeof envelope.request === 'object' ? envelope.request : {};
+  const tools = Array.isArray(request.tools) ? request.tools : [];
+  const contents = Array.isArray(request.contents) ? request.contents : [];
+
+  if (tools.length > 0 && cfg.researchRoute) {
+    const names = [];
+    for (const group of tools) {
+      if (!group || typeof group !== 'object' || !Array.isArray(group.functionDeclarations)) return null;
+      if (group.googleSearch || group.googleSearchRetrieval || group.codeExecution || group.urlContext) return null;
+      for (const decl of group.functionDeclarations) {
+        const lower = normalizeToolName(decl?.name);
+        if (!lower) return null;
+        names.push(lower);
+      }
+    }
+    if (!names.length || names.some(isWriteOrExecTool) || !names.some(n => RESEARCH_CORE_TOOLS.has(n))) {
+      return null;
+    }
+    const unknown = names.find(n => !READ_ONLY_TOOLS.has(n));
+    if (unknown) {
+      const safeTool = /^mcp[_:-]/i.test(unknown) ? 'mcp' : (/^[a-z0-9_.-]{1,64}$/i.test(unknown) ? unknown : 'custom');
+      return { count: names.length, tag: 'tool:' + safeTool };
+    }
+    return null;
+  }
+
+  if (tools.length === 0 && cfg.auxiliaryRoute && contents.length <= 2 && !hasAnyToolActivityInHistory(contents)) {
+    const rawType = typeof envelope.requestType === 'string' ? envelope.requestType.trim().toLowerCase() : '';
+    if (rawType && !/^(?:agent|chat|conversation|main|user)$/.test(rawType) &&
+        /^[a-z0-9_.-]{1,64}$/.test(rawType) && !isAuxiliaryRequestType(rawType) &&
+        !isAuxiliarySystemInstruction(request.systemInstruction)) {
+      return { count: 0, tag: 'type:' + rawType };
+    }
+  }
+
+  return null;
+}
+
 module.exports = {
   classifySubtask,
   resolveSmartRoute,
   resolveSmartRouteDetail,
+  diagnoseSmartRouteSkip,
   READ_ONLY_TOOLS,
+  RESEARCH_CORE_TOOLS,
   WRITE_OR_EXEC_TOOLS,
 };

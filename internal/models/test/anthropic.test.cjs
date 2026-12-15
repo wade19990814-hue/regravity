@@ -597,3 +597,43 @@ test('detectLocalServices probes loopback targets in parallel, filters invalid s
   const unreachable = await detectLocalServices(async () => { throw new Error('ECONNREFUSED'); });
   assert.deepEqual(unreachable, []);
 });
+
+test('requestFor automatically omits extended thinking on unsigned active tool_result continuations and re-enables on next user turn', () => {
+  const baseTools = [{
+    functionDeclarations: [{ name: 'read_file', description: 'Read', parameters: { type: 'object', properties: {} } }],
+  }];
+
+  // Mid-turn failover from Gemini/ChatGPT: active tool_result whose assistant tool_use lacks Anthropic thinking signature.
+  const midToolFallback = requestFor(
+    { model: 'claude-sonnet-4-6' },
+    {
+      tools: baseTools,
+      generationConfig: { temperature: 0.3 },
+      contents: [
+        { role: 'user', parts: [{ text: 'Check config' }] },
+        { role: 'model', parts: [{ functionCall: { id: 'call_gpt_1', name: 'read_file', args: {} } }] },
+        { role: 'user', parts: [{ functionResponse: { id: 'call_gpt_1', name: 'read_file', response: { ok: true } } }] },
+      ],
+    },
+    'high',
+  );
+  assert.equal(midToolFallback.thinking, undefined);
+  assert.equal(midToolFallback.temperature, 0.3);
+
+  // Subsequent fresh user message after that completed tool turn re-enables extended thinking normally.
+  const nextUserTurn = requestFor(
+    { model: 'claude-sonnet-4-6' },
+    {
+      tools: baseTools,
+      contents: [
+        { role: 'user', parts: [{ text: 'Check config' }] },
+        { role: 'model', parts: [{ functionCall: { id: 'call_gpt_1', name: 'read_file', args: {} } }] },
+        { role: 'user', parts: [{ functionResponse: { id: 'call_gpt_1', name: 'read_file', response: { ok: true } } }] },
+        { role: 'model', parts: [{ text: 'Config looks valid.' }] },
+        { role: 'user', parts: [{ text: 'Now design the refactor.' }] },
+      ],
+    },
+    'high',
+  );
+  assert.deepEqual(nextUserTurn.thinking, { type: 'enabled', budget_tokens: 20480 });
+});
