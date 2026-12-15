@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Google Antigravity で Gemini と ChatGPT を切り替え、チャット画面で利用枠の残りを確認できます。</strong></p>
+  <p><em>Antigravity が飛び立つ先で、Regravity があなたの言語とコントロールを取り戻します。</em></p>
+  <p><strong>Google Antigravity</strong> 向け拡張スイート：Windows デスクトップツールで 18 言語 UI 翻訳・チャット内クォータ表示・思考強度スライダー・フローティングバー・アカウント切替・外部モデル/ルーティングを提供し、さらにクロスプラットフォームのゼロパッチプラグインでセッション管理・使用量診断・ネットワーク検査・安全ガードレールを利用できます。</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub リリース一覧"></a>

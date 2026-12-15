@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Przełączaj się między Gemini i ChatGPT w Google Antigravity i sprawdzaj pozostały limit bezpośrednio na czacie.</strong></p>
+  <p><em>Antigravity wzbija się w górę; Regravity sprowadza je z powrotem do Twojego języka i pod Twoją kontrolę.</em></p>
+  <p>Pakiet rozszerzeń dla <strong>Google Antigravity</strong>: narzędzie desktopowe dla Windows z 18 tłumaczeniami interfejsu, podglądem limitów, suwakiem głębi rozumowania, pływającym paskiem, przełączaniem kont i zewnętrznymi modelami/routingiem — oraz wieloplatformowa wtyczka bez modyfikacji plików dla sesji, zużycia, testu sieci i barier bezpieczeństwa.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Pobierz najnowszą wersję Regravity dla Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Wydania na GitHubie"></a>

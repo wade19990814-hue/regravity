@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>汉化 Google Antigravity，在同一个菜单里切换 Gemini 和 ChatGPT，随时查看剩余额度。</strong></p>
+  <p><em>反重力起飞，Regravity 让它落地——回归你的语言与掌控。</em></p>
+  <p>面向 <strong>Google Antigravity</strong> 的增强套件：Windows 桌面工具提供 18 种界面汉化、额度指标、思考强度滑块、后台悬浮状态条、多账号切换与外部模型调度；另附跨平台免补丁插件，内置会话管理、用量体检、网络检测与安全护栏。</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 发布记录"></a>
@@ -28,7 +29,7 @@
 > [!TIP]
 > **两种使用形态（可单独使用，也可同时安装，互不冲突）：**
 > - **`regravity.exe` 桌面设置工具（Windows x64，见下文）**：一次应用客户端级增强（18 种界面汉化、对话内额度圆环、思考强度滑块、后台悬浮状态条、Google 多账号切换、接入外部模型与自动回退调度），同时也自带独立的会话与网络工具。应用补丁后即可关闭软件。
-> - **[Regravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：免补丁直接嵌入 Antigravity 左侧边栏与对话右侧辅助栏（会话管理、用量与缓存体检、网络检测与测速、Agent 对话工具、压缩防失忆与安全护栏），客户端升级后自动保留、无需重打补丁。
+> - **[Regravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：免补丁直接嵌入 Antigravity 左侧边栏与对话右侧辅助栏（会话管理、用量与缓存体检、网络检测与测速、Agent 对话工具、压缩防遗忘与安全护栏），客户端升级后自动保留、无需重打补丁。
 
 [下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)，在 **Windows x64** 上双击运行，无需安装。左下角可以切换设置窗口的 19 种语言。
 
@@ -53,8 +54,10 @@
 | **思考强度滑块** | 在模型菜单里拖到支持的档位，松手生效。 |
 | **悬浮状态条** | 切到其他窗口后仍能看到任务进度和待确认请求。点击一行返回对应会话，也可以收起状态条、调透明度或开启提示音。 |
 | **压缩防遗忘** | 长对话压缩后的下一次调用会补充一次摘要，包括用户要求、进行中的步骤、近期报错、相关文件和可用的 Git 状态。 |
+| **长任务完成提醒** | 单轮耗时超过阈值完成或异常中断时发送桌面通知与可选提示音，短问答不打扰。 |
+| **安全护栏** | 执行高危终端命令（`rm -rf`、`git push --force`、`git reset --hard`、`DROP TABLE`、`curl \| sh` 等）或读写敏感文件（`.env`、`~/.ssh` 私钥、`*.pem`/`*.key`、`credentials.json`）前强制弹窗确认。 |
 
-前 3 项控件会在点击 **应用更改** 时写入客户端补丁；**压缩防遗忘** 则是即开即用、无需重启，它在 `~/.gemini/config/hooks.json` 注册全局 `PreInvocation` 钩子（依次使用 Node.js、Python 3 或 PowerShell），自动过滤常见密钥并将摘要限制在 16 KiB 内（若不希望将工作区信息带入模型上下文，请保持关闭）。若同时安装了下方的 [Regravity 独立插件](#独立插件)，两边的压缩防失忆会自动共享状态去重，不会重复注入。
+前 3 项控件会在点击 **应用更改** 时写入客户端补丁；**压缩防遗忘**、**长任务完成提醒** 与 **安全护栏** 则是即开即用、无需重启，通过 `~/.gemini/config/hooks.json` 注册全局钩子（自动过滤常见密钥并将摘要限制在 16 KiB 内）。若同时安装了下方的 [Regravity 独立插件](#独立插件)，两端会自动共享状态去重，不会重复注入或重复弹窗。
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="后台悬浮状态条：浅色展开卡片与折叠迷你丸，以及深色模式内置设置抽屉"></a>
 
@@ -101,9 +104,9 @@
 
 以下三项只读工具可直接在 `regravity.exe` 窗口中使用（无需给客户端打补丁），也可以通过下方的 [Regravity 独立插件](#独立插件) 直接嵌入 Antigravity 内部使用。
 
-- **会话用量** 汇总 token、缓存命中率、活跃热力图、每日趋势与模型分布。可以按工作区或关键词筛选近期会话。
-- **会话管理** 支持全文搜索、折叠思考与工具调用、收藏备注、导出 Markdown，也能将旧会话移入回收站。
-- **网络检测** 可对比代理配置与 IPv4/IPv6 出口地区，按需测试 AI 服务或加测流媒体，单独测量带宽与抖动，复制脱敏报告。
+- **会话用量** 汇总 token、缓存命中率、参考等效 API 费用、活跃热力图、每日趋势、模型与工作区分布，并提供 **缓存健康体检** 定位切模型或缓存骤降。
+- **会话管理** 支持全文搜索与阅读器内上下跳转、折叠思考与工具调用、收藏备注、导出 Markdown（可选包含思考过程），也能将旧会话移入回收站。
+- **网络检测** 可对比代理/TUN 配置与 IPv4/IPv6 出口地区（含 ASN/ISP），按需测试 AI 服务或加测流媒体，运行预热中位数带宽与抖动测速，复制脱敏报告。
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="会话用量看板：总 token、活跃热力图与每日趋势"></a>
@@ -119,7 +122,7 @@
 面向 **Windows、macOS 和 Linux**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**），[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 提供了完全免补丁的原生插件，可从 Antigravity 左侧边栏或对话右侧辅助面板（`+` 菜单）直接打开：
 
 - **四合一工作台与 Agent 工具**：内置 **会话管理**（收藏备注、一键将交接胶囊附加到当前对话、导出 `.md` 到 `~/Downloads`）、**会话用量与缓存体检**、**网络检测与带宽测速**，也可直接在聊天中让 Agent 检索历史会话、收藏或跑网络诊断（空闲上下文仅占约 `115 tokens`）。
-- **即时生效的守护钩子**：在插件 **功能增强** 页可随时开关 **压缩防失忆**（默认开启）、**长任务完成提醒** 以及 **高危终端命令 / 敏感文件访问确认**（关闭项零进程开销，无需重启客户端）。
+- **即时生效的守护钩子**：在插件 **功能增强** 页可随时开关 **压缩防遗忘**（默认开启）、**长任务完成提醒** 以及 **高危终端命令 / 敏感文件访问确认**（关闭项零进程开销，无需重启客户端）。
 
 **让 Antigravity Agent 一键安装 / 更新——复制下方提示词发送到任意 Antigravity 对话：**
 
@@ -132,7 +135,7 @@
 ## 更新与还原
 
 - **更新** 时可点击带蓝点的 **设置**，或直接替换可执行文件。客户端或工具升级后，打开 Regravity 点 **重新应用**。打开设置窗口也会刷新已启用的压缩防遗忘脚本。
-- **还原** 前先保存工作并退出 Antigravity，进入 **设置 → 还原官方版本**。请保留安装目录里的 `resources/app.asar.clean-backup`。如需移除压缩防遗忘钩子，请在 **功能增强** 单独关闭。
+- **还原** 前先保存工作并退出 Antigravity，进入 **设置 → 还原官方版本**。请保留安装目录里的 `resources/app.asar.clean-backup`。如需移除免补丁的压缩防遗忘、完成提醒或安全护栏钩子，请在 **功能增强** 单独关闭。
 
 ## PowerShell
 

@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Google Antigravity에서 Gemini와 ChatGPT를 전환하고 채팅창에서 남은 한도를 확인하세요.</strong></p>
+  <p><em>Antigravity가 날아오를 때, Regravity가 당신의 언어와 제어권을 되찾아 줍니다.</em></p>
+  <p><strong>Google Antigravity</strong> 확장 스위트: Windows 데스크톱 도구로 18개 UI 번역, 채팅 내 할당량, 추론 강도 슬라이더, 플로팅 상태 바, 계정 전환 및 외부 모델/라우팅을 제공하며, 크로스 플랫폼 무패치 플러그인으로 세션 관리, 사용량·캐시 진단, 네트워크 검사 및 안전 가드레일을 지원합니다.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="최신 Windows x64용 Regravity 다운로드"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 릴리스"></a>

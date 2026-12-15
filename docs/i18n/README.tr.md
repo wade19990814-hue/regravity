@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Google Antigravity’de Gemini ile ChatGPT arasında geçiş yapın ve kalan kotanızı doğrudan sohbette görün.</strong></p>
+  <p><em>Antigravity havalanır; Regravity onu yeniden kendi dilinize ve kontrolünüze getirir.</em></p>
+  <p><strong>Google Antigravity</strong> için geliştirme paketi: Windows masaüstü aracıyla 18 arayüz çevirisi, sohbet içi kota göstergesi, düşünme düzeyi kaydırıcısı, yüzen durum çubuğu, hesap değiştirme ve harici modeller/yönlendirme — ayrıca oturumlar, kullanım, ağ testi ve güvenlik korkulukları için yamasız çok platformlu eklenti.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Sürümleri"></a>

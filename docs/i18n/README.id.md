@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Beralih antara Gemini dan ChatGPT di Google Antigravity dan cek sisa kuota langsung di obrolan.</strong></p>
+  <p><em>Antigravity melesat; Regravity membawanya kembali ke bahasa dan kendali Anda.</em></p>
+  <p>Paket peningkatan untuk <strong>Google Antigravity</strong>: alat desktop Windows untuk 18 terjemahan antarmuka, kuota inline, penggeser tingkat penalaran, bilah status mengambang, ganti akun, dan model eksternal/routing — plus plugin lintas platform tanpa patch untuk Sesi, Penggunaan, Uji jaringan, dan pagar pengaman.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Unduh Regravity terbaru untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Rilis GitHub"></a>

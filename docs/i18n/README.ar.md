@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>استخدم ChatGPT إلى جانب Gemini في Google Antigravity وتحقّق من حصتك المتبقية داخل المحادثة.</strong></p>
+  <p><em>تُحلّق Antigravity بعيدًا، ويعيدها Regravity إلى لغتك وتحت سيطرتك.</em></p>
+  <p>مجموعة تحسينات لـ <strong>Google Antigravity</strong>: أداة سطح مكتب لنظام Windows توفر 18 ترجمة للواجهة ومؤشرات الحصص وشريط جهد التفكير والشريط العائم وتبديل الحسابات والنماذج الخارجية وتوجيهها — بالإضافة إلى إضافة مجانية التعديل عبر الأنظمة للجلسات والاستخدام وفحص الشبكة وحواجز الأمان.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="الإصدارات على GitHub"></a>

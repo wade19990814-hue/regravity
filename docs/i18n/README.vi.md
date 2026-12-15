@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Chuyển đổi giữa Gemini và ChatGPT trong Google Antigravity và xem hạn mức còn lại ngay trong cuộc trò chuyện.</strong></p>
+  <p><em>Antigravity cất cánh; Regravity đưa mọi thứ trở lại ngôn ngữ và quyền kiểm soát của bạn.</em></p>
+  <p>Bộ công cụ mở rộng cho <strong>Google Antigravity</strong>: ứng dụng Windows mang lại 18 bản dịch giao diện, hạn mức ngay trong khung chat, thanh trượt mức độ suy luận, thanh trạng thái nổi, chuyển tài khoản và mô hình ngoài/điều phối — kèm plugin đa nền tảng không cần vá cho Phiên, Mức dùng, Kiểm tra mạng và rào chắn an toàn.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Các bản phát hành trên GitHub"></a>

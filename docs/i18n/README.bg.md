@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Избирайте между Gemini и ChatGPT в Google Antigravity и следете оставащата си квота направо в чата.</strong></p>
+  <p><em>Antigravity излита; Regravity го връща на вашия език и под ваш контрол.</em></p>
+  <p>Пакет за разширения за <strong>Google Antigravity</strong>: настолен инструмент за Windows с 18 превода на интерфейса, квоти в чата, плъзгач за мислене, плаваща лента, превключване на акаунти и външни модели/маршрутизиране — плюс кросплатформен плъгин без пачване за сесии, потребление, проверка на мрежата и защитни прегради.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Изтегляне на последната версия на Regravity за Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Издания в GitHub"></a>

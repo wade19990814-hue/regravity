@@ -38,7 +38,7 @@ Open **Customizations → Plugins** in Antigravity to confirm **Regravity** is e
 | --- | --- |
 | **Sessions** | Full-text search across local history (`/` to focus search, up/down match navigation), filter by workspace, archive status, or subagents, add **bookmark notes** to sessions or individual turns, click **Attach to chat** (attaches a clean `Handoff: <Title>` pill to your next message) or **Copy handoff**, and **Export `.md`** directly to `~/Downloads`. |
 | **Usage** | View token totals, cache hit rate, reference API equivalent cost, full-year activity heatmap (`Daily` / `Weekly` / `Cumulative`), stacked daily trend, model & workspace breakdown, and **Cache health check** (click **Inspect turns** to pinpoint model switches or cache drops). |
-| **Network** | Test AI service reachability (Google/Antigravity, OpenAI, Anthropic, Grok, Perplexity, GitHub, plus optional web/streaming checks), compare IPv4/IPv6 dual-stack exit regions with automatic system/env proxy detection or custom HTTP proxy, retest individual services (`↻`), run an on-demand **Cloudflare speed test** (download, upload, RTT, jitter), and copy a redacted report. |
+| **Network** | Test AI service reachability (Google/Antigravity, OpenAI, Anthropic, Grok, Perplexity, Meta AI, GitHub, plus optional web/streaming checks including TikTok and read-only checks for enabled custom model services), detect TUN/virtual adapters and system/env or custom HTTP proxies, compare IPv4/IPv6 dual-stack exit regions, retest individual services (`↻`), run an on-demand **Cloudflare speed test** (download, upload, warm-up median RTT, jitter), and copy a redacted report. |
 | **Features** | Toggle bundled lifecycle hooks with instant effect (no restart needed) and inspect runtime/storage status or clear the incremental usage cache. |
 
 Use **Hide details** (`隐私打码`) in the top bar before taking screenshots to mask titles, workspaces, proxy addresses, and exit IPs.
@@ -73,7 +73,7 @@ You can use the **Regravity Plugin** on its own, or install it alongside **`regr
 | **Modifies `app.asar`?** | **No (zero-patch)** — survives client updates | **Yes** for client UI/runtime patches (click **Reapply** after client updates) |
 | **Sessions, Usage, Network Check & Speed Test** | **Inside Antigravity** (sidebar & side pane) + Agent tools | Standalone external `regravity.exe` window (no patch needed) |
 | **Post-compact memory aid** | Built-in toggle (auto-deduplicates with `regravity.exe`) | Global `~/.gemini/config/hooks.json` toggle |
-| **Long-task notifications & Safety guardrails** | Built-in toggles | *(Floating HUD includes task chime on Windows)* |
+| **Long-task notifications & Safety guardrails** | Built-in toggles (auto-deduplicates with `regravity.exe`) | Global `~/.gemini/config/hooks.json` toggles (no patch needed) |
 | **18 UI translations, inline quota ring, effort slider, floating HUD** | Not accessible to plugins | **Supported** |
 | **Google multi-account switching, ChatGPT / Anthropic / custom models & model routing** | Not accessible to plugins | **Supported** |
 

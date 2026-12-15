@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>V Google Antigravity přepínejte mezi Gemini a ChatGPT a sledujte zbývající kvótu přímo v chatu.</strong></p>
+  <p><em>Antigravity vzlétá; Regravity ho vrací do vašeho jazyka a pod vaši kontrolu.</em></p>
+  <p>Sada vylepšení pro <strong>Google Antigravity</strong>: desktopový nástroj pro Windows s 18 překlady rozhraní, kvótami v chatu, posuvníkem hloubky uvažování, plovoucí lištou, přepínáním účtů a externími modely/směrováním — plus multiplatformní plugin bez patchování pro relace, využití, test sítě a bezpečnostní pojistky.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Vydání na GitHubu"></a>

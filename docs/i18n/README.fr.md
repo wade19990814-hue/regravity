@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Passez de Gemini à ChatGPT dans Google Antigravity et consultez votre quota restant directement dans la conversation.</strong></p>
+  <p><em>Antigravity décolle ; Regravity le ramène dans votre langue et sous votre contrôle.</em></p>
+  <p>Suite d’extensions pour <strong>Google Antigravity</strong> : outil Windows pour 18 traductions d’interface, quotas intégrés, curseur d’effort de réflexion, barre flottante, changement de compte et modèles externes/routage — plus un plugin multiplateforme sans patch pour les sessions, l’usage, le diagnostic réseau et les garde-fous.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Télécharger la dernière version de Regravity pour Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versions sur GitHub"></a>

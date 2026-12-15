@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="./docs/images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Use ChatGPT alongside Gemini in Google Antigravity and check your remaining quota right in the chat.</strong></p>
+  <p><em>Antigravity takes off; Regravity brings it back to your language and control.</em></p>
+  <p>Enhancement suite for <strong>Google Antigravity</strong>: Windows desktop tool for 18 UI translations, inline quotas, thinking-effort slider, floating HUD, account switching, and external models/routing — plus a cross-platform zero-patch plugin for Sessions, Usage, Network check, and guardrails.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
@@ -53,8 +54,10 @@
 | **Thinking effort slider** | Open the model picker, drag to a supported level and release to apply. |
 | **Floating status bar** | Follow background chats, spot approval requests and click a row to return. Collapse the bar or adjust opacity and sound in its drawer. |
 | **Post-compact memory aid** | After a long chat is compressed, the next invocation gets a one-time recap of requests, active steps, recent errors, files and available Git status. |
+| **Long-task completion reminder** | Sends an OS desktop notification and optional sound when a long run finishes or stops with an error (configurable duration threshold; short replies stay quiet). |
+| **Safety guardrails** | Requires confirmation before destructive shell commands (`rm -rf`, `git push --force`, `git reset --hard`, `DROP TABLE`, `curl \| sh`) or reading/editing sensitive files (`.env`, `~/.ssh` keys, `*.pem`/`*.key`, `credentials.json`). |
 
-The first three controls patch `app.asar` when you click **Apply changes**. **Post-compact memory aid** takes effect immediately without restarting: it registers a global `PreInvocation` hook in `~/.gemini/config/hooks.json` (using Node.js, Python 3, or PowerShell), filters common secrets, and caps recaps at 16 KiB (leave it off if you prefer to keep workspace details out of model context). If you also install the [Regravity Plugin](#antigravity-plugin), both hooks share state and deduplicate automatically.
+The first three controls patch `app.asar` when you click **Apply changes**. **Post-compact memory aid**, **Long-task completion reminder**, and **Safety guardrails** take effect immediately without restarting: they register global hooks in `~/.gemini/config/hooks.json` (filtering common secrets and capping recaps at 16 KiB). If you also install the [Regravity Plugin](#antigravity-plugin), both sides share state and deduplicate automatically.
 
 <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
 
@@ -101,9 +104,9 @@ The first three controls patch `app.asar` when you click **Apply changes**. **Po
 
 These read-only tools work directly inside the `regravity.exe` window without patching Antigravity — or natively inside Antigravity via the [Regravity Plugin](#antigravity-plugin) below.
 
-- **Session usage** shows token totals, cache hits, activity by day and usage by model. Filter recent chats by workspace or keyword.
-- **Sessions** searches local history. Read Markdown, collapse thoughts and tool calls, bookmark with notes, export to Markdown or move old sessions to the Recycle Bin.
-- **Network check** compares proxy settings and IPv4/IPv6 regions. Run AI service checks or include streaming sites, measure speed and jitter, and copy a redacted report.
+- **Session usage** shows token totals, cache hit rate, reference equivalent API cost, activity by day, usage by model and workspace, and a **Cache health check** to spot model switches or cache drops.
+- **Sessions** searches local history with in-reader match navigation. Read Markdown, collapse thoughts and tool calls, bookmark with notes, export to Markdown (optionally including thinking blocks) or move old sessions to the Recycle Bin.
+- **Network check** compares proxy/TUN settings and IPv4/IPv6 regions (with ASN/ISP), tests AI services or streaming sites, runs a warm-up median speed & jitter test, and copies a redacted report.
 
 <p align="center">
   <a href="./docs/images/session-usage.webp"><img src="./docs/images/session-usage.webp" width="49%" alt="Session usage dashboard with token summary, activity heatmap, and daily trend"></a>
@@ -132,7 +135,7 @@ See the full **[Regravity Plugin Guide](./plugins/regravity/README.md)** for man
 ## Update and restore
 
 - **Update** from **Settings** when the blue dot appears, or replace the executable. Reopen Regravity and click **Reapply** after a client or tool update. Opening setup also refreshes an enabled memory aid.
-- **Restore** by saving your work, quitting Antigravity and selecting **Settings → Restore original**. Keep `resources/app.asar.clean-backup` in place. To remove the memory aid, switch it off separately in **Features**.
+- **Restore** by saving your work, quitting Antigravity and selecting **Settings → Restore original**. Keep `resources/app.asar.clean-backup` in place. To remove the zero-patch memory aid, reminder, or safety hooks, switch them off separately in **Features**.
 
 ## PowerShell
 

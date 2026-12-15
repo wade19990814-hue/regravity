@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>將 Google Antigravity 中文化，在同一個選單裡選擇 Gemini 或 ChatGPT，隨時查看剩餘額度。</strong></p>
+  <p><em>反重力起飛，Regravity 讓它落地——回歸你的語言與掌控。</em></p>
+  <p>面向 <strong>Google Antigravity</strong> 的增強套件：Windows 桌面工具提供 18 種介面翻譯、額度指標、思考強度滑桿、懸浮狀態條、多帳號切換與外部模型調度；另附跨平台免補丁外掛，內建工作階段管理、用量體檢、網路檢測與安全護欄。</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 版本記錄"></a>

@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><strong>Váltson a Gemini és a ChatGPT között a Google Antigravityben, és nézze meg a fennmaradó keretét közvetlenül a csevegésben.</strong></p>
+  <p><em>Az Antigravity felszáll; a Regravity visszahozza a saját nyelvedre és az irányításod alá.</em></p>
+  <p>Bővítőcsomag a <strong>Google Antigravity</strong>-hez: Windows asztali eszköz 18 felületfordítással, kvótajelzővel, gondolkodási mélység csúszkával, lebegő sávval, fiókváltással és külső modellekkel/irányítással — plusz platformfüggetlen, patchelés nélküli bővítmény munkamenetekhez, használathoz, hálózati teszthez és biztonsági korlátokhoz.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Kiadások a GitHubon"></a>
