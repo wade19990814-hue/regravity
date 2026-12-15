@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 版本記錄"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.40.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.41.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 授權條款"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@
 ## 帳號與模型
 
 > [!IMPORTANT]
-> 需要修改用戶端的功能（介面翻譯、對話懸浮控制項、Google 帳號切換與外部模型接入）需搭配已驗證的 Antigravity 版本（目前為 Windows x64 **2.40.1**）。若高度仰賴外部模型或帳號切換，建議等對應的 Regravity 更新釋出後再升級用戶端；免補丁功能（工作階段管理、對話用量、網路檢測、壓縮防遺忘與 [Regravity 獨立外掛](#獨立外掛)）不受用戶端更新影響。
+> 需要修改用戶端的功能（介面翻譯、對話懸浮控制項、Google 帳號切換與外部模型接入）需搭配已驗證的 Antigravity 版本（目前為 Windows x64 **2.41.1**）。若高度仰賴外部模型或帳號切換，建議等對應的 Regravity 更新釋出後再升級用戶端；免補丁功能（工作階段管理、對話用量、網路檢測、壓縮防遺忘與 [Regravity 獨立外掛](#獨立外掛)）不受用戶端更新影響。
 
 - **Google 多帳號**：在 Antigravity 內登入後，於 **Google 帳號**（`Google 账号`）點選 **儲存目前帳號**；點選 **新增 Google 帳號** 可繼續加入更多帳號（共用本機專案與對話紀錄），支援檢視 `FREE`/`PRO`/`ULTRA` 訂閱等級與額度，並透過 **切換並重新啟動** 切換。
 - **ChatGPT 與自訂服務**：在 **供應商與模型**（`供应商和模型`）登入 ChatGPT、點選 **掃描本機**（`扫描本机`）自動探索本機回送模型閘道，或新增自訂服務（支援 **Chat Completions**、**Responses** 與 **Anthropic Messages**）；勾選模型後可點選 **測試已選模型** 批次驗證，支援為 ChatGPT 模型切換 **快速模式**，並可依供應商類型獨立開啟 Orchestrator 執行。

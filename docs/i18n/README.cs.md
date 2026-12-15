@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Vydání na GitHubu"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Ověřeno s Antigravity App 2.40.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Ověřeno s Antigravity App 2.41.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licence MIT"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@ První tři prvky upravují `app.asar` po kliknutí na **Použít změny**. **Po
 ## Účty a modely
 
 > [!IMPORTANT]
-> Funkce upravující klienta (překlad rozhraní, prvky v chatu, přepínání účtů Google a externí modely) vyžadují ověřené sestavení Antigravity (aktuálně **2.40.1** pro Windows x64). Pokud spoléháte na externí modely či přepínání účtů, vyčkejte s aktualizací na kompatibilní vydání Regravity; bezúpravové nástroje (Relace, Využití, Síť, Podpora paměti a [Plugin Regravity](#plugin-pro-antigravity)) fungují dál i po aktualizacích.
+> Funkce upravující klienta (překlad rozhraní, prvky v chatu, přepínání účtů Google a externí modely) vyžadují ověřené sestavení Antigravity (aktuálně **2.41.1** pro Windows x64). Pokud spoléháte na externí modely či přepínání účtů, vyčkejte s aktualizací na kompatibilní vydání Regravity; bezúpravové nástroje (Relace, Využití, Síť, Podpora paměti a [Plugin Regravity](#plugin-pro-antigravity)) fungují dál i po aktualizacích.
 
 - **Účty Google**: Přihlaste se v Antigravity a v části **Účty Google** (`Google 账号`) klikněte na **Uložit aktuální účet**. Pomocí **Přidat účet Google** přidáte další účty se společnými místními projekty a historií, zkontrolujete úrovně `FREE`/`PRO`/`ULTRA` i kvóty a přepnete je tlačítkem **Přepnout a restartovat**.
 - **ChatGPT a vlastní služby**: V části **Poskytovatelé a modely** (`供应商和模型`) se přihlaste k ChatGPT, klikněte na **Prohledat místní** (`扫描本机`) pro nalezení lokálních serverů nebo přidejte služby (**Chat Completions**, **Responses** či **Anthropic Messages**). Vyberte modely, ověřte je přes **Otestovat vybrané**, zapněte **Fast mode** a volitelně Orchestrator.

@@ -60,6 +60,41 @@ function extractRendererFromBinary(binaryPath) {
     throw new Error('Could not locate embedded renderer main.js inside ' + binaryPath);
 }
 
+function extractI18nCatalogFromBinary(binaryPath, locale = 'en') {
+    const buffer = fs.readFileSync(binaryPath);
+    const targetName = `i18n/${locale}.json`;
+    const sig = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
+    let offset = 0;
+    while ((offset = buffer.indexOf(sig, offset)) !== -1) {
+        const header = offset;
+        offset += 4;
+        if (header + 30 > buffer.length) break;
+        const nameLen = buffer.readUInt16LE(header + 26);
+        const extraLen = buffer.readUInt16LE(header + 28);
+        if (nameLen !== targetName.length || header + 30 + nameLen + extraLen > buffer.length) continue;
+        if (buffer.toString('utf8', header + 30, header + 30 + nameLen) !== targetName) continue;
+        const method = buffer.readUInt16LE(header + 8);
+        if (method !== 0 && method !== 8) continue;
+        const compressedSize = buffer.readUInt32LE(header + 18);
+        const uncompressedSize = buffer.readUInt32LE(header + 22);
+        const dataStart = header + 30 + nameLen + extraLen;
+        if (!compressedSize || !uncompressedSize || uncompressedSize > MAX_ASSET_BYTES) continue;
+        if (dataStart + compressedSize > buffer.length) continue;
+        const raw = buffer.subarray(dataStart, dataStart + compressedSize);
+        let decoded;
+        try {
+            decoded = method === 8
+                ? zlib.inflateRawSync(raw, { maxOutputLength: MAX_ASSET_BYTES })
+                : raw;
+        } catch {
+            continue;
+        }
+        if (decoded.length !== uncompressedSize) continue;
+        return JSON.parse(decoded.toString('utf8'));
+    }
+    return null;
+}
+
 function extractDistScriptsFromAsar(asarPath) {
     const archive = fs.readFileSync(asarPath);
     if (archive.length < 16) throw new Error('Invalid ASAR archive: ' + asarPath);
@@ -380,12 +415,24 @@ function parseCliArgs(argv) {
 function main() {
     const opts = parseCliArgs(process.argv.slice(2));
     const assets = [];
+    const i18nEntries = [];
     if (opts.bundle) {
         assets.push([path.basename(opts.bundle), fs.readFileSync(opts.bundle, 'utf8')]);
     } else if (opts.appDir) {
         const lsBin = path.join(opts.appDir, 'resources', 'bin', 'language_server.exe');
         if (fs.existsSync(lsBin)) {
             assets.push(['renderer/main.js', extractRendererFromBinary(lsBin)]);
+            const catalog = extractI18nCatalogFromBinary(lsBin, 'en');
+            if (catalog) {
+                for (const [id, entry] of Object.entries(catalog)) {
+                    if (!entry || typeof entry.message !== 'string') continue;
+                    const text = entry.message.trim();
+                    if (!text) continue;
+                    const hasSlots = Boolean(entry.placeholders && Object.keys(entry.placeholders).length > 0) ||
+                        /\$[A-Z0-9_]+\$/.test(text) || /^\{[A-Z0-9_]+,\s*(?:plural|select),/i.test(text);
+                    i18nEntries.push({ text, kind: hasSlots ? 'i18n:dynamic' : 'i18n:static', asset: 'i18n/en.json', offset: 0, id, occurrences: 1, hasSlots });
+                }
+            }
         }
     } else {
         throw new Error('Pass either --bundle <path> or --app-dir <Antigravity directory>');
@@ -416,8 +463,24 @@ function main() {
         }
     }
 
+    for (const row of i18nEntries) {
+        const existing = merged.get(row.text);
+        if (!existing) {
+            merged.set(row.text, row);
+        } else {
+            existing.occurrences += 1;
+            if (existing.kind === 'other-string') {
+                existing.kind = row.kind;
+                existing.asset = row.asset;
+            }
+        }
+    }
+
     const payload = JSON.stringify({
-        assets: assets.map(([name]) => name),
+        assets: [
+            ...assets.map(([name]) => name),
+            ...(i18nEntries.length > 0 ? ['i18n/en.json'] : []),
+        ],
         items: [...merged.values()],
     }, null, 2) + '\n';
 
@@ -430,6 +493,7 @@ if (require.main === module) {
 } else {
     module.exports = {
         extractRendererFromBinary,
+        extractI18nCatalogFromBinary,
         extractDistScriptsFromAsar,
         scanJavaScript,
     };

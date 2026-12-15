@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Unduh Regravity terbaru untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Rilis GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Diuji dengan Antigravity App 2.40.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Diuji dengan Antigravity App 2.41.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Lisensi MIT"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@ Tiga kontrol pertama menambal `app.asar` saat Anda mengklik **Terapkan perubahan
 ## Akun dan model
 
 > [!IMPORTANT]
-> Fitur penambal klien (terjemahan antarmuka, kontrol obrolan, pergantian akun Google, dan model eksternal) memerlukan build Antigravity terverifikasi (saat ini **2.40.1** di Windows x64). Tunda pembaruan klien jika Anda mengandalkan model eksternal atau ganti akun hingga rilis Regravity yang cocok tersedia; alat tanpa tambalan (Sesi, Penggunaan, Cek jaringan, Pengingat memori, dan [Plugin Regravity](#plugin-antigravity)) tetap berfungsi lintas pembaruan.
+> Fitur penambal klien (terjemahan antarmuka, kontrol obrolan, pergantian akun Google, dan model eksternal) memerlukan build Antigravity terverifikasi (saat ini **2.41.1** di Windows x64). Tunda pembaruan klien jika Anda mengandalkan model eksternal atau ganti akun hingga rilis Regravity yang cocok tersedia; alat tanpa tambalan (Sesi, Penggunaan, Cek jaringan, Pengingat memori, dan [Plugin Regravity](#plugin-antigravity)) tetap berfungsi lintas pembaruan.
 
 - **Akun Google**: Masuk di dalam Antigravity, lalu klik **Simpan akun saat ini** pada menu **Akun Google**. Gunakan **Tambah akun Google** untuk menambahkan akun lain dengan proyek dan riwayat lokal bersama, periksa paket `FREE`/`PRO`/`ULTRA` beserta kuota, dan beralih melalui **Beralih dan mulai ulang**.
 - **ChatGPT & layanan kustom**: Di **Penyedia dan model**, masuk ke ChatGPT, klik **Pindai lokal** (`扫描本机`) untuk mendeteksi server lokal, atau tambahkan layanan kustom (**Chat Completions**, **Responses**, atau **Anthropic Messages**). Pilih model, uji massal dengan **Uji yang dipilih**, nyalakan **Fast mode**, dan aktifkan Orchestrator secara opsional.

@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Các bản phát hành trên GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Đã kiểm tra với Antigravity App 2.40.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Đã kiểm tra với Antigravity App 2.41.1">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Giấy phép MIT"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@ Ba tùy chọn đầu vá `app.asar` khi nhấn **Áp dụng thay đổi**. **H�
 ## Tài khoản và mô hình
 
 > [!IMPORTANT]
-> Các tính năng vá ứng dụng (dịch giao diện, tiện ích khung chat, chuyển tài khoản Google và mô hình bên ngoài) yêu cầu bản dựng Antigravity đã xác minh (hiện là **2.40.1** trên Windows x64). Hãy hoãn cập nhật nếu bạn phụ thuộc vào mô hình ngoài hoặc chuyển tài khoản cho đến khi có bản Regravity tương ứng; các công cụ không vá (Phiên, Mức dùng, Mạng, Ghi nhớ sau nén và [Plugin Regravity](#plugin-antigravity)) vẫn hoạt động bình thường sau khi cập nhật.
+> Các tính năng vá ứng dụng (dịch giao diện, tiện ích khung chat, chuyển tài khoản Google và mô hình bên ngoài) yêu cầu bản dựng Antigravity đã xác minh (hiện là **2.41.1** trên Windows x64). Hãy hoãn cập nhật nếu bạn phụ thuộc vào mô hình ngoài hoặc chuyển tài khoản cho đến khi có bản Regravity tương ứng; các công cụ không vá (Phiên, Mức dùng, Mạng, Ghi nhớ sau nén và [Plugin Regravity](#plugin-antigravity)) vẫn hoạt động bình thường sau khi cập nhật.
 
 - **Tài khoản Google**: Đăng nhập trong Antigravity rồi nhấn **Lưu tài khoản hiện tại** tại mục **Tài khoản Google**. Dùng **Thêm tài khoản Google** để thêm nhiều tài khoản dùng chung dự án và lịch sử cục bộ, xem gói `FREE`/`PRO`/`ULTRA` cùng hạn mức, và chuyển đổi qua **Chuyển và khởi động lại**.
 - **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT, nhấn **Quét máy cục bộ** (`扫描本机`) để tìm cổng mô hình nội bộ hoặc thêm dịch vụ (**Chat Completions**, **Responses** hay **Anthropic Messages**). Chọn mô hình, kiểm tra bằng **Kiểm tra mục đã chọn**, bật **Fast mode** và tùy chọn Orchestrator.

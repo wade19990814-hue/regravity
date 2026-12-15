@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub リリース一覧"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Antigravity App 2.40.1 動作確認済み">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Antigravity App 2.41.1 動作確認済み">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT ライセンス"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@
 ## アカウントとモデル
 
 > [!IMPORTANT]
-> クライアントを書き換える機能（UI 翻訳、チャット UI 拡張、Google アカウント切り替え、外部モデル）には、動作確認済みの Antigravity ビルド（現在は Windows x64 版 **2.40.1**）が必要です。外部モデルやアカウント切り替えを利用している場合は対応リリースが出るまで更新を控えてください。パッチ不要の機能（セッション管理、使用量、ネットワーク診断、記憶補助、[Regravity プラグイン](#antigravity-プラグイン)）はクライアント更新後もそのまま動作します。
+> クライアントを書き換える機能（UI 翻訳、チャット UI 拡張、Google アカウント切り替え、外部モデル）には、動作確認済みの Antigravity ビルド（現在は Windows x64 版 **2.41.1**）が必要です。外部モデルやアカウント切り替えを利用している場合は対応リリースが出るまで更新を控えてください。パッチ不要の機能（セッション管理、使用量、ネットワーク診断、記憶補助、[Regravity プラグイン](#antigravity-プラグイン)）はクライアント更新後もそのまま動作します。
 
 - **Google アカウント**：Antigravity 内でログインし、**Google アカウント**（`Google 账号`）の **現在のアカウントを保存** をクリックします。**Google アカウントを追加** からローカルのプロジェクトと履歴を共有したまま複数アカウントを追加でき、`FREE`/`PRO`/`ULTRA` プランと利用枠を確認して **切り替えて再起動** で切り替えられます。
 - **ChatGPT とカスタムサービス**：**プロバイダーとモデル**（`供应商和模型`）で ChatGPT にログインするか、**ローカルをスキャン**（`扫描本机`）でローカルサーバーを検出し、カスタムサービス（**Chat Completions**、**Responses**、**Anthropic Messages**）を追加します。モデルを選んで **選択済みモデルをテスト** で一括検証し、対応 ChatGPT モデルの **高速モード** や Orchestrator 実行も切り替えられます。

@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.40.1_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.40.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.41.1">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT License"></a>
   </p>
   <p>
@@ -71,7 +71,7 @@ The first three controls patch `app.asar` when you click **Apply changes**. **Po
 ## Accounts and models
 
 > [!IMPORTANT]
-> Client-patched features (UI translation, chat overlays, Google account switching, and external models) require a verified Antigravity build (currently **2.40.1** on Windows x64). Hold off updating Antigravity if you rely on external models or account switching until a matching Regravity release arrives; zero-patch tools (Sessions, Usage, Network check, Memory aid, and the [Regravity Plugin](#antigravity-plugin)) keep working across client updates.
+> Client-patched features (UI translation, chat overlays, Google account switching, and external models) require a verified Antigravity build (currently **2.41.1** on Windows x64). Hold off updating Antigravity if you rely on external models or account switching until a matching Regravity release arrives; zero-patch tools (Sessions, Usage, Network check, Memory aid, and the [Regravity Plugin](#antigravity-plugin)) keep working across client updates.
 
 - **Google accounts**: Sign in inside Antigravity, then click **Save current account** in **Google accounts** (`Google 账号`). Use **Add Google account** to add more accounts with shared local projects and history, inspect `FREE`/`PRO`/`ULTRA` tiers and quotas, and switch via **Switch and restart**.
 - **ChatGPT & custom services**: In **Providers and models** (`供应商和模型`), sign in to ChatGPT, use **Scan local** (`扫描本机`) to detect local loopback servers, or add custom services (**Chat Completions**, **Responses**, or **Anthropic Messages**). Pick models, batch-test with **Test selected**, toggle **Fast mode** on supported ChatGPT models, and optionally enable Orchestrator execution per provider type.
