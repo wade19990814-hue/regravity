@@ -1458,6 +1458,74 @@
     refreshStatus();
   }
 
+  // Shared viewport-clamped floating popover for inline .info-tip badges.
+  (function initInfoTips() {
+    var pop = document.createElement('div');
+    pop.className = 'info-tip-pop hidden';
+    pop.setAttribute('role', 'tooltip');
+    document.body.appendChild(pop);
+    var activeTip = null;
+
+    function placePop(tip) {
+      var text = tip.querySelector('.info-tip-text')?.textContent?.trim() || '';
+      if (!text) return;
+      pop.textContent = text;
+      pop.classList.remove('hidden');
+      pop.classList.remove('is-open');
+      var rect = tip.getBoundingClientRect();
+      var popRect = pop.getBoundingClientRect();
+      var margin = 10;
+      var left = rect.left + rect.width / 2 - popRect.width / 2;
+      left = Math.max(margin, Math.min(window.innerWidth - popRect.width - margin, left));
+      var top = rect.top - popRect.height - 8;
+      if (top < margin) top = rect.bottom + 8;
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+      pop.classList.add('is-open');
+    }
+
+    function hidePop() {
+      activeTip = null;
+      pop.classList.remove('is-open');
+      pop.classList.add('hidden');
+    }
+
+    document.addEventListener('pointerover', function (e) {
+      var tip = e.target.closest?.('.info-tip');
+      if (!tip || tip === activeTip) return;
+      activeTip = tip;
+      placePop(tip);
+    });
+    document.addEventListener('pointerout', function (e) {
+      if (!activeTip) return;
+      var next = e.relatedTarget?.closest?.('.info-tip');
+      if (next !== activeTip) hidePop();
+    });
+    document.addEventListener('focusin', function (e) {
+      var tip = e.target.closest?.('.info-tip');
+      if (!tip) return;
+      activeTip = tip;
+      placePop(tip);
+    });
+    document.addEventListener('focusout', function (e) {
+      if (activeTip && e.target.closest?.('.info-tip') === activeTip) hidePop();
+    });
+    document.addEventListener('click', function (e) {
+      var tip = e.target.closest?.('.info-tip');
+      if (!tip) return;
+      // Clicking an info icon inside a <label> should show/toggle the tip without flipping the switch.
+      e.preventDefault();
+      e.stopPropagation();
+      if (activeTip === tip && !pop.classList.contains('hidden')) hidePop();
+      else { activeTip = tip; placePop(tip); }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && activeTip) hidePop();
+    });
+    window.addEventListener('scroll', hidePop, true);
+    window.addEventListener('resize', hidePop);
+  })();
+
   window.addEventListener('DOMContentLoaded', function () {
     renderSetupLanguage();
     // Wait briefly for the Wails IPC layer to attach window.go.

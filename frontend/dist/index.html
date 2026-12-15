@@ -281,7 +281,7 @@
                     </svg>
                   </span>
                   <span class="feature-copy">
-                    <span class="feature-title" data-en="Post-compact memory aid">压缩防遗忘</span>
+                    <span class="feature-title-line"><span class="feature-title" data-en="Post-compact memory aid">压缩防遗忘</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.">通过全局 PreInvocation 钩子即时生效，无需修改客户端或重启；仅在长对话压缩后的下一轮注入一次脱敏快照（≤16 KiB），与独立插件自动去重。</span></span></span>
                     <span class="feature-desc" data-en="Automatically recap key goals and recent files after context compaction.">长对话压缩后，自动补充关键目标与近期文件。</span>
                   </span>
                   <span class="setting-detail" id="compactRehydrateDetail"></span>
@@ -443,7 +443,7 @@
                       <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
                       <p class="empty-row hidden" id="modelEmpty"></p>
                     </div>
-                    <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span></label>
+                    <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.">允许 Antigravity 在多步骤规划执行模式（Orchestrator）下调用外部模型作为执行器；仅影响执行阶段，不影响普通对话选择。</span></span></label>
                   </div>
                 </details>
               </section>
@@ -459,7 +459,7 @@
                 <div id="serviceCatalogues"></div>
               </section>
               <div id="providerNotes" class="manager-view">
-                <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
+                <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.">允许 Antigravity 在多步骤规划执行模式（Orchestrator）下调用外部模型作为执行器；仅影响执行阶段，不影响普通对话选择。</span></span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
               <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
                 <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
                 <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
@@ -475,7 +475,10 @@
                 <section class="card provider-card routing-card" id="routingFallbackGroup" aria-labelledby="routingFallbackHeading">
                   <div class="provider-card-head routing-card-head">
                     <div class="routing-toggle-copy">
-                      <h3 id="routingFallbackHeading" data-en="Auto-fallback on 429 &amp; errors">429 / 报错自动接力</h3>
+                      <div class="title-with-tip">
+                        <h3 id="routingFallbackHeading" data-en="Auto-fallback on 429 &amp; errors">429 / 报错自动接力</h3>
+                        <span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.">仅在尚未开始输出前触发切换，绝不在半途拼接回答；触发限流的模型会自动进入短时冷却，避免反复撞墙。</span></span>
+                      </div>
                       <span class="routing-toggle-desc" data-en="Switch to the next fallback model before output starts on rate limits, quota exhaustion, or 5xx errors.">主模型遇到限流、额度耗尽或 5xx 时，在输出前按序切换备选模型继续完成任务。</span>
                     </div>
                     <input class="setting-switch" type="checkbox" role="switch" id="routingFallbackEnabled" aria-labelledby="routingFallbackHeading">
@@ -486,7 +489,7 @@
                       <input class="setting-switch" type="checkbox" role="switch" id="routingRotateChatGPT">
                     </label>
                     <div class="routing-chain-head">
-                      <span class="routing-chain-label" data-en="Default fallback order">默认接力顺序</span>
+                      <span class="title-with-tip"><span class="routing-chain-label" data-en="Default fallback order">默认接力顺序</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).">按列表从上到下依次尝试，支持原生模型、ChatGPT 与自定义服务（即使自定义服务未在对话菜单开启也可用作兜底）。</span></span></span>
                       <span class="list-count" id="routingFallbackCount"></span>
                     </div>
                     <ol class="routing-chain-list" id="routingFallbackList"></ol>
@@ -495,7 +498,7 @@
                     </div>
                     <div class="routing-rules-block" id="routingRulesBlock">
                       <div class="routing-chain-head">
-                        <span class="routing-chain-label" data-en="Per-model fallback rules">按主模型专属接力</span>
+                        <span class="title-with-tip"><span class="routing-chain-label" data-en="Per-model fallback rules">按主模型专属接力</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Used instead of the default order whenever the selected primary model hits a retryable error.">命中指定主模型时优先走该专属接力链，未命中的主模型再回退到上方默认顺序。</span></span></span>
                         <span class="routing-rules-sub" data-en="Overrides default order for specific primary models">可为特定主模型单独指定接力链，优先于默认顺序</span>
                       </div>
                       <div class="routing-rules-list" id="routingRulesList"></div>
@@ -518,11 +521,11 @@
                   <div class="catalog-card-body routing-card-body" id="routingSmartControls">
                     <div class="routing-route-grid">
                       <label class="routing-field">
-                        <span data-en="Read-only research subagents" title="仅负责搜索和阅读代码、不改文件也不跑命令的独立子代理" data-en-title="Isolated subagents that only search and read code without editing files or running commands">只读探索子代理（Research）</span>
+                        <span class="title-with-tip"><span data-en="Read-only research subagents">只读探索子代理（Research）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.">专门用于检索代码、阅读文件和联网调研的独立只读子代理（不含文件修改与编排工具），分流后不影响主对话模型与缓存。</span></span></span>
                         <select id="routingResearchRoute" class="routing-select"></select>
                       </label>
                       <label class="routing-field">
-                        <span data-en="Background helper tasks (titles &amp; summaries)">后台辅助调用（标题与摘要）</span>
+                        <span class="title-with-tip"><span data-en="Background helper tasks (titles &amp; summaries)">后台辅助调用（标题与摘要）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.">Antigravity 后台自动发起的无工具轻量调用，包括新对话自动生成标题、长对话上下文压缩（/compact）摘要及变更概括，不拦截正常聊天。</span></span></span>
                         <select id="routingAuxiliaryRoute" class="routing-select"></select>
                       </label>
                     </div>
@@ -627,7 +630,7 @@
 
           <section class="card usage-card hidden" id="usageCacheAlertsCard">
             <div class="usage-card-head">
-              <h3 class="usage-card-title" data-en="Cache health check">缓存健康体检</h3>
+              <span class="title-with-tip"><h3 class="usage-card-title" data-en="Cache health check">缓存健康体检</h3><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.">扫描当前时间范围内的多轮会话，自动标出平均缓存命中偏低、单轮缓存骤降或中途频繁切换模型的对话，方便排查额外额度消耗。</span></span></span>
               <span class="usage-conv-summary" id="usageCacheAlertsBadge"></span>
             </div>
             <div class="usage-cache-alert-list" id="usageCacheAlertsList"></div>
@@ -648,7 +651,7 @@
                     <th class="usage-col-num" data-en="Output">输出</th>
                     <th class="usage-col-num" data-en="Cache">缓存</th>
                     <th class="usage-col-num" data-en="Total">合计</th>
-                    <th class="usage-col-num" data-en="Est. API">等效费用</th>
+                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
                   </tr>
                 </thead>
                 <tbody id="usageModelsBody"></tbody>
@@ -669,7 +672,7 @@
                     <th class="usage-col-num" data-en="Sessions">会话</th>
                     <th class="usage-col-num" data-en="Turns">轮次</th>
                     <th class="usage-col-num" data-en="Total">合计</th>
-                    <th class="usage-col-num" data-en="Est. API">等效费用</th>
+                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
                   </tr>
                 </thead>
                 <tbody id="usageWorkspacesBody"></tbody>

@@ -683,7 +683,16 @@ const setupMessages = {
     "Inspect turns": "Runden prüfen",
     " · Long-task completion reminder: ": " · Erinnerung bei langen Aufgaben: ",
     " · Confirm destructive shell commands: ": " · Destruktive Terminalbefehle bestätigen: ",
-    " · Protect sensitive files: ": " · Sensible Dateien schützen: "
+    " · Protect sensitive files: ": " · Sensible Dateien schützen: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Läuft über einen globalen PreInvocation-Hook ohne Client-Patch oder Neustart. Fügt nach einer Komprimierung einmalig eine bereinigte Zusammenfassung (≤16 KiB) ein und dedupliziert automatisch mit dem Plugin.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Erlaubt Antigravity-Orchestrator-Workflows, Schritte mit externen Modellen als Executor auszuführen, ohne die normale Chat-Auswahl zu ändern.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Wechselt nur vor Beginn der Ausgabe und unterbricht niemals laufende Antworten. Limitierte Modelle erhalten eine kurze Abkühlzeit, um wiederholte Fehler zu vermeiden.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Wird von oben nach unten über native, ChatGPT- und eigene Modelle probiert (eigene Dienste funktionieren als Fallback, selbst wenn sie im Chat-Menü deaktiviert sind).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Wird statt der Standardreihenfolge verwendet, sobald das gewählte Hauptmodell einen wiederholbaren Fehler meldet.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Isolierte schreibgeschützte Subagenten zum Durchsuchen von Code, Lesen von Dateien oder Prüfen von Doku ohne Schreibwerkzeuge; das Routing erhält den Hauptchat-Cache.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Werkzeuglose Hintergrundaufrufe von Antigravity selbst – etwa Gesprächstitel, /compact-Zusammenfassungen und kurze Änderungsübersichten. Fängt niemals normale Chats ab.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Prüft mehrstufige Chats im gewählten Zeitraum auf niedrige Cache-Trefferraten, starke Cache-Einbrüche oder häufige Modellwechsel.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Geschätzte Referenzkosten auf Basis öffentlicher API-Listenpreise (inkl. Cache-Rabatt) – nur zur Orientierung, nicht Ihre Abo-Abrechnung."
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -1368,7 +1377,16 @@ const setupMessages = {
     "Inspect turns": "Inspeccionar turnos",
     " · Long-task completion reminder: ": " · Aviso al finalizar tareas largas: ",
     " · Confirm destructive shell commands: ": " · Confirmar comandos destructivos: ",
-    " · Protect sensitive files: ": " · Proteger archivos sensibles: "
+    " · Protect sensitive files: ": " · Proteger archivos sensibles: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Funciona mediante un hook global PreInvocation sin parchear ni reiniciar. Inyecta una vez un resumen redactado (≤16 KiB) tras la compactación y se deduplica con el plugin.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Permite que los flujos del Orchestrator de Antigravity ejecuten pasos con modelos externos sin cambiar la selección normal del chat.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Solo cambia antes de iniciar la salida y nunca corta una respuesta a medias. Los modelos limitados entran en una breve pausa para evitar fallos repetidos.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Se prueba de arriba abajo entre modelos nativos, ChatGPT y personalizados (los servicios personalizados sirven de respaldo incluso desactivados en el chat).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Se usa en lugar del orden predeterminado cuando el modelo principal seleccionado sufre un error reintentable.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagentes aislados de solo lectura que buscan código, leen archivos o consultan documentación sin herramientas de edición; redirigirlos preserva la caché del chat principal.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Llamadas en segundo plano sin herramientas hechas por Antigravity — como títulos de conversación, resúmenes de /compact y recuentos breves. Nunca intercepta el chat normal.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analiza chats de varios turnos en el rango elegido para detectar baja tasa de caché, caídas bruscas o cambios frecuentes de modelo.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Costo equivalente estimado según tarifas públicas de API (incluye descuento de caché) solo como referencia; no es el cargo de tu suscripción."
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -2053,7 +2071,16 @@ const setupMessages = {
     "Inspect turns": "Inspecter les tours",
     " · Long-task completion reminder: ": " · Rappel de fin des tâches longues : ",
     " · Confirm destructive shell commands: ": " · Confirmer les commandes destructrices : ",
-    " · Protect sensitive files: ": " · Protéger les fichiers sensibles : "
+    " · Protect sensitive files: ": " · Protéger les fichiers sensibles : ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Fonctionne via un hook global PreInvocation sans patch ni redémarrage. Injecte un résumé expurgé (≤16 Kio) une fois après compactage et se déduplique avec le plugin.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Autorise les flux Orchestrator d’Antigravity à exécuter des étapes avec des modèles externes sans modifier la sélection du chat normal.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Bascule uniquement avant le début de la réponse et n’interrompt jamais un flux en cours. Les modèles limités entrent en pause brève pour éviter les échecs répétés.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Essayé de haut en bas parmi les modèles natifs, ChatGPT et personnalisés (un service personnalisé fonctionne en secours même désactivé dans le menu chat).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Utilisé à la place de l’ordre par défaut dès que le modèle principal choisi rencontre une erreur réessayable.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Sous-agents isolés en lecture seule qui cherchent du code, lisent des fichiers ou consultent la doc sans outils d’édition ; leur routage préserve le cache du chat principal.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Appels d’arrière-plan sans outil lancés par Antigravity (titres de conversation, résumés /compact, brefs récapitulatifs). N’intercepte jamais le chat normal.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analyse les conversations multi-tours sur la période choisie pour signaler un cache faible, une chute brutale ou des changements fréquents de modèle.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Coût équivalent estimé selon les tarifs publics d’API (remises de cache incluses) à titre indicatif uniquement ; ne correspond pas à votre abonnement."
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -2738,7 +2765,16 @@ const setupMessages = {
     "Inspect turns": "ターンを確認",
     " · Long-task completion reminder: ": " · 長時間タスクの完了通知：",
     " · Confirm destructive shell commands: ": " · 危険なシェルコマンドの確認：",
-    " · Protect sensitive files: ": " · 機密ファイルのアクセス保護："
+    " · Protect sensitive files: ": " · 機密ファイルのアクセス保護：",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "グローバル PreInvocation フックでパッチ・再起動なしに即時動作します。圧縮後の次ターンに機密除去済み要約（16 KiB 以下）を 1 回だけ補完し、プラグイン側と自動重複排除します。",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Antigravity の Orchestrator ワークフローで外部モデルを実行担当として使用できるようにします。通常チャットのモデル選択には影響しません。",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "出力開始前のみ切り替え、応答の途中でつなぎ直すことはありません。レート制限を受けたモデルは一時クールダウンに入り再失敗を防ぎます。",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "上から順にネイティブ・ChatGPT・カスタムモデルを試行します（チャットメニューで無効にしたカスタムサービスもフォールバック先として利用可能）。",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "指定したメインモデルでリトライ可能なエラーが発生した際、デフォルト順序より優先して使用されます。",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "コード検索・ファイル閲覧・ドキュメント調査専用の独立した読み取り専用サブエージェント（ファイル編集ツールなし）。振り分けてもメイン会話のキャッシュを壊しません。",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "会話タイトル生成、/compact 時の文脈要約、変更サマリーなど Antigravity が裏側で行うツールなしの軽量呼び出し。通常のチャット会話は対象外です。",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "選択期間内の複数ターン会話を走査し、低キャッシュ率・急激なキャッシュ低下・途中の頻繁なモデル切替を自動検出します。",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "公開 API の標準単価（キャッシュ割引込み）から試算した参考コストです。実際のサブスクリプション請求額ではありません。"
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -3423,7 +3459,16 @@ const setupMessages = {
     "Inspect turns": "턴 살펴보기",
     " · Long-task completion reminder: ": " · 장시간 작업 완료 알림: ",
     " · Confirm destructive shell commands: ": " · 위험한 터미널 명령 확인: ",
-    " · Protect sensitive files: ": " · 민감한 파일 접근 보호: "
+    " · Protect sensitive files: ": " · 민감한 파일 접근 보호: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "클라이언트 패치나 재시작 없이 전역 PreInvocation 훅으로 즉시 동작합니다. 압축 후 다음 턴에 민감정보가 제거된 요약(≤16 KiB)을 한 번만 보완하며 플러그인과 자동 중복 방지됩니다.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Antigravity Orchestrator 워크플로에서 외부 모델을 실행기로 사용할 수 있게 하며, 일반 채팅 모델 선택에는 영향을 주지 않습니다.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "출력이 시작되기 전에만 전환하며 응답 도중에 이어 붙이지 않습니다. 한도 제한이 걸린 모델은 짧은 쿨다운에 들어가 반복 실패를 피합니다.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "네이티브·ChatGPT·사용자 지정 모델을 위에서 아래 순서로 시도합니다(채팅 메뉴에서 꺼둔 사용자 지정 서비스도 폴백으로 사용 가능).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "지정한 기본 모델에서 재시도 가능한 오류가 발생하면 기본 순서 대신 이 규칙이 우선 적용됩니다.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "파일 편집 도구 없이 코드 검색·파일 읽기·문서 조사를 수행하는 독립 읽기 전용 서브에이전트입니다. 분기해도 메인 대화 캐시가 깨지지 않습니다.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "대화 제목 생성, /compact 문맥 요약, 변경 요약 등 Antigravity가 백그라운드에서 실행하는 도구 없는 경량 호출입니다. 일반 채팅은 가로채지 않습니다.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "선택한 기간의 다중 턴 대화를 점검해 낮은 캐시 적중률, 급격한 캐시 하락, 잦은 모델 전환을 표시합니다.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "공개 API 단가(캐시 할인 포함)로 환산한 참고용 추정 비용이며 실제 구독 청구 금액이 아닙니다."
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -4108,7 +4153,16 @@ const setupMessages = {
     "Inspect turns": "Inspecionar turnos",
     " · Long-task completion reminder: ": " · Aviso de conclusão de tarefas longas: ",
     " · Confirm destructive shell commands: ": " · Confirmar comandos destrutivos: ",
-    " · Protect sensitive files: ": " · Proteger arquivos sensíveis: "
+    " · Protect sensitive files: ": " · Proteger arquivos sensíveis: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Executa via hook global PreInvocation sem patch nem reinicialização. Injeta um resumo redigido (≤16 KiB) uma vez após a compactação e deduplica com o plugin.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Permite que fluxos do Orchestrator do Antigravity usem modelos externos como executores sem alterar a seleção do chat normal.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Alterna apenas antes do início da resposta e nunca emenda no meio. Modelos com limite entram em pausa breve para evitar falhas repetidas.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Tentado de cima para baixo entre modelos nativos, ChatGPT e personalizados (serviços personalizados funcionam como reserva mesmo desativados no chat).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Usado no lugar da ordem padrão sempre que o modelo principal escolhido encontrar um erro reintentável.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagentes isolados somente leitura que buscam código, leem arquivos ou consultam docs sem ferramentas de edição; roteá-los preserva o cache do chat principal.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Chamadas em segundo plano sem ferramentas feitas pelo próprio Antigravity — como títulos de conversa, resumos de /compact e recaps breves. Nunca intercepta o chat normal.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analisa conversas de vários turnos no período selecionado para destacar cache baixo, quedas bruscas ou trocas frequentes de modelo.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Custo equivalente estimado com base em preços públicos de API (incluindo desconto de cache) apenas para referência; não é a fatura da sua assinatura."
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -4793,7 +4847,16 @@ const setupMessages = {
     "Inspect turns": "Проверить ходы",
     " · Long-task completion reminder: ": " · Уведомление о долгих задачах: ",
     " · Confirm destructive shell commands: ": " · Подтверждать опасные команды: ",
-    " · Protect sensitive files: ": " · Защита конфиденциальных файлов: "
+    " · Protect sensitive files: ": " · Защита конфиденциальных файлов: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Работает через глобальный хук PreInvocation без патча клиента и перезапуска. Однократно добавляет очищенную сводку (≤16 КиБ) после сжатия и автоматически дедуплицируется с плагином.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Позволяет процессам Orchestrator в Antigravity выполнять шаги на внешних моделях без изменения выбора в обычном чате.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Переключается только до начала вывода и никогда не склеивает ответ на полпути. Ограниченные модели уходят в короткую паузу, чтобы избежать повторных сбоев.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Перебирается сверху вниз среди встроенных, ChatGPT и пользовательских моделей (свои сервисы работают как резерв, даже если выключены в меню чата).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Используется вместо порядка по умолчанию, когда выбранная основная модель возвращает повторяемую ошибку.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Изолированные субагенты только для чтения, ищущие код и читающие файлы без инструментов правки; их маршрутизация сохраняет кэш основного чата.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Фоновые вызовы самого Antigravity без инструментов — заголовки диалогов, сводки /compact и краткие обзоры изменений. Обычный чат не перехватывается.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Проверяет многоходовые диалоги за выбранный период и отмечает низкий кэш, резкие падения или частую смену модели.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Ориентировочная эквивалентная стоимость по публичным ценам API (с учётом скидки на кэш) только для справки; не является списанием по подписке."
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -5478,7 +5541,16 @@ const setupMessages = {
     "Inspect turns": "Turları incele",
     " · Long-task completion reminder: ": " · Uzun görev bildirimi: ",
     " · Confirm destructive shell commands: ": " · Yıkıcı kabuk komutlarını onayla: ",
-    " · Protect sensitive files: ": " · Hassas dosyaları koru: "
+    " · Protect sensitive files: ": " · Hassas dosyaları koru: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "İstemci yaması veya yeniden başlatma olmadan genel PreInvocation kancasıyla çalışır. Sıkıştırma sonrası temizlenmiş bir özeti (≤16 KiB) bir kez ekler ve eklentiyle otomatik tekilleştirir.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Antigravity Orchestrator iş akışlarının normal sohbet seçimini değiştirmeden harici modelleri yürütücü olarak kullanmasına izin verir.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Yalnızca çıktı başlamadan önce geçiş yapar, yanıtın ortasında asla bölmez. Hız sınırına takılan modeller tekrarlayan hataları önlemek için kısa bir bekleme süresine girer.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Yerel, ChatGPT ve özel modeller arasında yukarıdan aşağıya denenir (özel servisler sohbet menüsünde kapalı olsa bile yedek olarak çalışır).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Seçili ana model yeniden denenebilir bir hatayla karşılaştığında varsayılan sıra yerine kullanılır.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Dosya düzenleme araçları olmadan kod arayan, dosya okuyan veya belge tarayan yalıtılmış salt okunur alt ajanlar; bunları yönlendirmek ana sohbet önbelleğini korur.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Antigravity’nin kendisi tarafından yapılan araçsız arka plan çağrıları (sohbet başlıkları, /compact bağlam özetleri, kısa değişiklik özetleri). Normal sohbeti asla yakalamaz.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Seçili aralıktaki çok turlu sohbetleri tarayarak düşük önbellek isabeti, ani önbellek düşüşü veya sık model değişimini işaretler.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Yalnızca referans amacıyla genel API liste fiyatlarına (önbellek indirimi dahil) göre tahmini maliyet; abonelik faturanız değildir."
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -6163,7 +6235,16 @@ const setupMessages = {
     "Inspect turns": "Xem các lượt",
     " · Long-task completion reminder: ": " · Nhắc khi tác vụ dài hoàn tất: ",
     " · Confirm destructive shell commands: ": " · Xác nhận lệnh đầu cuối nguy hiểm: ",
-    " · Protect sensitive files: ": " · Bảo vệ tệp nhạy cảm: "
+    " · Protect sensitive files: ": " · Bảo vệ tệp nhạy cảm: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Chạy qua hook PreInvocation toàn cục, không cần vá ứng dụng hay khởi động lại. Bổ sung một lần bản tóm tắt đã ẩn bí mật (≤16 KiB) sau khi nén và tự khử trùng lặp với plugin.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Cho phép quy trình Orchestrator của Antigravity dùng mô hình ngoài làm bộ thực thi mà không làm thay đổi lựa chọn trò chuyện thông thường.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Chỉ chuyển trước khi bắt đầu xuất chữ và không bao giờ ghép nối giữa chừng. Mô hình bị giới hạn sẽ tạm nghỉ ngắn để tránh lỗi lặp lại.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Thử lần lượt từ trên xuống dưới qua mô hình gốc, ChatGPT và dịch vụ tùy chỉnh (dịch vụ tùy chỉnh vẫn dùng làm dự phòng dù đang tắt trong menu chat).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Được ưu tiên thay cho thứ tự mặc định mỗi khi mô hình chính đã chọn gặp lỗi có thể thử lại.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Tác nhân con chỉ đọc độc lập chuyên tìm mã, đọc tệp và tra cứu tài liệu (không có công cụ sửa tệp); định tuyến riêng giúp giữ nguyên bộ nhớ đệm cuộc trò chuyện chính.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Các lệnh gọi nền không công cụ do chính Antigravity thực hiện như đặt tiêu đề hội thoại, tóm tắt nén /compact và tóm tắt thay đổi. Không chặn trò chuyện thông thường.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Quét các phiên nhiều lượt trong khoảng thời gian đã chọn để chỉ ra tỷ lệ trúng đệm thấp, tụt đệm đột ngột hoặc đổi mô hình thường xuyên.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Chi phí tương đương ước tính theo bảng giá API công khai (đã tính giảm giá đọc đệm) chỉ để tham khảo, không phải hóa đơn gói đăng ký."
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -6848,7 +6929,16 @@ const setupMessages = {
     "Inspect turns": "展開排查",
     " · Long-task completion reminder: ": " · 長任務完成提醒：",
     " · Confirm destructive shell commands: ": " · 高危終端指令二次確認：",
-    " · Protect sensitive files: ": " · 敏感檔案存取保護："
+    " · Protect sensitive files: ": " · 敏感檔案存取保護：",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "透過全域 PreInvocation 鉤子即時生效，無需修改用戶端或重啟；僅在長對話壓縮後的下一輪注入一次脫敏快照（≤16 KiB），並與獨立外掛自動去重。",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "允許 Antigravity 在多步驟規劃執行模式（Orchestrator）下呼叫外部模型作為執行器；僅影響執行階段，不影響一般對話選擇。",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "僅在尚未開始輸出前觸發切換，絕不在半途拼接回答；觸發限流的模型會自動進入短時冷卻，避免反覆撞牆。",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "依清單由上而下依序嘗試，支援原生模型、ChatGPT 與自訂服務（即使自訂服務未在對話選單開啟也可用作備援）。",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "命中指定主模型時優先走該專屬接力鏈，未命中的主模型再回退到上方預設順序。",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "專門用於檢索程式碼、閱讀檔案與聯網調研的獨立唯讀子代理（不含檔案修改與編排工具），分流後不影響主對話模型與快取。",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Antigravity 背景自動發起的無工具輕量呼叫，包括新對話自動產生標題、長對話上下文壓縮（/compact）摘要及變更概括，不攔截正常聊天。",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "掃描目前時間範圍內的多輪會話，自動標出平均快取命中偏低、單輪快取驟降或中途頻繁切換模型的對話，方便排查額外額度消耗。",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "按各模型主流公開 API 牌價估算的參考費用（已計入快取命中折扣），僅用於衡量消耗量級，並非訂閱帳單扣款。"
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -7533,7 +7623,16 @@ const setupMessages = {
     "Inspect turns": "Ispeziona turni",
     " · Long-task completion reminder: ": " · Promemoria attività lunghe: ",
     " · Confirm destructive shell commands: ": " · Conferma comandi distruttivi: ",
-    " · Protect sensitive files: ": " · Proteggi file sensibili: "
+    " · Protect sensitive files: ": " · Proteggi file sensibili: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Funziona tramite hook globale PreInvocation senza patch o riavvio. Inserisce un riepilogo oscurato (≤16 KiB) una volta dopo la compattazione e si deduplica con il plugin.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Consente ai flussi Orchestrator di Antigravity di eseguire passaggi con modelli esterni senza modificare la selezione della chat normale.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Passa al modello successivo solo prima dell’inizio dell’output e non unisce mai risposte a metà. I modelli limitati entrano in breve pausa per evitare errori ripetuti.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Provato dall’alto in basso tra modelli nativi, ChatGPT e personalizzati (i servizi personalizzati fungono da fallback anche se disattivati nel menu chat).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Usato al posto dell’ordine predefinito quando il modello principale scelto incontra un errore ritentabile.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagenti isolati di sola lettura che cercano codice, leggono file o consultano documentazione senza strumenti di modifica; instradarli preserva la cache della chat principale.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Chiamate in background senza strumenti eseguite da Antigravity (titoli di conversazione, riepiloghi /compact e brevi resoconti). Non intercetta mai la chat normale.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analizza le chat multi-turno nell’intervallo scelto per segnalare cache bassa, cali bruschi o cambi frequenti di modello.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Costo equivalente stimato in base ai prezzi pubblici delle API (sconto cache incluso) solo come riferimento; non è la fattura dell’abbonamento."
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -8218,7 +8317,16 @@ const setupMessages = {
     "Inspect turns": "فحص الجولات",
     " · Long-task completion reminder: ": " · تذكير بانتهاء المهام الطويلة: ",
     " · Confirm destructive shell commands: ": " · تأكيد أوامر الطرفية الخطرة: ",
-    " · Protect sensitive files: ": " · حماية الملفات الحساسة: "
+    " · Protect sensitive files: ": " · حماية الملفات الحساسة: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "يعمل عبر خطاف PreInvocation عام دون تعديل التطبيق أو إعادة التشغيل. يحقن ملخصًا منقحًا (≤16 كيلوبايت) مرة واحدة بعد الضغط ويتجنب التكرار مع الإضافة تلقائيًا.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "يسمح لسير عمل Orchestrator في Antigravity بتنفيذ الخطوات عبر النماذج الخارجية دون تغيير اختيار الدردشة العادية.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "يبدّل النموذج قبل بدء الإخراج فقط ولا يدمج إجابة من المنتصف أبدًا. تدخل النماذج المقيدة في فترة تهدئة قصيرة لتجنب تكرار الفشل.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "يُجرَّب من الأعلى للأسفل عبر النماذج الأصلية وChatGPT والخدمات المخصصة (تعمل الخدمات المخصصة كبديل حتى لو كانت معطلة في قائمة الدردشة).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "يُستخدم بدلًا من الترتيب الافتراضي كلما واجه النموذج الأساسي المحدد خطأً قابلًا لإعادة المحاولة.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "وكلاء فرعيون معزولون للقراءة فقط للبحث في الشيفرة وقراءة الملفات دون أدوات تعديل؛ توجيههم يحافظ على ذاكرة التخزين المؤقت للدردشة الرئيسية.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "استدعاءات خلفية بلا أدوات يجريها Antigravity نفسه مثل عناوين المحادثات وملخصات الضغط (/compact) والملخصات المختصرة. لا يعترض الدردشة العادية أبدًا.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "يفحص المحادثات متعددة الجولات في النطاق المحدد لرصد انخفاض إصابة التخزين المؤقت أو هبوطه الحاد أو تبديل النماذج المتكرر.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "تكلفة مكافئة تقديرية وفق أسعار واجهة API العامة (مع خصم التخزين المؤقت) للمرجع فقط وليست فاتورة اشتراكك."
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -8903,7 +9011,16 @@ const setupMessages = {
     "Inspect turns": "Periksa giliran",
     " · Long-task completion reminder: ": " · Pengingat selesai tugas panjang: ",
     " · Confirm destructive shell commands: ": " · Konfirmasi perintah terminal berbahaya: ",
-    " · Protect sensitive files: ": " · Lindungi file sensitif: "
+    " · Protect sensitive files: ": " · Lindungi file sensitif: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Berjalan lewat hook PreInvocation global tanpa patch atau restart. Menyisipkan ringkasan tersensor (≤16 KiB) sekali setelah pemadatan dan otomatis dideduplikasi dengan plugin.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Mengizinkan alur Orchestrator Antigravity menjalankan langkah dengan model eksternal tanpa mengubah pilihan obrolan biasa.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Hanya beralih sebelum keluaran dimulai dan tidak pernah menyambung di tengah jawaban. Model yang terkena batas masuk jeda singkat agar tidak gagal berulang.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Dicoba dari atas ke bawah melintasi model bawaan, ChatGPT, dan layanan kustom (layanan kustom tetap bisa jadi cadangan meski dimatikan di menu chat).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Dipakai menggantikan urutan default setiap kali model utama terpilih mengalami error yang dapat dicoba ulang.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagen baca-saja terisolasi yang mencari kode, membaca file, atau menelusuri dokumen tanpa alat pengeditan; perutean ini menjaga cache obrolan utama tetap utuh.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Panggilan latar belakang tanpa alat oleh Antigravity sendiri — seperti judul obrolan, ringkasan /compact, dan rekap perubahan singkat. Tidak pernah mencegat obrolan biasa.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Memindai obrolan multi-giliran pada rentang terpilih untuk menandai rasio cache rendah, penurunan tajam, atau pergantian model yang sering.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Perkiraan biaya setara berdasarkan tarif API publik (termasuk diskon cache) hanya untuk referensi; bukan tagihan langganan Anda."
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -9588,7 +9705,16 @@ const setupMessages = {
     "Inspect turns": "Sprawdź tury",
     " · Long-task completion reminder: ": " · Powiadomienie o długich zadaniach: ",
     " · Confirm destructive shell commands: ": " · Potwierdzaj destrukcyjne polecenia: ",
-    " · Protect sensitive files: ": " · Chroń wrażliwe pliki: "
+    " · Protect sensitive files: ": " · Chroń wrażliwe pliki: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Działa przez globalny hook PreInvocation bez patchowania i restartu. Raz po kompresji dodaje zanonimizowane podsumowanie (≤16 KiB) i automatycznie deduplikuje się z wtyczką.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Pozwala przepływom Orchestrator w Antigravity wykonywać kroki zewnętrznymi modelami bez zmiany wyboru w zwykłym czacie.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Przełącza się wyłącznie przed rozpoczęciem odpowiedzi i nigdy nie łączy jej w połowie. Ograniczone modele wchodzą w krótką pauzę, by uniknąć powtarzających się błędów.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Próbowane od góry do dołu wśród modeli natywnych, ChatGPT i własnych (własne usługi działają jako zapasowe nawet wyłączone w menu czatu).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Używane zamiast domyślnej kolejności, gdy wybrany model główny zwróci błąd możliwy do ponowienia.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Izolowani podagenci tylko do odczytu przeszukujący kod i dokumentację bez narzędzi edycji plików; ich przekierowanie chroni pamięć podręczną głównego czatu.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Wywołania w tle bez narzędzi wykonywane przez samo Antigravity — tytuły rozmów, podsumowania /compact i krótkie opisy zmian. Nigdy nie przechwytuje zwykłego czatu.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Skanuje wieloturowe rozmowy w wybranym zakresie, wskazując niski poziom cache, gwałtowne spadki lub częste zmiany modeli.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Szacowany równoważny koszt według publicznych cenników API (z rabatem za cache) wyłącznie orientacyjnie; nie jest to rachunek za subskrypcję."
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -10273,7 +10399,16 @@ const setupMessages = {
     "Inspect turns": "Prozkoumat kroky",
     " · Long-task completion reminder: ": " · Upozornění na dlouhé úlohy: ",
     " · Confirm destructive shell commands: ": " · Potvrzovat destruktivní příkazy: ",
-    " · Protect sensitive files: ": " · Chránit citlivé soubory: "
+    " · Protect sensitive files: ": " · Chránit citlivé soubory: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Běží přes globální hook PreInvocation bez úpravy klienta a restartu. Po kompresi jednou vloží anonymizovaný souhrn (≤16 KiB) a automaticky se deduplikuje s pluginem.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Umožňuje pracovním postupům Orchestrator v Antigravity spouštět kroky přes externí modely bez změny výběru běžného chatu.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Přepíná pouze před zahájením výstupu a nikdy nespojuje odpověď uprostřed. Omezené modely přejdou do krátkého zklidnění, aby se neopakovaly chyby.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Zkouší se shora dolů napříč nativními, ChatGPT a vlastními modely (vlastní služby fungují jako záloha i při vypnutí v nabídce chatu).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Použije se místo výchozího pořadí vždy, když vybraný primární model narazí na opakovatelnou chybu.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Izolovaní podagenti pouze pro čtení, kteří hledají v kódu a čtou soubory bez nástrojů pro úpravy; jejich přesměrování zachová mezipaměť hlavního chatu.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Volání na pozadí bez nástrojů spouštěná samotným Antigravity — názvy konverzací, souhrny /compact a stručné přehledy změn. Nikdy nezachytí běžný chat.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Prochází vícekrokové chaty ve zvoleném období a označuje nízkou úspěšnost cache, prudké poklesy nebo časté přepínání modelů.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Orientační ekvivalentní cena podle veřejných ceníků API (včetně slevy za cache) pouze pro srovnání; nejde o vyúčtování předplatného."
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -10958,7 +11093,16 @@ const setupMessages = {
     "Inspect turns": "Körök vizsgálata",
     " · Long-task completion reminder: ": " · Értesítés hosszú feladatok végén: ",
     " · Confirm destructive shell commands: ": " · Romboló parancsok megerősítése: ",
-    " · Protect sensitive files: ": " · Érzékeny fájlok védelme: "
+    " · Protect sensitive files: ": " · Érzékeny fájlok védelme: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Globális PreInvocation hookon fut kliens-patch és újraindítás nélkül. Tömörítés után egyszer beszúr egy anonimizált összefoglalót (≤16 KiB), és automatikusan kiszűri az ismétlést a bővítménnyel.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Lehetővé teszi, hogy az Antigravity Orchestrator munkafolyamatai külső modellekkel hajtsanak végre lépéseket a normál csevegés kiválasztása nélkül.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Csak a válasz megkezdése előtt vált, és sosem fűz össze félbehagyott választ. A korlátozott modellek rövid szünetre kerülnek az ismételt hibák elkerüléséhez.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Fentről lefelé halad a natív, ChatGPT és egyéni modelleken (az egyéni szolgáltatások tartalékként akkor is működnek, ha a csevegés menüben ki vannak kapcsolva).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Az alapértelmezett sorrend helyett lép életbe, amikor a megadott elsődleges modell újrapróbálható hibát ad.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Elkülönített, csak olvasható alügynökök kódkutatáshoz és fájlolvasáshoz szerkesztőeszközök nélkül; átirányításuk megőrzi a fő csevegés gyorsítótárát.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Az Antigravity saját, eszköz nélküli háttérhívásai – például beszélgetéscímek, /compact összefoglalók és rövid változáslisták. A normál csevegést soha nem érinti.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Átvizsgálja a kiválasztott időszak többfordulós csevegéseit az alacsony cache-találat, hirtelen visszaesés vagy gyakori modellváltás kiszűréséhez.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Nyilvános API-listaárakon (cache-kedvezménnyel) alapuló tájékoztató becslés; nem az előfizetési számlád."
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -11643,6 +11787,15 @@ const setupMessages = {
     "Inspect turns": "Преглед на ходовете",
     " · Long-task completion reminder: ": " · Напомняне за дълги задачи: ",
     " · Confirm destructive shell commands: ": " · Потвърждение за опасни команди: ",
-    " · Protect sensitive files: ": " · Защита на чувствителни файлове: "
+    " · Protect sensitive files: ": " · Защита на чувствителни файлове: ",
+    "Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.": "Работи чрез глобален PreInvocation hook без пачване или рестарт. Еднократно добавя редактирано резюме (≤16 KiB) след свиване и автоматично се дедупликира с плъгина.",
+    "Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.": "Позволява на Orchestrator процесите в Antigravity да изпълняват стъпки с външни модели, без да променя избора в обикновения чат.",
+    "Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown to avoid repeated failures.": "Превключва само преди началото на отговора и никога не снажда по средата. Ограничените модели влизат в кратка пауза, за да се избегнат повторни грешки.",
+    "Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).": "Изпробва се отгоре надолу сред вградени, ChatGPT и потребителски модели (потребителските услуги работят като резерв дори да са изключени в чата).",
+    "Used instead of the default order whenever the selected primary model hits a retryable error.": "Използва се вместо реда по подразбиране, когато избраният основен модел върне грешка с възможност за повторение.",
+    "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Изолирани подагенти само за четене, които търсят в кода и четат файлове без инструменти за редакция; пренасочването им пази кеша на основния чат.",
+    "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Фонови заявки без инструменти от самото Antigravity — заглавия на разговори, резюмета при /compact и кратки прегледи на промени. Никога не прихваща обикновения чат.",
+    "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Проверява разговорите с много ходове в избрания период за нисък кеш, резки спадове или честа смяна на модела.",
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Приблизителна еквивалентна цена по публични API тарифи (вкл. отстъпка за кеш) само за справка; не е такса по абонамента ви."
   }
 };
