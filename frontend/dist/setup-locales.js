@@ -692,7 +692,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Isolierte schreibgeschützte Subagenten zum Durchsuchen von Code, Lesen von Dateien oder Prüfen von Doku ohne Schreibwerkzeuge; das Routing erhält den Hauptchat-Cache.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Werkzeuglose Hintergrundaufrufe von Antigravity selbst – etwa Gesprächstitel, /compact-Zusammenfassungen und kurze Änderungsübersichten. Fängt niemals normale Chats ab.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Prüft mehrstufige Chats im gewählten Zeitraum auf niedrige Cache-Trefferraten, starke Cache-Einbrüche oder häufige Modellwechsel.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Geschätzte Referenzkosten auf Basis öffentlicher API-Listenpreise (inkl. Cache-Rabatt) – nur zur Orientierung, nicht Ihre Abo-Abrechnung."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Geschätzte Referenzkosten auf Basis öffentlicher API-Listenpreise (inkl. Cache-Rabatt) – nur zur Orientierung, nicht Ihre Abo-Abrechnung.",
+    "Thinking effort": "Denkaufwand",
+    "No thinking": "Ohne Denken",
+    "Minimal": "Minimal",
+    "Low": "Niedrig",
+    "Medium": "Mittel",
+    "High": "Hoch",
+    "Extra high": "Sehr hoch",
+    "Max": "Max",
+    "Ultra": "Ultra",
+    "Effort: Default": "Aufwand: Standard"
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -1386,7 +1396,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagentes aislados de solo lectura que buscan código, leen archivos o consultan documentación sin herramientas de edición; redirigirlos preserva la caché del chat principal.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Llamadas en segundo plano sin herramientas hechas por Antigravity — como títulos de conversación, resúmenes de /compact y recuentos breves. Nunca intercepta el chat normal.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analiza chats de varios turnos en el rango elegido para detectar baja tasa de caché, caídas bruscas o cambios frecuentes de modelo.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Costo equivalente estimado según tarifas públicas de API (incluye descuento de caché) solo como referencia; no es el cargo de tu suscripción."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Costo equivalente estimado según tarifas públicas de API (incluye descuento de caché) solo como referencia; no es el cargo de tu suscripción.",
+    "Thinking effort": "Esfuerzo de razonamiento",
+    "No thinking": "Sin razonar",
+    "Minimal": "Mínimo",
+    "Low": "Bajo",
+    "Medium": "Medio",
+    "High": "Alto",
+    "Extra high": "Muy alto",
+    "Max": "Máximo",
+    "Ultra": "Ultra",
+    "Effort: Default": "Esfuerzo: Predeterminado"
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -2080,7 +2100,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Sous-agents isolés en lecture seule qui cherchent du code, lisent des fichiers ou consultent la doc sans outils d’édition ; leur routage préserve le cache du chat principal.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Appels d’arrière-plan sans outil lancés par Antigravity (titres de conversation, résumés /compact, brefs récapitulatifs). N’intercepte jamais le chat normal.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analyse les conversations multi-tours sur la période choisie pour signaler un cache faible, une chute brutale ou des changements fréquents de modèle.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Coût équivalent estimé selon les tarifs publics d’API (remises de cache incluses) à titre indicatif uniquement ; ne correspond pas à votre abonnement."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Coût équivalent estimé selon les tarifs publics d’API (remises de cache incluses) à titre indicatif uniquement ; ne correspond pas à votre abonnement.",
+    "Thinking effort": "Effort de réflexion",
+    "No thinking": "Sans réflexion",
+    "Minimal": "Minimal",
+    "Low": "Faible",
+    "Medium": "Moyen",
+    "High": "Élevé",
+    "Extra high": "Très élevé",
+    "Max": "Max",
+    "Ultra": "Ultra",
+    "Effort: Default": "Effort : Par défaut"
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -2774,7 +2804,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "コード検索・ファイル閲覧・ドキュメント調査専用の独立した読み取り専用サブエージェント（ファイル編集ツールなし）。振り分けてもメイン会話のキャッシュを壊しません。",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "会話タイトル生成、/compact 時の文脈要約、変更サマリーなど Antigravity が裏側で行うツールなしの軽量呼び出し。通常のチャット会話は対象外です。",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "選択期間内の複数ターン会話を走査し、低キャッシュ率・急激なキャッシュ低下・途中の頻繁なモデル切替を自動検出します。",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "公開 API の標準単価（キャッシュ割引込み）から試算した参考コストです。実際のサブスクリプション請求額ではありません。"
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "公開 API の標準単価（キャッシュ割引込み）から試算した参考コストです。実際のサブスクリプション請求額ではありません。",
+    "Thinking effort": "思考強度",
+    "No thinking": "思考オフ",
+    "Minimal": "最小",
+    "Low": "低",
+    "Medium": "中",
+    "High": "高",
+    "Extra high": "特高",
+    "Max": "最大",
+    "Ultra": "ウルトラ",
+    "Effort: Default": "思考: デフォルト"
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -3468,7 +3508,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "파일 편집 도구 없이 코드 검색·파일 읽기·문서 조사를 수행하는 독립 읽기 전용 서브에이전트입니다. 분기해도 메인 대화 캐시가 깨지지 않습니다.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "대화 제목 생성, /compact 문맥 요약, 변경 요약 등 Antigravity가 백그라운드에서 실행하는 도구 없는 경량 호출입니다. 일반 채팅은 가로채지 않습니다.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "선택한 기간의 다중 턴 대화를 점검해 낮은 캐시 적중률, 급격한 캐시 하락, 잦은 모델 전환을 표시합니다.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "공개 API 단가(캐시 할인 포함)로 환산한 참고용 추정 비용이며 실제 구독 청구 금액이 아닙니다."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "공개 API 단가(캐시 할인 포함)로 환산한 참고용 추정 비용이며 실제 구독 청구 금액이 아닙니다.",
+    "Thinking effort": "추론 강도",
+    "No thinking": "추론 끔",
+    "Minimal": "최소",
+    "Low": "낮음",
+    "Medium": "중간",
+    "High": "높음",
+    "Extra high": "매우 높음",
+    "Max": "최대",
+    "Ultra": "울트라",
+    "Effort: Default": "추론: 기본값"
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -4162,7 +4212,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagentes isolados somente leitura que buscam código, leem arquivos ou consultam docs sem ferramentas de edição; roteá-los preserva o cache do chat principal.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Chamadas em segundo plano sem ferramentas feitas pelo próprio Antigravity — como títulos de conversa, resumos de /compact e recaps breves. Nunca intercepta o chat normal.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analisa conversas de vários turnos no período selecionado para destacar cache baixo, quedas bruscas ou trocas frequentes de modelo.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Custo equivalente estimado com base em preços públicos de API (incluindo desconto de cache) apenas para referência; não é a fatura da sua assinatura."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Custo equivalente estimado com base em preços públicos de API (incluindo desconto de cache) apenas para referência; não é a fatura da sua assinatura.",
+    "Thinking effort": "Esforço de raciocínio",
+    "No thinking": "Sem raciocínio",
+    "Minimal": "Mínimo",
+    "Low": "Baixo",
+    "Medium": "Médio",
+    "High": "Alto",
+    "Extra high": "Muito alto",
+    "Max": "Máximo",
+    "Ultra": "Ultra",
+    "Effort: Default": "Esforço: Padrão"
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -4856,7 +4916,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Изолированные субагенты только для чтения, ищущие код и читающие файлы без инструментов правки; их маршрутизация сохраняет кэш основного чата.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Фоновые вызовы самого Antigravity без инструментов — заголовки диалогов, сводки /compact и краткие обзоры изменений. Обычный чат не перехватывается.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Проверяет многоходовые диалоги за выбранный период и отмечает низкий кэш, резкие падения или частую смену модели.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Ориентировочная эквивалентная стоимость по публичным ценам API (с учётом скидки на кэш) только для справки; не является списанием по подписке."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Ориентировочная эквивалентная стоимость по публичным ценам API (с учётом скидки на кэш) только для справки; не является списанием по подписке.",
+    "Thinking effort": "Глубина рассуждений",
+    "No thinking": "Без рассуждений",
+    "Minimal": "Мин.",
+    "Low": "Низкая",
+    "Medium": "Средняя",
+    "High": "Высокая",
+    "Extra high": "Очень высокая",
+    "Max": "Макс.",
+    "Ultra": "Ультра",
+    "Effort: Default": "Глубина: по умолч."
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -5550,7 +5620,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Dosya düzenleme araçları olmadan kod arayan, dosya okuyan veya belge tarayan yalıtılmış salt okunur alt ajanlar; bunları yönlendirmek ana sohbet önbelleğini korur.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Antigravity’nin kendisi tarafından yapılan araçsız arka plan çağrıları (sohbet başlıkları, /compact bağlam özetleri, kısa değişiklik özetleri). Normal sohbeti asla yakalamaz.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Seçili aralıktaki çok turlu sohbetleri tarayarak düşük önbellek isabeti, ani önbellek düşüşü veya sık model değişimini işaretler.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Yalnızca referans amacıyla genel API liste fiyatlarına (önbellek indirimi dahil) göre tahmini maliyet; abonelik faturanız değildir."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Yalnızca referans amacıyla genel API liste fiyatlarına (önbellek indirimi dahil) göre tahmini maliyet; abonelik faturanız değildir.",
+    "Thinking effort": "Düşünme düzeyi",
+    "No thinking": "Düşünme kapalı",
+    "Minimal": "En düşük",
+    "Low": "Düşük",
+    "Medium": "Orta",
+    "High": "Yüksek",
+    "Extra high": "Çok yüksek",
+    "Max": "Maks.",
+    "Ultra": "Ultra",
+    "Effort: Default": "Düzey: Varsayılan"
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -6244,7 +6324,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Tác nhân con chỉ đọc độc lập chuyên tìm mã, đọc tệp và tra cứu tài liệu (không có công cụ sửa tệp); định tuyến riêng giúp giữ nguyên bộ nhớ đệm cuộc trò chuyện chính.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Các lệnh gọi nền không công cụ do chính Antigravity thực hiện như đặt tiêu đề hội thoại, tóm tắt nén /compact và tóm tắt thay đổi. Không chặn trò chuyện thông thường.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Quét các phiên nhiều lượt trong khoảng thời gian đã chọn để chỉ ra tỷ lệ trúng đệm thấp, tụt đệm đột ngột hoặc đổi mô hình thường xuyên.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Chi phí tương đương ước tính theo bảng giá API công khai (đã tính giảm giá đọc đệm) chỉ để tham khảo, không phải hóa đơn gói đăng ký."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Chi phí tương đương ước tính theo bảng giá API công khai (đã tính giảm giá đọc đệm) chỉ để tham khảo, không phải hóa đơn gói đăng ký.",
+    "Thinking effort": "Mức độ suy luận",
+    "No thinking": "Tắt suy luận",
+    "Minimal": "Tối thiểu",
+    "Low": "Thấp",
+    "Medium": "Trung bình",
+    "High": "Cao",
+    "Extra high": "Rất cao",
+    "Max": "Tối đa",
+    "Ultra": "Cực đại",
+    "Effort: Default": "Suy luận: Mặc định"
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -6938,7 +7028,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "專門用於檢索程式碼、閱讀檔案與聯網調研的獨立唯讀子代理（不含檔案修改與編排工具），分流後不影響主對話模型與快取。",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Antigravity 背景自動發起的無工具輕量呼叫，包括新對話自動產生標題、長對話上下文壓縮（/compact）摘要及變更概括，不攔截正常聊天。",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "掃描目前時間範圍內的多輪會話，自動標出平均快取命中偏低、單輪快取驟降或中途頻繁切換模型的對話，方便排查額外額度消耗。",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "按各模型主流公開 API 牌價估算的參考費用（已計入快取命中折扣），僅用於衡量消耗量級，並非訂閱帳單扣款。"
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "按各模型主流公開 API 牌價估算的參考費用（已計入快取命中折扣），僅用於衡量消耗量級，並非訂閱帳單扣款。",
+    "Thinking effort": "思考強度",
+    "No thinking": "關閉思考",
+    "Minimal": "極低",
+    "Low": "低",
+    "Medium": "中",
+    "High": "高",
+    "Extra high": "超高",
+    "Max": "極高",
+    "Ultra": "極限",
+    "Effort: Default": "思考：預設"
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -7632,7 +7732,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagenti isolati di sola lettura che cercano codice, leggono file o consultano documentazione senza strumenti di modifica; instradarli preserva la cache della chat principale.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Chiamate in background senza strumenti eseguite da Antigravity (titoli di conversazione, riepiloghi /compact e brevi resoconti). Non intercetta mai la chat normale.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Analizza le chat multi-turno nell’intervallo scelto per segnalare cache bassa, cali bruschi o cambi frequenti di modello.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Costo equivalente stimato in base ai prezzi pubblici delle API (sconto cache incluso) solo come riferimento; non è la fattura dell’abbonamento."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Costo equivalente stimato in base ai prezzi pubblici delle API (sconto cache incluso) solo come riferimento; non è la fattura dell’abbonamento.",
+    "Thinking effort": "Sforzo di ragionamento",
+    "No thinking": "Senza ragionamento",
+    "Minimal": "Minimo",
+    "Low": "Basso",
+    "Medium": "Medio",
+    "High": "Alto",
+    "Extra high": "Molto alto",
+    "Max": "Massimo",
+    "Ultra": "Ultra",
+    "Effort: Default": "Sforzo: Predefinito"
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -8326,7 +8436,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "وكلاء فرعيون معزولون للقراءة فقط للبحث في الشيفرة وقراءة الملفات دون أدوات تعديل؛ توجيههم يحافظ على ذاكرة التخزين المؤقت للدردشة الرئيسية.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "استدعاءات خلفية بلا أدوات يجريها Antigravity نفسه مثل عناوين المحادثات وملخصات الضغط (/compact) والملخصات المختصرة. لا يعترض الدردشة العادية أبدًا.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "يفحص المحادثات متعددة الجولات في النطاق المحدد لرصد انخفاض إصابة التخزين المؤقت أو هبوطه الحاد أو تبديل النماذج المتكرر.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "تكلفة مكافئة تقديرية وفق أسعار واجهة API العامة (مع خصم التخزين المؤقت) للمرجع فقط وليست فاتورة اشتراكك."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "تكلفة مكافئة تقديرية وفق أسعار واجهة API العامة (مع خصم التخزين المؤقت) للمرجع فقط وليست فاتورة اشتراكك.",
+    "Thinking effort": "جهد التفكير",
+    "No thinking": "دون تفكير",
+    "Minimal": "أدنى",
+    "Low": "منخفض",
+    "Medium": "متوسط",
+    "High": "مرتفع",
+    "Extra high": "مرتفع جدًا",
+    "Max": "أقصى",
+    "Ultra": "فائق",
+    "Effort: Default": "الجهد: افتراضي"
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -9020,7 +9140,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Subagen baca-saja terisolasi yang mencari kode, membaca file, atau menelusuri dokumen tanpa alat pengeditan; perutean ini menjaga cache obrolan utama tetap utuh.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Panggilan latar belakang tanpa alat oleh Antigravity sendiri — seperti judul obrolan, ringkasan /compact, dan rekap perubahan singkat. Tidak pernah mencegat obrolan biasa.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Memindai obrolan multi-giliran pada rentang terpilih untuk menandai rasio cache rendah, penurunan tajam, atau pergantian model yang sering.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Perkiraan biaya setara berdasarkan tarif API publik (termasuk diskon cache) hanya untuk referensi; bukan tagihan langganan Anda."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Perkiraan biaya setara berdasarkan tarif API publik (termasuk diskon cache) hanya untuk referensi; bukan tagihan langganan Anda.",
+    "Thinking effort": "Tingkat penalaran",
+    "No thinking": "Tanpa penalaran",
+    "Minimal": "Minimal",
+    "Low": "Rendah",
+    "Medium": "Sedang",
+    "High": "Tinggi",
+    "Extra high": "Sangat tinggi",
+    "Max": "Maks",
+    "Ultra": "Ultra",
+    "Effort: Default": "Penalaran: Default"
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -9714,7 +9844,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Izolowani podagenci tylko do odczytu przeszukujący kod i dokumentację bez narzędzi edycji plików; ich przekierowanie chroni pamięć podręczną głównego czatu.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Wywołania w tle bez narzędzi wykonywane przez samo Antigravity — tytuły rozmów, podsumowania /compact i krótkie opisy zmian. Nigdy nie przechwytuje zwykłego czatu.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Skanuje wieloturowe rozmowy w wybranym zakresie, wskazując niski poziom cache, gwałtowne spadki lub częste zmiany modeli.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Szacowany równoważny koszt według publicznych cenników API (z rabatem za cache) wyłącznie orientacyjnie; nie jest to rachunek za subskrypcję."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Szacowany równoważny koszt według publicznych cenników API (z rabatem za cache) wyłącznie orientacyjnie; nie jest to rachunek za subskrypcję.",
+    "Thinking effort": "Głębia rozumowania",
+    "No thinking": "Bez rozumowania",
+    "Minimal": "Minimalna",
+    "Low": "Niska",
+    "Medium": "Średnia",
+    "High": "Wysoka",
+    "Extra high": "Bardzo wysoka",
+    "Max": "Maks.",
+    "Ultra": "Ultra",
+    "Effort: Default": "Głębia: Domyślna"
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -10408,7 +10548,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Izolovaní podagenti pouze pro čtení, kteří hledají v kódu a čtou soubory bez nástrojů pro úpravy; jejich přesměrování zachová mezipaměť hlavního chatu.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Volání na pozadí bez nástrojů spouštěná samotným Antigravity — názvy konverzací, souhrny /compact a stručné přehledy změn. Nikdy nezachytí běžný chat.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Prochází vícekrokové chaty ve zvoleném období a označuje nízkou úspěšnost cache, prudké poklesy nebo časté přepínání modelů.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Orientační ekvivalentní cena podle veřejných ceníků API (včetně slevy za cache) pouze pro srovnání; nejde o vyúčtování předplatného."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Orientační ekvivalentní cena podle veřejných ceníků API (včetně slevy za cache) pouze pro srovnání; nejde o vyúčtování předplatného.",
+    "Thinking effort": "Hloubka uvažování",
+    "No thinking": "Bez uvažování",
+    "Minimal": "Minimální",
+    "Low": "Nízká",
+    "Medium": "Střední",
+    "High": "Vysoká",
+    "Extra high": "Velmi vysoká",
+    "Max": "Max",
+    "Ultra": "Ultra",
+    "Effort: Default": "Hloubka: Výchozí"
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -11102,7 +11252,17 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Elkülönített, csak olvasható alügynökök kódkutatáshoz és fájlolvasáshoz szerkesztőeszközök nélkül; átirányításuk megőrzi a fő csevegés gyorsítótárát.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Az Antigravity saját, eszköz nélküli háttérhívásai – például beszélgetéscímek, /compact összefoglalók és rövid változáslisták. A normál csevegést soha nem érinti.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Átvizsgálja a kiválasztott időszak többfordulós csevegéseit az alacsony cache-találat, hirtelen visszaesés vagy gyakori modellváltás kiszűréséhez.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Nyilvános API-listaárakon (cache-kedvezménnyel) alapuló tájékoztató becslés; nem az előfizetési számlád."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Nyilvános API-listaárakon (cache-kedvezménnyel) alapuló tájékoztató becslés; nem az előfizetési számlád.",
+    "Thinking effort": "Gondolkodási mélység",
+    "No thinking": "Gondolkodás ki",
+    "Minimal": "Minimális",
+    "Low": "Alacsony",
+    "Medium": "Közepes",
+    "High": "Magas",
+    "Extra high": "Nagyon magas",
+    "Max": "Max",
+    "Ultra": "Ultra",
+    "Effort: Default": "Mélység: Alapért."
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -11796,6 +11956,16 @@ const setupMessages = {
     "Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.": "Изолирани подагенти само за четене, които търсят в кода и четат файлове без инструменти за редакция; пренасочването им пази кеша на основния чат.",
     "Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.": "Фонови заявки без инструменти от самото Antigravity — заглавия на разговори, резюмета при /compact и кратки прегледи на промени. Никога не прихваща обикновения чат.",
     "Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.": "Проверява разговорите с много ходове в избрания период за нисък кеш, резки спадове или честа смяна на модела.",
-    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Приблизителна еквивалентна цена по публични API тарифи (вкл. отстъпка за кеш) само за справка; не е такса по абонамента ви."
+    "Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.": "Приблизителна еквивалентна цена по публични API тарифи (вкл. отстъпка за кеш) само за справка; не е такса по абонамента ви.",
+    "Thinking effort": "Дълбочина на мислене",
+    "No thinking": "Без мислене",
+    "Minimal": "Минимална",
+    "Low": "Ниска",
+    "Medium": "Средна",
+    "High": "Висока",
+    "Extra high": "Много висока",
+    "Max": "Макс.",
+    "Ultra": "Ултра",
+    "Effort: Default": "Мислене: По подразб."
   }
 };

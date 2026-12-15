@@ -520,14 +520,20 @@
                   </div>
                   <div class="catalog-card-body routing-card-body" id="routingSmartControls">
                     <div class="routing-route-grid">
-                      <label class="routing-field">
+                      <div class="routing-field">
                         <span class="title-with-tip"><span data-en="Read-only research subagents">只读探索子代理（Research）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Isolated read-only subagents that search code, read files, or browse docs without file-editing tools; routing them keeps main chat cache intact.">专门用于检索代码、阅读文件和联网调研的独立只读子代理（不含文件修改与编排工具），分流后不影响主对话模型与缓存。</span></span></span>
-                        <select id="routingResearchRoute" class="routing-select"></select>
-                      </label>
-                      <label class="routing-field">
+                        <div class="routing-field-row">
+                          <select id="routingResearchRoute" class="routing-select routing-route-select" aria-label="只读探索子代理（Research）"></select>
+                          <select id="routingResearchEffort" class="routing-select routing-effort-select hidden" aria-label="思考强度" title="思考强度" data-en-title="Thinking effort"></select>
+                        </div>
+                      </div>
+                      <div class="routing-field">
                         <span class="title-with-tip"><span data-en="Background helper tasks (titles &amp; summaries)">后台辅助调用（标题与摘要）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. Never intercepts normal chat.">Antigravity 后台自动发起的无工具轻量调用，包括新对话自动生成标题、长对话上下文压缩（/compact）摘要及变更概括，不拦截正常聊天。</span></span></span>
-                        <select id="routingAuxiliaryRoute" class="routing-select"></select>
-                      </label>
+                        <div class="routing-field-row">
+                          <select id="routingAuxiliaryRoute" class="routing-select routing-route-select" aria-label="后台辅助调用（标题与摘要）"></select>
+                          <select id="routingAuxiliaryEffort" class="routing-select routing-effort-select hidden" aria-label="思考强度" title="思考强度" data-en-title="Thinking effort"></select>
+                        </div>
+                      </div>
                     </div>
                     <p class="routing-warn hidden" id="routingSmartWarn" data-en="Choose at least one target model above for subtask routing to take effect.">尚未指定分流模型，当前仍全部使用主模型。</p>
                   </div>

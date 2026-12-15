@@ -57,6 +57,8 @@ test('normalizeRoutingConfig validates, deduplicates, caps at 8, and applies saf
     smartRoutingEnabled: false,
     researchRoute: '',
     auxiliaryRoute: '',
+    researchEffort: '',
+    auxiliaryEffort: '',
   });
   assert.deepEqual(normalizeRoutingConfig(['bad']), empty);
 
@@ -81,6 +83,8 @@ test('normalizeRoutingConfig validates, deduplicates, caps at 8, and applies saf
     smartRoutingEnabled: true,
     researchRoute: 'native:gemini-3-flash',
     auxiliaryRoute: 'bogus:route',
+    researchEffort: 'low',
+    auxiliaryEffort: 'high',
   });
 
   assert.equal(normalized.fallbackEnabled, true);
@@ -99,6 +103,10 @@ test('normalizeRoutingConfig validates, deduplicates, caps at 8, and applies saf
   assert.equal(normalized.smartRoutingEnabled, true);
   assert.equal(normalized.researchRoute, 'native:gemini-3-flash');
   assert.equal(normalized.auxiliaryRoute, '');
+  assert.equal(normalized.researchEffort, 'low');
+  assert.equal(normalized.auxiliaryEffort, '');
+  assert.equal(isRetryableStatus(402), true);
+  assert.equal(isRetryableError(new Error('HTTP 402 Payment Required: insufficient balance')), true);
 });
 
 test('isRoutingActive reflects enabled fallback or smart routing rules', () => {

@@ -294,6 +294,8 @@ test('smart routing routes read-only research subagents to native or external ta
     smartRoutingEnabled: true,
     researchRoute: 'native:gemini-3-flash',
     auxiliaryRoute: '',
+    researchEffort: '',
+    auxiliaryEffort: '',
   };
   const nativeEnvelopes = [];
   const externalCalls = [];
@@ -439,6 +441,8 @@ test('desktop.cjs manages service-detect-local, routing-save persistence across 
     smartRoutingEnabled: false,
     researchRoute: '',
     auxiliaryRoute: '',
+    researchEffort: '',
+    auxiliaryEffort: '',
   });
 
   // routing-save normalizes, persists to model.json, and exposes live routing in view().
@@ -458,6 +462,8 @@ test('desktop.cjs manages service-detect-local, routing-save persistence across 
     smartRoutingEnabled: true,
     researchRoute: 'native:gemini-3-flash',
     auxiliaryRoute: '',
+    researchEffort: '',
+    auxiliaryEffort: '',
   };
   assert.deepEqual(savedView.routing, expectedRouting);
   const persisted = JSON.parse(fs.readFileSync(path.join(env.directory, 'model.json'), 'utf8'));
@@ -499,6 +505,8 @@ test('desktop.cjs manages service-detect-local, routing-save persistence across 
     smartRoutingEnabled: true,
     researchRoute: 'native:gemini-2.5-flash',
     auxiliaryRoute: '',
+    researchEffort: '',
+    auxiliaryEffort: '',
   });
 });
 
@@ -690,6 +698,8 @@ test('desktop.cjs service-remove prunes deleted custom model targets from saved 
     smartRoutingEnabled: true,
     researchRoute: '',
     auxiliaryRoute: 'native:gemini-2.5-flash',
+    researchEffort: '',
+    auxiliaryEffort: '',
   });
   const persisted = JSON.parse(fs.readFileSync(path.join(env.directory, 'model.json'), 'utf8'));
   assert.deepEqual(persisted.routing, afterRemove.routing);
@@ -1024,4 +1034,115 @@ test('startBridge routes Antigravity 2.40+ sandboxed research subagent to custom
   assert.equal(nativeCalls, 0);
   assert.equal(chatCalls.length, 2);
   assert.equal(routingEvents.filter(e => e.type === 'smart-route' && e.subtask === 'research').length, 2);
+});
+
+test('smart-routed subtask forwards configured effort and falls back to original native model on HTTP 402 even when global fallback is off', async t => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-smart-safety-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+  const encryption = {
+    encryptString: s => Buffer.from(s, 'utf8'),
+    decryptString: b => b.toString('utf8'),
+  };
+  let failCustom = false;
+  const customRequests = [];
+  const nativeRequests = [];
+  const routingEvents = [];
+  const { createCooldownTracker } = require('../runtime/fallback.cjs');
+  const cooldowns = createCooldownTracker();
+
+  const send = async (url, init) => {
+    if (url.startsWith(OFFICIAL + '/')) {
+      nativeRequests.push(JSON.parse(init.body));
+      const sse = `data: ${JSON.stringify({ response: { candidates: [{ content: { role: 'model', parts: [{ text: 'Native fallback ok' }] }, finishReason: 'STOP' }] } })}\r\n\r\n`;
+      return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    if (url === 'https://magpie.example/v1/chat/completions') {
+      customRequests.push(JSON.parse(init.body));
+      if (failCustom) {
+        return new Response(JSON.stringify({ error: { message: 'insufficient balance' } }), {
+          status: 402,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      const sse = [
+        { choices: [{ index: 0, delta: { role: 'assistant', content: 'Custom low effort ok' } }] },
+        { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+      ].map(e => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
+      return new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    throw new Error('Unexpected URL: ' + url);
+  };
+
+  const services = customServices(tmpDir, encryption, send);
+  services.configure({ name: 'Magpie', baseUrl: 'https://magpie.example/v1', protocol: 'chat', key: 'sk-test' });
+  const [{ id: svcId }] = services.list();
+  services.addModel(svcId, 'glm-5.3-flash', 128000);
+  const row = services.resolve([services.list()[0].models[0].id])[0];
+
+  const routing = {
+    fallbackEnabled: false,
+    fallbackChain: [],
+    smartRoutingEnabled: true,
+    researchRoute: `custom:${row.id}`,
+    researchEffort: 'low',
+  };
+
+  const bridge = await startBridge({
+    official: OFFICIAL,
+    authorize: async () => true,
+    connections: () => [row],
+    slots: new SlotTable(),
+    send,
+    getRouting: () => routing,
+    cooldowns,
+    record: () => {},
+    onRoutingEvent: ev => routingEvents.push(ev),
+    generate: (targetRow, request, effort, signal, onChunk) => services.generate(targetRow, request, signal, onChunk, effort),
+  });
+  t.after(() => bridge.close());
+
+  const makePayload = () => JSON.stringify({
+    model: 'gemini-4-neon-medium',
+    request: {
+      tools: [{ functionDeclarations: [{ name: 'read_file' }, { name: 'send_message' }] }],
+      contents: [{ role: 'user', parts: [{ text: 'Check file' }] }],
+    },
+  });
+
+  // 1. Healthy smart route sends reasoning_effort: 'low'
+  const r1 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: makePayload(),
+  });
+  assert.equal(r1.status, 200);
+  assert.match(await r1.text(), /Custom low effort ok/);
+  assert.equal(customRequests[0].reasoning_effort, 'low');
+  assert.equal(nativeRequests.length, 0);
+
+  // 2. When custom model hits HTTP 402 (balance exhausted), automatically falls back to original native model
+  failCustom = true;
+  const r2 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: makePayload(),
+  });
+  assert.equal(r2.status, 200);
+  assert.match(await r2.text(), /Native fallback ok/);
+  assert.equal(nativeRequests.length, 1);
+  assert.equal(nativeRequests[0].model, 'gemini-4-neon-medium');
+  assert.ok(routingEvents.some(e => e.type === 'fallback' && e.toKey === 'native:gemini-4-neon-medium'));
+  assert.equal(cooldowns.list().length, 1);
+
+  // 3. Subsequent turn skips the cooling custom model immediately and goes straight to original native model
+  const customBefore = customRequests.length;
+  const r3 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: makePayload(),
+  });
+  assert.equal(r3.status, 200);
+  assert.match(await r3.text(), /Native fallback ok/);
+  assert.equal(customRequests.length, customBefore);
+  assert.ok(routingEvents.some(e => e.type === 'cooldown-skip' && e.toKey === 'native:gemini-4-neon-medium'));
 });

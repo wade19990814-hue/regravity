@@ -5,7 +5,8 @@ const MAX_FALLBACK_RULES = 16;
 const MIN_COOLDOWN_MS = 15_000;
 const DEFAULT_COOLDOWN_MS = 120_000;
 const MAX_COOLDOWN_MS = 1_800_000;
-const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504, 529]);
+const RETRYABLE_STATUSES = new Set([402, 429, 500, 502, 503, 504, 529]);
+const VALID_SUBTASK_EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
 const ALLOWED_TOOL_MODES = new Set(['AUTO', 'ANY', 'NONE']);
 const RETRYABLE_DIAGNOSTIC_KEYS = new Set(['quota', 'rate_limit', 'unavailable']);
 const RETRYABLE_ERROR_CODES = new Set([
@@ -31,7 +32,7 @@ const RETRYABLE_ERROR_CODES = new Set([
   'UND_ERR_SOCKET',
   'UND_ERR_BODY_TIMEOUT',
 ]);
-const RETRYABLE_MESSAGE_RE = /HTTP\s+(?:429|500|502|503|504|529)\b|\bstatus[:\s]+(?:429|500|502|503|504|529)\b|\b(?:429|502|503|504|529)\b|RESOURCE_EXHAUSTED|rate_limit_exceeded|rate[- ]?limit|too many requests|overloaded_error|\boverloaded\b|insufficient_quota|quota(?: exceeded| exhausted| limit)|usage[_ ]limit[_ ]exceeded|temporarily unavailable|service unavailable|bad gateway|gateway timeout|\b(?:ECONNRESET|ETIMEDOUT|ECONNREFUSED|EPIPE|EAI_AGAIN)\b|socket hang up/i;
+const RETRYABLE_MESSAGE_RE = /HTTP\s+(?:402|429|500|502|503|504|529)\b|\bstatus[:\s]+(?:402|429|500|502|503|504|529)\b|\b(?:402|429|502|503|504|529)\b|RESOURCE_EXHAUSTED|rate_limit_exceeded|rate[- ]?limit|too many requests|overloaded_error|\boverloaded\b|insufficient_quota|insufficient[_ ]?balance|payment required|credits? exhausted|quota(?: exceeded| exhausted| limit)|usage[_ ]limit[_ ]exceeded|temporarily unavailable|service unavailable|bad gateway|gateway timeout|\b(?:ECONNRESET|ETIMEDOUT|ECONNREFUSED|EPIPE|EAI_AGAIN)\b|socket hang up/i;
 
 function parseTargetKey(key) {
   if (typeof key !== 'string' || !key) return null;
@@ -70,6 +71,12 @@ function normalizeChain(rawChain, excludeKey = '') {
   return chain;
 }
 
+function normalizeSubtaskEffort(raw) {
+  if (typeof raw !== 'string') return '';
+  const clean = raw.trim().toLowerCase();
+  return VALID_SUBTASK_EFFORTS.has(clean) ? clean : '';
+}
+
 function normalizeRoutingConfig(raw) {
   const input = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const fallbackChain = normalizeChain(input.fallbackChain);
@@ -91,6 +98,8 @@ function normalizeRoutingConfig(raw) {
     ? input.researchRoute : '';
   const auxiliaryRoute = typeof input.auxiliaryRoute === 'string' && parseTargetKey(input.auxiliaryRoute)
     ? input.auxiliaryRoute : '';
+  const researchEffort = researchRoute ? normalizeSubtaskEffort(input.researchEffort) : '';
+  const auxiliaryEffort = auxiliaryRoute ? normalizeSubtaskEffort(input.auxiliaryEffort) : '';
   return {
     fallbackEnabled: input.fallbackEnabled === true,
     rotateChatGPTAccounts: input.rotateChatGPTAccounts === true,
@@ -99,6 +108,8 @@ function normalizeRoutingConfig(raw) {
     smartRoutingEnabled: input.smartRoutingEnabled === true,
     researchRoute,
     auxiliaryRoute,
+    researchEffort,
+    auxiliaryEffort,
   };
 }
 
@@ -385,6 +396,7 @@ async function executeWithFallback({
   labelLookup,
   cooldowns,
   emitNotice = true,
+  fallbackOnAnyPrimaryError = false,
 }) {
   let streamed = false;
   const emitPrimary = async chunk => {
@@ -433,7 +445,7 @@ async function executeWithFallback({
       return { target: primaryTarget, fallbackUsed: false, result };
     } catch (err) {
       // Never splice a different model/provider once any chunk has been streamed.
-      if (streamed || signal?.aborted || !isRetryableError(err, signal)) throw err;
+      if (streamed || signal?.aborted || isAbortError(err) || (!fallbackOnAnyPrimaryError && !isRetryableError(err, signal))) throw err;
       if (cooldowns && primaryId) {
         cooldowns.markFailure(primaryId, {
           key: targetKeyOf(primaryTarget),

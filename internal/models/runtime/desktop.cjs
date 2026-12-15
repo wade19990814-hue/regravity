@@ -457,6 +457,7 @@ async function view(withGoogle = true) {
     canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
     serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
+    modelEfforts: Object.fromEntries([...active, ...available].filter(row => Array.isArray(row.reasoningEfforts) && row.reasoningEfforts.length).map(row => [row.model, row.reasoningEfforts])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), nativeModels,
     routing: normalizeRoutingConfig(routing),
     routingStats: {

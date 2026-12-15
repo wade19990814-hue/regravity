@@ -1096,14 +1096,19 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         rules.push({ match, chain: ruleChain });
       }
     }
+    const researchRoute = typeof src.researchRoute === 'string' ? src.researchRoute.trim() : '';
+    const auxiliaryRoute = typeof src.auxiliaryRoute === 'string' ? src.auxiliaryRoute.trim() : '';
+    const cleanEffort = v => (typeof v === 'string' ? v.trim().toLowerCase() : '');
     return {
       fallbackEnabled: !!src.fallbackEnabled,
       rotateChatGPTAccounts: !!src.rotateChatGPTAccounts,
       fallbackChain: chain,
       fallbackRules: rules,
       smartRoutingEnabled: !!src.smartRoutingEnabled,
-      researchRoute: typeof src.researchRoute === 'string' ? src.researchRoute.trim() : '',
-      auxiliaryRoute: typeof src.auxiliaryRoute === 'string' ? src.auxiliaryRoute.trim() : '',
+      researchRoute,
+      auxiliaryRoute,
+      researchEffort: researchRoute ? cleanEffort(src.researchEffort) : '',
+      auxiliaryEffort: auxiliaryRoute ? cleanEffort(src.auxiliaryEffort) : '',
     };
   }
   function appliedRouting() {
@@ -1125,6 +1130,8 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       a.smartRoutingEnabled === b.smartRoutingEnabled &&
       a.researchRoute === b.researchRoute &&
       a.auxiliaryRoute === b.auxiliaryRoute &&
+      a.researchEffort === b.researchEffort &&
+      a.auxiliaryEffort === b.auxiliaryEffort &&
       a.fallbackChain.length === b.fallbackChain.length &&
       a.fallbackChain.every((item, idx) => item === b.fallbackChain[idx]) &&
       routingRulesEqual(a.fallbackRules, b.fallbackRules);
@@ -1473,8 +1480,58 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       selectEl.value = selectedKey || '';
       selectEl.disabled = busy;
     };
+    const routingTargetEfforts = key => {
+      if (!key || key.startsWith('native:')) return [];
+      if (key.startsWith('chatgpt:')) {
+        const slug = key.slice(8);
+        const reported = state?.modelEfforts?.[slug];
+        return Array.isArray(reported) ? reported : ['low', 'medium', 'high'];
+      }
+      if (key.startsWith('custom:')) {
+        const id = key.slice(7);
+        for (const service of state?.customServices || []) {
+          const found = (service.models || []).find(m => m.id === id);
+          if (found) return Array.isArray(found.reasoningEfforts) ? found.reasoningEfforts : [];
+        }
+      }
+      return [];
+    };
+    const effortOptionLabel = level => {
+      switch (level) {
+        case 'none': return label('关闭思考', 'No thinking');
+        case 'minimal': return label('极低', 'Minimal');
+        case 'low': return label('低', 'Low');
+        case 'medium': return label('中', 'Medium');
+        case 'high': return label('高', 'High');
+        case 'xhigh': return label('超高', 'Extra high');
+        case 'max': return label('极高', 'Max');
+        case 'ultra': return label('极限', 'Ultra');
+        default: return level;
+      }
+    };
+    const fillEffortSelect = (selectEl, routeKey, selectedEffort) => {
+      if (!selectEl) return;
+      const levels = routingTargetEfforts(routeKey);
+      if (!levels.length) {
+        hide(selectEl, true);
+        selectEl.replaceChildren();
+        selectEl.value = '';
+        return;
+      }
+      const nodes = [new Option(label('思考：默认', 'Effort: Default'), '')];
+      for (const lv of levels) nodes.push(new Option(effortOptionLabel(lv), lv));
+      if (selectedEffort && !levels.includes(selectedEffort)) {
+        nodes.push(new Option(effortOptionLabel(selectedEffort), selectedEffort));
+      }
+      selectEl.replaceChildren(...nodes);
+      selectEl.value = selectedEffort || '';
+      selectEl.disabled = busy;
+      hide(selectEl, false);
+    };
     fillRouteSelect(el('routingResearchRoute'), r.researchRoute);
     fillRouteSelect(el('routingAuxiliaryRoute'), r.auxiliaryRoute);
+    fillEffortSelect(el('routingResearchEffort'), r.researchRoute, r.researchEffort);
+    fillEffortSelect(el('routingAuxiliaryEffort'), r.auxiliaryRoute, r.auxiliaryEffort);
     hide(el('routingSmartWarn'), !(r.smartRoutingEnabled && !r.researchRoute && !r.auxiliaryRoute));
 
     drawRoutingActivity(targetMap);
@@ -2187,13 +2244,23 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   el('routingSmartEnabled').onchange = () => updateRoutingDraft(r => { r.smartRoutingEnabled = el('routingSmartEnabled').checked; });
   el('routingResearchRoute').onchange = () => updateRoutingDraft(r => {
     const wasEmpty = !r.researchRoute && !r.auxiliaryRoute;
+    const prev = r.researchRoute;
     r.researchRoute = el('routingResearchRoute').value;
+    if (r.researchRoute !== prev) r.researchEffort = '';
     if (r.researchRoute && !r.smartRoutingEnabled && wasEmpty) r.smartRoutingEnabled = true;
+  });
+  el('routingResearchEffort').onchange = () => updateRoutingDraft(r => {
+    r.researchEffort = el('routingResearchEffort').value;
   });
   el('routingAuxiliaryRoute').onchange = () => updateRoutingDraft(r => {
     const wasEmpty = !r.researchRoute && !r.auxiliaryRoute;
+    const prev = r.auxiliaryRoute;
     r.auxiliaryRoute = el('routingAuxiliaryRoute').value;
+    if (r.auxiliaryRoute !== prev) r.auxiliaryEffort = '';
     if (r.auxiliaryRoute && !r.smartRoutingEnabled && wasEmpty) r.smartRoutingEnabled = true;
+  });
+  el('routingAuxiliaryEffort').onchange = () => updateRoutingDraft(r => {
+    r.auxiliaryEffort = el('routingAuxiliaryEffort').value;
   });
   el('routingDiscard').onclick = () => { routingDraft = null; routingSavedMode = ''; drawRouting(); };
   el('routingSave').onclick = () => run('routing-save', JSON.stringify(normalizeRouting(currentRouting())));

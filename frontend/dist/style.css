@@ -1974,8 +1974,22 @@ dialog.model-settings { width: min(720px, 94vw); }
   color: var(--secondary);
   min-width: 0;
 }
-.routing-field .routing-select {
+.routing-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.routing-field .routing-route-select {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
+}
+.routing-field .routing-effort-select {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 92px;
+  max-width: 132px;
 }
 .routing-footer {
   display: flex;

@@ -325,12 +325,41 @@ async function startBridge({
         let primaryIsNative = false;
         let primaryNativeModel;
         let isSmartRouted = false;
+        let origTarget = null;
+        let origKey = '';
+
+        // Resolve the request's original target up front so smart-routed subtasks
+        // can automatically fall back to the default/original model if the routed
+        // target hits quota limits, errors, or becomes unavailable before output.
+        if (externalModel(model)) {
+          const rows = connections();
+          const variant = resolveVariant(model, rows);
+          if (variant) {
+            const origConn = rows.find(row => row.id === variant.connectionId);
+            if (origConn) {
+              const baseKey = origConn.authType === 'custom' ? 'custom:' + origConn.id : 'chatgpt:' + origConn.model;
+              const baseLabel = origConn.displayName || origConn.model;
+              const acctId = origConn.authType === 'custom' ? undefined : eligibleChatGPTAccounts()[0]?.id;
+              origKey = baseKey;
+              origTarget = (acctId || variant.effort)
+                ? { key: baseKey, ...(acctId ? { accountId: acctId } : {}), ...(variant.effort ? { effort: variant.effort } : {}), label: baseLabel }
+                : baseKey;
+            }
+          }
+        } else {
+          origKey = /^[a-z0-9_.-]{1,100}$/i.test(model || '') ? 'native:' + model : 'native:default';
+          origTarget = origKey;
+        }
 
         if (smartEntry) {
           isSmartRouted = true;
           primaryKey = rawSmartTarget;
           primaryLabel = smartEntry.label;
-          const origKey = /^[a-z0-9_.-]{1,100}$/i.test(model || '') ? 'native:' + model : '';
+          const smartEffort = smartMatch?.subtask === 'research'
+            ? routing?.researchEffort || ''
+            : smartMatch?.subtask === 'auxiliary'
+              ? routing?.auxiliaryEffort || ''
+              : '';
           record('smart-route', undefined, formatTargetLabel(rawSmartTarget, labelLookup));
           onRoutingEvent?.({
             type: 'smart-route',
@@ -347,12 +376,13 @@ async function startBridge({
             primaryTarget = rawSmartTarget;
           } else {
             const parsedSmart = parseTargetKey(rawSmartTarget);
+            primaryEffort = smartEffort || undefined;
             if (parsedSmart?.provider === 'chatgpt') {
               primaryAccountId = eligibleChatGPTAccounts()[0]?.id;
-              primaryTarget = primaryAccountId ? { key: rawSmartTarget, accountId: primaryAccountId, label: primaryLabel } : rawSmartTarget;
-            } else {
-              primaryTarget = rawSmartTarget;
             }
+            primaryTarget = (primaryAccountId || primaryEffort)
+              ? { key: rawSmartTarget, ...(primaryAccountId ? { accountId: primaryAccountId } : {}), ...(primaryEffort ? { effort: primaryEffort } : {}), label: primaryLabel }
+              : rawSmartTarget;
           }
         } else if (externalModel(model)) {
           const rows = connections();
@@ -384,6 +414,10 @@ async function startBridge({
           primaryEffort,
           primaryLabel,
         }) : [];
+        if (isSmartRouted && origTarget && origKey && origKey !== primaryKey) {
+          const alreadyListed = candidates.some(c => (typeof c === 'string' ? c : c?.key) === origKey);
+          if (!alreadyListed) candidates.push(origTarget);
+        }
 
         if (candidates.length > 0) {
           const targetKey = item => (typeof item === 'string' ? item : item?.key || '');
@@ -396,6 +430,7 @@ async function startBridge({
             labelLookup,
             cooldowns,
             emitNotice: isStreaming,
+            fallbackOnAnyPrimaryError: isSmartRouted,
             onCooldownSkip: ({ from, to, cooldown }) => {
               const fromKey = targetKey(from);
               const toKey = targetKey(to);
@@ -441,7 +476,7 @@ async function startBridge({
               }
               const parsed = parseTargetKey(typeof target === 'string' ? target : target?.key || '');
               if (parsed?.provider === 'native') {
-                await forwardNative(parsed.id, emit, { isFallback: true, canRetry: false });
+                await forwardNative(parsed.id === 'default' ? undefined : parsed.id, emit, { isFallback: true, canRetry: false });
               } else {
                 await runExternal(target, emit, {
                   isPrimary: false,
