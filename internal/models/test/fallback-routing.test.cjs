@@ -577,6 +577,47 @@ test('classifySubtask matches Antigravity research subagents that include send_m
     },
   };
   assert.equal(classifySubtask(messagingOnly), 'main');
+
+  // Antigravity 2.40+ sandboxed `research` subagent declares run_command/manage_task/schedule/MCP tools
+  // alongside send_message + read_file, while omitting all file-write and orchestration tools.
+  const sandboxedResearch240 = {
+    request: {
+      tools: [{
+        functionDeclarations: [
+          { name: 'read_file' },
+          { name: 'run_command' },
+          { name: 'manage_task' },
+          { name: 'search_web' },
+          { name: 'schedule' },
+          { name: 'call_mcp_tool' },
+          { name: 'list_resources' },
+          { name: 'read_resource' },
+          { name: 'send_message' },
+          { name: 'mcp_gemini-api_gemini-api-docs_gemini_search_docs' },
+        ],
+      }],
+      contents: [
+        { role: 'user', parts: [{ text: 'Inspect VERSION' }] },
+        { role: 'model', parts: [{ functionCall: { name: 'run_command', args: { CommandLine: 'git status' } } }] },
+      ],
+    },
+  };
+  assert.equal(classifySubtask(sandboxedResearch240), 'research');
+
+  // A write-enabled subagent (EnableWriteTools: true) declaring edit_file/write_file must stay 'main'.
+  const writeSubagent = {
+    request: {
+      tools: [{
+        functionDeclarations: [
+          { name: 'read_file' },
+          { name: 'edit_file' },
+          { name: 'run_command' },
+          { name: 'send_message' },
+        ],
+      }],
+    },
+  };
+  assert.equal(classifySubtask(writeSubagent), 'main');
 });
 
 test('normalizeRoutingConfig validates fallbackRules and CooldownTracker skips cooling primary when healthy fallback exists', async () => {

@@ -80,7 +80,7 @@ const RESEARCH_CORE_TOOLS = new Set([
 ]);
 
 // Explicit write, execution, orchestration, and browser mutation tools.
-const WRITE_OR_EXEC_TOOLS = new Set([
+const FILE_WRITE_OR_ORCHESTRATION_TOOLS = new Set([
   'edit_file',
   'write_file',
   'write_to_file',
@@ -93,6 +93,28 @@ const WRITE_OR_EXEC_TOOLS = new Set([
   'move_file',
   'rename_file',
   'create_file',
+  'invoke_subagent',
+  'define_subagent',
+  'manage_subagents',
+  'run_workflow',
+  'swarm',
+  'generate_image',
+  'notebook_edit',
+]);
+
+// Antigravity 2.40+ runs the built-in read-only `research` subagent inside a
+// read-only sandbox that declares `run_command` / `manage_task` / `schedule` /
+// `call_mcp_tool` and inherited `mcp_*` tools alongside `send_message`, while
+// omitting all file-write and orchestration tools.
+const SANDBOXED_RESEARCH_SUBAGENT_TOOLS = new Set([
+  'run_command',
+  'manage_task',
+  'schedule',
+  'call_mcp_tool',
+]);
+
+const WRITE_OR_EXEC_TOOLS = new Set([
+  ...FILE_WRITE_OR_ORCHESTRATION_TOOLS,
   'run_command',
   'execute_command',
   'exec_command',
@@ -102,13 +124,8 @@ const WRITE_OR_EXEC_TOOLS = new Set([
   'terminal',
   'send_command_input',
   'command_status',
-  'invoke_subagent',
-  'run_workflow',
-  'swarm',
   'schedule',
   'manage_task',
-  'generate_image',
-  'notebook_edit',
 ]);
 
 const AUXILIARY_REQUEST_TYPE_RE = /(?:^|[^a-z])(?:title(?:_?gen(?:eration)?)?|generate_?title|chat_?title|conv(?:ersation)?_?title|session_?title|summar(?:y|ize|ization)|commit(?:_?message)?|context_?check|compact(?:ion)?|condense|auxiliary)(?:$|[^a-z])/i;
@@ -147,13 +164,25 @@ function extractSystemText(systemInstruction) {
   return '';
 }
 
-function hasNonReadOnlyHistoryCall(contents) {
+function isFileWriteOrOrchestrationTool(name) {
+  const lower = normalizeToolName(name);
+  if (!lower) return false;
+  return FILE_WRITE_OR_ORCHESTRATION_TOOLS.has(lower) || lower.startsWith('browser_');
+}
+
+function isSandboxedResearchTool(name) {
+  const lower = normalizeToolName(name);
+  if (!lower) return false;
+  return READ_ONLY_TOOLS.has(lower) || SANDBOXED_RESEARCH_SUBAGENT_TOOLS.has(lower) || /^mcp[_:-]/i.test(lower);
+}
+
+function hasDisallowedHistoryCall(contents, allowFn) {
   for (const content of contents || []) {
     for (const part of content?.parts || []) {
       const name = part?.functionCall?.name;
       if (!name) continue;
       const lower = normalizeToolName(name);
-      if (isWriteOrExecTool(lower) || !READ_ONLY_TOOLS.has(lower)) return true;
+      if (!allowFn(lower)) return true;
     }
   }
   return false;
@@ -202,11 +231,24 @@ function classifySubtask(envelope) {
       }
     }
     if (!names.length) return 'main';
-    if (names.some(name => isWriteOrExecTool(name) || !READ_ONLY_TOOLS.has(name))) return 'main';
     if (!names.some(name => RESEARCH_CORE_TOOLS.has(name))) return 'main';
-    // Cache-safe guard: never reroute a conversation that previously used write/exec tools.
-    if (hasNonReadOnlyHistoryCall(contents)) return 'main';
-    return 'research';
+    if (names.every(name => !isWriteOrExecTool(name) && READ_ONLY_TOOLS.has(name))) {
+      // Cache-safe guard: never reroute a conversation that previously used write/exec tools.
+      if (hasDisallowedHistoryCall(contents, lower => !isWriteOrExecTool(lower) && READ_ONLY_TOOLS.has(lower))) return 'main';
+      return 'research';
+    }
+    // Sandboxed read-only subagent (e.g. Antigravity 2.40+ `research` subagent):
+    // must be a subagent (`send_message`), declare zero file-write/orchestration/browser tools,
+    // and only declare read-only, sandboxed helper, or inherited MCP tools.
+    if (names.includes('send_message') &&
+        !names.some(isFileWriteOrOrchestrationTool) &&
+        names.every(isSandboxedResearchTool)) {
+      if (hasDisallowedHistoryCall(contents, lower => !isFileWriteOrOrchestrationTool(lower) && isSandboxedResearchTool(lower))) {
+        return 'main';
+      }
+      return 'research';
+    }
+    return 'main';
   }
 
   // Auxiliary tasks have no tools, are not multi-turn user chats, and carry an explicit signal.
@@ -270,10 +312,14 @@ function diagnoseSmartRouteSkip(envelope, routingConfig) {
         names.push(lower);
       }
     }
-    if (!names.length || names.some(isWriteOrExecTool) || !names.some(n => RESEARCH_CORE_TOOLS.has(n))) {
+    const isSubagent = names.includes('send_message') && !names.some(isFileWriteOrOrchestrationTool);
+    if (!names.length || !names.some(n => RESEARCH_CORE_TOOLS.has(n))) {
       return null;
     }
-    const unknown = names.find(n => !READ_ONLY_TOOLS.has(n));
+    if (!isSubagent && names.some(isWriteOrExecTool)) {
+      return null;
+    }
+    const unknown = names.find(n => (isSubagent ? !isSandboxedResearchTool(n) : !READ_ONLY_TOOLS.has(n)));
     if (unknown) {
       const safeTool = /^mcp[_:-]/i.test(unknown) ? 'mcp' : (/^[a-z0-9_.-]{1,64}$/i.test(unknown) ? unknown : 'custom');
       return { count: names.length, tag: 'tool:' + safeTool };

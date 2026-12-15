@@ -907,3 +907,121 @@ test('desktop.cjs persists native-models.json across restarts and activates brid
     { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
   ]);
 });
+
+test('startBridge routes Antigravity 2.40+ sandboxed research subagent to custom Chat Completions model across tool turns', async t => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rg-research-chat-'));
+  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
+  const encryption = {
+    encryptString: s => Buffer.from(s, 'utf8'),
+    decryptString: b => b.toString('utf8'),
+  };
+  let nativeCalls = 0;
+  const chatCalls = [];
+  const routingEvents = [];
+  const send = async (url, init) => {
+    if (url.startsWith(OFFICIAL + '/')) {
+      nativeCalls++;
+      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (url === 'https://tokenrhythm.example/v1/chat/completions') {
+      const body = JSON.parse(init.body);
+      chatCalls.push(body);
+      const turn = chatCalls.length;
+      const sse = turn === 1
+        ? [
+          { choices: [{ index: 0, delta: { role: 'assistant', tool_calls: [{ index: 0, id: 'call_1', type: 'function', function: { name: 'read_file', arguments: '{"Path":"VERSION"}' } }] } }] },
+          { choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }], usage: { prompt_tokens: 100, completion_tokens: 15 } },
+        ]
+        : [
+          { choices: [{ index: 0, delta: { role: 'assistant', content: '5.10.0' } }] },
+          { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 120, completion_tokens: 5 } },
+        ];
+      const streamBody = sse.map(e => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n';
+      return new Response(streamBody, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    }
+    throw new Error('Unexpected URL: ' + url);
+  };
+
+  const services = customServices(tmpDir, encryption, send);
+  services.configure({ name: 'TokenRhythm', baseUrl: 'https://tokenrhythm.example/v1', protocol: 'chat', key: 'sk-test' });
+  const [{ id: svcId }] = services.list();
+  services.addModel(svcId, 'deepseek-flash', 128000);
+  const row = services.resolve([services.list()[0].models[0].id])[0];
+
+  const routing = {
+    fallbackEnabled: true,
+    fallbackChain: [`custom:${row.id}`],
+    smartRoutingEnabled: true,
+    researchRoute: `custom:${row.id}`,
+    auxiliaryRoute: `custom:${row.id}`,
+  };
+
+  const bridge = await startBridge({
+    official: OFFICIAL,
+    authorize: async () => true,
+    connections: () => [row],
+    slots: new SlotTable(),
+    send,
+    getRouting: () => routing,
+    record: () => {},
+    onRoutingEvent: ev => routingEvents.push(ev),
+    generate: (targetRow, request, effort, signal, onChunk) => services.generate(targetRow, request, signal, onChunk, effort),
+  });
+  t.after(() => bridge.close());
+
+  const agy240ResearchTools = [{
+    functionDeclarations: [
+      { name: 'read_file', parameters: { type: 'OBJECT', properties: { Path: { type: 'STRING' } } } },
+      { name: 'run_command', parameters: { type: 'OBJECT', properties: { CommandLine: { type: 'STRING' } } } },
+      { name: 'manage_task', parameters: { type: 'OBJECT', properties: { Action: { type: 'STRING' } } } },
+      { name: 'search_web', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } } } },
+      { name: 'schedule', parameters: { type: 'OBJECT', properties: { Prompt: { type: 'STRING' } } } },
+      { name: 'call_mcp_tool', parameters: { type: 'OBJECT', properties: { ToolName: { type: 'STRING' } } } },
+      { name: 'list_resources', parameters: { type: 'OBJECT', properties: { ServerName: { type: 'STRING' } } } },
+      { name: 'read_resource', parameters: { type: 'OBJECT', properties: { Uri: { type: 'STRING' } } } },
+      { name: 'send_message', parameters: { type: 'OBJECT', properties: { Message: { type: 'STRING' } } } },
+      { name: 'mcp_gemini-api_gemini-api-docs_gemini_search_docs', parameters: { type: 'OBJECT', properties: { query: { type: 'STRING' } } } },
+    ],
+  }];
+
+  // Turn 1: research subagent initial call
+  const res1 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: JSON.stringify({
+      model: 'gemini-4-neon-medium',
+      request: {
+        tools: agy240ResearchTools,
+        contents: [{ role: 'user', parts: [{ text: 'Read VERSION' }] }],
+      },
+    }),
+  });
+  assert.equal(res1.status, 200);
+  const chunks1 = parseSseEvents(await res1.text());
+  const fc1 = chunks1.flatMap(c => c.candidates?.[0]?.content?.parts || []).find(p => p.functionCall);
+  assert.equal(fc1?.functionCall?.name, 'read_file');
+
+  // Turn 2: after tool result returns, subagent continues on the same smart-routed target
+  const res2 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
+    body: JSON.stringify({
+      model: 'gemini-4-neon-medium',
+      request: {
+        tools: agy240ResearchTools,
+        contents: [
+          { role: 'user', parts: [{ text: 'Read VERSION' }] },
+          { role: 'model', parts: [{ functionCall: fc1.functionCall }] },
+          { role: 'user', parts: [{ functionResponse: { id: fc1.functionCall.id, name: 'read_file', response: { output: '5.10.0' } } }] },
+        ],
+      },
+    }),
+  });
+  assert.equal(res2.status, 200);
+  const chunks2 = parseSseEvents(await res2.text());
+  const text2 = chunks2.flatMap(c => c.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  assert.equal(text2, '5.10.0');
+  assert.equal(nativeCalls, 0);
+  assert.equal(chatCalls.length, 2);
+  assert.equal(routingEvents.filter(e => e.type === 'smart-route' && e.subtask === 'research').length, 2);
+});
