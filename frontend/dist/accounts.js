@@ -1559,7 +1559,36 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     hide(cdWrap, cdNodes.length === 0);
 
     const recentList = el('routingRecentList');
-    const recentNodes = recent.slice(0, 8).map(ev => {
+    const groupedRecent = [];
+    for (const ev of recent) {
+      if (!ev || typeof ev !== 'object') continue;
+      const fromText = safeEventModelLabel(ev.fromKey, ev.fromLabel, targetMap);
+      const toText = safeEventModelLabel(ev.toKey, ev.toLabel, targetMap);
+      const reasonText = ev.type !== 'smart-route' ? (ev.reason || '') : '';
+      const sig = [ev.type || 'smart-route', ev.subtask || '', fromText, toText, reasonText].join('\u0000');
+      const evCount = Math.max(1, Number(ev.count || 1));
+      const evFirst = Number(ev.firstTime || ev.time || 0);
+      const evLast = Number(ev.time || 0);
+      const prev = groupedRecent[groupedRecent.length - 1];
+      if (prev && prev.sig === sig) {
+        prev.count += evCount;
+        if (evFirst && (!prev.firstTime || evFirst < prev.firstTime)) prev.firstTime = evFirst;
+        if (evLast > prev.lastTime) prev.lastTime = evLast;
+      } else {
+        groupedRecent.push({
+          sig,
+          ev,
+          fromText,
+          toText,
+          reasonText,
+          count: evCount,
+          firstTime: evFirst,
+          lastTime: evLast,
+        });
+      }
+    }
+    const recentNodes = groupedRecent.slice(0, 8).map(group => {
+      const { ev, fromText, toText, reasonText, count, firstTime, lastTime } = group;
       const li = element('li', 'routing-recent-item');
       const tagText = ev.type === 'cooldown-skip'
         ? label('冷却跳过','Cooldown skip')
@@ -1572,16 +1601,20 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
               : label('智能分流','Smart route');
       const tag = element('span', 'routing-recent-tag', tagText);
       tag.dataset.type = ev.type || 'smart-route';
-      const fromText = safeEventModelLabel(ev.fromKey, ev.fromLabel, targetMap);
-      const toText = safeEventModelLabel(ev.toKey, ev.toLabel, targetMap);
       const arrow = fromText && toText ? `${fromText} → ${toText}` : toText || fromText;
+      const startLabel = formatActivityTime(firstTime);
+      const endLabel = formatActivityTime(lastTime);
+      const timeText = startLabel && endLabel && startLabel !== endLabel ? `${startLabel}–${endLabel}` : (endLabel || startLabel);
       li.append(
-        element('span', 'routing-recent-time', formatActivityTime(ev.time)),
+        element('span', 'routing-recent-time', timeText),
         tag,
         element('bdi', 'routing-recent-detail', arrow),
       );
-      if (ev.reason && ev.type !== 'smart-route') {
-        li.append(element('span', 'routing-recent-reason', ev.reason));
+      if (reasonText) {
+        li.append(element('span', 'routing-recent-reason', reasonText));
+      }
+      if (count > 1) {
+        li.append(element('span', 'routing-recent-count', '×' + count));
       }
       return li;
     });

@@ -40,13 +40,17 @@ const routingActivity = {
   cooldownSkipCount: 0,
   recent: [],
 };
+const ROUTING_MERGE_WINDOW_MS = 2 * 60 * 1000;
 function recordRoutingEvent(ev) {
   if (!ev || typeof ev !== 'object') return;
   if (ev.type === 'fallback') routingActivity.fallbackCount++;
   else if (ev.type === 'smart-route') routingActivity.smartRouteCount++;
   else if (ev.type === 'cooldown-skip') routingActivity.cooldownSkipCount++;
-  routingActivity.recent.unshift({
-    time: Date.now(),
+  const now = Date.now();
+  const next = {
+    time: now,
+    firstTime: now,
+    count: 1,
     type: ev.type,
     subtask: ev.subtask || '',
     fromKey: ev.fromKey || '',
@@ -54,7 +58,21 @@ function recordRoutingEvent(ev) {
     toKey: ev.toKey || '',
     toLabel: ev.toLabel || '',
     reason: ev.reason || '',
-  });
+  };
+  const prev = routingActivity.recent[0];
+  if (prev &&
+      prev.type === next.type &&
+      prev.subtask === next.subtask &&
+      prev.fromKey === next.fromKey &&
+      prev.toKey === next.toKey &&
+      prev.reason === next.reason &&
+      (now - prev.time) <= ROUTING_MERGE_WINDOW_MS) {
+    prev.count = (prev.count || 1) + 1;
+    prev.firstTime = prev.firstTime || prev.time;
+    prev.time = now;
+    return;
+  }
+  routingActivity.recent.unshift(next);
   if (routingActivity.recent.length > MAX_ROUTING_RECENT) {
     routingActivity.recent.length = MAX_ROUTING_RECENT;
   }

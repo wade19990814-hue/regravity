@@ -1838,6 +1838,16 @@ dialog.model-settings { width: min(720px, 94vw); }
   color: var(--secondary);
   font-size: 12px;
 }
+.routing-recent-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+}
 .routing-chain-list {
   list-style: none;
   margin: 0;
