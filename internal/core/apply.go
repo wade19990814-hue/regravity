@@ -197,6 +197,7 @@ func (s *Service) refreshHookAfterApply() {
 	if _, err := s.RefreshRehydrateIfEnabled(); err != nil {
 		s.notes = append(s.notes, fmt.Sprintf("Could not refresh the context recovery hook: %v", err))
 	}
+	_, _ = s.RefreshHookExtrasIfEnabled()
 }
 
 func verifyPatchedArchive(path string, identity *Identity, language string, features archiveFeatures) error {

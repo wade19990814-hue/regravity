@@ -563,7 +563,7 @@ function parseTranscript(filePath) {
       const content = String(e.content || '').replace(/\r\n/g, '\n').trim();
       const thinking = String(e.thinking || '').replace(/\r\n/g, '\n').trim();
       const toolNames = Array.isArray(e.tool_calls)
-        ? e.tool_calls.map(c => String(c?.name || '').trim()).filter(Boolean)
+        ? [...new Set(e.tool_calls.map(c => String(c?.name || '').trim()).filter(Boolean))]
         : [];
       if (!content && !thinking && !toolNames.length) continue;
       messages.push({
@@ -616,13 +616,29 @@ function loadSettings() {
   }
 }
 
+function isGlobalHookEntryEnabled(parsed, key, eventKey) {
+  const entry = parsed?.[key];
+  if (!entry || entry.enabled === false) return false;
+  return Array.isArray(entry[eventKey]) && entry[eventKey].length > 0;
+}
+
 function isGlobalMemoryAidHookActive() {
   try {
     const hooksPath = path.join(os.homedir(), '.gemini', 'config', 'hooks.json');
     const parsed = JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
-    const entry = parsed?.['regravity-compact-rehydrate'];
-    if (!entry || entry.enabled === false) return false;
-    return Array.isArray(entry.PreInvocation) && entry.PreInvocation.length > 0;
+    return isGlobalHookEntryEnabled(parsed, 'regravity-compact-rehydrate', 'PreInvocation');
+  } catch {
+    return false;
+  }
+}
+
+function isAnyGlobalDesktopHookActive() {
+  try {
+    const hooksPath = path.join(os.homedir(), '.gemini', 'config', 'hooks.json');
+    const parsed = JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
+    return isGlobalHookEntryEnabled(parsed, 'regravity-compact-rehydrate', 'PreInvocation') ||
+           isGlobalHookEntryEnabled(parsed, 'regravity-safety-guard', 'PreToolUse') ||
+           isGlobalHookEntryEnabled(parsed, 'regravity-task-notify', 'Stop');
   } catch {
     return false;
   }
@@ -695,7 +711,7 @@ function getDiagnosticsPayload() {
     bookmarksBytes: fileSizeSafe(BOOKMARKS_PATH),
     settingsBytes: fileSizeSafe(SETTINGS_PATH),
     bookmarkCount: bookmarks.length,
-    globalHookActive: isGlobalMemoryAidHookActive(),
+    globalHookActive: isAnyGlobalDesktopHookActive(),
     hooks: ['PreInvocation', 'PreToolUse', 'Stop'],
     proxyEnv: detectProxyEnv(),
   };
@@ -812,7 +828,8 @@ function readFirstUserPromptFast(filePath) {
 }
 
 function fallbackTitle(firstUser, id) {
-  const clean = String(firstUser || '').replace(/\s+/g, ' ').trim();
+  const firstLine = String(firstUser || '').split(/\r?\n/).map(s => s.trim()).find(Boolean) || '';
+  const clean = firstLine.replace(/\s+/g, ' ').trim();
   if (clean) return truncateText(clean, 64);
   return id.slice(0, 8);
 }
@@ -982,18 +999,30 @@ function getSessionDetail(sessionId) {
   };
 }
 
+function formatLocalDateTime(ms, includeSeconds = false) {
+  const d = new Date(ms);
+  const pad = n => String(n).padStart(2, '0');
+  const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return includeSeconds ? `${base}:${pad(d.getSeconds())}` : base;
+}
+
 function renderSessionMarkdown(sessionId, includeTools = true, includeThinking = false) {
   const detail = getSessionDetail(sessionId);
   if (!detail.messages.length) throw new Error('No messages found in this session.');
   const lines = [`# ${detail.title}`, ''];
   if (detail.workspace) lines.push(`- **Workspace**: ${detail.workspace}`);
-  if (detail.lastActiveMs > 0) lines.push(`- **Last active**: ${new Date(detail.lastActiveMs).toISOString()}`);
-  lines.push(`- **Session ID**: \`${detail.id}\``, '', '---', '');
+  if (detail.lastActiveMs > 0) lines.push(`- **Last active**: ${formatLocalDateTime(detail.lastActiveMs, false)}`);
+  lines.push(`- **Session ID**: \`${detail.id}\``);
+  if (detail.sessionBookmarked && String(detail.sessionNote || '').trim()) {
+    lines.push(`- **Session note**: ${String(detail.sessionNote).trim()}`);
+  }
+  lines.push('', '---', '');
   for (const m of detail.messages) {
     const hasThink = includeThinking && Boolean(m.thinking);
     const hasTools = includeTools && Boolean(m.toolNames?.length);
     if (!m.content && !hasThink && !hasTools) continue;
-    const heading = m.role === 'user' ? '## User' : `## Assistant${m.model ? ` (\`${m.model}\`)` : ''}`;
+    let heading = m.role === 'user' ? '## User' : `## Assistant${m.model ? ` (\`${m.model}\`)` : ''}`;
+    if (m.timestampMs > 0) heading += ` · ${formatLocalDateTime(m.timestampMs, true)}`;
     lines.push(heading, '');
     if (hasThink) {
       lines.push('<details>', '<summary>Thinking</summary>', '', m.thinking, '', '</details>', '');
@@ -1144,7 +1173,20 @@ function renderSessionHandoff(sessionId) {
             errLine = String(obj.error || obj.content || '').replace(/^Created At:.*$/gm, '').replace(/^Completed At:.*$/gm, '').replace(/^Encountered error in step execution:\s*/i, '').replace(/\s+/g, ' ').trim();
           } else if (obj.status === 'DONE' && typeof obj.content === 'string') {
             const m = /Command exited with code (?!0\b)(-?\d+)\./.exec(obj.content);
-            if (m) errLine = `Command exited with code ${m[1]}`;
+            if (m) {
+              let detail = '';
+              const outIdx = obj.content.indexOf('Command output:');
+              if (outIdx >= 0) {
+                const kept = obj.content
+                  .slice(outIdx + 'Command output:'.length)
+                  .split(/\r?\n/)
+                  .map(ln => ln.trim())
+                  .filter(Boolean)
+                  .slice(0, 2);
+                detail = kept.join(' ').replace(/\s+/g, ' ').trim();
+              }
+              errLine = detail ? `Command exited with code ${m[1]}: ${detail}` : `Command exited with code ${m[1]}`;
+            }
           }
           if (errLine) {
             const r = truncateText(redactSecrets(errLine), 180);

@@ -16,10 +16,11 @@ function emit(obj) {
 }
 
 function loadSettings() {
-  const dir = process.env.PLUGIN_DATA;
-  if (!dir) return null;
+  const file = process.env.PLUGIN_DATA
+    ? path.join(process.env.PLUGIN_DATA, 'settings.json')
+    : path.join(__dirname, 'regravity_hooks_settings.json');
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
     return null;
   }

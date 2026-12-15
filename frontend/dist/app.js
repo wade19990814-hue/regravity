@@ -64,6 +64,9 @@
     " · 思考强度滑块": " · Thinking effort slider: ",
     " · 悬浮状态条": " · Floating status bar: ",
     " · 压缩防遗忘：": " · Post-compact memory aid: ",
+    " · 长任务完成提醒：": " · Long-task completion reminder: ",
+    " · 高危终端命令二次确认：": " · Confirm destructive shell commands: ",
+    " · 敏感文件访问保护：": " · Protect sensitive files: ",
     " · 强制退出": " · Force quit",
     "[完成] 已应用 ": "[Done] Applied ",
     "已应用": "Changes applied",
@@ -235,6 +238,17 @@
   var elCompactRehydrate = document.getElementById('compactRehydrate');
   var elCompactRehydrateDetail = document.getElementById('compactRehydrateDetail');
   var compactRehydrateBusy = false;
+  var elTaskNotify = document.getElementById('taskNotify');
+  var elTaskNotifyDetail = document.getElementById('taskNotifyDetail');
+  var elTaskNotifyOpts = document.getElementById('taskNotifyOpts');
+  var elTaskNotifyMinSec = document.getElementById('taskNotifyMinSec');
+  var elTaskNotifySound = document.getElementById('taskNotifySound');
+  var elGuardDangerousCmd = document.getElementById('guardDangerousCmd');
+  var elGuardDangerousCmdDetail = document.getElementById('guardDangerousCmdDetail');
+  var elGuardSensitiveFiles = document.getElementById('guardSensitiveFiles');
+  var elGuardSensitiveFilesDetail = document.getElementById('guardSensitiveFilesDetail');
+  var hookExtrasBusy = false;
+  var hookExtrasSavingKey = '';
   var elLogModal = document.getElementById('logModal');
   var elLogContent = document.getElementById('logContent');
   var elBtnCopyLogs = document.getElementById('btnCopyLogs');
@@ -660,6 +674,11 @@
       elCompactRehydrate.checked = Boolean(st.CompactRehydrate);
       renderRehydrateDetail(st.CompactRehydrate, st.CompactRehydrateRuntime);
     }
+    if (st.HookExtras) {
+      applyHookExtrasState(st.HookExtras);
+    } else if (backend()?.GetHookExtras && !hookExtrasBusy) {
+      backend().GetHookExtras().then(applyHookExtrasState).catch(function () {});
+    }
     renderStatus();
     renderChips();
   }
@@ -746,6 +765,43 @@
     elCompactRehydrateDetail.dataset.state = enabled ? 'ok' : '';
   }
 
+  function renderOneHookDetail(node, key, enabled) {
+    if (!node) return;
+    if (hookExtrasBusy && hookExtrasSavingKey === key) {
+      node.textContent = t('正在保存…');
+      node.dataset.state = 'pending';
+      return;
+    }
+    node.textContent = enabled ? t('已开启') : '';
+    node.dataset.state = enabled ? 'ok' : '';
+  }
+
+  function renderHookExtrasDetails() {
+    if (elTaskNotifyOpts) {
+      elTaskNotifyOpts.classList.toggle('hidden', !elTaskNotify?.checked);
+    }
+    renderOneHookDetail(elTaskNotifyDetail, 'notify', Boolean(elTaskNotify?.checked));
+    renderOneHookDetail(elGuardDangerousCmdDetail, 'dangerous', Boolean(elGuardDangerousCmd?.checked));
+    renderOneHookDetail(elGuardSensitiveFilesDetail, 'sensitive', Boolean(elGuardSensitiveFiles?.checked));
+  }
+
+  function applyHookExtrasState(hx) {
+    if (!hx || hookExtrasBusy) return;
+    if (elTaskNotify) elTaskNotify.checked = Boolean(hx.notifyOnComplete);
+    if (elTaskNotifyMinSec && typeof hx.notifyMinSeconds === 'number') {
+      var secVal = String(hx.notifyMinSeconds);
+      if (Array.from(elTaskNotifyMinSec.options).some(function (o) { return o.value === secVal; })) {
+        elTaskNotifyMinSec.value = secVal;
+      }
+    }
+    if (elTaskNotifySound && typeof hx.notifySound === 'boolean') {
+      elTaskNotifySound.checked = hx.notifySound;
+    }
+    if (elGuardDangerousCmd) elGuardDangerousCmd.checked = Boolean(hx.guardDangerousCommands);
+    if (elGuardSensitiveFiles) elGuardSensitiveFiles.checked = Boolean(hx.guardSensitiveFiles);
+    renderHookExtrasDetails();
+  }
+
   function renderPrimaryLabel() {
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
     var pending = languageChanged && locales.find(function (loc) { return loc.code === selectedLocale; });
@@ -753,6 +809,13 @@
     elPendingLanguage.textContent = pending ? (installed?.name || currentStatus.LocaleName || currentStatus.CurrentLanguage) + ' → ' + pending.name : '';
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     elCompactRehydrate.disabled = isOperating || compactRehydrateBusy || !backend()?.SetCompactRehydrate;
+    var hookDisabled = isOperating || hookExtrasBusy || !backend()?.SetHookExtras;
+    if (elTaskNotify) elTaskNotify.disabled = hookDisabled;
+    if (elTaskNotifyMinSec) elTaskNotifyMinSec.disabled = hookDisabled;
+    if (elTaskNotifySound) elTaskNotifySound.disabled = hookDisabled;
+    if (elGuardDangerousCmd) elGuardDangerousCmd.disabled = hookDisabled;
+    if (elGuardSensitiveFiles) elGuardSensitiveFiles.disabled = hookDisabled;
+    renderHookExtrasDetails();
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
@@ -1092,6 +1155,66 @@
       renderPrimaryLabel();
     }
   });
+
+  async function saveHookExtras(savingKey, logLabel, activeNow, rollback) {
+    var app = backend();
+    if (!app?.SetHookExtras || hookExtrasBusy) return;
+    hookExtrasBusy = true;
+    hookExtrasSavingKey = savingKey;
+    renderPrimaryLabel();
+    try {
+      var res = await app.SetHookExtras({
+        notifyOnComplete: Boolean(elTaskNotify?.checked),
+        notifyMinSeconds: Number(elTaskNotifyMinSec?.value || 30),
+        notifySound: Boolean(elTaskNotifySound?.checked),
+        guardDangerousCommands: Boolean(elGuardDangerousCmd?.checked),
+        guardSensitiveFiles: Boolean(elGuardSensitiveFiles?.checked),
+      });
+      hookExtrasBusy = false;
+      hookExtrasSavingKey = '';
+      applyHookExtrasState(res);
+      if (currentStatus && res) currentStatus.HookExtras = res;
+      if (logLabel) {
+        appendLog('hook-extras-toggle', t('[操作] 应用 ') + t(logLabel) + (activeNow ? t('开启') : t('关闭')));
+      }
+    } catch (err) {
+      if (typeof rollback === 'function') rollback();
+      appendLog('hook-extras-error', t('[错误] ') + errorText(err));
+      showMessage(t('保存失败'), errorText(err), true);
+    } finally {
+      hookExtrasBusy = false;
+      hookExtrasSavingKey = '';
+      renderPrimaryLabel();
+    }
+  }
+  if (elTaskNotify) {
+    elTaskNotify.addEventListener('change', function () {
+      var desired = elTaskNotify.checked;
+      saveHookExtras('notify', ' · 长任务完成提醒：', desired, function () { elTaskNotify.checked = !desired; });
+    });
+  }
+  if (elTaskNotifyMinSec) {
+    elTaskNotifyMinSec.addEventListener('change', function () {
+      saveHookExtras('notify', '', true);
+    });
+  }
+  if (elTaskNotifySound) {
+    elTaskNotifySound.addEventListener('change', function () {
+      saveHookExtras('notify', '', true);
+    });
+  }
+  if (elGuardDangerousCmd) {
+    elGuardDangerousCmd.addEventListener('change', function () {
+      var desired = elGuardDangerousCmd.checked;
+      saveHookExtras('dangerous', ' · 高危终端命令二次确认：', desired, function () { elGuardDangerousCmd.checked = !desired; });
+    });
+  }
+  if (elGuardSensitiveFiles) {
+    elGuardSensitiveFiles.addEventListener('change', function () {
+      var desired = elGuardSensitiveFiles.checked;
+      saveHookExtras('sensitive', ' · 敏感文件访问保护：', desired, function () { elGuardSensitiveFiles.checked = !desired; });
+    });
+  }
   document.getElementById('btnCancelRestore').addEventListener('click', function () {
     elRestoreConfirmModal.close();
   });

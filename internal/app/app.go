@@ -79,6 +79,7 @@ func (a *App) GetVersion() string { return core.Version }
 func (a *App) GetStatus() (*core.Status, error) {
 	if a.opMu.TryLock() {
 		_, _ = a.svc.RefreshRehydrateIfEnabled()
+		_, _ = a.svc.RefreshHookExtrasIfEnabled()
 		a.opMu.Unlock()
 	}
 	if dir := a.currentDir(); dir != "" {
@@ -209,6 +210,25 @@ func (a *App) SetCompactRehydrate(enabled bool) (*core.RehydrateStatus, error) {
 	}
 	defer a.opMu.Unlock()
 	return a.svc.SetRehydrateEnabled(enabled)
+}
+
+// GetHookExtras reports the state of the zero-patch Stop notification and PreToolUse safety guard hooks.
+func (a *App) GetHookExtras() (*core.HookExtrasStatus, error) {
+	if a.opMu.TryLock() {
+		st, err := a.svc.RefreshHookExtrasIfEnabled()
+		a.opMu.Unlock()
+		return st, err
+	}
+	return a.svc.GetHookExtrasStatus()
+}
+
+// SetHookExtras installs, updates, or removes the zero-patch Stop notification and PreToolUse safety guard hooks.
+func (a *App) SetHookExtras(cfg core.HookExtrasConfig) (*core.HookExtrasStatus, error) {
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
+	return a.svc.SetHookExtras(cfg)
 }
 
 // GetUsageDashboard scans local Antigravity conversation databases read-only

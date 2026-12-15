@@ -79,6 +79,30 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   let bmSearchTimer = null;
   let copyTimer = null;
   let handoffCopyTimer = null;
+  let hitNodes = [];
+  let hitIdx = -1;
+
+  function updateHitNav(scroll) {
+    const nav = el('sessionHitNav');
+    const lbl = el('sessionHitLabel');
+    if (!nav || !lbl) return;
+    const total = hitNodes.length;
+    nav.classList.toggle('hidden', total === 0);
+    if (!total) return;
+    lbl.textContent = label('$1 / $2 处匹配', '$1 / $2 matches')
+      .replace('$1', String(hitIdx + 1))
+      .replace('$2', String(total));
+    hitNodes.forEach((node, idx) => node.classList.toggle('is-current', idx === hitIdx));
+    if (scroll && hitNodes[hitIdx]) {
+      hitNodes[hitIdx].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+
+  function focusHit(nextIdx) {
+    if (!hitNodes.length) return;
+    hitIdx = ((nextIdx % hitNodes.length) + hitNodes.length) % hitNodes.length;
+    updateHitNav(true);
+  }
 
   function formatBytes(bytes) {
     const n = Number(bytes || 0);
@@ -850,6 +874,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     const sel = el('sessionsWorkspace');
     if (!sel) return;
     const workspaces = listData?.workspaces || [];
+    const counts = listData?.workspaceCounts || {};
     const current = workspace;
     sel.replaceChildren();
     const allOpt = document.createElement('option');
@@ -859,7 +884,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     for (const ws of workspaces) {
       const opt = document.createElement('option');
       opt.value = ws;
-      opt.textContent = maskedWorkspace(ws);
+      const cnt = counts[ws];
+      opt.textContent = cnt > 0 ? `${maskedWorkspace(ws)} (${cnt})` : maskedWorkspace(ws);
       sel.append(opt);
     }
     sel.value = workspaces.includes(current) ? current : '';
@@ -1136,6 +1162,9 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     const stream = el('sessionMessages');
     if (!stream) return;
     if (isMasked()) {
+      hitNodes = [];
+      hitIdx = -1;
+      updateHitNav(false);
       const masked = document.createElement('div');
       masked.className = 'sessions-empty';
       masked.textContent = label('详情已打码', 'Details hidden');
@@ -1144,6 +1173,9 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     }
     const msgs = detailData.messages || [];
     if (!msgs.length) {
+      hitNodes = [];
+      hitIdx = -1;
+      updateHitNav(false);
       const noMsg = document.createElement('div');
       noMsg.className = 'sessions-empty';
       noMsg.textContent = label('该会话暂无可显示的对话记录（可能仅包含本地索引）', 'No readable messages in this session');
@@ -1319,6 +1351,10 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
     stream.replaceChildren(frag);
 
+    hitNodes = (!isMasked() && query.trim()) ? [...stream.querySelectorAll('mark.session-hit')] : [];
+    hitIdx = hitNodes.length ? 0 : -1;
+    updateHitNav(false);
+
     if (pendingJumpStep !== null) {
       const targetStep = pendingJumpStep;
       pendingJumpStep = null;
@@ -1332,6 +1368,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           setTimeout(() => targetEl.classList.remove('is-jump-highlight'), 1800);
         }
       }
+    } else if (hitNodes.length) {
+      focusHit(0);
     }
   }
 
@@ -1405,8 +1443,11 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn-xs btn-danger-ghost';
+      delBtn.disabled = isMasked();
       delBtn.textContent = label('删除', 'Delete');
-      delBtn.addEventListener('click', () => removeBookmark(bm.id));
+      delBtn.addEventListener('click', () => {
+        if (!isMasked()) removeBookmark(bm.id);
+      });
 
       actions.append(jumpBtn, editBtn, delBtn);
       head.append(actions);
@@ -1666,8 +1707,9 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     const app = backend();
     if (!app?.GetSessionMarkdown || !selectedId) return;
     const includeTools = Boolean(el('sessionShowTools')?.checked);
+    const includeThinking = Boolean(el('sessionShowThinking')?.checked);
     try {
-      const md = await app.GetSessionMarkdown(selectedId, includeTools);
+      const md = await app.GetSessionMarkdown(selectedId, includeTools, includeThinking);
       const copied = copyText ? await copyText(md) : (await navigator.clipboard.writeText(md), true);
       if (!copied) throw new Error(label('复制失败', 'Copy failed'));
       const btn = el('sessionCopyMd');
@@ -1687,10 +1729,12 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     const app = backend();
     if (!app?.ExportSessionMarkdown || !selectedId) return;
     const includeTools = Boolean(el('sessionShowTools')?.checked);
+    const includeThinking = Boolean(el('sessionShowThinking')?.checked);
     try {
       const savedPath = await app.ExportSessionMarkdown(
         selectedId,
         includeTools,
+        includeThinking,
         label('导出会话为 Markdown', 'Export session as Markdown')
       );
       if (savedPath) {
@@ -1860,6 +1904,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   });
   el('sessionShowTools')?.addEventListener('change', () => renderDetail());
   el('sessionShowThinking')?.addEventListener('change', () => renderDetail());
+  el('sessionHitPrev')?.addEventListener('click', () => focusHit(hitIdx - 1));
+  el('sessionHitNext')?.addEventListener('click', () => focusHit(hitIdx + 1));
   el('sessionCopyHandoff')?.addEventListener('click', copyHandoff);
   el('sessionCopyMd')?.addEventListener('click', copyMarkdown);
   el('sessionExportMd')?.addEventListener('click', exportMarkdown);

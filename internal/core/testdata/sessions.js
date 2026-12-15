@@ -186,10 +186,20 @@ window.go = {
       GetAccountModelsState: async () => ({ enabled: false }),
       GetUsageDashboard: async () => ({
         range: '30d',
-        summary: { input: 1000, thinking: 500, output: 300, cacheRead: 200, cacheWrite: 0, cache: 200, total: 2000, turns: 4, conversations: 2 },
+        summary: { input: 1000, thinking: 500, output: 300, cacheRead: 200, cacheWrite: 0, cache: 200, total: 2000, estimatedCostUsd: 0.42, turns: 4, conversations: 2 },
         activity: [],
         trend: [],
-        models: [],
+        models: [
+          { model: 'gemini-4-neon-high', input: 800, thinking: 400, output: 200, cacheRead: 100, cacheWrite: 0, cache: 100, total: 1500, estimatedCostUsd: 0.31, turns: 3 },
+          { model: 'claude-sonnet', input: 200, thinking: 100, output: 100, cacheRead: 100, cacheWrite: 0, cache: 100, total: 500, estimatedCostUsd: 0.11, turns: 1 },
+        ],
+        workspaces: [
+          { workspace: 'regravity', input: 800, thinking: 400, output: 200, cacheRead: 100, cacheWrite: 0, cache: 100, total: 1500, estimatedCostUsd: 0.31, turns: 3, conversations: 1 },
+          { workspace: 'web-app', input: 200, thinking: 100, output: 100, cacheRead: 100, cacheWrite: 0, cache: 100, total: 500, estimatedCostUsd: 0.11, turns: 1, conversations: 1 },
+        ],
+        cacheAlerts: [
+          { id: 'bbbbbbbb-1111-2222-3333-444444444444', title: 'CSS Grid Debugging', workspace: 'web-app', issues: ['cache_drop', 'model_switch'], avgCacheRate: 0.14, drops: 2, switches: 1, turns: 6, total: 1200 },
+        ],
         conversations: [
           {
             id: 'bbbbbbbb-1111-2222-3333-444444444444',
@@ -274,6 +284,7 @@ window.go = {
           totalSizeBytes: remainingAll.reduce((acc, s) => acc + s.sizeBytes, 0),
           bookmarkCount: savedBookmarks.length,
           workspaces: ['regravity', 'web-app'],
+          workspaceCounts: { regravity: remainingAll.filter(i => i.workspace === 'regravity').length, 'web-app': remainingAll.filter(i => i.workspace === 'web-app').length },
           sessions: list,
         };
       },
@@ -291,10 +302,10 @@ window.go = {
           }),
         };
       },
-      GetSessionMarkdown: async (id, includeTools) => `# ${sessionDetails[id].title}\nTools=${includeTools}`,
+      GetSessionMarkdown: async (id, includeTools, includeThinking) => `# ${sessionDetails[id].title}\nTools=${includeTools} Thinking=${Boolean(includeThinking)}`,
       GetSessionHandoff: async (id) => `# Session Handoff: ${sessionDetails[id].title}\n`,
-      ExportSessionMarkdown: async (id, includeTools) => {
-        exportedCalls.push({ id, includeTools });
+      ExportSessionMarkdown: async (id, includeTools, includeThinking) => {
+        exportedCalls.push({ id, includeTools, includeThinking: Boolean(includeThinking) });
         return 'C:\\Exports\\auth-refactor.md';
       },
       ListSessionBookmarks: async (query) => {
@@ -443,7 +454,9 @@ verify(async () => {
   check('size sort puts 512 KB session first',
     byId('sessionsList').querySelector('.session-item-title').textContent, 'CSS Grid Debugging');
 
-  // Full-text search filters and highlights
+  // Full-text search filters, highlights, and supports in-reader match navigation
+  byId('sessionShowThinking').click();
+  await settle(20);
   byId('sessionsSearch').value = 'single-flight';
   byId('sessionsSearch').dispatchEvent(new Event('input'));
   await settle(260);
@@ -451,6 +464,14 @@ verify(async () => {
   check('search snippet highlights hit', byId('sessionsList').querySelectorAll('.session-hit').length > 0, true);
   check('search highlights hit inside formatted markdown',
     byId('sessionMessages').querySelectorAll('strong .session-hit').length > 0, true);
+  check('in-reader hit navigator reveals match counter',
+    !byId('sessionHitNav').classList.contains('hidden') && byId('sessionHitLabel').textContent.includes('1 / 2'), true);
+  byId('sessionHitNext').click();
+  await settle(20);
+  check('next match button advances counter to 2 / 2',
+    byId('sessionHitLabel').textContent.includes('2 / 2'), true);
+  byId('sessionShowThinking').click();
+  await settle(20);
   byId('sessionsSearch').value = '';
   byId('sessionsSearch').dispatchEvent(new Event('input'));
   await settle(260);
@@ -481,11 +502,14 @@ verify(async () => {
   check('jumping from bookmark returns to all-sessions view',
     byId('sessionsAllView').classList.contains('hidden'), false);
 
-  // Export Markdown and verify privacy mask redacts status path, note editors, and keeps stable aliases
+  // Export Markdown and verify includeThinking + privacy mask redacts status path, note editors, and keeps stable aliases
   byId('sessionShowTools').checked = true;
+  byId('sessionShowThinking').checked = true;
   byId('sessionExportMd').click();
   await settle(60);
-  check('export called with includeTools=true', exportedCalls.length === 1 && exportedCalls[0].includeTools === true, true);
+  check('export called with includeTools=true and includeThinking=true',
+    exportedCalls.length === 1 && exportedCalls[0].includeTools === true && exportedCalls[0].includeThinking === true, true);
+  byId('sessionShowThinking').checked = false;
   check('export status shows path before privacy mask', byId('sessionsStatus').textContent.includes('auth-refactor.md'), true);
 
   // Open whole-session note editor, then turn on privacy mask
@@ -512,6 +536,8 @@ verify(async () => {
     maskedBmTitles.length === 2 && maskedBmTitles[0] === maskedBmTitles[1], true);
   check('bookmark edit button disabled under privacy mask',
     byId('sessionsBookmarkList').querySelector('.bookmark-actions .btn-ghost').disabled, true);
+  check('bookmark delete button disabled under privacy mask',
+    byId('sessionsBookmarkList').querySelector('.bookmark-actions .btn-danger-ghost').disabled, true);
   byId('sessionsTabAll').click();
   await settle(40);
   privacyToggle.checked = false;
@@ -546,7 +572,15 @@ verify(async () => {
   byId('navUsage').click();
   await settle(60);
 
-  // Recent Conversations filters, sorting, model subtotal, and subagent toggle
+  // Recent Conversations filters, sorting, model subtotal, subagent toggle, cost & cache check
+  check('usage total sub-label renders estimated API cost',
+    byId('usageTotalSub').textContent.includes('$0.42'), true);
+  check('usage workspaces breakdown renders rows',
+    !byId('usageWorkspacesCard').classList.contains('hidden') &&
+    byId('usageWorkspacesBody').querySelectorAll('tr').length === 2, true);
+  check('usage cache health check card renders alert row',
+    !byId('usageCacheAlertsCard').classList.contains('hidden') &&
+    byId('usageCacheAlertsList').querySelectorAll('.usage-cache-alert-row').length === 1, true);
   check('usage recent conversations hide subagents by default',
     byId('usageConversations').querySelectorAll('.usage-conv-item').length, 2);
   check('usage recent summary pill stays empty when unfiltered',
@@ -585,16 +619,13 @@ verify(async () => {
   check('non-matching title search shows empty filter state',
     byId('usageConversations').querySelectorAll('.usage-conv-item').length, 0);
 
-  // Reset usage filters before testing Open session jump
-  byId('usageConvSearch').value = '';
-  byId('usageConvSearch').dispatchEvent(new Event('input'));
-  byId('usageConvWorkspace').value = '';
-  byId('usageConvWorkspace').dispatchEvent(new Event('change'));
-  byId('usageConvModel').value = '';
-  byId('usageConvModel').dispatchEvent(new Event('change'));
-  byId('usageConvSort').value = 'recent';
-  byId('usageConvSort').dispatchEvent(new Event('change'));
+  // Reset usage filters via Reset button before testing Open session jump
+  check('usage reset filters button reveals when filters are active',
+    byId('usageResetFilters').classList.contains('hidden'), false);
+  byId('usageResetFilters').click();
   await settle(20);
+  check('usage reset filters button clears active filters',
+    byId('usageConvSearch').value === '' && byId('usageConvWorkspace').value === '' && byId('usageConvModel').value === '', true);
 
   byId('usageConversations').querySelector('.usage-conv-row').click();
   await settle(40);

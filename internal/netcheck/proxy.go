@@ -200,12 +200,20 @@ func resolveProxy(customProxy string, env ProxyEnvInfo) (*url.URL, string, strin
 }
 
 func newHTTPClient(proxyURL *url.URL, dialNetwork string, timeout time.Duration, followRedirects bool) *http.Client {
+	dialTimeout := 8 * time.Second
+	tlsTimeout := 10 * time.Second
+	if timeout > 0 && timeout < dialTimeout {
+		dialTimeout = timeout
+	}
+	if timeout > 0 && timeout < tlsTimeout {
+		tlsTimeout = timeout
+	}
 	dialer := &net.Dialer{
-		Timeout:   8 * time.Second,
+		Timeout:   dialTimeout,
 		KeepAlive: 15 * time.Second,
 	}
 	tr := &http.Transport{
-		TLSHandshakeTimeout:   10 * time.Second,
+		TLSHandshakeTimeout:   tlsTimeout,
 		ResponseHeaderTimeout: timeout,
 		DisableKeepAlives:     true,
 		ForceAttemptHTTP2:     true,

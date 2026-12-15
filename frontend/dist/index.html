@@ -288,6 +288,82 @@
                   <input class="setting-switch" type="checkbox" role="switch" id="compactRehydrate"
                     aria-describedby="compactRehydrateDetail" disabled>
                 </label>
+
+                <label class="feature-setting">
+                  <span class="feature-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 3.2a4.4 4.4 0 0 0-4.4 4.4v2.6c0 .8-.3 1.6-.9 2.2l-.7.7h12l-.7-.7a3.1 3.1 0 0 1-.9-2.2V7.6A4.4 4.4 0 0 0 10 3.2Z"/>
+                      <path d="M8.3 15.6a1.9 1.9 0 0 0 3.4 0"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Long-task completion reminder">长任务完成提醒</span>
+                    <span class="feature-desc" data-en="Send a desktop notification when a long run finishes or stops with an error.">耗时较长的任务完成或异常中断时发送桌面通知，短问答不打扰。</span>
+                  </span>
+                  <span class="setting-detail" id="taskNotifyDetail"></span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="taskNotify"
+                    aria-describedby="taskNotifyDetail" disabled>
+                </label>
+
+                <div class="feature-subrow hidden" id="taskNotifyOpts">
+                  <label class="feature-subrow-field">
+                    <span data-en="Notify after">提醒阈值</span>
+                    <select class="feature-subrow-select" id="taskNotifyMinSec" disabled>
+                      <option value="0" data-en="Every turn">每次结束</option>
+                      <option value="15" data-en="15 seconds">15 秒</option>
+                      <option value="30" data-en="30 seconds" selected>30 秒</option>
+                      <option value="60" data-en="60 seconds">60 秒</option>
+                    </select>
+                  </label>
+                  <label class="feature-subrow-check">
+                    <input type="checkbox" id="taskNotifySound" checked disabled>
+                    <span data-en="Play sound">提示音</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="group-section">
+            <div class="group-section-head">
+              <h3 class="section-title" data-en="Safety guardrails">安全护栏</h3>
+              <span class="timing-tag timing-instant" data-en="Takes effect immediately">开关即时生效</span>
+            </div>
+
+            <div class="card settings-card">
+              <div class="features">
+                <label class="feature-setting">
+                  <span class="feature-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10 2.6 4.2 5v4.6c0 3.9 2.5 6.9 5.8 7.9 3.3-1 5.8-4 5.8-7.9V5L10 2.6Z"/>
+                      <path d="M10 7.2v3.3"/>
+                      <circle cx="10" cy="13.2" r="0.6" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Confirm destructive shell commands">高危终端命令二次确认</span>
+                    <span class="feature-desc" data-en="Require confirmation before rm -rf, git push --force, git reset --hard, DROP TABLE, or curl | sh.">拦截 rm -rf、git push --force、git reset --hard、DROP TABLE、curl | sh 等高危命令并弹窗确认。</span>
+                  </span>
+                  <span class="setting-detail" id="guardDangerousCmdDetail"></span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="guardDangerousCmd"
+                    aria-describedby="guardDangerousCmdDetail" disabled>
+                </label>
+
+                <label class="feature-setting">
+                  <span class="feature-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="4.5" y="9" width="11" height="8" rx="2"/>
+                      <path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>
+                    </svg>
+                  </span>
+                  <span class="feature-copy">
+                    <span class="feature-title" data-en="Protect sensitive files">敏感文件访问保护</span>
+                    <span class="feature-desc" data-en="Require confirmation before reading or editing .env, ~/.ssh keys, *.pem/*.key, or credentials.json.">读写 .env、~/.ssh 私钥、*.pem/*.key 或 credentials.json 时强制确认（自动放行 .env.example 等模板）。</span>
+                  </span>
+                  <span class="setting-detail" id="guardSensitiveFilesDetail"></span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="guardSensitiveFiles"
+                    aria-describedby="guardSensitiveFilesDetail" disabled>
+                </label>
               </div>
             </div>
           </section>
@@ -518,9 +594,9 @@
               <div class="usage-kpi"><span class="usage-kpi-label" data-en="Input">输入</span><bdi class="usage-kpi-val" id="usageInput" dir="ltr">0</bdi></div>
               <div class="usage-kpi"><span class="usage-kpi-label" data-en="Thinking">思考</span><bdi class="usage-kpi-val usage-thinking-text" id="usageThinking" dir="ltr">0</bdi></div>
               <div class="usage-kpi"><span class="usage-kpi-label" data-en="Output">输出</span><bdi class="usage-kpi-val" id="usageOutput" dir="ltr">0</bdi></div>
-              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Cache">缓存</span><bdi class="usage-kpi-val" id="usageCache" dir="ltr">0</bdi></div>
-              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Total">合计</span><bdi class="usage-kpi-val usage-total-text" id="usageTotal" dir="ltr">0</bdi></div>
-              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Turns">轮次</span><bdi class="usage-kpi-val" id="usageTurns" dir="ltr">0</bdi></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Cache">缓存</span><bdi class="usage-kpi-val" id="usageCache" dir="ltr">0</bdi><span class="usage-kpi-sub" id="usageCacheSub"></span></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Total">合计</span><bdi class="usage-kpi-val usage-total-text" id="usageTotal" dir="ltr">0</bdi><span class="usage-kpi-sub" id="usageTotalSub"></span></div>
+              <div class="usage-kpi"><span class="usage-kpi-label" data-en="Turns">轮次</span><bdi class="usage-kpi-val" id="usageTurns" dir="ltr">0</bdi><span class="usage-kpi-sub" id="usageTurnsSub"></span></div>
             </div>
           </section>
 
@@ -549,6 +625,14 @@
             <div class="usage-card-body" id="usageTrendBody"></div>
           </section>
 
+          <section class="card usage-card hidden" id="usageCacheAlertsCard">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="Cache health check">缓存健康体检</h3>
+              <span class="usage-conv-summary" id="usageCacheAlertsBadge"></span>
+            </div>
+            <div class="usage-cache-alert-list" id="usageCacheAlertsList"></div>
+          </section>
+
           <section class="card usage-card">
             <div class="usage-card-head">
               <h3 class="usage-card-title" data-en="By model">按模型统计</h3>
@@ -564,6 +648,7 @@
                     <th class="usage-col-num" data-en="Output">输出</th>
                     <th class="usage-col-num" data-en="Cache">缓存</th>
                     <th class="usage-col-num" data-en="Total">合计</th>
+                    <th class="usage-col-num" data-en="Est. API">等效费用</th>
                   </tr>
                 </thead>
                 <tbody id="usageModelsBody"></tbody>
@@ -572,11 +657,34 @@
             <p class="empty-row hidden" id="usageModelsEmpty"></p>
           </section>
 
+          <section class="card usage-card hidden" id="usageWorkspacesCard">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="By workspace">按工作区统计</h3>
+            </div>
+            <div class="usage-table-wrap">
+              <table class="usage-table">
+                <thead>
+                  <tr>
+                    <th class="usage-col-name" data-en="Workspace">工作区</th>
+                    <th class="usage-col-num" data-en="Sessions">会话</th>
+                    <th class="usage-col-num" data-en="Turns">轮次</th>
+                    <th class="usage-col-num" data-en="Total">合计</th>
+                    <th class="usage-col-num" data-en="Est. API">等效费用</th>
+                  </tr>
+                </thead>
+                <tbody id="usageWorkspacesBody"></tbody>
+              </table>
+            </div>
+          </section>
+
           <section class="card usage-card">
             <div class="usage-card-head usage-conv-head">
               <div class="usage-conv-title-wrap">
                 <h3 class="usage-card-title" data-en="Recent conversations">近期会话</h3>
-                <span class="usage-conv-summary" id="usageConvSummary"></span>
+                <div class="usage-conv-summary-wrap">
+                  <span class="usage-conv-summary" id="usageConvSummary"></span>
+                  <button type="button" class="btn-xs btn-ghost hidden" id="usageResetFilters" data-en="Reset">重置筛选</button>
+                </div>
               </div>
               <div class="usage-conv-toolbar">
                 <div class="usage-conv-search-wrap">
@@ -691,6 +799,15 @@
                       <input type="checkbox" id="sessionShowThinking" />
                       <span data-en="Show thinking">显示思考</span>
                     </label>
+                    <div class="session-hit-nav hidden" id="sessionHitNav">
+                      <span id="sessionHitLabel"></span>
+                      <button type="button" class="session-hit-btn" id="sessionHitPrev" title="上一处匹配" data-en-title="Previous match" aria-label="Previous match">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12 10 7 15 12"/></svg>
+                      </button>
+                      <button type="button" class="session-hit-btn" id="sessionHitNext" title="下一处匹配" data-en-title="Next match" aria-label="Next match">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 8 10 13 15 8"/></svg>
+                      </button>
+                    </div>
                   </div>
                   <div class="session-bookmark-bar hidden" id="sessionBookmarkBar"></div>
                   <div class="session-messages" id="sessionMessages"></div>

@@ -65,6 +65,48 @@ export namespace core {
 	        this.Relaunched = source["Relaunched"];
 	    }
 	}
+	export class HookExtrasConfig {
+	    notifyOnComplete: boolean;
+	    notifyMinSeconds: number;
+	    notifySound: boolean;
+	    guardDangerousCommands: boolean;
+	    guardSensitiveFiles: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new HookExtrasConfig(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.notifyOnComplete = source["notifyOnComplete"];
+	        this.notifyMinSeconds = source["notifyMinSeconds"];
+	        this.notifySound = source["notifySound"];
+	        this.guardDangerousCommands = source["guardDangerousCommands"];
+	        this.guardSensitiveFiles = source["guardSensitiveFiles"];
+	    }
+	}
+	export class HookExtrasStatus {
+	    notifyOnComplete: boolean;
+	    notifyMinSeconds: number;
+	    notifySound: boolean;
+	    guardDangerousCommands: boolean;
+	    guardSensitiveFiles: boolean;
+	    hooksPath: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new HookExtrasStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.notifyOnComplete = source["notifyOnComplete"];
+	        this.notifyMinSeconds = source["notifyMinSeconds"];
+	        this.notifySound = source["notifySound"];
+	        this.guardDangerousCommands = source["guardDangerousCommands"];
+	        this.guardSensitiveFiles = source["guardSensitiveFiles"];
+	        this.hooksPath = source["hooksPath"];
+	    }
+	}
 	export class LocaleInfo {
 	    code: string;
 	    name: string;
@@ -163,6 +205,7 @@ export namespace core {
 	    FloatingHud: boolean;
 	    CompactRehydrate: boolean;
 	    CompactRehydrateRuntime: string;
+	    HookExtras?: HookExtrasStatus;
 	    HasCleanBackup: boolean;
 	    CleanBackupStatus: string;
 	    LastPatchedAt?: string;
@@ -190,6 +233,7 @@ export namespace core {
 	        this.FloatingHud = source["FloatingHud"];
 	        this.CompactRehydrate = source["CompactRehydrate"];
 	        this.CompactRehydrateRuntime = source["CompactRehydrateRuntime"];
+	        this.HookExtras = this.convertValues(source["HookExtras"], HookExtrasStatus);
 	        this.HasCleanBackup = source["HasCleanBackup"];
 	        this.CleanBackupStatus = source["CleanBackupStatus"];
 	        this.LastPatchedAt = source["LastPatchedAt"];
@@ -698,6 +742,7 @@ export namespace sessions {
 	    totalSizeBytes: number;
 	    bookmarkCount: number;
 	    workspaces: string[];
+	    workspaceCounts?: Record<string, number>;
 	    sessions: SessionSummary[];
 	
 	    static createFrom(source: any = {}) {
@@ -714,6 +759,7 @@ export namespace sessions {
 	        this.totalSizeBytes = source["totalSizeBytes"];
 	        this.bookmarkCount = source["bookmarkCount"];
 	        this.workspaces = source["workspaces"];
+	        this.workspaceCounts = source["workspaceCounts"];
 	        this.sessions = this.convertValues(source["sessions"], SessionSummary);
 	    }
 	
@@ -740,6 +786,34 @@ export namespace sessions {
 
 export namespace usage {
 	
+	export class CacheAlert {
+	    id: string;
+	    title: string;
+	    workspace: string;
+	    turns: number;
+	    total: number;
+	    avgCacheRate: number;
+	    drops: number;
+	    switches: number;
+	    issues: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new CacheAlert(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.workspace = source["workspace"];
+	        this.turns = source["turns"];
+	        this.total = source["total"];
+	        this.avgCacheRate = source["avgCacheRate"];
+	        this.drops = source["drops"];
+	        this.switches = source["switches"];
+	        this.issues = source["issues"];
+	    }
+	}
 	export class ModelUsage {
 	    model: string;
 	    input: number;
@@ -750,6 +824,7 @@ export namespace usage {
 	    cache: number;
 	    total: number;
 	    turns: number;
+	    estimatedCostUsd: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new ModelUsage(source);
@@ -766,6 +841,7 @@ export namespace usage {
 	        this.cache = source["cache"];
 	        this.total = source["total"];
 	        this.turns = source["turns"];
+	        this.estimatedCostUsd = source["estimatedCostUsd"];
 	    }
 	}
 	export class ConversationUsage {
@@ -775,6 +851,7 @@ export namespace usage {
 	    lastActiveMs: number;
 	    isSubagent?: boolean;
 	    agentName?: string;
+	    estimatedCostUsd: number;
 	    input: number;
 	    thinking: number;
 	    output: number;
@@ -797,6 +874,7 @@ export namespace usage {
 	        this.lastActiveMs = source["lastActiveMs"];
 	        this.isSubagent = source["isSubagent"];
 	        this.agentName = source["agentName"];
+	        this.estimatedCostUsd = source["estimatedCostUsd"];
 	        this.input = source["input"];
 	        this.thinking = source["thinking"];
 	        this.output = source["output"];
@@ -888,6 +966,38 @@ export namespace usage {
 	        this.durationMs = source["durationMs"];
 	    }
 	}
+	export class WorkspaceUsage {
+	    workspace: string;
+	    conversations: number;
+	    input: number;
+	    thinking: number;
+	    output: number;
+	    cacheRead: number;
+	    cacheWrite: number;
+	    cache: number;
+	    total: number;
+	    turns: number;
+	    estimatedCostUsd: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new WorkspaceUsage(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.workspace = source["workspace"];
+	        this.conversations = source["conversations"];
+	        this.input = source["input"];
+	        this.thinking = source["thinking"];
+	        this.output = source["output"];
+	        this.cacheRead = source["cacheRead"];
+	        this.cacheWrite = source["cacheWrite"];
+	        this.cache = source["cache"];
+	        this.total = source["total"];
+	        this.turns = source["turns"];
+	        this.estimatedCostUsd = source["estimatedCostUsd"];
+	    }
+	}
 	export class SummaryStats {
 	    input: number;
 	    thinking: number;
@@ -898,6 +1008,7 @@ export namespace usage {
 	    total: number;
 	    turns: number;
 	    conversations: number;
+	    estimatedCostUsd: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new SummaryStats(source);
@@ -914,6 +1025,7 @@ export namespace usage {
 	        this.total = source["total"];
 	        this.turns = source["turns"];
 	        this.conversations = source["conversations"];
+	        this.estimatedCostUsd = source["estimatedCostUsd"];
 	    }
 	}
 	export class Dashboard {
@@ -922,6 +1034,8 @@ export namespace usage {
 	    activity: DailyActivity[];
 	    trend: DailyTrend[];
 	    models: ModelUsage[];
+	    workspaces: WorkspaceUsage[];
+	    cacheAlerts?: CacheAlert[];
 	    conversations: ConversationUsage[];
 	    meta: ScanMeta;
 	
@@ -936,6 +1050,8 @@ export namespace usage {
 	        this.activity = this.convertValues(source["activity"], DailyActivity);
 	        this.trend = this.convertValues(source["trend"], DailyTrend);
 	        this.models = this.convertValues(source["models"], ModelUsage);
+	        this.workspaces = this.convertValues(source["workspaces"], WorkspaceUsage);
+	        this.cacheAlerts = this.convertValues(source["cacheAlerts"], CacheAlert);
 	        this.conversations = this.convertValues(source["conversations"], ConversationUsage);
 	        this.meta = this.convertValues(source["meta"], ScanMeta);
 	    }

@@ -156,6 +156,12 @@ func TestScannerReadsSQLiteAndCachesIncrementally(t *testing.T) {
 	if dash30.Conversations[0].Title != "Refactor UI" || dash30.Conversations[0].Workspace != "regravity" {
 		t.Fatalf("unexpected conversation meta: %+v", dash30.Conversations[0])
 	}
+	if len(dash30.Workspaces) != 1 || dash30.Workspaces[0].Workspace != "regravity" || dash30.Workspaces[0].Total != 9400 {
+		t.Fatalf("unexpected workspaces breakdown: %+v", dash30.Workspaces)
+	}
+	if dash30.Summary.EstimatedCostUSD <= 0 {
+		t.Fatalf("expected positive EstimatedCostUSD, got %v", dash30.Summary.EstimatedCostUSD)
+	}
 
 	// Second query with a new service instance must hit disk cache (0 rescanned).
 	svc2 := NewService(root, cachePath)
@@ -285,5 +291,55 @@ func TestGetConversationTurns(t *testing.T) {
 	}
 	if _, err := svc.GetConversationTurns("../escape", 10); err == nil {
 		t.Fatal("expected invalid id error for path traversal")
+	}
+}
+
+func TestAnalyzeCacheAlertsDateScoped(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 15, 10, 0, 0, 0, time.Local)
+	db, err := sql.Open("sqlite", filepath.Join(convDir, "alert-conv.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+		CREATE TABLE gen_metadata (idx INTEGER PRIMARY KEY, data BLOB);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	turns := []struct {
+		model uint64
+		in    uint64
+		cr    uint64
+	}{
+		{1437, 20000, 5000}, // 20%
+		{1437, 5000, 20000}, // 80%
+		{1026, 22000, 2000}, // switch #1 (Claude Opus 4.6) + drop to 8%
+		{1437, 20000, 3000}, // switch #2 + low cache
+	}
+	for i, tr := range turns {
+		u := makeUsageProto(tr.model, tr.in, 300, 0, tr.cr, 0, 0, false)
+		meta := append(encodeBytesField(1, makeTimestampProto(now.Add(time.Duration(i)*time.Minute))), encodeBytesField(9, u)...)
+		if _, err := db.Exec(`INSERT INTO steps VALUES (?, 15, ?)`, i+1, meta); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_ = db.Close()
+
+	svc := NewService(root, filepath.Join(t.TempDir(), "usage-cache.json"))
+	svc.now = func() time.Time { return now }
+	dash, err := svc.Query("7d", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(dash.CacheAlerts) != 1 {
+		t.Fatalf("expected 1 cache alert, got %+v", dash.CacheAlerts)
+	}
+	alert := dash.CacheAlerts[0]
+	if alert.Drops < 1 || alert.Switches < 2 {
+		t.Fatalf("expected drops>=1 and switches>=2, got %+v", alert)
 	}
 }

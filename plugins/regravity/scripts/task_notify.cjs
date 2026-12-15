@@ -13,10 +13,11 @@ function emit(obj) {
 }
 
 function loadSettings() {
-  const dir = process.env.PLUGIN_DATA;
-  if (!dir) return null;
+  const file = process.env.PLUGIN_DATA
+    ? path.join(process.env.PLUGIN_DATA, 'settings.json')
+    : path.join(__dirname, 'regravity_hooks_settings.json');
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
     return null;
   }
@@ -155,6 +156,23 @@ function main() {
   if (!isError && minSeconds > 0 && elapsedSec < minSeconds) {
     emit({});
     return;
+  }
+
+  // Deduplicate if both desktop global hook and standalone plugin hook are active simultaneously.
+  if (payload?.transcriptPath && startMs > 0) {
+    const statePath = path.join(path.dirname(payload.transcriptPath), 'regravity_notify_state.json');
+    try {
+      const prev = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+      if (prev && prev.lastTurnMs === startMs && prev.reason === reason) {
+        emit({});
+        return;
+      }
+    } catch {}
+    try {
+      const tmp = `${statePath}.tmp.${process.pid}`;
+      fs.writeFileSync(tmp, JSON.stringify({ lastTurnMs: startMs, reason, updatedAt: Date.now() }) + '\n', { mode: 0o600 });
+      fs.renameSync(tmp, statePath);
+    } catch {}
   }
 
   const playSound = cfg.notifySound !== false;

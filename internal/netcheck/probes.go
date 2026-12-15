@@ -12,6 +12,7 @@ import (
 	"net/http/httptrace"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -19,9 +20,9 @@ import (
 
 const (
 	browserUA    = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-	maxBodyBytes = 2 * 1024 * 1024
-	probeTimeout = 12 * time.Second
-	maxConc      = 3
+	maxBodyBytes = 512 * 1024
+	probeTimeout = 9 * time.Second
+	maxConc      = 4
 )
 
 // Restricted ISO-2 country codes for Google Gemini / Antigravity / OpenAI.
@@ -51,6 +52,7 @@ var (
 	reYTCountry      = regexp.MustCompile(`"INNERTUBE_CONTEXT_GL"\s*:\s*"([A-Z]{2})"`)
 	reYTCDN          = regexp.MustCompile(`=>\s*([a-z0-9-]+)`)
 	reYTCDNAirport   = regexp.MustCompile(`([a-z]{3})\d`)
+	reIPInfoOrg      = regexp.MustCompile(`(?i)^(AS\d+)\s*(.*)$`)
 )
 
 type probeEndpoints struct {
@@ -397,10 +399,17 @@ func traceDo(ctx context.Context, client *http.Client, req *http.Request) (*http
 }
 
 func probeExit(ctx context.Context, proxyURL *url.URL, network, echoURL, geoTemplate string) ExitInfo {
-	pctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	echoTimeout := 6 * time.Second
+	geoTimeout := 5 * time.Second
+	if network == "tcp6" {
+		// Fail fast on IPv4-only networks/proxies so dual-stack probing never stalls the check.
+		echoTimeout = 2500 * time.Millisecond
+		geoTimeout = 2500 * time.Millisecond
+	}
+	pctx, cancel := context.WithTimeout(ctx, echoTimeout)
 	defer cancel()
 
-	client := newHTTPClient(proxyURL, network, 8*time.Second, true)
+	client := newHTTPClient(proxyURL, network, echoTimeout, true)
 	req, err := http.NewRequestWithContext(pctx, http.MethodGet, echoURL, nil)
 	if err != nil {
 		return ExitInfo{Error: err.Error()}
@@ -417,6 +426,9 @@ func probeExit(ctx context.Context, proxyURL *url.URL, network, echoURL, geoTemp
 	if ip == "" {
 		return ExitInfo{Error: "empty IP response"}
 	}
+	if network == "tcp6" && !strings.Contains(ip, ":") {
+		return ExitInfo{Error: "no IPv6 exit"}
+	}
 
 	info := ExitInfo{
 		Available: true,
@@ -430,11 +442,11 @@ func probeExit(ctx context.Context, proxyURL *url.URL, network, echoURL, geoTemp
 			geoTemplates = append(geoTemplates, "https://ipinfo.io/%s/json")
 		}
 		for _, tmpl := range geoTemplates {
-			gctx, gcancel := context.WithTimeout(ctx, 6*time.Second)
+			gctx, gcancel := context.WithTimeout(ctx, geoTimeout)
 			geoURL := fmt.Sprintf(tmpl, url.PathEscape(ip))
 			greq, gerr := http.NewRequestWithContext(gctx, http.MethodGet, geoURL, nil)
 			if gerr == nil {
-				geoClient := newHTTPClient(proxyURL, "", 6*time.Second, true)
+				geoClient := newHTTPClient(proxyURL, "", geoTimeout, true)
 				gresp, gbody, _, gdoErr := traceDo(gctx, geoClient, greq)
 				if gdoErr == nil && gresp != nil && gresp.StatusCode == http.StatusOK {
 					populateGeoIP(&info, gbody)
@@ -498,8 +510,15 @@ func populateGeoIP(info *ExitInfo, body []byte) {
 		info.ISP = strings.TrimSpace(who.Connection.ISP)
 	} else if who.Connection.Org != "" {
 		info.ISP = strings.TrimSpace(who.Connection.Org)
-	} else if who.Org != "" {
-		info.ISP = strings.TrimSpace(who.Org)
+	} else if org := strings.TrimSpace(who.Org); org != "" {
+		if m := reIPInfoOrg.FindStringSubmatch(org); len(m) == 3 {
+			if info.ASN == "" {
+				info.ASN = strings.ToUpper(m[1])
+			}
+			info.ISP = strings.TrimSpace(m[2])
+		} else {
+			info.ISP = org
+		}
 	}
 }
 
@@ -514,6 +533,10 @@ func probeGoogle204(ctx context.Context, proxyURL *url.URL, target string) Probe
 	defer cancel()
 
 	client := newHTTPClient(proxyURL, "", 5*time.Second, false)
+	if tr, ok := client.Transport.(*http.Transport); ok {
+		tr.DisableKeepAlives = false
+		defer tr.CloseIdleConnections()
+	}
 	var latencies []int64
 	var firstTiming *StageTiming
 
@@ -546,7 +569,11 @@ func probeGoogle204(ctx context.Context, proxyURL *url.URL, target string) Probe
 		return res
 	}
 
-	avg, jitter := calcLatencyStats(latencies)
+	warm := latencies
+	if len(warm) > 2 {
+		warm = warm[1:]
+	}
+	avg, jitter := calcLatencyStats(warm)
 	res.Status = StatusOK
 	res.LatencyMs = avg
 	res.JitterMs = jitter
@@ -720,19 +747,32 @@ func probeChatGPT(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) Pro
 
 	client := newHTTPClient(proxyURL, "", probeTimeout, true)
 
-	// Step 1: Cloudflare trace on chatgpt.com to get region without triggering WAF
-	var traceRegion string
-	if req, err := http.NewRequestWithContext(pctx, http.MethodGet, ep.ChatGPTTrace, nil); err == nil {
-		if resp, body, _, err := traceDo(pctx, client, req); err == nil && resp.StatusCode == http.StatusOK {
-			traceRegion = parseCloudflareTraceLoc(string(body))
+	// Run Cloudflare trace (for region) and OpenAI API models endpoint in parallel.
+	var (
+		traceRegion string
+		resp        *http.Response
+		body        []byte
+		timing      StageTiming
+		err         error
+		wg          sync.WaitGroup
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.ChatGPTTrace, nil); rerr == nil {
+			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
+			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
+				traceRegion = parseCloudflareTraceLoc(string(tbody))
+			}
 		}
-	}
+	}()
+	go func() {
+		defer wg.Done()
+		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.OpenAIModels, nil)
+		resp, body, timing, err = traceDo(pctx, client, req)
+	}()
+	wg.Wait()
 	res.Region = traceRegion
-
-	// Step 2: OpenAI API models endpoint (anonymous) — 401 means reachable & region allowed,
-	// 403 unsupported_country_region_territory means geo-blocked.
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.OpenAIModels, nil)
-	resp, body, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
 		res.Detail = compactNetError(err)
@@ -780,17 +820,32 @@ func probeClaude(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) Prob
 
 	client := newHTTPClient(proxyURL, "", probeTimeout, true)
 
-	var traceRegion string
-	if req, err := http.NewRequestWithContext(pctx, http.MethodGet, ep.ClaudeTrace, nil); err == nil {
-		if resp, body, _, err := traceDo(pctx, client, req); err == nil && resp.StatusCode == http.StatusOK {
-			traceRegion = parseCloudflareTraceLoc(string(body))
+	var (
+		traceRegion string
+		resp        *http.Response
+		body        []byte
+		timing      StageTiming
+		err         error
+		wg          sync.WaitGroup
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.ClaudeTrace, nil); rerr == nil {
+			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
+			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
+				traceRegion = parseCloudflareTraceLoc(string(tbody))
+			}
 		}
-	}
+	}()
+	go func() {
+		defer wg.Done()
+		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.AnthropicAPI, nil)
+		req.Header.Set("anthropic-version", "2023-06-01")
+		resp, body, timing, err = traceDo(pctx, client, req)
+	}()
+	wg.Wait()
 	res.Region = traceRegion
-
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.AnthropicAPI, nil)
-	req.Header.Set("anthropic-version", "2023-06-01")
-	resp, body, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
 		res.Detail = compactNetError(err)
@@ -837,16 +892,30 @@ func probeGrok(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) ProbeR
 	defer cancel()
 
 	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	var traceRegion string
-	if req, err := http.NewRequestWithContext(pctx, http.MethodGet, ep.GrokTrace, nil); err == nil {
-		if resp, body, _, err := traceDo(pctx, client, req); err == nil && resp.StatusCode == http.StatusOK {
-			traceRegion = parseCloudflareTraceLoc(string(body))
+	var (
+		traceRegion string
+		resp        *http.Response
+		timing      StageTiming
+		err         error
+		wg          sync.WaitGroup
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.GrokTrace, nil); rerr == nil {
+			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
+			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
+				traceRegion = parseCloudflareTraceLoc(string(tbody))
+			}
 		}
-	}
+	}()
+	go func() {
+		defer wg.Done()
+		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.GrokAPI, nil)
+		resp, _, timing, err = traceDo(pctx, client, req)
+	}()
+	wg.Wait()
 	res.Region = traceRegion
-
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.GrokAPI, nil)
-	resp, _, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
 		res.Detail = compactNetError(err)
@@ -944,16 +1013,30 @@ func probePerplexity(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) 
 	defer cancel()
 
 	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	var traceRegion string
-	if req, err := http.NewRequestWithContext(pctx, http.MethodGet, ep.PerplexityTrace, nil); err == nil {
-		if resp, body, _, err := traceDo(pctx, client, req); err == nil && resp.StatusCode == http.StatusOK {
-			traceRegion = parseCloudflareTraceLoc(string(body))
+	var (
+		traceRegion string
+		resp        *http.Response
+		timing      StageTiming
+		err         error
+		wg          sync.WaitGroup
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.PerplexityTrace, nil); rerr == nil {
+			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
+			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
+				traceRegion = parseCloudflareTraceLoc(string(tbody))
+			}
 		}
-	}
+	}()
+	go func() {
+		defer wg.Done()
+		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.PerplexityAPI, nil)
+		resp, _, timing, err = traceDo(pctx, client, req)
+	}()
+	wg.Wait()
 	res.Region = traceRegion
-
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.PerplexityAPI, nil)
-	resp, _, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
 		res.Detail = compactNetError(err)
@@ -1087,9 +1170,34 @@ func probeYouTube(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) Pro
 	defer cancel()
 
 	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.YouTubePremium, nil)
-	req.Header.Set("Cookie", "CONSENT=YES+cb.20230531-04-p0.en+FX+908")
-	resp, body, timing, err := traceDo(pctx, client, req)
+	var (
+		resp    *http.Response
+		body    []byte
+		timing  StageTiming
+		err     error
+		cdnCode string
+		wg      sync.WaitGroup
+	)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.YouTubePremium, nil)
+		req.Header.Set("Cookie", "CONSENT=YES+cb.20230531-04-p0.en+FX+908")
+		resp, body, timing, err = traceDo(pctx, client, req)
+	}()
+	if ep.YouTubeCDN != "" {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if creq, cerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.YouTubeCDN, nil); cerr == nil {
+				cclient := newHTTPClient(proxyURL, "", probeTimeout, true)
+				if cresp, cbody, _, cdoErr := traceDo(pctx, cclient, creq); cdoErr == nil && cresp.StatusCode == http.StatusOK {
+					cdnCode = parseYouTubeCDN(string(cbody))
+				}
+			}
+		}()
+	}
+	wg.Wait()
 	if err != nil {
 		res.Status = StatusError
 		res.Detail = compactNetError(err)
@@ -1100,16 +1208,8 @@ func probeYouTube(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) Pro
 	res.Timing = &timing
 
 	status, region, detail := parseYouTubePremium(resp.StatusCode, string(body))
-
-	// Best-effort CDN airport code lookup
-	if ep.YouTubeCDN != "" {
-		if creq, err := http.NewRequestWithContext(pctx, http.MethodGet, ep.YouTubeCDN, nil); err == nil {
-			if cresp, cbody, _, err := traceDo(pctx, client, creq); err == nil && cresp.StatusCode == http.StatusOK {
-				if cdn := parseYouTubeCDN(string(cbody)); cdn != "" {
-					detail = detail + " · CDN " + cdn
-				}
-			}
-		}
+	if cdnCode != "" {
+		detail = detail + " · CDN " + cdnCode
 	}
 
 	res.Status = status
@@ -1383,24 +1483,22 @@ func parseCloudflareTraceLoc(body string) string {
 	return ""
 }
 
-func calcLatencyStats(samples []int64) (avgMs, jitterMs int64) {
+func calcLatencyStats(samples []int64) (medianMs, jitterMs int64) {
 	if len(samples) == 0 {
 		return 0, 0
 	}
-	var sum int64
-	for _, s := range samples {
-		sum += s
-	}
-	avgMs = sum / int64(len(samples))
+	sorted := slices.Clone(samples)
+	slices.Sort(sorted)
+	medianMs = sorted[len(sorted)/2]
 	if len(samples) < 2 {
-		return avgMs, 0
+		return medianMs, 0
 	}
 	var diffSum float64
 	for i := 1; i < len(samples); i++ {
 		diffSum += math.Abs(float64(samples[i] - samples[i-1]))
 	}
 	jitterMs = int64(math.Round(diffSum / float64(len(samples)-1)))
-	return avgMs, jitterMs
+	return medianMs, jitterMs
 }
 
 func isTransientReset(err error) bool {

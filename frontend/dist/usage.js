@@ -20,6 +20,25 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
   const expandedConvs = new Set();
   const turnCache = new Map();
   const maskedWorkspaceIndex = new Map();
+  const maskedConvIndex = new Map();
+
+  function maskedConvTitle(id, title) {
+    if (!privacy?.checked) return title || id;
+    const key = String(id || title || '');
+    if (!maskedConvIndex.has(key)) {
+      for (const c of (data?.conversations || [])) {
+        if (c?.id && !maskedConvIndex.has(c.id)) maskedConvIndex.set(c.id, maskedConvIndex.size + 1);
+      }
+      if (!maskedConvIndex.has(key)) maskedConvIndex.set(key, maskedConvIndex.size + 1);
+    }
+    return label('会话', 'Conversation') + ' #' + maskedConvIndex.get(key);
+  }
+
+  function formatUsd(val) {
+    const n = Number(val || 0);
+    if (!Number.isFinite(n) || n <= 0) return '$0.00';
+    return n >= 100 ? '$' + n.toFixed(0) : '$' + n.toFixed(2);
+  }
 
   function loadConversationTurns(convId) {
     if (!convId || turnCache.has(convId)) return;
@@ -216,6 +235,25 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     }
     const turns = el('usageTurns');
     if (turns) turns.textContent = formatExact(s.turns || 0);
+
+    const totalIn = (s.input || 0) + (s.cacheRead || 0) + (s.cacheWrite || 0);
+    const hitPct = totalIn > 0 ? Math.round(((s.cacheRead || 0) / totalIn) * 100) : null;
+    const cacheSub = el('usageCacheSub');
+    if (cacheSub) {
+      cacheSub.textContent = hitPct !== null ? label('命中 $1%', '$1% hit').replace('$1', String(hitPct)) : '';
+    }
+    const totalSub = el('usageTotalSub');
+    if (totalSub) {
+      const cost = Number(s.estimatedCostUsd || 0);
+      totalSub.textContent = cost > 0 ? '≈ ' + formatUsd(cost) : '';
+      totalSub.title = cost > 0 ? label('按主流公开 API 牌价折算的参考等效费用', 'Approximate equivalent public API cost for reference') : '';
+    }
+    const turnsSub = el('usageTurnsSub');
+    if (turnsSub) {
+      turnsSub.textContent = s.conversations > 0
+        ? formatExact(s.conversations) + ' ' + label('个会话', 'conversations')
+        : '';
+    }
   }
 
   function renderActivity() {
@@ -491,6 +529,90 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     host.replaceChildren(svg);
   }
 
+  function renderCacheAlerts() {
+    const card = el('usageCacheAlertsCard');
+    const badge = el('usageCacheAlertsBadge');
+    const list = el('usageCacheAlertsList');
+    if (!card || !list) return;
+    const alerts = data?.cacheAlerts || [];
+    card.classList.toggle('hidden', !alerts.length);
+    if (!alerts.length) {
+      list.replaceChildren();
+      return;
+    }
+    if (badge) {
+      badge.textContent = label('$1 个会话值得关注', '$1 to review').replace('$1', String(alerts.length));
+    }
+    const masked = !!privacy?.checked;
+    list.replaceChildren(...alerts.map(a => {
+      const row = document.createElement('div');
+      row.className = 'usage-cache-alert-row';
+      const main = document.createElement('div');
+      main.className = 'usage-cache-alert-main';
+      const title = document.createElement('div');
+      title.className = 'usage-cache-alert-title';
+      title.textContent = maskedConvTitle(a.id, a.title);
+      const tags = document.createElement('div');
+      tags.className = 'usage-cache-alert-tags';
+      if (a.workspace) {
+        const ws = document.createElement('span');
+        ws.className = 'session-ws-pill';
+        ws.textContent = masked ? maskedWorkspace(a.workspace) : a.workspace;
+        tags.append(ws);
+      }
+      const addTag = (cls, text) => {
+        const t = document.createElement('span');
+        t.className = 'usage-alert-tag ' + cls;
+        t.textContent = text;
+        tags.append(t);
+      };
+      const issues = Array.isArray(a.issues) ? a.issues : [];
+      if (issues.includes('low_cache')) {
+        addTag('is-danger', label('缓存命中偏低 $1%', 'Low cache $1%').replace('$1', String(Math.round((a.avgCacheRate || 0) * 100))));
+      }
+      if (issues.includes('cache_drop')) {
+        addTag('is-warn', label('缓存骤降 ×$1', 'Cache drop ×$1').replace('$1', String(a.drops || 1)));
+      }
+      if (issues.includes('model_switch')) {
+        addTag('is-info', label('切模型 ×$1', 'Model switch ×$1').replace('$1', String(a.switches || 2)));
+      }
+      main.append(title, tags);
+
+      const actions = document.createElement('div');
+      actions.className = 'usage-cache-alert-actions';
+      const inspectBtn = document.createElement('button');
+      inspectBtn.type = 'button';
+      inspectBtn.className = 'btn-xs btn-outline';
+      inspectBtn.textContent = label('展开排查', 'Inspect turns');
+      inspectBtn.addEventListener('click', () => {
+        if (convQuery || convWorkspace || convModel) {
+          convQuery = '';
+          convWorkspace = '';
+          convModel = '';
+          if (el('usageConvSearch')) el('usageConvSearch').value = '';
+          if (el('usageConvWorkspace')) el('usageConvWorkspace').value = '';
+          if (el('usageConvModel')) el('usageConvModel').value = '';
+        }
+        expandedConvs.add(a.id);
+        loadConversationTurns(a.id);
+        renderConversations();
+        const targetLi = [...(el('usageConversations')?.children || [])].find(n => n.dataset?.convId === a.id);
+        (targetLi || el('usageConversations'))?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      actions.append(inspectBtn);
+      if (onOpenSession && a.id) {
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'btn-xs btn-ghost';
+        openBtn.textContent = label('查看原会话', 'Open session');
+        openBtn.addEventListener('click', () => onOpenSession(a.id));
+        actions.append(openBtn);
+      }
+      row.append(main, actions);
+      return row;
+    }));
+  }
+
   function renderModels() {
     const tbody = el('usageModelsBody');
     const empty = el('usageModelsEmpty');
@@ -505,16 +627,73 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       return;
     }
 
+    const maxTotal = Math.max(1, rows[0]?.total || 1);
+    const costTip = label('按主流公开 API 牌价折算的参考等效费用', 'Approximate equivalent public API cost for reference');
     tbody.replaceChildren(...rows.map(m => {
       const tr = document.createElement('tr');
+      const nameTd = document.createElement('td');
+      nameTd.className = 'usage-col-name';
+      nameTd.textContent = m.model;
+      const bar = document.createElement('div');
+      bar.className = 'usage-share-bar';
+      const fill = document.createElement('div');
+      fill.className = 'usage-share-fill';
+      fill.style.width = Math.max(2, Math.round(((m.total || 0) / maxTotal) * 100)) + '%';
+      bar.append(fill);
+      nameTd.append(bar);
+      tr.append(nameTd);
+
       const cells = [
-        { text: m.model, cls: 'usage-col-name' },
         { text: formatExact(m.turns), cls: 'usage-col-num' },
         { text: formatCompact(m.input), title: formatExact(m.input), cls: 'usage-col-num' },
         { text: formatCompact(m.thinking), title: formatExact(m.thinking), cls: 'usage-col-num usage-thinking-text' },
         { text: formatCompact(m.output), title: formatExact(m.output), cls: 'usage-col-num' },
         { text: formatCompact(m.cache), title: formatExact(m.cache), cls: 'usage-col-num' },
         { text: formatCompact(m.total), title: formatExact(m.total), cls: 'usage-col-num usage-total-text' },
+        { text: formatUsd(m.estimatedCostUsd), title: costTip, cls: 'usage-col-num' },
+      ];
+      for (const c of cells) {
+        const td = document.createElement('td');
+        td.className = c.cls;
+        td.textContent = c.text;
+        if (c.title) td.title = c.title;
+        tr.append(td);
+      }
+      return tr;
+    }));
+  }
+
+  function renderWorkspaces() {
+    const card = el('usageWorkspacesCard');
+    const tbody = el('usageWorkspacesBody');
+    if (!card || !tbody) return;
+    const rows = data?.workspaces || [];
+    card.classList.toggle('hidden', !rows.length);
+    if (!rows.length) {
+      tbody.replaceChildren();
+      return;
+    }
+    const maxTotal = Math.max(1, rows[0]?.total || 1);
+    const costTip = label('按主流公开 API 牌价折算的参考等效费用', 'Approximate equivalent public API cost for reference');
+    tbody.replaceChildren(...rows.slice(0, 12).map(w => {
+      const tr = document.createElement('tr');
+      const nameTd = document.createElement('td');
+      nameTd.className = 'usage-col-name';
+      nameTd.textContent = w.workspace ? maskedWorkspace(w.workspace) : label('未归类', 'Unassigned');
+      const bar = document.createElement('div');
+      bar.className = 'usage-share-bar';
+      const fill = document.createElement('div');
+      fill.className = 'usage-share-fill';
+      fill.style.width = Math.max(2, Math.round(((w.total || 0) / maxTotal) * 100)) + '%';
+      bar.append(fill);
+      nameTd.append(bar);
+      tr.append(nameTd);
+
+      const cells = [
+        { text: formatExact(w.conversations), cls: 'usage-col-num' },
+        { text: formatExact(w.turns), cls: 'usage-col-num' },
+        { text: formatCompact(w.total), title: formatExact(w.total), cls: 'usage-col-num usage-total-text' },
+        { text: formatUsd(w.estimatedCostUsd), title: costTip, cls: 'usage-col-num' },
       ];
       for (const c of cells) {
         const td = document.createElement('td');
@@ -559,6 +738,9 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       return ((b.lastActiveMs || 0) - (a.lastActiveMs || 0)) || (convMetricTotal(b) - convMetricTotal(a));
     });
 
+    const hasAnyFilter = Boolean(isFiltered || convShowSubagents || convSort !== 'recent');
+    el('usageResetFilters')?.classList.toggle('hidden', !hasAnyFilter);
+
     if (summaryEl) {
       if (isFiltered) {
         const filteredTotal = items.reduce((acc, c) => acc + convMetricTotal(c), 0);
@@ -580,9 +762,10 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       return;
     }
 
-    list.replaceChildren(...items.map((conv, index) => {
+    list.replaceChildren(...items.map(conv => {
       const li = document.createElement('li');
       li.className = 'usage-conv-item';
+      li.dataset.convId = conv.id;
       const isExpanded = expandedConvs.has(conv.id);
       const displayTotal = convMetricTotal(conv);
       const displayTurns = convMetricTurns(conv);
@@ -596,7 +779,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       left.className = 'usage-conv-main';
       const title = document.createElement('span');
       title.className = 'usage-conv-title';
-      title.textContent = masked ? label('会话', 'Conversation') + ' #' + (index + 1) : conv.title;
+      title.textContent = maskedConvTitle(conv.id, conv.title);
       const meta = document.createElement('span');
       meta.className = 'usage-conv-meta';
       if (conv.isSubagent) {
@@ -788,7 +971,9 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     renderSummary();
     renderActivity();
     renderDailyTrend();
+    renderCacheAlerts();
     renderModels();
+    renderWorkspaces();
     renderConversations();
   }
 
@@ -885,13 +1070,30 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     convShowSubagents = Boolean(e.target.checked);
     if (data) renderConversations();
   });
+  el('usageResetFilters')?.addEventListener('click', () => {
+    convQuery = '';
+    convWorkspace = '';
+    convModel = '';
+    convSort = 'recent';
+    convShowSubagents = false;
+    if (el('usageConvSearch')) el('usageConvSearch').value = '';
+    if (el('usageConvWorkspace')) el('usageConvWorkspace').value = '';
+    if (el('usageConvModel')) el('usageConvModel').value = '';
+    if (el('usageConvSort')) el('usageConvSort').value = 'recent';
+    if (el('usageShowSubagents')) el('usageShowSubagents').checked = false;
+    if (data) renderConversations();
+  });
 
   el('usageRefresh')?.addEventListener('click', () => {
     if (!loading) load(true);
   });
 
   privacy?.addEventListener('change', () => {
-    if (active && data) renderConversations();
+    if (active && data) {
+      renderCacheAlerts();
+      renderWorkspaces();
+      renderConversations();
+    }
   });
 
   syncConvPlaceholders();

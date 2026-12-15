@@ -204,6 +204,7 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 	if rehydrate != nil {
 		rehydrateRuntime = rehydrate.Runtime
 	}
+	hookExtras, _ := s.GetHookExtrasStatus()
 
 	return &Status{
 		AppDir:                  p.AppDir,
@@ -221,6 +222,7 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 		FloatingHud:             installed.features.floatingHud,
 		CompactRehydrate:        rehydrateEnabled,
 		CompactRehydrateRuntime: rehydrateRuntime,
+		HookExtras:              hookExtras,
 		HasCleanBackup:          backupState == cleanBackupValid,
 		CleanBackupStatus:       backupState,
 		LastPatchedAt:           statePatchedAt(state),

@@ -40,12 +40,12 @@ func (a *App) GetSessionDetail(sessionID string) (*sessions.SessionDetail, error
 }
 
 // GetSessionMarkdown renders one session as clean Markdown (used for clipboard copy).
-func (a *App) GetSessionMarkdown(sessionID string, includeTools bool) (string, error) {
+func (a *App) GetSessionMarkdown(sessionID string, includeTools, includeThinking bool) (string, error) {
 	svc, err := a.sessionService()
 	if err != nil {
 		return "", err
 	}
-	return svc.RenderMarkdown(sessionID, includeTools)
+	return svc.RenderMarkdown(sessionID, includeTools, includeThinking)
 }
 
 // GetSessionHandoff renders a concise, redacted handoff summary for starting a
@@ -59,7 +59,7 @@ func (a *App) GetSessionHandoff(sessionID string) (string, error) {
 }
 
 // ExportSessionMarkdown opens a native Save dialog and writes a session as Markdown.
-func (a *App) ExportSessionMarkdown(sessionID string, includeTools bool, dialogTitle string) (string, error) {
+func (a *App) ExportSessionMarkdown(sessionID string, includeTools, includeThinking bool, dialogTitle string) (string, error) {
 	if a.ctx == nil {
 		return "", errors.New("app context not initialized")
 	}
@@ -71,7 +71,7 @@ func (a *App) ExportSessionMarkdown(sessionID string, includeTools bool, dialogT
 	if err != nil {
 		return "", err
 	}
-	md, err := sessions.RenderMarkdownDetail(detail, includeTools)
+	md, err := sessions.RenderMarkdownDetail(detail, includeTools, includeThinking)
 	if err != nil {
 		return "", err
 	}

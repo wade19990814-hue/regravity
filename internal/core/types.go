@@ -50,6 +50,7 @@ type Status struct {
 	FloatingHud             bool
 	CompactRehydrate        bool
 	CompactRehydrateRuntime string
+	HookExtras              *HookExtrasStatus
 	HasCleanBackup          bool
 	CleanBackupStatus       string
 	LastPatchedAt           *string

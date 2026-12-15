@@ -2,8 +2,11 @@
 // Mirrors internal/netcheck probes, proxy resolution, region checks, and redacted reporting.
 
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
+import os from 'node:os';
+import path from 'node:path';
 import tls from 'node:tls';
 
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
@@ -23,6 +26,74 @@ const ISO3_TO_ISO2 = {
 
 const RE_GEMINI_REGION = /,2,1,200,"([A-Z]{3})"/;
 const RE_YT_COUNTRY = /"INNERTUBE_CONTEXT_GL"\s*:\s*"([A-Z]{2})"/;
+const RE_YT_CDN = /=>\s*([a-z0-9-]+)/i;
+const RE_YT_AIRPORT = /([a-z]{3})\d/i;
+const RE_NETFLIX_REQ_CTRY = /"requestCountry"\s*:\s*\{\s*"id"\s*:\s*"([A-Z]{2})"/;
+const RE_NETFLIX_CTRY = /"(?:country|countryCode)"\s*:\s*"([A-Z]{2})"/;
+const RE_TIKTOK_REGION = /"region"\s*:\s*"([A-Z]{2})"/;
+
+const TUN_KEYWORDS = [
+  'wintun', 'sing-box', 'singbox', 'clash', 'mihomo', 'flclash', 'verge',
+  'nekoray', 'v2ray', 'xray', 'meow', 'tailscale', 'wireguard', 'tunnel', 'tun', 'utun', 'tap',
+];
+
+function detectTunAdapters() {
+  try {
+    const ifaces = os.networkInterfaces() || {};
+    const found = [];
+    for (const [name, addrs] of Object.entries(ifaces)) {
+      if (!Array.isArray(addrs) || !addrs.length) continue;
+      if (addrs.every(a => a.internal)) continue;
+      const lower = name.toLowerCase();
+      let matched = TUN_KEYWORDS.some(kw => lower.includes(kw));
+      if (!matched) {
+        matched = addrs.some(a => {
+          if (a.family !== 'IPv4' && a.family !== 4) return false;
+          const p = String(a.address || '').split('.').map(Number);
+          if (p.length !== 4) return false;
+          return (p[0] === 198 && (p[1] === 18 || p[1] === 19)) ||
+                 (p[0] === 172 && (p[1] === 18 || p[1] === 19) && p[2] === 0);
+        });
+      }
+      if (matched) found.push(name);
+    }
+    return found;
+  } catch {
+    return [];
+  }
+}
+
+export function discoverEnabledCustomServices() {
+  const localAppData = process.env.LOCALAPPDATA || (process.platform === 'win32' ? path.join(os.homedir(), 'AppData', 'Local') : '');
+  if (!localAppData) return [];
+  const modelsRoot = path.join(localAppData, 'Regravity', 'models');
+  try {
+    if (!fs.existsSync(modelsRoot)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const ent of fs.readdirSync(modelsRoot, { withFileTypes: true })) {
+      if (!ent.isDirectory()) continue;
+      const file = path.join(modelsRoot, ent.name, 'custom-services.json');
+      if (!fs.existsSync(file)) continue;
+      try {
+        const rows = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (!Array.isArray(rows)) continue;
+        for (const r of rows) {
+          const baseUrl = String(r?.baseUrl || '').trim();
+          const id = String(r?.id || '').trim();
+          if (!r?.enabled || !baseUrl || !id) continue;
+          const key = `${id}|${baseUrl.toLowerCase()}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push({ id, name: String(r?.name || id).trim(), baseUrl });
+        }
+      } catch {}
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
 
 function readWindowsSystemProxy() {
   if (process.platform !== 'win32') return '';
@@ -81,23 +152,31 @@ export function detectProxyEnv() {
   const envHttps = process.env.HTTPS_PROXY || process.env.https_proxy || '';
   const envAll = process.env.ALL_PROXY || process.env.all_proxy || '';
   const envProxy = envHttps || envHttp || envAll;
+  const sysProxy = process.platform === 'win32' ? readWindowsSystemProxy() : readMacSystemProxy();
+  const tunAdapters = detectTunAdapters();
+  const tunActive = tunAdapters.length > 0;
   if (envProxy) {
     return {
       envHttpProxy: envHttp,
       envHttpsProxy: envHttps,
       envAllProxy: envAll,
-      systemProxyServer: '',
+      systemProxyEnabled: Boolean(sysProxy),
+      systemProxyServer: sysProxy,
+      tunActive,
+      tunAdapters,
       effectiveMode: 'env',
       effectiveProxy: envProxy,
     };
   }
-  const sysProxy = process.platform === 'win32' ? readWindowsSystemProxy() : readMacSystemProxy();
   return {
     envHttpProxy: '',
     envHttpsProxy: '',
     envAllProxy: '',
+    systemProxyEnabled: Boolean(sysProxy),
     systemProxyServer: sysProxy,
-    effectiveMode: sysProxy ? 'system' : 'direct',
+    tunActive,
+    tunAdapters,
+    effectiveMode: sysProxy ? 'system' : (tunActive ? 'tun' : 'direct'),
     effectiveProxy: sysProxy,
   };
 }
@@ -320,146 +399,289 @@ const PROBE_DEFS = {
   google_204: {
     name: 'Google 204', category: 'core', targetUrl: 'https://www.google.com/generate_204',
     async run(proxyUrl) {
-      const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      if (r.statusCode === 204 || r.statusCode === 200) return { status: 'ok', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
-      return { status: 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      const agent = createKeepAliveHttpsAgent(proxyUrl);
+      const samples = [];
+      let firstStatus = 0;
+      let firstErr = '';
+      try {
+        for (let i = 0; i < 3; i++) {
+          const r = await transferWithAgent(this.targetUrl, { agent, timeoutMs: 5000 });
+          if (!r.ok) {
+            if (i === 0) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_proxy_unreachable', latencyMs: r.elapsedMs };
+            break;
+          }
+          if (i === 0) firstStatus = r.statusCode;
+          if (r.statusCode === 204 || r.statusCode === 200) samples.push(r.elapsedMs);
+        }
+      } finally {
+        agent.destroy();
+      }
+      if (!samples.length) {
+        return { status: 'blocked', statusCode: firstStatus, detail: firstErr || `HTTP ${firstStatus}`, hintKey: 'hint_proxy_unreachable' };
+      }
+      const warm = samples.length > 2 ? samples.slice(1) : samples;
+      const { latencyMs, jitterMs } = calcLatencyStats(warm);
+      const highLat = latencyMs > 800 || jitterMs > 150;
+      return {
+        status: highLat ? 'warn' : 'ok',
+        statusCode: firstStatus || 204,
+        detail: 'HTTP 204',
+        hintKey: highLat ? 'hint_high_latency' : '',
+        latencyMs,
+        jitterMs,
+      };
     },
   },
   google_oauth: {
     name: 'Google OAuth', category: 'core', targetUrl: 'https://oauth2.googleapis.com/tokeninfo',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      // 400 Invalid Value confirms OAuth endpoint is reachable.
-      if (r.statusCode === 200 || r.statusCode === 400 || r.statusCode === 401) {
-        return { status: 'ok', statusCode: r.statusCode, detail: `Reachable (${r.statusCode})`, latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_google_auth', latencyMs: r.latencyMs };
+      if (r.statusCode === 200 || r.statusCode === 400 || r.statusCode === 401 || r.statusCode === 405) {
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs };
       }
-      return { status: 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_google_auth', latencyMs: r.latencyMs };
     },
   },
   antigravity_api: {
-    name: 'Gemini / Antigravity API', category: 'core', targetUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
+    name: 'Antigravity / Gemini API', category: 'core', targetUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      if (r.statusCode === 403 && /location is not supported/i.test(r.body)) {
-        return { status: 'blocked', statusCode: 403, detail: 'Region not supported', latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_antigravity_api', latencyMs: r.latencyMs };
+      const lower = String(r.body || '').toLowerCase();
+      if (r.statusCode === 451 || lower.includes('user location is not supported') || lower.includes('location is not supported')) {
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Location not supported', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
       }
-      if (r.statusCode === 200 || r.statusCode === 400 || r.statusCode === 401 || r.statusCode === 403) {
-        return { status: 'ok', statusCode: r.statusCode, detail: `Reachable (${r.statusCode})`, latencyMs: r.latencyMs };
+      if (r.statusCode === 200 || r.statusCode === 400 || r.statusCode === 401 ||
+          (r.statusCode === 403 && (lower.includes('api key') || lower.includes('unregistered callers') || lower.includes('permission_denied') || lower.includes('googleapis.com')))) {
+        return { status: 'ok', statusCode: r.statusCode, detail: 'API reachable', latencyMs: r.latencyMs };
       }
-      return { status: 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_antigravity_api', latencyMs: r.latencyMs };
     },
   },
   github_api: {
     name: 'GitHub API', category: 'core', targetUrl: 'https://api.github.com/zen',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      if (r.statusCode === 200 || r.statusCode === 403) {
-        return { status: 'ok', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_github_api', latencyMs: r.latencyMs };
+      if (r.statusCode === 200) {
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs };
       }
-      return { status: 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      if (r.statusCode === 403) {
+        return { status: 'warn', statusCode: 403, detail: 'Rate limited (HTTP 403)', hintKey: 'hint_github_ratelimit', latencyMs: r.latencyMs };
+      }
+      return { status: 'error', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_github_api', latencyMs: r.latencyMs };
     },
   },
   gemini: {
-    name: 'Gemini Web', category: 'ai', targetUrl: 'https://gemini.google.com',
+    name: 'Gemini', category: 'ai', targetUrl: 'https://gemini.google.com',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      const m = RE_GEMINI_REGION.exec(r.body);
-      const iso2 = m ? (ISO3_TO_ISO2[m[1]] || m[1]) : '';
-      if (isRegionBlocked(iso2)) {
-        return { status: 'blocked', statusCode: r.statusCode, region: iso2, detail: 'Restricted region', latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      const body = String(r.body || '');
+      const m = RE_GEMINI_REGION.exec(body);
+      const region = m ? (ISO3_TO_ISO2[m[1]] || m[1]) : '';
+      const hasOkFlag = body.includes('45631641,null,true') || body.includes('45617354,null,true');
+      if (r.statusCode === 200 && hasOkFlag) {
+        if (isRegionBlocked(region)) {
+          return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region restricted', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+        }
+        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Supported', latencyMs: r.latencyMs };
       }
-      if (r.statusCode >= 200 && r.statusCode < 400) {
-        return { status: 'ok', statusCode: r.statusCode, region: iso2, detail: iso2 ? 'Available' : `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      const lower = body.toLowerCase();
+      if (lower.includes('not available in your country') || lower.includes('unsupported') || isRegionBlocked(region)) {
+        return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region not supported', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
       }
-      return { status: 'warn', statusCode: r.statusCode, region: iso2, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      if ((r.statusCode >= 200 && r.statusCode < 400) && (lower.includes('gemini') || lower.includes('bard') || region)) {
+        if (region) return { status: 'ok', statusCode: r.statusCode, region, detail: 'Reachable', latencyMs: r.latencyMs };
+        return { status: 'warn', statusCode: r.statusCode, region, detail: 'Page loaded (region unverified)', hintKey: 'hint_gemini_unverified', latencyMs: r.latencyMs };
+      }
+      return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
     },
   },
   chatgpt: {
-    name: 'ChatGPT / OpenAI', category: 'ai', targetUrl: 'https://chatgpt.com/cdn-cgi/trace',
+    name: 'ChatGPT / OpenAI', category: 'ai', targetUrl: 'https://api.openai.com/v1/models',
     async run(proxyUrl) {
       const [trace, api] = await Promise.all([
+        probeHttp('https://chatgpt.com/cdn-cgi/trace', { proxyUrl }),
         probeHttp(this.targetUrl, { proxyUrl }),
-        probeHttp('https://api.openai.com/v1/models', { proxyUrl }),
       ]);
       const region = parseTraceLoc(trace.body);
       const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
-      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), latencyMs };
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_openai_blocked', latencyMs };
       if (isRegionBlocked(region) || /unsupported_country_region_territory/i.test(api.body)) {
-        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', latencyMs };
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
       }
       if (api.statusCode === 401 || api.statusCode === 200) {
-        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API reachable', latencyMs };
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs };
       }
-      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs };
+      if (api.statusCode === 403) {
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_openai_blocked', latencyMs };
+      }
+      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, hintKey: 'hint_openai_blocked', latencyMs };
     },
   },
   claude: {
-    name: 'Claude / Anthropic', category: 'ai', targetUrl: 'https://claude.ai/cdn-cgi/trace',
+    name: 'Claude', category: 'ai', targetUrl: 'https://api.anthropic.com/v1/models',
     async run(proxyUrl) {
       const [trace, api] = await Promise.all([
-        probeHttp(this.targetUrl, { proxyUrl }),
-        probeHttp('https://api.anthropic.com/v1/models', { proxyUrl }),
+        probeHttp('https://claude.ai/cdn-cgi/trace', { proxyUrl }),
+        probeHttp(this.targetUrl, { proxyUrl, headers: { 'anthropic-version': '2023-06-01' } }),
       ]);
       const region = parseTraceLoc(trace.body);
       const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
-      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), latencyMs };
-      if (isRegionBlocked(region)) {
-        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', latencyMs };
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs };
+      if (api.statusCode === 451 || /not available in your region/i.test(api.body) || isRegionBlocked(region)) {
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
       }
-      if (api.statusCode === 401 || api.statusCode === 400 || api.statusCode === 200) {
-        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API reachable', latencyMs };
+      if (api.statusCode === 401 || api.statusCode === 200) {
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'Reachable', latencyMs };
+      }
+      if (api.statusCode === 403) {
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs };
       }
       return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs };
     },
   },
   grok: {
-    name: 'Grok / xAI', category: 'ai', targetUrl: 'https://grok.com/cdn-cgi/trace',
+    name: 'Grok (xAI)', category: 'ai', targetUrl: 'https://api.x.ai/v1/models',
     async run(proxyUrl) {
-      const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      const region = parseTraceLoc(r.body);
-      if (isRegionBlocked(region)) return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region unsupported', latencyMs: r.latencyMs };
-      return { status: r.statusCode === 200 ? 'ok' : 'warn', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      const [trace, api] = await Promise.all([
+        probeHttp('https://grok.com/cdn-cgi/trace', { proxyUrl }),
+        probeHttp(this.targetUrl, { proxyUrl }),
+      ]);
+      const region = parseTraceLoc(trace.body);
+      const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs };
+      if (api.statusCode === 451 || isRegionBlocked(region)) {
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
+      }
+      if (api.statusCode === 401 || api.statusCode === 200) {
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs };
+      }
+      if (api.statusCode === 403) {
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs };
+      }
+      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs };
+    },
+  },
+  meta_ai: {
+    name: 'Meta AI', category: 'ai', targetUrl: 'https://www.meta.ai/',
+    async run(proxyUrl) {
+      const r = await probeHttp(this.targetUrl, {
+        proxyUrl,
+        headers: {
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Sec-Fetch-Mode': 'navigate',
+          'Sec-Fetch-Site': 'none',
+          'Sec-Fetch-Dest': 'document',
+        },
+      });
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      const text = String(r.body || '');
+      if (r.statusCode === 451 || text.includes('GeoBlockedErrorRoot')) {
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      }
+      if (r.statusCode === 429 || text.includes('AbraRateLimitedErrorRoot')) {
+        return { status: 'warn', statusCode: r.statusCode, detail: 'Rate limited (HTTP 403)', latencyMs: r.latencyMs };
+      }
+      if (text.includes('__rd_verify_') && text.includes('executeChallenge')) {
+        return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / risk challenge', latencyMs: r.latencyMs };
+      }
+      if (r.statusCode === 200 && (text.includes('AbraHomeRoot') || text.includes('KadabraRootContainer') || text.toLowerCase().includes('meta ai'))) {
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Available', latencyMs: r.latencyMs };
+      }
+      if (r.statusCode >= 300 && r.statusCode < 400) {
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs };
+      }
+      if (r.statusCode === 403) {
+        return { status: 'blocked', statusCode: 403, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      }
+      return { status: 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
     },
   },
   perplexity: {
-    name: 'Perplexity', category: 'ai', targetUrl: 'https://www.perplexity.ai/cdn-cgi/trace',
+    name: 'Perplexity', category: 'ai', targetUrl: 'https://api.perplexity.ai/chat/completions',
     async run(proxyUrl) {
-      const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      const region = parseTraceLoc(r.body);
-      if (isRegionBlocked(region)) return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region unsupported', latencyMs: r.latencyMs };
-      return { status: r.statusCode === 200 ? 'ok' : 'warn', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      const [trace, api] = await Promise.all([
+        probeHttp('https://www.perplexity.ai/cdn-cgi/trace', { proxyUrl }),
+        probeHttp(this.targetUrl, { proxyUrl }),
+      ]);
+      const region = parseTraceLoc(trace.body);
+      const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs };
+      if (api.statusCode === 451 || isRegionBlocked(region)) {
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
+      }
+      if (api.statusCode === 401 || api.statusCode === 405 || api.statusCode === 200) {
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs };
+      }
+      if (api.statusCode === 403) {
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs };
+      }
+      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs };
     },
   },
   youtube: {
     name: 'YouTube', category: 'streaming', targetUrl: 'https://www.youtube.com/premium',
     async run(proxyUrl) {
-      const r = await probeHttp(this.targetUrl, { proxyUrl });
+      const [r, cdn] = await Promise.all([
+        probeHttp(this.targetUrl, { proxyUrl, headers: { Cookie: 'CONSENT=YES+cb.20230531-04-p0.en+FX+908' } }),
+        probeHttp('https://redirector.googlevideo.com/report_mapping', { proxyUrl, timeoutMs: 4500 }),
+      ]);
       if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      const m = RE_YT_COUNTRY.exec(r.body);
+      const body = String(r.body || '');
+      const m = RE_YT_COUNTRY.exec(body);
       const region = m ? m[1] : '';
-      if (r.statusCode >= 200 && r.statusCode < 400) {
-        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Available', latencyMs: r.latencyMs };
+      let cdnCode = '';
+      if (cdn.ok && cdn.statusCode === 200) {
+        const cm = RE_YT_CDN.exec(cdn.body);
+        const am = cm ? RE_YT_AIRPORT.exec(cm[1]) : null;
+        if (am) cdnCode = am[1].toUpperCase();
       }
-      return { status: 'warn', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      const withCdn = d => (cdnCode ? `${d} · CDN ${cdnCode}` : d);
+      if (r.statusCode !== 200 && !(r.statusCode >= 300 && r.statusCode < 400)) {
+        return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      }
+      if (body.includes('Premium is not available in your country')) {
+        return { status: 'warn', statusCode: r.statusCode, region, detail: withCdn('Premium unavailable'), latencyMs: r.latencyMs };
+      }
+      if (body.includes('YouTube Premium') || region) {
+        return { status: 'ok', statusCode: r.statusCode, region, detail: withCdn('Premium available'), latencyMs: r.latencyMs };
+      }
+      return { status: 'ok', statusCode: r.statusCode, region, detail: withCdn('Available'), latencyMs: r.latencyMs };
     },
   },
   netflix: {
     name: 'Netflix', category: 'streaming', targetUrl: 'https://www.netflix.com/title/81280792',
     async run(proxyUrl) {
+      const parseRegion = (txt) => {
+        const s = String(txt || '');
+        return (RE_NETFLIX_REQ_CTRY.exec(s) || RE_NETFLIX_CTRY.exec(s) || [])[1] || '';
+      };
       const r = await probeHttp(this.targetUrl, { proxyUrl });
       if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      if (r.statusCode === 200 || r.statusCode === 301 || r.statusCode === 302) {
-        return { status: 'ok', statusCode: r.statusCode, detail: 'Full / Reachable', latencyMs: r.latencyMs };
+      let region = parseRegion(r.body);
+      if (!region) {
+        const locM = /\/([a-z]{2})(?:-[a-z]+)?\/title\//i.exec(String(r.headers?.location || ''));
+        if (locM) region = locM[1].toUpperCase();
       }
-      if (r.statusCode === 404) return { status: 'warn', statusCode: 404, detail: 'Originals only', latencyMs: r.latencyMs };
-      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      if (r.statusCode === 200) {
+        return { status: 'ok', statusCode: 200, region, detail: 'Full unlock', latencyMs: r.latencyMs };
+      }
+      if (r.statusCode === 403) {
+        return { status: 'blocked', statusCode: 403, region, detail: 'IP banned (HTTP 403)', latencyMs: r.latencyMs };
+      }
+      const orig = await probeHttp('https://www.netflix.com/title/80018499', { proxyUrl });
+      if (orig.ok && (orig.statusCode === 200 || (orig.statusCode >= 300 && orig.statusCode < 400 && !/unsupported|notavailable/i.test(String(orig.headers?.location || ''))))) {
+        if (!region) region = parseRegion(orig.body);
+        if (r.statusCode === 404) {
+          return { status: 'warn', statusCode: 404, region, detail: 'Originals only', latencyMs: r.latencyMs };
+        }
+        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Full unlock', latencyMs: r.latencyMs };
+      }
+      if (r.statusCode === 404) return { status: 'warn', statusCode: 404, region, detail: 'Originals only', latencyMs: r.latencyMs };
+      return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
     },
   },
   disney: {
@@ -467,7 +689,12 @@ const PROBE_DEFS = {
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
       if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      if (r.statusCode >= 200 && r.statusCode < 400) return { status: 'ok', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      const loc = String(r.headers?.location || '').toLowerCase();
+      const lower = String(r.body || '').toLowerCase();
+      if (r.statusCode === 403 || loc.includes('unavailable') || lower.includes('not available in your region')) {
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', latencyMs: r.latencyMs };
+      }
+      if (r.statusCode >= 200 && r.statusCode < 400) return { status: 'ok', statusCode: r.statusCode, detail: 'Available', latencyMs: r.latencyMs };
       return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
     },
   },
@@ -476,7 +703,27 @@ const PROBE_DEFS = {
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
       if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      const lower = String(r.body || '').toLowerCase();
+      if (r.statusCode === 403 || lower.includes('not available in your country')) {
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', latencyMs: r.latencyMs };
+      }
+      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: r.statusCode >= 200 && r.statusCode < 400 ? 'Available' : `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+    },
+  },
+  tiktok: {
+    name: 'TikTok', category: 'streaming', targetUrl: 'https://www.tiktok.com',
+    async run(proxyUrl) {
+      const r = await probeHttp(this.targetUrl, { proxyUrl });
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
+      if (r.statusCode === 403 || r.statusCode === 451) {
+        return { status: 'blocked', statusCode: r.statusCode, detail: `Blocked (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
+      }
+      const m = RE_TIKTOK_REGION.exec(String(r.body || ''));
+      const region = m ? m[1] : '';
+      if (r.statusCode >= 200 && r.statusCode < 400) {
+        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Available', latencyMs: r.latencyMs };
+      }
+      return { status: 'warn', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
     },
   },
   google_search: {
@@ -484,16 +731,36 @@ const PROBE_DEFS = {
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
       if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
-      if (r.statusCode === 429 || /sorry\/index/i.test(String(r.headers?.location || ''))) {
-        return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / Rate-limited', latencyMs: r.latencyMs };
+      const loc = String(r.headers?.location || '').toLowerCase();
+      if (r.statusCode === 429 || loc.includes('/sorry/')) {
+        return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / risk challenge', hintKey: 'hint_google_captcha', latencyMs: r.latencyMs };
       }
-      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      if (loc.includes('google.cn')) {
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Redirected to CN', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      }
+      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: r.statusCode >= 200 && r.statusCode < 400 ? 'Clean (no CAPTCHA)' : `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
     },
   },
 };
 
-const MINIMAL_IDS = ['google_204', 'google_oauth', 'antigravity_api', 'github_api', 'gemini', 'chatgpt', 'claude', 'grok', 'perplexity'];
-const FULL_EXTRA_IDS = ['youtube', 'netflix', 'disney', 'spotify', 'google_search'];
+const MINIMAL_IDS = ['google_204', 'google_oauth', 'antigravity_api', 'github_api', 'gemini', 'chatgpt', 'claude', 'grok', 'meta_ai', 'perplexity'];
+const FULL_EXTRA_IDS = ['youtube', 'netflix', 'disney', 'spotify', 'tiktok', 'google_search'];
+
+async function probeCustomService(proxyUrl, svc) {
+  const base = String(svc?.baseUrl || '').trim().replace(/\/+$/, '');
+  const probeUrl = base && !base.endsWith('/models') ? `${base}/models` : base;
+  if (!probeUrl) {
+    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: '', status: 'error', detail: 'Missing Base URL' };
+  }
+  const r = await probeHttp(probeUrl, { proxyUrl });
+  if (!r.ok) {
+    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: probeUrl, status: 'error', detail: shortErr(r.error), hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
+  }
+  if (r.statusCode < 500) {
+    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: probeUrl, status: 'ok', statusCode: r.statusCode, detail: `Reachable (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
+  }
+  return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: probeUrl, status: 'warn', statusCode: r.statusCode, detail: `Server error (HTTP ${r.statusCode})`, hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
+}
 
 async function probeExitIP(echoUrl, { proxyUrl = null, echoTimeoutMs = 6000, geoTimeoutMs = 5000, family = 0, expectV6 = false } = {}) {
   const r = await probeHttp(echoUrl, { proxyUrl, timeoutMs: echoTimeoutMs, family });
@@ -578,10 +845,16 @@ async function runPool(items, limit, fn) {
 }
 
 export async function runSingleProbe(probeId, customProxy = '') {
-  const def = PROBE_DEFS[probeId];
-  if (!def) throw new Error(`Unknown probe ID: ${probeId}`);
   const env = detectProxyEnv();
   const { proxyUrl } = resolveProxy(customProxy, env);
+  if (String(probeId || '').startsWith('custom:')) {
+    const id = String(probeId).slice('custom:'.length);
+    const svc = discoverEnabledCustomServices().find(s => s.id === id);
+    if (!svc) throw new Error(`Custom service "${id}" not found`);
+    return probeCustomService(proxyUrl, svc);
+  }
+  const def = PROBE_DEFS[probeId];
+  if (!def) throw new Error(`Unknown probe ID: ${probeId}`);
   const res = await def.run(proxyUrl);
   return { id: probeId, name: def.name, category: def.category, targetUrl: def.targetUrl, ...res };
 }
@@ -592,14 +865,20 @@ export async function runNetworkCheck({ mode = 'minimal', customProxy = '' } = {
   const env = detectProxyEnv();
   const { proxyUrl, proxyMode, proxyUsed } = resolveProxy(customProxy, env);
   const ids = effMode === 'full' ? [...MINIMAL_IDS, ...FULL_EXTRA_IDS] : MINIMAL_IDS;
+  const customServices = discoverEnabledCustomServices();
+  const tasks = [
+    ...ids.map(id => ({ kind: 'builtin', id })),
+    ...customServices.map(svc => ({ kind: 'custom', svc })),
+  ];
 
   const [ipv4, ipv6, probes] = await Promise.all([
     probeExitIPv4(proxyUrl),
     probeExitIPv6(proxyUrl),
-    runPool(ids, MAX_CONCURRENCY, async (id) => {
-      const def = PROBE_DEFS[id];
+    runPool(tasks, MAX_CONCURRENCY, async (item) => {
+      if (item.kind === 'custom') return probeCustomService(proxyUrl, item.svc);
+      const def = PROBE_DEFS[item.id];
       const res = await def.run(proxyUrl);
-      return { id, name: def.name, category: def.category, targetUrl: def.targetUrl, ...res };
+      return { id: item.id, name: def.name, category: def.category, targetUrl: def.targetUrl, ...res };
     }),
   ]);
 
@@ -610,7 +889,16 @@ export async function runNetworkCheck({ mode = 'minimal', customProxy = '' } = {
   const dualStackMismatch = Boolean(ipv4.available && ipv6.available && cc4 && cc6 && cc4 !== cc6);
   if (!ipv4.available) warnings.push('no_ipv4_exit');
   if (dualStackMismatch) warnings.push('dual_stack_mismatch');
-  if (restrictedRegion) warnings.push('restricted_region');
+  if (restrictedRegion) {
+    warnings.push('restricted_region');
+    for (const p of probes) {
+      if (p.id === 'antigravity_api' && p.status === 'ok') {
+        p.status = 'warn';
+        p.detail = 'API reachable (exit restricted)';
+        p.hintKey = 'hint_exit_restricted_unlock';
+      }
+    }
+  }
 
   const coreFailed = probes.filter(p => p.category === 'core' && (p.status === 'blocked' || p.status === 'error'));
   const aiBlocked = probes.filter(p => p.category === 'ai' && (p.status === 'blocked' || p.status === 'error'));
@@ -660,7 +948,8 @@ export function formatRedactedReport(report) {
   if (report.warnings?.length) lines.push(`- **Warnings**: ${report.warnings.join(', ')}`);
   lines.push('', '## Services');
   for (const p of report.probes || []) {
-    lines.push(`- [${p.status}] ${p.name}${p.region ? ` (${p.region})` : ''}: ${p.detail || ''}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}`);
+    const pName = p.category === 'custom' ? 'Custom service [REDACTED]' : p.name;
+    lines.push(`- [${p.status}] ${pName}${p.region ? ` (${p.region})` : ''}: ${p.detail || ''}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}`);
   }
   return lines.join('\n') + '\n';
 }

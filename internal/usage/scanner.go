@@ -3,6 +3,7 @@ package usage
 import (
 	"cmp"
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -40,7 +41,8 @@ func (t *TokenTotals) add(other TokenTotals) {
 
 type SummaryStats struct {
 	TokenTotals
-	Conversations int `json:"conversations"`
+	Conversations    int     `json:"conversations"`
+	EstimatedCostUSD float64 `json:"estimatedCostUsd"`
 }
 
 type DailyActivity struct {
@@ -57,15 +59,36 @@ type DailyTrend struct {
 type ModelUsage struct {
 	Model string `json:"model"`
 	TokenTotals
+	EstimatedCostUSD float64 `json:"estimatedCostUsd"`
+}
+
+type WorkspaceUsage struct {
+	Workspace     string `json:"workspace"`
+	Conversations int    `json:"conversations"`
+	TokenTotals
+	EstimatedCostUSD float64 `json:"estimatedCostUsd"`
+}
+
+type CacheAlert struct {
+	ID           string   `json:"id"`
+	Title        string   `json:"title"`
+	Workspace    string   `json:"workspace"`
+	Turns        int      `json:"turns"`
+	Total        uint64   `json:"total"`
+	AvgCacheRate float64  `json:"avgCacheRate"`
+	Drops        int      `json:"drops"`
+	Switches     int      `json:"switches"`
+	Issues       []string `json:"issues"`
 }
 
 type ConversationUsage struct {
-	ID           string `json:"id"`
-	Title        string `json:"title"`
-	Workspace    string `json:"workspace"`
-	LastActiveMs int64  `json:"lastActiveMs"`
-	IsSubagent   bool   `json:"isSubagent,omitempty"`
-	AgentName    string `json:"agentName,omitempty"`
+	ID               string  `json:"id"`
+	Title            string  `json:"title"`
+	Workspace        string  `json:"workspace"`
+	LastActiveMs     int64   `json:"lastActiveMs"`
+	IsSubagent       bool    `json:"isSubagent,omitempty"`
+	AgentName        string  `json:"agentName,omitempty"`
+	EstimatedCostUSD float64 `json:"estimatedCostUsd"`
 	TokenTotals
 	Models []ModelUsage `json:"models"`
 }
@@ -83,6 +106,8 @@ type Dashboard struct {
 	Activity      []DailyActivity     `json:"activity"`
 	Trend         []DailyTrend        `json:"trend"`
 	Models        []ModelUsage        `json:"models"`
+	Workspaces    []WorkspaceUsage    `json:"workspaces"`
+	CacheAlerts   []CacheAlert        `json:"cacheAlerts,omitempty"`
 	Conversations []ConversationUsage `json:"conversations"`
 	Meta          ScanMeta            `json:"meta"`
 }
@@ -466,10 +491,55 @@ func addTotals[K comparable](m map[K]*TokenTotals, key K, delta TokenTotals) {
 	acc.add(delta)
 }
 
-func sortedModelUsage(m map[string]*TokenTotals) []ModelUsage {
+type modelPrice struct {
+	in, out, cacheRead, cacheWrite float64
+}
+
+// modelPricePer1M returns approximate public API pricing ($ per 1M tokens) for reference cost estimation.
+func modelPricePer1M(modelName string) modelPrice {
+	m := strings.ToLower(modelName)
+	switch {
+	case strings.Contains(m, "opus"):
+		return modelPrice{in: 15, out: 75, cacheRead: 1.5, cacheWrite: 18.75}
+	case strings.Contains(m, "sonnet"):
+		return modelPrice{in: 3, out: 15, cacheRead: 0.3, cacheWrite: 3.75}
+	case strings.Contains(m, "haiku"):
+		return modelPrice{in: 0.8, out: 4, cacheRead: 0.08, cacheWrite: 1.0}
+	case strings.Contains(m, "flash") && strings.Contains(m, "lite"):
+		return modelPrice{in: 0.1, out: 0.4, cacheRead: 0.025, cacheWrite: 0.1}
+	case strings.Contains(m, "flash") || strings.Contains(m, "worker"):
+		return modelPrice{in: 0.3, out: 2.5, cacheRead: 0.075, cacheWrite: 0.3}
+	case strings.Contains(m, "gemini") || strings.Contains(m, "orchestrator"):
+		return modelPrice{in: 1.25, out: 10, cacheRead: 0.31, cacheWrite: 1.25}
+	case strings.Contains(m, "gpt-5") || strings.Contains(m, "o3") || strings.Contains(m, "o4"):
+		return modelPrice{in: 2.5, out: 10, cacheRead: 0.625, cacheWrite: 2.5}
+	case strings.Contains(m, "gpt"):
+		return modelPrice{in: 2, out: 8, cacheRead: 0.5, cacheWrite: 2}
+	default:
+		return modelPrice{in: 1.5, out: 6, cacheRead: 0.3, cacheWrite: 1.5}
+	}
+}
+
+func estimateCostUSD(modelName string, t TokenTotals) float64 {
+	p := modelPricePer1M(modelName)
+	return (float64(t.Input)/1e6)*p.in +
+		(float64(t.Output+t.Thinking)/1e6)*p.out +
+		(float64(t.CacheRead)/1e6)*p.cacheRead +
+		(float64(t.CacheWrite)/1e6)*p.cacheWrite
+}
+
+func roundUSD(v float64) float64 {
+	return math.Round(v*100) / 100
+}
+
+func sortedModelUsage(m map[string]*TokenTotals, costs map[string]float64) []ModelUsage {
 	out := make([]ModelUsage, 0, len(m))
 	for model, totals := range m {
-		out = append(out, ModelUsage{Model: model, TokenTotals: *totals})
+		out = append(out, ModelUsage{
+			Model:            model,
+			TokenTotals:      *totals,
+			EstimatedCostUSD: roundUSD(costs[model]),
+		})
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Total != out[j].Total {
@@ -478,6 +548,86 @@ func sortedModelUsage(m map[string]*TokenTotals) []ModelUsage {
 		return out[i].Model < out[j].Model
 	})
 	return out
+}
+
+func (s *Service) analyzeCacheAlerts(conversations []ConversationUsage, cutoffDay string) []CacheAlert {
+	if len(conversations) == 0 {
+		return nil
+	}
+	var alerts []CacheAlert
+	inspected := 0
+	for _, c := range conversations {
+		if c.IsSubagent || c.Turns < 4 {
+			continue
+		}
+		inspected++
+		if inspected > 14 {
+			break
+		}
+		totalIn := c.Input + c.CacheRead + c.CacheWrite
+		if totalIn < 40000 {
+			continue
+		}
+		avgCacheRate := float64(c.CacheRead) / float64(totalIn)
+		var issues []string
+		if avgCacheRate < 0.42 {
+			issues = append(issues, "low_cache")
+		}
+
+		switches := 0
+		drops := 0
+		if turns, err := s.GetConversationTurns(c.ID, 14); err == nil {
+			prevModel := ""
+			prevRate := -1.0
+			var prevIn uint64
+			for _, t := range turns {
+				if cutoffDay != "" && t.TimestampMs > 0 {
+					day := time.UnixMilli(t.TimestampMs).Local().Format("2006-01-02")
+					if day < cutoffDay {
+						continue
+					}
+				}
+				tIn := t.Input + t.CacheRead + t.CacheWrite
+				if prevModel != "" && t.Model != prevModel {
+					switches++
+				}
+				compacted := prevIn >= 30000 && tIn > 0 && float64(tIn) <= float64(prevIn)*0.65
+				if !compacted && prevRate >= 0.65 && t.CacheRate >= 0 && t.CacheRate < 0.25 {
+					drops++
+				}
+				prevModel = t.Model
+				if t.CacheRate >= 0 {
+					prevRate = t.CacheRate
+				}
+				if tIn > 0 {
+					prevIn = tIn
+				}
+			}
+		}
+		if drops >= 1 {
+			issues = append(issues, "cache_drop")
+		}
+		if switches >= 2 {
+			issues = append(issues, "model_switch")
+		}
+		if len(issues) > 0 {
+			alerts = append(alerts, CacheAlert{
+				ID:           c.ID,
+				Title:        c.Title,
+				Workspace:    c.Workspace,
+				Turns:        c.Turns,
+				Total:        c.Total,
+				AvgCacheRate: avgCacheRate,
+				Drops:        drops,
+				Switches:     switches,
+				Issues:       issues,
+			})
+			if len(alerts) >= 6 {
+				break
+			}
+		}
+	}
+	return alerts
 }
 
 func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
@@ -503,13 +653,18 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 	activityByDay := make(map[string]*DailyActivity)
 	trendByDay := make(map[string]*TokenTotals)
 	modelMap := make(map[string]*TokenTotals)
+	modelCosts := make(map[string]float64)
+	workspaceMap := make(map[string]*WorkspaceUsage)
 	var conversations []ConversationUsage
 	var summary SummaryStats
+	var totalCostUSD float64
 	earliestTrendDay := ""
 
 	for id, entry := range s.entries {
 		var convTotals TokenTotals
 		convModels := make(map[string]*TokenTotals)
+		convModelCosts := make(map[string]float64)
+		var convCostUSD float64
 		matched := false
 
 		for _, b := range entry.Buckets {
@@ -530,6 +685,12 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 				earliestTrendDay = b.Day
 			}
 
+			bucketCost := estimateCostUSD(b.Model, b.TokenTotals)
+			totalCostUSD += bucketCost
+			convCostUSD += bucketCost
+			modelCosts[b.Model] += bucketCost
+			convModelCosts[b.Model] += bucketCost
+
 			summary.add(b.TokenTotals)
 			convTotals.add(b.TokenTotals)
 			addTotals(trendByDay, b.Day, b.TokenTotals)
@@ -542,6 +703,15 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 		}
 		summary.Conversations++
 		meta := s.metas[id]
+		wsAgg := workspaceMap[meta.Workspace]
+		if wsAgg == nil {
+			wsAgg = &WorkspaceUsage{Workspace: meta.Workspace}
+			workspaceMap[meta.Workspace] = wsAgg
+		}
+		wsAgg.Conversations++
+		wsAgg.EstimatedCostUSD += convCostUSD
+		wsAgg.add(convTotals)
+
 		title := meta.Title
 		if title == "" {
 			if len(id) > 8 {
@@ -550,17 +720,20 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 				title = id
 			}
 		}
+		lastActiveMs := max(meta.LastActiveMs, entry.LastActiveMs)
 		conversations = append(conversations, ConversationUsage{
-			ID:           id,
-			Title:        title,
-			Workspace:    meta.Workspace,
-			LastActiveMs: entry.LastActiveMs,
-			IsSubagent:   meta.IsSubagent,
-			AgentName:    meta.AgentName,
-			TokenTotals:  convTotals,
-			Models:       sortedModelUsage(convModels),
+			ID:               id,
+			Title:            title,
+			Workspace:        meta.Workspace,
+			LastActiveMs:     lastActiveMs,
+			IsSubagent:       meta.IsSubagent,
+			AgentName:        meta.AgentName,
+			EstimatedCostUSD: roundUSD(convCostUSD),
+			TokenTotals:      convTotals,
+			Models:           sortedModelUsage(convModels, convModelCosts),
 		})
 	}
+	summary.EstimatedCostUSD = roundUSD(totalCostUSD)
 
 	sort.Slice(conversations, func(i, j int) bool {
 		if conversations[i].LastActiveMs != conversations[j].LastActiveMs {
@@ -568,11 +741,23 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 		}
 		return conversations[i].Total > conversations[j].Total
 	})
+	cacheAlerts := s.analyzeCacheAlerts(conversations, cutoffDay)
 	if len(conversations) > 200 {
 		conversations = conversations[:200]
 	}
 
-	models := sortedModelUsage(modelMap)
+	models := sortedModelUsage(modelMap, modelCosts)
+	workspaces := make([]WorkspaceUsage, 0, len(workspaceMap))
+	for _, w := range workspaceMap {
+		w.EstimatedCostUSD = roundUSD(w.EstimatedCostUSD)
+		workspaces = append(workspaces, *w)
+	}
+	sort.Slice(workspaces, func(i, j int) bool {
+		if workspaces[i].Total != workspaces[j].Total {
+			return workspaces[i].Total > workspaces[j].Total
+		}
+		return workspaces[i].Workspace < workspaces[j].Workspace
+	})
 
 	// Build calendar-year activity grid (Jan 1 to Dec 31 of current year, aligned to Sunday-Saturday weeks).
 	yearStart := time.Date(today.Year(), time.January, 1, 0, 0, 0, 0, today.Location())
@@ -618,6 +803,8 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 		Activity:      activity,
 		Trend:         trend,
 		Models:        models,
+		Workspaces:    workspaces,
+		CacheAlerts:   cacheAlerts,
 		Conversations: conversations,
 	}
 }

@@ -16,13 +16,15 @@ export function CheckForUpdate(arg1:boolean):Promise<app.UpdateCheckResult>;
 
 export function DeleteSessionBookmark(arg1:string):Promise<void>;
 
-export function ExportSessionMarkdown(arg1:string,arg2:boolean,arg3:string):Promise<string>;
+export function ExportSessionMarkdown(arg1:string,arg2:boolean,arg3:boolean,arg4:string):Promise<string>;
 
 export function GetCompactRehydrate():Promise<core.RehydrateStatus>;
 
 export function GetDiagnostics():Promise<string>;
 
 export function GetGoogleAccountQuotas(arg1:string,arg2:string,arg3:boolean):Promise<Record<string, any>>;
+
+export function GetHookExtras():Promise<core.HookExtrasStatus>;
 
 export function GetLocales():Promise<Array<core.LocaleInfo>>;
 
@@ -32,7 +34,7 @@ export function GetSessionDetail(arg1:string):Promise<sessions.SessionDetail>;
 
 export function GetSessionHandoff(arg1:string):Promise<string>;
 
-export function GetSessionMarkdown(arg1:string,arg2:boolean):Promise<string>;
+export function GetSessionMarkdown(arg1:string,arg2:boolean,arg3:boolean):Promise<string>;
 
 export function GetStatus():Promise<core.Status>;
 
@@ -71,6 +73,8 @@ export function SetAccountModels(arg1:string,arg2:boolean,arg3:boolean):Promise<
 export function SetAppDir(arg1:string):Promise<core.Status>;
 
 export function SetCompactRehydrate(arg1:boolean):Promise<core.RehydrateStatus>;
+
+export function SetHookExtras(arg1:core.HookExtrasConfig):Promise<core.HookExtrasStatus>;
 
 export function StartSpeedTest(arg1:string):Promise<netcheck.SpeedTestResult>;
 

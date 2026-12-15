@@ -2,8 +2,15 @@ localStorage.setItem('autoCheckUpdates', 'off');
 window.go = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => {},
-  GetStatus: async () => ({AppDir: 'D:/Antigravity', AppVersion: 'test', CurrentLanguage: 'en', CompactRehydrate: false}),
+  GetStatus: async () => ({
+    AppDir: 'D:/Antigravity',
+    AppVersion: 'test',
+    CurrentLanguage: 'en',
+    CompactRehydrate: false,
+    HookExtras: {notifyOnComplete: false, notifyMinSeconds: 30, notifySound: true, guardDangerousCommands: false, guardSensitiveFiles: false},
+  }),
   SetCompactRehydrate: async (enabled) => ({enabled, runtime: enabled ? 'node' : ''}),
+  SetHookExtras: async (cfg) => ({...cfg, hooksPath: 'D:/hooks.json'}),
   GetLocales: async () => [
     {code: 'en', name: 'English', coverage: 100},
     {code: 'vi', name: 'Tiếng Việt', coverage: 100},
@@ -30,6 +37,7 @@ verify(async () => {
   extractLabels(createAccountsPanel.toString());
   extractLabels(createSessionsPanel.toString());
   extractLabels(createUsagePanel.toString());
+  extractLabels(createNetcheckPanel.toString());
   for (const node of document.querySelectorAll('[data-en],[data-en-title]')) {
     if (node.dataset.en) allUiKeys.add(node.dataset.en);
     if (node.dataset.enTitle) allUiKeys.add(node.dataset.enTitle);
@@ -54,6 +62,15 @@ verify(async () => {
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
   check('compact rehydrate shows enabled state', byId('compactRehydrateDetail').textContent, '已开启');
+  byId('taskNotify').click();
+  await settle(20);
+  check('task notify toggles immediately', byId('taskNotify').checked, true);
+  check('task notify options reveal when enabled', byId('taskNotifyOpts').classList.contains('hidden'), false);
+  byId('guardDangerousCmd').click();
+  await settle(20);
+  byId('guardSensitiveFiles').click();
+  await settle(20);
+  check('safety guardrails show enabled state', byId('guardSensitiveFilesDetail').textContent, '已开启');
   selectLanguage('en');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
@@ -83,6 +100,9 @@ verify(async () => {
         ['effortSlider', 'Thinking effort slider'],
         ['floatingHud', 'Floating status bar'],
         ['compactRehydrate', 'Post-compact memory aid'],
+        ['taskNotify', 'Long-task completion reminder'],
+        ['guardDangerousCmd', 'Confirm destructive shell commands'],
+        ['guardSensitiveFiles', 'Protect sensitive files'],
       ]) {
         const control = byId(id);
         check('localized switch ' + key, control.labels[0].querySelector('[data-en]').textContent, setupMessages[option.value][key]);

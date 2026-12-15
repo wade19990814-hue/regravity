@@ -61,12 +61,15 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 		ProxyUsed: proxyUsed,
 	}
 
-	// Stage 1: Latency & jitter (5 samples on a reused keep-alive connection,
-	// matching real persistent-session RTT instead of repeated cold handshakes)
+	// Stage 1: Latency & jitter (6 samples on a reused keep-alive connection;
+	// sample 0 warms up TCP+TLS so steady-state RTT and jitter are not inflated by cold handshake)
 	emit(SpeedTestProgress{Stage: "latency", Percent: 5})
 	pingClient := newSpeedHTTPClient(proxyURL, 8*time.Second)
+	if tr, ok := pingClient.Transport.(*http.Transport); ok {
+		defer tr.CloseIdleConnections()
+	}
 	var samples []int64
-	for i := 0; i < 5; i++ {
+	for i := 0; i < 6; i++ {
 		if err := ctx.Err(); err != nil {
 			result.Canceled = true
 			result.DurationMs = time.Since(started).Milliseconds()
@@ -85,7 +88,11 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 		emit(SpeedTestProgress{Stage: "latency", Percent: 5 + (i+1)*2})
 	}
 	if len(samples) > 0 {
-		result.LatencyMs, result.JitterMs = calcLatencyStats(samples)
+		warm := samples
+		if len(warm) > 2 {
+			warm = warm[1:]
+		}
+		result.LatencyMs, result.JitterMs = calcLatencyStats(warm)
 	}
 
 	// Stage 2: Download throughput (chunked requests with time budget)

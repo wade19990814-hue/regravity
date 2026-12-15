@@ -300,3 +300,26 @@ func TestSpeedTestAndCancel(t *testing.T) {
 		t.Fatalf("expected Canceled=true, got %+v", canceledRes)
 	}
 }
+
+func TestGeoIPFallbackAndIPv6Validation(t *testing.T) {
+	var info ExitInfo
+	populateGeoIP(&info, []byte(`{"country":"JP","city":"Tokyo","org":"AS13335 Cloudflare, Inc."}`))
+	if info.CountryCode != "JP" || info.ASN != "AS13335" || info.ISP != "Cloudflare, Inc." {
+		t.Fatalf("populateGeoIP ipinfo fallback = %+v", info)
+	}
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"ip":"203.0.113.55"}`))
+	}))
+	defer srv.Close()
+
+	v6 := probeExit(context.Background(), nil, "tcp6", srv.URL, "")
+	if v6.Available || v6.Error != "no IPv6 exit" {
+		t.Fatalf("probeExit tcp6 with IPv4 echo = %+v, want unavailable/no IPv6 exit", v6)
+	}
+
+	med, jit := calcLatencyStats([]int64{42, 40, 44, 200, 41})
+	if med != 42 || jit <= 0 {
+		t.Fatalf("calcLatencyStats = (%d, %d), want median 42", med, jit)
+	}
+}

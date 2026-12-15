@@ -246,6 +246,9 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
         if (!masked && v4.city) parts.push(v4.city);
         const cls = restrictedCodes.includes(cc) ? 'blocked' : 'ok';
         appendMetaPill(label('出口', 'Exit') + ': ' + parts.join(' · '), cls, false);
+        if (!masked && (v4.asn || v4.isp)) {
+          appendMetaPill([v4.asn, v4.isp].filter(Boolean).join(' · '), '', true);
+        }
       } else {
         appendMetaPill(label('IPv4 未连通', 'IPv4 unavailable'), 'blocked', false);
       }
@@ -516,6 +519,11 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     try {
       const updated = await app.RunSingleNetworkProbe(probeID, activeProxyURL());
       if (updated && reportData && Array.isArray(reportData.probes)) {
+        if (updated.id === 'antigravity_api' && updated.status === 'ok' && reportData.restrictedRegion) {
+          updated.status = 'warn';
+          updated.detail = 'API reachable (exit restricted)';
+          updated.hintKey = 'hint_exit_restricted_unlock';
+        }
         const idx = reportData.probes.findIndex(p => p.id === probeID);
         if (idx >= 0) reportData.probes[idx] = updated;
         checkedAtMs = Date.now();
@@ -596,7 +604,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
       'Regravity Network Check (Redacted)',
       'Mode: ' + reportData.mode,
       'Proxy mode: ' + reportData.proxyMode + (reportData.env ? ' (' + reportData.env.effectiveMode + ')' : ''),
-      'IPv4 exit: ' + (reportData.ipv4 && reportData.ipv4.available ? (reportData.ipv4.countryCode || 'OK') + ' [REDACTED]' : 'Unavailable'),
+      'IPv4 exit: ' + (reportData.ipv4 && reportData.ipv4.available ? (reportData.ipv4.countryCode || 'OK') + ' [REDACTED]' + (reportData.ipv4.asn ? ' · ' + reportData.ipv4.asn : '') : 'Unavailable'),
       'IPv6 exit: ' + (reportData.ipv6 && reportData.ipv6.available ? (reportData.ipv6.countryCode || 'OK') + ' [REDACTED]' : 'Unavailable'),
     ];
     if (reportData.dualStackMismatch) lines.push('Warning: IPv4/IPv6 exit region mismatch');

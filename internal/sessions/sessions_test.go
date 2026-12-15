@@ -226,10 +226,17 @@ func TestBookmarksAndMarkdownExport(t *testing.T) {
 		t.Fatalf("expected bookmark attached to message 1: %+v", detail.Messages[1])
 	}
 
-	// Markdown export includes title, clean turns, optional tools, and bookmark note
-	md, err := svc2.RenderMarkdown("aaaaaaaa-1111-2222-3333-444444444444", true)
+	// Markdown export includes title, clean turns, optional tools/thinking, and bookmark note
+	md, err := svc2.RenderMarkdown("aaaaaaaa-1111-2222-3333-444444444444", true, false)
 	if err != nil {
 		t.Fatalf("RenderMarkdown: %v", err)
+	}
+	if strings.Contains(md, "<summary>Thinking</summary>") {
+		t.Fatalf("unexpected thinking block when includeThinking=false:\n%s", md)
+	}
+	mdThink, err := svc2.RenderMarkdown("aaaaaaaa-1111-2222-3333-444444444444", true, true)
+	if err != nil || !strings.Contains(mdThink, "<summary>Thinking</summary>") || !strings.Contains(mdThink, "Check concurrent refresh locking first.") {
+		t.Fatalf("expected thinking block when includeThinking=true: err=%v\n%s", err, mdThink)
 	}
 	for _, want := range []string{
 		"# Auth Refactor Plan",
@@ -269,6 +276,10 @@ func TestBookmarksAndMarkdownExport(t *testing.T) {
 	detailSess, err := svc2.GetDetail("aaaaaaaa-1111-2222-3333-444444444444")
 	if err != nil || !detailSess.SessionBookmarked || detailSess.SessionNote != "Master auth design" {
 		t.Fatalf("expected session bookmark on detail, got %+v err=%v", detailSess, err)
+	}
+	mdWithSessionNote, err := svc2.RenderMarkdown("aaaaaaaa-1111-2222-3333-444444444444", false, false)
+	if err != nil || !strings.Contains(mdWithSessionNote, "**Session note**: Master auth design") {
+		t.Fatalf("expected session note in exported Markdown, got err=%v\n%s", err, mdWithSessionNote)
 	}
 	listSess, err := svc2.List("", "", "recent", false)
 	if err != nil || !listSess.Sessions[0].SessionBookmarked {

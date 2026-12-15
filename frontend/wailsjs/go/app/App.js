@@ -22,8 +22,8 @@ export function DeleteSessionBookmark(arg1) {
   return window['go']['app']['App']['DeleteSessionBookmark'](arg1);
 }
 
-export function ExportSessionMarkdown(arg1, arg2, arg3) {
-  return window['go']['app']['App']['ExportSessionMarkdown'](arg1, arg2, arg3);
+export function ExportSessionMarkdown(arg1, arg2, arg3, arg4) {
+  return window['go']['app']['App']['ExportSessionMarkdown'](arg1, arg2, arg3, arg4);
 }
 
 export function GetCompactRehydrate() {
@@ -36,6 +36,10 @@ export function GetDiagnostics() {
 
 export function GetGoogleAccountQuotas(arg1, arg2, arg3) {
   return window['go']['app']['App']['GetGoogleAccountQuotas'](arg1, arg2, arg3);
+}
+
+export function GetHookExtras() {
+  return window['go']['app']['App']['GetHookExtras']();
 }
 
 export function GetLocales() {
@@ -54,8 +58,8 @@ export function GetSessionHandoff(arg1) {
   return window['go']['app']['App']['GetSessionHandoff'](arg1);
 }
 
-export function GetSessionMarkdown(arg1, arg2) {
-  return window['go']['app']['App']['GetSessionMarkdown'](arg1, arg2);
+export function GetSessionMarkdown(arg1, arg2, arg3) {
+  return window['go']['app']['App']['GetSessionMarkdown'](arg1, arg2, arg3);
 }
 
 export function GetStatus() {
@@ -132,6 +136,10 @@ export function SetAppDir(arg1) {
 
 export function SetCompactRehydrate(arg1) {
   return window['go']['app']['App']['SetCompactRehydrate'](arg1);
+}
+
+export function SetHookExtras(arg1) {
+  return window['go']['app']['App']['SetHookExtras'](arg1);
 }
 
 export function StartSpeedTest(arg1) {

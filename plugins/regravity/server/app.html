@@ -267,9 +267,11 @@
   .netcheck-list-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
   .netcheck-row {
     padding: 9px 6px; border-bottom: 1px solid var(--line-subtle);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; flex-direction: column; gap: 4px;
     min-width: 0; border-radius: 6px; transition: background-color .12s;
   }
+  .netcheck-row-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .netcheck-row-hint { font-size: 11.5px; color: var(--secondary); padding-inline-start: 15px; line-height: 1.42; }
   .netcheck-row:hover { background: color-mix(in srgb, var(--fill) 42%, transparent); }
   .netcheck-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .netcheck-status-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
@@ -1752,7 +1754,8 @@
       netWarnNoV4: 'IPv4 exit lookup failed — verify your proxy or network connection.',
       netWarnDualStack: 'IPv4 and IPv6 exit regions differ — align both stacks or disable IPv6 on your proxy to avoid Gemini/Antigravity region errors.',
       netWarnRestricted: 'Current exit region is restricted for Google / OpenAI services.',
-      netGroupCore: 'Core services', netGroupAi: 'AI services', netGroupStreaming: 'Web & streaming',
+      netGroupCore: 'Core services', netGroupAi: 'AI services', netGroupCustom: 'Custom services', netGroupStreaming: 'Web & streaming',
+      netGoogleConn: 'Google connectivity',
       netRetestTip: 'Retest this service',
       speedTitle: 'Speed test', speedSubtitle: 'Cloudflare edge · download, upload, latency, and jitter',
       speedStart: 'Start speed test', speedStop: 'Stop',
@@ -1859,7 +1862,8 @@
       netWarnNoV4: 'IPv4 出口探测失败，请检查代理或网络连接。',
       netWarnDualStack: 'IPv4 与 IPv6 出口地区不一致，可能导致 Gemini / Antigravity 报地区不支持，建议统一出口或在代理中关闭 IPv6。',
       netWarnRestricted: '当前出口地区位于 Google / OpenAI 受限列表，可能导致服务不可用。',
-      netGroupCore: '核心基础', netGroupAi: 'AI 服务', netGroupStreaming: '流媒体与搜索',
+      netGroupCore: '核心基础', netGroupAi: 'AI 服务', netGroupCustom: '已启用的自定义服务', netGroupStreaming: '流媒体与搜索',
+      netGoogleConn: 'Google 连通性',
       netRetestTip: '单独重测该服务',
       speedTitle: '网速测试', speedSubtitle: 'Cloudflare 测速节点 · 下行 / 上行带宽与延迟抖动',
       speedStart: '开始测速', speedStop: '停止',
@@ -3324,8 +3328,10 @@
     for (const b of items) {
       const card = mk('article', 'card bookmark-card');
       const head = mk('div', 'bookmark-head');
+      const titleNode = mk('div', 'bookmark-title');
+      appendHighlighted(titleNode, maskTitle(b.sessionId, b.sessionTitle || b.sessionId.slice(0, 8)), state.privacy ? '' : state.bmQuery);
       const left = mk('div', '', null,
-        mk('div', 'bookmark-title', maskTitle(b.sessionId, b.sessionTitle || b.sessionId.slice(0, 8))),
+        titleNode,
         mk('div', 'bookmark-sub', [
           b.workspace ? maskWs(b.workspace) : '',
           b.stepIndex < 0 ? tr('session') : (b.role === 'user' ? tr('userRole') : tr('assistantRole')),
@@ -3359,7 +3365,9 @@
       card.append(head);
 
       if (b.note && !state.privacy && state.editingBookmarkId !== b.id) {
-        card.append(mk('div', 'note-banner', null, mk('strong', '', tr('noteLabel')), document.createTextNode(b.note)));
+        const noteBanner = mk('div', 'note-banner', null, mk('strong', '', tr('noteLabel')));
+        appendHighlighted(noteBanner, b.note, state.bmQuery);
+        card.append(noteBanner);
       }
       if (b.excerpt && !state.privacy && b.stepIndex >= 0) {
         const ex = mk('div', 'bookmark-excerpt');
@@ -4031,10 +4039,78 @@
     } catch {}
   }
 
-  function renderProxyPillText(mode, used) {
+  const NET_HINT_MESSAGES = {
+    hint_proxy_unreachable: ['请检查代理客户端是否正在运行以及本地端口是否可达。', 'Check that your proxy is running and the local port is reachable.'],
+    hint_high_latency: ['当前延迟或抖动偏高，流式响应可能出现卡顿。', 'High latency or jitter detected; streaming responses may stutter.'],
+    hint_google_auth: ['无法连接 Google OAuth，账号登录或令牌刷新可能失败。', 'Google OAuth could not be reached. Account sign-in or token refresh may fail.'],
+    hint_antigravity_api: ['当前节点无法正常访问 Antigravity / Gemini API，请尝试切换节点。', 'Antigravity / Gemini API endpoint is unreachable or blocked on this node.'],
+    hint_region_blocked: ['当前出口地区受服务商限制，请切换至受支持的地区节点。', 'This exit region is restricted by the provider. Switch to a supported region.'],
+    hint_gemini_unverified: ['Gemini 页面可打开，但未确认地区支持标记，建议结合出口地区判断。', 'Gemini page loaded, but region flag was not verified.'],
+    hint_openai_blocked: ['当前出口 IP 或地区被 OpenAI / ChatGPT 拦截，建议更换更纯净的节点。', 'OpenAI / ChatGPT blocked this exit IP or region. Try a cleaner node.'],
+    hint_github_api: ['无法访问 GitHub API，检查更新可能会失败。', 'GitHub API is unreachable. Update checks may fail.'],
+    hint_github_ratelimit: ['当前共享节点暂时用完 GitHub 匿名额度（不影响 AI 服务使用）。', 'Shared exit IP hit GitHub anonymous rate limit (does not affect AI services).'],
+    hint_custom_service: ['无法连接该自定义服务，请检查 Base URL 及代理分流规则。', 'Custom service endpoint could not be reached. Verify Base URL and network routing.'],
+    hint_google_captcha: ['Google 搜索触发人机验证，说明当前节点 IP 风险评分偏高。', 'Google Search triggered CAPTCHA on this IP (lower IP cleanliness).'],
+    hint_exit_restricted_unlock: ['主出口在受限地区，即使部分网页经中转解锁，Antigravity 仍可能报地区不支持。', 'Primary exit is in a restricted region; even if web apps are DNS-unlocked, Antigravity may still fail region checks.'],
+  };
+
+  const NET_DETAIL_MESSAGES = {
+    'HTTP 204': ['连通正常', 'Connected'],
+    'Reachable': ['连通正常', 'Connected'],
+    'API reachable': ['接口可达', 'API reachable'],
+    'API reachable (exit restricted)': ['主出口受限', 'Restricted exit'],
+    'API & Web reachable': ['网页与接口均可用', 'Web & API available'],
+    'Supported': ['当前地区支持', 'Region supported'],
+    'Page loaded (region unverified)': ['地区未确认', 'Region unverified'],
+    'Region restricted': ['地区受限', 'Region not supported'],
+    'Region not supported': ['地区不支持', 'Region not supported'],
+    'Region unsupported': ['地区不支持', 'Region not supported'],
+    'Location not supported': ['地区不支持', 'Region not supported'],
+    'Region unavailable': ['地区不可用', 'Region unavailable'],
+    'Available': ['可正常访问', 'Available'],
+    'Full unlock': ['完整解锁', 'Full unlock'],
+    'Originals only': ['仅自制剧', 'Originals only'],
+    'Premium available': ['支持 Premium', 'Premium available'],
+    'Premium unavailable': ['不支持 Premium', 'Premium unavailable'],
+    'Clean (no CAPTCHA)': ['无验证码', 'No CAPTCHA'],
+    'CAPTCHA / risk challenge': ['触发人机验证', 'CAPTCHA triggered'],
+    'Redirected to CN': ['重定向至 CN', 'Redirected to CN'],
+    'DNS lookup failed': ['无法解析', 'DNS failed'],
+    'TLS handshake failed': ['TLS 握手失败', 'TLS handshake failed'],
+    'Timeout': ['连接超时', 'Timed out'],
+    'Connection refused': ['连接被拒绝', 'Connection refused'],
+    'Connection reset': ['连接被重置', 'Connection reset'],
+    'Blocked (HTTP 403)': ['已拦截 (403)', 'Blocked (403)'],
+    'Rate limited (HTTP 403)': ['频率受限 (403)', 'Rate limited (403)'],
+    'IP banned (HTTP 403)': ['IP 封禁 (403)', 'IP banned (403)'],
+  };
+
+  function localizeNetDetail(raw) {
+    if (!raw) return '';
+    if (Object.hasOwn(NET_DETAIL_MESSAGES, raw)) {
+      const pair = NET_DETAIL_MESSAGES[raw];
+      return isZh() ? pair[0] : pair[1];
+    }
+    if (raw.startsWith('Premium available · CDN ')) {
+      return (isZh() ? '支持 Premium' : 'Premium available') + raw.slice('Premium available'.length);
+    }
+    if (raw.startsWith('Premium unavailable · CDN ')) {
+      return (isZh() ? '不支持 Premium' : 'Premium unavailable') + raw.slice('Premium unavailable'.length);
+    }
+    if (raw.startsWith('Reachable (HTTP ')) {
+      return raw.slice('Reachable '.length);
+    }
+    return raw;
+  }
+
+  function renderProxyPillText(mode, used, env) {
+    const tunSuffix = env?.tunActive
+      ? (' + TUN' + (!state.privacy && env.tunAdapters?.length ? ` (${env.tunAdapters.join(', ')})` : ''))
+      : '';
     if (mode === 'custom') return state.privacy ? tr('netProxyCustom') : (used || tr('netProxyCustom'));
-    if (mode === 'env') return tr('netEnvProxy') + (!state.privacy && used ? ` · ${used}` : '');
-    if (mode === 'system') return tr('netSystemProxy') + (!state.privacy && used ? ` · ${used}` : '');
+    if (mode === 'env') return tr('netEnvProxy') + (!state.privacy && used ? ` · ${used}` : '') + tunSuffix;
+    if (mode === 'system') return tr('netSystemProxy') + (!state.privacy && used ? ` · ${used}` : '') + tunSuffix;
+    if (env?.tunActive) return 'TUN' + (!state.privacy && env.tunAdapters?.length ? ` (${env.tunAdapters.join(', ')})` : '');
     return tr('netDirect');
   }
 
@@ -4067,7 +4143,8 @@
     if (r.warnings?.length) lines.push(`- **Warnings**: ${r.warnings.join(', ')}`);
     lines.push('', '## Services');
     for (const p of r.probes) {
-      lines.push(`- [${p.status}] ${p.name}${p.region ? ` (${p.region})` : ''}: ${p.detail || ''}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}`);
+      const pName = p.category === 'custom' ? 'Custom service [REDACTED]' : p.name;
+      lines.push(`- [${p.status}] ${pName}${p.region ? ` (${p.region})` : ''}: ${p.detail || ''}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}`);
     }
     r.redactedReport = lines.join('\n') + '\n';
   }
@@ -4102,9 +4179,9 @@
       copyBtn.classList.add('hidden');
       const idlePills = [];
       if (state.netProxyMode === 'custom' && state.netCustomProxy) {
-        idlePills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText('custom', state.netCustomProxy)}`));
+        idlePills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText('custom', state.netCustomProxy, state.netEnv?.env)}`));
       } else if (state.netEnv) {
-        idlePills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText(state.netEnv.proxyMode, state.netEnv.proxyUsed)}`));
+        idlePills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText(state.netEnv.proxyMode, state.netEnv.proxyUsed, state.netEnv.env)}`));
       }
       metaItems.replaceChildren(...idlePills);
       warnBox.classList.add('hidden');
@@ -4133,7 +4210,7 @@
         document.createTextNode(`IPv6: ${v6Display}`),
       ));
     }
-    pills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText(r.proxyMode, r.proxyUsed)}`));
+    pills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText(r.proxyMode, r.proxyUsed, r.env)}`));
     metaItems.replaceChildren(...pills);
 
     const warnLines = [];
@@ -4143,10 +4220,11 @@
     warnBox.classList.toggle('hidden', !warnLines.length);
     warnBox.replaceChildren(...warnLines.map(w => mk('div', '', w)));
 
-    const redundantOk = new Set(['HTTP 204', 'HTTP 200', 'Reachable', 'Reachable (400)', 'Reachable (401)', 'Reachable (403)', 'API reachable', 'Available', 'Supported']);
+    const redundantOk = new Set(['HTTP 204', 'HTTP 200', 'Reachable', 'Reachable (400)', 'Reachable (401)', 'Reachable (403)', 'API reachable', 'API & Web reachable', 'Available', 'Supported']);
     const groupDefs = [
       ['core', tr('netGroupCore')],
       ['ai', tr('netGroupAi')],
+      ['custom', tr('netGroupCustom')],
       ['streaming', tr('netGroupStreaming')],
     ];
     const frag = document.createDocumentFragment();
@@ -4157,16 +4235,24 @@
       const grid = mk('div', 'netcheck-list-grid');
       for (const p of list) {
         const row = mk('div', 'netcheck-row');
+        const main = mk('div', 'netcheck-row-main');
+        const dispName = (p.category === 'custom' && state.privacy)
+          ? tr('detailsHidden')
+          : (p.id === 'google_204' ? tr('netGoogleConn') : p.name);
         const left = mk('div', 'netcheck-row-left', null,
           mk('span', 'netcheck-status-dot ' + p.status),
-          mk('span', 'netcheck-row-name', p.name),
+          mk('span', 'netcheck-row-name', dispName),
         );
         if (p.region) left.append(mk('span', 'netcheck-region-tag', p.region));
 
         const right = mk('div', 'netcheck-row-right');
         const showDetail = p.detail && !(p.status === 'ok' && redundantOk.has(p.detail));
-        if (showDetail) right.append(mk('span', 'netcheck-row-detail ' + (p.status !== 'ok' ? p.status : ''), p.detail));
-        if (p.latencyMs > 0) right.append(mk('span', 'netcheck-row-latency', `${p.latencyMs} ms`));
+        if (showDetail) right.append(mk('span', 'netcheck-row-detail ' + (p.status !== 'ok' ? p.status : ''), localizeNetDetail(p.detail)));
+        if (p.latencyMs > 0) {
+          const latEl = mk('span', 'netcheck-row-latency', `${p.latencyMs} ms`);
+          if (p.jitterMs > 0) latEl.title = `${tr('speedJitter')}: ${p.jitterMs} ms`;
+          right.append(latEl);
+        }
         const retest = mk('button', 'netcheck-row-retest', '↻');
         retest.type = 'button';
         retest.title = tr('netRetestTip');
@@ -4178,6 +4264,11 @@
               customProxy: state.netProxyMode === 'custom' ? state.netCustomProxy : '',
             });
             if (res?.probe && state.netReport?.probes) {
+              if (res.probe.id === 'antigravity_api' && res.probe.status === 'ok' && state.netReport.restrictedRegion) {
+                res.probe.status = 'warn';
+                res.probe.detail = 'API reachable (exit restricted)';
+                res.probe.hintKey = 'hint_exit_restricted_unlock';
+              }
               const idx = state.netReport.probes.findIndex(x => x.id === p.id);
               if (idx >= 0) state.netReport.probes[idx] = res.probe;
               recomputeNetReport(state.netReport);
@@ -4191,7 +4282,12 @@
           }
         });
         right.append(retest);
-        row.append(left, right);
+        main.append(left, right);
+        row.append(main);
+        if (p.hintKey && NET_HINT_MESSAGES[p.hintKey]) {
+          const pair = NET_HINT_MESSAGES[p.hintKey];
+          row.append(mk('div', 'netcheck-row-hint', isZh() ? pair[0] : pair[1]));
+        }
         grid.append(row);
       }
       sec.append(grid);

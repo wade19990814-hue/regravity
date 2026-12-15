@@ -44,6 +44,7 @@ type SessionListResult struct {
 	TotalSizeBytes        int64            `json:"totalSizeBytes"`
 	BookmarkCount         int              `json:"bookmarkCount"`
 	Workspaces            []string         `json:"workspaces"`
+	WorkspaceCounts       map[string]int   `json:"workspaceCounts,omitempty"`
 	Sessions              []SessionSummary `json:"sessions"`
 }
 
@@ -455,10 +456,12 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 	q := strings.ToLower(strings.TrimSpace(query))
 	wsFilter := strings.TrimSpace(workspace)
 	wsSet := make(map[string]struct{})
+	wsCounts := make(map[string]int)
 
 	result := &SessionListResult{
-		BookmarkCount: len(bookmarks),
-		Sessions:      make([]SessionSummary, 0, len(ids)),
+		BookmarkCount:   len(bookmarks),
+		WorkspaceCounts: wsCounts,
+		Sessions:        make([]SessionSummary, 0, len(ids)),
 	}
 
 	for i, id := range ids {
@@ -471,6 +474,9 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 		ws := meta.Workspace
 		if ws != "" {
 			wsSet[ws] = struct{}{}
+			if !meta.IsSubagent {
+				wsCounts[ws]++
+			}
 		}
 
 		result.TotalCount++
@@ -635,16 +641,16 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 }
 
 // RenderMarkdown formats a session into clean, portable Markdown.
-func (s *Service) RenderMarkdown(sessionID string, includeTools bool) (string, error) {
+func (s *Service) RenderMarkdown(sessionID string, includeTools, includeThinking bool) (string, error) {
 	detail, err := s.GetDetail(sessionID)
 	if err != nil {
 		return "", err
 	}
-	return RenderMarkdownDetail(detail, includeTools)
+	return RenderMarkdownDetail(detail, includeTools, includeThinking)
 }
 
 // RenderMarkdownDetail formats an already-loaded SessionDetail into clean, portable Markdown.
-func RenderMarkdownDetail(detail *SessionDetail, includeTools bool) (string, error) {
+func RenderMarkdownDetail(detail *SessionDetail, includeTools, includeThinking bool) (string, error) {
 	if len(detail.Messages) == 0 {
 		return "", errors.New("该会话暂无可导出的对话记录。")
 	}
@@ -665,10 +671,18 @@ func RenderMarkdownDetail(detail *SessionDetail, includeTools bool) (string, err
 	}
 	b.WriteString("- **Session ID**: `")
 	b.WriteString(detail.ID)
-	b.WriteString("`\n\n---\n\n")
+	b.WriteString("`\n")
+	if detail.SessionBookmarked && strings.TrimSpace(detail.SessionNote) != "" {
+		b.WriteString("- **Session note**: ")
+		b.WriteString(strings.TrimSpace(detail.SessionNote))
+		b.WriteString("\n")
+	}
+	b.WriteString("\n---\n\n")
 
 	for _, msg := range detail.Messages {
-		if msg.Content == "" && (!includeTools || len(msg.ToolNames) == 0) {
+		hasThinking := includeThinking && msg.Thinking != ""
+		hasTools := includeTools && len(msg.ToolNames) > 0
+		if msg.Content == "" && !hasThinking && !hasTools {
 			continue
 		}
 		if msg.Role == "user" {
@@ -686,11 +700,16 @@ func RenderMarkdownDetail(detail *SessionDetail, includeTools bool) (string, err
 			b.WriteString(time.UnixMilli(msg.TimestampMs).Local().Format("2006-01-02 15:04:05"))
 		}
 		b.WriteString("\n\n")
+		if hasThinking {
+			b.WriteString("<details>\n<summary>Thinking</summary>\n\n")
+			b.WriteString(msg.Thinking)
+			b.WriteString("\n\n</details>\n\n")
+		}
 		if msg.Content != "" {
 			b.WriteString(msg.Content)
 			b.WriteString("\n\n")
 		}
-		if includeTools && len(msg.ToolNames) > 0 {
+		if hasTools {
 			b.WriteString("> Tools used: `")
 			b.WriteString(strings.Join(msg.ToolNames, "`, `"))
 			b.WriteString("`\n\n")

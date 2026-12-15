@@ -827,6 +827,20 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if !bytes.Equal(pluginScript, rehydrateNodeScript) {
 		t.Fatal("plugins/regravity/scripts/rehydrate.cjs drifted from internal/core/rehydrate_hook.cjs")
 	}
+	pluginGuardScript, err := os.ReadFile(filepath.Join(pluginDir, "scripts", "safety_guard.cjs"))
+	if err != nil {
+		t.Fatalf("read plugin safety_guard.cjs: %v", err)
+	}
+	if !bytes.Equal(pluginGuardScript, safetyGuardNodeScript) {
+		t.Fatal("plugins/regravity/scripts/safety_guard.cjs drifted from internal/core/safety_guard_hook.cjs")
+	}
+	pluginNotifyScript, err := os.ReadFile(filepath.Join(pluginDir, "scripts", "task_notify.cjs"))
+	if err != nil {
+		t.Fatalf("read plugin task_notify.cjs: %v", err)
+	}
+	if !bytes.Equal(pluginNotifyScript, taskNotifyNodeScript) {
+		t.Fatal("plugins/regravity/scripts/task_notify.cjs drifted from internal/core/task_notify_hook.cjs")
+	}
 
 	// 3. Validate mcp_config.json uses portable ${PLUGIN_ROOT} and ${PLUGIN_DATA}.
 	mcpRaw, err := os.ReadFile(filepath.Join(pluginDir, "mcp_config.json"))
@@ -1136,6 +1150,12 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	}, "REGRAVITY_NOTIFY_DRY_RUN=1"); len(res) != 0 || !strings.Contains(notifyStderr, "[dry-run] Antigravity finished your task") {
 		t.Fatalf("expected task_notify to locate USER_INPUT beyond 64 KB and fire dry-run notification, res=%v stderr=%q", res, notifyStderr)
 	}
+	// Repeating Stop on the same turn (e.g. both plugin + global desktop hook active) must deduplicate via regravity_notify_state.json.
+	if resDup, dupStderr := runPluginScriptWithStderr("./scripts/task_notify.cjs", map[string]any{
+		"terminationReason": "NO_TOOL_CALL", "fullyIdle": true, "transcriptPath": longTr,
+	}, "REGRAVITY_NOTIFY_DRY_RUN=1"); len(resDup) != 0 || strings.Contains(dupStderr, "[dry-run]") {
+		t.Fatalf("expected second task_notify run on same turn to deduplicate, res=%v stderr=%q", resDup, dupStderr)
+	}
 
 	// Rehydrate hook respects memoryAidEnabled=false -> {}, then true -> injectSteps;
 	// safety_guard with both switches disabled must still emit {"decision":"allow"}.
@@ -1157,5 +1177,60 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	}
 	if enabledRes := runPluginScript("./scripts/rehydrate.cjs", map[string]any{"transcriptPath": toggleTr}); len(enabledRes["injectSteps"].([]any)) != 1 {
 		t.Fatalf("expected injection once memoryAidEnabled=true again, got %v", enabledRes)
+	}
+}
+
+func TestDesktopHookExtrasLifecycle(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not installed")
+	}
+	svc := newTestService(t)
+	hooksConfigDir := t.TempDir()
+	svc.HooksDir = hooksConfigDir
+
+	// Coexists cleanly with regravity-compact-rehydrate in hooks.json.
+	if _, err := svc.SetRehydrateEnabled(true); err != nil {
+		t.Fatalf("SetRehydrateEnabled(true): %v", err)
+	}
+	st, err := svc.SetHookExtras(HookExtrasConfig{
+		NotifyOnComplete:       true,
+		NotifyMinSeconds:       15,
+		NotifySound:            false,
+		GuardDangerousCommands: true,
+		GuardSensitiveFiles:    true,
+	})
+	if err != nil {
+		t.Fatalf("SetHookExtras: %v", err)
+	}
+	if !st.NotifyOnComplete || st.NotifyMinSeconds != 15 || st.NotifySound || !st.GuardDangerousCommands || !st.GuardSensitiveFiles {
+		t.Fatalf("unexpected HookExtrasStatus: %+v", st)
+	}
+
+	// Verify script reads sibling regravity_hooks_settings.json when PLUGIN_DATA is unset.
+	guardScriptPath := filepath.Join(hooksConfigDir, "hooks", safetyGuardScriptName)
+	blocked := runHookCommand(t, "node", guardScriptPath, map[string]any{
+		"toolCall": map[string]any{"name": "run_command", "args": map[string]any{"CommandLine": "git reset --hard HEAD~1"}},
+	})
+	if blocked["decision"] != "force_ask" {
+		t.Fatalf("expected force_ask from global desktop safety guard, got %v", blocked)
+	}
+
+	// Disabling guard rails removes regravity-safety-guard from hooks.json while preserving rehydrate and notify.
+	st2, err := svc.SetHookExtras(HookExtrasConfig{
+		NotifyOnComplete:       true,
+		NotifyMinSeconds:       15,
+		NotifySound:            false,
+		GuardDangerousCommands: false,
+		GuardSensitiveFiles:    false,
+	})
+	if err != nil {
+		t.Fatalf("SetHookExtras disable guards: %v", err)
+	}
+	if st2.GuardDangerousCommands || st2.GuardSensitiveFiles || !st2.NotifyOnComplete {
+		t.Fatalf("unexpected status after disabling guards: %+v", st2)
+	}
+	rehydrateSt, err := svc.GetRehydrateStatus()
+	if err != nil || !rehydrateSt.Enabled {
+		t.Fatalf("expected rehydrate hook untouched, got %+v err=%v", rehydrateSt, err)
 	}
 }
