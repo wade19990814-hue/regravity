@@ -327,6 +327,125 @@ function getWorkspaceGitSnapshot(payload) {
     return out;
 }
 
+function resolveConversationId(payload, transcriptPath) {
+    const direct = String(payload.conversationId || payload.cascadeId || '').trim();
+    if (direct && /^[A-Za-z0-9_-]{8,128}$/.test(direct)) return direct;
+    if (typeof transcriptPath === 'string' && transcriptPath) {
+        const m = /[\\/]brain[\\/]([A-Za-z0-9_-]{8,128})[\\/]\.system_generated[\\/]logs[\\/]transcript\.jsonl$/i.exec(transcriptPath);
+        if (m) return m[1];
+    }
+    return '';
+}
+
+function bookmarkFileCandidates() {
+    const candidates = [];
+    if (process.env.REGRAVITY_BOOKMARKS_PATH) {
+        candidates.push(process.env.REGRAVITY_BOOKMARKS_PATH);
+    }
+    if (process.env.LOCALAPPDATA) {
+        candidates.push(path.join(process.env.LOCALAPPDATA, 'Regravity', 'session-bookmarks.json'));
+    } else if (process.platform === 'darwin') {
+        candidates.push(path.join(os.homedir(), 'Library', 'Caches', 'Regravity', 'session-bookmarks.json'));
+    } else {
+        const xdg = process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
+        candidates.push(path.join(xdg, 'Regravity', 'session-bookmarks.json'));
+    }
+    if (process.env.PLUGIN_DATA) {
+        candidates.push(path.join(process.env.PLUGIN_DATA, 'bookmarks.json'));
+    }
+    return candidates;
+}
+
+function bookmarkFilesSignature(candidates) {
+    const parts = [];
+    for (const filePath of candidates) {
+        const st = statRegularNonSymlinkFile(filePath);
+        parts.push(st ? `${filePath}|${Math.floor(st.mtimeMs)}|${st.size}` : `${filePath}|-`);
+    }
+    return parts.join(';');
+}
+
+function loadPinnedMemoryLines(conversationId, candidatesArg) {
+    if (!conversationId) return [];
+    const targetId = conversationId.toLowerCase();
+    const candidates = candidatesArg || bookmarkFileCandidates();
+
+    const seenIds = new Set();
+    const matched = [];
+    for (const filePath of candidates) {
+        if (!filePath || !isRegularNonSymlinkFile(filePath)) continue;
+        try {
+            const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            const list = Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
+            for (const item of list) {
+                if (!item || typeof item !== 'object') continue;
+                if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
+                if (item.pinnedToMemory !== true && item.role !== 'note') continue;
+                const dedupeKey = String(item.id || `${item.stepIndex}|${item.anchorHash || ''}|${item.excerpt || ''}|${item.note || ''}`);
+                if (seenIds.has(dedupeKey)) continue;
+                seenIds.add(dedupeKey);
+                matched.push(item);
+            }
+        } catch {
+            // Ignore malformed or unreadable bookmark stores.
+        }
+    }
+    if (!matched.length) return [];
+    matched.sort((a, b) => (Number(a.createdAtMs) || 0) - (Number(b.createdAtMs) || 0));
+
+    const lines = [];
+    let budget = 3600;
+    for (const item of matched) {
+        const note = truncateText(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
+        const excerpt = truncateText(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
+        let line = '';
+        if (note && excerpt) line = `- **${note}**: ${excerpt}`;
+        else if (note) line = `- ${note}`;
+        else if (excerpt) line = `- ${excerpt}`;
+        if (!line) continue;
+        const cost = Buffer.byteLength(line, 'utf8') + 1;
+        if (lines.length > 0 && cost > budget) break;
+        budget -= cost;
+        lines.push(line);
+    }
+    return lines;
+}
+
+function hashPinnedLines(lines) {
+    if (!Array.isArray(lines) || !lines.length) return '';
+    return crypto.createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 12);
+}
+
+function inspectPinnedDelta(conversationId, prevState) {
+    const candidates = bookmarkFileCandidates();
+    const fileSig = bookmarkFilesSignature(candidates);
+    const prevHash = typeof prevState?.lastPinsHash === 'string' ? prevState.lastPinsHash : '';
+    if (prevState && typeof prevState.lastPinsFileSig === 'string' && prevState.lastPinsFileSig === fileSig) {
+        return { changed: false, cleared: false, fileSig, hash: prevHash, lines: [] };
+    }
+    const lines = loadPinnedMemoryLines(conversationId, candidates);
+    const hash = hashPinnedLines(lines);
+    return {
+        changed: hash !== prevHash,
+        cleared: hash === '' && prevHash !== '',
+        fileSig,
+        hash,
+        lines,
+    };
+}
+
+function buildPinnedDeltaMarkdown(lines, cleared) {
+    if (cleared) {
+        return '[Regravity Pinned Constraints Updated]\nAll previously pinned constraints for this conversation have been removed by the user.';
+    }
+    return [
+        '[Regravity Pinned Constraints Updated]',
+        'Active pinned constraints and bookmarks for this conversation were updated. Keep them in mind for this and subsequent turns:',
+        '',
+        ...lines,
+    ].join('\n');
+}
+
 function buildRecoveryMarkdown(data) {
     const headerLines = [
         '[Regravity Context Recovery]',
@@ -339,6 +458,9 @@ function buildRecoveryMarkdown(data) {
     }
 
     const blocks = [];
+    if (Array.isArray(data.pinnedMemoryLines) && data.pinnedMemoryLines.length) {
+        blocks.push({ priority: 0, title: '### Pinned Constraints & Decisions (User-Pinned)', items: [...data.pinnedMemoryLines] });
+    }
     if (data.gitLines.length) {
         blocks.push({ priority: 1, title: '### Workspace Git Snapshot', items: [...data.gitLines] });
     }
@@ -445,22 +567,48 @@ function main() {
         }
     }
 
+    const conversationId = resolveConversationId(payload, transcriptPath);
+    const finishNoCompact = (baseState, forceWrite) => {
+        const delta = inspectPinnedDelta(conversationId, prevState);
+        const needWrite = forceWrite
+            || delta.changed
+            || !prevState
+            || prevState.lastPinsFileSig !== delta.fileSig
+            || prevState.lastPinsHash !== delta.hash;
+        if (needWrite) {
+            writeStateFile(statePath, {
+                ...baseState,
+                lastPinsHash: delta.hash,
+                lastPinsFileSig: delta.fileSig,
+                updatedAt: new Date().toISOString(),
+            });
+        }
+        if (delta.changed) {
+            emit({
+                injectSteps: [
+                    {
+                        systemMessage: {
+                            systemMessage: buildPinnedDeltaMarkdown(delta.lines, delta.cleared),
+                        },
+                    },
+                ],
+            });
+            return;
+        }
+        emit({});
+    };
+
     // Fast path: skip reading multi-MB transcripts when unchanged or when appended
     // bytes contain no compaction event.
     if (prevState && Number.isInteger(prevState.lastSize) && prevState.lastSize > 0 && currentSize >= prevState.lastSize) {
         if (currentSize === prevState.lastSize) {
-            emit({});
+            finishNoCompact(prevState, false);
             return;
         }
         try {
             const tail = readTailUtf8(transcriptPath, prevState.lastSize, currentSize);
             if (!tail.includes('"CHECKPOINT"') && !tail.includes('"CONTEXT_COMPACTION"')) {
-                writeStateFile(statePath, {
-                    ...prevState,
-                    lastSize: currentSize,
-                    updatedAt: new Date().toISOString(),
-                });
-                emit({});
+                finishNoCompact({ ...prevState, lastSize: currentSize }, true);
                 return;
             }
         } catch {
@@ -500,11 +648,7 @@ function main() {
 
     const nowIso = new Date().toISOString();
     if (!lastCompactObj || lastCompactIdx < 0) {
-        writeStateFile(statePath, {
-            lastSize: currentSize,
-            updatedAt: nowIso,
-        });
-        emit({});
+        finishNoCompact({ lastSize: currentSize }, true);
         return;
     }
 
@@ -517,23 +661,12 @@ function main() {
         .slice(0, 12);
 
     if (prevState && prevState.lastFingerprint === fingerprint) {
-        writeStateFile(statePath, {
-            ...prevState,
-            lastSize: currentSize,
-            updatedAt: nowIso,
-        });
-        emit({});
+        finishNoCompact({ ...prevState, lastSize: currentSize }, true);
         return;
     }
 
     if (!prevState && (lines.length - 1 - lastCompactIdx) > COLD_START_STEP_GAP) {
-        writeStateFile(statePath, {
-            lastFingerprint: fingerprint,
-            lastSize: currentSize,
-            skippedColdStart: true,
-            updatedAt: nowIso,
-        });
-        emit({});
+        finishNoCompact({ lastFingerprint: fingerprint, lastSize: currentSize, skippedColdStart: true }, true);
         return;
     }
 
@@ -692,9 +825,16 @@ function main() {
         }
     }
 
+    const bmCandidates = bookmarkFileCandidates();
+    const bmFileSig = bookmarkFilesSignature(bmCandidates);
+    const pinnedMemoryLines = loadPinnedMemoryLines(conversationId, bmCandidates);
+    const pinnedHash = hashPinnedLines(pinnedMemoryLines);
+
     writeStateFile(statePath, {
         lastFingerprint: fingerprint,
         lastSize: currentSize,
+        lastPinsHash: pinnedHash,
+        lastPinsFileSig: bmFileSig,
         updatedAt: nowIso,
     });
 
@@ -713,6 +853,7 @@ function main() {
     const actions = actionsRev.reverse();
 
     const hasSignal = hasHistoricalMedia
+        || pinnedMemoryLines.length > 0
         || prompts.length > 0
         || activeSteps.length > 0
         || toolErrors.length > 0
@@ -728,6 +869,7 @@ function main() {
     const gitLines = getWorkspaceGitSnapshot(payload);
     const markdown = buildRecoveryMarkdown({
         hasHistoricalMedia,
+        pinnedMemoryLines,
         gitLines,
         activeSteps,
         toolErrors,

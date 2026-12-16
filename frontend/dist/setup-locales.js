@@ -725,7 +725,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Wird zusammen mit deinen ausstehenden Sprach- und Funktionsänderungen in einem einzigen Neustart angewendet.",
     "Previously enabled: $1.": "Zuvor aktiviert: $1.",
     "Not supported on this build": "In dieser Version nicht unterstützt",
-    " · Accounts & external models: ": " · Konten & externe Modelle: "
+    " · Accounts & external models: ": " · Konten & externe Modelle: ",
+    "In-chat message pins": "Chat-Nachrichten-Pins",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Hefte Nachrichten oder markierte Ausschnitte im Chat an, um zurückzuspringen, sie mit den Sitzungs-Lesezeichen zu synchronisieren, Regeln über Komprimierungen hinweg zu sichern oder an einen neuen Chat zu übergeben.",
+    " · In-chat message pins: ": " · Chat-Nachrichten-Pins: ",
+    "Keep after /compact only": "Nur nach /compact behaltene",
+    "Keep after /compact": "Nach /compact behalten",
+    "Kept after /compact": "Nach /compact gesichert",
+    "Pinned items ($1)": "Angeheftete Einträge ($1)",
+    "Sticky rule": "Feste Regel",
+    "Excerpt": "Ausschnitt",
+    "Jump": "Springen"
   },
   "es": {
     "Add and restart": "Añadir y reiniciar",
@@ -1452,7 +1462,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Se aplicará junto con tus cambios pendientes de idioma y funciones en un solo reinicio.",
     "Previously enabled: $1.": "Activado anteriormente: $1.",
     "Not supported on this build": "No compatible con esta versión",
-    " · Accounts & external models: ": " · Cuentas y modelos externos: "
+    " · Accounts & external models: ": " · Cuentas y modelos externos: ",
+    "In-chat message pins": "Fijado de mensajes en el chat",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Fija mensajes o fragmentos seleccionados en el chat para volver al instante, sincronizar con marcadores de Sesiones, conservar reglas tras /compact o continuar en un chat nuevo.",
+    " · In-chat message pins: ": " · Fijado de mensajes en el chat: ",
+    "Keep after /compact only": "Solo conservados tras /compact",
+    "Keep after /compact": "Conservar tras /compact",
+    "Kept after /compact": "Conservado tras /compact",
+    "Pinned items ($1)": "Elementos fijados ($1)",
+    "Sticky rule": "Regla fija",
+    "Excerpt": "Fragmento",
+    "Jump": "Ir"
   },
   "fr": {
     "Add and restart": "Ajouter et redémarrer",
@@ -2179,7 +2199,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "S’appliquera avec vos modifications de langue et de fonctionnalités en un seul redémarrage.",
     "Previously enabled: $1.": "Précédemment activé : $1.",
     "Not supported on this build": "Non pris en charge sur cette version",
-    " · Accounts & external models: ": " · Comptes et modèles externes : "
+    " · Accounts & external models: ": " · Comptes et modèles externes : ",
+    "In-chat message pins": "Épinglage de messages dans le chat",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Épinglez des messages ou extraits sélectionnés dans le chat pour y revenir, les synchroniser avec les favoris de Sessions, conserver des règles après /compact ou basculer vers un chat neuf.",
+    " · In-chat message pins: ": " · Épinglage de messages dans le chat : ",
+    "Keep after /compact only": "Seulement conservés après /compact",
+    "Keep after /compact": "Garder après /compact",
+    "Kept after /compact": "Gardé après /compact",
+    "Pinned items ($1)": "Éléments épinglés ($1)",
+    "Sticky rule": "Règle fixe",
+    "Excerpt": "Extrait",
+    "Jump": "Aller"
   },
   "ja": {
     "Add and restart": "追加して再起動",
@@ -2906,7 +2936,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "保留中の言語と機能の変更とまとめて 1 回の再起動で適用されます。",
     "Previously enabled: $1.": "前回の有効項目：$1。",
     "Not supported on this build": "このビルドでは未対応",
-    " · Accounts & external models: ": " · アカウントと外部モデル："
+    " · Accounts & external models: ": " · アカウントと外部モデル：",
+    "In-chat message pins": "チャットメッセージピン留め",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "チャット内のメッセージや選択抜粋をピン留めして即座にジャンプし、セッションのブックマークと同期、圧縮後もルールを保持、新しいチャットへ引き継ぎできます。",
+    " · In-chat message pins: ": " · チャットメッセージピン留め: ",
+    "Keep after /compact only": "/compact 後も保持のみ",
+    "Keep after /compact": "/compact 後も保持",
+    "Kept after /compact": "/compact 後も保持中",
+    "Pinned items ($1)": "ピン留め項目 ($1)",
+    "Sticky rule": "常駐ルール",
+    "Excerpt": "抜粋",
+    "Jump": "移動"
   },
   "ko": {
     "Add and restart": "추가하고 다시 시작",
@@ -3633,7 +3673,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "대기 중인 언어 및 기능 변경 사항과 함께 한 번의 재시작으로 적용됩니다.",
     "Previously enabled: $1.": "이전 활성 항목: $1.",
     "Not supported on this build": "이 버전에서는 미지원",
-    " · Accounts & external models: ": " · 계정 및 외부 모델: "
+    " · Accounts & external models: ": " · 계정 및 외부 모델: ",
+    "In-chat message pins": "대화 메시지 핀 고정",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "대화 중 메시지나 선택한 발췌를 핀으로 고정해 빠르게 이동하고, 세션 북마크와 동기화하며, 압축 후에도 규칙을 유지하거나 새 대화로 인계할 수 있습니다.",
+    " · In-chat message pins: ": " · 대화 메시지 핀 고정: ",
+    "Keep after /compact only": "/compact 후 유지 항목만",
+    "Keep after /compact": "/compact 후 유지",
+    "Kept after /compact": "/compact 후 유지됨",
+    "Pinned items ($1)": "고정된 항목 ($1)",
+    "Sticky rule": "고정 규칙",
+    "Excerpt": "발췌",
+    "Jump": "이동"
   },
   "pt-BR": {
     "Add and restart": "Adicionar e reiniciar",
@@ -4360,7 +4410,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Será aplicado junto com suas alterações pendentes de idioma e recursos em uma única reinicialização.",
     "Previously enabled: $1.": "Ativado anteriormente: $1.",
     "Not supported on this build": "Não suportado nesta versão",
-    " · Accounts & external models: ": " · Contas e modelos externos: "
+    " · Accounts & external models: ": " · Contas e modelos externos: ",
+    "In-chat message pins": "Fixação de mensagens no chat",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Fixe mensagens ou trechos selecionados no chat para voltar rapidamente, sincronizar com os favoritos de Sessões, manter regras após /compact ou continuar em um novo chat.",
+    " · In-chat message pins: ": " · Fixação de mensagens no chat: ",
+    "Keep after /compact only": "Somente mantidos após /compact",
+    "Keep after /compact": "Manter após /compact",
+    "Kept after /compact": "Mantido após /compact",
+    "Pinned items ($1)": "Itens fixados ($1)",
+    "Sticky rule": "Regra fixa",
+    "Excerpt": "Trecho",
+    "Jump": "Ir"
   },
   "ru": {
     "Add and restart": "Добавить и перезапустить",
@@ -5087,7 +5147,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Применится вместе с ожидающими изменениями языка и функций за один перезапуск.",
     "Previously enabled: $1.": "Ранее было включено: $1.",
     "Not supported on this build": "Не поддерживается в этой сборке",
-    " · Accounts & external models: ": " · Аккаунты и внешние модели: "
+    " · Accounts & external models: ": " · Аккаунты и внешние модели: ",
+    "In-chat message pins": "Закрепление сообщений в чате",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Закрепляйте сообщения или выделенные фрагменты в чате для быстрого перехода, синхронизации с закладками сессий, сохранения правил после /compact и переноса в новый чат.",
+    " · In-chat message pins: ": " · Закрепление сообщений в чате: ",
+    "Keep after /compact only": "Только сохраняемые после /compact",
+    "Keep after /compact": "Сохранять после /compact",
+    "Kept after /compact": "Сохраняется после /compact",
+    "Pinned items ($1)": "Закреплённые элементы ($1)",
+    "Sticky rule": "Постоянное правило",
+    "Excerpt": "Фрагмент",
+    "Jump": "Перейти"
   },
   "tr": {
     "Add and restart": "Ekle ve yeniden başlat",
@@ -5814,7 +5884,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Bekleyen dil ve özellik değişikliklerinizle birlikte tek bir yeniden başlatmada uygulanır.",
     "Previously enabled: $1.": "Önceden etkin: $1.",
     "Not supported on this build": "Bu sürümde desteklenmiyor",
-    " · Accounts & external models: ": " · Hesaplar ve harici modeller: "
+    " · Accounts & external models: ": " · Hesaplar ve harici modeller: ",
+    "In-chat message pins": "Sohbet içi mesaj sabitleme",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Sohbetteki mesajları veya seçili alıntıları sabitleyerek hızla geri dönün, Oturum yer imleriyle eşitleyin, sıkıştırma sonrası kuralları koruyun veya temiz bir sohbete aktarın.",
+    " · In-chat message pins: ": " · Sohbet içi mesaj sabitleme: ",
+    "Keep after /compact only": "Yalnızca /compact sonrası korunanlar",
+    "Keep after /compact": "/compact sonrası koru",
+    "Kept after /compact": "/compact sonrası korunuyor",
+    "Pinned items ($1)": "Sabitlenen öğeler ($1)",
+    "Sticky rule": "Sabit kural",
+    "Excerpt": "Alıntı",
+    "Jump": "Git"
   },
   "vi": {
     "Add and restart": "Thêm và khởi động lại",
@@ -6541,7 +6621,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Sẽ áp dụng cùng các thay đổi ngôn ngữ và tính năng đang chờ chỉ trong một lần khởi động lại.",
     "Previously enabled: $1.": "Đã bật trước đó: $1.",
     "Not supported on this build": "Chưa hỗ trợ bản dựng này",
-    " · Accounts & external models: ": " · Tài khoản & mô hình ngoài: "
+    " · Accounts & external models: ": " · Tài khoản & mô hình ngoài: ",
+    "In-chat message pins": "Ghim tin nhắn trong khung chat",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Ghim tin nhắn hoặc đoạn trích được bôi đen ngay trong chat để nhảy lại nhanh, đồng bộ với dấu trang Phiên, giữ quy tắc sau /compact hoặc chuyển sang cuộc trò chuyện mới.",
+    " · In-chat message pins: ": " · Ghim tin nhắn trong khung chat: ",
+    "Keep after /compact only": "Chỉ mục giữ lại sau /compact",
+    "Keep after /compact": "Giữ sau /compact",
+    "Kept after /compact": "Đã giữ sau /compact",
+    "Pinned items ($1)": "Mục đã ghim ($1)",
+    "Sticky rule": "Quy tắc cố định",
+    "Excerpt": "Đoạn trích",
+    "Jump": "Đi tới"
   },
   "zh-Hant": {
     "Add and restart": "新增並重新啟動",
@@ -7268,7 +7358,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "將與待套用的語言和功能增強一併生效，僅重啟一次 Antigravity。",
     "Previously enabled: $1.": "上次已開啟：$1。",
     "Not supported on this build": "暫未適配此版本",
-    " · Accounts & external models: ": " · 帳號與外部模型："
+    " · Accounts & external models: ": " · 帳號與外部模型：",
+    "In-chat message pins": "對話訊息圖釘",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "在對話中釘選訊息或反白片段以快速跳回，與會話管理收藏同步，鎖定壓縮必留規則，或一鍵帶入新對話。",
+    " · In-chat message pins: ": " · 對話訊息圖釘：",
+    "Keep after /compact only": "僅看壓縮必留",
+    "Keep after /compact": "壓縮必留",
+    "Kept after /compact": "已設壓縮必留",
+    "Pinned items ($1)": "本會話置頂項（$1）",
+    "Sticky rule": "常駐約束",
+    "Excerpt": "片段",
+    "Jump": "定位"
   },
   "it": {
     "Add and restart": "Aggiungi e riavvia",
@@ -7995,7 +8095,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Verrà applicato insieme alle modifiche di lingua e funzionalità in sospeso con un solo riavvio.",
     "Previously enabled: $1.": "Attivato in precedenza: $1.",
     "Not supported on this build": "Non supportato in questa build",
-    " · Accounts & external models: ": " · Account e modelli esterni: "
+    " · Accounts & external models: ": " · Account e modelli esterni: ",
+    "In-chat message pins": "Messaggi fissati nella chat",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Fissa messaggi o estratti selezionati nella chat per tornare subito indietro, sincronizzarli con i segnalibri di Sessioni, mantenere le regole dopo /compact o passare a una nuova chat.",
+    " · In-chat message pins: ": " · Messaggi fissati nella chat: ",
+    "Keep after /compact only": "Solo conservati dopo /compact",
+    "Keep after /compact": "Mantieni dopo /compact",
+    "Kept after /compact": "Mantenuto dopo /compact",
+    "Pinned items ($1)": "Elementi fissati ($1)",
+    "Sticky rule": "Regola fissa",
+    "Excerpt": "Estratto",
+    "Jump": "Vai"
   },
   "ar": {
     "Add and restart": "إضافة وإعادة التشغيل",
@@ -8722,7 +8832,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "سيُطبّق مع تغييرات اللغة والميزات المعلّقة في إعادة تشغيل واحدة فقط.",
     "Previously enabled: $1.": "المفعّل سابقًا: $1.",
     "Not supported on this build": "غير مدعوم في هذا الإصدار",
-    " · Accounts & external models: ": " · الحسابات والنماذج الخارجية: "
+    " · Accounts & external models: ": " · الحسابات والنماذج الخارجية: ",
+    "In-chat message pins": "تثبيت الرسائل داخل المحادثة",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "ثبّت الرسائل أو المقتطفات المحددة داخل المحادثة للرجوع إليها فورًا، ومزامنتها مع إشارات الجلسات، وحفظ القواعد بعد /compact، أو بدء محادثة جديدة بها.",
+    " · In-chat message pins: ": " · تثبيت الرسائل داخل المحادثة: ",
+    "Keep after /compact only": "المحفوظة بعد /compact فقط",
+    "Keep after /compact": "حفظ بعد /compact",
+    "Kept after /compact": "محفوظ بعد /compact",
+    "Pinned items ($1)": "العناصر المثبتة ($1)",
+    "Sticky rule": "قاعدة ثابتة",
+    "Excerpt": "مقتطف",
+    "Jump": "انتقال"
   },
   "id": {
     "Add and restart": "Tambah dan mulai ulang",
@@ -9449,7 +9569,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Akan diterapkan bersama perubahan bahasa dan fitur yang tertunda dalam satu kali mulai ulang.",
     "Previously enabled: $1.": "Sebelumnya aktif: $1.",
     "Not supported on this build": "Belum didukung di versi ini",
-    " · Accounts & external models: ": " · Akun & model eksternal: "
+    " · Accounts & external models: ": " · Akun & model eksternal: ",
+    "In-chat message pins": "Sematkan pesan di obrolan",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Sematkan pesan atau kutipan terpilih di obrolan untuk melompat kembali, sinkron dengan markah Sesi, kunci aturan setelah /compact, atau lanjutkan di obrolan baru.",
+    " · In-chat message pins: ": " · Sematkan pesan di obrolan: ",
+    "Keep after /compact only": "Hanya yang disimpan setelah /compact",
+    "Keep after /compact": "Simpan setelah /compact",
+    "Kept after /compact": "Disimpan setelah /compact",
+    "Pinned items ($1)": "Item disematkan ($1)",
+    "Sticky rule": "Aturan tetap",
+    "Excerpt": "Kutipan",
+    "Jump": "Lompat"
   },
   "pl": {
     "Add and restart": "Dodaj i uruchom ponownie",
@@ -10176,7 +10306,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Zostanie zastosowane razem z oczekującymi zmianami języka i funkcji w jednym restarcie.",
     "Previously enabled: $1.": "Poprzednio włączono: $1.",
     "Not supported on this build": "Nieobsługiwane w tej wersji",
-    " · Accounts & external models: ": " · Konta i modele zewnętrzne: "
+    " · Accounts & external models: ": " · Konta i modele zewnętrzne: ",
+    "In-chat message pins": "Przypinanie wiadomości w czacie",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Przypinaj wiadomości lub zaznaczone fragmenty w czacie, aby szybko do nich wracać, synchronizować z zakładkami Sesji, zachowywać reguły po /compact lub przejść do nowego czatu.",
+    " · In-chat message pins: ": " · Przypinanie wiadomości w czacie: ",
+    "Keep after /compact only": "Tylko zachowane po /compact",
+    "Keep after /compact": "Zachowaj po /compact",
+    "Kept after /compact": "Zachowano po /compact",
+    "Pinned items ($1)": "Przypięte elementy ($1)",
+    "Sticky rule": "Stała reguła",
+    "Excerpt": "Fragment",
+    "Jump": "Przejdź"
   },
   "cs": {
     "Add and restart": "Přidat a restartovat",
@@ -10903,7 +11043,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Použije se společně s nevyřízenými změnami jazyka a funkcí při jediném restartu.",
     "Previously enabled: $1.": "Dříve zapnuto: $1.",
     "Not supported on this build": "V této verzi nepodporováno",
-    " · Accounts & external models: ": " · Účty a externí modely: "
+    " · Accounts & external models: ": " · Účty a externí modely: ",
+    "In-chat message pins": "Připínání zpráv v chatu",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Připínejte zprávy nebo označené úryvky v chatu pro rychlý návrat, synchronizaci se záložkami Relací, zachování pravidel po /compact nebo předání do nového chatu.",
+    " · In-chat message pins: ": " · Připínání zpráv v chatu: ",
+    "Keep after /compact only": "Jen zachované po /compact",
+    "Keep after /compact": "Zachovat po /compact",
+    "Kept after /compact": "Zachováno po /compact",
+    "Pinned items ($1)": "Připnuté položky ($1)",
+    "Sticky rule": "Trvalé pravidlo",
+    "Excerpt": "Úryvek",
+    "Jump": "Přejít"
   },
   "hu": {
     "Add and restart": "Hozzáadás és újraindítás",
@@ -11630,7 +11780,17 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "A függőben lévő nyelvi és funkcióváltozásokkal együtt, egyetlen újraindítással lép életbe.",
     "Previously enabled: $1.": "Korábban bekapcsolva: $1.",
     "Not supported on this build": "Ebben a verzióban nem támogatott",
-    " · Accounts & external models: ": " · Fiókok és külső modellek: "
+    " · Accounts & external models: ": " · Fiókok és külső modellek: ",
+    "In-chat message pins": "Üzenetek kitűzése a csevegésben",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Tűzz ki üzeneteket vagy kijelölt részleteket a csevegésben a gyors visszaugráshoz, a Munkamenet-könyvjelzőkkel való szinkronizáláshoz, a szabályok /compact utáni megőrzéséhez vagy új csevegés indításához.",
+    " · In-chat message pins: ": " · Üzenetek kitűzése a csevegésben: ",
+    "Keep after /compact only": "Csak /compact után megőrzöttek",
+    "Keep after /compact": "Megőrzés /compact után",
+    "Kept after /compact": "Megőrizve /compact után",
+    "Pinned items ($1)": "Kitűzött elemek ($1)",
+    "Sticky rule": "Állandó szabály",
+    "Excerpt": "Részlet",
+    "Jump": "Ugrás"
   },
   "bg": {
     "Add and restart": "Добави и рестартирай",
@@ -12357,6 +12517,16 @@ const setupMessages = {
     "Will apply together with your pending language and feature changes in a single restart.": "Ще се приложи заедно с чакащите промени за език и функции с един рестарт.",
     "Previously enabled: $1.": "Предишно включени: $1.",
     "Not supported on this build": "Не се поддържа в тази версия",
-    " · Accounts & external models: ": " · Акаунти и външни модели: "
+    " · Accounts & external models: ": " · Акаунти и външни модели: ",
+    "In-chat message pins": "Закачане на съобщения в чата",
+    "Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.": "Закачайте съобщения или маркирани откъси в чата за бърз преход, синхронизация с отметките на Сесии, запазване на правила след /compact или прехвърляне в нов чат.",
+    " · In-chat message pins: ": " · Закачане на съобщения в чата: ",
+    "Keep after /compact only": "Само запазени след /compact",
+    "Keep after /compact": "Запази след /compact",
+    "Kept after /compact": "Запазено след /compact",
+    "Pinned items ($1)": "Закачени елементи ($1)",
+    "Sticky rule": "Постоянно правило",
+    "Excerpt": "Откъс",
+    "Jump": "Към него"
   }
 };

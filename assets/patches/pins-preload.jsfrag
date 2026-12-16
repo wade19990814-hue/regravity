@@ -1,0 +1,2504 @@
+(function installMessagePinsView() {
+    const { ipcRenderer, contextBridge } = require('electron');
+    const labels = PINS_LOCALE_PLACEHOLDER;
+    const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+    const validId = candidate => (typeof candidate === 'string' && idPattern.test(candidate.trim()) ? candidate.trim().toLowerCase() : '');
+
+    const mainViewSel = '[data-testid="conversation-view"][data-cascade-id]';
+    const sideViewSel = ':is([data-testid="side-question-tab-conversation"], [data-testid="subagent-tab-conversation"])[data-cascade-id]';
+    const navSel = '[data-testid="conversation-navigator"]';
+    const navCardSel = '[data-testid="conversation-navigator-card"]';
+    const navGroupCardSel = '[data-testid="conversation-navigator-group-card"]';
+    const selectionPillSel = '.agy-selection-pill';
+    const footerSel = '.agy-composer-footer';
+    const modelSel = '[data-testid="model-selector-trigger"]';
+    const userMsgSel = '[data-testid="user-message"]';
+    const userActionsSel = '[data-testid="user-message-actions"]';
+    const agentRespSel = '[data-testid="agent-response"]';
+    const agentToolbarSel = '[data-testid="cascade-system-message-toolbar"]';
+
+    const state = {
+        sessionId: '',
+        sessionPins: [],
+        allBookmarks: [],
+        totalCount: 0,
+        lastPayloadSig: '',
+        open: false,
+        tab: 'session', // 'session' | 'all'
+        searchQuery: '',
+        ruleDraft: '',
+        editingId: '',
+        handoffBusy: false,
+        hoveredNavTurn: null,
+        hoveredGroupKey: '',
+        lastTrigger: null,
+        draftAppliedFor: new Set(),
+    };
+
+    const excerptCache = new WeakMap();
+    let syncTimer = 0;
+    let loadSeq = 0;
+    let toastTimer = 0;
+    let popoverEl = null;
+    let toastEl = null;
+    let lastBridge = null;
+
+    const PIN_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.7 3.3l4 4-1.4 1.4-1.1-.4-3.1 3.1.5 2.5-1.4 1.4-2.8-2.8-3.8 3.8-.7-.7 3.8-3.8-2.8-2.8 1.4-1.4 2.5.5 3.1-3.1-.4-1.1 1.4-1.4z"/></svg>';
+    const PIN_FILLED_SVG = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M12.7 2.8a1 1 0 0 1 1.4 0l3.1 3.1a1 1 0 0 1-.3 1.6l-1.1.4-2.8 2.8.4 2.1a1 1 0 0 1-.27.9l-1.1 1.1a.9.9 0 0 1-1.27 0L8.2 12.2l-3.9 3.9a.75.75 0 1 1-1.06-1.06l3.9-3.9-2.56-2.56a.9.9 0 0 1 0-1.27l1.1-1.1a1 1 0 0 1 .9-.27l2.1.4 2.8-2.8.4-1.1a1 1 0 0 1 .81-.64z"/></svg>';
+    const ICON_MEMORY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l4.8 1.9v3.6c0 3.1-2 5.2-4.8 6.1-2.8-.9-4.8-3-4.8-6.1V4.1L8 2.2z"/><path d="M5.8 8.1l1.5 1.5 3-3.1"/></svg>';
+    const ICON_EDIT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 2.6a1.4 1.4 0 0 1 2 2L5.5 12.5 2.5 13.5l1-3 7.9-7.9z"/></svg>';
+    const ICON_OPEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.3 2.7L7.5 8.5"/></svg>';
+    const ICON_TRASH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.5h10.4"/><path d="M6 4.5V3.3c0-.44.36-.8.8-.8h2.4c.44 0 .8.36.8.8v1.2"/><path d="M4.5 4.5l.6 8.1c.04.5.46.9.96.9h3.88c.5 0 .92-.4.96-.9l.6-8.1"/></svg>';
+    const ICON_COPY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>';
+    const ICON_CLOSE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>';
+
+    // Self-contained main-world helper: reads Antigravity 2.41.1's committed React
+    // navigator context (Dce), chapter bar intervals (qde), group-card row turn indices (Wce),
+    // and user message step indices (NDd) without modifying client code.
+    function mainWorldReadNavBridge(mainSel, sideSel, navSelector, userSelector, groupCardSelector) {
+        try {
+            const committedFiber = (el) => {
+                if (!el) return null;
+                const key = Object.keys(el).find(k => k.startsWith('__reactFiber$'));
+                if (!key) return null;
+                const path = [];
+                let top = el[key];
+                while (top?.return) {
+                    path.push(top);
+                    top = top.return;
+                }
+                let cur = top?.stateNode?.current;
+                if (cur) {
+                    for (let i = path.length - 1; i >= 0 && cur; i--) {
+                        let child = cur.child;
+                        while (child && child !== path[i] && child !== path[i].alternate) {
+                            child = child.sibling;
+                        }
+                        cur = child;
+                    }
+                    if (cur) return cur;
+                }
+                return el[key] || null;
+            };
+
+            const main = document.querySelector(mainSel);
+            const root = (main && main.getClientRects().length > 0)
+                ? main
+                : (document.querySelector('[data-testid="conversation-view"]') || document.querySelector(sideSel) || document);
+            const nav = root.querySelector(navSelector) || document.querySelector(navSelector);
+
+            let turns = null;
+            let activeIndex = -1;
+            const bars = {};
+            if (nav) {
+                let f = committedFiber(nav);
+                for (let hops = 0; f && hops < 45; hops++, f = f.return) {
+                    const val = f.memoizedProps?.value;
+                    if (val && Array.isArray(val.turns) && typeof val.jumpTo === 'function') {
+                        turns = val.turns.map(t => (Number.isInteger(t?.startStepIndex) ? t.startStepIndex : -1));
+                        if (typeof val.activeIndex === 'number') activeIndex = val.activeIndex;
+                        break;
+                    }
+                }
+                for (const btn of nav.querySelectorAll('button[data-testid="conversation-navigator-group"]')) {
+                    const gk = btn.getAttribute('data-group-key') || '';
+                    if (!gk) continue;
+                    let bf = committedFiber(btn);
+                    for (let hops = 0; bf && hops < 14; hops++, bf = bf.return) {
+                        const ch = bf.memoizedProps?.chapter;
+                        if (ch && Number.isInteger(ch.startIndex) && Number.isInteger(ch.endIndexExclusive)) {
+                            bars[gk] = [ch.startIndex, ch.endIndexExclusive];
+                            break;
+                        }
+                    }
+                }
+            }
+
+            const groupCardTurns = [];
+            const groupCard = document.querySelector(groupCardSelector);
+            if (groupCard) {
+                for (const btn of groupCard.querySelectorAll('ul > li > button')) {
+                    let found = -1;
+                    let rf = committedFiber(btn);
+                    for (let hops = 0; rf && hops < 10; hops++, rf = rf.return) {
+                        const ti = rf.memoizedProps?.arg?.turnIndex;
+                        if (Number.isInteger(ti) && ti >= 0) {
+                            found = ti;
+                            break;
+                        }
+                    }
+                    groupCardTurns.push(found);
+                }
+            }
+
+            const userSteps = [];
+            for (const u of root.querySelectorAll(userSelector)) {
+                const attr = u.getAttribute('data-step-index');
+                if (attr !== null && /^\d+$/.test(attr)) {
+                    userSteps.push(Number(attr));
+                    continue;
+                }
+                let step = -1;
+                const inner = u.querySelector('[data-testid="user-message-bubble"], .agy-user-bubble-frame') || u;
+                let uf = committedFiber(inner);
+                for (let hops = 0; uf && hops < 14; hops++, uf = uf.return) {
+                    const p = uf.memoizedProps;
+                    if (Number.isInteger(p?.userStepIndex) && p.userStepIndex >= 0) {
+                        step = p.userStepIndex;
+                        break;
+                    }
+                    if (Number.isInteger(p?.stepIndex) && p.stepIndex >= 0) {
+                        step = p.stepIndex;
+                        break;
+                    }
+                }
+                if (step < 0) {
+                    const rootF = committedFiber(u);
+                    const queue = rootF?.child ? [rootF.child] : [];
+                    for (let seen = 0; queue.length && seen < 24; seen++) {
+                        const node = queue.shift();
+                        const p = node?.memoizedProps;
+                        if (Number.isInteger(p?.userStepIndex) && p.userStepIndex >= 0) {
+                            step = p.userStepIndex;
+                            break;
+                        }
+                        if (Number.isInteger(p?.stepIndex) && p.stepIndex >= 0) {
+                            step = p.stepIndex;
+                            break;
+                        }
+                        if (node?.child) queue.push(node.child);
+                        if (node?.sibling) queue.push(node.sibling);
+                    }
+                }
+                userSteps.push(step);
+            }
+
+            return { turns, activeIndex, bars, groupCardTurns, userSteps };
+        } catch {
+            return null;
+        }
+    }
+
+    function mainWorldInvokeJump(navSelector, turnIndex) {
+        try {
+            const nav = document.querySelector(navSelector);
+            if (!nav) return false;
+            const key = Object.keys(nav).find(k => k.startsWith('__reactFiber$'));
+            if (!key) return false;
+            const path = [];
+            let top = nav[key];
+            while (top?.return) {
+                path.push(top);
+                top = top.return;
+            }
+            let f = top?.stateNode?.current;
+            if (f) {
+                for (let i = path.length - 1; i >= 0 && f; i--) {
+                    let child = f.child;
+                    while (child && child !== path[i] && child !== path[i].alternate) child = child.sibling;
+                    f = child;
+                }
+            }
+            if (!f) f = nav[key];
+            for (let hops = 0; f && hops < 45; hops++, f = f.return) {
+                const val = f.memoizedProps?.value;
+                if (val && Array.isArray(val.turns) && typeof val.jumpTo === 'function') {
+                    return Boolean(val.jumpTo(turnIndex));
+                }
+            }
+            return false;
+        } catch {
+            return false;
+        }
+    }
+
+    function readNavBridge() {
+        if (!contextBridge?.executeInMainWorld) return null;
+        try {
+            const res = contextBridge.executeInMainWorld({
+                func: mainWorldReadNavBridge,
+                args: [mainViewSel, sideViewSel, navSel, userMsgSel, navGroupCardSel],
+            });
+            lastBridge = res && typeof res === 'object' ? res : null;
+            return lastBridge;
+        } catch {
+            return null;
+        }
+    }
+
+    function invokeNativeJump(turnIndex) {
+        if (!contextBridge?.executeInMainWorld || !Number.isInteger(turnIndex) || turnIndex < 0) return false;
+        try {
+            return Boolean(contextBridge.executeInMainWorld({
+                func: mainWorldInvokeJump,
+                args: [navSel, turnIndex],
+            }));
+        } catch {
+            return false;
+        }
+    }
+
+    // Mirrors Antigravity's uda(turns, stepIndex): returns the 0-based turnIndex
+    // whose startStepIndex is the largest value <= stepIndex.
+    function turnIndexForStep(turns, stepIndex) {
+        if (!Array.isArray(turns) || !turns.length || !Number.isInteger(stepIndex) || stepIndex < 0) return -1;
+        let lo = 0;
+        let hi = turns.length - 1;
+        let ans = -1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            const s = turns[mid];
+            if (s >= 0 && s <= stepIndex) {
+                ans = mid;
+                lo = mid + 1;
+            } else if (s < 0) {
+                // Non-monotonic or missing step slot; fall back to linear scan.
+                ans = -1;
+                for (let i = 0; i < turns.length; i++) {
+                    if (turns[i] >= 0 && turns[i] <= stepIndex) ans = i;
+                }
+                return ans;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return ans;
+    }
+
+    function fnv1aHex(str) {
+        let h = 0x811c9dc5;
+        const norm = String(str || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+        for (let i = 0; i < norm.length; i++) {
+            h ^= norm.charCodeAt(i);
+            h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function routeConversationId() {
+        const m = location.pathname.match(/\/c\/([^/]+)/i);
+        return validId(m?.[1]);
+    }
+
+    function activeConversationRoot() {
+        const main = document.querySelector(mainViewSel);
+        if (main && main.getClientRects().length > 0) return main;
+        const fallback = document.querySelector('[data-testid="conversation-view"]');
+        if (fallback) return fallback;
+        return document.querySelector(sideViewSel) || null;
+    }
+
+    function detectConversationId(root) {
+        const direct = validId(root?.getAttribute?.('data-cascade-id'));
+        if (direct) return direct;
+        return routeConversationId();
+    }
+
+    function currentTitleHint() {
+        const raw = (document.title || '').replace(/\s*[-—·|]\s*Antigravity\s*$/i, '').trim();
+        return raw && raw.toLowerCase() !== 'antigravity' ? raw.slice(0, 140) : '';
+    }
+
+    function cleanNodeText(el) {
+        if (!el) return '';
+        const rawLen = (el.textContent || '').length;
+        const cached = excerptCache.get(el);
+        if (cached && cached.rawLen === rawLen) return cached.text;
+        const clone = el.cloneNode(true);
+        for (const junk of clone.querySelectorAll('.rg-pin-msg-btn, .rg-pin-chip, .sr-only, [data-testid="user-message-actions"], [data-testid="cascade-system-message-toolbar"], [data-testid="turn-cards-container"], button, svg')) {
+            junk.remove();
+        }
+        const text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+        excerptCache.set(el, { rawLen, text });
+        return text;
+    }
+
+    function extractUserExcerpt(userEl) {
+        const content = userEl.querySelector('[data-testid="user-message-content"]')
+            || userEl.querySelector('[data-testid="user-message-bubble"]')
+            || userEl;
+        return cleanNodeText(content).slice(0, 600);
+    }
+
+    function extractAssistantExcerpt(respEl) {
+        const bubbles = Array.from(respEl.querySelectorAll('[data-bubble-side="agent"]'));
+        const parts = [];
+        for (const bubble of bubbles) {
+            const txt = cleanNodeText(bubble);
+            if (txt) parts.push(txt);
+        }
+        const joined = parts.length ? parts.join('\n') : cleanNodeText(respEl);
+        return joined.slice(0, 600);
+    }
+
+    function stepIndexOfElement(el, role, bridge, userDomIndex) {
+        if (!el) return -1;
+        const direct = el.getAttribute?.('data-step-index') ?? el.closest?.('[data-step-index]')?.getAttribute?.('data-step-index');
+        if (direct !== null && direct !== undefined && /^\d+$/.test(direct)) return Number(direct);
+        if (role === 'user' && bridge?.userSteps && Number.isInteger(userDomIndex) && userDomIndex >= 0) {
+            const s = bridge.userSteps[userDomIndex];
+            if (Number.isInteger(s) && s >= 0) return s;
+        }
+        const indexed = el.querySelectorAll('[data-bubble-side="agent"][data-step-index], [data-step-index]');
+        for (let i = indexed.length - 1; i >= 0; i--) {
+            const raw = indexed[i].getAttribute('data-step-index');
+            if (raw && /^\d+$/.test(raw)) return Number(raw);
+        }
+        return -1;
+    }
+
+    function selectedTextInside(container) {
+        try {
+            const sel = window.getSelection?.();
+            if (!sel || sel.isCollapsed || sel.rangeCount === 0) return '';
+            const text = sel.toString().replace(/\s+/g, ' ').trim();
+            if (!text || text.length < 2) return '';
+            const range = sel.getRangeAt(0);
+            if (container.contains(range.commonAncestorContainer)) return text.slice(0, 600);
+        } catch {}
+        return '';
+    }
+
+    function ensureStyles() {
+        if (document.getElementById('regravity-pins-style')) return;
+        const style = document.createElement('style');
+        style.id = 'regravity-pins-style';
+        style.textContent = `
+:root {
+  --rg-pin-accent: light-dark(#007aff, #0a84ff);
+  --rg-pin-accent-soft: light-dark(rgba(0, 122, 255, 0.11), rgba(10, 132, 255, 0.18));
+  --rg-pin-accent-hover: light-dark(rgba(0, 122, 255, 0.18), rgba(10, 132, 255, 0.26));
+  --rg-pin-accent-ring: light-dark(rgba(0, 122, 255, 0.26), rgba(10, 132, 255, 0.34));
+  --rg-pin-rule: light-dark(#d97706, #f59e0b);
+  --rg-pin-mem: light-dark(#1a7f37, #3fb950);
+  --rg-pin-danger: light-dark(#cf222e, #f85149);
+}
+.dark, [data-theme="dark"] {
+  --rg-pin-accent: #0a84ff;
+  --rg-pin-accent-soft: rgba(10, 132, 255, 0.18);
+  --rg-pin-accent-hover: rgba(10, 132, 255, 0.26);
+  --rg-pin-accent-ring: rgba(10, 132, 255, 0.34);
+  --rg-pin-rule: #f59e0b;
+  --rg-pin-mem: #3fb950;
+  --rg-pin-danger: #f85149;
+}
+
+/* Message toolbar trigger */
+.rg-pin-msg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.58;
+  cursor: pointer;
+  transition: opacity .15s ease, background-color .15s ease, color .15s ease;
+  flex: none;
+}
+.rg-pin-msg-btn:hover, .rg-pin-msg-btn:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  outline: none;
+}
+.rg-pin-msg-btn svg { width: 14px; height: 14px; display: block; }
+.rg-pin-msg-btn.is-pinned {
+  opacity: 1;
+  color: var(--rg-pin-accent);
+}
+.rg-pin-msg-btn.is-pinned:hover {
+  background: var(--rg-pin-accent-soft);
+}
+[data-rg-pinned="true"] .agy-user-bubble-frame,
+[data-rg-pinned="true"][data-testid="user-message-bubble"] {
+  box-shadow: 0 0 0 1px var(--rg-pin-accent-ring);
+}
+[data-rg-pinned="true"][data-testid="agent-response"] {
+  border-inline-start: 1.5px solid var(--rg-pin-accent-ring);
+  padding-inline-start: 8px;
+}
+.rg-pin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--rg-pin-accent-soft);
+  color: var(--rg-pin-accent);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color .14s ease;
+}
+.rg-pin-chip:hover { background: var(--rg-pin-accent-hover); }
+
+/* Native selection floating pill integration (引用 | 侧问 | 钉住) */
+.rg-selection-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  transition: background-color .14s ease, color .14s ease;
+}
+.rg-selection-pin-btn:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: var(--rg-pin-accent);
+}
+.rg-selection-pin-btn svg { width: 13px; height: 13px; display: block; flex: none; }
+
+/* Fallback composer trigger (only shown when left navigator rail is hidden) */
+.rg-pin-footer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit));
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease;
+  flex: none;
+}
+.rg-pin-footer-btn:hover, .rg-pin-footer-btn[aria-expanded="true"] {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.rg-pin-footer-btn.has-pins {
+  color: var(--rg-pin-accent);
+  background: var(--rg-pin-accent-soft);
+}
+.rg-pin-footer-btn svg { width: 13px; height: 13px; display: block; flex: none; }
+
+/* Left navigator rail top trigger — strictly centered on the 28px rail axis */
+.rg-pin-nav-btn {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 22px;
+  min-height: 22px;
+  margin-bottom: 6px;
+  padding: 3px 0;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit));
+  opacity: 0.48;
+  cursor: pointer;
+  transition: opacity .16s ease, background-color .16s ease, color .16s ease;
+  flex: none;
+}
+.rg-pin-nav-btn:hover, .rg-pin-nav-btn[aria-expanded="true"] {
+  opacity: 1;
+  color: var(--vscode-foreground, var(--foreground, inherit));
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.rg-pin-nav-btn.has-pins {
+  opacity: 0.92;
+  color: var(--rg-pin-accent);
+}
+.rg-pin-nav-btn.has-pins:hover, .rg-pin-nav-btn.has-pins[aria-expanded="true"] {
+  opacity: 1;
+  color: var(--rg-pin-accent);
+  background: var(--rg-pin-accent-soft);
+}
+.rg-pin-nav-btn svg { width: 13px; height: 13px; display: block; flex: none; }
+.rg-pin-nav-count {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Native navigator dots & chapter bars */
+[data-testid="conversation-navigator"] button[data-rg-pinned-turn="true"] > span {
+  background-color: var(--rg-pin-accent) !important;
+  box-shadow: 0 0 0 2px var(--rg-pin-accent-ring);
+}
+[data-testid="conversation-navigator"] button[data-rg-pinned-group="true"] > span {
+  background-color: var(--rg-pin-accent) !important;
+  box-shadow: 0 0 0 1.5px var(--rg-pin-accent-ring);
+}
+
+/* Native chapter hover-card bookmarked row markers */
+.rg-group-row-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--rg-pin-accent);
+  flex: none;
+  align-self: center;
+}
+.rg-group-row-note {
+  margin-inline-start: auto;
+  padding-inline-start: 6px;
+  max-width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--rg-pin-accent);
+  flex: none;
+}
+
+/* Single-turn hover preview card footer strip (sibling of card button, never nested) */
+.rg-nav-card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.rg-nav-card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--rg-pin-accent);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rg-nav-card-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  flex: none;
+}
+.rg-nav-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.rg-nav-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit));
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease;
+}
+.rg-nav-card-btn:hover {
+  color: var(--vscode-foreground, var(--foreground, inherit));
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.rg-nav-card-btn.is-blue:hover {
+  color: var(--rg-pin-accent);
+  background: var(--rg-pin-accent-soft);
+}
+
+/* Native-craft popover (aligned with Regravity metrics popover design tokens) */
+.rg-pin-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  z-index: 99999;
+  --rg-muted: var(--vscode-descriptionForeground, var(--muted-foreground, #71717a));
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: min(440px, calc(100vh - 48px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 11%, transparent);
+  background: var(--vscode-editorWidget-background, var(--popover, var(--card, #ffffff)));
+  color: var(--vscode-editorWidget-foreground, var(--popover-foreground, var(--foreground, #18181b)));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 6%);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.rg-pin-popover:popover-open { display: flex; }
+
+.rg-pin-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 8px;
+}
+.rg-pin-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5.5%, transparent);
+}
+.rg-pin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--rg-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease, box-shadow .14s ease;
+}
+.rg-pin-tab:hover { color: inherit; }
+.rg-pin-tab.is-active {
+  background: var(--vscode-editorWidget-background, var(--background, #ffffff));
+  color: inherit;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 9%);
+}
+.rg-pin-tab-count {
+  font-size: 10.5px;
+  font-weight: 500;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+.rg-pin-close {
+  border: 0;
+  background: transparent;
+  color: var(--rg-muted);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color .14s ease, color .14s ease;
+}
+.rg-pin-close svg { width: 13px; height: 13px; display: block; }
+.rg-pin-close:hover { background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; }
+
+/* Quiet quick-input / search bar */
+.rg-pin-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 12px 10px;
+}
+.rg-pin-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  background: color-mix(in srgb, currentColor 3.5%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color .14s ease, background-color .14s ease;
+}
+.rg-pin-bar.has-submit .rg-pin-input { padding-inline-end: 54px; }
+.rg-pin-input::placeholder { color: var(--rg-muted); opacity: 0.78; }
+.rg-pin-input:focus {
+  border-color: var(--rg-pin-accent-ring);
+  background: transparent;
+}
+.rg-pin-submit {
+  position: absolute;
+  inset-inline-end: 16px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--rg-pin-accent-soft);
+  color: var(--rg-pin-accent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+  transition: opacity .14s ease, transform .14s ease, background-color .14s ease;
+}
+.rg-pin-submit.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+.rg-pin-submit:hover { background: var(--rg-pin-accent-hover); }
+
+/* Clean full-bleed Apple-style list rows (no box-in-box clutter) */
+.rg-pin-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rg-pin-empty {
+  padding: 20px 18px 24px;
+  text-align: center;
+  color: var(--rg-muted);
+  font-size: 12px;
+  line-height: 1.55;
+  text-wrap: balance;
+  border-top: 1px solid color-mix(in srgb, currentColor 7%, transparent);
+}
+.rg-pin-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 9px 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 7%, transparent);
+  transition: background-color .12s ease;
+}
+.rg-pin-item:hover {
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+.rg-pin-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+.rg-pin-dot {
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--rg-pin-accent);
+  flex: none;
+}
+.rg-pin-dot.is-note { background: var(--rg-pin-rule); }
+.rg-pin-jump {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rg-pin-primary {
+  font-size: 12.5px;
+  line-height: 1.42;
+  font-weight: 450;
+  color: inherit;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.rg-pin-primary.is-noted { font-weight: 600; -webkit-line-clamp: 1; }
+.rg-pin-secondary {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--rg-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.rg-pin-rail-end {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 20px;
+  margin-top: -1px;
+}
+.rg-pin-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--rg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: opacity .12s ease;
+}
+.rg-pin-mem-pip {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--rg-pin-mem);
+  flex: none;
+}
+.rg-pin-item-actions {
+  display: none;
+  align-items: center;
+  gap: 1px;
+}
+.rg-pin-item:hover .rg-pin-meta,
+.rg-pin-item:focus-within .rg-pin-meta { display: none; }
+.rg-pin-item:hover .rg-pin-item-actions,
+.rg-pin-item:focus-within .rg-pin-item-actions { display: inline-flex; }
+
+.rg-pin-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--rg-muted);
+  cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+.rg-pin-act svg { width: 13px; height: 13px; display: block; }
+.rg-pin-act:hover { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
+.rg-pin-act.is-mem-on { color: var(--rg-pin-mem); }
+.rg-pin-act.is-mem-on:hover { color: var(--rg-pin-mem); background: color-mix(in srgb, var(--rg-pin-mem) 13%, transparent); }
+.rg-pin-act.is-danger:hover { color: var(--rg-pin-danger); background: color-mix(in srgb, var(--rg-pin-danger) 12%, transparent); }
+
+.rg-pin-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  padding-inline-start: 15px;
+}
+.rg-pin-edit-row .rg-pin-input { height: 26px; font-size: 11.5px; padding: 0 8px; }
+
+/* Subtle footer bar (hidden when empty) */
+.rg-pin-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+}
+.rg-pin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--rg-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .14s ease, color .14s ease;
+}
+.rg-pin-btn svg { width: 13px; height: 13px; display: block; flex: none; }
+.rg-pin-btn:hover { background: color-mix(in srgb, currentColor 7%, transparent); color: inherit; }
+.rg-pin-btn:disabled { opacity: 0.4; cursor: default; }
+.rg-pin-btn.is-primary {
+  background: var(--rg-pin-accent-soft);
+  color: var(--rg-pin-accent);
+}
+.rg-pin-btn.is-primary:hover {
+  background: var(--rg-pin-accent-hover);
+  color: var(--rg-pin-accent);
+}
+
+.rg-pin-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100000;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #18181b;
+  color: #fafafa;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+.rg-pin-toast.is-show { opacity: 1; }
+@keyframes rgPinFlash {
+  0% { box-shadow: 0 0 0 0 var(--rg-pin-accent-ring); background-color: var(--rg-pin-accent-soft); }
+  70% { box-shadow: 0 0 0 7px transparent; background-color: color-mix(in srgb, var(--rg-pin-accent) 6%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; background-color: transparent; }
+}
+.rg-pin-flash {
+  animation: rgPinFlash 1.3s ease-out;
+  border-radius: 10px;
+}
+`;
+        (document.head || document.documentElement).appendChild(style);
+    }
+
+    function showToast(text) {
+        if (!text) return;
+        if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.className = 'rg-pin-toast';
+            toastEl.setAttribute('role', 'status');
+            document.body.appendChild(toastEl);
+        }
+        toastEl.textContent = text;
+        toastEl.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl?.classList.remove('is-show'); }, 2200);
+    }
+
+    function findWholePin(role, stepIndex, turnOrdinal, anchorHash) {
+        for (const p of state.sessionPins) {
+            if (!p || p.role === 'note' || p.role === 'session' || p.isSelection) continue;
+            if (stepIndex >= 0 && p.stepIndex === stepIndex) return p;
+            if (p.role === role && anchorHash && p.anchorHash === anchorHash) return p;
+            if (stepIndex < 0 && p.role === role && turnOrdinal > 0 && p.turnOrdinal === turnOrdinal) return p;
+        }
+        return null;
+    }
+
+    function countSelectionPins(role, stepIndex, turnOrdinal) {
+        let n = 0;
+        for (const p of state.sessionPins) {
+            if (!p || !p.isSelection) continue;
+            if (stepIndex >= 0 && p.stepIndex === stepIndex) n++;
+            else if (p.role === role && turnOrdinal > 0 && p.turnOrdinal === turnOrdinal) n++;
+        }
+        return n;
+    }
+
+    async function refreshPins(sessionId) {
+        const sid = validId(sessionId);
+        const seq = ++loadSeq;
+        try {
+            const res = await ipcRenderer.invoke('regravity:pins-list', sid);
+            if (seq !== loadSeq || !res) return;
+            const nextSession = Array.isArray(res.sessionPins) ? res.sessionPins : [];
+            const nextAll = Array.isArray(res.allBookmarks) ? res.allBookmarks : [];
+            const nextTotal = Number(res.totalCount) || nextAll.length;
+            const sig = JSON.stringify([nextSession, nextTotal, nextAll.map(b => [b.id, b.updatedAtMs, b.pinnedToMemory, b.note])]);
+            state.sessionPins = nextSession;
+            state.allBookmarks = nextAll;
+            state.totalCount = nextTotal;
+            decorateDom();
+            if (state.open && sig !== state.lastPayloadSig) {
+                state.lastPayloadSig = sig;
+                renderPopover();
+            } else {
+                state.lastPayloadSig = sig;
+            }
+        } catch {}
+    }
+
+    async function checkPendingDraft(sessionId) {
+        const sid = validId(sessionId);
+        if (!sid || state.draftAppliedFor.has(sid)) return;
+        try {
+            const draft = await ipcRenderer.invoke('regravity:pins-take-draft', sid);
+            if (!draft) return;
+            state.draftAppliedFor.add(sid);
+            for (let i = 0; i < 10; i++) {
+                if (insertIntoComposer(draft, true)) {
+                    showToast(labels.toastQuoted);
+                    return;
+                }
+                await new Promise(r => setTimeout(r, 180));
+            }
+            await ipcRenderer.invoke('regravity:pins-copy', draft);
+            showToast(labels.toastHandoffCopied);
+        } catch {}
+    }
+
+    function insertIntoComposer(text, silentFallback = false) {
+        const str = String(text || '');
+        if (!str) return false;
+        const root = activeConversationRoot() || document;
+        const target = root.querySelector('[data-testid="agent-input-box"] [contenteditable="true"]')
+            || root.querySelector('[contenteditable="true"][role="textbox"]')
+            || document.querySelector('[data-testid="agent-input-box"] textarea, [data-testid="agent-input-box"] [contenteditable="true"]');
+        if (!target) {
+            if (!silentFallback) {
+                ipcRenderer.invoke('regravity:pins-copy', str).catch(() => {});
+                showToast(labels.toastQuotedCopy);
+            }
+            return false;
+        }
+        try {
+            target.focus();
+            if (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') {
+                const prefix = target.value && !target.value.endsWith('\n') ? '\n\n' : '';
+                target.value += prefix + str;
+                target.dispatchEvent(new Event('input', { bubbles: true }));
+                if (!silentFallback) showToast(labels.toastQuoted);
+                return true;
+            }
+            const before = target.textContent || '';
+            const sel = window.getSelection?.();
+            if (sel) {
+                const range = document.createRange();
+                range.selectNodeContents(target);
+                range.collapse(false);
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+            const payload = before.trim() ? '\n\n' + str : str;
+            let inserted = false;
+            try {
+                const dt = new DataTransfer();
+                dt.setData('text/plain', payload);
+                const pasteEv = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+                target.dispatchEvent(pasteEv);
+                inserted = (target.textContent || '').length > before.length;
+            } catch {}
+            if (!inserted) {
+                try {
+                    document.execCommand('insertText', false, payload);
+                    inserted = (target.textContent || '').length > before.length;
+                } catch {}
+            }
+            if (inserted) {
+                if (!silentFallback) showToast(labels.toastQuoted);
+                return true;
+            }
+        } catch {}
+        if (!silentFallback) {
+            ipcRenderer.invoke('regravity:pins-copy', str).catch(() => {});
+            showToast(labels.toastQuotedCopy);
+        }
+        return false;
+    }
+
+    function turnOffsetForRoot(root, usersCount) {
+        const nav = root?.querySelector?.(navSel) || document.querySelector(navSel);
+        const navTotal = Number(nav?.getAttribute('data-turn-count') || 0);
+        return navTotal > usersCount ? navTotal - usersCount : 0;
+    }
+
+    function resolveElementPosition(root, msgEl, role, fallbackIdx, bridge, usersList) {
+        const users = usersList || Array.from(root?.querySelectorAll?.(userMsgSel) || []);
+        const uIdx = role === 'user' ? users.indexOf(msgEl) : -1;
+        const stepIndex = stepIndexOfElement(msgEl, role, bridge, uIdx);
+        if (bridge?.turns && stepIndex >= 0) {
+            const tIdx = turnIndexForStep(bridge.turns, stepIndex);
+            if (tIdx >= 0) return { stepIndex, turnOrdinal: tIdx + 1 };
+        }
+        if (role === 'assistant' && users.length > 0) {
+            let lastUserIdx = -1;
+            for (let i = 0; i < users.length; i++) {
+                const pos = users[i].compareDocumentPosition(msgEl);
+                if (pos & Node.DOCUMENT_POSITION_FOLLOWING) lastUserIdx = i;
+                else break;
+            }
+            if (lastUserIdx >= 0) {
+                const uStep = stepIndexOfElement(users[lastUserIdx], 'user', bridge, lastUserIdx);
+                if (bridge?.turns && uStep >= 0) {
+                    const tIdx = turnIndexForStep(bridge.turns, uStep);
+                    if (tIdx >= 0) return { stepIndex, turnOrdinal: tIdx + 1 };
+                }
+                const offset = turnOffsetForRoot(root, users.length);
+                return { stepIndex, turnOrdinal: offset + lastUserIdx + 1 };
+            }
+        }
+        const offset = turnOffsetForRoot(root, users.length);
+        if (role === 'user' && uIdx >= 0) {
+            return { stepIndex, turnOrdinal: offset + uIdx + 1 };
+        }
+        return { stepIndex, turnOrdinal: offset + fallbackIdx };
+    }
+
+    function resolvePinTurnIndex(pin, bridge) {
+        if (!pin || pin.role === 'note' || pin.role === 'session') return -1;
+        if (bridge?.turns && Number.isInteger(pin.stepIndex) && pin.stepIndex >= 0) {
+            const tIdx = turnIndexForStep(bridge.turns, pin.stepIndex);
+            if (tIdx >= 0) return tIdx;
+        }
+        if (Number.isInteger(pin.turnOrdinal) && pin.turnOrdinal > 0) {
+            return pin.turnOrdinal - 1;
+        }
+        return -1;
+    }
+
+    async function handlePinClick(msgEl, role, fallbackOrd) {
+        const root = activeConversationRoot();
+        const sid = state.sessionId || detectConversationId(root);
+        if (!sid) return;
+        const bridge = readNavBridge() || lastBridge;
+        const { stepIndex, turnOrdinal } = resolveElementPosition(root, msgEl, role, fallbackOrd || 1, bridge);
+        const selected = selectedTextInside(msgEl);
+        if (selected) {
+            const hash = fnv1aHex(selected);
+            const res = await ipcRenderer.invoke('regravity:pins-save', {
+                sessionId: sid,
+                sessionTitle: currentTitleHint(),
+                stepIndex,
+                turnOrdinal,
+                anchorHash: hash,
+                isSelection: true,
+                pinnedToMemory: true,
+                role,
+                excerpt: selected,
+                note: '',
+            });
+            if (res) {
+                state.sessionPins = res.sessionPins || [];
+                state.allBookmarks = res.allBookmarks || [];
+                state.totalCount = res.totalCount || state.allBookmarks.length;
+                decorateDom();
+                if (state.open) renderPopover();
+                showToast(labels.toastPinnedSelection);
+            }
+            return;
+        }
+        const excerpt = role === 'user' ? extractUserExcerpt(msgEl) : extractAssistantExcerpt(msgEl);
+        if (!excerpt) return;
+        const hash = fnv1aHex(excerpt);
+        const existing = findWholePin(role, stepIndex, turnOrdinal, hash);
+        if (existing) {
+            const res = await ipcRenderer.invoke('regravity:pins-delete', existing.id, sid);
+            if (res) {
+                state.sessionPins = res.sessionPins || [];
+                state.allBookmarks = res.allBookmarks || [];
+                state.totalCount = res.totalCount || state.allBookmarks.length;
+                decorateDom();
+                if (state.open) renderPopover();
+                showToast(labels.toastUnpinned);
+            }
+            return;
+        }
+        const res = await ipcRenderer.invoke('regravity:pins-save', {
+            sessionId: sid,
+            sessionTitle: currentTitleHint(),
+            stepIndex,
+            turnOrdinal,
+            anchorHash: hash,
+            isSelection: false,
+            pinnedToMemory: true,
+            role,
+            excerpt,
+            note: '',
+        });
+        if (res) {
+            state.sessionPins = res.sessionPins || [];
+            state.allBookmarks = res.allBookmarks || [];
+            state.totalCount = res.totalCount || state.allBookmarks.length;
+            decorateDom();
+            if (state.open) renderPopover();
+            showToast(labels.toastPinned);
+        }
+    }
+
+    function findTargetInDom(root, pin, bridge) {
+        if (!root || !pin) return null;
+        if (Number.isInteger(pin.stepIndex) && pin.stepIndex >= 0) {
+            const stepNode = root.querySelector(`[data-step-index="${pin.stepIndex}"]`);
+            if (stepNode) return stepNode.closest(agentRespSel) || stepNode.closest(userMsgSel) || stepNode;
+            if (pin.role === 'user' && Array.isArray(bridge?.userSteps)) {
+                const uIdx = bridge.userSteps.indexOf(pin.stepIndex);
+                if (uIdx >= 0) {
+                    const users = root.querySelectorAll(userMsgSel);
+                    if (users[uIdx]) return users[uIdx];
+                }
+            }
+        }
+        const candidates = Array.from(root.querySelectorAll(pin.role === 'user' ? userMsgSel : agentRespSel));
+        if (pin.anchorHash || pin.excerpt) {
+            const snippet = String(pin.excerpt || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+            for (const el of candidates) {
+                const txt = pin.role === 'user' ? extractUserExcerpt(el) : extractAssistantExcerpt(el);
+                if ((pin.anchorHash && fnv1aHex(txt) === pin.anchorHash) || (snippet && txt.includes(snippet))) {
+                    return el;
+                }
+            }
+        }
+        const targetTurn = resolvePinTurnIndex(pin, bridge);
+        if (targetTurn >= 0 && Array.isArray(bridge?.turns) && Array.isArray(bridge?.userSteps)) {
+            const turnStep = bridge.turns[targetTurn];
+            if (Number.isInteger(turnStep) && turnStep >= 0) {
+                const uIdx = bridge.userSteps.indexOf(turnStep);
+                if (uIdx >= 0) {
+                    const users = root.querySelectorAll(userMsgSel);
+                    if (pin.role === 'user' && users[uIdx]) return users[uIdx];
+                    if (pin.role === 'assistant' && users[uIdx]) {
+                        const turnBox = users[uIdx].closest('[data-turn-content]') || users[uIdx].parentElement;
+                        const resp = turnBox?.querySelector?.(agentRespSel);
+                        if (resp) return resp;
+                    }
+                }
+            }
+        }
+        if (Number.isInteger(pin.turnOrdinal) && pin.turnOrdinal > 0 && !bridge?.turns) {
+            const offset = turnOffsetForRoot(root, candidates.length);
+            const localIdx = pin.turnOrdinal - 1 - offset;
+            if (localIdx >= 0 && candidates[localIdx]) {
+                return candidates[localIdx];
+            }
+        }
+        return null;
+    }
+
+    function flashTarget(target) {
+        if (!target) return;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.remove('rg-pin-flash');
+        void target.offsetWidth;
+        target.classList.add('rg-pin-flash');
+        setTimeout(() => target.classList.remove('rg-pin-flash'), 1400);
+    }
+
+    function findChapterBarForPin(root, nav, pin, bridge) {
+        if (!nav || !pin) return null;
+        const descriptors = describeNavItems(root, nav, bridge);
+        for (const desc of descriptors) {
+            if (desc.kind !== 'bar') continue;
+            if (pinMatchesBar(pin, desc, bridge)) return desc.btn;
+        }
+        return null;
+    }
+
+    async function waitAndFlashTarget(pin, maxTries = 18) {
+        for (let i = 0; i < maxTries; i++) {
+            await new Promise(r => setTimeout(r, 120));
+            const curRoot = activeConversationRoot() || document;
+            const bridge = readNavBridge() || lastBridge;
+            const el = findTargetInDom(curRoot, pin, bridge);
+            if (el) {
+                flashTarget(el);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    async function jumpToPin(pin) {
+        const root = activeConversationRoot() || document;
+        const bridge = readNavBridge() || lastBridge;
+        const direct = findTargetInDom(root, pin, bridge);
+        if (direct) {
+            closePopover();
+            flashTarget(direct);
+            return;
+        }
+        const turnIdx = resolvePinTurnIndex(pin, bridge);
+        if (turnIdx >= 0 && invokeNativeJump(turnIdx)) {
+            closePopover();
+            void waitAndFlashTarget(pin, 20);
+            return;
+        }
+        const nav = root.querySelector(navSel) || document.querySelector(navSel);
+        if (nav && turnIdx >= 0) {
+            const dotBtn = nav.querySelector(`button[data-turn-index="${turnIdx}"]`);
+            if (dotBtn) {
+                closePopover();
+                dotBtn.click();
+                void waitAndFlashTarget(pin, 10);
+                return;
+            }
+            const chapterBar = findChapterBarForPin(root, nav, pin, bridge);
+            if (chapterBar) {
+                closePopover();
+                chapterBar.click();
+                for (let i = 0; i < 15; i++) {
+                    await new Promise(r => setTimeout(r, 90));
+                    const curRoot = activeConversationRoot() || document;
+                    const curBridge = readNavBridge() || lastBridge;
+                    const el = findTargetInDom(curRoot, pin, curBridge);
+                    if (el) {
+                        flashTarget(el);
+                        return;
+                    }
+                    const expandedDot = nav.querySelector(`button[data-turn-index="${turnIdx}"]`);
+                    if (expandedDot) {
+                        expandedDot.click();
+                        void waitAndFlashTarget(pin, 10);
+                        return;
+                    }
+                }
+                return;
+            }
+        }
+        showToast(labels.toastJumpMissing);
+    }
+
+    function decorateMessage(msgEl, role, stepIndex, turnOrdinal, hostBar) {
+        const excerpt = role === 'user' ? extractUserExcerpt(msgEl) : extractAssistantExcerpt(msgEl);
+        const hash = excerpt ? fnv1aHex(excerpt) : '';
+        const whole = findWholePin(role, stepIndex, turnOrdinal, hash);
+        const selCount = countSelectionPins(role, stepIndex, turnOrdinal);
+        const isPinned = Boolean(whole || selCount > 0);
+
+        if (isPinned) {
+            if (msgEl.getAttribute('data-rg-pinned') !== 'true') msgEl.setAttribute('data-rg-pinned', 'true');
+        } else if (msgEl.hasAttribute('data-rg-pinned')) {
+            msgEl.removeAttribute('data-rg-pinned');
+        }
+
+        let btn = hostBar.querySelector(':scope > .rg-pin-msg-btn');
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rg-pin-msg-btn';
+            btn.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                void handlePinClick(msgEl, role, Number(btn.dataset.rgTurnOrdinal) || turnOrdinal);
+            });
+            hostBar.appendChild(btn);
+        }
+        const hasSel = Boolean(selectedTextInside(msgEl));
+        const tip = hasSel ? labels.pinSelection : (whole ? labels.unpin : labels.pin);
+        const btnSig = `${isPinned ? 1 : 0}:${hasSel ? 1 : 0}:${turnOrdinal}:${tip}`;
+        if (btn.dataset.rgSig !== btnSig) {
+            btn.dataset.rgSig = btnSig;
+            btn.dataset.rgTurnOrdinal = String(turnOrdinal);
+            btn.dataset.rgRole = role;
+            btn.classList.toggle('is-pinned', isPinned);
+            btn.innerHTML = isPinned ? PIN_FILLED_SVG : PIN_SVG;
+            btn.title = tip;
+            btn.setAttribute('aria-label', tip);
+            btn.setAttribute('aria-pressed', String(isPinned));
+        }
+
+        // Only show an inline chip when the user added a note or pinned selection excerpts;
+        // ordinary pinned turns stay quiet with just the blue pin icon.
+        const noteText = whole?.note || '';
+        const showChip = Boolean(noteText || selCount > 0);
+        let chip = hostBar.querySelector(':scope > .rg-pin-chip');
+        if (showChip) {
+            if (!chip) {
+                chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'rg-pin-chip';
+                chip.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openPopover(chip, 'session');
+                });
+                btn.after(chip);
+            }
+            const countSuffix = selCount > 0 ? (whole ? ` +${selCount}` : ` ×${selCount}`) : '';
+            const chipText = noteText ? `${noteText}${countSuffix}` : `${labels.badgeExcerpt}${countSuffix}`;
+            if (chip.textContent !== chipText) chip.textContent = chipText;
+            chip.title = labels.pinsTitle;
+        } else if (chip) {
+            chip.remove();
+        }
+    }
+
+    function pinsForTurnIndex(turnIndex, bridge) {
+        if (!Number.isInteger(turnIndex) || turnIndex < 0) return [];
+        const b = bridge || lastBridge;
+        return state.sessionPins.filter(p => resolvePinTurnIndex(p, b) === turnIndex);
+    }
+
+    async function toggleTurnBookmarkFromNav(turnIndex, previewText) {
+        const root = activeConversationRoot();
+        const sid = state.sessionId || detectConversationId(root);
+        if (!sid || !Number.isInteger(turnIndex) || turnIndex < 0) return;
+        const bridge = readNavBridge() || lastBridge;
+        const existing = pinsForTurnIndex(turnIndex, bridge);
+        if (existing.length > 0) {
+            const target = existing.find(p => !p.isSelection) || existing[0];
+            const res = await ipcRenderer.invoke('regravity:pins-delete', target.id, sid);
+            if (res) {
+                state.sessionPins = res.sessionPins || [];
+                state.allBookmarks = res.allBookmarks || [];
+                state.totalCount = res.totalCount || state.allBookmarks.length;
+                decorateDom();
+                if (state.open) renderPopover();
+                showToast(labels.toastUnpinned);
+            }
+            return;
+        }
+        const stepIndex = Array.isArray(bridge?.turns) && Number.isInteger(bridge.turns[turnIndex]) && bridge.turns[turnIndex] >= 0
+            ? bridge.turns[turnIndex]
+            : -1;
+        let localUser = null;
+        const users = Array.from(root?.querySelectorAll?.(userMsgSel) || []);
+        if (stepIndex >= 0 && Array.isArray(bridge?.userSteps)) {
+            const uIdx = bridge.userSteps.indexOf(stepIndex);
+            if (uIdx >= 0) localUser = users[uIdx] || null;
+        }
+        if (!localUser && !bridge?.turns) {
+            const offset = turnOffsetForRoot(root, users.length);
+            localUser = users[turnIndex - offset] || null;
+        }
+        const excerpt = (localUser ? extractUserExcerpt(localUser) : '') || String(previewText || '').trim() || `#${turnIndex + 1}`;
+        const res = await ipcRenderer.invoke('regravity:pins-save', {
+            sessionId: sid,
+            sessionTitle: currentTitleHint(),
+            stepIndex,
+            turnOrdinal: turnIndex + 1,
+            anchorHash: fnv1aHex(excerpt),
+            isSelection: false,
+            pinnedToMemory: true,
+            role: 'user',
+            excerpt,
+            note: '',
+        });
+        if (res) {
+            state.sessionPins = res.sessionPins || [];
+            state.allBookmarks = res.allBookmarks || [];
+            state.totalCount = res.totalCount || state.allBookmarks.length;
+            decorateDom();
+            if (state.open) renderPopover();
+            showToast(labels.toastPinned);
+        }
+    }
+
+    function pinnedTurnIndices(root, bridge) {
+        const set = new Set();
+        const users = Array.from(root?.querySelectorAll?.(userMsgSel) || []);
+        for (const pin of state.sessionPins) {
+            if (!pin || pin.role === 'note' || pin.role === 'session') continue;
+            const resolved = resolvePinTurnIndex(pin, bridge);
+            if (resolved >= 0) {
+                set.add(resolved);
+                continue;
+            }
+            if (Number.isInteger(pin.stepIndex) && pin.stepIndex >= 0) {
+                const stepNode = root?.querySelector?.(`[data-step-index="${pin.stepIndex}"]`);
+                const msgEl = stepNode?.closest?.(agentRespSel) || stepNode?.closest?.(userMsgSel);
+                if (msgEl) {
+                    const role = msgEl.matches(userMsgSel) ? 'user' : 'assistant';
+                    const pos = resolveElementPosition(root, msgEl, role, 1, bridge, users);
+                    if (pos.turnOrdinal > 0) set.add(pos.turnOrdinal - 1);
+                }
+            }
+        }
+        return set;
+    }
+
+    function decorateNavHoverCard(bridge) {
+        const card = document.querySelector(navCardSel);
+        if (!card) {
+            for (const stale of document.querySelectorAll('.rg-nav-card-bar')) stale.remove();
+            return;
+        }
+        const turnIdx = state.hoveredNavTurn;
+        // Place the bookmark bar as a sibling after the <button> card inside Antigravity's gG popover
+        // container so we never nest a <button> inside a <button>.
+        const isButtonCard = card.tagName === 'BUTTON' && Boolean(card.parentElement);
+        const host = isButtonCard ? card.parentElement : card;
+        if (!Number.isInteger(turnIdx) || turnIdx < 0) {
+            host.querySelector(':scope > .rg-nav-card-bar')?.remove();
+            return;
+        }
+        const pins = pinsForTurnIndex(turnIdx, bridge);
+        const sig = `${turnIdx}:${pins.map(p => `${p.id}:${p.note || ''}`).join('|')}`;
+        let bar = host.querySelector(':scope > .rg-nav-card-bar');
+        if (bar && bar.dataset.rgSig === sig) return;
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.className = 'rg-nav-card-bar';
+            bar.addEventListener('click', e => { e.stopPropagation(); });
+            if (isButtonCard) card.after(bar);
+            else host.appendChild(bar);
+        }
+        bar.dataset.rgSig = sig;
+        bar.replaceChildren();
+
+        const previewText = (card.querySelector('span')?.textContent || '').trim();
+        if (pins.length > 0) {
+            const first = pins[0];
+            const lbl = document.createElement('span');
+            lbl.className = 'rg-nav-card-label';
+            const dot = document.createElement('span');
+            dot.className = 'rg-nav-card-dot';
+            lbl.append(dot, document.createTextNode(first.note || labels.pinned + (pins.length > 1 ? ` (${pins.length})` : '')));
+
+            const acts = document.createElement('span');
+            acts.className = 'rg-nav-card-actions';
+            const unpinBtn = document.createElement('button');
+            unpinBtn.type = 'button';
+            unpinBtn.className = 'rg-nav-card-btn';
+            unpinBtn.textContent = labels.unpin;
+            unpinBtn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                void toggleTurnBookmarkFromNav(turnIdx, previewText);
+            });
+            acts.append(unpinBtn);
+            bar.append(lbl, acts);
+        } else {
+            const pinBtn = document.createElement('button');
+            pinBtn.type = 'button';
+            pinBtn.className = 'rg-nav-card-btn is-blue';
+            pinBtn.textContent = '+ ' + labels.pin;
+            pinBtn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                void toggleTurnBookmarkFromNav(turnIdx, previewText);
+            });
+            bar.append(pinBtn);
+        }
+    }
+
+    function decorateGroupHoverCard(root, nav, bridge) {
+        const groupCard = document.querySelector(navGroupCardSel);
+        if (!groupCard) return;
+        const rows = Array.from(groupCard.querySelectorAll('ul > li > button'));
+        if (!rows.length) return;
+        const pinnedTurns = pinnedTurnIndices(root, bridge);
+        let fallbackStart = -1;
+        if (!Array.isArray(bridge?.groupCardTurns) || bridge.groupCardTurns.length !== rows.length) {
+            if (state.hoveredGroupKey && nav) {
+                const desc = describeNavItems(root, nav, bridge).find(d => d.kind === 'bar' && d.groupKey === state.hoveredGroupKey);
+                if (desc && desc.minTurn >= 0) fallbackStart = desc.minTurn;
+            }
+        }
+        rows.forEach((btn, idx) => {
+            const tIdx = (Array.isArray(bridge?.groupCardTurns) && Number.isInteger(bridge.groupCardTurns[idx]) && bridge.groupCardTurns[idx] >= 0)
+                ? bridge.groupCardTurns[idx]
+                : (fallbackStart >= 0 ? fallbackStart + idx : -1);
+            const pins = tIdx >= 0 && pinnedTurns.has(tIdx) ? pinsForTurnIndex(tIdx, bridge) : [];
+            const isHit = pins.length > 0;
+            const note = isHit ? (pins.find(p => p.note)?.note || '') : '';
+            const sig = `${isHit ? 1 : 0}:${note}`;
+            if (btn.dataset.rgRowSig === sig) return;
+            btn.dataset.rgRowSig = sig;
+            let dot = btn.querySelector(':scope > .rg-group-row-dot');
+            let noteEl = btn.querySelector(':scope > .rg-group-row-note');
+            if (isHit) {
+                btn.setAttribute('data-rg-pinned-row', 'true');
+                if (!dot) {
+                    dot = document.createElement('span');
+                    dot.className = 'rg-group-row-dot';
+                    dot.setAttribute('aria-hidden', 'true');
+                    btn.prepend(dot);
+                }
+                if (note) {
+                    if (!noteEl) {
+                        noteEl = document.createElement('span');
+                        noteEl.className = 'rg-group-row-note';
+                        btn.appendChild(noteEl);
+                    }
+                    noteEl.textContent = note;
+                    noteEl.title = note;
+                } else if (noteEl) {
+                    noteEl.remove();
+                }
+            } else {
+                btn.removeAttribute('data-rg-pinned-row');
+                dot?.remove();
+                noteEl?.remove();
+            }
+        });
+    }
+
+    function leftComposerSlot(footer) {
+        if (!footer) return null;
+        const model = footer.querySelector(modelSel);
+        let trigger = model?.closest?.('button, [role="button"]') ?? model;
+        while (trigger && trigger !== footer && footer.contains(trigger)) {
+            const parent = trigger.parentElement;
+            if (!parent) break;
+            const style = getComputedStyle(parent);
+            if (['flex', 'inline-flex'].includes(style.display) && style.flexDirection.startsWith('row')) {
+                let after = trigger;
+                while (after.nextElementSibling && (
+                    after.nextElementSibling.matches('[data-regravity-fast], .ai18n-metrics-trigger, .ai18n-metrics-root, .ai18n-usage-control')
+                    || after.nextElementSibling.classList?.contains('ai18n-metrics-trigger')
+                )) {
+                    after = after.nextElementSibling;
+                }
+                return { parent, after };
+            }
+            trigger = parent;
+        }
+        const firstChild = footer.firstElementChild;
+        if (firstChild && firstChild instanceof HTMLElement && !firstChild.matches('button, [role="button"]')) {
+            return { parent: firstChild, after: null };
+        }
+        return { parent: footer, prepend: true };
+    }
+
+    function updateTriggerVisual(btn, isNav) {
+        const count = state.sessionPins.length;
+        const sig = `${isNav ? 'nav' : 'foot'}:${count}:${state.open ? 1 : 0}`;
+        if (btn.dataset.rgSig === sig) return;
+        btn.dataset.rgSig = sig;
+        btn.classList.toggle('has-pins', count > 0);
+        btn.setAttribute('aria-expanded', String(state.open));
+        btn.title = labels.pinsTitle;
+        btn.setAttribute('aria-label', count > 0 ? `${labels.pinsTitle} (${count})` : labels.pinsTitle);
+        if (isNav) {
+            btn.innerHTML = (count > 0 ? PIN_FILLED_SVG : PIN_SVG)
+                + (count > 0 ? `<span class="rg-pin-nav-count">${count}</span>` : '');
+        } else {
+            btn.innerHTML = (count > 0 ? PIN_FILLED_SVG : PIN_SVG)
+                + (count > 0 ? `<span>${count}</span>` : '');
+        }
+    }
+
+    function parseBarTurnCount(btn) {
+        const label = String(btn?.getAttribute?.('aria-label') || '');
+        const m = label.match(/(\d+)\s+turns?\b/i);
+        return m ? Number(m[1]) : 0;
+    }
+
+    function describeNavItems(root, nav, bridge) {
+        const rawBtns = Array.from(nav.querySelectorAll('ol > li > button'));
+        const bridgeBars = bridge?.bars || null;
+        const items = rawBtns.map(btn => {
+            const tAttr = btn.getAttribute('data-turn-index');
+            if (tAttr !== null && /^\d+$/.test(tAttr)) {
+                const turnIndex = Number(tAttr);
+                const startStep = Array.isArray(bridge?.turns) && Number.isInteger(bridge.turns[turnIndex])
+                    ? bridge.turns[turnIndex]
+                    : -1;
+                return { kind: 'dot', btn, turnIndex, startStep };
+            }
+            const gAttr = String(btn.getAttribute('data-group-key') || '');
+            const m = gAttr.match(/^chapter:(\d+)$/);
+            const exactRange = bridgeBars && Array.isArray(bridgeBars[gAttr]) ? bridgeBars[gAttr] : null;
+            return {
+                kind: 'bar',
+                btn,
+                groupKey: gAttr,
+                startStep: m ? Number(m[1]) : -1,
+                endStep: Number.MAX_SAFE_INTEGER,
+                turnCount: parseBarTurnCount(btn),
+                minTurn: exactRange ? exactRange[0] : -1,
+                maxTurn: exactRange ? exactRange[1] : -1,
+                hasExactRange: Boolean(exactRange),
+            };
+        });
+
+        let cursor = 0;
+        let cursorValid = true;
+        for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            if (it.kind === 'dot') {
+                cursor = it.turnIndex + 1;
+                cursorValid = true;
+                continue;
+            }
+            let endStep = Number.MAX_SAFE_INTEGER;
+            for (let j = i + 1; j < items.length; j++) {
+                if (items[j].startStep >= 0) {
+                    endStep = items[j].startStep;
+                    break;
+                }
+            }
+            it.endStep = endStep;
+            if (it.hasExactRange) {
+                cursor = it.maxTurn;
+                cursorValid = true;
+            } else if (cursorValid && it.turnCount > 0) {
+                it.minTurn = cursor;
+                it.maxTurn = cursor + it.turnCount;
+                cursor = it.maxTurn;
+            } else {
+                cursorValid = false;
+            }
+        }
+        return items;
+    }
+
+    function pinMatchesBar(pin, barDesc, bridge) {
+        if (!pin || pin.role === 'note' || pin.role === 'session') return false;
+        const turnIdx = resolvePinTurnIndex(pin, bridge);
+        if (turnIdx >= 0 && barDesc.minTurn >= 0 && barDesc.maxTurn > barDesc.minTurn) {
+            return turnIdx >= barDesc.minTurn && turnIdx < barDesc.maxTurn;
+        }
+        if (Number.isInteger(pin.stepIndex) && pin.stepIndex >= 0 && barDesc.startStep >= 0) {
+            return pin.stepIndex >= barDesc.startStep && pin.stepIndex < barDesc.endStep;
+        }
+        return false;
+    }
+
+    function decorateNavigator(root, bridge) {
+        const nav = root?.querySelector?.(navSel) || document.querySelector(navSel);
+        const navVisible = Boolean(
+            nav
+            && !nav.classList.contains('invisible')
+            && nav.getAttribute('aria-hidden') !== 'true'
+            && nav.getClientRects().length > 0
+        );
+        if (!navVisible) {
+            nav?.querySelector?.('.rg-pin-nav-btn')?.remove();
+            return false;
+        }
+        let btn = nav.querySelector('.rg-pin-nav-btn');
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rg-pin-nav-btn';
+            btn.setAttribute('data-testid', 'regravity-pins-trigger');
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (state.open) closePopover();
+                else openPopover(btn, 'session');
+            });
+            nav.insertBefore(btn, nav.firstElementChild);
+        }
+        updateTriggerVisual(btn, true);
+        state.lastTrigger = btn;
+
+        if (nav.dataset.rgNavWired !== '1') {
+            nav.dataset.rgNavWired = '1';
+            const handleHoverTarget = (target) => {
+                const dot = target?.closest?.('button[data-turn-index]');
+                if (dot) {
+                    const idx = Number(dot.getAttribute('data-turn-index'));
+                    if (Number.isInteger(idx)) {
+                        state.hoveredNavTurn = idx;
+                        state.hoveredGroupKey = '';
+                        setTimeout(() => decorateNavHoverCard(readNavBridge() || lastBridge), 60);
+                    }
+                    return;
+                }
+                const bar = target?.closest?.('button[data-group-key]');
+                if (bar) {
+                    state.hoveredNavTurn = null;
+                    state.hoveredGroupKey = bar.getAttribute('data-group-key') || '';
+                    setTimeout(() => {
+                        const r = activeConversationRoot();
+                        const b = readNavBridge() || lastBridge;
+                        decorateGroupHoverCard(r, nav, b);
+                    }, 80);
+                }
+            };
+            nav.addEventListener('pointerover', e => handleHoverTarget(e.target));
+            nav.addEventListener('focusin', e => handleHoverTarget(e.target));
+            nav.addEventListener('contextmenu', e => {
+                const dot = e.target?.closest?.('button[data-turn-index]');
+                if (!dot) return;
+                const idx = Number(dot.getAttribute('data-turn-index'));
+                if (!Number.isInteger(idx)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                void toggleTurnBookmarkFromNav(idx, '');
+            });
+        }
+
+        const pinnedTurns = pinnedTurnIndices(root, bridge);
+        const navItems = describeNavItems(root, nav, bridge);
+        const visibleDotTurns = new Set();
+        for (const item of navItems) {
+            if (item.kind !== 'dot') continue;
+            visibleDotTurns.add(item.turnIndex);
+            if (pinnedTurns.has(item.turnIndex)) {
+                if (item.btn.getAttribute('data-rg-pinned-turn') !== 'true') {
+                    item.btn.setAttribute('data-rg-pinned-turn', 'true');
+                }
+            } else if (item.btn.hasAttribute('data-rg-pinned-turn')) {
+                item.btn.removeAttribute('data-rg-pinned-turn');
+            }
+        }
+        const turnPins = state.sessionPins.filter(p => p && p.role !== 'note' && p.role !== 'session');
+        for (const item of navItems) {
+            if (item.kind !== 'bar') continue;
+            const hit = turnPins.some(p => {
+                const tIdx = resolvePinTurnIndex(p, bridge);
+                if (tIdx >= 0 && visibleDotTurns.has(tIdx)) return false;
+                return pinMatchesBar(p, item, bridge);
+            });
+            if (hit) {
+                if (item.btn.getAttribute('data-rg-pinned-group') !== 'true') {
+                    item.btn.setAttribute('data-rg-pinned-group', 'true');
+                }
+            } else if (item.btn.hasAttribute('data-rg-pinned-group')) {
+                item.btn.removeAttribute('data-rg-pinned-group');
+            }
+        }
+
+        decorateNavHoverCard(bridge);
+        decorateGroupHoverCard(root, nav, bridge);
+        const footer = root?.querySelector?.(footerSel) || document.querySelector(footerSel);
+        footer?.querySelector?.('.rg-pin-footer-btn')?.remove();
+        return true;
+    }
+
+    function decorateFooter(root) {
+        const footer = root?.querySelector?.(footerSel) || document.querySelector(footerSel);
+        if (!footer) return;
+        let btn = footer.querySelector('.rg-pin-footer-btn');
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rg-pin-footer-btn';
+            btn.setAttribute('data-testid', 'regravity-pins-trigger');
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (state.open) closePopover();
+                else openPopover(btn, 'session');
+            });
+        }
+        const slot = leftComposerSlot(footer);
+        if (slot && slot.parent) {
+            if (slot.after && slot.after.parentElement === slot.parent) {
+                if (btn.parentElement !== slot.parent || btn.previousElementSibling !== slot.after) {
+                    slot.after.after(btn);
+                }
+            } else if (slot.prepend) {
+                if (btn.parentElement !== slot.parent || slot.parent.firstElementChild !== btn) {
+                    slot.parent.insertBefore(btn, slot.parent.firstElementChild);
+                }
+            } else if (btn.parentElement !== slot.parent) {
+                slot.parent.appendChild(btn);
+            }
+        }
+        updateTriggerVisual(btn, false);
+        state.lastTrigger = btn;
+    }
+
+    function selectionMessageContext(root) {
+        try {
+            const sel = window.getSelection?.();
+            if (!root || !sel || sel.isCollapsed || sel.rangeCount === 0) return null;
+            const text = sel.toString().replace(/\s+/g, ' ').trim();
+            if (!text || text.length < 2) return null;
+            const range = sel.getRangeAt(0);
+            const node = range.commonAncestorContainer?.nodeType === 1
+                ? range.commonAncestorContainer
+                : range.commonAncestorContainer?.parentElement;
+            const userEl = node?.closest?.(userMsgSel);
+            if (userEl && root.contains(userEl)) {
+                const idx = Array.from(root.querySelectorAll(userMsgSel)).indexOf(userEl) + 1;
+                return { msgEl: userEl, role: 'user', fallbackOrd: idx };
+            }
+            const respEl = node?.closest?.(agentRespSel);
+            if (respEl && root.contains(respEl)) {
+                const idx = Array.from(root.querySelectorAll(agentRespSel)).indexOf(respEl) + 1;
+                return { msgEl: respEl, role: 'assistant', fallbackOrd: idx };
+            }
+        } catch {}
+        return null;
+    }
+
+    function decorateSelectionPill(root) {
+        const pill = document.querySelector(selectionPillSel);
+        if (!pill) return;
+        const ctx = selectionMessageContext(root);
+        let btn = pill.querySelector(':scope > .rg-selection-pin-btn');
+        if (!ctx) {
+            btn?.remove();
+            return;
+        }
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rg-selection-pin-btn';
+            btn.setAttribute('data-testid', 'regravity-selection-pin-button');
+            btn.title = labels.pinSelection;
+            btn.setAttribute('aria-label', labels.pinSelection);
+            btn.innerHTML = PIN_SVG;
+            const span = document.createElement('span');
+            span.textContent = labels.addRuleBtn;
+            btn.appendChild(span);
+            btn.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
+            btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+            btn.addEventListener('click', async e => {
+                e.preventDefault();
+                e.stopPropagation();
+                const activeCtx = selectionMessageContext(activeConversationRoot());
+                if (!activeCtx) return;
+                await handlePinClick(activeCtx.msgEl, activeCtx.role, activeCtx.fallbackOrd);
+                try { window.getSelection?.()?.removeAllRanges(); } catch {}
+            });
+            pill.appendChild(btn);
+        }
+    }
+
+    function decorateDom() {
+        ensureStyles();
+        const root = activeConversationRoot();
+        if (!root) return;
+        const bridge = readNavBridge();
+        const users = Array.from(root.querySelectorAll(userMsgSel));
+        users.forEach((userEl, idx) => {
+            const bar = userEl.querySelector(userActionsSel) || userEl;
+            const pos = resolveElementPosition(root, userEl, 'user', idx + 1, bridge, users);
+            decorateMessage(userEl, 'user', pos.stepIndex, pos.turnOrdinal, bar);
+        });
+        const replies = Array.from(root.querySelectorAll(agentRespSel));
+        replies.forEach((respEl, idx) => {
+            const toolbar = respEl.querySelector(agentToolbarSel);
+            if (!toolbar) return;
+            const innerRow = toolbar.querySelector(':scope > div') || toolbar;
+            const pos = resolveElementPosition(root, respEl, 'assistant', idx + 1, bridge, users);
+            decorateMessage(respEl, 'assistant', pos.stepIndex, pos.turnOrdinal, innerRow);
+        });
+        if (!decorateNavigator(root, bridge)) {
+            decorateFooter(root);
+        }
+        decorateSelectionPill(root);
+    }
+
+    function positionPopover(anchor) {
+        if (!popoverEl) return;
+        const rect = anchor?.getBoundingClientRect?.() || { left: 40, top: window.innerHeight - 60, right: 64, bottom: window.innerHeight - 30 };
+        const popRect = popoverEl.getBoundingClientRect();
+        const w = popRect.width || 320;
+        const h = Math.min(popRect.height || 320, window.innerHeight - 32);
+        const pad = 12;
+        if (anchor?.classList?.contains('rg-pin-nav-btn')) {
+            const left = Math.max(pad, Math.min(window.innerWidth - w - pad, rect.right + 10));
+            const top = Math.max(pad, Math.min(window.innerHeight - h - pad, rect.top - 8));
+            popoverEl.style.left = left + 'px';
+            popoverEl.style.top = top + 'px';
+            popoverEl.style.bottom = 'auto';
+        } else {
+            const left = Math.max(pad, Math.min(window.innerWidth - w - pad, rect.left));
+            const bottom = Math.max(pad, window.innerHeight - rect.top + 8);
+            if (window.innerHeight - bottom - h < pad) {
+                popoverEl.style.top = pad + 'px';
+                popoverEl.style.bottom = 'auto';
+            } else {
+                popoverEl.style.bottom = bottom + 'px';
+                popoverEl.style.top = 'auto';
+            }
+            popoverEl.style.left = left + 'px';
+        }
+    }
+
+    function openPopover(anchor, tab) {
+        state.open = true;
+        if (tab) state.tab = tab;
+        state.lastTrigger = anchor || state.lastTrigger;
+        if (!popoverEl) {
+            popoverEl = document.createElement('div');
+            popoverEl.className = 'rg-pin-popover';
+            popoverEl.setAttribute('popover', 'manual');
+            popoverEl.setAttribute('role', 'dialog');
+            popoverEl.setAttribute('aria-label', labels.pinsTitle);
+            popoverEl.setAttribute('data-testid', 'regravity-pins-popover');
+            for (const evName of ['keydown', 'keyup', 'keypress']) {
+                popoverEl.addEventListener(evName, e => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closePopover();
+                        return;
+                    }
+                    e.stopPropagation();
+                });
+            }
+            document.body.appendChild(popoverEl);
+        }
+        renderPopover();
+        try { popoverEl.showPopover?.(); } catch {}
+        positionPopover(state.lastTrigger);
+        const root = activeConversationRoot();
+        const bridge = readNavBridge();
+        if (!decorateNavigator(root, bridge)) decorateFooter(root);
+        void refreshPins(state.sessionId);
+    }
+
+    function closePopover() {
+        state.open = false;
+        state.editingId = '';
+        if (popoverEl) {
+            try { popoverEl.hidePopover?.(); } catch {}
+            popoverEl.remove();
+            popoverEl = null;
+        }
+        const root = activeConversationRoot();
+        const bridge = readNavBridge();
+        if (!decorateNavigator(root, bridge)) decorateFooter(root);
+    }
+
+    function quoteTextFor(item) {
+        const head = item.note ? `[${item.note}] ` : '';
+        const body = item.excerpt || item.note || '';
+        return `> ${head}${body}`.trim();
+    }
+
+    function makeActionButton(iconSvg, labelText, extraClass, onClick) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rg-pin-act' + (extraClass ? ' ' + extraClass : '');
+        btn.innerHTML = iconSvg;
+        btn.title = labelText;
+        btn.setAttribute('aria-label', labelText);
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            onClick();
+        });
+        return btn;
+    }
+
+    function renderPinRow(item, isAllTab) {
+        const card = document.createElement('div');
+        card.className = 'rg-pin-item';
+        card.dataset.pinId = item.id;
+
+        const row = document.createElement('div');
+        row.className = 'rg-pin-row';
+
+        const dot = document.createElement('span');
+        dot.className = 'rg-pin-dot' + (item.role === 'note' ? ' is-note' : '');
+        dot.setAttribute('aria-hidden', 'true');
+        row.appendChild(dot);
+
+        const bodyBtn = document.createElement('button');
+        bodyBtn.type = 'button';
+        bodyBtn.className = 'rg-pin-jump';
+
+        const hasNote = Boolean(item.note && item.note.trim());
+        const primaryEl = document.createElement('div');
+        primaryEl.className = 'rg-pin-primary' + (hasNote ? ' is-noted' : '');
+        primaryEl.textContent = hasNote ? item.note : (item.excerpt || item.sessionTitle || '');
+        bodyBtn.appendChild(primaryEl);
+
+        if (isAllTab && item.sessionTitle) {
+            const sec = document.createElement('div');
+            sec.className = 'rg-pin-secondary';
+            sec.textContent = hasNote && item.excerpt ? `${item.sessionTitle} · ${item.excerpt}` : item.sessionTitle;
+            bodyBtn.appendChild(sec);
+        } else if (hasNote && item.excerpt) {
+            const sec = document.createElement('div');
+            sec.className = 'rg-pin-secondary';
+            sec.textContent = item.excerpt;
+            bodyBtn.appendChild(sec);
+        }
+
+        bodyBtn.addEventListener('click', () => {
+            if (isAllTab && item.sessionId !== state.sessionId) {
+                ipcRenderer.invoke('regravity:pins-open', item.sessionId).catch(() => {});
+                closePopover();
+                return;
+            }
+            if (item.role === 'note' || item.role === 'session') {
+                ipcRenderer.invoke('regravity:pins-copy', item.note ? `${item.note}: ${item.excerpt || ''}`.trim() : (item.excerpt || '')).catch(() => {});
+                showToast(labels.toastCopied);
+                return;
+            }
+            void jumpToPin(item);
+        });
+        row.appendChild(bodyBtn);
+
+        const railEnd = document.createElement('div');
+        railEnd.className = 'rg-pin-rail-end';
+
+        // Resting state: quiet metadata (#turn or excerpt + subtle green memory dot)
+        const meta = document.createElement('span');
+        meta.className = 'rg-pin-meta';
+        if (item.pinnedToMemory) {
+            const pip = document.createElement('span');
+            pip.className = 'rg-pin-mem-pip';
+            pip.title = labels.memoryOn;
+            meta.appendChild(pip);
+        }
+        const metaLabel = item.role === 'note'
+            ? labels.roleNote
+            : (item.isSelection
+                ? labels.badgeExcerpt
+                : (Number.isInteger(item.turnOrdinal) && item.turnOrdinal > 0 ? `#${item.turnOrdinal}` : ''));
+        if (metaLabel) meta.appendChild(document.createTextNode(metaLabel));
+        railEnd.appendChild(meta);
+
+        // Hover / focus-within state: crisp icon-only actions (no redundant composer quote inside same chat;
+        // Antigravity's native Ctrl+L selection quote already handles structured quoting).
+        const actions = document.createElement('div');
+        actions.className = 'rg-pin-item-actions';
+
+        if (!isAllTab || item.sessionId === state.sessionId) {
+            const memTip = item.pinnedToMemory ? labels.memoryOn : labels.memoryOff;
+            actions.appendChild(makeActionButton(
+                ICON_MEMORY,
+                memTip,
+                'is-mem' + (item.pinnedToMemory ? ' is-mem-on' : ''),
+                async () => {
+                    const res = await ipcRenderer.invoke('regravity:pins-save', {
+                        ...item,
+                        pinnedToMemory: !item.pinnedToMemory,
+                    });
+                    if (res) {
+                        state.sessionPins = res.sessionPins || [];
+                        state.allBookmarks = res.allBookmarks || [];
+                        state.totalCount = res.totalCount || state.allBookmarks.length;
+                        decorateDom();
+                        renderPopover();
+                    }
+                }
+            ));
+        }
+
+        if (isAllTab && item.sessionId && item.sessionId !== state.sessionId) {
+            actions.appendChild(makeActionButton(ICON_COPY, labels.copyAll, 'is-copy', () => {
+                ipcRenderer.invoke('regravity:pins-copy', quoteTextFor(item)).catch(() => {});
+                showToast(labels.toastCopied);
+                closePopover();
+            }));
+            actions.appendChild(makeActionButton(ICON_OPEN, labels.openSession, 'is-open', () => {
+                ipcRenderer.invoke('regravity:pins-open', item.sessionId).catch(() => {});
+                closePopover();
+            }));
+        } else {
+            actions.appendChild(makeActionButton(ICON_EDIT, labels.editNote, 'is-edit', () => {
+                state.editingId = state.editingId === item.id ? '' : item.id;
+                renderPopover();
+            }));
+        }
+
+        actions.appendChild(makeActionButton(ICON_TRASH, labels.remove, 'is-danger', async () => {
+            const res = await ipcRenderer.invoke('regravity:pins-delete', item.id, state.sessionId);
+            if (res) {
+                state.sessionPins = res.sessionPins || [];
+                state.allBookmarks = res.allBookmarks || [];
+                state.totalCount = res.totalCount || state.allBookmarks.length;
+                decorateDom();
+                renderPopover();
+            }
+        }));
+
+        railEnd.appendChild(actions);
+        row.appendChild(railEnd);
+        card.appendChild(row);
+
+        if (state.editingId === item.id) {
+            const editRow = document.createElement('form');
+            editRow.className = 'rg-pin-edit-row';
+            const inp = document.createElement('input');
+            inp.className = 'rg-pin-input';
+            inp.type = 'text';
+            inp.value = item.note || '';
+            inp.placeholder = labels.notePlaceholder;
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'submit';
+            saveBtn.className = 'rg-pin-btn is-primary';
+            saveBtn.textContent = labels.save;
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'rg-pin-btn';
+            cancelBtn.textContent = labels.cancel;
+            cancelBtn.addEventListener('click', () => { state.editingId = ''; renderPopover(); });
+            editRow.addEventListener('submit', async e => {
+                e.preventDefault();
+                const res = await ipcRenderer.invoke('regravity:pins-save', {
+                    ...item,
+                    note: inp.value.trim(),
+                });
+                state.editingId = '';
+                if (res) {
+                    state.sessionPins = res.sessionPins || [];
+                    state.allBookmarks = res.allBookmarks || [];
+                    state.totalCount = res.totalCount || state.allBookmarks.length;
+                    decorateDom();
+                    renderPopover();
+                }
+            });
+            editRow.append(inp, saveBtn, cancelBtn);
+            card.appendChild(editRow);
+            setTimeout(() => inp.focus(), 0);
+        }
+
+        return card;
+    }
+
+    function renderPopover() {
+        if (!popoverEl) return;
+        popoverEl.replaceChildren();
+
+        const head = document.createElement('div');
+        head.className = 'rg-pin-pop-head';
+        const tabs = document.createElement('div');
+        tabs.className = 'rg-pin-tabs';
+
+        const makeTab = (key, title, count) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'rg-pin-tab' + (state.tab === key ? ' is-active' : '');
+            b.append(document.createTextNode(title));
+            if (count > 0) {
+                const c = document.createElement('span');
+                c.className = 'rg-pin-tab-count';
+                c.textContent = String(count);
+                b.appendChild(c);
+            }
+            b.addEventListener('click', () => { state.tab = key; renderPopover(); });
+            return b;
+        };
+        tabs.append(
+            makeTab('session', labels.tabSession, state.sessionPins.length),
+            makeTab('all', labels.tabAll, state.totalCount)
+        );
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'rg-pin-close';
+        closeBtn.innerHTML = ICON_CLOSE;
+        closeBtn.setAttribute('aria-label', labels.cancel);
+        closeBtn.addEventListener('click', closePopover);
+        head.append(tabs, closeBtn);
+        popoverEl.appendChild(head);
+
+        if (state.tab === 'session') {
+            const form = document.createElement('form');
+            form.className = 'rg-pin-bar has-submit';
+            const input = document.createElement('input');
+            input.className = 'rg-pin-input';
+            input.type = 'text';
+            input.value = state.ruleDraft;
+            input.placeholder = labels.addRulePlaceholder;
+            const addBtn = document.createElement('button');
+            addBtn.type = 'submit';
+            addBtn.className = 'rg-pin-submit' + (state.ruleDraft.trim() ? ' is-visible' : '');
+            addBtn.textContent = labels.addRuleBtn;
+            input.addEventListener('input', () => {
+                state.ruleDraft = input.value;
+                addBtn.classList.toggle('is-visible', Boolean(input.value.trim()));
+            });
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const val = input.value.trim();
+                if (!val || !state.sessionId) return;
+                const res = await ipcRenderer.invoke('regravity:pins-save', {
+                    sessionId: state.sessionId,
+                    sessionTitle: currentTitleHint(),
+                    stepIndex: -1,
+                    role: 'note',
+                    excerpt: val,
+                    note: '',
+                    pinnedToMemory: true,
+                });
+                if (res) {
+                    input.value = '';
+                    state.ruleDraft = '';
+                    state.sessionPins = res.sessionPins || [];
+                    state.allBookmarks = res.allBookmarks || [];
+                    state.totalCount = res.totalCount || state.allBookmarks.length;
+                    decorateDom();
+                    renderPopover();
+                    showToast(labels.toastPinned);
+                }
+            });
+            form.append(input, addBtn);
+            popoverEl.appendChild(form);
+        } else {
+            const bar = document.createElement('div');
+            bar.className = 'rg-pin-bar';
+            const search = document.createElement('input');
+            search.className = 'rg-pin-input';
+            search.type = 'search';
+            search.value = state.searchQuery;
+            search.placeholder = labels.searchPlaceholder;
+            search.addEventListener('input', () => {
+                state.searchQuery = search.value;
+                renderPopoverListOnly();
+            });
+            bar.appendChild(search);
+            popoverEl.appendChild(bar);
+        }
+
+        const listEl = document.createElement('div');
+        listEl.className = 'rg-pin-list';
+        popoverEl.appendChild(listEl);
+        populateList(listEl);
+
+        if (state.tab === 'session' && state.sessionPins.length > 0) {
+            const foot = document.createElement('div');
+            foot.className = 'rg-pin-pop-foot';
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'rg-pin-btn';
+            copyBtn.innerHTML = ICON_COPY;
+            const copySpan = document.createElement('span');
+            copySpan.textContent = labels.copyAll;
+            copyBtn.appendChild(copySpan);
+            copyBtn.addEventListener('click', async () => {
+                const md = state.sessionPins.map(p => {
+                    const prefix = p.note ? `**${p.note}**: ` : '';
+                    return `- ${prefix}${p.excerpt || p.note || ''}`;
+                }).join('\n');
+                await ipcRenderer.invoke('regravity:pins-copy', md);
+                showToast(labels.toastCopied);
+            });
+
+            const handoffBtn = document.createElement('button');
+            handoffBtn.type = 'button';
+            handoffBtn.className = 'rg-pin-btn is-primary';
+            handoffBtn.textContent = state.handoffBusy ? labels.handoffBusy : (labels.handoffNew + ' ↗');
+            handoffBtn.disabled = state.handoffBusy || !state.sessionId;
+            handoffBtn.addEventListener('click', async () => {
+                if (state.handoffBusy || !state.sessionId) return;
+                state.handoffBusy = true;
+                renderPopover();
+                try {
+                    const res = await ipcRenderer.invoke('regravity:pins-handoff', state.sessionId, currentTitleHint());
+                    closePopover();
+                    if (res && !res.created) showToast(labels.toastHandoffCopied);
+                } finally {
+                    state.handoffBusy = false;
+                }
+            });
+            foot.append(copyBtn, handoffBtn);
+            popoverEl.appendChild(foot);
+        }
+        positionPopover(state.lastTrigger);
+    }
+
+    function populateList(listEl) {
+        listEl.replaceChildren();
+        const isAll = state.tab === 'all';
+        let items = isAll ? state.allBookmarks : state.sessionPins;
+        if (isAll && state.searchQuery.trim()) {
+            const q = state.searchQuery.trim().toLowerCase();
+            items = items.filter(b =>
+                `${b.note || ''}\n${b.excerpt || ''}\n${b.sessionTitle || ''}\n${b.workspace || ''}`.toLowerCase().includes(q));
+        }
+        if (!items.length) {
+            const empty = document.createElement('div');
+            empty.className = 'rg-pin-empty';
+            empty.textContent = isAll ? (state.searchQuery.trim() ? labels.emptySearch : labels.emptyAll) : labels.emptySession;
+            listEl.appendChild(empty);
+            return;
+        }
+        for (const item of items) {
+            listEl.appendChild(renderPinRow(item, isAll));
+        }
+    }
+
+    function renderPopoverListOnly() {
+        const listEl = popoverEl?.querySelector('.rg-pin-list');
+        if (listEl) populateList(listEl);
+    }
+
+    function sync() {
+        syncTimer = 0;
+        const root = activeConversationRoot();
+        const sid = detectConversationId(root);
+        if (sid && sid !== state.sessionId) {
+            state.sessionId = sid;
+            state.editingId = '';
+            void refreshPins(sid);
+            void checkPendingDraft(sid);
+        }
+        decorateDom();
+    }
+
+    function scheduleSync() {
+        if (syncTimer) return;
+        syncTimer = setTimeout(sync, 120);
+    }
+
+    function isOwnNode(node) {
+        if (!node || node.nodeType !== 1) return false;
+        return Boolean(node.closest?.('.rg-pin-popover, .rg-pin-toast, .rg-pin-msg-btn, .rg-pin-chip, .rg-pin-nav-btn, .rg-pin-footer-btn, .rg-nav-card-bar, .rg-group-row-dot, .rg-group-row-note, .rg-selection-pin-btn'));
+    }
+
+    document.addEventListener('click', e => {
+        if (!state.open || !popoverEl) return;
+        if (popoverEl.contains(e.target)) return;
+        if (state.lastTrigger && state.lastTrigger.contains(e.target)) return;
+        if (e.target.closest?.('[data-testid="regravity-pins-trigger"], .rg-pin-chip')) return;
+        closePopover();
+    }, true);
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && state.open) {
+            closePopover();
+            return;
+        }
+        if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'p') {
+            const root = activeConversationRoot();
+            const sel = window.getSelection?.();
+            if (!root || !sel || sel.isCollapsed) return;
+            const node = sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
+            const userEl = node?.closest?.(userMsgSel);
+            const respEl = node?.closest?.(agentRespSel);
+            if (userEl && root.contains(userEl)) {
+                e.preventDefault();
+                const idx = Array.from(root.querySelectorAll(userMsgSel)).indexOf(userEl) + 1;
+                void handlePinClick(userEl, 'user', idx);
+            } else if (respEl && root.contains(respEl)) {
+                e.preventDefault();
+                const idx = Array.from(root.querySelectorAll(agentRespSel)).indexOf(respEl) + 1;
+                void handlePinClick(respEl, 'assistant', idx);
+            }
+        }
+    });
+
+    document.addEventListener('selectionchange', () => {
+        if (document.querySelector('.rg-pin-msg-btn')) scheduleSync();
+    });
+
+    ipcRenderer.on?.('regravity:pins-changed', () => {
+        if (state.sessionId) void refreshPins(state.sessionId);
+    });
+
+    function start() {
+        ensureStyles();
+        const observer = new MutationObserver(mutations => {
+            for (const m of mutations) {
+                if (isOwnNode(m.target)) continue;
+                scheduleSync();
+                return;
+            }
+        });
+        observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'aria-hidden', 'data-cascade-id', 'data-turn-count', 'data-mode'],
+        });
+        window.addEventListener('popstate', scheduleSync);
+        window.addEventListener('resize', () => { if (state.open) positionPopover(state.lastTrigger); });
+        sync();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start, { once: true });
+    } else {
+        start();
+    }
+})();

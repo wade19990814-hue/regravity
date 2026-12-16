@@ -35,6 +35,7 @@ Options:
   --session-metrics[=false] Enable or disable the session metrics indicator on apply
   --effort-slider[=false] Enable or disable the thinking effort slider on apply
   --floating-hud[=false] Enable or disable the floating status bar on apply
+  --message-pins[=false] Enable or disable in-chat message pins & bookmarks on apply
   --account-models[=false] Enable or disable providers and models on apply
   --enable           Enable the post-compact recovery hook (with rehydrate)
   --disable          Disable the post-compact recovery hook (with rehydrate)
@@ -208,6 +209,12 @@ func parseArgs(args []string) (*parsedArgs, error) {
 				return nil, err
 			}
 			out.opts.FloatingHud = b
+		case "--message-pins":
+			b, err := parseBool()
+			if err != nil {
+				return nil, err
+			}
+			out.opts.MessagePins = b
 		case "--no-restart":
 			if hasEq {
 				return nil, fmt.Errorf("unknown option %q", arg)
@@ -261,6 +268,9 @@ func parseArgs(args []string) (*parsedArgs, error) {
 	}
 	if out.opts.FloatingHud != nil && cmd != "apply" {
 		return nil, errors.New("--floating-hud requires the apply command")
+	}
+	if out.opts.MessagePins != nil && cmd != "apply" {
+		return nil, errors.New("--message-pins requires the apply command")
 	}
 	if out.opts.AccountModels != nil && cmd != "apply" {
 		return nil, errors.New("--account-models requires apply")
@@ -397,6 +407,7 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 	fmt.Printf("Accounts/models: %t\n", status.AccountModels)
 	fmt.Printf("Effort slider  : %s\n", enabledLabel(status.EffortSlider))
 	fmt.Printf("Floating HUD   : %s\n", enabledLabel(status.FloatingHud))
+	fmt.Printf("Message pins   : %s\n", enabledLabel(status.MessagePins))
 	if status.CompactRehydrate && status.CompactRehydrateRuntime != "" {
 		fmt.Printf("Context hook   : enabled (%s)\n", status.CompactRehydrateRuntime)
 	} else {

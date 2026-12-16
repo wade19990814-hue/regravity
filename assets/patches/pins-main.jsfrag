@@ -1,0 +1,553 @@
+(function installMessagePinsMain() {
+    let utils;
+    let languageServer;
+    let electron;
+    try {
+        utils = require('./utils');
+        electron = require('electron');
+    } catch {
+        return;
+    }
+    try {
+        languageServer = require('./languageServer');
+    } catch {
+        languageServer = null;
+    }
+    const {
+        isLocalHubTopFrame,
+        getLocalHubWindows,
+        getLastFocusedLocalHubWindow,
+        getHubWebContents,
+        loadHubWindowUrl,
+    } = utils ?? {};
+    const { ipcMain, clipboard, BrowserWindow, net } = electron ?? {};
+    if (typeof isLocalHubTopFrame !== 'function' || !ipcMain) return;
+
+    const { randomBytes } = require('node:crypto');
+    const { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, lstatSync, statSync, watch } = require('node:fs');
+    const { homedir } = require('node:os');
+    const { basename, dirname, join } = require('node:path');
+
+    const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+    const validId = candidate => (typeof candidate === 'string' && idPattern.test(candidate.trim()) ? candidate.trim().toLowerCase() : '');
+    const pendingDrafts = new Map();
+    let openSeq = 0;
+    let lastFileSig = '';
+    let watchTimer = null;
+    let dirWatcher = null;
+
+    function bookmarksFilePath() {
+        if (typeof process.env.REGRAVITY_BOOKMARKS_PATH === 'string' && process.env.REGRAVITY_BOOKMARKS_PATH.trim()) {
+            return process.env.REGRAVITY_BOOKMARKS_PATH.trim();
+        }
+        const root = process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local');
+        return join(root, 'Regravity', 'session-bookmarks.json');
+    }
+
+    function readBookmarks() {
+        const file = bookmarksFilePath();
+        try {
+            if (!existsSync(file)) return [];
+            const st = lstatSync(file);
+            if (!st.isFile() || st.isSymbolicLink()) return [];
+            const parsed = JSON.parse(readFileSync(file, 'utf8'));
+            return Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function currentFileSig(file) {
+        try {
+            const st = statSync(file);
+            return `${Math.floor(st.mtimeMs)}:${st.size}`;
+        } catch {
+            return '';
+        }
+    }
+
+    function writeBookmarks(list) {
+        const file = bookmarksFilePath();
+        const dir = dirname(file);
+        mkdirSync(dir, { recursive: true });
+        const tmp = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
+        writeFileSync(tmp, JSON.stringify({ version: 1, bookmarks: list }, null, 2) + '\n', { mode: 0o600 });
+        renameSync(tmp, file);
+        lastFileSig = currentFileSig(file);
+        ensureBookmarksWatcher();
+    }
+
+    function ensureBookmarksWatcher() {
+        if (dirWatcher) return;
+        const file = bookmarksFilePath();
+        const dir = dirname(file);
+        const base = basename(file).toLowerCase();
+        if (!existsSync(dir)) return;
+        lastFileSig = currentFileSig(file);
+        try {
+            dirWatcher = watch(dir, { persistent: false }, (_eventType, filename) => {
+                if (filename && String(filename).toLowerCase() !== base) return;
+                if (watchTimer) clearTimeout(watchTimer);
+                watchTimer = setTimeout(() => {
+                    watchTimer = null;
+                    const sig = currentFileSig(file);
+                    if (sig === lastFileSig) return;
+                    lastFileSig = sig;
+                    broadcastChanged('');
+                }, 150);
+                watchTimer.unref?.();
+            });
+            dirWatcher.unref?.();
+            dirWatcher.on?.('error', () => {
+                try { dirWatcher?.close?.(); } catch {}
+                dirWatcher = null;
+            });
+        } catch {
+            dirWatcher = null;
+        }
+    }
+
+    function truncateRunes(text, limit) {
+        const arr = Array.from(String(text || '').trim());
+        if (arr.length <= limit) return arr.join('');
+        if (limit <= 1) return '…';
+        return arr.slice(0, limit - 1).join('').trimEnd() + '…';
+    }
+
+    function redactSecrets(text) {
+        if (!text) return '';
+        return String(text)
+            .replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, '[REDACTED_KEY]')
+            .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{12,}/gi, 'Bearer [REDACTED]')
+            .replace(/\b(?:ya29\.[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{12,}|AKIA[0-9A-Z]{16})\b/g, '[REDACTED]')
+            .replace(/\b((?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|bot[_-]?token|password|passwd|secret)["']?\s*[:=]\s*)(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^\s"',;}{]+)/gi, '$1[REDACTED]')
+            .replace(/([?&](?:api[_-]?key|access[_-]?token|token|client[_-]?secret|key|secret)=)[^&\s"'#]+/gi, '$1[REDACTED]');
+    }
+
+    function sortSessionPins(list) {
+        return [...list].sort((a, b) => {
+            const aNote = a.role === 'note' ? 0 : 1;
+            const bNote = b.role === 'note' ? 0 : 1;
+            if (aNote !== bNote) return aNote - bNote;
+            const aStep = Number.isInteger(a.stepIndex) && a.stepIndex >= 0 ? a.stepIndex : Number.MAX_SAFE_INTEGER;
+            const bStep = Number.isInteger(b.stepIndex) && b.stepIndex >= 0 ? b.stepIndex : Number.MAX_SAFE_INTEGER;
+            if (aStep !== bStep) return aStep - bStep;
+            const aOrd = Number.isInteger(a.turnOrdinal) && a.turnOrdinal > 0 ? a.turnOrdinal : Number.MAX_SAFE_INTEGER;
+            const bOrd = Number.isInteger(b.turnOrdinal) && b.turnOrdinal > 0 ? b.turnOrdinal : Number.MAX_SAFE_INTEGER;
+            if (aOrd !== bOrd) return aOrd - bOrd;
+            return (Number(a.createdAtMs) || 0) - (Number(b.createdAtMs) || 0);
+        });
+    }
+
+    function buildPayload(list, sessionId) {
+        const sid = validId(sessionId);
+        const sessionPins = sid
+            ? sortSessionPins(list.filter(b => b && String(b.sessionId || '').toLowerCase() === sid && b.role !== 'session'))
+            : [];
+        const allBookmarks = [...list]
+            .filter(b => b && typeof b === 'object')
+            .sort((a, b) => (Number(b.updatedAtMs || b.createdAtMs) || 0) - (Number(a.updatedAtMs || a.createdAtMs) || 0))
+            .slice(0, 250);
+        return { sessionPins, allBookmarks, totalCount: list.length };
+    }
+
+    function broadcastChanged(sessionId) {
+        try {
+            const wins = typeof getLocalHubWindows === 'function' ? getLocalHubWindows() : [];
+            for (const win of wins || []) {
+                const wc = typeof getHubWebContents === 'function' ? getHubWebContents(win) : win?.webContents;
+                if (wc && !wc.isDestroyed?.()) {
+                    wc.send?.('regravity:pins-changed', { sessionId: validId(sessionId) });
+                }
+            }
+        } catch {
+            // Best-effort cross-window sync.
+        }
+    }
+
+    function lsConnection(event) {
+        let origin = '';
+        let csrf = '';
+        try {
+            const base = languageServer?.getLsBaseUrl?.();
+            if (base) {
+                const u = new URL(base);
+                if ((u.protocol === 'http:' || u.protocol === 'https:') && (u.hostname === '127.0.0.1' || u.hostname === 'localhost')) {
+                    origin = u.origin;
+                }
+            }
+            csrf = String(languageServer?.getLsCsrfToken?.() || '').trim();
+        } catch {}
+        if (!origin && event?.senderFrame?.url) {
+            try {
+                const u = new URL(event.senderFrame.url);
+                if ((u.protocol === 'http:' || u.protocol === 'https:') && (u.hostname === '127.0.0.1' || u.hostname === 'localhost')) {
+                    origin = u.origin;
+                }
+            } catch {}
+        }
+        return origin && csrf ? { origin, csrf } : null;
+    }
+
+    async function callConversationService(event, method, body) {
+        const conn = lsConnection(event);
+        if (!conn) return null;
+        const fetcher = event?.sender?.session?.fetch
+            ? (url, init) => event.sender.session.fetch(url, init)
+            : (net?.fetch ? (url, init) => net.fetch(url, init) : fetch);
+        const resp = await fetcher(`${conn.origin}/product.v1.ConversationService/${method}`, {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                'connect-protocol-version': '1',
+                'x-antigravity-csrf-token': conn.csrf,
+                'x-codeium-csrf-token': conn.csrf,
+            },
+            body: JSON.stringify(body || {}),
+            signal: AbortSignal.timeout(6000),
+        });
+        if (!resp?.ok) return null;
+        return await resp.json().catch(() => null);
+    }
+
+    function openConversationInHub(event, targetId) {
+        const id = validId(targetId);
+        if (!id) return false;
+        let win = null;
+        try {
+            win = BrowserWindow?.fromWebContents?.(event?.sender) || null;
+        } catch {}
+        if (!win && typeof getLastFocusedLocalHubWindow === 'function') {
+            win = getLastFocusedLocalHubWindow();
+        }
+        if (!win || win.isDestroyed?.()) return false;
+        const wc = typeof getHubWebContents === 'function' ? getHubWebContents(win) : win.webContents;
+        if (!wc || wc.isDestroyed?.()) return false;
+        const seq = ++openSeq;
+        const beforeUrl = wc.getURL?.() || '';
+        try {
+            if (win.isMinimized?.()) win.restore?.();
+            win.show?.();
+            win.focus?.();
+            wc.send?.('notification:clicked', { cascadeId: id });
+        } catch {}
+        setTimeout(() => {
+            try {
+                if (seq !== openSeq || win.isDestroyed?.() || wc.isDestroyed?.()) return;
+                const afterUrl = wc.getURL?.() || '';
+                if (afterUrl.toLowerCase().includes('/c/' + id)) return;
+                let origin = '';
+                for (const candidate of [afterUrl, beforeUrl, languageServer?.getLsBaseUrl?.()]) {
+                    if (!candidate) continue;
+                    try {
+                        const u = new URL(candidate);
+                        if ((u.protocol === 'http:' || u.protocol === 'https:') && (u.hostname === '127.0.0.1' || u.hostname === 'localhost')) {
+                            origin = u.origin;
+                            break;
+                        }
+                    } catch {}
+                }
+                if (origin && typeof loadHubWindowUrl === 'function') {
+                    loadHubWindowUrl(win, `${origin}/c/${id}`);
+                }
+            } catch {}
+        }, 700);
+        return true;
+    }
+
+    function readTranscriptSignals(sessionId) {
+        const sid = validId(sessionId);
+        if (!sid) return { activeSteps: [], editedFiles: [], toolErrors: [] };
+        const trPath = join(homedir(), '.gemini', 'antigravity', 'brain', sid, '.system_generated', 'logs', 'transcript.jsonl');
+        if (!existsSync(trPath)) return { activeSteps: [], editedFiles: [], toolErrors: [] };
+        let raw = '';
+        try {
+            const st = lstatSync(trPath);
+            if (!st.isFile() || st.isSymbolicLink() || st.size > 32 * 1024 * 1024) {
+                return { activeSteps: [], editedFiles: [], toolErrors: [] };
+            }
+            raw = readFileSync(trPath, 'utf8');
+        } catch {
+            return { activeSteps: [], editedFiles: [], toolErrors: [] };
+        }
+        const lines = raw.split(/\r?\n/).filter(Boolean);
+        const writeTools = new Set(['write_file', 'edit_file', 'replace_file_content', 'multi_replace_file_content', 'write_to_file']);
+        const pathKeys = ['Path', 'TargetFile', 'AbsolutePath', 'path', 'file_path', 'filepath'];
+        const activeSteps = [];
+        const edited = [];
+        const seenEdited = new Set();
+        const errors = [];
+        const seenErr = new Set();
+        let foundSteps = false;
+        for (let i = lines.length - 1; i >= 0; i--) {
+            const ln = lines[i];
+            if (!ln.includes('"tool_calls"') && !ln.includes('"ERROR"') && !ln.includes('Command exited with code ')) continue;
+            let obj;
+            try { obj = JSON.parse(ln); } catch { continue; }
+            if (errors.length < 4 && obj?.type === 'GENERIC') {
+                const status = String(obj.status || '').toUpperCase();
+                const text = String(obj.content || '');
+                if (status === 'ERROR' || /Command exited with code (?!0\b)-?\d+/.test(text)) {
+                    const line = truncateRunes(redactSecrets(text).replace(/\s+/g, ' ').trim(), 180);
+                    if (line && !seenErr.has(line)) {
+                        seenErr.add(line);
+                        errors.push(line);
+                    }
+                }
+            }
+            for (let c = (obj?.tool_calls?.length || 0) - 1; c >= 0; c--) {
+                const call = obj.tool_calls[c];
+                const name = String(call?.name || '');
+                let args = call?.args;
+                if (typeof args === 'string') {
+                    try { args = JSON.parse(args); } catch { args = {}; }
+                }
+                if (!args || typeof args !== 'object') args = {};
+                if (name === 'update_steps' && !foundSteps && Array.isArray(args.steps)) {
+                    foundSteps = true;
+                    const hasActive = args.steps.some(s => ['in_progress', 'pending', 'failed'].includes(String(s?.status || '')));
+                    if (hasActive) {
+                        for (const s of args.steps) {
+                            const title = truncateRunes(redactSecrets(String(s?.title || '').replace(/\s+/g, ' ').trim()), 140);
+                            if (title) activeSteps.push(`- [${String(s?.status || 'pending')}] ${title}`);
+                        }
+                    }
+                }
+                if (writeTools.has(name) && edited.length < 12) {
+                    for (const k of pathKeys) {
+                        const val = typeof args[k] === 'string' ? args[k].trim() : '';
+                        if (val && !/[\\/]\.gemini[\\/][^\\/]+[\\/]brain[\\/][^\\/]+[\\/](?:scratch|\.system_generated)(?:[\\/]|$)/i.test(val)) {
+                            const key = val.replace(/\\/g, '/').toLowerCase();
+                            if (!seenEdited.has(key)) {
+                                seenEdited.add(key);
+                                edited.push(redactSecrets(val));
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return {
+            activeSteps,
+            editedFiles: edited.reverse(),
+            toolErrors: errors.reverse(),
+        };
+    }
+
+    function buildHandoffCapsule(sessionId, title, workspace, sessionPins, signals) {
+        const pinnedRules = [];
+        const otherBookmarks = [];
+        for (const item of sessionPins) {
+            const note = truncateRunes(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
+            const excerpt = truncateRunes(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
+            const line = note && excerpt ? `- **${note}**: ${excerpt}` : note ? `- ${note}` : excerpt ? `- ${excerpt}` : '';
+            if (!line) continue;
+            if (item.pinnedToMemory || item.role === 'note') pinnedRules.push(line);
+            else otherBookmarks.push(line);
+        }
+        const out = [
+            `# Session Handoff${title ? `: ${redactSecrets(title)}` : ''}`,
+            '',
+            'Continue this task cleanly from the pinned constraints and hard state below.',
+        ];
+        if (workspace) out.push('', `- **Workspace**: ${redactSecrets(workspace)}`);
+        out.push(`- **Source session**: \`${sessionId}\``);
+        if (pinnedRules.length) out.push('', '## Pinned Constraints & Decisions (Must Follow)', ...pinnedRules);
+        if (otherBookmarks.length) out.push('', '## Bookmarked Excerpts', ...otherBookmarks);
+        if (signals.activeSteps.length) out.push('', '## Active Plan & Steps', ...signals.activeSteps);
+        if (signals.editedFiles.length) out.push('', '## Recently Modified Files', ...signals.editedFiles.map(p => '- ' + p));
+        if (signals.toolErrors.length) out.push('', '## Recent Errors', ...signals.toolErrors.map(e => '- ' + e));
+        return out.join('\n').trimEnd() + '\n';
+    }
+
+    ipcMain.handle('regravity:pins-list', (event, sessionId) => {
+        if (!isLocalHubTopFrame(event)) return null;
+        ensureBookmarksWatcher();
+        return buildPayload(readBookmarks(), sessionId);
+    });
+
+    ipcMain.handle('regravity:pins-save', (event, req) => {
+        if (!isLocalHubTopFrame(event)) return null;
+        if (!req || typeof req !== 'object') return null;
+        const sessionId = validId(req.sessionId);
+        if (!sessionId) return null;
+        const rawRole = String(req.role || '').trim();
+        const role = ['user', 'assistant', 'session', 'note'].includes(rawRole)
+            ? rawRole
+            : (Number.isInteger(req.stepIndex) && req.stepIndex >= 0 ? 'assistant' : 'user');
+        const stepIndex = Number.isInteger(req.stepIndex) ? req.stepIndex : -1;
+        const turnOrdinal = Number.isInteger(req.turnOrdinal) && req.turnOrdinal > 0 ? req.turnOrdinal : 0;
+        const anchorHash = typeof req.anchorHash === 'string' ? req.anchorHash.trim().slice(0, 32) : '';
+        const isSelection = req.isSelection === true;
+        const excerpt = truncateRunes(String(req.excerpt || '').trim(), 600);
+        const note = truncateRunes(String(req.note || '').trim(), 300);
+        const sessionTitle = truncateRunes(String(req.sessionTitle || '').trim(), 160);
+        const workspace = String(req.workspace || '').trim().slice(0, 260);
+        const reqId = typeof req.id === 'string' ? req.id.trim() : '';
+        if (!reqId && !excerpt && !note) return null;
+
+        const list = readBookmarks();
+        const nowMs = Date.now();
+        let idx = -1;
+        for (let i = 0; i < list.length; i++) {
+            const cur = list[i];
+            if (!cur || typeof cur !== 'object') continue;
+            if (reqId && cur.id === reqId) {
+                idx = i;
+                break;
+            }
+            if (reqId || String(cur.sessionId || '').toLowerCase() !== sessionId) continue;
+            if (role === 'note') continue;
+            if (isSelection) {
+                if (cur.isSelection && cur.stepIndex === stepIndex && anchorHash && cur.anchorHash === anchorHash) {
+                    idx = i;
+                    break;
+                }
+                continue;
+            }
+            if (cur.role === 'note' || cur.isSelection) continue;
+            if (role === 'session') {
+                if (cur.role === 'session' || (!cur.role && cur.stepIndex < 0)) {
+                    idx = i;
+                    break;
+                }
+                continue;
+            }
+            if (stepIndex >= 0 && cur.stepIndex === stepIndex) {
+                idx = i;
+                break;
+            }
+            if (stepIndex < 0 && cur.stepIndex < 0 && cur.role === role && anchorHash && cur.anchorHash === anchorHash) {
+                idx = i;
+                break;
+            }
+        }
+
+        let saved;
+        if (idx >= 0) {
+            const prev = list[idx];
+            saved = {
+                ...prev,
+                sessionTitle: sessionTitle || prev.sessionTitle || '',
+                workspace: workspace || prev.workspace || '',
+                stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
+                turnOrdinal: turnOrdinal || prev.turnOrdinal || 0,
+                anchorHash: anchorHash || prev.anchorHash || '',
+                pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : !!prev.pinnedToMemory,
+                excerpt: excerpt || prev.excerpt || '',
+                note: typeof req.note === 'string' ? note : (prev.note || ''),
+                updatedAtMs: nowMs,
+            };
+            list[idx] = saved;
+        } else {
+            saved = {
+                id: randomBytes(8).toString('hex'),
+                sessionId,
+                sessionTitle,
+                workspace,
+                stepIndex,
+                ...(turnOrdinal ? { turnOrdinal } : {}),
+                ...(anchorHash ? { anchorHash } : {}),
+                ...(isSelection ? { isSelection: true } : {}),
+                pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : true,
+                role,
+                excerpt,
+                note,
+                createdAtMs: nowMs,
+                updatedAtMs: nowMs,
+            };
+            list.push(saved);
+        }
+
+        writeBookmarks(list);
+        broadcastChanged(sessionId);
+        return { saved, ...buildPayload(list, sessionId) };
+    });
+
+    ipcMain.handle('regravity:pins-delete', (event, id, sessionId) => {
+        if (!isLocalHubTopFrame(event)) return null;
+        const target = String(id || '').trim();
+        if (!target) return null;
+        const list = readBookmarks();
+        const next = list.filter(b => b && b.id !== target);
+        if (next.length !== list.length) {
+            writeBookmarks(next);
+            broadcastChanged(sessionId);
+        }
+        return buildPayload(next, sessionId);
+    });
+
+    ipcMain.handle('regravity:pins-copy', (event, text) => {
+        if (!isLocalHubTopFrame(event)) return false;
+        try {
+            clipboard?.writeText?.(String(text || ''));
+            return true;
+        } catch {
+            return false;
+        }
+    });
+
+    ipcMain.handle('regravity:pins-open', (event, sessionId) => {
+        if (!isLocalHubTopFrame(event)) return false;
+        return openConversationInHub(event, sessionId);
+    });
+
+    ipcMain.handle('regravity:pins-take-draft', (event, sessionId) => {
+        if (!isLocalHubTopFrame(event)) return '';
+        const sid = validId(sessionId);
+        if (!sid) return '';
+        const entry = pendingDrafts.get(sid);
+        if (!entry) return '';
+        pendingDrafts.delete(sid);
+        if (Date.now() > entry.expiresAt) return '';
+        return entry.text || '';
+    });
+
+    ipcMain.handle('regravity:pins-handoff', async (event, sessionId, titleHint) => {
+        if (!isLocalHubTopFrame(event)) return null;
+        const sid = validId(sessionId);
+        if (!sid) return null;
+        const list = readBookmarks();
+        const sessionPins = sortSessionPins(list.filter(b => b && String(b.sessionId || '').toLowerCase() === sid && b.role !== 'session'));
+        const signals = readTranscriptSignals(sid);
+
+        let convMeta = null;
+        try {
+            const resp = await callConversationService(event, 'GetConversation', { conversationId: sid });
+            convMeta = resp?.conversation || resp || null;
+        } catch {}
+
+        const rawTitle = String(
+            convMeta?.annotations?.title
+            || convMeta?.state?.summary
+            || sessionPins.find(p => p.sessionTitle)?.sessionTitle
+            || titleHint
+            || ''
+        ).trim();
+        const workspace = String(sessionPins.find(p => p.workspace)?.workspace || '').trim();
+        const capsule = buildHandoffCapsule(sid, rawTitle, workspace, sessionPins, signals);
+        try { clipboard?.writeText?.(capsule); } catch {}
+
+        let newId = '';
+        try {
+            const createReq = {
+                tags: ['handoff'],
+                ...(convMeta?.metadata?.projectId ? { projectId: convMeta.metadata.projectId } : {}),
+                ...(convMeta?.metadata?.projectId && convMeta?.metadata?.environmentId ? { environmentId: convMeta.metadata.environmentId } : {}),
+                ...(rawTitle ? { title: truncateRunes(`${rawTitle} (continued)`, 120) } : {}),
+            };
+            const created = await callConversationService(event, 'CreateConversation', createReq);
+            newId = validId(created?.conversation?.id || created?.id || '');
+        } catch {}
+
+        if (newId) {
+            pendingDrafts.set(newId, { text: capsule, expiresAt: Date.now() + 25000 });
+            openConversationInHub(event, newId);
+            return { ok: true, created: true, newId, capsule };
+        }
+        return { ok: true, created: false, newId: '', capsule };
+    });
+
+    ensureBookmarksWatcher();
+})();

@@ -283,6 +283,122 @@ function Get-WorkspaceGitSnapshot($Payload) {
     return $out.ToArray()
 }
 
+function Get-BookmarkCandidates {
+    $cands = [Collections.Generic.List[string]]::new()
+    if ($env:REGRAVITY_BOOKMARKS_PATH) { $cands.Add($env:REGRAVITY_BOOKMARKS_PATH) }
+    if ($env:LOCALAPPDATA) { $cands.Add((Join-Path (Join-Path $env:LOCALAPPDATA 'Regravity') 'session-bookmarks.json')) }
+    if ($env:PLUGIN_DATA) { $cands.Add((Join-Path $env:PLUGIN_DATA 'bookmarks.json')) }
+    return ,$cands
+}
+
+function Get-BookmarkFilesSig($Candidates) {
+    $parts = [Collections.Generic.List[string]]::new()
+    foreach ($bmPath in $Candidates) {
+        if ($bmPath -and (Test-Path -LiteralPath $bmPath -PathType Leaf)) {
+            $bmItem = Get-Item -LiteralPath $bmPath
+            if ($bmItem -and -not ($bmItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                $ticks = [int64]$bmItem.LastWriteTimeUtc.Ticks
+                $parts.Add("$bmPath|$ticks|$($bmItem.Length)")
+                continue
+            }
+        }
+        $parts.Add("$bmPath|-")
+    }
+    return ($parts -join ';')
+}
+
+function Get-PinnedMemoryLines([string]$ConvId, $Candidates) {
+    $lines = [Collections.Generic.List[string]]::new()
+    if (-not $ConvId) { return $lines }
+    $targetCid = $ConvId.ToLowerInvariant()
+    $seenBm = [Collections.Generic.HashSet[string]]::new()
+    $matchedBm = [Collections.Generic.List[object]]::new()
+    foreach ($bmPath in $Candidates) {
+        if (-not $bmPath -or -not (Test-Path -LiteralPath $bmPath -PathType Leaf)) { continue }
+        $bmItem = Get-Item -LiteralPath $bmPath
+        if (-not $bmItem -or ($bmItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+        try {
+            $bmDoc = [IO.File]::ReadAllText($bmPath, $utf8NoBom) | ConvertFrom-Json
+            if ($bmDoc -and $bmDoc.bookmarks) {
+                foreach ($item in @($bmDoc.bookmarks)) {
+                    if (-not $item) { continue }
+                    if (([string]$item.sessionId).Trim().ToLowerInvariant() -ne $targetCid) { continue }
+                    if (($item.pinnedToMemory -ne $true) -and ([string]$item.role -ne 'note')) { continue }
+                    $dk = if ($item.id) { [string]$item.id } else { "$($item.stepIndex)|$($item.anchorHash)|$($item.excerpt)|$($item.note)" }
+                    if ($seenBm.Add($dk)) { $matchedBm.Add($item) }
+                }
+            }
+        } catch {}
+    }
+    $sortedBm = @($matchedBm | Sort-Object { if ($_.createdAtMs) { [int64]$_.createdAtMs } else { [int64]0 } })
+    $pinBudget = 3600
+    foreach ($item in $sortedBm) {
+        $n = Limit-Text ((Redact-Secrets ([string]$item.note)) -replace '\s+', ' ').Trim() 180
+        $ex = Limit-Text ((Redact-Secrets ([string]$item.excerpt)) -replace '\s+', ' ').Trim() 420
+        $line = if ($n -and $ex) { "- **${n}**: $ex" } elseif ($n) { "- $n" } elseif ($ex) { "- $ex" } else { '' }
+        if (-not $line) { continue }
+        $cost = $utf8NoBom.GetByteCount($line) + 1
+        if ($lines.Count -gt 0 -and $cost -gt $pinBudget) { break }
+        $pinBudget -= $cost
+        $lines.Add($line)
+    }
+    return ,$lines
+}
+
+function Get-PinnedLinesHash($Lines) {
+    if (-not $Lines -or $Lines.Count -eq 0) { return '' }
+    $arr = @($Lines | ForEach-Object { $_ })
+    if ($arr.Count -eq 0) { return '' }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = $utf8NoBom.GetBytes(($arr -join "`n"))
+        return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant().Substring(0, 12)
+    } finally {
+        $sha.Dispose()
+    }
+}
+
+function Finish-NoCompact([string]$StatePath, [string]$ConvId, $Prev, [hashtable]$BaseState, [bool]$ForceWrite, [string]$NowIso) {
+    $cands = Get-BookmarkCandidates
+    $fileSig = Get-BookmarkFilesSig $cands
+    $prevHash = if ($Prev -and $Prev.PSObject.Properties['lastPinsHash'] -and $Prev.lastPinsHash) { [string]$Prev.lastPinsHash } else { '' }
+    $prevSig = if ($Prev -and $Prev.PSObject.Properties['lastPinsFileSig'] -and $Prev.lastPinsFileSig) { [string]$Prev.lastPinsFileSig } else { $null }
+    $changed = $false
+    $cleared = $false
+    $hash = $prevHash
+    $lines = [Collections.Generic.List[string]]::new()
+    if ($prevSig -ne $fileSig) {
+        $lines = Get-PinnedMemoryLines $ConvId $cands
+        $hash = Get-PinnedLinesHash $lines
+        $changed = ($hash -ne $prevHash)
+        $cleared = ($hash -eq '' -and $prevHash -ne '')
+    }
+    $needWrite = $ForceWrite -or $changed -or (-not $Prev) -or ($prevSig -ne $fileSig) -or ($prevHash -ne $hash)
+    if ($needWrite) {
+        $nextState = @{}
+        foreach ($k in $BaseState.Keys) { $nextState[$k] = $BaseState[$k] }
+        $nextState['lastPinsHash'] = $hash
+        $nextState['lastPinsFileSig'] = $fileSig
+        $nextState['updatedAt'] = $NowIso
+        Save-StateFile $StatePath $nextState
+    }
+    if ($changed -and ($cleared -or $lines.Count -gt 0)) {
+        $md = if ($cleared) {
+            "[Regravity Pinned Constraints Updated]`nAll previously pinned constraints for this conversation have been removed by the user."
+        } else {
+            (@(
+                '[Regravity Pinned Constraints Updated]',
+                'Active pinned constraints and bookmarks for this conversation were updated. Keep them in mind for this and subsequent turns:',
+                ''
+            ) + @($lines | ForEach-Object { $_ })) -join "`n"
+        }
+        $res = @{ injectSteps = @(@{ systemMessage = @{ systemMessage = $md } }) }
+        [Console]::Out.WriteLine((ConvertTo-Json $res -Depth 6 -Compress))
+        exit 0
+    }
+    Emit-Empty
+}
+
 try {
     $rawIn = [Console]::In.ReadToEnd()
     if (-not $rawIn -or -not $rawIn.Trim()) { Emit-Empty }
@@ -325,19 +441,31 @@ try {
         }
     }
 
+    $convId = ''
+    foreach ($cidKey in @('conversationId', 'cascadeId')) {
+        if ($payload -and $payload.PSObject.Properties[$cidKey]) {
+            $candId = ([string]$payload.$cidKey).Trim()
+            if ($candId -match '^[A-Za-z0-9_-]{8,128}$') { $convId = $candId; break }
+        }
+    }
+    if (-not $convId -and $trPath -match '[\\/]brain[\\/]([A-Za-z0-9_-]{8,128})[\\/]\.system_generated[\\/]logs[\\/]transcript\.jsonl$') {
+        $convId = $Matches[1]
+    }
+
     $nowIso = [DateTime]::UtcNow.ToString('o')
     if ($prev -and $null -ne $prev.lastSize) {
         $prevSize = 0L
         if ([long]::TryParse([string]$prev.lastSize, [ref]$prevSize) -and $prevSize -gt 0 -and $currentSize -ge $prevSize) {
-            if ($currentSize -eq $prevSize) { Emit-Empty }
+            $prevBase = @{ lastSize = $currentSize }
+            if ($prev.lastFingerprint) { $prevBase['lastFingerprint'] = [string]$prev.lastFingerprint }
+            if ($prev.skippedColdStart) { $prevBase['skippedColdStart'] = $true }
+            if ($currentSize -eq $prevSize) {
+                Finish-NoCompact $statePath $convId $prev $prevBase $false $nowIso
+            }
             try {
                 $tail = Read-TailUtf8 $trPath $prevSize $currentSize
                 if (-not $tail.Contains('"CHECKPOINT"') -and -not $tail.Contains('"CONTEXT_COMPACTION"')) {
-                    $nextState = @{ lastSize = $currentSize; updatedAt = $nowIso }
-                    if ($prev.lastFingerprint) { $nextState['lastFingerprint'] = [string]$prev.lastFingerprint }
-                    if ($prev.skippedColdStart) { $nextState['skippedColdStart'] = $true }
-                    Save-StateFile $statePath $nextState
-                    Emit-Empty
+                    Finish-NoCompact $statePath $convId $prev $prevBase $true $nowIso
                 }
             } catch {}
         }
@@ -361,8 +489,7 @@ try {
         } catch {}
     }
     if (-not $lastObj -or $lastIdx -lt 0) {
-        Save-StateFile $statePath @{ lastSize = $currentSize; updatedAt = $nowIso }
-        Emit-Empty
+        Finish-NoCompact $statePath $convId $prev @{ lastSize = $currentSize } $true $nowIso
     }
 
     $stepId = if ($null -ne $lastObj.step_index) { $lastObj.step_index } else { $lastIdx }
@@ -372,12 +499,10 @@ try {
     $fp = ([BitConverter]::ToString($sha.ComputeHash($fpBytes)) -replace '-', '').ToLowerInvariant().Substring(0, 12)
 
     if ($prev -and $prev.lastFingerprint -eq $fp) {
-        Save-StateFile $statePath @{ lastFingerprint = $fp; lastSize = $currentSize; updatedAt = $nowIso }
-        Emit-Empty
+        Finish-NoCompact $statePath $convId $prev @{ lastFingerprint = $fp; lastSize = $currentSize } $true $nowIso
     }
     if ((-not $prev) -and ($lines.Count - 1 - $lastIdx) -gt 12) {
-        Save-StateFile $statePath @{ lastFingerprint = $fp; lastSize = $currentSize; skippedColdStart = $true; updatedAt = $nowIso }
-        Emit-Empty
+        Finish-NoCompact $statePath $convId $prev @{ lastFingerprint = $fp; lastSize = $currentSize; skippedColdStart = $true } $true $nowIso
     }
 
     $hasMedia = $false
@@ -540,7 +665,12 @@ try {
         }
     }
 
-    Save-StateFile $statePath @{ lastFingerprint = $fp; lastSize = $currentSize; updatedAt = $nowIso }
+    $bmCands = Get-BookmarkCandidates
+    $bmFileSig = Get-BookmarkFilesSig $bmCands
+    $pinnedMemoryLines = Get-PinnedMemoryLines $convId $bmCands
+    $pinsHash = Get-PinnedLinesHash $pinnedMemoryLines
+
+    Save-StateFile $statePath @{ lastFingerprint = $fp; lastSize = $currentSize; lastPinsHash = $pinsHash; lastPinsFileSig = $bmFileSig; updatedAt = $nowIso }
 
     $promptsRev.Reverse(); $prompts = $promptsRev.ToArray()
     $errorsRev.Reverse(); $toolErrors = $errorsRev.ToArray()
@@ -557,7 +687,7 @@ try {
 
     $actionsRev.Reverse(); $actions = $actionsRev.ToArray()
 
-    if (-not $hasMedia -and $prompts.Count -eq 0 -and $activeSteps.Count -eq 0 -and $toolErrors.Count -eq 0 -and $edited.Count -eq 0 -and $pinnedDocs.Count -eq 0 -and $inspected.Count -eq 0 -and $actions.Count -eq 0) {
+    if (-not $hasMedia -and $pinnedMemoryLines.Count -eq 0 -and $prompts.Count -eq 0 -and $activeSteps.Count -eq 0 -and $toolErrors.Count -eq 0 -and $edited.Count -eq 0 -and $pinnedDocs.Count -eq 0 -and $inspected.Count -eq 0 -and $actions.Count -eq 0) {
         Emit-Empty
     }
 
@@ -571,6 +701,9 @@ try {
     }
 
     $blocks = [Collections.Generic.List[hashtable]]::new()
+    if ($pinnedMemoryLines.Count -gt 0) {
+        $blocks.Add(@{ Priority = 0; Title = '### Pinned Constraints & Decisions (User-Pinned)'; Items = $pinnedMemoryLines })
+    }
     if ($gitLines.Count -gt 0) {
         $list = [Collections.Generic.List[string]]::new(); foreach ($g in $gitLines) { $list.Add($g) }
         $blocks.Add(@{ Priority = 1; Title = '### Workspace Git Snapshot'; Items = $list })

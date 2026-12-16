@@ -110,11 +110,12 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.EffortSlider = new(true)
 			opts.SessionMetrics = new(true)
 			opts.FloatingHud = new(true)
+			opts.MessagePins = new(true)
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err := svc.GetStatus(p.AppDir)
-			if err != nil || status.CurrentLanguage != "ja" || status.AppVersion != identity.Version || !status.SessionMetrics || !status.EffortSlider || !status.FloatingHud {
+			if err != nil || status.CurrentLanguage != "ja" || status.AppVersion != identity.Version || !status.SessionMetrics || !status.EffortSlider || !status.FloatingHud || !status.MessagePins {
 				t.Fatalf("status after switching locale: %+v, %v", status, err)
 			}
 			patched, err := ReadArchive(p.AsarPath)
@@ -122,8 +123,8 @@ func TestApplySwitchAndRestore(t *testing.T) {
 				t.Fatal(err)
 			}
 			mainJS, err := patched.ReadFile("dist/main.js")
-			if err != nil || !strings.Contains(string(mainJS), "installFloatingHud") {
-				t.Fatalf("dist/main.js does not contain floating HUD when enabled: %v", err)
+			if err != nil || !strings.Contains(string(mainJS), "installFloatingHud") || !strings.Contains(string(mainJS), "installMessagePinsMain") {
+				t.Fatalf("dist/main.js does not contain floating HUD and message pins when enabled: %v", err)
 			}
 			for _, rel := range []string{"dist/preload.js", "dist/ideInstall/wizardPreload.js", "dist/remote/sshPromptPreload.js"} {
 				if original.lookup(rel) == nil {
@@ -142,6 +143,9 @@ func TestApplySwitchAndRestore(t *testing.T) {
 				if strings.Contains(string(preload), floatingHudMarker) != (rel == "dist/preload.js") {
 					t.Fatalf("unexpected floating HUD marker state in %s", rel)
 				}
+				if strings.Contains(string(preload), messagePinsMarker) != (rel == "dist/preload.js") {
+					t.Fatalf("unexpected message pins marker state in %s", rel)
+				}
 			}
 			if original.lookup("dist/remote/sshPromptPreload.js") != nil {
 				prompt, err := patched.ReadFile("dist/remote/sshPrompts.js")
@@ -153,6 +157,7 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.EffortSlider = nil
 			opts.SessionMetrics = nil
 			opts.FloatingHud = nil
+			opts.MessagePins = nil
 			if repeated, err := svc.ApplyLocale(opts); err != nil || repeated.BackupPath != "" || fileHash(t, p.AsarPath) != first {
 				t.Fatalf("re-applying the locale was not byte-stable: %v", err)
 			}
@@ -160,11 +165,12 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.EffortSlider = new(false)
 			opts.SessionMetrics = new(true)
 			opts.FloatingHud = new(false)
+			opts.MessagePins = new(false)
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err = svc.GetStatus(p.AppDir)
-			if err != nil || status.CurrentLanguage != EnglishLocale || !status.SessionMetrics || status.EffortSlider || status.FloatingHud {
+			if err != nil || status.CurrentLanguage != EnglishLocale || !status.SessionMetrics || status.EffortSlider || status.FloatingHud || status.MessagePins {
 				t.Fatalf("status with metrics alone: %+v, %v", status, err)
 			}
 			english, err := ReadArchive(p.AsarPath)
@@ -191,29 +197,31 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.SessionMetrics = new(false)
 			opts.EffortSlider = new(true)
 			opts.FloatingHud = new(true)
+			opts.MessagePins = new(true)
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err = svc.GetStatus(p.AppDir)
-			if err != nil || status.CurrentLanguage != EnglishLocale || status.SessionMetrics || !status.EffortSlider || !status.FloatingHud {
-				t.Fatalf("status with only the slider and floating HUD: %+v, %v", status, err)
+			if err != nil || status.CurrentLanguage != EnglishLocale || status.SessionMetrics || !status.EffortSlider || !status.FloatingHud || !status.MessagePins {
+				t.Fatalf("status with only the slider, floating HUD, and message pins: %+v, %v", status, err)
 			}
 			opts.Locale = "ja"
 			opts.EffortSlider = new(false)
 			opts.FloatingHud = new(false)
+			opts.MessagePins = new(false)
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err = svc.GetStatus(p.AppDir)
-			if err != nil || status.SessionMetrics || status.EffortSlider || status.FloatingHud || status.CurrentLanguage != "ja" {
+			if err != nil || status.SessionMetrics || status.EffortSlider || status.FloatingHud || status.MessagePins || status.CurrentLanguage != "ja" {
 				t.Fatalf("status after disabling features: %+v, %v", status, err)
 			}
 			jaOnly, err := ReadArchive(p.AsarPath)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if jaMain, err := jaOnly.ReadFile("dist/main.js"); err != nil || strings.Contains(string(jaMain), "installFloatingHud") {
-				t.Fatalf("dist/main.js still contains floating HUD after disabling: %v", err)
+			if jaMain, err := jaOnly.ReadFile("dist/main.js"); err != nil || strings.Contains(string(jaMain), "installFloatingHud") || strings.Contains(string(jaMain), "installMessagePinsMain") {
+				t.Fatalf("dist/main.js still contains floating HUD or message pins after disabling: %v", err)
 			}
 			if result, err := svc.RestoreOfficial(opts); err != nil || result.AlreadyEnglish || fileHash(t, p.AsarPath) != want {
 				t.Fatalf("restoring Antigravity %s did not reproduce the official bytes: %v", identity.Version, err)

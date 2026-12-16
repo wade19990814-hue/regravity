@@ -52,7 +52,33 @@ const PLUGIN_DATA_DIR = path.resolve(
 const HOOKS_JSON_PATH = cliArgs.hooksPath
   ? path.resolve(cliArgs.hooksPath)
   : path.resolve(process.env.PLUGIN_ROOT || path.join(__dirname, '..'), 'hooks.json');
-const BOOKMARKS_PATH = path.join(PLUGIN_DATA_DIR, 'bookmarks.json');
+
+function resolveBookmarksPath() {
+  if (typeof process.env.REGRAVITY_BOOKMARKS_PATH === 'string' && process.env.REGRAVITY_BOOKMARKS_PATH.trim()) {
+    return path.resolve(process.env.REGRAVITY_BOOKMARKS_PATH.trim());
+  }
+  // When running outside isolated test harnesses (--antigravity-dir), share Regravity desktop's
+  // session-bookmarks.json if the desktop Regravity data folder exists so model-created pins
+  // light up Antigravity's left turn-navigator rail and desktop Sessions view in real time.
+  if (!cliArgs.antigravityDir) {
+    let desktopDir = '';
+    if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
+      desktopDir = path.join(process.env.LOCALAPPDATA, 'Regravity');
+    } else if (process.platform === 'darwin') {
+      desktopDir = path.join(os.homedir(), 'Library', 'Caches', 'Regravity');
+    } else {
+      desktopDir = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'Regravity');
+    }
+    try {
+      if (desktopDir && fs.existsSync(desktopDir) && fs.lstatSync(desktopDir).isDirectory()) {
+        return path.join(desktopDir, 'session-bookmarks.json');
+      }
+    } catch {}
+  }
+  return path.join(PLUGIN_DATA_DIR, 'bookmarks.json');
+}
+
+const BOOKMARKS_PATH = resolveBookmarksPath();
 const USAGE_CACHE_PATH = path.join(PLUGIN_DATA_DIR, 'usage-cache-v1.json');
 const SETTINGS_PATH = path.join(PLUGIN_DATA_DIR, 'settings.json');
 
@@ -737,34 +763,114 @@ function saveBookmarksList(list) {
   writeJsonAtomic(BOOKMARKS_PATH, { version: 1, bookmarks: list });
 }
 
+function fnv1aHex(str) {
+  let h = 0x811c9dc5;
+  const norm = String(str || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  for (let i = 0; i < norm.length; i++) {
+    h ^= norm.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function sortSessionPins(list) {
+  return [...list].sort((a, b) => {
+    const aNote = a.role === 'note' ? 0 : 1;
+    const bNote = b.role === 'note' ? 0 : 1;
+    if (aNote !== bNote) return aNote - bNote;
+    const aStep = Number.isInteger(a.stepIndex) && a.stepIndex >= 0 ? a.stepIndex : Number.MAX_SAFE_INTEGER;
+    const bStep = Number.isInteger(b.stepIndex) && b.stepIndex >= 0 ? b.stepIndex : Number.MAX_SAFE_INTEGER;
+    if (aStep !== bStep) return aStep - bStep;
+    const aOrd = Number.isInteger(a.turnOrdinal) && a.turnOrdinal > 0 ? a.turnOrdinal : Number.MAX_SAFE_INTEGER;
+    const bOrd = Number.isInteger(b.turnOrdinal) && b.turnOrdinal > 0 ? b.turnOrdinal : Number.MAX_SAFE_INTEGER;
+    if (aOrd !== bOrd) return aOrd - bOrd;
+    return (Number(a.createdAtMs) || 0) - (Number(b.createdAtMs) || 0);
+  });
+}
+
+function listSessionPins(sessionId, memoryOnly = false) {
+  const sid = String(sessionId || '').trim();
+  if (!SESSION_ID_RE.test(sid)) throw new Error('Invalid session ID');
+  const target = sid.toLowerCase();
+  const filtered = loadBookmarks().filter(b =>
+    b && typeof b === 'object'
+    && String(b.sessionId || '').trim().toLowerCase() === target
+    && b.role !== 'session'
+    && (!memoryOnly || b.pinnedToMemory === true || b.role === 'note'));
+  return sortSessionPins(filtered);
+}
+
 function saveBookmark(req) {
   const sessionId = String(req?.sessionId || '').trim();
   if (!SESSION_ID_RE.test(sessionId)) throw new Error('Invalid session ID');
   const list = loadBookmarks();
   const nowMs = Date.now();
   const stepIndex = Number.isInteger(req.stepIndex) ? req.stepIndex : -1;
-  const excerpt = truncateText(String(req.excerpt || '').trim(), 600);
-  const note = String(req.note || '').trim();
-  const role = ['user', 'assistant', 'session'].includes(req.role) ? req.role : (stepIndex < 0 ? 'session' : 'assistant');
-  const idx = list.findIndex(b => (req.id && b.id === req.id) || (b.sessionId === sessionId && b.stepIndex === stepIndex));
+  const turnOrdinal = Number.isInteger(req.turnOrdinal) && req.turnOrdinal > 0 ? req.turnOrdinal : 0;
+  const isSelection = req.isSelection === true;
+  const excerpt = truncateText(redactSecrets(String(req.excerpt || '').trim()), 600);
+  const note = truncateText(redactSecrets(String(req.note || '').trim()), 300);
+  const rawRole = String(req.role || '').trim();
+  const role = ['user', 'assistant', 'session', 'note'].includes(rawRole)
+    ? rawRole
+    : (stepIndex < 0 ? 'session' : 'assistant');
+  const reqId = typeof req.id === 'string' ? req.id.trim() : '';
+  const anchorHash = typeof req.anchorHash === 'string' && req.anchorHash.trim()
+    ? req.anchorHash.trim().slice(0, 32)
+    : (excerpt ? fnv1aHex(excerpt) : '');
+  const targetSid = sessionId.toLowerCase();
+
+  let idx = -1;
+  for (let i = 0; i < list.length; i++) {
+    const cur = list[i];
+    if (!cur || typeof cur !== 'object') continue;
+    if (reqId && cur.id === reqId) { idx = i; break; }
+    if (reqId || String(cur.sessionId || '').toLowerCase() !== targetSid) continue;
+    if (role === 'note') {
+      if (cur.role === 'note' && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
+      continue;
+    }
+    if (isSelection) {
+      if (cur.isSelection && cur.stepIndex === stepIndex && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
+      continue;
+    }
+    if (cur.role === 'note' || cur.isSelection) continue;
+    if (role === 'session') {
+      if (cur.role === 'session' || (!cur.role && cur.stepIndex < 0)) { idx = i; break; }
+      continue;
+    }
+    if (stepIndex >= 0 && cur.stepIndex === stepIndex) { idx = i; break; }
+    if (stepIndex < 0 && cur.stepIndex < 0 && cur.role === role && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
+  }
+
   let saved;
   if (idx >= 0) {
+    const prev = list[idx];
     saved = {
-      ...list[idx],
-      sessionTitle: String(req.sessionTitle || '').trim() || list[idx].sessionTitle,
-      workspace: String(req.workspace || '').trim() || list[idx].workspace,
-      excerpt: excerpt || list[idx].excerpt,
-      note,
+      ...prev,
+      sessionTitle: String(req.sessionTitle || '').trim() || prev.sessionTitle || '',
+      workspace: String(req.workspace || '').trim() || prev.workspace || '',
+      stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
+      ...(turnOrdinal || prev.turnOrdinal ? { turnOrdinal: turnOrdinal || prev.turnOrdinal } : {}),
+      ...(anchorHash || prev.anchorHash ? { anchorHash: anchorHash || prev.anchorHash } : {}),
+      ...(typeof req.pinnedToMemory === 'boolean' ? { pinnedToMemory: req.pinnedToMemory } : (typeof prev.pinnedToMemory === 'boolean' ? { pinnedToMemory: prev.pinnedToMemory } : {})),
+      excerpt: excerpt || prev.excerpt || '',
+      note: typeof req.note === 'string' ? note : (prev.note || ''),
       updatedAtMs: nowMs,
     };
     list[idx] = saved;
   } else {
+    const defaultMemory = typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : (role === 'note');
     saved = {
       id: crypto.randomBytes(8).toString('hex'),
       sessionId,
       sessionTitle: String(req.sessionTitle || '').trim(),
       workspace: String(req.workspace || '').trim(),
       stepIndex,
+      ...(turnOrdinal ? { turnOrdinal } : {}),
+      ...(anchorHash ? { anchorHash } : {}),
+      ...(isSelection ? { isSelection: true } : {}),
+      ...(defaultMemory ? { pinnedToMemory: true } : (req.pinnedToMemory === false ? { pinnedToMemory: false } : {})),
       role,
       excerpt,
       note,
@@ -1229,6 +1335,15 @@ function renderSessionHandoff(sessionId) {
   ];
   if (detail.workspace) out.push(`- **Workspace**: ${redactSecrets(detail.workspace)}`);
   out.push(`- **Source session**: \`${detail.id}\``);
+  const pinnedLines = [];
+  for (const item of listSessionPins(detail.id, true)) {
+    const n = truncateText(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
+    const ex = truncateText(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
+    if (n && ex) pinnedLines.push(`- **${n}**: ${ex}`);
+    else if (n) pinnedLines.push(`- ${n}`);
+    else if (ex) pinnedLines.push(`- ${ex}`);
+  }
+  if (pinnedLines.length) out.push('', '## Pinned Constraints & Decisions', ...pinnedLines);
   const promptLines = selectPromptLines(prompts);
   if (promptLines.length) out.push('', '## User Requests', ...promptLines);
   if (bookmarkLines.length) out.push('', '## Bookmarked Notes', ...bookmarkLines);
@@ -1743,6 +1858,52 @@ const TOOLS = [
     },
   },
   {
+    name: 'list_session_pins',
+    title: 'List pins for a conversation',
+    description: 'List all Regravity message pins, excerpts, and sticky rules saved for a specific Antigravity conversation ID (such as the active conversation).',
+    inputSchema: {
+      type: 'object',
+      required: ['sessionId'],
+      properties: {
+        sessionId: { type: 'string', description: 'Conversation UUID (use the current conversation ID or a target session ID).' },
+        memoryOnly: { type: 'boolean', description: 'If true, return only constraints/bookmarks locked for live sync and post-compact recovery.' },
+      },
+    },
+  },
+  {
+    name: 'save_pin',
+    title: 'Save or update a conversation pin',
+    description: 'Pin a key constraint, decision, conclusion, or message excerpt to a conversation\'s Regravity bookmark store so it highlights on Antigravity\'s turn navigator rail and survives /compact. Never store secrets or credentials.',
+    inputSchema: {
+      type: 'object',
+      required: ['sessionId', 'excerpt'],
+      properties: {
+        sessionId: { type: 'string', description: 'Target conversation UUID (can be the current conversation or a main conversation from a side-question).' },
+        excerpt: { type: 'string', description: 'Concise constraint, decision, or message excerpt (max 600 chars, secrets auto-redacted).' },
+        note: { type: 'string', description: 'Optional short label/title for the pin (e.g. "Auth lock rule").' },
+        role: { type: 'string', enum: ['note', 'assistant', 'user'], description: 'Use "note" for a standalone sticky rule (default), or "user"/"assistant" when anchoring to a specific turn.' },
+        pinnedToMemory: { type: 'boolean', description: 'Keep locked for live sync and /compact recovery (default true).' },
+        turnOrdinal: { type: 'integer', description: 'Optional 1-based conversation turn number to light up on the left turn-navigator rail.' },
+        stepIndex: { type: 'integer', description: 'Optional step index if anchoring to a specific transcript step.' },
+        id: { type: 'string', description: 'Optional existing pin ID to update in place.' },
+        sessionTitle: { type: 'string', description: 'Optional human-readable conversation title.' },
+        workspace: { type: 'string', description: 'Optional workspace name or path.' },
+      },
+    },
+  },
+  {
+    name: 'remove_pin',
+    title: 'Remove a saved conversation pin',
+    description: 'Delete an obsolete or superseded pin/bookmark by its ID (obtain IDs from list_session_pins or search_bookmarks).',
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Pin/bookmark ID to remove.' },
+      },
+    },
+  },
+  {
     name: 'get_usage_summary',
     title: 'Summarize local token usage',
     description: 'Summarize Antigravity token totals, cache hit rate, estimated API equivalent cost, and model/workspace breakdown for a time range.',
@@ -1947,9 +2108,42 @@ async function handleToolCall(name, args = {}) {
         .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
         .slice(0, limit);
       const lines = matched.map(b =>
-        `- **${redactSecrets(b.sessionTitle || b.sessionId.slice(0, 8))}** (\`${b.sessionId}\`${b.workspace ? ` · ${b.workspace}` : ''})${b.note ? `\n  - Note: ${redactSecrets(b.note)}` : ''}${b.excerpt && b.stepIndex >= 0 ? `\n  - Excerpt: ${truncateText(redactSecrets(b.excerpt).replace(/\s+/g, ' '), 180)}` : ''}`,
+        `- **${redactSecrets(b.sessionTitle || b.sessionId.slice(0, 8))}** (\`${b.sessionId}\` · id:\`${b.id}\`${b.pinnedToMemory || b.role === 'note' ? ' · memory' : ''}${b.workspace ? ` · ${b.workspace}` : ''})${b.note ? `\n  - Note: ${redactSecrets(b.note)}` : ''}${b.excerpt ? `\n  - Excerpt: ${truncateText(redactSecrets(b.excerpt).replace(/\s+/g, ' '), 180)}` : ''}`,
       );
       return toolResult(lines.length ? lines.join('\n') : 'No matching bookmarks found.', { bookmarks: matched });
+    }
+    case 'list_session_pins': {
+      const pins = listSessionPins(args.sessionId, Boolean(args.memoryOnly));
+      const lines = pins.map(p => {
+        const meta = [
+          `id:\`${p.id}\``,
+          p.role || 'note',
+          p.turnOrdinal ? `#${p.turnOrdinal}` : '',
+          p.pinnedToMemory || p.role === 'note' ? 'memory' : 'bookmark',
+        ].filter(Boolean).join(' · ');
+        const note = redactSecrets(p.note || '').replace(/\s+/g, ' ').trim();
+        const ex = truncateText(redactSecrets(p.excerpt || '').replace(/\s+/g, ' ').trim(), 220);
+        const body = note && ex ? `**${note}**: ${ex}` : (note || ex);
+        return `- (${meta}) ${body}`;
+      });
+      return toolResult(lines.length ? lines.join('\n') : 'No pins saved for this session.', { sessionId: args.sessionId, pins });
+    }
+    case 'save_pin': {
+      const excerpt = String(args.excerpt || '').trim();
+      if (!excerpt) throw new Error('excerpt is required');
+      const role = ['note', 'assistant', 'user'].includes(args.role) ? args.role : 'note';
+      const saved = saveBookmark({
+        ...args,
+        role,
+        pinnedToMemory: typeof args.pinnedToMemory === 'boolean' ? args.pinnedToMemory : true,
+        stepIndex: Number.isInteger(args.stepIndex) ? args.stepIndex : -1,
+      });
+      const label = saved.note ? `**${saved.note}**: ${saved.excerpt}` : saved.excerpt;
+      return toolResult(`Saved pin \`${saved.id}\` to session \`${saved.sessionId}\`: ${truncateText(label, 180)}`, { pin: saved });
+    }
+    case 'remove_pin': {
+      const res = deleteBookmark(args.id);
+      return toolResult(`Removed pin \`${res.deleted}\`.`, res);
     }
     case 'get_session_handoff': {
       const md = renderSessionHandoff(args.sessionId);

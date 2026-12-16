@@ -62,6 +62,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   let showSubagents = false;
   let sortBy = 'recent';
   let bookmarkQuery = '';
+  let bookmarkMemoryOnly = false;
   let cleanMode = false;
   const checkedIds = new Set();
   let editingStep = null;
@@ -121,21 +122,32 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     }).format(d);
   }
 
-  function createNoteEditor({ value, placeholder, saveText, onSave, onCancel, onRemove }) {
+  function createNoteEditor({ value, placeholder, saveText, onSave, onCancel, onRemove, showMemoryToggle, pinnedToMemory }) {
     const editor = mk('div', 'session-note-editor');
     const input = mk('input', 'session-note-input');
     input.type = 'text';
     input.value = value || '';
     if (placeholder) input.placeholder = placeholder;
+    let memCheck = null;
+    if (showMemoryToggle) {
+      const memWrap = mk('label', 'session-memory-opt');
+      memCheck = document.createElement('input');
+      memCheck.type = 'checkbox';
+      memCheck.checked = Boolean(pinnedToMemory);
+      memWrap.append(memCheck, document.createTextNode(label('压缩必留', 'Keep after /compact')));
+      editor.append(input, memWrap);
+    } else {
+      editor.append(input);
+    }
     const mkBtn = (cls, text, fn) => {
       const b = mk('button', cls, text);
       b.type = 'button';
       b.addEventListener('click', fn);
       return b;
     };
-    const saveBtn = mkBtn('btn-xs btn-primary', saveText, () => onSave(input.value));
+    const saveBtn = mkBtn('btn-xs btn-primary', saveText, () => onSave(input.value, memCheck ? memCheck.checked : Boolean(pinnedToMemory)));
     const cancelBtn = mkBtn('btn-xs btn-ghost', label('取消', 'Cancel'), onCancel);
-    editor.append(input, saveBtn, cancelBtn);
+    editor.append(saveBtn, cancelBtn);
     if (onRemove) editor.append(mkBtn('btn-xs btn-danger-ghost', label('取消收藏', 'Remove'), onRemove));
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); saveBtn.click(); }
@@ -1135,9 +1147,9 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
     const bmBar = el('sessionBookmarkBar');
     if (bmBar) {
+      const barNodes = [];
       if (editingSessionNote && !isMasked()) {
-        bmBar.classList.remove('hidden');
-        bmBar.replaceChildren(createNoteEditor({
+        barNodes.push(createNoteEditor({
           value: detailData.sessionNote,
           placeholder: label('为这个会话添加备注（可选）…', 'Add an optional note for this session…'),
           saveText: label('保存收藏', 'Save'),
@@ -1146,13 +1158,61 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           onRemove: detailData.sessionBookmarked && detailData.sessionBookmarkId ? () => removeBookmark(detailData.sessionBookmarkId) : null,
         }));
       } else if (detailData.sessionBookmarked && detailData.sessionNote && !isMasked()) {
-        bmBar.classList.remove('hidden');
         const noteView = document.createElement('div');
         noteView.className = 'session-note-banner';
         const noteTag = document.createElement('strong');
         noteTag.textContent = label('会话备注：', 'Session note: ');
         noteView.append(noteTag, document.createTextNode(detailData.sessionNote));
-        bmBar.replaceChildren(noteView);
+        barNodes.push(noteView);
+      }
+
+      const pinnedExtras = !isMasked()
+        ? (detailData.pinnedItems || []).filter(p => p && (p.role === 'note' || p.isSelection))
+        : [];
+      if (pinnedExtras.length) {
+        const strip = mk('div', 'session-pinned-strip');
+        const stripHead = mk('div', 'session-pinned-strip-head',
+          label('本会话置顶项（$1）', 'Pinned items ($1)').replace('$1', String(pinnedExtras.length)));
+        strip.append(stripHead);
+        const stripList = mk('div', 'session-pinned-strip-list');
+        for (const pin of pinnedExtras) {
+          const item = mk('div', 'session-pinned-item');
+          const tag = mk('span', 'bookmark-tag-pill' + (pin.role === 'note' ? ' is-note' : ' is-excerpt'),
+            pin.role === 'note' ? label('常驻约束', 'Sticky rule') : label('片段', 'Excerpt'));
+          const text = mk('span', 'session-pinned-item-text', pin.note || pin.excerpt || '');
+          const acts = mk('div', 'session-pinned-item-actions');
+          const memBtn = mk('button', 'btn-xs session-memory-btn' + (pin.pinnedToMemory ? ' is-active' : ''),
+            pin.pinnedToMemory ? label('已设压缩必留', 'Kept after /compact') : label('压缩必留', 'Keep after /compact'));
+          memBtn.type = 'button';
+          memBtn.addEventListener('click', () => toggleBookmarkMemory(pin));
+          acts.append(memBtn);
+          if (typeof pin.stepIndex === 'number' && pin.stepIndex >= 0) {
+            const jumpBtn = mk('button', 'btn-xs btn-ghost', label('定位', 'Jump'));
+            jumpBtn.type = 'button';
+            jumpBtn.addEventListener('click', () => {
+              const targetEl = el('sessionMessages')?.querySelector(`article[data-step-index="${pin.stepIndex}"]`);
+              if (targetEl) {
+                targetEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                targetEl.classList.add('is-jump-highlight');
+                setTimeout(() => targetEl.classList.remove('is-jump-highlight'), 1800);
+              }
+            });
+            acts.append(jumpBtn);
+          }
+          const delBtn = mk('button', 'btn-xs btn-danger-ghost', label('删除', 'Delete'));
+          delBtn.type = 'button';
+          delBtn.addEventListener('click', () => removeBookmark(pin.id));
+          acts.append(delBtn);
+          item.append(tag, text, acts);
+          stripList.append(item);
+        }
+        strip.append(stripList);
+        barNodes.push(strip);
+      }
+
+      if (barNodes.length) {
+        bmBar.classList.remove('hidden');
+        bmBar.replaceChildren(...barNodes);
       } else {
         bmBar.classList.add('hidden');
         bmBar.replaceChildren();
@@ -1273,6 +1333,20 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       }
       head.append(roleWrap);
 
+      const msgActions = document.createElement('div');
+      msgActions.className = 'session-msg-actions';
+      if (msg.bookmarked) {
+        const memToggle = document.createElement('button');
+        memToggle.type = 'button';
+        memToggle.className = 'session-bm-btn session-memory-btn' + (msg.pinnedToMemory ? ' is-active' : '');
+        memToggle.textContent = msg.pinnedToMemory
+          ? label('已设压缩必留', 'Kept after /compact')
+          : label('压缩必留', 'Keep after /compact');
+        memToggle.addEventListener('click', () => {
+          saveMessageBookmark(msg, msg.note || '', !msg.pinnedToMemory);
+        });
+        msgActions.append(memToggle);
+      }
       const bmBtn = document.createElement('button');
       bmBtn.type = 'button';
       bmBtn.className = 'session-bm-btn' + (msg.bookmarked ? ' is-saved' : '');
@@ -1287,7 +1361,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           if (input) input.focus();
         }
       });
-      head.append(bmBtn);
+      msgActions.append(bmBtn);
+      head.append(msgActions);
       card.append(head);
 
       if (hasVisibleThinking(msg)) {
@@ -1340,7 +1415,9 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           value: msg.note,
           placeholder: label('添加收藏备注（可选），方便以后搜索…', 'Add an optional note for quick search later…'),
           saveText: label('保存收藏', 'Save'),
-          onSave: val => saveMessageBookmark(msg, val),
+          showMemoryToggle: true,
+          pinnedToMemory: Boolean(msg.pinnedToMemory),
+          onSave: (val, pinnedToMemory) => saveMessageBookmark(msg, val, pinnedToMemory),
           onCancel: () => { editingStep = null; renderDetail(); },
           onRemove: msg.bookmarked && msg.bookmarkId ? () => removeBookmark(msg.bookmarkId) : null,
         }));
@@ -1376,10 +1453,13 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   function renderBookmarks() {
     const list = el('sessionsBookmarkList');
     if (!list) return;
-    if (!bookmarks.length) {
+    const visibleBookmarks = bookmarkMemoryOnly
+      ? bookmarks.filter(bm => Boolean(bm.pinnedToMemory))
+      : bookmarks;
+    if (!visibleBookmarks.length) {
       const empty = document.createElement('div');
       empty.className = 'sessions-empty';
-      empty.textContent = bookmarkQuery
+      empty.textContent = (bookmarkQuery || bookmarkMemoryOnly)
         ? label('没有匹配的收藏', 'No matching bookmarks')
         : label('还没有收藏消息。在会话阅读区点击任意消息右上角的「收藏」即可保存重点与备注。', 'No bookmarks yet. Click Bookmark on any message while reading a session to save key insights and notes.');
       list.replaceChildren(empty);
@@ -1387,8 +1467,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     }
 
     const frag = document.createDocumentFragment();
-    for (let bmIdx = 0; bmIdx < bookmarks.length; bmIdx++) {
-      const bm = bookmarks[bmIdx];
+    for (let bmIdx = 0; bmIdx < visibleBookmarks.length; bmIdx++) {
+      const bm = visibleBookmarks[bmIdx];
       const card = document.createElement('article');
       card.className = 'card bookmark-card';
 
@@ -1399,6 +1479,11 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       const title = document.createElement('div');
       title.className = 'bookmark-session-title';
       appendHighlighted(title, isMasked() ? maskedSessionTitle(bm.sessionId, bm.sessionTitle) : (bm.sessionTitle || bm.sessionId), isMasked() ? '' : bookmarkQuery);
+      if (bm.role === 'note') {
+        title.append(' ', mk('span', 'bookmark-tag-pill is-note', label('常驻约束', 'Sticky rule')));
+      } else if (bm.isSelection) {
+        title.append(' ', mk('span', 'bookmark-tag-pill is-excerpt', label('片段', 'Excerpt')));
+      }
       titleWrap.append(title);
 
       const sub = document.createElement('div');
@@ -1406,9 +1491,11 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       const subParts = [];
       if (bm.workspace) subParts.push(maskedWorkspace(bm.workspace));
       subParts.push(
-        bm.role === 'session' || bm.stepIndex < 0
-          ? label('整个会话', 'Whole session')
-          : (bm.role === 'user' ? label('用户', 'User') : label('助手', 'Assistant'))
+        bm.role === 'note'
+          ? label('常驻约束', 'Sticky rule')
+          : (bm.role === 'session' || bm.stepIndex < 0
+            ? label('整个会话', 'Whole session')
+            : (bm.role === 'user' ? label('用户', 'User') : label('助手', 'Assistant')))
       );
       subParts.push(formatTime(bm.updatedAtMs || bm.createdAtMs));
       sub.textContent = subParts.join(' · ');
@@ -1417,6 +1504,17 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
       const actions = document.createElement('div');
       actions.className = 'bookmark-actions';
+      const memBtn = document.createElement('button');
+      memBtn.type = 'button';
+      memBtn.className = 'btn-xs session-memory-btn' + (bm.pinnedToMemory ? ' is-active' : '');
+      memBtn.disabled = isMasked();
+      memBtn.textContent = bm.pinnedToMemory
+        ? label('已设压缩必留', 'Kept after /compact')
+        : label('压缩必留', 'Keep after /compact');
+      memBtn.addEventListener('click', () => {
+        if (!isMasked()) toggleBookmarkMemory(bm);
+      });
+
       const jumpBtn = document.createElement('button');
       jumpBtn.type = 'button';
       jumpBtn.className = 'btn-xs btn-outline';
@@ -1449,7 +1547,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         if (!isMasked()) removeBookmark(bm.id);
       });
 
-      actions.append(jumpBtn, editBtn, delBtn);
+      actions.append(memBtn, jumpBtn, editBtn, delBtn);
       head.append(actions);
       card.append(head);
 
@@ -1465,13 +1563,17 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         card.append(createNoteEditor({
           value: bm.note,
           saveText: label('保存', 'Save'),
-          onSave: async val => {
+          showMemoryToggle: true,
+          pinnedToMemory: Boolean(bm.pinnedToMemory),
+          onSave: async (val, memVal) => {
             const app = backend();
             if (!app?.SaveSessionBookmark) return;
             try {
               await app.SaveSessionBookmark({
                 id: bm.id, sessionId: bm.sessionId, sessionTitle: bm.sessionTitle,
-                workspace: bm.workspace, stepIndex: bm.stepIndex, role: bm.role,
+                workspace: bm.workspace, stepIndex: bm.stepIndex, turnOrdinal: bm.turnOrdinal || 0,
+                anchorHash: bm.anchorHash || '', isSelection: Boolean(bm.isSelection),
+                pinnedToMemory: Boolean(memVal), role: bm.role,
                 excerpt: bm.excerpt, note: val,
               });
               editingBookmarkId = null;
@@ -1651,14 +1753,42 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     }, () => { editingSessionNote = false; });
   }
 
-  function saveMessageBookmark(msg, note) {
+  function saveMessageBookmark(msg, note, pinnedToMemory) {
     return saveDetailBookmark({
       id: msg.bookmarkId || '',
       stepIndex: msg.stepIndex,
       role: msg.role,
       excerpt: (msg.content || '').trim() || (msg.toolNames || []).join(', '),
       note: note || '',
+      pinnedToMemory: pinnedToMemory !== undefined ? Boolean(pinnedToMemory) : Boolean(msg.pinnedToMemory),
     }, () => { editingStep = null; });
+  }
+
+  async function toggleBookmarkMemory(bm) {
+    const app = backend();
+    if (!app?.SaveSessionBookmark || !bm) return;
+    try {
+      await app.SaveSessionBookmark({
+        id: bm.id,
+        sessionId: bm.sessionId,
+        sessionTitle: bm.sessionTitle,
+        workspace: bm.workspace,
+        stepIndex: bm.stepIndex,
+        turnOrdinal: bm.turnOrdinal || 0,
+        anchorHash: bm.anchorHash || '',
+        isSelection: Boolean(bm.isSelection),
+        pinnedToMemory: !bm.pinnedToMemory,
+        role: bm.role,
+        excerpt: bm.excerpt,
+        note: bm.note || '',
+      });
+      if (subView === 'bookmarks') await loadBookmarks();
+      if (selectedId === bm.sessionId && detailData && detailData.id === bm.sessionId) {
+        await loadDetail(bm.sessionId);
+      }
+    } catch (err) {
+      setStatus(errorText(err), true);
+    }
   }
 
   async function removeBookmark(bookmarkId) {
@@ -1830,6 +1960,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   el('sessionsRefresh')?.addEventListener('click', () => {
     if (subView === 'bookmarks') loadBookmarks();
     loadList(true);
+    if (selectedId) loadDetail(selectedId);
   });
 
   el('sessionsSearch')?.addEventListener('input', e => {
@@ -1923,6 +2054,11 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     bookmarkQuery = e.target.value || '';
     clearTimeout(bmSearchTimer);
     bmSearchTimer = setTimeout(() => loadBookmarks(), 160);
+  });
+
+  el('bookmarksMemoryOnly')?.addEventListener('change', e => {
+    bookmarkMemoryOnly = Boolean(e.target.checked);
+    renderBookmarks();
   });
 
   privacy?.addEventListener('change', () => {

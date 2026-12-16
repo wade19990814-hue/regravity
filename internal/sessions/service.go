@@ -50,19 +50,20 @@ type SessionListResult struct {
 
 // SessionDetail holds full parsed messages for one conversation.
 type SessionDetail struct {
-	ID                string    `json:"id"`
-	Title             string    `json:"title"`
-	Workspace         string    `json:"workspace"`
-	LastActiveMs      int64     `json:"lastActiveMs"`
-	SizeBytes         int64     `json:"sizeBytes"`
-	MessageCount      int       `json:"messageCount"`
-	Archived          bool      `json:"archived,omitempty"`
-	IsSubagent        bool      `json:"isSubagent,omitempty"`
-	AgentName         string    `json:"agentName,omitempty"`
-	SessionBookmarked bool      `json:"sessionBookmarked,omitempty"`
-	SessionBookmarkID string    `json:"sessionBookmarkId,omitempty"`
-	SessionNote       string    `json:"sessionNote,omitempty"`
-	Messages          []Message `json:"messages"`
+	ID                string     `json:"id"`
+	Title             string     `json:"title"`
+	Workspace         string     `json:"workspace"`
+	LastActiveMs      int64      `json:"lastActiveMs"`
+	SizeBytes         int64      `json:"sizeBytes"`
+	MessageCount      int        `json:"messageCount"`
+	Archived          bool       `json:"archived,omitempty"`
+	IsSubagent        bool       `json:"isSubagent,omitempty"`
+	AgentName         string     `json:"agentName,omitempty"`
+	SessionBookmarked bool       `json:"sessionBookmarked,omitempty"`
+	SessionBookmarkID string     `json:"sessionBookmarkId,omitempty"`
+	SessionNote       string     `json:"sessionNote,omitempty"`
+	PinnedItems       []Bookmark `json:"pinnedItems,omitempty"`
+	Messages          []Message  `json:"messages"`
 }
 
 // RecycleFailure records a session that could not be moved to the Recycle Bin.
@@ -96,12 +97,14 @@ type Service struct {
 	now           func() time.Time
 	recycleFn     func(paths []string) error
 
-	mu              sync.Mutex
-	transcriptCache map[string]cachedTranscript
-	metas           map[string]agdata.ConversationSummary
-	lastMetaScan    time.Time
-	bookmarks       []Bookmark
-	bookmarksLoaded bool
+	mu               sync.Mutex
+	transcriptCache  map[string]cachedTranscript
+	metas            map[string]agdata.ConversationSummary
+	lastMetaScan     time.Time
+	bookmarks        []Bookmark
+	bookmarksLoaded  bool
+	bookmarksModTime time.Time
+	bookmarksSize    int64
 }
 
 // NewDefaultService points at ~/.gemini/antigravity and %LOCALAPPDATA%/Regravity/session-bookmarks.json.
@@ -445,7 +448,7 @@ func (s *Service) List(query, workspace, sortBy string, forceRefresh bool) (*Ses
 	sessionStarred := make(map[string]bool)
 	for _, b := range bookmarks {
 		bmCounts[b.SessionID]++
-		if b.StepIndex < 0 {
+		if b.Role == "session" || (b.Role == "" && b.StepIndex < 0) {
 			sessionStarred[b.SessionID] = true
 		}
 	}
@@ -599,22 +602,46 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 
 	bookmarks := s.loadBookmarksLocked()
 	byStep := make(map[int]Bookmark)
+	byUserOrdinal := make(map[int]Bookmark)
 	var sessionBm *Bookmark
+	var pinnedItems []Bookmark
 	for _, b := range bookmarks {
-		if b.SessionID == sessionID {
-			if b.StepIndex < 0 {
-				copyBm := b
-				sessionBm = &copyBm
-			} else {
+		if b.SessionID != sessionID {
+			continue
+		}
+		if b.Role == "session" || (b.Role == "" && b.StepIndex < 0) {
+			copyBm := b
+			sessionBm = &copyBm
+			continue
+		}
+		if b.Role == "note" || b.IsSelection || b.PinnedToMemory {
+			pinnedItems = append(pinnedItems, b)
+		}
+		if !b.IsSelection && b.Role != "note" {
+			if b.StepIndex >= 0 {
 				byStep[b.StepIndex] = b
+			} else if b.Role == "user" && b.TurnOrdinal > 0 {
+				byUserOrdinal[b.TurnOrdinal] = b
 			}
 		}
 	}
+	userOrd := 0
 	for i := range messages {
+		if messages[i].Role == "user" {
+			userOrd++
+		}
 		if bm, ok := byStep[messages[i].StepIndex]; ok {
 			messages[i].Bookmarked = true
 			messages[i].BookmarkID = bm.ID
 			messages[i].Note = bm.Note
+			messages[i].PinnedToMemory = bm.PinnedToMemory
+		} else if messages[i].Role == "user" {
+			if bm, ok := byUserOrdinal[userOrd]; ok {
+				messages[i].Bookmarked = true
+				messages[i].BookmarkID = bm.ID
+				messages[i].Note = bm.Note
+				messages[i].PinnedToMemory = bm.PinnedToMemory
+			}
 		}
 	}
 
@@ -630,6 +657,7 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 		Archived:     s.isSessionArchived(sessionID),
 		IsSubagent:   meta.IsSubagent,
 		AgentName:    meta.AgentName,
+		PinnedItems:  pinnedItems,
 		Messages:     messages,
 	}
 	if sessionBm != nil {

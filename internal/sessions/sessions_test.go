@@ -497,3 +497,112 @@ func TestRenderHandoffSummary(t *testing.T) {
 		t.Fatalf("ephemeral scratch file leaked in handoff:\n%s", handoff)
 	}
 }
+
+func TestBookmarksLiveReloadPinsAndHandoff(t *testing.T) {
+	dataDir, bmPath := seedTestSessionsDir(t)
+	sid := "aaaaaaaa-1111-2222-3333-444444444444"
+	svc := NewService(dataDir, bmPath)
+
+	// Warm initial bookmark cache (empty).
+	initial, err := svc.ListBookmarks("")
+	if err != nil || len(initial) != 0 {
+		t.Fatalf("expected 0 initial bookmarks, got %d err=%v", len(initial), err)
+	}
+
+	// Simulate Antigravity in-chat pin IPC writing externally to the shared bookmarks file.
+	extJSON := `{
+  "version": 1,
+  "bookmarks": [
+    {
+      "id": "ext-note-1",
+      "sessionId": "` + sid + `",
+      "sessionTitle": "Auth Refactor Plan",
+      "workspace": "regravity",
+      "stepIndex": -1,
+      "role": "note",
+      "pinnedToMemory": true,
+      "excerpt": "Preserve single-flight mutex semantics",
+      "note": "Sticky lock rule",
+      "createdAtMs": 1700000001000,
+      "updatedAtMs": 1700000001000
+    },
+    {
+      "id": "ext-sel-1",
+      "sessionId": "` + sid + `",
+      "sessionTitle": "Auth Refactor Plan",
+      "workspace": "regravity",
+      "stepIndex": 1,
+      "isSelection": true,
+      "anchorHash": "abcd1234",
+      "role": "assistant",
+      "pinnedToMemory": true,
+      "excerpt": "single-flight mutex",
+      "note": "",
+      "createdAtMs": 1700000002000,
+      "updatedAtMs": 1700000002000
+    }
+  ]
+}
+`
+	if err := os.WriteFile(bmPath, []byte(extJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// Same service instance must auto-reload without needing a new instance.
+	reloaded, err := svc.ListBookmarks("")
+	if err != nil || len(reloaded) != 2 {
+		t.Fatalf("expected live reload of 2 external bookmarks, got %d err=%v", len(reloaded), err)
+	}
+
+	// Adding a second sticky rule and a second selection excerpt on the same step must coexist.
+	if _, err := svc.SaveBookmark(SaveBookmarkRequest{
+		SessionID:      sid,
+		StepIndex:      -1,
+		Role:           "note",
+		PinnedToMemory: new(true),
+		Excerpt:        "Keep LF line endings",
+		Note:           "Formatting rule",
+	}); err != nil {
+		t.Fatalf("save second sticky rule: %v", err)
+	}
+	if _, err := svc.SaveBookmark(SaveBookmarkRequest{
+		SessionID:      sid,
+		StepIndex:      1,
+		Role:           "assistant",
+		IsSelection:    true,
+		AnchorHash:     "ef567890",
+		PinnedToMemory: new(false),
+		Excerpt:        "token refresh flow",
+	}); err != nil {
+		t.Fatalf("save second selection excerpt: %v", err)
+	}
+
+	all, err := svc.ListBookmarks("")
+	if err != nil || len(all) != 4 {
+		t.Fatalf("expected 4 coexisting pins, got %d err=%v", len(all), err)
+	}
+
+	detail, err := svc.GetDetail(sid)
+	if err != nil {
+		t.Fatalf("GetDetail: %v", err)
+	}
+	if detail.SessionBookmarked {
+		t.Fatalf("sticky role=note pins must not mark whole session as starred")
+	}
+	if len(detail.PinnedItems) != 4 {
+		t.Fatalf("expected 4 detail.PinnedItems, got %d", len(detail.PinnedItems))
+	}
+
+	handoff, err := svc.RenderHandoff(sid)
+	if err != nil {
+		t.Fatalf("RenderHandoff: %v", err)
+	}
+	pinnedPos := strings.Index(handoff, "## Pinned Constraints & Decisions")
+	reqPos := strings.Index(handoff, "## User Requests")
+	if pinnedPos < 0 || reqPos < 0 || pinnedPos > reqPos {
+		t.Fatalf("expected Pinned Constraints section before User Requests:\n%s", handoff)
+	}
+	if !strings.Contains(handoff, "Preserve single-flight mutex semantics") || !strings.Contains(handoff, "Keep LF line endings") {
+		t.Fatalf("handoff missing pinned rules:\n%s", handoff)
+	}
+}

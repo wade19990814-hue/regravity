@@ -344,8 +344,134 @@ def get_workspace_git_snapshot(payload):
     return out
 
 
+def resolve_conversation_id(payload, tr_path):
+    direct = str(payload.get("conversationId") or payload.get("cascadeId") or "").strip()
+    if direct and re.match(r"^[A-Za-z0-9_-]{8,128}$", direct):
+        return direct
+    if isinstance(tr_path, str) and tr_path:
+        m = re.search(r"[\\/]brain[\\/]([A-Za-z0-9_-]{8,128})[\\/]\.system_generated[\\/]logs[\\/]transcript\.jsonl$", tr_path, re.IGNORECASE)
+        if m:
+            return m.group(1)
+    return ""
+
+
+def bookmark_file_candidates():
+    candidates = []
+    if os.environ.get("REGRAVITY_BOOKMARKS_PATH"):
+        candidates.append(os.environ["REGRAVITY_BOOKMARKS_PATH"])
+    if os.environ.get("LOCALAPPDATA"):
+        candidates.append(os.path.join(os.environ["LOCALAPPDATA"], "Regravity", "session-bookmarks.json"))
+    elif sys.platform == "darwin":
+        candidates.append(os.path.join(os.path.expanduser("~"), "Library", "Caches", "Regravity", "session-bookmarks.json"))
+    else:
+        xdg = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+        candidates.append(os.path.join(xdg, "Regravity", "session-bookmarks.json"))
+    if os.environ.get("PLUGIN_DATA"):
+        candidates.append(os.path.join(os.environ["PLUGIN_DATA"], "bookmarks.json"))
+    return candidates
+
+
+def bookmark_files_signature(candidates):
+    parts = []
+    for fp in candidates:
+        st = stat_regular_file(fp)
+        parts.append(f"{fp}|{int(st.st_mtime * 1000)}|{st.st_size}" if st is not None else f"{fp}|-")
+    return ";".join(parts)
+
+
+def load_pinned_memory_lines(conversation_id, candidates=None):
+    if not conversation_id:
+        return []
+    target_id = conversation_id.lower()
+    if candidates is None:
+        candidates = bookmark_file_candidates()
+
+    seen = set()
+    matched = []
+    for fp in candidates:
+        if not fp or not is_regular_file(fp):
+            continue
+        try:
+            with open(fp, "r", encoding="utf-8", errors="replace") as bf:
+                parsed = json.load(bf)
+            items = parsed.get("bookmarks") if isinstance(parsed, dict) else None
+            if not isinstance(items, list):
+                continue
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                if str(item.get("sessionId") or "").strip().lower() != target_id:
+                    continue
+                if item.get("pinnedToMemory") is not True and item.get("role") != "note":
+                    continue
+                dedupe = str(item.get("id") or f"{item.get('stepIndex')}|{item.get('anchorHash') or ''}|{item.get('excerpt') or ''}|{item.get('note') or ''}")
+                if dedupe in seen:
+                    continue
+                seen.add(dedupe)
+                matched.append(item)
+        except Exception:
+            continue
+    if not matched:
+        return []
+    matched.sort(key=lambda x: int(x.get("createdAtMs") or 0) if isinstance(x.get("createdAtMs"), (int, float)) else 0)
+
+    lines = []
+    budget = 3600
+    for item in matched:
+        note = truncate_text(re.sub(r"\s+", " ", redact(str(item.get("note") or ""))).strip(), 180)
+        excerpt = truncate_text(re.sub(r"\s+", " ", redact(str(item.get("excerpt") or ""))).strip(), 420)
+        if note and excerpt:
+            line = f"- **{note}**: {excerpt}"
+        elif note:
+            line = f"- {note}"
+        elif excerpt:
+            line = f"- {excerpt}"
+        else:
+            continue
+        cost = len(line.encode("utf-8")) + 1
+        if lines and cost > budget:
+            break
+        budget -= cost
+        lines.append(line)
+    return lines
+
+
+def hash_pinned_lines(lines):
+    if not lines:
+        return ""
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:12]
+
+
+def inspect_pinned_delta(conversation_id, prev):
+    candidates = bookmark_file_candidates()
+    file_sig = bookmark_files_signature(candidates)
+    prev_hash = prev.get("lastPinsHash") if isinstance(prev, dict) and isinstance(prev.get("lastPinsHash"), str) else ""
+    if isinstance(prev, dict) and prev.get("lastPinsFileSig") == file_sig:
+        return {"changed": False, "cleared": False, "fileSig": file_sig, "hash": prev_hash, "lines": []}
+    lines = load_pinned_memory_lines(conversation_id, candidates)
+    h = hash_pinned_lines(lines)
+    return {
+        "changed": h != prev_hash,
+        "cleared": h == "" and prev_hash != "",
+        "fileSig": file_sig,
+        "hash": h,
+        "lines": lines,
+    }
+
+
+def build_pinned_delta_markdown(lines, cleared):
+    if cleared:
+        return "[Regravity Pinned Constraints Updated]\nAll previously pinned constraints for this conversation have been removed by the user."
+    return "\n".join([
+        "[Regravity Pinned Constraints Updated]",
+        "Active pinned constraints and bookmarks for this conversation were updated. Keep them in mind for this and subsequent turns:",
+        "",
+        *lines,
+    ])
+
+
 def build_recovery_markdown(
-    has_media, git_lines, active_steps, tool_errors, edited, pinned_docs, prompts, inspected, actions
+    has_media, git_lines, active_steps, tool_errors, edited, pinned_docs, prompts, inspected, actions, pinned_memory_lines=None
 ):
     header = [
         "[Regravity Context Recovery]",
@@ -357,6 +483,8 @@ def build_recovery_markdown(
         )
 
     blocks = []
+    if pinned_memory_lines:
+        blocks.append([0, "### Pinned Constraints & Decisions (User-Pinned)", list(pinned_memory_lines), False])
     if git_lines:
         blocks.append([1, "### Workspace Git Snapshot", list(git_lines)])
     if active_steps:
@@ -428,19 +556,39 @@ def main():
             prev = None
 
     now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    conv_id = resolve_conversation_id(payload, tr_path)
+
+    def finish_no_compact(base_state, force_write):
+        delta = inspect_pinned_delta(conv_id, prev)
+        need_write = (
+            force_write
+            or delta["changed"]
+            or not isinstance(prev, dict)
+            or prev.get("lastPinsFileSig") != delta["fileSig"]
+            or prev.get("lastPinsHash") != delta["hash"]
+        )
+        if need_write:
+            updated = dict(base_state)
+            updated["lastPinsHash"] = delta["hash"]
+            updated["lastPinsFileSig"] = delta["fileSig"]
+            updated["updatedAt"] = now_iso
+            save_state(state_path, updated)
+        if delta["changed"]:
+            emit({"injectSteps": [{"systemMessage": {"systemMessage": build_pinned_delta_markdown(delta["lines"], delta["cleared"])}}]})
+            return
+        emit({})
+
     prev_size = prev.get("lastSize") if isinstance(prev, dict) else None
     if isinstance(prev_size, int) and not isinstance(prev_size, bool) and prev_size > 0 and current_size >= prev_size:
         if current_size == prev_size:
-            emit({})
+            finish_no_compact(prev, False)
             return
         try:
             tail = read_tail_utf8(tr_path, prev_size, current_size)
             if '"CHECKPOINT"' not in tail and '"CONTEXT_COMPACTION"' not in tail:
                 updated_state = dict(prev)
                 updated_state["lastSize"] = current_size
-                updated_state["updatedAt"] = now_iso
-                save_state(state_path, updated_state)
-                emit({})
+                finish_no_compact(updated_state, True)
                 return
         except Exception:
             pass
@@ -467,8 +615,7 @@ def main():
             pass
 
     if last_obj is None or last_idx < 0:
-        save_state(state_path, {"lastSize": current_size, "updatedAt": now_iso})
-        emit({})
+        finish_no_compact({"lastSize": current_size}, True)
         return
 
     step_id = last_obj.get("step_index", last_idx)
@@ -478,17 +625,11 @@ def main():
     if isinstance(prev, dict) and prev.get("lastFingerprint") == fp:
         updated_state = dict(prev)
         updated_state["lastSize"] = current_size
-        updated_state["updatedAt"] = now_iso
-        save_state(state_path, updated_state)
-        emit({})
+        finish_no_compact(updated_state, True)
         return
 
     if not prev and (len(lines) - 1 - last_idx) > COLD_START_GAP:
-        save_state(
-            state_path,
-            {"lastFingerprint": fp, "lastSize": current_size, "skippedColdStart": True, "updatedAt": now_iso},
-        )
-        emit({})
+        finish_no_compact({"lastFingerprint": fp, "lastSize": current_size, "skippedColdStart": True}, True)
         return
 
     has_media = False
@@ -625,7 +766,19 @@ def main():
             except Exception:
                 pass
 
-    save_state(state_path, {"lastFingerprint": fp, "lastSize": current_size, "updatedAt": now_iso})
+    bm_cands = bookmark_file_candidates()
+    bm_sig = bookmark_files_signature(bm_cands)
+    pinned_memory = load_pinned_memory_lines(conv_id, bm_cands)
+    save_state(
+        state_path,
+        {
+            "lastFingerprint": fp,
+            "lastSize": current_size,
+            "lastPinsHash": hash_pinned_lines(pinned_memory),
+            "lastPinsFileSig": bm_sig,
+            "updatedAt": now_iso,
+        },
+    )
 
     prompts = list(reversed(prompts_rev))
     tool_errors = list(reversed(errors_rev))
@@ -637,13 +790,13 @@ def main():
     ][-8:]
     actions = list(reversed(actions_rev))
 
-    if not (has_media or prompts or active_steps or tool_errors or edited or pinned_docs or inspected or actions):
+    if not (has_media or pinned_memory or prompts or active_steps or tool_errors or edited or pinned_docs or inspected or actions):
         emit({})
         return
 
     git_lines = get_workspace_git_snapshot(payload)
     md = build_recovery_markdown(
-        has_media, git_lines, active_steps, tool_errors, edited, pinned_docs, prompts, inspected, actions
+        has_media, git_lines, active_steps, tool_errors, edited, pinned_docs, prompts, inspected, actions, pinned_memory
     )
     emit({"injectSteps": [{"systemMessage": {"systemMessage": md}}]})
 

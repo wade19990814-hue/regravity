@@ -965,6 +965,9 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		`{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"search_sessions","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"app_export_session_markdown","arguments":{"sessionId":"` + sid + `","includeTools":true,"includeThinking":true}}}`,
 		`{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"app_export_session_markdown","arguments":{"sessionId":"` + sid + `","includeTools":true,"includeThinking":false}}}`,
+		`{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"save_pin","arguments":{"sessionId":"` + sid + `","role":"note","note":"Protocol rule","excerpt":"Always keep LF and redact Bearer sk-livepinsecret1234567890","pinnedToMemory":true}}}`,
+		`{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"list_session_pins","arguments":{"sessionId":"` + sid + `","memoryOnly":true}}}`,
+		`{"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"get_session_handoff","arguments":{"sessionId":"` + sid + `"}}}`,
 	}, "\n") + "\n"
 
 	tempHooksPath := filepath.Join(t.TempDir(), "hooks.json")
@@ -993,8 +996,8 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 			byID[int(idFloat)] = m
 		}
 	}
-	if len(byID) != 17 {
-		t.Fatalf("expected 17 JSON-RPC responses, got %d:\n%s", len(byID), out)
+	if len(byID) != 20 {
+		t.Fatalf("expected 20 JSON-RPC responses, got %d:\n%s", len(byID), out)
 	}
 	res3 := byID[3]["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)
 	if res3["mimeType"] != "text/html;profile=mcp-app" || !strings.Contains(res3["text"].(string), "ui/initialize") {
@@ -1071,6 +1074,41 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	exp2Bytes, err := os.ReadFile(exp2["savedPath"].(string))
 	if err != nil || strings.Contains(string(exp2Bytes), "Verify constraints first.") {
 		t.Fatalf("expected exported markdown with includeThinking=false to omit thinking block, err=%v:\n%s", err, exp2Bytes)
+	}
+	// Verify model-facing save_pin, list_session_pins, secret redaction, and priority handoff section.
+	pinSaved := byID[18]["result"].(map[string]any)["structuredContent"].(map[string]any)["pin"].(map[string]any)
+	pinID, _ := pinSaved["id"].(string)
+	if pinID == "" || strings.Contains(pinSaved["excerpt"].(string), "sk-livepinsecret1234567890") {
+		t.Fatalf("unexpected save_pin result: %+v", pinSaved)
+	}
+	listedPins := byID[19]["result"].(map[string]any)["structuredContent"].(map[string]any)["pins"].([]any)
+	if len(listedPins) != 1 {
+		t.Fatalf("expected list_session_pins(memoryOnly=true) to return 1 pin, got %d", len(listedPins))
+	}
+	handoffWithPins := byID[20]["result"].(map[string]any)["structuredContent"].(map[string]any)["markdown"].(string)
+	if !strings.Contains(handoffWithPins, "## Pinned Constraints & Decisions") || !strings.Contains(handoffWithPins, "Protocol rule") {
+		t.Fatalf("expected get_session_handoff to include priority pinned constraints section:\n%s", handoffWithPins)
+	}
+	// Verify remove_pin cleans up the saved pin in a follow-up call.
+	rmReq := `{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"remove_pin","arguments":{"id":"` + pinID + `"}}}` + "\n" +
+		`{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"list_session_pins","arguments":{"sessionId":"` + sid + `","memoryOnly":true}}}` + "\n"
+	rmCmd := exec.CommandContext(ctx, nodeBin, filepath.Join(pluginDir, "server", "mcp.mjs"),
+		"--data-dir="+dataDir, "--antigravity-dir="+agDir, "--hooks-path="+tempHooksPath, "--export-dir="+exportDir)
+	hideWindow(rmCmd)
+	rmCmd.Stdin = strings.NewReader(rmReq)
+	rmOut, err := rmCmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("mcp.mjs remove_pin failed: %v\n%s", err, rmOut)
+	}
+	var rmList map[string]any
+	for _, ln := range strings.Split(strings.TrimSpace(string(rmOut)), "\n") {
+		var m map[string]any
+		if json.Unmarshal([]byte(ln), &m) == nil && m["id"] == float64(22) {
+			rmList = m
+		}
+	}
+	if rmList == nil || len(rmList["result"].(map[string]any)["structuredContent"].(map[string]any)["pins"].([]any)) != 0 {
+		t.Fatalf("expected remove_pin to clear pin, got: %s", rmOut)
 	}
 
 	// 4d. Verify plugin hooks honor PLUGIN_DATA/settings.json (rehydrate, safety_guard, task_notify).
@@ -1232,5 +1270,308 @@ func TestDesktopHookExtrasLifecycle(t *testing.T) {
 	rehydrateSt, err := svc.GetRehydrateStatus()
 	if err != nil || !rehydrateSt.Enabled {
 		t.Fatalf("expected rehydrate hook untouched, got %+v err=%v", rehydrateSt, err)
+	}
+}
+
+func TestRehydrateHookInjectsPinnedMemory(t *testing.T) {
+	sid := "dddddddd-1111-2222-3333-444444444444"
+	otherSid := "eeeeeeee-1111-2222-3333-444444444444"
+	convDir := filepath.Join(t.TempDir(), "brain", sid, ".system_generated", "logs")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	trPath := filepath.Join(convDir, "transcript.jsonl")
+	trData := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-16T01:00:00Z","content":"Keep tests green"}`,
+		`{"step_index":1,"type":"CHECKPOINT","summary":"Compacted earlier context."}`,
+		`{"step_index":2,"type":"USER_INPUT","created_at":"2026-12-16T01:05:00Z","content":"Continue"}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(trPath, []byte(trData), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	bmPath := filepath.Join(t.TempDir(), "session-bookmarks.json")
+	bmPayload := `{
+  "version": 1,
+  "bookmarks": [
+    {
+      "id": "p1",
+      "sessionId": "` + sid + `",
+      "stepIndex": -1,
+      "role": "note",
+      "pinnedToMemory": true,
+      "excerpt": "Never break --message-pins CLI flag; token=sk-secret12345678901234567890",
+      "note": "CLI rule"
+    },
+    {
+      "id": "p2",
+      "sessionId": "` + sid + `",
+      "stepIndex": 0,
+      "role": "user",
+      "pinnedToMemory": false,
+      "excerpt": "Ignored non-memory bookmark",
+      "note": "Do not inject"
+    },
+    {
+      "id": "p3",
+      "sessionId": "` + otherSid + `",
+      "stepIndex": -1,
+      "role": "note",
+      "pinnedToMemory": true,
+      "excerpt": "Other session rule must not leak",
+      "note": "Other session"
+    }
+  ]
+}
+`
+	if err := os.WriteFile(bmPath, []byte(bmPayload), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	type runtimeSpec struct {
+		name   string
+		script []byte
+		ext    string
+		cmd    func(string) (string, []string)
+	}
+	specs := []runtimeSpec{
+		{
+			name:   "node",
+			script: rehydrateNodeScript,
+			ext:    ".cjs",
+			cmd: func(p string) (string, []string) {
+				bin, err := exec.LookPath("node")
+				if err != nil {
+					return "", nil
+				}
+				return bin, []string{p}
+			},
+		},
+		{
+			name:   "python",
+			script: rehydratePythonScript,
+			ext:    ".py",
+			cmd: func(p string) (string, []string) {
+				for _, name := range []string{"python", "python3"} {
+					if bin, err := exec.LookPath(name); err == nil {
+						return bin, []string{p}
+					}
+				}
+				return "", nil
+			},
+		},
+		{
+			name:   "powershell",
+			script: rehydratePowerShellScript,
+			ext:    ".ps1",
+			cmd: func(p string) (string, []string) {
+				if bin, err := exec.LookPath("powershell"); err == nil {
+					return bin, []string{"-NoProfile", "-ExecutionPolicy", "Bypass", "-File", p}
+				}
+				return "", nil
+			},
+		},
+	}
+
+	ranAny := false
+	for _, spec := range specs {
+		t.Run(spec.name, func(t *testing.T) {
+			runDir := t.TempDir()
+			scriptPath := filepath.Join(runDir, "rehydrate"+spec.ext)
+			if err := os.WriteFile(scriptPath, spec.script, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			bin, args := spec.cmd(scriptPath)
+			if bin == "" {
+				t.Skipf("%s not available", spec.name)
+			}
+			ranAny = true
+			// Use isolated state dir per runtime so checkpoint watermark doesn't deduplicate across subtests.
+			subConvDir := filepath.Join(t.TempDir(), "brain", sid, ".system_generated", "logs")
+			if err := os.MkdirAll(subConvDir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			subTr := filepath.Join(subConvDir, "transcript.jsonl")
+			if err := os.WriteFile(subTr, []byte(trData), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			payload, _ := json.Marshal(map[string]any{"transcriptPath": subTr, "conversationId": sid})
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, bin, args...)
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Env = append(os.Environ(), "REGRAVITY_BOOKMARKS_PATH="+bmPath)
+			hideWindow(cmd)
+			out, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("%s hook failed: %v\n%s", spec.name, err, out)
+			}
+			var parsed map[string]any
+			if err := json.Unmarshal(bytes.TrimSpace(out), &parsed); err != nil {
+				t.Fatalf("%s invalid JSON output: %v\n%s", spec.name, err, out)
+			}
+			steps, ok := parsed["injectSteps"].([]any)
+			if !ok || len(steps) != 1 {
+				t.Fatalf("%s expected 1 injectSteps entry, got %v", spec.name, parsed)
+			}
+			msg, _ := steps[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			if !strings.Contains(msg, "### Pinned Constraints & Decisions (User-Pinned)") {
+				t.Fatalf("%s missing pinned constraints section:\n%s", spec.name, msg)
+			}
+			if !strings.Contains(msg, "Never break --message-pins CLI flag") {
+				t.Fatalf("%s missing pinned rule text:\n%s", spec.name, msg)
+			}
+			if strings.Contains(msg, "sk-secret12345678901234567890") {
+				t.Fatalf("%s leaked secret in pinned rule:\n%s", spec.name, msg)
+			}
+			if strings.Contains(msg, "Ignored non-memory bookmark") || strings.Contains(msg, "Other session rule must not leak") {
+				t.Fatalf("%s injected non-memory or foreign-session bookmark:\n%s", spec.name, msg)
+			}
+		})
+	}
+	if !ranAny {
+		t.Skip("no hook runtime available")
+	}
+}
+
+func TestRehydrateHookLivePinsDeltaSync(t *testing.T) {
+	sid := "ffffffff-2222-3333-4444-555555555555"
+	trData := strings.Join([]string{
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-16T02:00:00Z","content":"Work on live pin sync"}`,
+		`{"step_index":1,"type":"PLANNER_RESPONSE","created_at":"2026-12-16T02:01:00Z","content":"Sure."}`,
+	}, "\n") + "\n"
+
+	type runtimeSpec struct {
+		name   string
+		script []byte
+		ext    string
+		cmd    func(string) (string, []string)
+	}
+	specs := []runtimeSpec{
+		{
+			name:   "node",
+			script: rehydrateNodeScript,
+			ext:    ".cjs",
+			cmd: func(p string) (string, []string) {
+				bin, err := exec.LookPath("node")
+				if err != nil {
+					return "", nil
+				}
+				return bin, []string{p}
+			},
+		},
+		{
+			name:   "python",
+			script: rehydratePythonScript,
+			ext:    ".py",
+			cmd: func(p string) (string, []string) {
+				for _, name := range []string{"python", "python3"} {
+					if bin, err := exec.LookPath(name); err == nil {
+						return bin, []string{p}
+					}
+				}
+				return "", nil
+			},
+		},
+		{
+			name:   "powershell",
+			script: rehydratePowerShellScript,
+			ext:    ".ps1",
+			cmd: func(p string) (string, []string) {
+				if bin, err := exec.LookPath("powershell"); err == nil {
+					return bin, []string{"-NoProfile", "-ExecutionPolicy", "Bypass", "-File", p}
+				}
+				return "", nil
+			},
+		},
+	}
+
+	ranAny := false
+	for _, spec := range specs {
+		t.Run(spec.name, func(t *testing.T) {
+			runDir := t.TempDir()
+			scriptPath := filepath.Join(runDir, "rehydrate"+spec.ext)
+			if err := os.WriteFile(scriptPath, spec.script, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			bin, args := spec.cmd(scriptPath)
+			if bin == "" {
+				t.Skipf("%s not available", spec.name)
+			}
+			ranAny = true
+
+			subConvDir := filepath.Join(t.TempDir(), "brain", sid, ".system_generated", "logs")
+			if err := os.MkdirAll(subConvDir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			subTr := filepath.Join(subConvDir, "transcript.jsonl")
+			if err := os.WriteFile(subTr, []byte(trData), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			bmPath := filepath.Join(t.TempDir(), "session-bookmarks.json")
+			invoke := func() map[string]any {
+				payload, _ := json.Marshal(map[string]any{"transcriptPath": subTr, "conversationId": sid})
+				ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+				defer cancel()
+				c := exec.CommandContext(ctx, bin, args...)
+				c.Stdin = bytes.NewReader(payload)
+				c.Env = append(os.Environ(), "REGRAVITY_BOOKMARKS_PATH="+bmPath)
+				hideWindow(c)
+				out, err := c.CombinedOutput()
+				if err != nil {
+					t.Fatalf("%s hook failed: %v\n%s", spec.name, err, out)
+				}
+				var parsed map[string]any
+				if err := json.Unmarshal(bytes.TrimSpace(out), &parsed); err != nil {
+					t.Fatalf("%s invalid JSON output: %v\n%s", spec.name, err, out)
+				}
+				return parsed
+			}
+
+			// 1. No compaction & no bookmarks -> empty {}
+			if r1 := invoke(); len(r1) != 0 {
+				t.Fatalf("%s expected {} before any pins, got %v", spec.name, r1)
+			}
+
+			// 2. User pins a constraint mid-conversation (no compaction) -> live delta injected once
+			bm1 := `{"version":1,"bookmarks":[{"id":"live-1","sessionId":"` + sid + `","stepIndex":-1,"role":"note","pinnedToMemory":true,"note":"API freeze","excerpt":"Do not rename flags; key=sk-live12345678901234567890"}]}`
+			if err := os.WriteFile(bmPath, []byte(bm1), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			r2 := invoke()
+			steps2, _ := r2["injectSteps"].([]any)
+			if len(steps2) != 1 {
+				t.Fatalf("%s expected live delta injection after new pin, got %v", spec.name, r2)
+			}
+			msg2, _ := steps2[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			if !strings.Contains(msg2, "[Regravity Pinned Constraints Updated]") || !strings.Contains(msg2, "API freeze") || strings.Contains(msg2, "sk-live12345678901234567890") {
+				t.Fatalf("%s unexpected live delta payload:\n%s", spec.name, msg2)
+			}
+
+			// 3. Subsequent turn with unchanged bookmarks -> fast-path empty {}
+			if r3 := invoke(); len(r3) != 0 {
+				t.Fatalf("%s expected {} when bookmarks unchanged, got %v", spec.name, r3)
+			}
+
+			// 4. Clearing all pins -> single removal notice, then {}
+			if err := os.WriteFile(bmPath, []byte(`{"version":1,"bookmarks":[]}`), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			r4 := invoke()
+			steps4, _ := r4["injectSteps"].([]any)
+			if len(steps4) != 1 {
+				t.Fatalf("%s expected removal notice when all pins cleared, got %v", spec.name, r4)
+			}
+			msg4, _ := steps4[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			if !strings.Contains(msg4, "removed by the user") {
+				t.Fatalf("%s unexpected removal notice:\n%s", spec.name, msg4)
+			}
+			if r5 := invoke(); len(r5) != 0 {
+				t.Fatalf("%s expected {} after removal notice already sent, got %v", spec.name, r5)
+			}
+		})
+	}
+	if !ranAny {
+		t.Skip("no hook runtime available")
 	}
 }

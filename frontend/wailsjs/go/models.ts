@@ -171,6 +171,7 @@ export namespace core {
 	    SessionMetrics: boolean;
 	    EffortSlider: boolean;
 	    FloatingHud: boolean;
+	    MessagePins: boolean;
 	    AccountModels: boolean;
 	    HasFeatures: boolean;
 	
@@ -185,6 +186,7 @@ export namespace core {
 	        this.SessionMetrics = source["SessionMetrics"];
 	        this.EffortSlider = source["EffortSlider"];
 	        this.FloatingHud = source["FloatingHud"];
+	        this.MessagePins = source["MessagePins"];
 	        this.AccountModels = source["AccountModels"];
 	        this.HasFeatures = source["HasFeatures"];
 	    }
@@ -203,6 +205,7 @@ export namespace core {
 	    SessionMetrics: boolean;
 	    EffortSlider: boolean;
 	    FloatingHud: boolean;
+	    MessagePins: boolean;
 	    CompactRehydrate: boolean;
 	    CompactRehydrateRuntime: string;
 	    HookExtras?: HookExtrasStatus;
@@ -231,6 +234,7 @@ export namespace core {
 	        this.SessionMetrics = source["SessionMetrics"];
 	        this.EffortSlider = source["EffortSlider"];
 	        this.FloatingHud = source["FloatingHud"];
+	        this.MessagePins = source["MessagePins"];
 	        this.CompactRehydrate = source["CompactRehydrate"];
 	        this.CompactRehydrateRuntime = source["CompactRehydrateRuntime"];
 	        this.HookExtras = this.convertValues(source["HookExtras"], HookExtrasStatus);
@@ -513,6 +517,10 @@ export namespace sessions {
 	    sessionTitle: string;
 	    workspace: string;
 	    stepIndex: number;
+	    turnOrdinal?: number;
+	    anchorHash?: string;
+	    isSelection?: boolean;
+	    pinnedToMemory?: boolean;
 	    role: string;
 	    excerpt: string;
 	    note: string;
@@ -530,6 +538,10 @@ export namespace sessions {
 	        this.sessionTitle = source["sessionTitle"];
 	        this.workspace = source["workspace"];
 	        this.stepIndex = source["stepIndex"];
+	        this.turnOrdinal = source["turnOrdinal"];
+	        this.anchorHash = source["anchorHash"];
+	        this.isSelection = source["isSelection"];
+	        this.pinnedToMemory = source["pinnedToMemory"];
 	        this.role = source["role"];
 	        this.excerpt = source["excerpt"];
 	        this.note = source["note"];
@@ -548,6 +560,7 @@ export namespace sessions {
 	    bookmarked?: boolean;
 	    bookmarkId?: string;
 	    note?: string;
+	    pinnedToMemory?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Message(source);
@@ -565,6 +578,7 @@ export namespace sessions {
 	        this.bookmarked = source["bookmarked"];
 	        this.bookmarkId = source["bookmarkId"];
 	        this.note = source["note"];
+	        this.pinnedToMemory = source["pinnedToMemory"];
 	    }
 	}
 	export class RecycleFailure {
@@ -621,6 +635,10 @@ export namespace sessions {
 	    sessionTitle: string;
 	    workspace: string;
 	    stepIndex: number;
+	    turnOrdinal?: number;
+	    anchorHash?: string;
+	    isSelection?: boolean;
+	    pinnedToMemory?: boolean;
 	    role: string;
 	    excerpt: string;
 	    note: string;
@@ -636,6 +654,10 @@ export namespace sessions {
 	        this.sessionTitle = source["sessionTitle"];
 	        this.workspace = source["workspace"];
 	        this.stepIndex = source["stepIndex"];
+	        this.turnOrdinal = source["turnOrdinal"];
+	        this.anchorHash = source["anchorHash"];
+	        this.isSelection = source["isSelection"];
+	        this.pinnedToMemory = source["pinnedToMemory"];
 	        this.role = source["role"];
 	        this.excerpt = source["excerpt"];
 	        this.note = source["note"];
@@ -654,6 +676,7 @@ export namespace sessions {
 	    sessionBookmarked?: boolean;
 	    sessionBookmarkId?: string;
 	    sessionNote?: string;
+	    pinnedItems?: Bookmark[];
 	    messages: Message[];
 	
 	    static createFrom(source: any = {}) {
@@ -674,6 +697,7 @@ export namespace sessions {
 	        this.sessionBookmarked = source["sessionBookmarked"];
 	        this.sessionBookmarkId = source["sessionBookmarkId"];
 	        this.sessionNote = source["sessionNote"];
+	        this.pinnedItems = this.convertValues(source["pinnedItems"], Bookmark);
 	        this.messages = this.convertValues(source["messages"], Message);
 	    }
 	

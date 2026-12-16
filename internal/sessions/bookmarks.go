@@ -8,36 +8,45 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 
 	"regravity/internal/agdata"
 )
 
 const bookmarkSchemaVersion = 1
 
-// Bookmark stores a saved message excerpt and user note across sessions.
+// Bookmark stores a saved message excerpt, sticky constraint, and user note across sessions.
 type Bookmark struct {
-	ID           string `json:"id"`
-	SessionID    string `json:"sessionId"`
-	SessionTitle string `json:"sessionTitle"`
-	Workspace    string `json:"workspace"`
-	StepIndex    int    `json:"stepIndex"`
-	Role         string `json:"role"`
-	Excerpt      string `json:"excerpt"`
-	Note         string `json:"note"`
-	CreatedAtMs  int64  `json:"createdAtMs"`
-	UpdatedAtMs  int64  `json:"updatedAtMs"`
+	ID             string `json:"id"`
+	SessionID      string `json:"sessionId"`
+	SessionTitle   string `json:"sessionTitle"`
+	Workspace      string `json:"workspace"`
+	StepIndex      int    `json:"stepIndex"`
+	TurnOrdinal    int    `json:"turnOrdinal,omitempty"`
+	AnchorHash     string `json:"anchorHash,omitempty"`
+	IsSelection    bool   `json:"isSelection,omitempty"`
+	PinnedToMemory bool   `json:"pinnedToMemory,omitempty"`
+	Role           string `json:"role"` // "user" | "assistant" | "session" | "note"
+	Excerpt        string `json:"excerpt"`
+	Note           string `json:"note"`
+	CreatedAtMs    int64  `json:"createdAtMs"`
+	UpdatedAtMs    int64  `json:"updatedAtMs"`
 }
 
-// SaveBookmarkRequest creates or updates a bookmark.
+// SaveBookmarkRequest creates or updates a bookmark or pinned rule.
 type SaveBookmarkRequest struct {
-	ID           string `json:"id,omitempty"`
-	SessionID    string `json:"sessionId"`
-	SessionTitle string `json:"sessionTitle"`
-	Workspace    string `json:"workspace"`
-	StepIndex    int    `json:"stepIndex"`
-	Role         string `json:"role"`
-	Excerpt      string `json:"excerpt"`
-	Note         string `json:"note"`
+	ID             string `json:"id,omitempty"`
+	SessionID      string `json:"sessionId"`
+	SessionTitle   string `json:"sessionTitle"`
+	Workspace      string `json:"workspace"`
+	StepIndex      int    `json:"stepIndex"`
+	TurnOrdinal    int    `json:"turnOrdinal,omitempty"`
+	AnchorHash     string `json:"anchorHash,omitempty"`
+	IsSelection    bool   `json:"isSelection,omitempty"`
+	PinnedToMemory *bool  `json:"pinnedToMemory,omitempty"`
+	Role           string `json:"role"`
+	Excerpt        string `json:"excerpt"`
+	Note           string `json:"note"`
 }
 
 type bookmarkFile struct {
@@ -52,30 +61,51 @@ func newBookmarkID() string {
 }
 
 func (s *Service) loadBookmarksLocked() []Bookmark {
-	if s.bookmarksLoaded {
+	if s.bookmarksPath == "" {
+		s.bookmarksLoaded = true
+		return nil
+	}
+	info, err := os.Stat(s.bookmarksPath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			s.bookmarks = nil
+			s.bookmarksLoaded = true
+			s.bookmarksModTime = time.Time{}
+			s.bookmarksSize = 0
+		}
+		return s.bookmarks
+	}
+	if s.bookmarksLoaded && info.ModTime().Equal(s.bookmarksModTime) && info.Size() == s.bookmarksSize {
 		return s.bookmarks
 	}
 	s.bookmarksLoaded = true
-	if s.bookmarksPath == "" {
-		return nil
-	}
+	s.bookmarksModTime = info.ModTime()
+	s.bookmarksSize = info.Size()
 	raw, err := os.ReadFile(s.bookmarksPath)
 	if err != nil {
-		return nil
+		return s.bookmarks
 	}
 	var bf bookmarkFile
 	if err := json.Unmarshal(raw, &bf); err != nil {
-		return nil
+		return s.bookmarks
 	}
 	s.bookmarks = bf.Bookmarks
 	return s.bookmarks
 }
 
 func (s *Service) saveBookmarksLocked() error {
-	return agdata.WriteJSONAtomic(s.bookmarksPath, bookmarkFile{
+	if err := agdata.WriteJSONAtomic(s.bookmarksPath, bookmarkFile{
 		Version:   bookmarkSchemaVersion,
 		Bookmarks: s.bookmarks,
-	}, true)
+	}, true); err != nil {
+		return err
+	}
+	if info, err := os.Stat(s.bookmarksPath); err == nil {
+		s.bookmarksModTime = info.ModTime()
+		s.bookmarksSize = info.Size()
+		s.bookmarksLoaded = true
+	}
+	return nil
 }
 
 // ListBookmarks returns saved bookmarks sorted newest-first, optionally filtered by query.
@@ -114,7 +144,7 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 	}
 	note := strings.TrimSpace(req.Note)
 	role := strings.TrimSpace(req.Role)
-	if role != "user" && role != "assistant" && role != "session" {
+	if role != "user" && role != "assistant" && role != "session" && role != "note" {
 		if req.StepIndex < 0 {
 			role = "session"
 		} else {
@@ -133,7 +163,35 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 			idx = i
 			break
 		}
-		if existing.SessionID == req.SessionID && existing.StepIndex == req.StepIndex {
+		if req.ID != "" || existing.SessionID != req.SessionID {
+			continue
+		}
+		if role == "note" {
+			// Sticky notes match only by explicit ID so multiple constraints can coexist.
+			continue
+		}
+		if req.IsSelection {
+			if existing.IsSelection && existing.StepIndex == req.StepIndex && existing.AnchorHash != "" && existing.AnchorHash == strings.TrimSpace(req.AnchorHash) {
+				idx = i
+				break
+			}
+			continue
+		}
+		if existing.Role == "note" || existing.IsSelection {
+			continue
+		}
+		if role == "session" {
+			if existing.Role == "session" || (existing.Role == "" && existing.StepIndex < 0) {
+				idx = i
+				break
+			}
+			continue
+		}
+		if req.StepIndex >= 0 && existing.StepIndex == req.StepIndex {
+			idx = i
+			break
+		}
+		if req.StepIndex < 0 && existing.StepIndex < 0 && existing.Role == role && req.AnchorHash != "" && existing.AnchorHash == strings.TrimSpace(req.AnchorHash) {
 			idx = i
 			break
 		}
@@ -151,21 +209,40 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 		if excerpt != "" {
 			saved.Excerpt = excerpt
 		}
+		if req.TurnOrdinal > 0 {
+			saved.TurnOrdinal = req.TurnOrdinal
+		}
+		if hash := strings.TrimSpace(req.AnchorHash); hash != "" {
+			saved.AnchorHash = hash
+		}
+		if req.PinnedToMemory != nil {
+			saved.PinnedToMemory = *req.PinnedToMemory
+		}
 		saved.Note = note
 		saved.UpdatedAtMs = nowMs
 		s.bookmarks[idx] = saved
 	} else {
+		pinnedMem := false
+		if req.PinnedToMemory != nil {
+			pinnedMem = *req.PinnedToMemory
+		} else if role == "note" {
+			pinnedMem = true
+		}
 		saved = Bookmark{
-			ID:           newBookmarkID(),
-			SessionID:    strings.TrimSpace(req.SessionID),
-			SessionTitle: strings.TrimSpace(req.SessionTitle),
-			Workspace:    strings.TrimSpace(req.Workspace),
-			StepIndex:    req.StepIndex,
-			Role:         role,
-			Excerpt:      excerpt,
-			Note:         note,
-			CreatedAtMs:  nowMs,
-			UpdatedAtMs:  nowMs,
+			ID:             newBookmarkID(),
+			SessionID:      strings.TrimSpace(req.SessionID),
+			SessionTitle:   strings.TrimSpace(req.SessionTitle),
+			Workspace:      strings.TrimSpace(req.Workspace),
+			StepIndex:      req.StepIndex,
+			TurnOrdinal:    req.TurnOrdinal,
+			AnchorHash:     strings.TrimSpace(req.AnchorHash),
+			IsSelection:    req.IsSelection,
+			PinnedToMemory: pinnedMem,
+			Role:           role,
+			Excerpt:        excerpt,
+			Note:           note,
+			CreatedAtMs:    nowMs,
+			UpdatedAtMs:    nowMs,
 		}
 		s.bookmarks = append(s.bookmarks, saved)
 	}

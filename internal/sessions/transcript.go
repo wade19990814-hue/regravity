@@ -25,16 +25,17 @@ var (
 
 // Message represents one clean user or assistant turn extracted from a transcript.
 type Message struct {
-	StepIndex   int      `json:"stepIndex"`
-	Role        string   `json:"role"` // "user" or "assistant"
-	TimestampMs int64    `json:"timestampMs"`
-	Model       string   `json:"model,omitempty"`
-	Content     string   `json:"content"`
-	Thinking    string   `json:"thinking,omitempty"`
-	ToolNames   []string `json:"toolNames,omitempty"`
-	Bookmarked  bool     `json:"bookmarked,omitempty"`
-	BookmarkID  string   `json:"bookmarkId,omitempty"`
-	Note        string   `json:"note,omitempty"`
+	StepIndex      int      `json:"stepIndex"`
+	Role           string   `json:"role"` // "user" or "assistant"
+	TimestampMs    int64    `json:"timestampMs"`
+	Model          string   `json:"model,omitempty"`
+	Content        string   `json:"content"`
+	Thinking       string   `json:"thinking,omitempty"`
+	ToolNames      []string `json:"toolNames,omitempty"`
+	Bookmarked     bool     `json:"bookmarked,omitempty"`
+	BookmarkID     string   `json:"bookmarkId,omitempty"`
+	Note           string   `json:"note,omitempty"`
+	PinnedToMemory bool     `json:"pinnedToMemory,omitempty"`
 }
 
 type rawTranscriptEntry struct {

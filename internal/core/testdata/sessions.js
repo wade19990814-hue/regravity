@@ -290,15 +290,17 @@ window.go = {
       },
       GetSessionDetail: async (id) => {
         const base = sessionDetails[id];
-        const sessBm = savedBookmarks.find(b => b.sessionId === id && b.stepIndex < 0);
+        const sessBm = savedBookmarks.find(b => b.sessionId === id && b.role === 'session');
+        const pinnedItems = savedBookmarks.filter(b => b.sessionId === id && b.role !== 'session');
         return {
           ...base,
           sessionBookmarked: Boolean(sessBm),
           sessionBookmarkId: sessBm ? sessBm.id : '',
           sessionNote: sessBm ? sessBm.note : '',
+          pinnedItems,
           messages: base.messages.map(m => {
-            const bm = savedBookmarks.find(b => b.sessionId === id && b.stepIndex === m.stepIndex);
-            return bm ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note } : { ...m, bookmarked: false };
+            const bm = savedBookmarks.find(b => b.sessionId === id && b.stepIndex === m.stepIndex && !b.isSelection && b.role !== 'note');
+            return bm ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note, pinnedToMemory: Boolean(bm.pinnedToMemory) } : { ...m, bookmarked: false };
           }),
         };
       },
@@ -719,4 +721,49 @@ verify(async () => {
   check('copy handoff invokes clipboard with summary',
     copiedTexts.length === copiedBefore + 1 && copiedTexts[copiedTexts.length - 1].includes('# Session Handoff: Auth Refactor Plan'), true);
   check('copy handoff updates status text', byId('sessionsStatus').textContent, 'Handoff summary copied to clipboard');
+
+  // Verify sticky-rule pinned strip, memory toggle, and Keep-after-/compact filter in Bookmarks.
+  savedBookmarks.push({
+    id: 'pin-note-1',
+    sessionId: 'aaaaaaaa-1111-2222-3333-444444444444',
+    sessionTitle: 'Auth Refactor Plan',
+    workspace: 'regravity',
+    stepIndex: -1,
+    role: 'note',
+    pinnedToMemory: true,
+    excerpt: 'Never drop single-flight mutex',
+    note: 'Lock rule',
+    createdAtMs: Date.now(),
+    updatedAtMs: Date.now(),
+  });
+  savedBookmarks.push({
+    id: 'pin-sel-2',
+    sessionId: 'aaaaaaaa-1111-2222-3333-444444444444',
+    sessionTitle: 'Auth Refactor Plan',
+    workspace: 'regravity',
+    stepIndex: 3,
+    isSelection: true,
+    role: 'assistant',
+    pinnedToMemory: false,
+    excerpt: 'Use a single-flight mutex',
+    note: '',
+    createdAtMs: Date.now(),
+    updatedAtMs: Date.now(),
+  });
+  byId('sessionsRefresh').click();
+  await settle(60);
+  check('detail view renders pinned items strip for sticky rules and selection excerpts',
+    byId('sessionBookmarkBar').querySelectorAll('.session-pinned-item').length, 2);
+  byId('sessionsTabBookmarks').click();
+  await settle(60);
+  const allBmCards = byId('sessionsBookmarkList').querySelectorAll('.bookmark-card').length;
+  check('bookmarks tab shows sticky rule and excerpt badges',
+    Boolean(byId('sessionsBookmarkList').querySelector('.bookmark-tag-pill.is-note')) &&
+    Boolean(byId('sessionsBookmarkList').querySelector('.bookmark-tag-pill.is-excerpt')), true);
+  byId('bookmarksMemoryOnly').click();
+  await settle(30);
+  const memOnlyCards = byId('sessionsBookmarkList').querySelectorAll('.bookmark-card').length;
+  check('Keep after /compact only filter narrows bookmark list', memOnlyCards > 0 && memOnlyCards < allBmCards, true);
+  byId('bookmarksMemoryOnly').click();
+  await settle(30);
 });

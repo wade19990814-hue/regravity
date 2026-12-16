@@ -8,7 +8,7 @@ let activeDir = '';
 let activeStatus = null;
 const status = (dir, version, extra = {}) => ({
   AppDir: dir, AppVersion: version, CurrentLanguage: 'en',
-  SessionMetrics: false, EffortSlider: false, FloatingHud: false,
+  SessionMetrics: false, EffortSlider: false, FloatingHud: false, MessagePins: false,
   AccountModels: false, AccountModelsSupported: false, CleanBackupStatus: 'valid',
   ...extra,
 });
@@ -36,6 +36,7 @@ window.go = {app: {App: {
           SessionMetrics: true,
           EffortSlider: false,
           FloatingHud: true,
+          MessagePins: true,
           AccountModels: true,
           HasFeatures: true,
         },
@@ -51,6 +52,7 @@ window.go = {app: {App: {
           SessionMetrics: true,
           EffortSlider: true,
           FloatingHud: true,
+          MessagePins: true,
           AccountModels: true,
           HasFeatures: true,
         },
@@ -60,8 +62,8 @@ window.go = {app: {App: {
     }
     return {...activeStatus};
   },
-  ApplyCustomization: async (locale, metrics, slider, hud, accountModels, confirmed, force) => {
-    applyCalls.push({locale, metrics, slider, hud, accountModels, confirmed, force});
+  ApplyCustomization: async (locale, metrics, slider, hud, pins, accountModels, confirmed, force) => {
+    applyCalls.push({locale, metrics, slider, hud, pins, accountModels, confirmed, force});
     activeStatus = {
       ...activeStatus,
       CurrentLanguage: locale,
@@ -69,6 +71,7 @@ window.go = {app: {App: {
       SessionMetrics: metrics,
       EffortSlider: slider,
       FloatingHud: hud,
+      MessagePins: pins,
       AccountModels: accountModels,
       StateIsStale: false,
     };
@@ -117,6 +120,7 @@ verify(async () => {
   check('loading previous setup selects saved language', document.getElementById('pendingLanguage').textContent, 'English → 简体中文');
   check('loading previous setup turns on saved metrics', document.getElementById('sessionMetrics').checked, true);
   check('loading previous setup turns on saved HUD', document.getElementById('floatingHud').checked, true);
+  check('loading previous setup turns on saved message pins', document.getElementById('messagePins').checked, true);
   check('loading previous setup keeps unsaved slider off', document.getElementById('effortSlider').checked, false);
   check('load button marks loaded state once applied to pending selection', loadBtn.disabled, true);
   check('account models switch is disabled when unsupported on updated build',
@@ -137,6 +141,7 @@ verify(async () => {
     applyCalls[0].metrics === true &&
     applyCalls[0].slider === true &&
     applyCalls[0].hud === true &&
+    applyCalls[0].pins === true &&
     applyCalls[0].accountModels === true &&
     setModelCalls.length === 0 &&
     box.classList.contains('hidden'), true);
@@ -152,10 +157,11 @@ verify(async () => {
     !toggleAllBtn.classList.contains('hidden') && toggleAllBtn.textContent === '全部开启', true);
   toggleAllBtn.click();
   await settle();
-  check('Enable all turns on all 4 client enhancement switches and flips label to Disable all',
+  check('Enable all turns on all client enhancement switches and flips label to Disable all',
     document.getElementById('sessionMetrics').checked &&
     document.getElementById('effortSlider').checked &&
     document.getElementById('floatingHud').checked &&
+    document.getElementById('messagePins').checked &&
     document.getElementById('accountModelsFeature').checked &&
     toggleAllBtn.textContent === '全部关闭', true);
   // Turn accountModels back off so gate button can test unified single-restart apply with pending features.
@@ -172,6 +178,7 @@ verify(async () => {
     applyCalls[1].metrics === true &&
     applyCalls[1].slider === true &&
     applyCalls[1].hud === true &&
+    applyCalls[1].pins === true &&
     applyCalls[1].accountModels === true &&
     setModelCalls.length === 0, true);
 });

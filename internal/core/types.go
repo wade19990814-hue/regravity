@@ -23,6 +23,7 @@ type SavedSetup struct {
 	SessionMetrics bool
 	EffortSlider   bool
 	FloatingHud    bool
+	MessagePins    bool
 	AccountModels  bool
 	HasFeatures    bool
 }
@@ -48,6 +49,7 @@ type Status struct {
 	SessionMetrics          bool
 	EffortSlider            bool
 	FloatingHud             bool
+	MessagePins             bool
 	CompactRehydrate        bool
 	CompactRehydrateRuntime string
 	HookExtras              *HookExtrasStatus

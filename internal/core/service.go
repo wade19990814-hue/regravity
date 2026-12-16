@@ -24,6 +24,7 @@ type Options struct {
 	TimeoutMs        int
 	EffortSlider     *bool // nil keeps the setting in the installed archive
 	FloatingHud      *bool // nil keeps the setting in the installed archive
+	MessagePins      *bool // nil keeps the setting in the installed archive
 	SessionMetrics   *bool // nil keeps the setting in the installed archive
 }
 

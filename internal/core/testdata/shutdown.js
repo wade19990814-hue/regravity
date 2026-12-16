@@ -1,5 +1,5 @@
 const calls = [];
-const installed = {CurrentLanguage: 'en', SessionMetrics: false, EffortSlider: false, FloatingHud: false, AccountModels: false, AccountModelsSupported: true};
+const installed = {CurrentLanguage: 'en', SessionMetrics: false, EffortSlider: false, FloatingHud: false, MessagePins: false, AccountModels: false, AccountModelsSupported: true};
 const running = new Error('antigravity_running: Antigravity is running. Exit it and retry');
 let nextError;
 
@@ -20,16 +20,16 @@ window.go = {app: {App: {
     {code: 'en', name: 'English', coverage: 100},
     {code: 'zh-CN', name: '简体中文', coverage: 100},
   ],
-  ApplyCustomization: async (locale, metrics, slider, hud, accountModels, confirmed, force) => {
-    calls.push(['apply', locale, metrics, slider, hud, accountModels, confirmed, force]);
+  ApplyCustomization: async (locale, metrics, slider, hud, pins, accountModels, confirmed, force) => {
+    calls.push(['apply', locale, metrics, slider, hud, pins, accountModels, confirmed, force]);
     failIfRequested();
-    Object.assign(installed, {CurrentLanguage: locale, SessionMetrics: metrics, EffortSlider: slider, FloatingHud: hud, AccountModels: accountModels});
+    Object.assign(installed, {CurrentLanguage: locale, SessionMetrics: metrics, EffortSlider: slider, FloatingHud: hud, MessagePins: pins, AccountModels: accountModels});
     return {LocaleName: 'English', Relaunched: true};
   },
   RestoreLocale: async (confirmed, force) => {
     calls.push(['restore', confirmed, force]);
     failIfRequested();
-    Object.assign(installed, {CurrentLanguage: 'en', SessionMetrics: false, EffortSlider: false, FloatingHud: false, AccountModels: false});
+    Object.assign(installed, {CurrentLanguage: 'en', SessionMetrics: false, EffortSlider: false, FloatingHud: false, MessagePins: false, AccountModels: false});
     return {Relaunched: true};
   },
 }}};
@@ -48,7 +48,7 @@ verify(async () => {
   check('English can be combined with metrics', metrics.checked && !metrics.disabled, true);
   check('unapplied preference is visible', byId('sessionMetricsDetail').textContent, '应用后开启');
   apply.click();
-  check('one click starts a normal apply', calls.length === 1 && calls[0][7] === false, true);
+  check('one click starts a normal apply', calls.length === 1 && calls[0][8] === false, true);
   await settle();
   check('successful apply needs no dialog', message.open || restoreConfirm.open, false);
 
@@ -95,11 +95,11 @@ verify(async () => {
   retry.click();
   await settle();
   check('backend receives force only after a retry click', JSON.stringify(calls), JSON.stringify([
-    ['apply', 'en', true, false, false, false, true, false],
-    ['apply', 'en', true, false, false, false, true, false],
-    ['apply', 'en', true, false, false, false, true, false],
-    ['apply', 'en', true, false, false, false, true, true],
-    ['apply', 'en', true, false, false, false, true, false],
+    ['apply', 'en', true, false, false, false, false, true, false],
+    ['apply', 'en', true, false, false, false, false, true, false],
+    ['apply', 'en', true, false, false, false, false, true, false],
+    ['apply', 'en', true, false, false, false, false, true, true],
+    ['apply', 'en', true, false, false, false, false, true, false],
     ['restore', true, false],
     ['restore', true, true],
   ]));

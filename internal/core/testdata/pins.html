@@ -1,0 +1,435 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Refactor Auth — Antigravity</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px 16px 16px 48px; }
+    [data-testid="conversation-view"] { position: relative; display: flex; flex-direction: column; gap: 16px; min-height: 520px; }
+    [data-testid="conversation-navigator"] {
+      position: fixed; left: 0; top: 0; bottom: 0; width: 28px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    [data-testid="conversation-navigator"].invisible { visibility: hidden; display: none; }
+    [data-testid="user-message"], [data-testid="agent-response"] { padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+    .agy-composer-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; border-top: 1px solid #ddd; margin-top: 24px; }
+    .composer-left { display: flex; flex: 1; align-items: center; gap: 4px; }
+    .composer-right { display: flex; flex: none; align-items: center; gap: 4px; }
+    [data-testid="agent-input-box"] { min-height: 44px; border: 1px solid #ccc; padding: 8px; border-radius: 6px; }
+  </style>
+  <script>
+    const sid = 'aaaaaaaa-1111-2222-3333-444444444444';
+    const otherSid = 'bbbbbbbb-1111-2222-3333-444444444444';
+    let nextId = 1;
+    const store = [
+      {
+        id: 'seed-other',
+        sessionId: otherSid,
+        sessionTitle: 'Legacy API Migration',
+        workspace: 'web-app',
+        stepIndex: 5,
+        role: 'assistant',
+        excerpt: 'Keep API v1 backward compatible until Q4.',
+        note: 'API compatibility rule',
+        pinnedToMemory: true,
+        createdAtMs: 1700000000000,
+        updatedAtMs: 1700000000000,
+      },
+    ];
+    const handoffCalls = [];
+    const copyCalls = [];
+    const nativeJumps = [];
+    const listeners = new Map();
+
+    function payloadFor(targetSid) {
+      const sessionPins = store
+        .filter(b => b.sessionId === targetSid && b.role !== 'session')
+        .sort((a, b) => (a.role === 'note' ? 0 : 1) - (b.role === 'note' ? 0 : 1) || (a.stepIndex - b.stepIndex));
+      return { sessionPins, allBookmarks: [...store], totalCount: store.length };
+    }
+
+    const ipcRenderer = {
+      on(channel, fn) {
+        if (!listeners.has(channel)) listeners.set(channel, []);
+        listeners.get(channel).push(fn);
+      },
+      async invoke(channel, ...args) {
+        if (channel === 'regravity:pins-list') {
+          return payloadFor(args[0]);
+        }
+        if (channel === 'regravity:pins-save') {
+          const req = args[0] || {};
+          let existing = req.id ? store.find(b => b.id === req.id) : null;
+          if (!existing && req.role !== 'note' && !req.isSelection) {
+            existing = store.find(b =>
+              b.sessionId === req.sessionId && !b.isSelection && b.role !== 'note' &&
+              ((req.stepIndex >= 0 && b.stepIndex === req.stepIndex) || (req.stepIndex < 0 && b.stepIndex < 0 && b.anchorHash && b.anchorHash === req.anchorHash))
+            );
+          }
+          let saved;
+          if (existing) {
+            Object.assign(existing, {
+              ...req,
+              pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : existing.pinnedToMemory,
+              updatedAtMs: Date.now(),
+            });
+            saved = existing;
+          } else {
+            saved = {
+              id: 'pin-' + (nextId++),
+              pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : true,
+              createdAtMs: Date.now(),
+              updatedAtMs: Date.now(),
+              ...req,
+            };
+            store.push(saved);
+          }
+          return { saved, ...payloadFor(req.sessionId) };
+        }
+        if (channel === 'regravity:pins-delete') {
+          const [id, targetSid] = args;
+          const idx = store.findIndex(b => b.id === id);
+          if (idx >= 0) store.splice(idx, 1);
+          return payloadFor(targetSid);
+        }
+        if (channel === 'regravity:pins-copy') {
+          copyCalls.push(args[0]);
+          return true;
+        }
+        if (channel === 'regravity:pins-open') {
+          return true;
+        }
+        if (channel === 'regravity:pins-take-draft') {
+          return '';
+        }
+        if (channel === 'regravity:pins-handoff') {
+          handoffCalls.push(args);
+          return { ok: true, created: true, newId: 'cccccccc-3333-4444-5555-666666666666', capsule: '# Handoff' };
+        }
+        return null;
+      },
+    };
+    const contextBridge = {
+      executeInMainWorld({ func, args }) {
+        return func(...(args || []));
+      },
+    };
+    window.require = name => (name === 'electron' ? { ipcRenderer, contextBridge } : null);
+  </script>
+</head>
+<body>
+  <div data-testid="conversation-view" data-cascade-id="aaaaaaaa-1111-2222-3333-444444444444">
+    <nav aria-label="Conversation turns" data-testid="conversation-navigator" data-turn-count="41" class="invisible" aria-hidden="true">
+      <div>
+        <ol>
+          <li><button type="button" data-testid="conversation-navigator-group" data-group-key="chapter:0" aria-label="Chapter 1, 20 turns"><span></span></button></li>
+          <li><button type="button" data-testid="conversation-navigator-group" data-group-key="chapter:200" aria-label="Chapter 2, 19 turns"><span></span></button></li>
+          <li><button type="button" data-testid="conversation-navigator-turn" data-turn-index="39"><span></span></button></li>
+          <li><button type="button" data-testid="conversation-navigator-turn" data-turn-index="40"><span></span></button></li>
+        </ol>
+      </div>
+    </nav>
+    <div id="hoverCardHost"></div>
+
+    <div data-testid="user-message">
+      <div class="agy-user-bubble-frame">
+        <div data-testid="user-message-content">Please refactor OAuth token refresh with a single-flight lock.</div>
+      </div>
+      <div data-testid="user-message-actions" data-no-scroll-jump="true">
+        <button type="button" aria-label="Copy">Copy</button>
+      </div>
+    </div>
+
+    <div data-testid="agent-response">
+      <div data-bubble-side="agent" data-step-index="403">
+        <p id="agentPara">Use a single-flight mutex around refreshToken() so concurrent callers share one in-flight promise.</p>
+      </div>
+      <div data-testid="cascade-system-message-toolbar">
+        <button type="button" aria-label="Copy">Copy</button>
+      </div>
+    </div>
+
+    <div data-testid="agent-input-box" contenteditable="true">Draft text already in composer</div>
+    <div class="agy-composer-footer">
+      <div class="composer-left">
+        <button type="button" data-testid="model-selector-trigger">Gemini</button>
+      </div>
+      <div class="composer-right">
+        <span data-testid="chat-composer-send-wrapper"><button type="button" id="sendBtn">Send</button></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENGINE -->
+
+  <script>
+    verify(async () => {
+      await settle(180);
+
+      // 1. When left navigator is hidden, pin trigger falls back to LEFT composer group (never touching right Send group)
+      const userPinBtn = document.querySelector('[data-testid="user-message-actions"] .rg-pin-msg-btn');
+      const agentPinBtn = document.querySelector('[data-testid="cascade-system-message-toolbar"] .rg-pin-msg-btn');
+      const footerTrigger = document.querySelector('.composer-left .rg-pin-footer-btn');
+      const rightGroupHasPin = Boolean(document.querySelector('.composer-right .rg-pin-footer-btn'));
+      const footerLastChildIsRightGroup = document.querySelector('.agy-composer-footer').lastElementChild.classList.contains('composer-right');
+      check('user pin button mounted', Boolean(userPinBtn), true);
+      check('agent pin button mounted', Boolean(agentPinBtn), true);
+      check('fallback pin trigger mounts inside left composer group', Boolean(footerTrigger), true);
+      check('right send group is never polluted by pin button', rightGroupHasPin, false);
+      check('composer footer keeps right send group as rightmost child', footerLastChildIsRightGroup, true);
+
+      // Attach realistic Antigravity 2.41.1 React fibers (Dce.Provider, qde chapters, NDd userStepIndex)
+      const nav = document.querySelector('[data-testid="conversation-navigator"]');
+      const turns = Array.from({ length: 41 }, (_, i) => ({ startStepIndex: i * 10, startTimeMs: 1700000000000 + i * 60000 }));
+      const dceValue = {
+        turns,
+        total: 41,
+        activeIndex: 40,
+        jumpTo(idx) {
+          nativeJumps.push(idx);
+          return true;
+        },
+      };
+      nav['__reactFiber$test'] = { return: { memoizedProps: { value: dceValue } } };
+      function wireChapterFibers(ranges) {
+        for (const [key, range] of Object.entries(ranges)) {
+          const btn = nav.querySelector(`button[data-group-key="${key}"]`);
+          if (btn) {
+            btn['__reactFiber$test'] = {
+              return: { memoizedProps: { chapter: { key, startIndex: range[0], endIndexExclusive: range[1], closed: true } } },
+            };
+          }
+        }
+      }
+      wireChapterFibers({ 'chapter:0': [0, 20], 'chapter:200': [20, 39] });
+      const userBubble = document.querySelector('[data-testid="user-message"] .agy-user-bubble-frame');
+      userBubble['__reactFiber$test'] = { return: { memoizedProps: { userStepIndex: 400 } } };
+
+      // 2. When left conversation-navigator becomes visible, pin trigger moves onto the rail and removes fallback footer button
+      nav.classList.remove('invisible');
+      nav.removeAttribute('aria-hidden');
+      await settle(180);
+      const navTrigger = nav.querySelector('.rg-pin-nav-btn');
+      check('nav rail hosts primary pin trigger when visible', Boolean(navTrigger), true);
+      check('fallback composer button removed when nav rail is active', document.querySelector('.rg-pin-footer-btn'), null);
+
+      // 2b. Empty state popover hides footer bar and keeps submit button hidden until text is entered
+      navTrigger.click();
+      await settle(60);
+      const emptyPop = document.querySelector('[data-testid="regravity-pins-popover"]');
+      check('empty state hides footer bar', emptyPop.querySelector('.rg-pin-pop-foot'), null);
+      check('rule submit button is hidden when input is empty',
+        emptyPop.querySelector('.rg-pin-submit').classList.contains('is-visible'), false);
+      navTrigger.click();
+      await settle(60);
+
+      // 3. Pin assistant message -> lights up turn-index 40 dot (41st turn, step 403 -> turn 40) + centered count 1
+      agentPinBtn.click();
+      await settle(80);
+      check('agent pin button marked active', agentPinBtn.classList.contains('is-pinned'), true);
+      check('plain unnoted pin stays clean without redundant chip',
+        document.querySelector('[data-testid="agent-response"] .rg-pin-chip'), null);
+      check('nav trigger count shows 1', navTrigger.textContent.trim(), '1');
+      check('left navigator dot for turn 40 highlighted with data-rg-pinned-turn',
+        nav.querySelector('button[data-turn-index="40"]').getAttribute('data-rg-pinned-turn'), 'true');
+      check('unpinned turn 39 dot has no pinned marker',
+        nav.querySelector('button[data-turn-index="39"]').hasAttribute('data-rg-pinned-turn'), false);
+
+      // 3b. Right-clicking unpinned dot 39 bookmarks it immediately with exact stepIndex 390, then right-clicking again removes it
+      const dot39 = nav.querySelector('button[data-turn-index="39"]');
+      dot39.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      await settle(80);
+      check('right-click on unpinned nav dot turns it blue', dot39.getAttribute('data-rg-pinned-turn'), 'true');
+      check('right-click bookmark records exact stepIndex from Dce.turns',
+        store.some(b => b.sessionId === sid && b.stepIndex === 390 && b.turnOrdinal === 40), true);
+      dot39.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      await settle(80);
+      check('second right-click on nav dot removes bookmark', dot39.hasAttribute('data-rg-pinned-turn'), false);
+
+      // 3c. Hovering pinned dot 40 with native <button data-testid="conversation-navigator-card"> inserts sibling bar (never nested button)
+      const dot40 = nav.querySelector('button[data-turn-index="40"]');
+      dot40.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
+      document.getElementById('hoverCardHost').innerHTML =
+        '<div class="gG-native-popover"><button type="button" data-testid="conversation-navigator-card"><span>Preview turn 41</span></button></div>';
+      await settle(160);
+      const cardBtn = document.querySelector('button[data-testid="conversation-navigator-card"]');
+      const cardSiblingBar = document.querySelector('.gG-native-popover > .rg-nav-card-bar');
+      check('native button hover card receives sibling bookmark bar (not nested inside button)',
+        Boolean(cardSiblingBar) && !cardBtn.contains(cardSiblingBar), true);
+
+      // 3d. Historical pin in chapter:200 (turn 33) highlights ONLY chapter:200; hovering chapter:200 removes stale single-card bar and marks row 33 with blue dot + note!
+      await ipcRenderer.invoke('regravity:pins-save', {
+        id: 'pin-old-chapter', sessionId: sid, stepIndex: -1, turnOrdinal: 34, role: 'user', excerpt: 'Earlier decision in chapter 2', note: 'Auth lock',
+      });
+      for (const fn of (listeners.get('regravity:pins-changed') || [])) fn({}, { sessionId: sid });
+      await settle(120);
+      check('chapter:200 bar turns blue when turn 34 is pinned',
+        nav.querySelector('button[data-group-key="chapter:200"]').getAttribute('data-rg-pinned-group'), 'true');
+      check('chapter:0 bar stays unhighlighted when no pin in [0,20)',
+        nav.querySelector('button[data-group-key="chapter:0"]').hasAttribute('data-rg-pinned-group'), false);
+
+      // Transition hover popover from single-turn card to collapsed chapter group card
+      const bar200 = nav.querySelector('button[data-group-key="chapter:200"]');
+      bar200.dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
+      document.getElementById('hoverCardHost').innerHTML =
+        '<div class="gG-native-popover"><div data-testid="conversation-navigator-group-card"><ul>' +
+        '<li><button type="button" id="grpRow32"><span>00:10</span><span>Turn 33</span></button></li>' +
+        '<li><button type="button" id="grpRow33"><span>00:12</span><span>Earlier decision</span></button></li>' +
+        '</ul></div></div>';
+      document.getElementById('grpRow32')['__reactFiber$test'] = { return: { memoizedProps: { arg: { turnIndex: 32 } } } };
+      document.getElementById('grpRow33')['__reactFiber$test'] = { return: { memoizedProps: { arg: { turnIndex: 33 } } } };
+      await settle(160);
+      check('stale single-turn hover bar removed when switching to group card',
+        document.querySelector('.rg-nav-card-bar'), null);
+      check('chapter hover card marks bookmarked row 33 with blue dot and note',
+        Boolean(document.querySelector('#grpRow33 > .rg-group-row-dot')) &&
+        document.querySelector('#grpRow33 > .rg-group-row-note')?.textContent === 'Auth lock', true);
+      check('chapter hover card leaves unbookmarked row 32 clean',
+        document.querySelector('#grpRow32 > .rg-group-row-dot'), null);
+      document.getElementById('hoverCardHost').innerHTML = '';
+
+      // 3e. Clicking historical pin in popover invokes Antigravity native Dce.jumpTo(33) (never shows toastJumpMissing)
+      navTrigger.click();
+      await settle(80);
+      const jumpHistBtn = [...document.querySelectorAll('.rg-pin-jump')].find(b => b.textContent.includes('Auth lock'));
+      check('historical pin row rendered in popover', Boolean(jumpHistBtn), true);
+      jumpHistBtn.click();
+      await settle(80);
+      check('jumping to unloaded historical pin calls native Dce.jumpTo(33)',
+        nativeJumps.length === 1 && nativeJumps[0] === 33, true);
+
+      // 3f. Expanding chapter:200 turns dot 33 blue and leaves all collapsed bars clean for turn 33
+      const origOlHtml = nav.querySelector('ol').innerHTML;
+      nav.querySelector('ol').innerHTML = [
+        '<li><button type="button" data-testid="conversation-navigator-group" data-group-key="chapter:0" aria-label="Chapter 1, 20 turns"><span></span></button></li>',
+        '<li><button type="button" data-testid="conversation-navigator-turn" data-turn-index="32"><span></span></button></li>',
+        '<li><button type="button" data-testid="conversation-navigator-turn" data-turn-index="33"><span></span></button></li>',
+        '<li><button type="button" data-testid="conversation-navigator-group" data-group-key="chapter:390" aria-label="Chapter 3, 2 turns"><span></span></button></li>',
+      ].join('');
+      wireChapterFibers({ 'chapter:0': [0, 20], 'chapter:390': [39, 41] });
+      await settle(160);
+      check('expanding chapter:200 turns turn-index 33 dot blue',
+        nav.querySelector('button[data-turn-index="33"]').getAttribute('data-rg-pinned-turn'), 'true');
+      check('chapter:0 stays unhighlighted after expanding chapter:200',
+        nav.querySelector('button[data-group-key="chapter:0"]').hasAttribute('data-rg-pinned-group'), false);
+      check('chapter:390 highlights for turn 40 pin while turn 33 is visible as a dot',
+        nav.querySelector('button[data-group-key="chapter:390"]').getAttribute('data-rg-pinned-group'), 'true');
+
+      // Clean up historical pin and restore original rail
+      await ipcRenderer.invoke('regravity:pins-delete', 'pin-old-chapter', sid);
+      nav.querySelector('ol').innerHTML = origOlHtml;
+      wireChapterFibers({ 'chapter:0': [0, 20], 'chapter:200': [20, 39] });
+      for (const fn of (listeners.get('regravity:pins-changed') || [])) fn({}, { sessionId: sid });
+      await settle(140);
+
+      // 4. Pin user message -> reads exact NDd userStepIndex=400 & turnOrdinal=41, count becomes 2
+      userPinBtn.click();
+      await settle(80);
+      check('user pin button marked active', userPinBtn.classList.contains('is-pinned'), true);
+      check('user message pin captures exact stepIndex 400 and turnOrdinal 41 via fiber',
+        store.some(b => b.sessionId === sid && b.role === 'user' && b.stepIndex === 400 && b.turnOrdinal === 41), true);
+      check('nav trigger count shows 2', navTrigger.textContent.trim(), '2');
+
+      // 5. Pin highlighted text excerpt via Alt+Shift+P -> preserves exact turnOrdinal 41, count becomes 3, chip appears
+      const textNode = document.getElementById('agentPara').firstChild;
+      const range = document.createRange();
+      range.setStart(textNode, 6);
+      range.setEnd(textNode, 25);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'P', altKey: true, shiftKey: true, bubbles: true }));
+      await settle(100);
+      check('selection excerpt saved and increments count to 3', navTrigger.textContent.trim(), '3');
+      check('Alt+Shift+P saves exact turnOrdinal 41',
+        store.some(b => b.isSelection && b.turnOrdinal === 41 && b.excerpt.includes('single-flight')), true);
+      check('agent chip appears when selection excerpt exists (+1)',
+        document.querySelector('[data-testid="agent-response"] .rg-pin-chip')?.textContent.includes('+1'), true);
+
+      // 5b. Native .agy-selection-pill (Quote | Side-question) gets integrated Pin button and pins selected excerpt on click
+      const range2 = document.createRange();
+      range2.setStart(textNode, 33);
+      range2.setEnd(textNode, 56);
+      sel.removeAllRanges();
+      sel.addRange(range2);
+      const selPill = document.createElement('div');
+      selPill.className = 'agy-selection-pill';
+      selPill.innerHTML = '<button type="button" data-testid="selection-quote-button">Quote</button><button type="button" data-testid="selection-btw-button">Side</button>';
+      document.body.appendChild(selPill);
+      await settle(160);
+      const pillPinBtn = selPill.querySelector('[data-testid="regravity-selection-pin-button"]');
+      check('native selection pill receives integrated pin button', Boolean(pillPinBtn), true);
+      pillPinBtn.click();
+      await settle(100);
+      check('clicking selection-pill pin saves excerpt and increments count to 4', navTrigger.textContent.trim(), '4');
+      check('selection-pill excerpt persisted with isSelection=true',
+        store.some(b => b.isSelection && b.excerpt.includes('refreshToken')), true);
+      selPill.remove();
+
+      // 6. Open popover while composer already has text, verify key events stay isolated and sticky rule submit reveals on input
+      navTrigger.click();
+      await settle(80);
+      const popover = document.querySelector('[data-testid="regravity-pins-popover"]');
+      check('popover opens from left nav rail while composer has text', Boolean(popover), true);
+      check('same-session rows omit redundant quote-into-composer button',
+        popover.querySelector('.rg-pin-item .rg-pin-act.is-quote'), null);
+      let leakedKey = false;
+      document.addEventListener('keydown', () => { leakedKey = true; }, { once: true });
+      const stickyInput = popover.querySelector('.rg-pin-bar .rg-pin-input');
+      const submitBtn = popover.querySelector('.rg-pin-submit');
+      stickyInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+      check('typing inside popover does not leak keydown to global listeners', leakedKey, false);
+      stickyInput.value = 'Never change public CLI flags';
+      stickyInput.dispatchEvent(new Event('input', { bubbles: true }));
+      check('rule submit button reveals smoothly once text is typed', submitBtn.classList.contains('is-visible'), true);
+      submitBtn.click();
+      await settle(80);
+      check('sticky rule saved as role=note and count becomes 5', navTrigger.textContent.trim(), '5');
+      check('sticky rule exists in store with pinnedToMemory=true',
+        store.some(b => b.role === 'note' && b.pinnedToMemory && b.excerpt.includes('Never change public CLI flags')), true);
+
+      // 7. Toggle memory lock on first item via icon action
+      const firstMemBtn = popover.querySelector('.rg-pin-item .rg-pin-act.is-mem');
+      const wasMemOn = firstMemBtn.classList.contains('is-mem-on');
+      firstMemBtn.click();
+      await settle(80);
+      check('memory lock icon toggles state',
+        popover.querySelector('.rg-pin-item .rg-pin-act.is-mem').classList.contains('is-mem-on'), !wasMemOn);
+
+      // 8. Jump to pinned assistant turn triggers soft blue highlight pulse
+      const jumpBtn = [...popover.querySelectorAll('.rg-pin-jump')].find(b => b.textContent.includes('refreshToken()'));
+      check('jump button exists for pinned agent turn', Boolean(jumpBtn), true);
+      jumpBtn.click();
+      await settle(80);
+      check('jump flashes target agent turn', document.querySelector('[data-testid="agent-response"]').classList.contains('rg-pin-flash'), true);
+
+      // 9. Reopen popover, switch to All bookmarks, copy cross-session bookmark cleanly to clipboard
+      navTrigger.click();
+      await settle(80);
+      const popover2 = document.querySelector('[data-testid="regravity-pins-popover"]');
+      popover2.querySelectorAll('.rg-pin-tab')[1].click();
+      await settle(80);
+      check('all bookmarks tab renders cross-session entry', popover2.textContent.includes('Legacy API Migration'), true);
+      const otherCard = [...popover2.querySelectorAll('.rg-pin-item')].find(el => el.textContent.includes('Legacy API Migration'));
+      check('cross-session bookmark row rendered', Boolean(otherCard), true);
+      otherCard.querySelector('.rg-pin-act.is-copy').click();
+      await settle(80);
+      check('copying cross-session bookmark writes excerpt to clipboard',
+        copyCalls.some(c => c.includes('Keep API v1 backward compatible')),
+        true);
+
+      // 10. Clean handoff button invokes regravity:pins-handoff
+      navTrigger.click();
+      await settle(80);
+      const popover3 = document.querySelector('[data-testid="regravity-pins-popover"]');
+      popover3.querySelectorAll('.rg-pin-tab')[0].click();
+      await settle(60);
+      const handoffBtn = popover3.querySelector('.rg-pin-pop-foot .rg-pin-btn.is-primary');
+      check('handoff button exists when session has pins', Boolean(handoffBtn), true);
+      handoffBtn.click();
+      await settle(80);
+      check('handoff IPC invoked with current sessionId', handoffCalls.length === 1 && handoffCalls[0][0] === sid, true);
+    });
+  </script>
+</body>
+</html>

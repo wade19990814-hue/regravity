@@ -58,6 +58,7 @@ verify(async () => {
   byId('sessionMetrics').click();
   byId('effortSlider').click();
   byId('floatingHud').click();
+  byId('messagePins').click();
   byId('compactRehydrate').click();
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
@@ -99,6 +100,7 @@ verify(async () => {
         ['sessionMetrics', 'Session metrics'],
         ['effortSlider', 'Thinking effort slider'],
         ['floatingHud', 'Floating status bar'],
+        ['messagePins', 'In-chat message pins'],
         ['compactRehydrate', 'Post-compact memory aid'],
         ['taskNotify', 'Long-task completion reminder'],
         ['guardDangerousCmd', 'Confirm destructive shell commands'],

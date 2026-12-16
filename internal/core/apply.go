@@ -53,6 +53,9 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	if opts.FloatingHud != nil {
 		features.floatingHud = *opts.FloatingHud
 	}
+	if opts.MessagePins != nil {
+		features.messagePins = *opts.MessagePins
+	}
 	if opts.AccountModels != nil {
 		features.accountModels = *opts.AccountModels
 	}
@@ -94,6 +97,11 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 	if features.floatingHud {
 		if err := s.store.addFloatingHud(&patch, locale); err != nil {
+			return nil, err
+		}
+	}
+	if features.messagePins {
+		if err := s.store.addMessagePins(&patch, locale); err != nil {
 			return nil, err
 		}
 	}

@@ -373,11 +373,37 @@ func (s *Service) RenderHandoff(sessionID string) (string, error) {
 	signals := extractHandoffSignals(transcriptPathFor(s.dataDir, strings.TrimSpace(sessionID)))
 
 	var prompts []string
+	var pinnedLines []string
 	var bookmarkLines []string
 	var latestAssistant string
 
 	if detail.SessionBookmarked && strings.TrimSpace(detail.SessionNote) != "" {
 		bookmarkLines = append(bookmarkLines, "- **Session note**: "+truncateHandoffRunes(collapseHandoffSpaces(redactHandoffSecrets(detail.SessionNote)), 240))
+	}
+
+	seenPinnedIDs := make(map[string]struct{})
+	for _, item := range detail.PinnedItems {
+		if item.ID != "" {
+			seenPinnedIDs[item.ID] = struct{}{}
+		}
+		excerpt := truncateHandoffRunes(collapseHandoffSpaces(redactHandoffSecrets(item.Excerpt)), 240)
+		note := truncateHandoffRunes(collapseHandoffSpaces(redactHandoffSecrets(item.Note)), 180)
+		var line string
+		if note != "" && excerpt != "" {
+			line = fmt.Sprintf("- **%s**: %s", note, excerpt)
+		} else if note != "" {
+			line = "- " + note
+		} else if excerpt != "" {
+			line = fmt.Sprintf("- \"%s\"", excerpt)
+		}
+		if line == "" {
+			continue
+		}
+		if item.PinnedToMemory || item.Role == "note" {
+			pinnedLines = append(pinnedLines, line)
+		} else {
+			bookmarkLines = append(bookmarkLines, line)
+		}
 	}
 
 	for _, msg := range detail.Messages {
@@ -390,6 +416,9 @@ func (s *Service) RenderHandoff(sessionID string) (string, error) {
 			latestAssistant = cleaned
 		}
 		if msg.Bookmarked {
+			if _, already := seenPinnedIDs[msg.BookmarkID]; already {
+				continue
+			}
 			excerpt := truncateHandoffRunes(cleaned, 180)
 			note := truncateHandoffRunes(collapseHandoffSpaces(redactHandoffSecrets(msg.Note)), 180)
 			if note != "" && excerpt != "" {
@@ -414,6 +443,13 @@ func (s *Service) RenderHandoff(sessionID string) (string, error) {
 	b.WriteString(detail.ID)
 	b.WriteString("`\n")
 
+	if len(pinnedLines) > 0 {
+		b.WriteString("\n## Pinned Constraints & Decisions\n")
+		for _, ln := range pinnedLines {
+			b.WriteString(ln)
+			b.WriteByte('\n')
+		}
+	}
 	if promptLines := selectHandoffPromptLines(prompts); len(promptLines) > 0 {
 		b.WriteString("\n## User Requests\n")
 		for _, ln := range promptLines {
