@@ -24,7 +24,7 @@
     if (typeof isLocalHubTopFrame !== 'function' || !ipcMain) return;
 
     const { randomBytes } = require('node:crypto');
-    const { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, lstatSync, statSync, watch } = require('node:fs');
+    const { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, unlinkSync, lstatSync, statSync, watch } = require('node:fs');
     const { homedir } = require('node:os');
     const { basename, dirname, join } = require('node:path');
 
@@ -44,14 +44,23 @@
         return join(root, 'Regravity', 'session-bookmarks.json');
     }
 
-    function readBookmarks() {
+    function readBookmarksStrict() {
         const file = bookmarksFilePath();
+        if (!existsSync(file)) return [];
+        const st = lstatSync(file);
+        if (!st.isFile() || st.isSymbolicLink()) {
+            throw new Error('Refusing to read or overwrite non-regular bookmarks file.');
+        }
+        const parsed = JSON.parse(readFileSync(file, 'utf8'));
+        if (!parsed || !Array.isArray(parsed.bookmarks)) {
+            throw new Error('Bookmarks file format is invalid.');
+        }
+        return parsed.bookmarks;
+    }
+
+    function readBookmarks() {
         try {
-            if (!existsSync(file)) return [];
-            const st = lstatSync(file);
-            if (!st.isFile() || st.isSymbolicLink()) return [];
-            const parsed = JSON.parse(readFileSync(file, 'utf8'));
-            return Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
+            return readBookmarksStrict();
         } catch {
             return [];
         }
@@ -71,8 +80,24 @@
         const dir = dirname(file);
         mkdirSync(dir, { recursive: true });
         const tmp = `${file}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`;
-        writeFileSync(tmp, JSON.stringify({ version: 1, bookmarks: list }, null, 2) + '\n', { mode: 0o600 });
-        renameSync(tmp, file);
+        try {
+            writeFileSync(tmp, JSON.stringify({ version: 1, bookmarks: list }, null, 2) + '\n', { mode: 0o600 });
+            let lastErr = null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    renameSync(tmp, file);
+                    lastErr = null;
+                    break;
+                } catch (err) {
+                    lastErr = err;
+                    if (err?.code !== 'EPERM' && err?.code !== 'EBUSY') break;
+                }
+            }
+            if (lastErr) throw lastErr;
+        } catch (err) {
+            try { unlinkSync(tmp); } catch {}
+            throw err;
+        }
         lastFileSig = currentFileSig(file);
         ensureBookmarksWatcher();
     }
@@ -86,7 +111,8 @@
         lastFileSig = currentFileSig(file);
         try {
             dirWatcher = watch(dir, { persistent: false }, (_eventType, filename) => {
-                if (filename && String(filename).toLowerCase() !== base) return;
+                // Atomic writers on Windows may emit events for `<base>.<pid>.tmp` as well as `<base>`.
+                if (filename && !String(filename).toLowerCase().startsWith(base)) return;
                 if (watchTimer) clearTimeout(watchTimer);
                 watchTimer = setTimeout(() => {
                     watchTimer = null;
@@ -255,11 +281,20 @@
         return true;
     }
 
+    function resolveTranscriptPath(sid) {
+        const geminiRoot = join(homedir(), '.gemini');
+        for (const product of ['antigravity', 'antigravity-cli', 'antigravity-ide']) {
+            const candidate = join(geminiRoot, product, 'brain', sid, '.system_generated', 'logs', 'transcript.jsonl');
+            if (existsSync(candidate)) return candidate;
+        }
+        return '';
+    }
+
     function readTranscriptSignals(sessionId) {
         const sid = validId(sessionId);
         if (!sid) return { activeSteps: [], editedFiles: [], toolErrors: [] };
-        const trPath = join(homedir(), '.gemini', 'antigravity', 'brain', sid, '.system_generated', 'logs', 'transcript.jsonl');
-        if (!existsSync(trPath)) return { activeSteps: [], editedFiles: [], toolErrors: [] };
+        const trPath = resolveTranscriptPath(sid);
+        if (!trPath) return { activeSteps: [], editedFiles: [], toolErrors: [] };
         let raw = '';
         try {
             const st = lstatSync(trPath);
@@ -375,7 +410,7 @@
         const rawRole = String(req.role || '').trim();
         const role = ['user', 'assistant', 'session', 'note'].includes(rawRole)
             ? rawRole
-            : (Number.isInteger(req.stepIndex) && req.stepIndex >= 0 ? 'assistant' : 'user');
+            : (Number.isInteger(req.stepIndex) && req.stepIndex >= 0 ? 'assistant' : 'session');
         const stepIndex = Number.isInteger(req.stepIndex) ? req.stepIndex : -1;
         const turnOrdinal = Number.isInteger(req.turnOrdinal) && req.turnOrdinal > 0 ? req.turnOrdinal : 0;
         const anchorHash = typeof req.anchorHash === 'string' ? req.anchorHash.trim().slice(0, 32) : '';
@@ -387,7 +422,7 @@
         const reqId = typeof req.id === 'string' ? req.id.trim() : '';
         if (!reqId && !excerpt && !note) return null;
 
-        const list = readBookmarks();
+        const list = readBookmarksStrict();
         const nowMs = Date.now();
         let idx = -1;
         for (let i = 0; i < list.length; i++) {
@@ -469,7 +504,7 @@
         if (!isLocalHubTopFrame(event)) return null;
         const target = String(id || '').trim();
         if (!target) return null;
-        const list = readBookmarks();
+        const list = readBookmarksStrict();
         const next = list.filter(b => b && b.id !== target);
         if (next.length !== list.length) {
             writeBookmarks(next);
@@ -542,7 +577,11 @@
         } catch {}
 
         if (newId) {
-            pendingDrafts.set(newId, { text: capsule, expiresAt: Date.now() + 25000 });
+            const now = Date.now();
+            for (const [k, v] of pendingDrafts.entries()) {
+                if (!v || now > v.expiresAt) pendingDrafts.delete(k);
+            }
+            pendingDrafts.set(newId, { text: capsule, expiresAt: now + 25000 });
             openConversationInHub(event, newId);
             return { ok: true, created: true, newId, capsule };
         }

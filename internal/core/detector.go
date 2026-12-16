@@ -191,6 +191,42 @@ func userStateMirrorPath(appDir string) string {
 	return filepath.Join(dir, hex.EncodeToString(sum[:12])+".json")
 }
 
+func readStateFile(path string) *statePayload {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var parsed statePayload
+	if err := json.Unmarshal(data, &parsed); err != nil || parsed.Language == "" {
+		return nil
+	}
+	return &parsed
+}
+
+func writeStateFileAtomic(path string, data []byte, perm os.FileMode) error {
+	dir := filepath.Dir(path)
+	tmpFile, err := os.CreateTemp(dir, filepath.Base(path)+".*.tmp")
+	if err != nil {
+		return err
+	}
+	tmp := tmpFile.Name()
+	if _, err := tmpFile.Write(data); err != nil {
+		_ = tmpFile.Close()
+		_ = os.Remove(tmp)
+		return err
+	}
+	_ = tmpFile.Chmod(perm)
+	if err := tmpFile.Close(); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return os.WriteFile(path, data, perm)
+	}
+	return nil
+}
+
 // readState reads the current marker, falling back to a pre-rename marker and
 // finally to the user-scoped setup-state mirror (which survives Antigravity
 // updates that wipe resources/). A missing or unreadable marker means
@@ -201,16 +237,8 @@ func readState(p *paths) *statePayload {
 		candidates = append(candidates, mirror)
 	}
 	for _, candidate := range candidates {
-		data, err := os.ReadFile(candidate)
-		if err != nil {
-			continue
-		}
-		var parsed statePayload
-		if err := json.Unmarshal(data, &parsed); err != nil {
-			continue
-		}
-		if parsed.Language != "" {
-			return &parsed
+		if parsed := readStateFile(candidate); parsed != nil {
+			return parsed
 		}
 	}
 	return nil
@@ -252,10 +280,10 @@ func writeState(p *paths, language, appVersion string, features archiveFeatures)
 	data = append(data, '\n')
 	if mirror := userStateMirrorPath(p.AppDir); mirror != "" {
 		if err := os.MkdirAll(filepath.Dir(mirror), 0o755); err == nil {
-			_ = os.WriteFile(mirror, data, 0o600)
+			_ = writeStateFileAtomic(mirror, data, 0o600)
 		}
 	}
-	if err := os.WriteFile(p.StatePath, data, 0o644); err != nil {
+	if err := writeStateFileAtomic(p.StatePath, data, 0o644); err != nil {
 		// A missing marker degrades detection but must never fail the patch.
 		return
 	}

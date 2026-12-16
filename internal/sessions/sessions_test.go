@@ -606,3 +606,27 @@ func TestBookmarksLiveReloadPinsAndHandoff(t *testing.T) {
 		t.Fatalf("handoff missing pinned rules:\n%s", handoff)
 	}
 }
+
+func TestBookmarkSaveRefusesToOverwriteCorruptStore(t *testing.T) {
+	bmPath := filepath.Join(t.TempDir(), "session-bookmarks.json")
+	corrupt := "{not valid json"
+	if err := os.WriteFile(bmPath, []byte(corrupt), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	svc := NewService(t.TempDir(), bmPath)
+	if _, err := svc.SaveBookmark(SaveBookmarkRequest{
+		SessionID: "aaaaaaaa-1111-2222-3333-444444444444",
+		Role:      "note",
+		StepIndex: -1,
+		Excerpt:   "Should fail instead of wiping",
+	}); err == nil {
+		t.Fatal("expected SaveBookmark to fail when existing bookmark store is corrupt")
+	}
+	got, _ := os.ReadFile(bmPath)
+	if string(got) != corrupt {
+		t.Fatalf("corrupt bookmark file was overwritten: %q", got)
+	}
+	if err := svc.DeleteBookmark("nonexistent"); err == nil {
+		t.Fatal("expected DeleteBookmark to fail when existing bookmark store is corrupt")
+	}
+}

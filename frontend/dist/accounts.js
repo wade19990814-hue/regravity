@@ -17,8 +17,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   let googleQuotaInitializedFor = '';
   const visible = () => !panel.classList.contains('hidden');
   const hide = (node, hidden) => node.classList.toggle('hidden', hidden);
-  const needsUpdate = () => state && !state.offline && (!state.instanceId || !state.canRemoveSelectedService || !Array.isArray(state.disabledProviders) || typeof state.catalogueError !== 'string' ||
-    (status()?.AppVersion === '2.37.0' && state.googleSwitchingDisabled === true));
+  const needsUpdate = () => state && !state.offline && (!state.instanceId || !state.canRemoveSelectedService || !Array.isArray(state.disabledProviders) || typeof state.catalogueError !== 'string');
   const online = () => status()?.AccountModels && state && !state.offline && !needsUpdate();
   const googleManaged = () => state?.googleAccountManagement === true;
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));

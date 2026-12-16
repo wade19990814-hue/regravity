@@ -9,7 +9,6 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     if (kids.length) n.append(...kids);
     return n;
   };
-  const panel = el('sessionsPanel');
   const recycleModal = el('sessionsRecycleModal');
   const privacy = el('accountPrivacy');
   const isMasked = () => Boolean(privacy?.checked);
@@ -1709,14 +1708,19 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     }
   }
 
+  let bookmarksReqSeq = 0;
   async function loadBookmarks() {
     const app = backend();
     if (!app?.ListSessionBookmarks) return;
+    const seq = ++bookmarksReqSeq;
     try {
-      bookmarks = (await app.ListSessionBookmarks(bookmarkQuery)) || [];
+      const next = (await app.ListSessionBookmarks(bookmarkQuery)) || [];
+      if (seq !== bookmarksReqSeq) return;
+      bookmarks = next;
       renderBookmarks();
       renderHeaderStats();
     } catch (err) {
+      if (seq !== bookmarksReqSeq) return;
       setStatus(errorText(err), true);
     }
   }

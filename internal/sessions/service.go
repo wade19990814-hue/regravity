@@ -606,7 +606,7 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 	var sessionBm *Bookmark
 	var pinnedItems []Bookmark
 	for _, b := range bookmarks {
-		if b.SessionID != sessionID {
+		if !strings.EqualFold(b.SessionID, sessionID) {
 			continue
 		}
 		if b.Role == "session" || (b.Role == "" && b.StepIndex < 0) {

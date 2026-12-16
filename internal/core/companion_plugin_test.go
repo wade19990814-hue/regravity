@@ -286,3 +286,32 @@ func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
 		t.Fatalf("expected AutoUpdate=false and local edits intact, got %+v", stBackOff)
 	}
 }
+
+func TestCompanionPluginUpdateRecoversPartialDirMissingPluginJSON(t *testing.T) {
+	hooksV1 := `{"regravity-compact-rehydrate":{"enabled":true}}` + "\n"
+	svc := newTestService(t)
+	svc.HooksDir = t.TempDir()
+	svc.PluginFS = samplePluginFS("// mcp v1\n", "# Skill v1\n", hooksV1)
+	svc.PluginRoot = "plugins/regravity"
+
+	// Simulate an interrupted install where SKILL.md exists but plugin.json was never written.
+	dir := filepath.Join(svc.HooksDir, "plugins", "regravity")
+	if err := os.MkdirAll(filepath.Join(dir, "skills", "regravity"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "skills", "regravity", "SKILL.md"), []byte("# Partial Custom Skill\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	st, err := svc.UpdateCompanionPlugin(false)
+	if err != nil {
+		t.Fatalf("UpdateCompanionPlugin(false) on partial dir: %v", err)
+	}
+	if !st.Installed || !st.HasLocalEdits {
+		t.Fatalf("expected recovered install preserving modified SKILL.md, got %+v", st)
+	}
+	gotSkill, _ := os.ReadFile(filepath.Join(dir, "skills", "regravity", "SKILL.md"))
+	if string(gotSkill) != "# Partial Custom Skill\n" {
+		t.Fatalf("partial custom SKILL.md was clobbered: %q", gotSkill)
+	}
+}

@@ -300,15 +300,57 @@ func (s *Service) GetCompanionPluginStatus() (*CompanionPluginStatus, error) {
 	return inspectCompanionPlugin(dir, bundled), nil
 }
 
+func ensureNoSymlinkSegments(baseDir, rel string) error {
+	parts := strings.Split(strings.Trim(rel, "/"), "/")
+	cur := baseDir
+	for _, part := range parts {
+		if part == "" || part == "." {
+			continue
+		}
+		if part == ".." {
+			return fmt.Errorf("invalid plugin relative path %q", rel)
+		}
+		cur = filepath.Join(cur, part)
+		if st, err := os.Lstat(cur); err == nil {
+			if st.Mode()&os.ModeSymlink != 0 {
+				return fmt.Errorf("refusing to traverse or overwrite symlink %s", rel)
+			}
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+	}
+	return nil
+}
+
 func writePluginFile(dir, rel string, data []byte) error {
-	full := filepath.Join(dir, filepath.FromSlash(rel))
-	if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+	if err := ensureNoSymlinkSegments(dir, rel); err != nil {
 		return err
 	}
-	if st, err := os.Lstat(full); err == nil && st.Mode()&os.ModeSymlink != 0 {
-		return fmt.Errorf("refusing to overwrite symlink %s", rel)
+	full := filepath.Join(dir, filepath.FromSlash(rel))
+	parent := filepath.Dir(full)
+	if err := os.MkdirAll(parent, 0o755); err != nil {
+		return err
 	}
-	return os.WriteFile(full, data, 0o644)
+	tmpFile, err := os.CreateTemp(parent, filepath.Base(full)+".*.tmp")
+	if err != nil {
+		return err
+	}
+	tmp := tmpFile.Name()
+	if _, err := tmpFile.Write(data); err != nil {
+		_ = tmpFile.Close()
+		_ = os.Remove(tmp)
+		return err
+	}
+	_ = tmpFile.Chmod(0o644)
+	if err := tmpFile.Close(); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	if err := os.Rename(tmp, full); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
 }
 
 func writeCompanionManifest(dir string, m *companionManifest) error {
@@ -391,7 +433,31 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 	}
 	cur := inspectCompanionPlugin(dir, bundled)
 	if !cur.Installed {
-		return s.InstallCompanionPlugin()
+		// If a partial/unmanaged non-empty directory exists without plugin.json,
+		// inspect its existing files conservatively rather than bouncing into
+		// InstallCompanionPlugin (which refuses non-empty directories).
+		if fi, statErr := os.Lstat(dir); statErr == nil && fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 {
+			if entries, readErr := os.ReadDir(dir); readErr == nil && len(entries) > 0 {
+				for rel, bundledData := range bundled {
+					full := filepath.Join(dir, filepath.FromSlash(rel))
+					diskData, readFileErr := os.ReadFile(full)
+					if readFileErr != nil {
+						if !os.IsNotExist(readFileErr) {
+							cur.ModifiedFiles = append(cur.ModifiedFiles, rel)
+						}
+						continue
+					}
+					if !contentMatchesBundled(rel, diskData, bundledData) {
+						cur.ModifiedFiles = append(cur.ModifiedFiles, rel)
+					}
+				}
+				sort.Strings(cur.ModifiedFiles)
+			} else {
+				return s.InstallCompanionPlugin()
+			}
+		} else {
+			return s.InstallCompanionPlugin()
+		}
 	}
 
 	modifiedSet := make(map[string]bool, len(cur.ModifiedFiles))
@@ -414,7 +480,10 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 				toRecycle = append(toRecycle, full)
 			}
 		}
-		if len(toRecycle) > 0 && s.recycleFiles != nil {
+		if len(toRecycle) > 0 {
+			if s.recycleFiles == nil {
+				return nil, errors.New("Recycle Bin backup is unavailable; refusing to overwrite modified plugin files")
+			}
 			if err := s.recycleFiles(toRecycle); err != nil {
 				return nil, fmt.Errorf("backup modified plugin files to Recycle Bin: %w", err)
 			}

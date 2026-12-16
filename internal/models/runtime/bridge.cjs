@@ -380,7 +380,7 @@ async function startBridge({
           });
           if (smartEntry.kind === 'native') {
             primaryIsNative = true;
-            primaryNativeModel = smartEntry.model;
+            primaryNativeModel = smartEntry.model === 'default' ? undefined : smartEntry.model;
             primaryTarget = rawSmartTarget;
           } else {
             const parsedSmart = parseTargetKey(rawSmartTarget);
@@ -470,7 +470,7 @@ async function startBridge({
             labelLookup,
             cooldowns,
             emitNotice: isStreaming,
-            fallbackOnAnyPrimaryError: isSmartRouted,
+            fallbackOnAnyPrimaryError: isSmartRouted && origKey !== primaryKey,
             onCooldownSkip: ({ from, to, cooldown }) => {
               const fromKey = targetKey(from);
               const toKey = targetKey(to);

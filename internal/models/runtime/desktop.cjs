@@ -1,7 +1,7 @@
 'use strict';
 const {providerError, atomicWrite} = require('./diagnostics.cjs');
 
-const { app, net, safeStorage, shell, clipboard, ipcMain, BrowserWindow, dialog } = require('electron');
+const { app, net, safeStorage, shell, clipboard, ipcMain, BrowserWindow } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { startControl } = require('./control.cjs');

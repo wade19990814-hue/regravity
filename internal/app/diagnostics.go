@@ -100,7 +100,7 @@ func safeEvent(event string) string {
 	switch event {
 	case "custom-selection-unavailable", "authorization-link-copied", "authorization-browser-opened", "selection",
 		"fast-preferences-unavailable", "models", "catalogue-upgrade-deferred", "tool-results", "tool-calls",
-		"generation-completed", "google-login-link-copied", "google-login-link-failed", "google-login-link-pending", "catalogue", "native-generation", "request-failed",
+		"generation-completed", "catalogue", "native-generation", "request-failed",
 		"routing-saved", "routing-cooldowns-cleared", "routing-bridge-activated", "smart-route", "smart-route-skip", "fallback":
 		return event
 	}

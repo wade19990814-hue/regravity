@@ -531,6 +531,18 @@ def build_recovery_markdown(
 
 
 def main():
+    plugin_data = os.environ.get("PLUGIN_DATA", "").strip()
+    if plugin_data:
+        settings_path = os.path.join(plugin_data, "settings.json")
+        if is_regular_file(settings_path):
+            try:
+                with open(settings_path, "r", encoding="utf-8") as sf:
+                    cfg = json.load(sf)
+                    if isinstance(cfg, dict) and cfg.get("memoryAidEnabled") is False:
+                        emit({})
+                        return
+            except Exception:
+                pass
     raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
     if raw.startswith("\ufeff"):
         raw = raw[1:]

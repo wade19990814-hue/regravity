@@ -134,6 +134,10 @@ func (a *App) SetAppDir(path string) (*core.Status, error) {
 	if path == "" {
 		return nil, errors.New("no directory selected")
 	}
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
 	st, err := a.svc.GetStatus(filepath.Clean(path))
 	if err != nil {
 		return nil, err

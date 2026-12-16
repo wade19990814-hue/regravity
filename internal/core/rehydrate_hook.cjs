@@ -192,8 +192,10 @@ function pathKey(filePath) {
 }
 
 function truncateText(text, limit) {
-    if (text.length <= limit) return text;
-    return text.slice(0, Math.max(0, limit - 1)).trimEnd() + '…';
+    const arr = Array.from(String(text || ''));
+    if (arr.length <= limit) return arr.join('');
+    if (limit <= 1) return '…';
+    return arr.slice(0, limit - 1).join('').trimEnd() + '…';
 }
 
 function parseToolArgs(rawArgs) {

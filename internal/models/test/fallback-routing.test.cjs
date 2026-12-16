@@ -801,3 +801,26 @@ test('RESEARCH_CORE_TOOLS synonyms and diagnoseSmartRouteSkip near-miss redactio
     request: { contents: [{ role: 'user', parts: [{ text: 'Hello' }] }] },
   }, cfg), { count: 0, tag: 'type:topic_label_v2' });
 });
+
+test('executeWithFallback: fallbackOnAnyPrimaryError does NOT cool down primary on non-retryable 400', async () => {
+  const cooldowns = createCooldownTracker();
+  const tried = [];
+  const outcome = await executeWithFallback({
+    primaryTarget: 'custom:cheap-research',
+    candidates: ['native:gemini-4-neon'],
+    request: { contents: [{ role: 'user', parts: [{ text: 'Inspect' }] }] },
+    cooldowns,
+    fallbackOnAnyPrimaryError: true,
+    onChunk: () => {},
+    runTarget: async target => {
+      tried.push(target);
+      if (target === 'custom:cheap-research') {
+        throw Object.assign(new Error('HTTP 400: unsupported tool schema'), { status: 400 });
+      }
+      return 'ok';
+    },
+  });
+  assert.deepEqual(tried, ['custom:cheap-research', 'native:gemini-4-neon']);
+  assert.equal(outcome.fallbackUsed, true);
+  assert.equal(cooldowns.isCoolingDown('custom:cheap-research'), false);
+});

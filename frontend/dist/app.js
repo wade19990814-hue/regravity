@@ -29,11 +29,8 @@
     "检测到 Antigravity 已更新（$1 → $2），上次的设置当前未生效。": "Antigravity updated ($1 → $2). Your previous customization is not active.",
     "检测到 Antigravity 已更新，上次的设置当前未生效。": "Antigravity updated. Your previous customization is not active.",
     "检测到 Antigravity 已恢复为官方原版，上次的设置当前未生效。": "Antigravity is back on the original build. Your previous customization is not active.",
-    "可一键载入：$1。": "Ready to load: $1.",
     "上次已开启：$1。": "Previously enabled: $1.",
-    "供应商和模型兼容当前版本，可在「供应商和模型」页重新启用。": "Providers and models are compatible with this build and can be re-enabled in Providers and models.",
     "供应商和模型暂未适配当前版本；其他增强及会话管理、用量统计仍可正常使用。": "Providers and models are not yet supported on this build. Other features, Sessions, and Session usage still work.",
-    "载入上次设置": "Load previous setup",
     "仅载入": "Load only",
     "一键恢复并应用": "Restore & apply",
     "已载入待应用": "Loaded into pending changes",
@@ -207,7 +204,6 @@
   var elNavSettings = document.getElementById('navSettings');
   var elGeneralPanel = document.getElementById('generalPanel');
   var elFeaturesPanel = document.getElementById('featuresPanel');
-  var elModelsPanel = document.getElementById('modelsPanel');
   var elUsagePanel = document.getElementById('usagePanel');
   var elSessionsPanel = document.getElementById('sessionsPanel');
   var elNetcheckPanel = document.getElementById('netcheckPanel');
@@ -526,20 +522,30 @@
   async function applyUnifiedWithModels(enabled, force) {
     var app = backend();
     if (!app) return;
+    if (isOperating) throw new Error(t('正在执行另一项操作。'));
+    var prevChecked = elAccountModelsFeature ? elAccountModelsFeature.checked : Boolean(currentStatus?.AccountModels);
     if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(enabled);
     var code = selectedLocale || currentStatus?.CurrentLanguage || 'zh-CN';
     var metrics = elSessionMetrics.checked;
     var slider = elEffortSlider.checked;
     var hud = elFloatingHud.checked;
     var pins = elMessagePins ? elMessagePins.checked : Boolean(currentStatus?.MessagePins);
-    appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
-      t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
-      t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
-      t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
-      t(' · 账号与外部模型') + (enabled ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
-    var result = await app.ApplyCustomization(code, metrics, slider, hud, pins, Boolean(enabled), true, Boolean(force));
-    appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
-    return result;
+    try {
+      setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
+      appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
+        t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
+        t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
+        t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
+        t(' · 账号与外部模型') + (enabled ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
+      var result = await app.ApplyCustomization(code, metrics, slider, hud, pins, Boolean(enabled), true, Boolean(force));
+      appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
+      return result;
+    } catch (err) {
+      if (elAccountModelsFeature) elAccountModelsFeature.checked = prevChecked;
+      throw err;
+    } finally {
+      setOperatingState(false);
+    }
   }
 
   const accountsPanel = createAccountsPanel({
@@ -996,7 +1002,9 @@
   function refreshCompanionPlugin() {
     var app = backend();
     if (!app?.GetCompanionPlugin || companionPluginBusy) return;
-    app.GetCompanionPlugin().then(applyCompanionPluginState).catch(function () {});
+    app.GetCompanionPlugin().then(applyCompanionPluginState).catch(function (err) {
+      appendLog('companion-plugin-error', t('[错误] ') + errorText(err));
+    });
   }
 
   function renderPrimaryLabel() {
@@ -1231,21 +1239,22 @@
   }
 
   async function runApply(app, code, metrics, slider, hud, pins, accountModels, force) {
-    setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
-    appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
-      t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
-      t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
-      t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
-      t(' · 账号与外部模型') + (accountModels ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
-
     let result, failure;
     try {
+      setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
+      appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
+        t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
+        t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
+        t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
+        t(' · 账号与外部模型') + (accountModels ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
       result = await app.ApplyCustomization(code, metrics, slider, hud, Boolean(pins), Boolean(accountModels), true, force);
       appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
     } catch (err) {
       failure = err;
+    } finally {
+      await refreshStatus().catch(function () {});
+      setOperatingState(false);
     }
-    await refreshStatus().finally(() => setOperatingState(false));
     if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, hud, pins, accountModels, true));
     else if (!result?.Relaunched) showMessage(t('已应用'), t('请手动打开 Antigravity。'));
   }
@@ -1255,11 +1264,10 @@
     var app = backend();
     if (!app) return;
 
-    setOperatingState(true, t('正在还原官方版本'), t('正在恢复干净备份并重算校验...'));
-    appendLog('restore-start', t('[操作] 还原为官方英文'));
-
     let result, failure;
     try {
+      setOperatingState(true, t('正在还原官方版本'), t('正在恢复干净备份并重算校验...'));
+      appendLog('restore-start', t('[操作] 还原为官方英文'));
       result = await app.RestoreLocale(true, force);
       selectedLocale = 'en';
       elSessionMetrics.checked = false;
@@ -1270,8 +1278,10 @@
       appendLog('restore-complete', t('[完成] 已还原为官方英文'));
     } catch (err) {
       failure = err;
+    } finally {
+      await refreshStatus().catch(function () {});
+      setOperatingState(false);
     }
-    await refreshStatus().finally(() => setOperatingState(false));
     if (failure) showOperationError(t('还原失败'), failure, force ? null : () => doRestore(true));
     else if (result && !result.AlreadyEnglish && !result.Relaunched) showMessage(t('已还原'), t('请手动打开 Antigravity。'));
   }
@@ -1296,25 +1306,25 @@
     doApply();
   }
 
-  function handleChangePath() {
+  async function handleChangePath() {
     var app = backend();
     if (!app || isOperating) return;
-    setOperatingState(true, t('正在切换安装位置'), t('请选择 Antigravity 安装目录'));
-    app.SelectAppDir(t('请选择 Antigravity 安装目录')).then(function (selected) {
-      if (!selected) return null;
+    try {
+      setOperatingState(true, t('正在切换安装位置'), t('请选择 Antigravity 安装目录'));
+      var selected = await app.SelectAppDir(t('请选择 Antigravity 安装目录'));
+      if (!selected) return;
       setProgressDetail(selected);
-      return app.SetAppDir(selected).then(function (st) {
-        // Invalidate any status request for the previously selected directory.
-        statusRequest++;
-        setStatus(st, true);
-      });
-    }).catch(function (err) {
+      var st = await app.SetAppDir(selected);
+      // Invalidate any status request for the previously selected directory.
+      statusRequest++;
+      setStatus(st, true);
+    } catch (err) {
       var msg = errorText(err);
       appendLog('directory-error', t('[错误] ') + msg);
       showMessage(t('切换位置失败'), msg);
-    }).then(function () {
+    } finally {
       setOperatingState(false);
-    });
+    }
   }
 
   elBtnPrimaryAction.addEventListener('click', handlePrimaryAction);
@@ -1398,9 +1408,9 @@
     var app = backend();
     if (!app?.SetCompactRehydrate || compactRehydrateBusy) return;
     var desired = elCompactRehydrate.checked;
-    compactRehydrateBusy = true;
-    renderPrimaryLabel();
     try {
+      compactRehydrateBusy = true;
+      renderPrimaryLabel();
       var res = await app.SetCompactRehydrate(desired);
       var enabled = Boolean(res?.enabled);
       var runtimeName = res?.runtime || '';
@@ -1424,10 +1434,10 @@
   async function saveHookExtras(savingKey, logLabel, activeNow, rollback) {
     var app = backend();
     if (!app?.SetHookExtras || hookExtrasBusy) return;
-    hookExtrasBusy = true;
-    hookExtrasSavingKey = savingKey;
-    renderPrimaryLabel();
     try {
+      hookExtrasBusy = true;
+      hookExtrasSavingKey = savingKey;
+      renderPrimaryLabel();
       var res = await app.SetHookExtras({
         notifyOnComplete: Boolean(elTaskNotify?.checked),
         notifyMinSeconds: Number(elTaskNotifyMinSec?.value || 30),
@@ -1483,9 +1493,9 @@
 
   async function runCompanionPluginAction(fn, logSuffix, rollback) {
     if (companionPluginBusy) return;
-    companionPluginBusy = true;
-    renderCompanionPluginDetails();
     try {
+      companionPluginBusy = true;
+      renderCompanionPluginDetails();
       var res = await fn();
       companionPluginBusy = false;
       applyCompanionPluginState(res);
@@ -1495,9 +1505,11 @@
     } catch (err) {
       companionPluginBusy = false;
       if (typeof rollback === 'function') rollback();
-      renderCompanionPluginDetails();
       appendLog('companion-plugin-error', t('[错误] ') + errorText(err));
       showMessage(t('保存失败'), errorText(err), true);
+    } finally {
+      companionPluginBusy = false;
+      renderCompanionPluginDetails();
     }
   }
 
@@ -1772,16 +1784,16 @@
     }
   });
 
-  function openReleases() { backend().OpenReleases(); }
+  function openReleases() { Promise.resolve(backend()?.OpenReleases?.()).catch(function () {}); }
   elReleaseFallback.addEventListener('click', openReleases);
   document.getElementById('btnReleaseNotes').addEventListener('click', openReleases);
   document.getElementById('btnLater').addEventListener('click', function () { elUpdateModal.close(); });
   document.getElementById('btnInstallUpdate').addEventListener('click', async function () {
     elUpdateModal.close();
-    setOperatingState(true, t('正在下载更新'), t('正在准备下载…'));
-    elCancelDownload.disabled = false;
-    elCancelDownload.classList.remove('hidden');
     try {
+      setOperatingState(true, t('正在下载更新'), t('正在准备下载…'));
+      elCancelDownload.disabled = false;
+      elCancelDownload.classList.remove('hidden');
       await backend().InstallUpdate(offeredVersion);
     } catch (err) {
       if (errorText(err) === t('已取消更新。')) {

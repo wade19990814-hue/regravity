@@ -60,7 +60,7 @@ function resolveBookmarksPath() {
   // When running outside isolated test harnesses (--antigravity-dir), share Regravity desktop's
   // session-bookmarks.json if the desktop Regravity data folder exists so model-created pins
   // light up Antigravity's left turn-navigator rail and desktop Sessions view in real time.
-  if (!cliArgs.antigravityDir) {
+  if (!cliArgs.agDir && !cliArgs.dataDir) {
     let desktopDir = '';
     if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
       desktopDir = path.join(process.env.LOCALAPPDATA, 'Regravity');
@@ -78,7 +78,6 @@ function resolveBookmarksPath() {
   return path.join(PLUGIN_DATA_DIR, 'bookmarks.json');
 }
 
-const BOOKMARKS_PATH = resolveBookmarksPath();
 const USAGE_CACHE_PATH = path.join(PLUGIN_DATA_DIR, 'usage-cache-v1.json');
 const SETTINGS_PATH = path.join(PLUGIN_DATA_DIR, 'settings.json');
 
@@ -91,9 +90,14 @@ function ensureDir(dir) {
 
 function writeJsonAtomic(filePath, obj) {
   ensureDir(path.dirname(filePath));
-  const tmp = `${filePath}.tmp.${process.pid}.${Date.now()}`;
-  fs.writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { mode: 0o600 });
-  fs.renameSync(tmp, filePath);
+  const tmp = `${filePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { mode: 0o600 });
+    fs.renameSync(tmp, filePath);
+  } catch (err) {
+    try { fs.unlinkSync(tmp); } catch {}
+    throw err;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -734,7 +738,7 @@ function getDiagnosticsPayload() {
     agDirExists: fs.existsSync(AG_DIR),
     pluginDataDir: PLUGIN_DATA_DIR,
     usageCacheBytes: fileSizeSafe(USAGE_CACHE_PATH),
-    bookmarksBytes: fileSizeSafe(BOOKMARKS_PATH),
+    bookmarksBytes: fileSizeSafe(resolveBookmarksPath()),
     settingsBytes: fileSizeSafe(SETTINGS_PATH),
     bookmarkCount: bookmarks.length,
     globalHookActive: isAnyGlobalDesktopHookActive(),
@@ -750,17 +754,37 @@ function clearUsageCache() {
   return getDiagnosticsPayload();
 }
 
+function loadBookmarksStrict() {
+  const filePath = resolveBookmarksPath();
+  if (!fs.existsSync(filePath)) return [];
+  const st = fs.lstatSync(filePath);
+  if (!st.isFile() || st.isSymbolicLink()) {
+    throw new Error('Refusing to read or overwrite non-regular bookmarks file');
+  }
+  const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (!parsed || !Array.isArray(parsed.bookmarks)) {
+    throw new Error('Bookmarks file format is invalid');
+  }
+  return parsed.bookmarks;
+}
+
 function loadBookmarks() {
   try {
-    const parsed = JSON.parse(fs.readFileSync(BOOKMARKS_PATH, 'utf8'));
-    return Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
+    return loadBookmarksStrict();
   } catch {
     return [];
   }
 }
 
 function saveBookmarksList(list) {
-  writeJsonAtomic(BOOKMARKS_PATH, { version: 1, bookmarks: list });
+  writeJsonAtomic(resolveBookmarksPath(), { version: 1, bookmarks: list });
+}
+
+function truncateRunes(s, limit) {
+  const arr = Array.from(String(s || '').trim());
+  if (arr.length <= limit) return arr.join('');
+  if (limit <= 1) return '…';
+  return arr.slice(0, limit - 1).join('').trimEnd() + '…';
 }
 
 function fnv1aHex(str) {
@@ -803,13 +827,13 @@ function listSessionPins(sessionId, memoryOnly = false) {
 function saveBookmark(req) {
   const sessionId = String(req?.sessionId || '').trim();
   if (!SESSION_ID_RE.test(sessionId)) throw new Error('Invalid session ID');
-  const list = loadBookmarks();
+  const list = loadBookmarksStrict();
   const nowMs = Date.now();
   const stepIndex = Number.isInteger(req.stepIndex) ? req.stepIndex : -1;
   const turnOrdinal = Number.isInteger(req.turnOrdinal) && req.turnOrdinal > 0 ? req.turnOrdinal : 0;
   const isSelection = req.isSelection === true;
-  const excerpt = truncateText(redactSecrets(String(req.excerpt || '').trim()), 600);
-  const note = truncateText(redactSecrets(String(req.note || '').trim()), 300);
+  const excerpt = truncateRunes(redactSecrets(String(req.excerpt || '').trim()), 600);
+  const note = truncateRunes(redactSecrets(String(req.note || '').trim()), 300);
   const rawRole = String(req.role || '').trim();
   const role = ['user', 'assistant', 'session', 'note'].includes(rawRole)
     ? rawRole
@@ -886,7 +910,7 @@ function saveBookmark(req) {
 function deleteBookmark(id) {
   const target = String(id || '').trim();
   if (!target) throw new Error('Bookmark ID is required');
-  const list = loadBookmarks().filter(b => b.id !== target);
+  const list = loadBookmarksStrict().filter(b => b.id !== target);
   saveBookmarksList(list);
   return { deleted: target };
 }
@@ -1077,12 +1101,18 @@ function getSessionDetail(sessionId) {
   const trPath = transcriptPathFor(id, true);
   const parsed = trPath ? parseTranscript(trPath) : { messages: [], firstUserText: '', lastActivityMs: 0 };
   const { sizeBytes, latestMs } = fastSessionSizeAndMtime(id, trPath);
-  const bookmarks = loadBookmarks().filter(b => b.sessionId === id);
+  const targetSid = id.toLowerCase();
+  const bookmarks = loadBookmarks().filter(b => b && String(b.sessionId || '').trim().toLowerCase() === targetSid);
   const byStep = new Map();
   let sessionBm = null;
   for (const b of bookmarks) {
-    if (b.stepIndex < 0) sessionBm = b;
-    else byStep.set(b.stepIndex, b);
+    if (b.role === 'session' || (!b.role && b.stepIndex < 0)) {
+      sessionBm = b;
+      continue;
+    }
+    if (!b.isSelection && b.role !== 'note' && b.stepIndex >= 0) {
+      byStep.set(b.stepIndex, b);
+    }
   }
   const messages = parsed.messages.map(m => {
     const bm = byStep.get(m.stepIndex);
@@ -1242,6 +1272,16 @@ function renderSessionHandoff(sessionId) {
   const prompts = [];
   const bookmarkLines = [];
   let latestAssistant = '';
+  const pinnedItems = listSessionPins(detail.id, true);
+  const seenPinnedIds = new Set(pinnedItems.map(item => item.id).filter(Boolean));
+  const pinnedLines = [];
+  for (const item of pinnedItems) {
+    const n = truncateRunes(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
+    const ex = truncateRunes(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
+    if (n && ex) pinnedLines.push(`- **${n}**: ${ex}`);
+    else if (n) pinnedLines.push(`- ${n}`);
+    else if (ex) pinnedLines.push(`- ${ex}`);
+  }
   if (detail.sessionBookmarked && detail.sessionNote) {
     bookmarkLines.push(`- **Session note**: ${truncateText(redactSecrets(detail.sessionNote).replace(/\s+/g, ' '), 240)}`);
   }
@@ -1252,7 +1292,7 @@ function renderSessionHandoff(sessionId) {
     } else if (clean) {
       latestAssistant = clean;
     }
-    if (m.bookmarked) {
+    if (m.bookmarked && (!m.bookmarkId || !seenPinnedIds.has(m.bookmarkId))) {
       const note = truncateText(redactSecrets(m.note || '').replace(/\s+/g, ' ').trim(), 180);
       const ex = truncateText(clean, 180);
       if (note && ex) bookmarkLines.push(`- **Note**: ${note} — "${ex}"`);
@@ -1335,14 +1375,6 @@ function renderSessionHandoff(sessionId) {
   ];
   if (detail.workspace) out.push(`- **Workspace**: ${redactSecrets(detail.workspace)}`);
   out.push(`- **Source session**: \`${detail.id}\``);
-  const pinnedLines = [];
-  for (const item of listSessionPins(detail.id, true)) {
-    const n = truncateText(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
-    const ex = truncateText(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
-    if (n && ex) pinnedLines.push(`- **${n}**: ${ex}`);
-    else if (n) pinnedLines.push(`- ${n}`);
-    else if (ex) pinnedLines.push(`- ${ex}`);
-  }
   if (pinnedLines.length) out.push('', '## Pinned Constraints & Decisions', ...pinnedLines);
   const promptLines = selectPromptLines(prompts);
   if (promptLines.length) out.push('', '## User Requests', ...promptLines);

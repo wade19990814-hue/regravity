@@ -377,10 +377,6 @@
     background: var(--accent); border-color: var(--accent); color: #ffffff;
   }
   .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn-accent-soft {
-    background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-ink); font-weight: 600;
-  }
-  .btn-accent-soft:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
   .btn-ghost { background: transparent; border-color: transparent; color: var(--secondary); }
   .btn-ghost:hover:not(:disabled) { background: var(--fill); border-color: transparent; color: var(--ink); }
   .btn-danger-ghost { background: transparent; border-color: transparent; color: var(--danger); }
@@ -1734,7 +1730,7 @@
       diagBookmarks: 'Bookmarks', diagCache: 'Usage cache', diagReadOnly: 'Read-only access',
       diagFooterNote: 'Local transcripts & databases are accessed read-only; plugin data stays isolated.',
       clearUsageCache: 'Clear cache', clearedUsageCache: 'Usage cache cleared.',
-      memoryAidOn: 'Enabled', memoryAidOff: 'Off',
+      memoryAidOn: 'Enabled',
       settingSaved: 'Setting saved (takes effect immediately).',
       memoryAidOnToast: 'Post-compact memory aid enabled (takes effect immediately).',
       memoryAidOffToast: 'Post-compact memory aid paused (takes effect immediately).',
@@ -1797,7 +1793,7 @@
       thinking: 'Thinking', toolsLabel: 'Tools', ranToolSteps: 'Ran $1 tool step(s)',
       userRole: 'User', assistantRole: 'Assistant', archived: 'Archived', subagent: 'Subagent',
       copiedHandoff: 'Handoff summary copied to clipboard.', copiedMd: 'Markdown copied to clipboard.',
-      exportedMd: 'Exported Markdown file.', exportedMdTo: 'Saved to $1.', attachedHandoff: 'Handoff attached to your next message.',
+      exportedMdTo: 'Saved to $1.', attachedHandoff: 'Handoff attached to your next message.',
       copyFailed: 'Copy failed.',
       usageTitle: 'Session usage',
       today: 'Today', d7: '7 days', d30: '30 days', month: 'This month', rangeAll: 'All',
@@ -1842,7 +1838,7 @@
       diagBookmarks: '本地收藏', diagCache: '用量缓存', diagReadOnly: '会话库全程只读',
       diagFooterNote: '本地对话与数据库全程只读，插件设置与缓存独立存放。',
       clearUsageCache: '清理缓存', clearedUsageCache: '已清理用量缓存，下次查看用量时将重新扫描。',
-      memoryAidOn: '已开启', memoryAidOff: '已关闭',
+      memoryAidOn: '已开启',
       settingSaved: '设置已保存（无需重启，立即生效）。',
       memoryAidOnToast: '压缩防失忆已开启（无需重启，立即生效）。',
       memoryAidOffToast: '压缩防失忆已关闭（无需重启，立即生效）。',
@@ -1905,7 +1901,7 @@
       thinking: '思考过程', toolsLabel: '调用工具', ranToolSteps: '执行了 $1 步工具调用',
       userRole: '用户', assistantRole: '助手', archived: '已归档', subagent: '子代理',
       copiedHandoff: '已复制交接摘要到剪贴板。', copiedMd: '已复制 Markdown 到剪贴板。',
-      exportedMd: '已导出 Markdown 文件。', exportedMdTo: '已导出到 $1。', attachedHandoff: '已将交接摘要附加到下一条消息。',
+      exportedMdTo: '已导出到 $1。', attachedHandoff: '已将交接摘要附加到下一条消息。',
       copyFailed: '复制失败。',
       usageTitle: '会话用量',
       today: '今日', d7: '近 7 天', d30: '近 30 天', month: '本月', rangeAll: '全部',

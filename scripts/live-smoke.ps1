@@ -48,7 +48,7 @@ try {
     $oldIds = @(Get-AppProcesses | ForEach-Object Id)
     $stock = $language -eq 'en' -and $before['Accounts/models'] -eq 'false' -and
         $before['Session metrics'] -eq 'disabled' -and $before['Effort slider'] -eq 'disabled' -and
-        $before['Floating HUD'] -eq 'disabled'
+        $before['Floating HUD'] -eq 'disabled' -and $before['Message pins'] -ne 'enabled'
     if ($stock) {
         # A plain English apply is a no-op and cannot exercise shutdown or launch.
         $originalHash = (Get-FileHash -LiteralPath $before['Archive']).Hash
@@ -61,6 +61,7 @@ try {
             "--session-metrics=$(& $boolArg ($before['Session metrics'] -eq 'enabled'))",
             "--effort-slider=$(& $boolArg ($before['Effort slider'] -eq 'enabled'))",
             "--floating-hud=$(& $boolArg ($before['Floating HUD'] -eq 'enabled'))",
+            "--message-pins=$(& $boolArg ($before['Message pins'] -eq 'enabled'))",
             "--account-models=$(& $boolArg ($before['Accounts/models'] -eq 'true'))"
         )
     }
@@ -89,7 +90,7 @@ try {
 
     $after = Get-Status
     if ($after['Clean backup'] -notlike 'valid (*') { throw 'Expected a valid clean backup after apply.' }
-    $changed = foreach ($key in 'Language', 'Session metrics', 'Accounts/models', 'Effort slider', 'Floating HUD', 'Context hook') {
+    $changed = foreach ($key in 'Language', 'Session metrics', 'Accounts/models', 'Effort slider', 'Floating HUD', 'Message pins', 'Context hook') {
         if ($before[$key] -ne $after[$key]) { "$key : '$($before[$key])' -> '$($after[$key])'" }
     }
     if ($changed) { throw "Status changed after reapply:`n$($changed -join "`n")" }
@@ -108,6 +109,7 @@ Manual checks in the relaunched app:
   4. Repeat the HUD drag on a display with scaling above 100% if one is available.
   5. Provider models (if enabled) appear in the model picker with vendor icons and answer a short prompt.
   6. Model routing (if enabled): main-chat fallback and subtask routing/effort save cleanly and show live activity.
+  7. In-chat message pins (if enabled): pin a message or selection, verify blue rail indicator and jump, and check drawer open/close.
 '@
 } finally {
     if (Test-Path -LiteralPath $outDir) { Remove-Item -LiteralPath $outDir -Recurse -Force -ErrorAction SilentlyContinue }

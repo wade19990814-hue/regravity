@@ -44,6 +44,7 @@ Options:
   --update           Update unmodified companion plugin files (with plugin)
   --overwrite        Overwrite locally modified plugin files after Recycle Bin backup (with plugin)
   --remove           Move the companion plugin to the Recycle Bin (with plugin)
+  --auto-update[=false] Enable or disable automatic updates for unmodified plugin files (with plugin)
   --no-restart       Do not relaunch Antigravity afterwards
   --force            Force the selected Antigravity installation to close
   --timeout <ms>     Milliseconds to wait for it to exit before aborting (default: 30000)
@@ -90,11 +91,12 @@ func sameLocale(a, b string) bool {
 
 // parsedArgs is one command line after parsing.
 type parsedArgs struct {
-	cmd          string
-	opts         core.Options
-	rehydrate    *bool
-	pluginAction string
-	confirm      bool
+	cmd              string
+	opts             core.Options
+	rehydrate        *bool
+	pluginAction     string
+	pluginAutoUpdate *bool
+	confirm          bool
 }
 
 // parseArgs turns raw arguments into a command and its options.
@@ -245,6 +247,12 @@ func parseArgs(args []string) (*parsedArgs, error) {
 				return nil, fmt.Errorf("--%s and --%s cannot be combined", out.pluginAction, action)
 			}
 			out.pluginAction = action
+		case "--auto-update":
+			flag, err := parseBool()
+			if err != nil {
+				return nil, err
+			}
+			out.pluginAutoUpdate = flag
 		case "--force":
 			if hasEq {
 				return nil, fmt.Errorf("unknown option %q", arg)
@@ -277,6 +285,12 @@ func parseArgs(args []string) (*parsedArgs, error) {
 	}
 	if out.pluginAction != "" && cmd != "plugin" {
 		return nil, fmt.Errorf("--%s requires the plugin command", out.pluginAction)
+	}
+	if out.pluginAutoUpdate != nil && cmd != "plugin" {
+		return nil, errors.New("--auto-update requires the plugin command")
+	}
+	if out.pluginAutoUpdate != nil && out.pluginAction != "" {
+		return nil, fmt.Errorf("--auto-update and --%s cannot be combined", out.pluginAction)
 	}
 	if out.opts.SessionMetrics != nil && cmd != "apply" {
 		return nil, errors.New("--session-metrics requires the apply command")
@@ -334,7 +348,7 @@ func RunCLI(svc *core.Service, args []string) int {
 	case "rehydrate":
 		return cliRehydrate(svc, parsed.rehydrate)
 	case "plugin":
-		return cliPlugin(svc, parsed.pluginAction)
+		return cliPlugin(svc, parsed.pluginAction, parsed.pluginAutoUpdate)
 	case "doctor":
 		fmt.Println(diagnostics(context.Background(), svc, opts.AppDir))
 		return 0
@@ -477,24 +491,28 @@ func cliRehydrate(svc *core.Service, toggle *bool) int {
 	return 0
 }
 
-func cliPlugin(svc *core.Service, action string) int {
+func cliPlugin(svc *core.Service, action string, autoUpdate *bool) int {
 	var (
 		st  *core.CompanionPluginStatus
 		err error
 	)
-	switch action {
-	case "":
-		st, err = svc.GetCompanionPluginStatus()
-	case "install":
-		st, err = svc.InstallCompanionPlugin()
-	case "update":
-		st, err = svc.UpdateCompanionPlugin(false)
-	case "overwrite":
-		st, err = svc.UpdateCompanionPlugin(true)
-	case "remove":
-		st, err = svc.RemoveCompanionPlugin()
-	default:
-		return fail("unknown plugin action: " + action)
+	if autoUpdate != nil {
+		st, err = svc.SetCompanionPluginAutoUpdate(*autoUpdate)
+	} else {
+		switch action {
+		case "":
+			st, err = svc.GetCompanionPluginStatus()
+		case "install":
+			st, err = svc.InstallCompanionPlugin()
+		case "update":
+			st, err = svc.UpdateCompanionPlugin(false)
+		case "overwrite":
+			st, err = svc.UpdateCompanionPlugin(true)
+		case "remove":
+			st, err = svc.RemoveCompanionPlugin()
+		default:
+			return fail("unknown plugin action: " + action)
+		}
 	}
 	if err != nil {
 		return fail(err.Error())
@@ -518,6 +536,11 @@ func cliPlugin(svc *core.Service, action string) int {
 	}
 	fmt.Printf("Companion plugin: installed (%s)\n", state)
 	fmt.Printf("  Directory: %s\n", st.InstallDir)
+	autoLabel := "off"
+	if st.AutoUpdate {
+		autoLabel = "on (unmodified files only)"
+	}
+	fmt.Printf("  Auto update: %s\n", autoLabel)
 	if len(st.OutdatedFiles) > 0 {
 		fmt.Printf("  Outdated : %s\n", strings.Join(st.OutdatedFiles, ", "))
 	}

@@ -446,7 +446,7 @@ async function executeWithFallback({
     } catch (err) {
       // Never splice a different model/provider once any chunk has been streamed.
       if (streamed || signal?.aborted || isAbortError(err) || (!fallbackOnAnyPrimaryError && !isRetryableError(err, signal))) throw err;
-      if (cooldowns && primaryId) {
+      if (cooldowns && primaryId && isRetryableError(err, signal)) {
         cooldowns.markFailure(primaryId, {
           key: targetKeyOf(primaryTarget),
           label: formatTargetLabel(primaryTarget, labelLookup),

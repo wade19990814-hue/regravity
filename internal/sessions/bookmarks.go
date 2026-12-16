@@ -61,9 +61,17 @@ func newBookmarkID() string {
 }
 
 func (s *Service) loadBookmarksLocked() []Bookmark {
+	list, err := s.loadBookmarksStrictLocked()
+	if err != nil {
+		return s.bookmarks
+	}
+	return list
+}
+
+func (s *Service) loadBookmarksStrictLocked() ([]Bookmark, error) {
 	if s.bookmarksPath == "" {
 		s.bookmarksLoaded = true
-		return nil
+		return nil, nil
 	}
 	info, err := os.Stat(s.bookmarksPath)
 	if err != nil {
@@ -72,34 +80,36 @@ func (s *Service) loadBookmarksLocked() []Bookmark {
 			s.bookmarksLoaded = true
 			s.bookmarksModTime = time.Time{}
 			s.bookmarksSize = 0
+			return nil, nil
 		}
-		return s.bookmarks
+		return nil, err
 	}
 	if s.bookmarksLoaded && info.ModTime().Equal(s.bookmarksModTime) && info.Size() == s.bookmarksSize {
-		return s.bookmarks
+		return s.bookmarks, nil
 	}
-	s.bookmarksLoaded = true
-	s.bookmarksModTime = info.ModTime()
-	s.bookmarksSize = info.Size()
 	raw, err := os.ReadFile(s.bookmarksPath)
 	if err != nil {
-		return s.bookmarks
+		return nil, err
 	}
 	var bf bookmarkFile
 	if err := json.Unmarshal(raw, &bf); err != nil {
-		return s.bookmarks
+		return nil, err
 	}
 	s.bookmarks = bf.Bookmarks
-	return s.bookmarks
+	s.bookmarksLoaded = true
+	s.bookmarksModTime = info.ModTime()
+	s.bookmarksSize = info.Size()
+	return s.bookmarks, nil
 }
 
-func (s *Service) saveBookmarksLocked() error {
+func (s *Service) saveBookmarksLocked(next []Bookmark) error {
 	if err := agdata.WriteJSONAtomic(s.bookmarksPath, bookmarkFile{
 		Version:   bookmarkSchemaVersion,
-		Bookmarks: s.bookmarks,
+		Bookmarks: next,
 	}, true); err != nil {
 		return err
 	}
+	s.bookmarks = next
 	if info, err := os.Stat(s.bookmarksPath); err == nil {
 		s.bookmarksModTime = info.ModTime()
 		s.bookmarksSize = info.Size()
@@ -135,7 +145,8 @@ func (s *Service) ListBookmarks(query string) ([]Bookmark, error) {
 
 // SaveBookmark creates a new bookmark or updates an existing one (matched by ID or sessionId+stepIndex).
 func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
-	if err := ValidateSessionID(strings.TrimSpace(req.SessionID)); err != nil {
+	sessionID := strings.ToLower(strings.TrimSpace(req.SessionID))
+	if err := ValidateSessionID(sessionID); err != nil {
 		return nil, err
 	}
 	excerpt := strings.TrimSpace(req.Excerpt)
@@ -143,6 +154,9 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 		excerpt = strings.TrimSpace(string(runes[:599])) + "…"
 	}
 	note := strings.TrimSpace(req.Note)
+	if runes := []rune(note); len(runes) > 300 {
+		note = strings.TrimSpace(string(runes[:299])) + "…"
+	}
 	role := strings.TrimSpace(req.Role)
 	if role != "user" && role != "assistant" && role != "session" && role != "note" {
 		if req.StepIndex < 0 {
@@ -154,16 +168,21 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.loadBookmarksLocked()
+	cur, err := s.loadBookmarksStrictLocked()
+	if err != nil {
+		return nil, err
+	}
+	next := make([]Bookmark, len(cur))
+	copy(next, cur)
 
 	nowMs := s.now().UnixMilli()
 	idx := -1
-	for i, existing := range s.bookmarks {
+	for i, existing := range next {
 		if req.ID != "" && existing.ID == req.ID {
 			idx = i
 			break
 		}
-		if req.ID != "" || existing.SessionID != req.SessionID {
+		if req.ID != "" || !strings.EqualFold(existing.SessionID, sessionID) {
 			continue
 		}
 		if role == "note" {
@@ -199,7 +218,7 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 
 	var saved Bookmark
 	if idx >= 0 {
-		saved = s.bookmarks[idx]
+		saved = next[idx]
 		if title := strings.TrimSpace(req.SessionTitle); title != "" {
 			saved.SessionTitle = title
 		}
@@ -220,7 +239,7 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 		}
 		saved.Note = note
 		saved.UpdatedAtMs = nowMs
-		s.bookmarks[idx] = saved
+		next[idx] = saved
 	} else {
 		pinnedMem := false
 		if req.PinnedToMemory != nil {
@@ -230,7 +249,7 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 		}
 		saved = Bookmark{
 			ID:             newBookmarkID(),
-			SessionID:      strings.TrimSpace(req.SessionID),
+			SessionID:      sessionID,
 			SessionTitle:   strings.TrimSpace(req.SessionTitle),
 			Workspace:      strings.TrimSpace(req.Workspace),
 			StepIndex:      req.StepIndex,
@@ -244,10 +263,10 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 			CreatedAtMs:    nowMs,
 			UpdatedAtMs:    nowMs,
 		}
-		s.bookmarks = append(s.bookmarks, saved)
+		next = append(next, saved)
 	}
 
-	if err := s.saveBookmarksLocked(); err != nil {
+	if err := s.saveBookmarksLocked(next); err != nil {
 		return nil, err
 	}
 	return &saved, nil
@@ -261,20 +280,22 @@ func (s *Service) DeleteBookmark(id string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.loadBookmarksLocked()
+	cur, err := s.loadBookmarksStrictLocked()
+	if err != nil {
+		return err
+	}
 
-	filtered := s.bookmarks[:0]
+	next := make([]Bookmark, 0, len(cur))
 	removed := false
-	for _, b := range s.bookmarks {
+	for _, b := range cur {
 		if b.ID == id {
 			removed = true
 			continue
 		}
-		filtered = append(filtered, b)
+		next = append(next, b)
 	}
 	if !removed {
 		return nil
 	}
-	s.bookmarks = filtered
-	return s.saveBookmarksLocked()
+	return s.saveBookmarksLocked(next)
 }

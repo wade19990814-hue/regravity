@@ -287,6 +287,11 @@ function Get-BookmarkCandidates {
     $cands = [Collections.Generic.List[string]]::new()
     if ($env:REGRAVITY_BOOKMARKS_PATH) { $cands.Add($env:REGRAVITY_BOOKMARKS_PATH) }
     if ($env:LOCALAPPDATA) { $cands.Add((Join-Path (Join-Path $env:LOCALAPPDATA 'Regravity') 'session-bookmarks.json')) }
+    elseif ($HOME) {
+        $cands.Add((Join-Path $HOME 'Library/Caches/Regravity/session-bookmarks.json'))
+        $xdg = if ($env:XDG_CACHE_HOME) { $env:XDG_CACHE_HOME } else { Join-Path $HOME '.cache' }
+        $cands.Add((Join-Path $xdg 'Regravity/session-bookmarks.json'))
+    }
     if ($env:PLUGIN_DATA) { $cands.Add((Join-Path $env:PLUGIN_DATA 'bookmarks.json')) }
     return ,$cands
 }
@@ -400,6 +405,20 @@ function Finish-NoCompact([string]$StatePath, [string]$ConvId, $Prev, [hashtable
 }
 
 try {
+    if ($env:PLUGIN_DATA) {
+        $settingsPath = Join-Path $env:PLUGIN_DATA 'settings.json'
+        if (Test-Path -LiteralPath $settingsPath -PathType Leaf) {
+            $cfgItem = Get-Item -LiteralPath $settingsPath
+            if ($cfgItem -and -not ($cfgItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                try {
+                    $cfg = [IO.File]::ReadAllText($settingsPath, $utf8NoBom) | ConvertFrom-Json
+                    if ($cfg -and $null -ne $cfg.PSObject.Properties['memoryAidEnabled'] -and $cfg.memoryAidEnabled -eq $false) {
+                        Emit-Empty
+                    }
+                } catch {}
+            }
+        }
+    }
     $rawIn = [Console]::In.ReadToEnd()
     if (-not $rawIn -or -not $rawIn.Trim()) { Emit-Empty }
     $payload = $rawIn.TrimStart([char]0xFEFF) | ConvertFrom-Json

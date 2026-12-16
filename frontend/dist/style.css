@@ -2044,12 +2044,6 @@ dialog.model-settings { width: min(720px, 94vw); }
   box-shadow: 0 0 0 2px var(--accent-soft);
   outline: none;
 }
-.routing-note {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--secondary);
-}
 .routing-subtask-list {
   display: grid;
 }
