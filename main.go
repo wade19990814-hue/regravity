@@ -12,6 +12,9 @@ import (
 //go:embed assets/patches
 var patchesFS embed.FS
 
+//go:embed plugins/regravity
+var companionPluginFS embed.FS
+
 // One binary is both the windowed app and the command line tool. The locale
 // store is built once and shared, so a window click and a console command can
 // never disagree about which language packs exist.
@@ -27,6 +30,8 @@ func main() {
 		os.Exit(1)
 	}
 	svc := core.NewService(store)
+	svc.PluginFS = companionPluginFS
+	svc.PluginRoot = "plugins/regravity"
 	if len(os.Args) > 1 {
 		os.Exit(app.RunCLI(svc, os.Args[1:]))
 	}

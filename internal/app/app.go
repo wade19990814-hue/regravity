@@ -234,6 +234,58 @@ func (a *App) SetHookExtras(cfg core.HookExtrasConfig) (*core.HookExtrasStatus, 
 	return a.svc.SetHookExtras(cfg)
 }
 
+// GetCompanionPlugin inspects the optional Antigravity companion plugin
+// (~/.gemini/config/plugins/regravity). It stays strictly read-only unless the
+// user has explicitly enabled opt-in auto-update for unmodified files.
+func (a *App) GetCompanionPlugin() (*core.CompanionPluginStatus, error) {
+	if a.opMu.TryLock() {
+		defer a.opMu.Unlock()
+		return a.svc.RefreshCompanionPluginIfAutoUpdate()
+	}
+	return a.svc.GetCompanionPluginStatus()
+}
+
+// SetCompanionPluginAutoUpdate toggles opt-in automatic updates for unmodified
+// companion plugin files without touching any locally modified files.
+func (a *App) SetCompanionPluginAutoUpdate(enabled bool) (*core.CompanionPluginStatus, error) {
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
+	return a.svc.SetCompanionPluginAutoUpdate(enabled)
+}
+
+// InstallCompanionPlugin installs the bundled companion plugin into
+// ~/.gemini/config/plugins/regravity.
+func (a *App) InstallCompanionPlugin() (*core.CompanionPluginStatus, error) {
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
+	return a.svc.InstallCompanionPlugin()
+}
+
+// UpdateCompanionPlugin updates the installed companion plugin. When
+// overwriteModified is false, locally modified files are preserved untouched;
+// when true, modified files are moved to the Recycle Bin before updating.
+func (a *App) UpdateCompanionPlugin(overwriteModified bool) (*core.CompanionPluginStatus, error) {
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
+	return a.svc.UpdateCompanionPlugin(overwriteModified)
+}
+
+// RemoveCompanionPlugin moves the installed companion plugin directory to the
+// Recycle Bin without touching config.json or plugin data.
+func (a *App) RemoveCompanionPlugin() (*core.CompanionPluginStatus, error) {
+	if !a.opMu.TryLock() {
+		return nil, errors.New("正在执行另一项操作。")
+	}
+	defer a.opMu.Unlock()
+	return a.svc.RemoveCompanionPlugin()
+}
+
 // GetUsageDashboard scans local Antigravity conversation databases read-only
 // and returns aggregated token statistics, activity heatmap, daily trend,
 // model breakdown, and recent conversations for the selected time range.

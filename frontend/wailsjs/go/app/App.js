@@ -30,6 +30,10 @@ export function GetCompactRehydrate() {
   return window['go']['app']['App']['GetCompactRehydrate']();
 }
 
+export function GetCompanionPlugin() {
+  return window['go']['app']['App']['GetCompanionPlugin']();
+}
+
 export function GetDiagnostics() {
   return window['go']['app']['App']['GetDiagnostics']();
 }
@@ -78,6 +82,10 @@ export function GetVersion() {
   return window['go']['app']['App']['GetVersion']();
 }
 
+export function InstallCompanionPlugin() {
+  return window['go']['app']['App']['InstallCompanionPlugin']();
+}
+
 export function InstallUpdate(arg1) {
   return window['go']['app']['App']['InstallUpdate'](arg1);
 }
@@ -104,6 +112,10 @@ export function OpenReleases() {
 
 export function RecycleSessions(arg1) {
   return window['go']['app']['App']['RecycleSessions'](arg1);
+}
+
+export function RemoveCompanionPlugin() {
+  return window['go']['app']['App']['RemoveCompanionPlugin']();
 }
 
 export function RestoreLocale(arg1, arg2) {
@@ -138,12 +150,20 @@ export function SetCompactRehydrate(arg1) {
   return window['go']['app']['App']['SetCompactRehydrate'](arg1);
 }
 
+export function SetCompanionPluginAutoUpdate(arg1) {
+  return window['go']['app']['App']['SetCompanionPluginAutoUpdate'](arg1);
+}
+
 export function SetHookExtras(arg1) {
   return window['go']['app']['App']['SetHookExtras'](arg1);
 }
 
 export function StartSpeedTest(arg1) {
   return window['go']['app']['App']['StartSpeedTest'](arg1);
+}
+
+export function UpdateCompanionPlugin(arg1) {
+  return window['go']['app']['App']['UpdateCompanionPlugin'](arg1);
 }
 
 export function UpdateWindowReady() {

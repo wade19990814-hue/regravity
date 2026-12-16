@@ -77,6 +77,22 @@
     " · 长任务完成提醒：": " · Long-task completion reminder: ",
     " · 高危终端命令二次确认：": " · Confirm destructive shell commands: ",
     " · 敏感文件访问保护：": " · Protect sensitive files: ",
+    " · 配套插件：": " · Companion plugin: ",
+    "随 Regravity 自动更新未改文件": "Auto-update unmodified files with Regravity",
+    "已安装": "Installed",
+    "有可用更新": "Update available",
+    "检测到本地修改": "Local edits detected",
+    "发现新版配套插件，可手动更新（不会影响你的其他插件）。": "A newer companion plugin bundle is available for manual update.",
+    "检测到本地修改，已自动保留：$1": "Local edits preserved — automatic update skipped: $1",
+    "更新插件": "Update plugin",
+    "仅更新未改文件": "Update unmodified",
+    "覆盖更新": "Overwrite",
+    "确认覆盖本地插件修改？": "Overwrite local plugin edits?",
+    "本地修改过的文件（$1）会先移至回收站备份，再更新为随附版本。": "Locally modified files ($1) will be moved to the Recycle Bin first, then replaced with the bundled version.",
+    "确认移除配套插件？": "Remove companion plugin?",
+    "插件目录（含你本地修改过的文件：$1）将移至回收站，你的书签与插件数据不会受影响。": "The plugin folder (including your local edits: $1) will be moved to the Recycle Bin. Your bookmarks and plugin data stay intact.",
+    "移至回收站": "Move to Recycle Bin",
+    "强制结束并重试": "Force quit and retry",
     " · 强制退出": " · Force quit",
     "[完成] 已应用 ": "[Done] Applied ",
     "已应用": "Changes applied",
@@ -265,6 +281,18 @@
   var elGuardSensitiveFilesDetail = document.getElementById('guardSensitiveFilesDetail');
   var hookExtrasBusy = false;
   var hookExtrasSavingKey = '';
+  var elCompanionPluginSection = document.getElementById('companionPluginSection');
+  var elCompanionPlugin = document.getElementById('companionPlugin');
+  var elCompanionPluginDetail = document.getElementById('companionPluginDetail');
+  var elCompanionPluginAutoRow = document.getElementById('companionPluginAutoRow');
+  var elCompanionPluginAutoUpdate = document.getElementById('companionPluginAutoUpdate');
+  var elCompanionPluginSubrow = document.getElementById('companionPluginSubrow');
+  var elCompanionPluginNote = document.getElementById('companionPluginNote');
+  var elBtnCompanionPluginUpdate = document.getElementById('btnCompanionPluginUpdate');
+  var elBtnCompanionPluginUpdateClean = document.getElementById('btnCompanionPluginUpdateClean');
+  var elBtnCompanionPluginOverwrite = document.getElementById('btnCompanionPluginOverwrite');
+  var companionPluginState = null;
+  var companionPluginBusy = false;
   var elLogModal = document.getElementById('logModal');
   var elLogContent = document.getElementById('logContent');
   var elBtnCopyLogs = document.getElementById('btnCopyLogs');
@@ -365,6 +393,14 @@
 
   function t(text) {
     return setupLanguage !== 'zh-CN' && Object.hasOwn(englishMessages, text) ? fromEnglish(englishMessages[text]) : text;
+  }
+
+  function tf(text) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return t(text).replace(/\$(\d+)/g, function (match, idx) {
+      var i = Number(idx) - 1;
+      return i >= 0 && i < args.length ? String(args[i]) : match;
+    });
   }
 
   function translateDiagnostic(message) {
@@ -590,13 +626,14 @@
     elLogContent.scrollTop = elLogContent.scrollHeight;
   }
 
-  function showMessage(title, body, showLogs, retry) {
+  function showMessage(title, body, showLogs, retry, confirmLabel) {
     elReleaseFallback.classList.add('hidden');
     elMsgTitle.textContent = title;
     elMsgBody.textContent = body;
     elBtnMsgLogs.classList.toggle('hidden', !showLogs);
     elBtnMsgOk.textContent = retry ? t('取消') : t('知道了');
     elBtnMsgOk.className = retry ? 'btn btn-ghost' : 'btn btn-primary';
+    elBtnForceRetry.textContent = confirmLabel || t('强制结束并重试');
     elBtnForceRetry.classList.toggle('hidden', !retry);
     elBtnForceRetry.onclick = retry ? function () {
       elMsgModal.close();
@@ -758,6 +795,7 @@
     } else if (backend()?.GetHookExtras && !hookExtrasBusy) {
       backend().GetHookExtras().then(applyHookExtrasState).catch(function () {});
     }
+    refreshCompanionPlugin();
     renderStatus();
     renderChips();
   }
@@ -766,6 +804,7 @@
     currentStatus = null;
     statusFailure = {kind, err};
     accountsPanel.statusChanged(null);
+    refreshCompanionPlugin();
     renderStatus();
     renderChips();
   }
@@ -881,6 +920,85 @@
     renderHookExtrasDetails();
   }
 
+  function applyCompanionPluginState(st) {
+    if (!st || companionPluginBusy) return;
+    companionPluginState = st;
+    if (elCompanionPluginSection) {
+      elCompanionPluginSection.classList.toggle('hidden', st.available === false);
+    }
+    if (elCompanionPlugin) {
+      elCompanionPlugin.checked = Boolean(st.installed);
+    }
+    if (elCompanionPluginAutoUpdate) {
+      elCompanionPluginAutoUpdate.checked = Boolean(st.autoUpdate);
+    }
+    renderCompanionPluginDetails();
+  }
+
+  function renderCompanionPluginDetails() {
+    if (!elCompanionPluginDetail) return;
+    var st = companionPluginState;
+    var available = Boolean(st && st.available !== false);
+    var hasBackend = Boolean(backend()?.InstallCompanionPlugin);
+    var disabled = isOperating || companionPluginBusy || !hasBackend || !available;
+    if (elCompanionPlugin) elCompanionPlugin.disabled = disabled;
+    if (elCompanionPluginAutoUpdate) {
+      elCompanionPluginAutoUpdate.disabled = disabled || !st?.installed || !backend()?.SetCompanionPluginAutoUpdate;
+    }
+    if (elBtnCompanionPluginUpdate) elBtnCompanionPluginUpdate.disabled = disabled;
+    if (elBtnCompanionPluginUpdateClean) elBtnCompanionPluginUpdateClean.disabled = disabled;
+    if (elBtnCompanionPluginOverwrite) elBtnCompanionPluginOverwrite.disabled = disabled;
+
+    if (companionPluginBusy) {
+      elCompanionPluginDetail.textContent = t('正在保存…');
+      elCompanionPluginDetail.dataset.state = 'pending';
+      return;
+    }
+    if (!st || !st.installed) {
+      elCompanionPluginDetail.textContent = '';
+      elCompanionPluginDetail.dataset.state = '';
+      if (elCompanionPluginAutoRow) elCompanionPluginAutoRow.classList.add('hidden');
+      if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.add('hidden');
+      return;
+    }
+    if (elCompanionPluginAutoRow) elCompanionPluginAutoRow.classList.remove('hidden');
+    var modified = Array.isArray(st.modifiedFiles) ? st.modifiedFiles : [];
+    var outdated = Array.isArray(st.outdatedFiles) ? st.outdatedFiles : [];
+    if (st.hasLocalEdits) {
+      elCompanionPluginDetail.textContent = t('检测到本地修改');
+      elCompanionPluginDetail.dataset.state = 'pending';
+      if (elCompanionPluginNote) {
+        elCompanionPluginNote.textContent = tf('检测到本地修改，已自动保留：$1', modified.join(', '));
+      }
+      if (elBtnCompanionPluginUpdate) elBtnCompanionPluginUpdate.classList.add('hidden');
+      if (elBtnCompanionPluginUpdateClean) elBtnCompanionPluginUpdateClean.classList.toggle('hidden', outdated.length === 0);
+      if (elBtnCompanionPluginOverwrite) elBtnCompanionPluginOverwrite.classList.remove('hidden');
+      if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.remove('hidden');
+      return;
+    }
+    if (st.updateAvailable) {
+      elCompanionPluginDetail.textContent = t('有可用更新');
+      elCompanionPluginDetail.dataset.state = 'pending';
+      if (elCompanionPluginNote) {
+        elCompanionPluginNote.textContent = t('发现新版配套插件，可手动更新（不会影响你的其他插件）。');
+      }
+      if (elBtnCompanionPluginUpdate) elBtnCompanionPluginUpdate.classList.remove('hidden');
+      if (elBtnCompanionPluginUpdateClean) elBtnCompanionPluginUpdateClean.classList.add('hidden');
+      if (elBtnCompanionPluginOverwrite) elBtnCompanionPluginOverwrite.classList.add('hidden');
+      if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.remove('hidden');
+      return;
+    }
+    elCompanionPluginDetail.textContent = t('已安装');
+    elCompanionPluginDetail.dataset.state = 'ok';
+    if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.add('hidden');
+  }
+
+  function refreshCompanionPlugin() {
+    var app = backend();
+    if (!app?.GetCompanionPlugin || companionPluginBusy) return;
+    app.GetCompanionPlugin().then(applyCompanionPluginState).catch(function () {});
+  }
+
   function renderPrimaryLabel() {
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
     var pending = languageChanged && locales.find(function (loc) { return loc.code === selectedLocale; });
@@ -900,6 +1018,7 @@
     if (elGuardDangerousCmd) elGuardDangerousCmd.disabled = hookDisabled;
     if (elGuardSensitiveFiles) elGuardSensitiveFiles.disabled = hookDisabled;
     renderHookExtrasDetails();
+    renderCompanionPluginDetails();
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
@@ -1361,6 +1480,112 @@
       saveHookExtras('sensitive', ' · 敏感文件访问保护：', desired, function () { elGuardSensitiveFiles.checked = !desired; });
     });
   }
+
+  async function runCompanionPluginAction(fn, logSuffix, rollback) {
+    if (companionPluginBusy) return;
+    companionPluginBusy = true;
+    renderCompanionPluginDetails();
+    try {
+      var res = await fn();
+      companionPluginBusy = false;
+      applyCompanionPluginState(res);
+      if (logSuffix) {
+        appendLog('companion-plugin', t('[操作] 应用 ') + t(' · 配套插件：') + logSuffix);
+      }
+    } catch (err) {
+      companionPluginBusy = false;
+      if (typeof rollback === 'function') rollback();
+      renderCompanionPluginDetails();
+      appendLog('companion-plugin-error', t('[错误] ') + errorText(err));
+      showMessage(t('保存失败'), errorText(err), true);
+    }
+  }
+
+  if (elCompanionPlugin) {
+    elCompanionPlugin.addEventListener('change', function () {
+      var app = backend();
+      if (!app?.InstallCompanionPlugin || companionPluginBusy) return;
+      var desired = elCompanionPlugin.checked;
+      if (desired) {
+        runCompanionPluginAction(
+          function () { return app.InstallCompanionPlugin(); },
+          t('开启'),
+          function () { elCompanionPlugin.checked = false; }
+        );
+        return;
+      }
+      var modified = Array.isArray(companionPluginState?.modifiedFiles) ? companionPluginState.modifiedFiles : [];
+      if (modified.length > 0) {
+        // Keep switch checked until the user confirms moving local edits to Recycle Bin.
+        elCompanionPlugin.checked = true;
+        showMessage(
+          t('确认移除配套插件？'),
+          tf('插件目录（含你本地修改过的文件：$1）将移至回收站，你的书签与插件数据不会受影响。', modified.join(', ')),
+          false,
+          function () {
+            runCompanionPluginAction(
+              function () { return app.RemoveCompanionPlugin(); },
+              t('关闭'),
+              function () { elCompanionPlugin.checked = true; }
+            );
+          },
+          t('移至回收站')
+        );
+        return;
+      }
+      runCompanionPluginAction(
+        function () { return app.RemoveCompanionPlugin(); },
+        t('关闭'),
+        function () { elCompanionPlugin.checked = true; }
+      );
+    });
+  }
+
+  if (elCompanionPluginAutoUpdate) {
+    elCompanionPluginAutoUpdate.addEventListener('change', function () {
+      var app = backend();
+      if (!app?.SetCompanionPluginAutoUpdate || companionPluginBusy) return;
+      var desired = elCompanionPluginAutoUpdate.checked;
+      runCompanionPluginAction(
+        function () { return app.SetCompanionPluginAutoUpdate(desired); },
+        t('随 Regravity 自动更新未改文件') + ' ' + (desired ? t('开启') : t('关闭')),
+        function () { elCompanionPluginAutoUpdate.checked = !desired; }
+      );
+    });
+  }
+
+  if (elBtnCompanionPluginUpdate) {
+    elBtnCompanionPluginUpdate.addEventListener('click', function () {
+      var app = backend();
+      if (!app?.UpdateCompanionPlugin) return;
+      runCompanionPluginAction(function () { return app.UpdateCompanionPlugin(false); }, t('更新插件'));
+    });
+  }
+
+  if (elBtnCompanionPluginUpdateClean) {
+    elBtnCompanionPluginUpdateClean.addEventListener('click', function () {
+      var app = backend();
+      if (!app?.UpdateCompanionPlugin) return;
+      runCompanionPluginAction(function () { return app.UpdateCompanionPlugin(false); }, t('仅更新未改文件'));
+    });
+  }
+
+  if (elBtnCompanionPluginOverwrite) {
+    elBtnCompanionPluginOverwrite.addEventListener('click', function () {
+      var app = backend();
+      if (!app?.UpdateCompanionPlugin) return;
+      var modified = Array.isArray(companionPluginState?.modifiedFiles) ? companionPluginState.modifiedFiles : [];
+      showMessage(
+        t('确认覆盖本地插件修改？'),
+        tf('本地修改过的文件（$1）会先移至回收站备份，再更新为随附版本。', modified.join(', ')),
+        false,
+        function () {
+          runCompanionPluginAction(function () { return app.UpdateCompanionPlugin(true); }, t('覆盖更新'));
+        },
+        t('覆盖更新')
+      );
+    });
+  }
   document.getElementById('btnCancelRestore').addEventListener('click', function () {
     elRestoreConfirmModal.close();
   });
@@ -1525,8 +1750,8 @@
     var app = backend();
     if (!app || isOperating) return;
     elUpdateStatus.textContent = '';
-    setOperatingState(true, t('正在检查更新'), t('正在查询 GitHub 发布记录…'));
     try {
+      setOperatingState(true, t('正在检查更新'), t('正在查询 GitHub 发布记录…'));
       var release = !elNavUpdateDot.classList.contains('hidden') && latestRelease && latestRelease.available
         ? latestRelease : await queryUpdate();
       if (!release.available) {

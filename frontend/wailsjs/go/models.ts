@@ -65,6 +65,40 @@ export namespace core {
 	        this.Relaunched = source["Relaunched"];
 	    }
 	}
+	export class CompanionPluginStatus {
+	    available: boolean;
+	    installed: boolean;
+	    installDir: string;
+	    bundledVersion: string;
+	    installedVersion: string;
+	    autoUpdate: boolean;
+	    upToDate: boolean;
+	    updateAvailable: boolean;
+	    hasLocalEdits: boolean;
+	    unmanagedInstall: boolean;
+	    modifiedFiles: string[];
+	    outdatedFiles: string[];
+	
+	    static createFrom(source: any = {}) {
+	        return new CompanionPluginStatus(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.available = source["available"];
+	        this.installed = source["installed"];
+	        this.installDir = source["installDir"];
+	        this.bundledVersion = source["bundledVersion"];
+	        this.installedVersion = source["installedVersion"];
+	        this.autoUpdate = source["autoUpdate"];
+	        this.upToDate = source["upToDate"];
+	        this.updateAvailable = source["updateAvailable"];
+	        this.hasLocalEdits = source["hasLocalEdits"];
+	        this.unmanagedInstall = source["unmanagedInstall"];
+	        this.modifiedFiles = source["modifiedFiles"];
+	        this.outdatedFiles = source["outdatedFiles"];
+	    }
+	}
 	export class HookExtrasConfig {
 	    notifyOnComplete: boolean;
 	    notifyMinSeconds: number;

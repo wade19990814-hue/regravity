@@ -18,7 +18,11 @@ type UpdateCheckResult struct {
 
 func (a *App) CheckForUpdate(publicOnly bool) UpdateCheckResult {
 	// Checking is read-only. Apply and Restore must stay available during network I/O.
-	release, err := selfupdate.Check(a.ctx, core.Version, publicOnly)
+	ctx := a.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	release, err := selfupdate.Check(ctx, core.Version, publicOnly)
 	if err != nil {
 		result := UpdateCheckResult{Error: err.Error()}
 		var limited *selfupdate.RateLimitError

@@ -900,6 +900,25 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   color: var(--ink);
 }
 
+.companion-plugin-subrow {
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.companion-plugin-note {
+  flex: 1 1 220px;
+  min-width: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.companion-plugin-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
 label.feature-setting:hover:has(input:enabled) .feature-title { color: var(--accent-ink); }
 
 .feature-symbol {

@@ -2,6 +2,7 @@ package core
 
 import (
 	"errors"
+	"io/fs"
 
 	"regravity/internal/recycle"
 )
@@ -38,6 +39,9 @@ type Service struct {
 	Progress func(stage, detail string)
 	// HooksDir overrides ~/.gemini/config for tests.
 	HooksDir string
+	// PluginFS and PluginRoot hold the optional bundled Antigravity companion plugin.
+	PluginFS   fs.FS
+	PluginRoot string
 	// notes carries warnings that should be shown to the user but must not fail
 	// an otherwise successful operation.
 	notes []string

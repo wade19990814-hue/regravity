@@ -21,6 +21,7 @@ Commands:
   apply      Install a language pack into Antigravity
   restore    Restore the official English version
   rehydrate  Enable, disable, or inspect the post-compact context recovery hook
+  plugin     Inspect, install, update, or remove the optional Antigravity companion plugin
   doctor     Print shareable diagnostics as JSON
   status     Report the current localization state
   locales    List the installed language packs
@@ -39,6 +40,10 @@ Options:
   --account-models[=false] Enable or disable providers and models on apply
   --enable           Enable the post-compact recovery hook (with rehydrate)
   --disable          Disable the post-compact recovery hook (with rehydrate)
+  --install          Install the optional companion plugin (with plugin)
+  --update           Update unmodified companion plugin files (with plugin)
+  --overwrite        Overwrite locally modified plugin files after Recycle Bin backup (with plugin)
+  --remove           Move the companion plugin to the Recycle Bin (with plugin)
   --no-restart       Do not relaunch Antigravity afterwards
   --force            Force the selected Antigravity installation to close
   --timeout <ms>     Milliseconds to wait for it to exit before aborting (default: 30000)
@@ -85,10 +90,11 @@ func sameLocale(a, b string) bool {
 
 // parsedArgs is one command line after parsing.
 type parsedArgs struct {
-	cmd       string
-	opts      core.Options
-	rehydrate *bool
-	confirm   bool
+	cmd          string
+	opts         core.Options
+	rehydrate    *bool
+	pluginAction string
+	confirm      bool
 }
 
 // parseArgs turns raw arguments into a command and its options.
@@ -230,6 +236,15 @@ func parseArgs(args []string) (*parsedArgs, error) {
 				return nil, fmt.Errorf("unknown option %q", arg)
 			}
 			out.rehydrate = new(false)
+		case "--install", "--update", "--overwrite", "--remove":
+			if hasEq {
+				return nil, fmt.Errorf("unknown option %q", arg)
+			}
+			action := strings.TrimPrefix(key, "--")
+			if out.pluginAction != "" && out.pluginAction != action {
+				return nil, fmt.Errorf("--%s and --%s cannot be combined", out.pluginAction, action)
+			}
+			out.pluginAction = action
 		case "--force":
 			if hasEq {
 				return nil, fmt.Errorf("unknown option %q", arg)
@@ -253,12 +268,15 @@ func parseArgs(args []string) (*parsedArgs, error) {
 		if guiHelp == "" {
 			return nil, errors.New("this CLI build has no GUI; use the Windows GUI build")
 		}
-	case "apply", "restore", "rehydrate", "status", "locales", "doctor":
+	case "apply", "restore", "rehydrate", "plugin", "status", "locales", "doctor":
 	default:
 		return nil, fmt.Errorf("unknown command %q", cmd)
 	}
 	if out.rehydrate != nil && cmd != "rehydrate" {
 		return nil, errors.New("--enable and --disable require the rehydrate command")
+	}
+	if out.pluginAction != "" && cmd != "plugin" {
+		return nil, fmt.Errorf("--%s requires the plugin command", out.pluginAction)
 	}
 	if out.opts.SessionMetrics != nil && cmd != "apply" {
 		return nil, errors.New("--session-metrics requires the apply command")
@@ -315,6 +333,8 @@ func RunCLI(svc *core.Service, args []string) int {
 		return cliRestore(svc, opts, confirm)
 	case "rehydrate":
 		return cliRehydrate(svc, parsed.rehydrate)
+	case "plugin":
+		return cliPlugin(svc, parsed.pluginAction)
 	case "doctor":
 		fmt.Println(diagnostics(context.Background(), svc, opts.AppDir))
 		return 0
@@ -453,6 +473,56 @@ func cliRehydrate(svc *core.Service, toggle *bool) int {
 		if st.HooksPath != "" {
 			fmt.Printf("  Config: %s\n", st.HooksPath)
 		}
+	}
+	return 0
+}
+
+func cliPlugin(svc *core.Service, action string) int {
+	var (
+		st  *core.CompanionPluginStatus
+		err error
+	)
+	switch action {
+	case "":
+		st, err = svc.GetCompanionPluginStatus()
+	case "install":
+		st, err = svc.InstallCompanionPlugin()
+	case "update":
+		st, err = svc.UpdateCompanionPlugin(false)
+	case "overwrite":
+		st, err = svc.UpdateCompanionPlugin(true)
+	case "remove":
+		st, err = svc.RemoveCompanionPlugin()
+	default:
+		return fail("unknown plugin action: " + action)
+	}
+	if err != nil {
+		return fail(err.Error())
+	}
+	if !st.Available {
+		fmt.Println("Companion plugin: unavailable in this build")
+		return 0
+	}
+	if !st.Installed {
+		fmt.Println("Companion plugin: not installed")
+		fmt.Printf("  Target: %s\n", st.InstallDir)
+		return 0
+	}
+	state := "up to date"
+	if st.HasLocalEdits && st.UpdateAvailable {
+		state = "update available (local edits preserved)"
+	} else if st.HasLocalEdits {
+		state = "local edits detected"
+	} else if st.UpdateAvailable {
+		state = "update available"
+	}
+	fmt.Printf("Companion plugin: installed (%s)\n", state)
+	fmt.Printf("  Directory: %s\n", st.InstallDir)
+	if len(st.OutdatedFiles) > 0 {
+		fmt.Printf("  Outdated : %s\n", strings.Join(st.OutdatedFiles, ", "))
+	}
+	if len(st.ModifiedFiles) > 0 {
+		fmt.Printf("  Modified : %s\n", strings.Join(st.ModifiedFiles, ", "))
 	}
 	return 0
 }

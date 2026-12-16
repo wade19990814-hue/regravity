@@ -2,6 +2,16 @@ localStorage.setItem('autoCheckUpdates', 'off');
 localStorage.setItem('setupLanguage', 'zh-CN');
 localStorage.removeItem('setupTheme');
 let onProgress, cancelInstall;
+let pluginState = {
+  available: true,
+  installed: true,
+  autoUpdate: false,
+  hasLocalEdits: true,
+  updateAvailable: true,
+  modifiedFiles: ['skills/regravity/SKILL.md'],
+  outdatedFiles: ['server/mcp.mjs'],
+};
+let pluginAutoUpdateCalls = [];
 const themeCalls = [];
 const bgCalls = [];
 window.runtime = {
@@ -20,6 +30,15 @@ window.go = {app: {App: {
   }),
   GetLocales: async () => Array.from(document.querySelectorAll('#setupLanguage option'),
     option => ({code: option.value, name: option.textContent, coverage: 100})),
+  GetCompanionPlugin: async () => ({...pluginState}),
+  InstallCompanionPlugin: async () => ({...pluginState, installed: true}),
+  UpdateCompanionPlugin: async () => ({...pluginState, updateAvailable: false, outdatedFiles: []}),
+  RemoveCompanionPlugin: async () => ({...pluginState, installed: false}),
+  SetCompanionPluginAutoUpdate: async (enabled) => {
+    pluginAutoUpdateCalls.push(enabled);
+    pluginState = {...pluginState, autoUpdate: Boolean(enabled), updateAvailable: false, outdatedFiles: []};
+    return {...pluginState};
+  },
   CheckForUpdate: async () => ({release: {available: true, version: 'v99.0.0', notes: 'Test release'}}),
   InstallUpdate: () => new Promise((_, reject) => { cancelInstall = () => reject('已取消更新。'); }),
   CancelUpdate: () => cancelInstall(),
@@ -72,6 +91,12 @@ verify(async () => {
   fits('pending language at minimum size', 664, 480, true);
 
   document.getElementById('navFeatures').click();
+  check('companion plugin local edit note interpolates file list', document.getElementById('companionPluginNote').textContent.includes('skills/regravity/SKILL.md'), true);
+  const autoPluginBox = document.getElementById('companionPluginAutoUpdate');
+  check('companion plugin auto-update defaults off', autoPluginBox.checked, false);
+  autoPluginBox.click();
+  await settle(20);
+  check('companion plugin auto-update toggles on', autoPluginBox.checked && pluginAutoUpdateCalls.at(-1) === true, true);
   document.getElementById('sessionMetrics').click();
   const summary = document.getElementById('changeSummary');
   const launch = document.getElementById('btnSecondaryAction');
@@ -112,6 +137,8 @@ verify(async () => {
 
   document.getElementById('btnCheckUpdate').click();
   await settle();
+  check('update check finishes without hanging spinner', document.getElementById('progressBox').classList.contains('hidden'), true);
+  check('update modal opens after check', document.getElementById('updateModal').open, true);
   document.getElementById('btnInstallUpdate').click();
   await settle();
   onProgress({stage: '正在下载更新', detail: '2.2 / 14.6 MB (15%)'});

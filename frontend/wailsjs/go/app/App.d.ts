@@ -20,6 +20,8 @@ export function ExportSessionMarkdown(arg1:string,arg2:boolean,arg3:boolean,arg4
 
 export function GetCompactRehydrate():Promise<core.RehydrateStatus>;
 
+export function GetCompanionPlugin():Promise<core.CompanionPluginStatus>;
+
 export function GetDiagnostics():Promise<string>;
 
 export function GetGoogleAccountQuotas(arg1:string,arg2:string,arg3:boolean):Promise<Record<string, any>>;
@@ -44,6 +46,8 @@ export function GetUsageDashboard(arg1:string,arg2:boolean):Promise<usage.Dashbo
 
 export function GetVersion():Promise<string>;
 
+export function InstallCompanionPlugin():Promise<core.CompanionPluginStatus>;
+
 export function InstallUpdate(arg1:string):Promise<void>;
 
 export function LaunchAntigravity():Promise<void>;
@@ -57,6 +61,8 @@ export function ModelAccountAction(arg1:string,arg2:string,arg3:string):Promise<
 export function OpenReleases():Promise<void>;
 
 export function RecycleSessions(arg1:Array<string>):Promise<sessions.RecycleResult>;
+
+export function RemoveCompanionPlugin():Promise<core.CompanionPluginStatus>;
 
 export function RestoreLocale(arg1:boolean,arg2:boolean):Promise<core.RestoreResult>;
 
@@ -74,8 +80,12 @@ export function SetAppDir(arg1:string):Promise<core.Status>;
 
 export function SetCompactRehydrate(arg1:boolean):Promise<core.RehydrateStatus>;
 
+export function SetCompanionPluginAutoUpdate(arg1:boolean):Promise<core.CompanionPluginStatus>;
+
 export function SetHookExtras(arg1:core.HookExtrasConfig):Promise<core.HookExtrasStatus>;
 
 export function StartSpeedTest(arg1:string):Promise<netcheck.SpeedTestResult>;
+
+export function UpdateCompanionPlugin(arg1:boolean):Promise<core.CompanionPluginStatus>;
 
 export function UpdateWindowReady():Promise<void>;
