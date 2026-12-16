@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p><em>Antigravity cất cánh; Regravity đưa mọi thứ trở lại ngôn ngữ và quyền kiểm soát của bạn.</em></p>
-  <p>Bộ công cụ mở rộng cho <strong>Google Antigravity</strong>: ứng dụng Windows mang lại 18 bản dịch giao diện, hạn mức ngay trong khung chat, thanh trượt mức độ suy luận, thanh trạng thái nổi, chuyển tài khoản và mô hình ngoài/điều phối — kèm plugin đa nền tảng không cần vá cho Phiên, Mức dùng, Kiểm tra mạng và rào chắn an toàn.</p>
+  <p>Công cụ gọn nhẹ cho <strong>Google Antigravity</strong>: bổ sung 18 ngôn ngữ giao diện, tiện ích khung chat, chuyển tài khoản và mô hình ngoài trên Windows, hoặc dùng plugin đa nền tảng ngay trong Antigravity để quản lý phiên, xem mức dùng, kiểm tra mạng và bật rào chắn an toàn.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Các bản phát hành trên GitHub"></a>
@@ -26,19 +26,18 @@
 
 ## Bắt đầu nhanh
 
-> [!TIP]
-> **Hai cách sử dụng Regravity (dùng riêng hoặc cài song song không xung đột):**
-> - **Công cụ `regravity.exe` trên máy tính (Windows x64, bên dưới)** — áp dụng một lần các nâng cấp cấp ứng dụng (18 ngôn ngữ giao diện, vòng hạn mức trong khung chat, thanh trượt suy luận, thanh nổi, chuyển tài khoản Google, mô hình bên ngoài và điều phối), kèm sẵn công cụ phiên & mạng độc lập. Có thể đóng `regravity.exe` sau khi áp dụng.
-> - **[Plugin Regravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — plugin không vá tệp, chạy trực tiếp trong thanh bên và khung phụ của Antigravity (Phiên, Mức dùng & kiểm tra bộ nhớ đệm, Kiểm tra mạng & đo tốc độ, công cụ Agent, ghi nhớ sau nén và rào chắn an toàn); tự giữ nguyên khi cập nhật Antigravity.
+Regravity có hai dạng hoạt động độc lập hoặc song song với nhau:
+- **`regravity.exe` (Windows x64)** — cửa sổ thiết lập chạy trực tiếp để dịch giao diện, thêm tiện ích khung chat, chuyển tài khoản Google, kết nối mô hình ngoài và xem phiên/mạng. Áp dụng xong có thể đóng lại.
+- **[Plugin Antigravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — chạy trực tiếp bên trong Antigravity mà không chỉnh sửa ứng dụng, nên vẫn tiếp tục hoạt động qua các bản cập nhật.
 
-[Tải regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) cho **Windows x64** và chạy trực tiếp, không cần cài đặt. Cửa sổ thiết lập hỗ trợ 19 ngôn ngữ ở góc dưới bên trái.
+[Tải regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) và chạy trực tiếp (hỗ trợ 19 ngôn ngữ thiết lập ở menu góc dưới bên trái):
 
-1. **Kiểm tra thư mục.** Nếu cần, dùng **Thay đổi vị trí** để chọn thư mục chứa `Antigravity.exe`.
-2. **Chọn thiết lập.** Chọn một trong 18 bản dịch tại mục **Ngôn ngữ** hoặc giữ tiếng Anh. Trong **Tính năng**, chỉ bật những tiện ích bạn muốn. Bản dịch giữ nguyên câu lệnh và lịch sử trò chuyện.
-3. **Lưu công việc** và thoát Antigravity. Nhấn **Áp dụng thay đổi**. Khi Antigravity mở lại, bạn có thể đóng Regravity.
+1. **Xác nhận thư mục cài đặt.** Nhấn **Thay đổi vị trí** nếu bạn cài Antigravity ở thư mục tùy chỉnh.
+2. **Chọn ngôn ngữ và tính năng.** Chọn một ngôn ngữ trong **Ngôn ngữ** (hoặc giữ tiếng Anh) và bật các tùy chọn bạn muốn trong **Tính năng**. Bản dịch chỉ đổi chữ trên giao diện, không bao giờ đụng tới câu lệnh hay lịch sử trò chuyện.
+3. **Thoát Antigravity và áp dụng.** Lưu công việc, thoát hẳn Antigravity rồi nhấn **Áp dụng thay đổi**. Khi Antigravity mở lại, bạn có thể đóng Regravity.
 
 > [!WARNING]
-> Nếu Antigravity vẫn còn ở khay hệ thống, hãy thoát hẳn từ khay. **Buộc thoát và thử lại** có thể làm gián đoạn phiên đang chạy và mất các chỉnh sửa chưa lưu.
+> Nếu Antigravity thu nhỏ vào khay hệ thống khi đóng, hãy thoát hẳn từ khay trước. **Buộc thoát và thử lại** có thể ngắt phiên đang chạy và làm mất nội dung chưa lưu.
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.40.0, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
@@ -48,14 +47,17 @@
 
 ## Điều khiển trò chuyện
 
-| Bật trong Tính năng | Cách sử dụng |
+| Tính năng | Công dụng |
 | --- | --- |
-| **Chỉ số phiên** | Di chuột vào vòng tròn cạnh bộ chọn mô hình để xem hạn mức 5 giờ, hạn mức tuần và giờ đặt lại. Sau khi gọi mô hình, kiểm tra mức dùng ngữ cảnh, tốc độ, tỷ lệ trúng bộ nhớ đệm và độ trễ token đầu tiên. |
-| **Thanh trượt mức suy luận** | Mở menu mô hình, kéo đến mức được hỗ trợ rồi thả tay để áp dụng. |
-| **Thanh trạng thái nổi** | Theo dõi hội thoại chạy nền, nhận biết yêu cầu chờ duyệt và nhấp vào một dòng để quay lại. Có thể thu gọn thanh hoặc chỉnh độ mờ và âm báo trong ngăn cài đặt. |
-| **Hỗ trợ ghi nhớ sau nén** | Sau khi cuộc trò chuyện dài bị nén, lần gọi tiếp theo được bổ sung một bản tóm tắt một lần gồm yêu cầu, bước đang làm, lỗi gần đây, tệp liên quan và trạng thái Git hiện có. |
+| **Chỉ số phiên** | Di chuột vào vòng tròn cạnh bộ chọn mô hình để xem hạn mức 5 giờ và theo tuần, giờ đặt lại, mức dùng ngữ cảnh, tốc độ và tỷ lệ trúng bộ nhớ đệm. |
+| **Thanh trượt mức suy luận** | Chỉnh trực tiếp mức suy luận được hỗ trợ ngay trong menu chọn mô hình. |
+| **Thanh trạng thái nổi** | Theo dõi tác vụ chạy nền và yêu cầu chờ duyệt trên thanh gọn luôn hiển thị trên cùng; nhấp vào bất kỳ dòng nào để quay lại ngay cuộc trò chuyện. |
+| **Ghim tin nhắn trong khung chat** | Ghim tin nhắn hoặc đoạn văn bản bôi đen để đánh dấu trên thanh điều hướng bên trái, giữ lại các quy tắc quan trọng sau khi nén ngữ cảnh, hoặc mở cuộc trò chuyện mới kèm các mục đã ghim. |
+| **Hỗ trợ ghi nhớ sau nén** | Sau khi hội thoại dài được nén, tự động khôi phục mục tiêu gần đây, các bước đang làm, quy tắc đã ghim và ngữ cảnh không gian làm việc ở lượt tiếp theo. |
+| **Nhắc khi tác vụ dài hoàn tất** | Gửi thông báo trên màn hình (có thể kèm âm thanh) khi tác vụ kéo dài hoàn thành hoặc dừng do lỗi. |
+| **Rào chắn an toàn** | Hỏi xác nhận trước khi chạy lệnh terminal nguy hiểm hoặc truy cập tệp nhạy cảm như `.env` và khóa riêng tư. |
 
-Ba tùy chọn đầu vá `app.asar` khi nhấn **Áp dụng thay đổi**. **Hỗ trợ ghi nhớ sau nén** có hiệu lực ngay không cần khởi động lại: đăng ký hook `PreInvocation` trong `~/.gemini/config/hooks.json` (dùng Node.js, Python 3 hoặc PowerShell), tự lọc khóa bí mật và giới hạn ở 16 KiB (để tắt nếu không muốn đưa thông tin không gian làm việc vào ngữ cảnh). Nếu cài thêm [Plugin Regravity](#plugin-antigravity), cả hai tự chia sẻ trạng thái và không chèn trùng lặp.
+Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụng thay đổi**. **Hỗ trợ ghi nhớ sau nén**, **Nhắc khi tác vụ dài hoàn tất** và **Rào chắn an toàn** có hiệu lực ngay không cần khởi động lại, và tự động tránh chạy trùng nếu bạn cũng bật plugin Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp"></a>
 
@@ -69,12 +71,12 @@ Ba tùy chọn đầu vá `app.asar` khi nhấn **Áp dụng thay đổi**. **H�
 ## Tài khoản và mô hình
 
 > [!IMPORTANT]
-> Các tính năng vá ứng dụng (dịch giao diện, tiện ích khung chat, chuyển tài khoản Google và mô hình bên ngoài) yêu cầu bản dựng Antigravity đã xác minh (hiện là **2.41.1** trên Windows x64). Hãy hoãn cập nhật nếu bạn phụ thuộc vào mô hình ngoài hoặc chuyển tài khoản cho đến khi có bản Regravity tương ứng; các công cụ không vá (Phiên, Mức dùng, Mạng, Ghi nhớ sau nén và [Plugin Regravity](#plugin-antigravity)) vẫn hoạt động bình thường sau khi cập nhật.
+> Các tính năng chỉnh sửa ứng dụng (dịch giao diện, tiện ích khung chat, chuyển tài khoản và mô hình ngoài) nhắm tới bản dựng Windows đã xác minh — hiện là **Antigravity 2.41.1**. Nếu bạn phụ thuộc vào chúng, hãy đợi bản phát hành Regravity tương thích trước khi cập nhật Antigravity. Các công cụ chỉ đọc và plugin vẫn hoạt động bình thường qua các bản cập nhật ứng dụng.
 
-- **Tài khoản Google**: Đăng nhập trong Antigravity rồi nhấn **Lưu tài khoản hiện tại** tại mục **Tài khoản Google**. Dùng **Thêm tài khoản Google** để thêm nhiều tài khoản dùng chung dự án và lịch sử cục bộ, xem gói `FREE`/`PRO`/`ULTRA` cùng hạn mức, và chuyển đổi qua **Chuyển và khởi động lại**.
-- **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT, nhấn **Quét máy cục bộ** (`扫描本机`) để tìm cổng mô hình nội bộ hoặc thêm dịch vụ (**Chat Completions**, **Responses** hay **Anthropic Messages**). Chọn mô hình, kiểm tra bằng **Kiểm tra mục đã chọn**, bật **Fast mode** và tùy chọn Orchestrator.
-- **Điều phối mô hình**: Trong **Điều phối mô hình** (`模型调度`), **tự động dự phòng chat chính** (chuyển khi 429/hết hạn mức/5xx, tùy chọn luân chuyển tài khoản ChatGPT, chuỗi riêng theo mô hình và thời gian nghỉ) cùng **phân luồng tác vụ phụ tiết kiệm** (tác tử tìm hiểu chỉ đọc và tiêu đề/tóm tắt chạy nền, tùy chỉnh mức suy luận riêng và tự quay về mô hình gốc khi lỗi) hoạt động độc lập.
-- **Quyền riêng tư & dọn dẹp**: Mỗi nhà cung cấp có công tắc độc lập; khi tắt vẫn giữ nguyên khóa và lựa chọn đã lưu. **Ẩn thông tin tài khoản** giúp che đường dẫn, tài khoản, URL, địa chỉ IP và nhật ký trên toàn ứng dụng.
+- **Tài khoản Google**: Đăng nhập trong Antigravity, sau đó nhấn **Lưu tài khoản hiện tại** trong **Tài khoản Google**. Thêm tài khoản khác để xem hạn mức song song và chuyển đổi bằng **Chuyển và khởi động lại** mà vẫn giữ nguyên dự án và lịch sử cục bộ.
+- **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT, quét các cổng mô hình nội bộ hoặc thêm điểm cuối tương thích OpenAI và Anthropic. Chọn mô hình trực tiếp trong danh sách, kiểm tra kết nối, bật/tắt **Fast mode** trên các mô hình ChatGPT được hỗ trợ và tùy chọn cho phép chạy trong Orchestrator.
+- **Điều phối mô hình**: Trong **Điều phối mô hình**, thiết lập **Tự động dự phòng chat chính** để tự chuyển sang mô hình dự phòng khi gặp giới hạn tốc độ hoặc lỗi, và **Phân luồng tác vụ phụ tiết kiệm** để đẩy các tác vụ tìm hiểu chỉ đọc hay tạo tiêu đề/tóm tắt nền sang mô hình nhẹ hơn mà không ảnh hưởng hội thoại chính.
+- **Công tắc & quyền riêng tư**: Có thể tắt bất kỳ nhà cung cấp nào mà không mất khóa hay mô hình đã chọn. **Ẩn thông tin tài khoản** sẽ che đường dẫn, tài khoản, địa chỉ và nhật ký trước khi bạn chụp màn hình.
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Danh sách tài khoản Google đã lưu với huy hiệu ULTRA, PRO, FREE và vòng hạn mức theo nhóm mô hình"></a>
@@ -100,11 +102,11 @@ Ba tùy chọn đầu vá `app.asar` khi nhấn **Áp dụng thay đổi**. **H�
 
 ## Phiên và mạng
 
-Các công cụ chỉ đọc này hoạt động trực tiếp trong cửa sổ `regravity.exe` mà không cần vá Antigravity — hoặc chạy ngay bên trong Antigravity thông qua [Plugin Regravity](#plugin-antigravity).
+Các công cụ này hoàn toàn chỉ đọc và hoạt động ngay trong `regravity.exe` mà không cần sửa Antigravity — hoặc ngay bên trong Antigravity qua plugin bên dưới.
 
-- **Mức dùng phiên** hiển thị tổng token, tỷ lệ trúng bộ nhớ đệm, hoạt động theo ngày và mức dùng theo mô hình. Lọc các cuộc trò chuyện gần đây theo không gian làm việc hoặc từ khóa.
-- **Quản lý phiên** tìm kiếm lịch sử cục bộ. Đọc Markdown, thu gọn khối suy nghĩ và lệnh gọi công cụ, đánh dấu kèm ghi chú, xuất ra Markdown hoặc chuyển phiên cũ vào Thùng rác.
-- **Kiểm tra mạng** đối chiếu cấu hình proxy và khu vực IPv4/IPv6. Chạy kiểm tra dịch vụ AI hoặc kèm các trang phát trực tuyến, đo tốc độ và độ trễ dao động, rồi sao chép báo cáo đã ẩn thông tin nhạy cảm.
+- **Mức dùng phiên**: Xem tổng số token, tỷ lệ trúng bộ nhớ đệm, chi phí API ước tính, hoạt động hằng ngày, phân tách theo mô hình/không gian làm việc và cảnh báo sức khỏe bộ nhớ đệm.
+- **Quản lý phiên**: Tìm kiếm hội thoại cục bộ, nhảy giữa các kết quả khớp, bật/tắt khối suy luận và gọi công cụ, quản lý dấu trang kèm ghi chú, xuất Markdown hoặc chuyển phiên cũ vào Thùng rác.
+- **Kiểm tra mạng**: Kiểm tra định tuyến proxy/TUN và khu vực đầu ra IPv4/IPv6, kiểm tra khả năng truy cập các dịch vụ AI, đo tốc độ theo nhu cầu và sao chép báo cáo chẩn đoán đã ẩn thông tin nhạy cảm.
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Bảng tổng quan mức dùng phiên với thống kê token, biểu đồ nhiệt hoạt động và xu hướng hằng ngày"></a>
@@ -117,42 +119,41 @@ Các công cụ chỉ đọc này hoạt động trực tiếp trong cửa sổ 
 
 ## Plugin Antigravity
 
-Trên **Windows, macOS và Linux** (**Antigravity 2.39+** với **Node.js 22.5+**), plugin độc lập không vá tệp tại [`plugins/regravity`](../../plugins/regravity/README.md) mở ngay từ thanh bên trái hoặc khung phụ (`+`) của Antigravity mà không sửa `app.asar`:
+Dành cho **Windows, macOS và Linux** (**Antigravity 2.39+** và **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) đưa **Quản lý phiên**, **Mức dùng**, **Kiểm tra mạng**, **Tính năng** cùng các công cụ gọi trực tiếp trong chat (bao gồm đọc và lưu mục ghim của hội thoại) vào ngay thanh bên và khung phụ của Antigravity mà không chỉnh sửa ứng dụng.
 
-- **Bảng 4 tab & công cụ Agent**: Duyệt **Phiên** cục bộ (ghi chú dấu trang, đính kèm viên thuốc bàn giao vào khung chat, xuất `.md` vào `~/Downloads`), xem **Mức dùng & sức khỏe bộ nhớ đệm**, chạy **Kiểm tra mạng & đo tốc độ Cloudflare**, hoặc nhờ Agent tra cứu ngay trong chat (`~115 tokens` khi chờ).
-- **Hook bật/tắt tức thì**: Chuyển đổi **Hỗ trợ ghi nhớ sau nén** (bật mặc định), **Nhắc hoàn thành tác vụ dài** và **Xác nhận lệnh nguy hiểm / tệp nhạy cảm** không cần khởi động lại (`0 ms` chi phí khi tắt).
-
-**Cài đặt hoặc cập nhật một chạm bằng Agent (dán câu lệnh này vào khung chat Antigravity):**
+- **Trên Windows dùng `regravity.exe`**: Bạn có thể bật trực tiếp **Plugin đồng hành & Skill** trong mục **Tính năng** (tùy chọn bật thủ công; các chỉnh sửa cục bộ luôn được giữ lại, và tự động cập nhật các tệp chưa sửa là tùy chọn).
+- **Cài độc lập / macOS / Linux**: Dán câu lệnh bên dưới vào bất kỳ khung chat Antigravity nào để tự động cài đặt hoặc cập nhật:
 
 ```text
 Hãy cài đặt (hoặc cập nhật) plugin Regravity giúp tôi: kiểm tra máy đã có Node.js 22.5+, chỉ tải thư mục plugins/regravity từ https://github.com/wadewu-ml/regravity vào thư mục plugin toàn cục của Antigravity (~/.gemini/config/plugins/regravity trên macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity trên Windows), dọn tệp tạm và không sửa thủ công ~/.gemini/config/config.json. Xác nhận plugin cùng máy chủ regravity_studio đã sẵn sàng rồi gửi tôi liên kết [Regravity](customization://regravity).
 ```
 
-Xem **[Hướng dẫn Plugin Regravity](../../plugins/regravity/README.md)** để biết cách cài thủ công và bảng so sánh với `regravity.exe`.
+Xem **[Hướng dẫn Plugin Regravity](../../plugins/regravity/README.md)** để biết cách cài thủ công và so sánh với `regravity.exe`.
 
 ## Cập nhật và khôi phục
 
-- **Cập nhật** từ **Cài đặt** khi xuất hiện chấm xanh, hoặc thay thế trực tiếp tệp thực thi. Sau khi cập nhật ứng dụng hoặc công cụ, mở lại Regravity và nhấn **Áp dụng lại**. Mở cửa sổ thiết lập cũng tự làm mới tính năng hỗ trợ ghi nhớ sau nén đang bật.
-- **Khôi phục** bằng cách lưu công việc, thoát Antigravity rồi chọn **Cài đặt → Khôi phục bản gốc**. Hãy giữ nguyên `resources/app.asar.clean-backup`. Để gỡ hook hỗ trợ ghi nhớ sau nén, hãy tắt riêng tính năng này trong **Tính năng**.
+- **Cập nhật**: Kiểm tra mục **Cài đặt** khi có chấm xanh, hoặc thay thế tệp `regravity.exe`. Sau khi Antigravity cập nhật, chỉ cần mở lại Regravity để khôi phục ngôn ngữ và thiết lập tính năng trước đó chỉ bằng một cú nhấp.
+- **Khôi phục**: Lưu công việc, thoát Antigravity rồi chọn **Cài đặt → Khôi phục bản gốc**. Giữ nguyên tệp `resources/app.asar.clean-backup`. Các hook hiệu lực tức thì và plugin đồng hành đều có thể tắt riêng trong mục **Tính năng**.
 
 ## PowerShell
 
-Có thể thay `en` bằng bất kỳ mã ngôn ngữ nào từ lệnh `.\regravity.exe locales`.
+Thay `en` bằng bất kỳ mã ngôn ngữ nào trong danh sách `.\regravity.exe locales`.
 
 | Tác vụ | Lệnh |
 | --- | --- |
-| Liệt kê mã ngôn ngữ | `.\regravity.exe locales` |
+| Liệt kê ngôn ngữ | `.\regravity.exe locales` |
 | Áp dụng tiếng Việt | `.\regravity.exe apply --locale vi` |
-| Bật chỉ số / thanh trượt / thanh nổi | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud` |
-| Bật / tắt nhà cung cấp | `.\regravity.exe apply --locale en --account-models` / `.\regravity.exe apply --locale en --account-models=false` |
-| Hỗ trợ ghi nhớ sau nén | `.\regravity.exe rehydrate --enable` / `.\regravity.exe rehydrate --disable` |
+| Áp dụng tiện ích khung chat | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud --message-pins` |
+| Bật / tắt mô hình | `.\regravity.exe apply --locale en --account-models` / `--account-models=false` |
+| Hook hỗ trợ ghi nhớ | `.\regravity.exe rehydrate --enable` / `--disable` |
+| Plugin đồng hành | `.\regravity.exe plugin --install` / `--update` / `--remove` |
 | Trạng thái / chẩn đoán / khôi phục | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **Biên dịch từ mã nguồn** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
 ## Khắc phục sự cố
 
-- **Thiếu WebView2 khi khởi động** — Cài đặt [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) rồi chạy lại `regravity.exe`.
+- **Thiếu WebView2 khi khởi động**: Cài đặt [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) rồi mở lại `regravity.exe`.
 
 ---
 

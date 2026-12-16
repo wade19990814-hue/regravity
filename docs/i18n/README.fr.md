@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p><em>Antigravity décolle ; Regravity le ramène dans votre langue et sous votre contrôle.</em></p>
-  <p>Suite d’extensions pour <strong>Google Antigravity</strong> : outil Windows pour 18 traductions d’interface, quotas intégrés, curseur d’effort de réflexion, barre flottante, changement de compte et modèles externes/routage — plus un plugin multiplateforme sans patch pour les sessions, l’usage, le diagnostic réseau et les garde-fous.</p>
+  <p>Un outil léger pour <strong>Google Antigravity</strong> : ajoutez 18 langues d’interface, des commandes de chat, le changement de compte et des modèles externes sous Windows, ou utilisez le plugin multiplateforme dans Antigravity pour les sessions, l’utilisation, le diagnostic réseau et les garde-fous.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Télécharger la dernière version de Regravity pour Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versions sur GitHub"></a>
@@ -26,19 +26,18 @@
 
 ## Démarrage rapide
 
-> [!TIP]
-> **Deux façons d’utiliser Regravity (séparément ou ensemble sans conflit) :**
-> - **Outil de configuration `regravity.exe` (Windows x64, ci-dessous)** — applique une fois les améliorations client (18 traductions de l’interface, anneau de quota dans le chat, curseur de raisonnement, barre flottante, bascule multi-comptes Google, modèles externes et routage), avec des vues autonomes pour les sessions et le réseau. Vous pouvez fermer `regravity.exe` après application.
-> - **[Plugin Regravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — extension sans patch intégrée à la barre latérale et au volet auxiliaire d’Antigravity (Sessions, Utilisation et santé du cache, Diagnostic réseau et débit, outils Agent, aide-mémoire après compactage et garde-fous de sécurité) ; conservée automatiquement lors des mises à jour du client.
+Regravity existe sous deux formes qui fonctionnent séparément ou côte à côte :
+- **`regravity.exe` (Windows x64)** — fenêtre de configuration portable pour les traductions d’interface, les contrôles du chat, le changement de compte Google, les modèles externes et les outils intégrés de sessions et de réseau. Fermez-la une fois vos réglages appliqués.
+- **[Plugin Antigravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — fonctionne directement dans Antigravity sans modifier le client et reste actif après les mises à jour.
 
-[Téléchargez regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) pour **Windows x64** et lancez-le directement. La fenêtre de configuration prend en charge 19 langues.
+[Téléchargez regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) et lancez-le directement (19 langues de configuration sont disponibles dans le menu en bas à gauche) :
 
-1. **Vérifiez le dossier.** Utilisez **Changer d'emplacement** pour sélectionner le dossier contenant `Antigravity.exe` si nécessaire.
-2. **Choisissez vos options.** Sélectionnez l’une des 18 traductions dans **Langue**, ou conservez l’anglais. Dans **Fonctions**, activez uniquement les outils souhaités. La traduction ne modifie ni vos requêtes ni l’historique des conversations.
-3. **Enregistrez votre travail** et quittez Antigravity. Cliquez sur **Appliquer les modifications**. Une fois Antigravity rouvert, vous pouvez fermer Regravity.
+1. **Vérifiez le dossier d’installation.** Utilisez **Changer d'emplacement** si Antigravity est installé dans un dossier personnalisé.
+2. **Choisissez la langue et les fonctions.** Sélectionnez une langue dans **Langue** (ou gardez l’anglais) et activez les options souhaitées dans **Fonctions**. La traduction ne couvre que les textes de l’interface et ne touche jamais à vos prompts ni à votre historique.
+3. **Quittez Antigravity et appliquez.** Enregistrez votre travail, fermez complètement Antigravity puis cliquez sur **Appliquer les modifications**. Dès qu’Antigravity redémarre, vous pouvez fermer Regravity.
 
 > [!WARNING]
-> Si Antigravity reste actif dans la zone de notification, quittez-le depuis son icône. **Forcer à quitter et réessayer** peut interrompre des sessions en cours et faire perdre des modifications non enregistrées.
+> Si Antigravity se réduit dans la zone de notification à la fermeture, quittez-le d’abord depuis l’icône de la barre. **Forcer à quitter et réessayer** peut interrompre des sessions actives et faire perdre des modifications non enregistrées.
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.40.0, la navigation latérale et le chinois simplifié sélectionné"></a>
@@ -48,14 +47,17 @@
 
 ## Commandes du chat
 
-| Activer dans Fonctions | Utilisation |
+| Fonction | Rôle |
 | --- | --- |
-| **Métriques de session** | Survolez l’anneau à côté du sélecteur de modèle pour voir les quotas sur 5 heures et hebdomadaires ainsi que les heures de réinitialisation. Après un appel, consultez le contexte utilisé, le débit, le cache et le délai avant le premier jeton. |
-| **Curseur d’effort de raisonnement** | Ouvrez le sélecteur de modèle, faites glisser le curseur sur un niveau pris en charge et relâchez pour appliquer. |
-| **Barre d’état flottante** | Suivez les conversations en arrière-plan, repérez les demandes d’approbation et cliquez sur une ligne pour y revenir. Réduisez la barre ou réglez l’opacité et le son dans son tiroir. |
-| **Aide-mémoire après compactage** | Après la compression d’une longue conversation, l’appel suivant reçoit un rappel unique des demandes, étapes actives, erreurs récentes, fichiers et état Git disponible. |
+| **Métriques de session** | Survolez l’anneau à côté du sélecteur de modèle pour afficher les quotas sur 5 heures et hebdomadaires, les heures de réinitialisation, le contexte utilisé, le débit et le cache. |
+| **Curseur d’effort de raisonnement** | Réglez les niveaux de réflexion pris en charge directement dans le sélecteur de modèle. |
+| **Barre d’état flottante** | Suivez les tâches en arrière-plan et les approbations en attente depuis une barre compacte toujours visible ; cliquez sur une ligne pour revenir directement à la conversation. |
+| **Épinglage de messages dans le chat** | Épinglez des messages ou du texte sélectionné pour les marquer sur le rail de navigation gauche, conserver les règles clés après compactage ou ouvrir un nouveau chat avec vos épingles jointes. |
+| **Aide-mémoire après compactage** | Après la compression d’une longue conversation, rétablit automatiquement au tour suivant les objectifs récents, les étapes en cours, les règles épinglées et le contexte de l’espace de travail. |
+| **Rappel de fin des tâches longues** | Envoie une notification de bureau (avec son en option) lorsqu’une exécution longue se termine ou s’arrête sur une erreur. |
+| **Garde-fous de sécurité** | Demande confirmation avant d’exécuter une commande terminal destructive ou d’accéder à des fichiers sensibles tels que `.env` et les clés privées. |
 
-Les trois premières options modifient `app.asar` lorsque vous cliquez sur **Appliquer les modifications**. **Aide-mémoire après compactage** agit immédiatement sans redémarrage : elle enregistre un hook `PreInvocation` dans `~/.gemini/config/hooks.json` (via Node.js, Python 3 ou PowerShell), filtre les secrets courants et limite le rappel à 16 Kio (laissez-la désactivée pour ne pas inclure les détails de l’espace de travail). Si vous installez aussi le [Plugin Regravity](#plugin-antigravity), les deux partagent leur état sans double injection.
+Les quatre premières fonctions s’appliquent ensemble lorsque vous cliquez sur **Appliquer les modifications**. **Aide-mémoire après compactage**, **Rappel de fin des tâches longues** et **Garde-fous de sécurité** prennent effet immédiatement sans redémarrage et évitent automatiquement les doublons si le plugin Antigravity est également activé.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barre d’état flottante en mode clair avec mini-pilule réduite et en mode sombre avec tiroir de réglages intégré"></a>
 
@@ -69,12 +71,12 @@ Les trois premières options modifient `app.asar` lorsque vous cliquez sur **App
 ## Comptes et modèles
 
 > [!IMPORTANT]
-> Les fonctions qui patchent le client (traduction, contrôles intégrés au chat, changement de compte Google et modèles externes) nécessitent une version vérifiée d’Antigravity (actuellement **2.41.1** sous Windows x64). Différez la mise à jour si vous dépendez des modèles externes ou du changement de compte ; les outils sans patch (Sessions, Utilisation, Réseau, Aide-mémoire et le [Plugin Regravity](#plugin-antigravity)) continuent de fonctionner après les mises à jour du client.
+> Les fonctions qui patchent le client (traductions, contrôles du chat, changement de compte et modèles externes) ciblent une version Windows vérifiée — actuellement **Antigravity 2.41.1**. Si vous en dépendez, attendez une version compatible de Regravity avant de mettre à jour Antigravity. Les vues en lecture seule et le plugin continuent de fonctionner après les mises à jour du client.
 
-- **Comptes Google** : Connectez-vous dans Antigravity, puis cliquez sur **Enregistrer le compte actuel** dans **Comptes Google** (`Google 账号`). Utilisez **Ajouter un compte Google** pour ajouter d’autres comptes partageant les projets et l’historique locaux, consulter les niveaux `FREE`/`PRO`/`ULTRA` et leurs quotas, puis basculer via **Changer et redémarrer**.
-- **ChatGPT et services personnalisés** : Dans **Fournisseurs et modèles** (`供应商和模型`), connectez-vous à ChatGPT, cliquez sur **Scanner en local** (`扫描本机`) pour détecter les passerelles locales ou ajoutez des services personnalisés (**Chat Completions**, **Responses** ou **Anthropic Messages**). Sélectionnez vos modèles, testez-les en lot avec **Tester la sélection**, activez le **mode rapide** sur les modèles ChatGPT compatibles et autorisez éventuellement l’exécution Orchestrator.
-- **Routage des modèles** : Dans **Routage des modèles** (`模型调度`), la **bascule auto du chat principal** (429/quota/5xx, rotation optionnelle de comptes ChatGPT, chaînes par modèle et pause) et le **routage économique des sous-tâches** (sous-agents de recherche en lecture seule et titres/résumés en arrière-plan, avec effort de réflexion dédié et retour automatique au modèle d’origine) fonctionnent indépendamment.
-- **Confidentialité et interrupteurs** : Chaque fournisseur dispose d’un interrupteur indépendant ; le désactiver conserve les clés et sélections enregistrées. **Masquer les infos des comptes** (`隐私打码`) masque les chemins, comptes, URL, adresses IP et journaux dans toute l’application.
+- **Comptes Google** : Connectez-vous dans Antigravity, puis cliquez sur **Enregistrer le compte actuel** sous **Comptes Google** (`Google 账号`). Ajoutez d’autres comptes pour comparer les quotas côte à côte et basculer via **Changer et redémarrer** tout en gardant vos projets locaux et votre historique intacts.
+- **ChatGPT et services personnalisés** : Sous **Fournisseurs et modèles** (`供应商和模型`), connectez-vous à ChatGPT, scannez les passerelles locales ou ajoutez des points de terminaison compatibles OpenAI et Anthropic. Sélectionnez vos modèles en ligne, testez les connexions, activez le **mode rapide** sur les modèles ChatGPT compatibles et autorisez en option l’exécution Orchestrator.
+- **Routage** : Sous **Routage** (`模型调度`), configurez la **Bascule auto du chat principal** pour passer automatiquement sur des modèles de secours en cas de limite ou d’erreur, ainsi que le **Routage économique des sous-tâches** pour confier la recherche en lecture seule et les titres/résumés en arrière-plan à des modèles plus légers sans perturber la conversation principale.
+- **Interrupteurs et confidentialité** : Chaque fournisseur peut être désactivé sans perdre ses clés ni ses choix de modèles. **Masquer les infos des comptes** (`隐私打码`) masque chemins, comptes, adresses et journaux avant de faire une capture d’écran.
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Comptes Google enregistrés avec badges ULTRA, PRO et FREE et anneaux de quota par groupe de modèles"></a>
@@ -100,11 +102,11 @@ Les trois premières options modifient `app.asar` lorsque vous cliquez sur **App
 
 ## Sessions et réseau
 
-Ces outils en lecture seule fonctionnent directement dans la fenêtre `regravity.exe` sans modifier Antigravity, ou nativement au sein d’Antigravity grâce au [Plugin Regravity](#plugin-antigravity).
+Ces outils en lecture seule fonctionnent dans `regravity.exe` sans modifier Antigravity — ou directement dans Antigravity via le plugin ci-dessous.
 
-- **Utilisation des sessions** affiche les totaux de jetons, le taux de cache, l’activité par jour et la répartition par modèle. Filtrez les conversations récentes par espace de travail ou mot-clé.
-- **Sessions** effectue des recherches dans l’historique local. Lisez en Markdown, repliez les réflexions et appels d’outils, ajoutez des favoris annotés, exportez en Markdown ou déplacez les anciennes sessions vers la Corbeille.
-- **Diagnostic réseau** compare la configuration proxy et les régions IPv4/IPv6. Testez les services IA ou incluez les sites de streaming, mesurez le débit et la gigue, puis copiez un rapport masqué.
+- **Utilisation des sessions** : Consultez le total de jetons, le taux de cache, le coût API estimé, l’activité quotidienne, la répartition par modèle ou espace de travail et les alertes de santé du cache.
+- **Sessions** : Recherchez dans vos conversations locales, naviguez d’une occurrence à l’autre, affichez ou repliez les blocs de réflexion et d’outils, gérez favoris et notes, exportez en Markdown ou déplacez les anciennes sessions vers la Corbeille.
+- **Diagnostic réseau** : Vérifiez le routage proxy/TUN et les régions de sortie IPv4/IPv6, contrôlez l’accessibilité des services IA, lancez un test de débit à la demande et copiez un rapport de diagnostic masqué.
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tableau de bord d’utilisation des sessions avec résumé des jetons, carte thermique d’activité et tendance quotidienne"></a>
@@ -117,42 +119,41 @@ Ces outils en lecture seule fonctionnent directement dans la fenêtre `regravity
 
 ## Plugin Antigravity
 
-Sous **Windows, macOS et Linux** (**Antigravity 2.39+** avec **Node.js 22.5+**), le plugin sans patch [`plugins/regravity`](../../plugins/regravity/README.md) s’ouvre depuis la barre latérale gauche ou le volet latéral (`+`) d’Antigravity sans toucher à `app.asar` :
+Pour **Windows, macOS et Linux** (**Antigravity 2.39+** et **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) intègre **Sessions**, **Utilisation des sessions**, **Diagnostic réseau**, **Fonctions** et des outils appelables depuis le chat (notamment la lecture et l’enregistrement d’épingles) directement dans la barre latérale et le volet auxiliaire d’Antigravity, sans toucher au client.
 
-- **Espace à 4 onglets et outils Agent** : Parcourez vos **Sessions** locales (notes de favoris, ajout d’une capsule de reprise au chat, export `.md` vers `~/Downloads`), inspectez l’**Utilisation** et la santé du cache, lancez un **Diagnostic réseau** avec test de débit Cloudflare ou interrogez directement l’Agent dans le chat (`~115 jetons` au repos).
-- **Hooks instantanés** : Activez ou suspendez l’**Aide-mémoire après compactage** (activée par défaut), le **Rappel de fin de tâche longue** et la **Confirmation des commandes risquées / fichiers sensibles** sans redémarrer (`0 ms` de surcoût lorsqu’ils sont coupés).
-
-**Installation ou mise à jour en un clic par l’Agent (collez cette invite dans le chat Antigravity) :**
+- **Sous Windows avec `regravity.exe`** : Vous pouvez activer **Plugin compagnon et Skill** directement dans **Fonctions** (sur activation volontaire ; vos modifications locales sont toujours préservées et la mise à jour automatique des fichiers non modifiés reste optionnelle).
+- **Autonome / macOS / Linux** : Collez l’invite ci-dessous dans n’importe quel chat Antigravity pour l’installer ou le mettre à jour automatiquement :
 
 ```text
 Installe (ou mets à jour) le plugin Regravity : vérifie que Node.js 22.5+ est présent, récupère uniquement le dossier plugins/regravity depuis https://github.com/wadewu-ml/regravity vers mon dossier global de plugins Antigravity (~/.gemini/config/plugins/regravity sur macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity sur Windows), supprime les fichiers temporaires et ne modifie pas manuellement ~/.gemini/config/config.json. Confirme que le plugin et le serveur regravity_studio sont prêts, puis donne-moi le lien [Regravity](customization://regravity).
 ```
 
-Consultez le **[Guide du plugin Regravity](../../plugins/regravity/README.md)** pour l’installation manuelle et le comparatif avec `regravity.exe`.
+Consultez le **[Guide du plugin Regravity](../../plugins/regravity/README.md)** pour l’installation manuelle et la comparaison avec `regravity.exe`.
 
 ## Mise à jour et restauration
 
-- **Mettre à jour** depuis **Paramètres** lorsqu’un point bleu apparaît, ou en remplaçant l’exécutable. Rouvrez Regravity et cliquez sur **Réappliquer** après une mise à jour du client ou de l’outil. L’ouverture de la fenêtre actualise aussi l’aide-mémoire s’il est activé.
-- **Restaurer** en enregistrant votre travail, en quittant Antigravity puis en choisissant **Paramètres → Restaurer l'original**. Conservez `resources/app.asar.clean-backup` à son emplacement. Pour retirer l’aide-mémoire, désactivez-le séparément dans **Fonctions**.
+- **Mettre à jour** : Ouvrez **Paramètres** dès que le point bleu apparaît, ou remplacez `regravity.exe`. Après une mise à jour d’Antigravity, rouvrez Regravity pour restaurer en un clic votre configuration précédente de langue et de fonctions.
+- **Restaurer** : Enregistrez votre travail, quittez Antigravity puis choisissez **Paramètres → Restaurer l'original**. Conservez `resources/app.asar.clean-backup` à son emplacement. Les hooks instantanés et le plugin compagnon peuvent être désactivés séparément dans **Fonctions**.
 
 ## PowerShell
 
-Remplacez `en` par n’importe quel code de langue renvoyé par `.\regravity.exe locales`.
+Remplacez `en` par n’importe quel code de langue affiché par `.\regravity.exe locales`.
 
 | Tâche | Commande |
 | --- | --- |
-| Lister les codes de langue | `.\regravity.exe locales` |
+| Lister les langues | `.\regravity.exe locales` |
 | Appliquer le français | `.\regravity.exe apply --locale fr` |
-| Activer métriques / curseur / barre | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud` |
-| Activer / désactiver les fournisseurs | `.\regravity.exe apply --locale en --account-models` / `.\regravity.exe apply --locale en --account-models=false` |
-| Aide-mémoire après compactage | `.\regravity.exe rehydrate --enable` / `.\regravity.exe rehydrate --disable` |
+| Appliquer les contrôles du chat | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud --message-pins` |
+| Activer / désactiver les modèles | `.\regravity.exe apply --locale en --account-models` / `--account-models=false` |
+| Hook aide-mémoire | `.\regravity.exe rehydrate --enable` / `--disable` |
+| Plugin compagnon | `.\regravity.exe plugin --install` / `--update` / `--remove` |
 | État / diagnostic / restauration | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **Compiler depuis les sources** (Windows, PowerShell 7, Go 1.26.3+, CLI Wails v2) : `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
 ## Dépannage
 
-- **WebView2 manquant au démarrage** — Installez le [runtime Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) puis relancez `regravity.exe`.
+- **WebView2 manquant au démarrage** : Installez le [runtime Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) puis relancez `regravity.exe`.
 
 ---
 

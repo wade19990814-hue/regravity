@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p><em>Antigravity melesat; Regravity membawanya kembali ke bahasa dan kendali Anda.</em></p>
-  <p>Paket peningkatan untuk <strong>Google Antigravity</strong>: alat desktop Windows untuk 18 terjemahan antarmuka, kuota inline, penggeser tingkat penalaran, bilah status mengambang, ganti akun, dan model eksternal/routing — plus plugin lintas platform tanpa patch untuk Sesi, Penggunaan, Uji jaringan, dan pagar pengaman.</p>
+  <p>Alat ringan untuk <strong>Google Antigravity</strong>: tambahkan 18 bahasa antarmuka, kontrol obrolan, pergantian akun, dan model eksternal di Windows, atau gunakan plugin lintas platform di dalam Antigravity untuk sesi, penggunaan, cek jaringan, dan pagar pengaman.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Unduh Regravity terbaru untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Rilis GitHub"></a>
@@ -26,19 +26,18 @@
 
 ## Mulai cepat
 
-> [!TIP]
-> **Dua cara menggunakan Regravity (terpisah atau bersamaan tanpa bentrok):**
-> - **Alat desktop `regravity.exe` (Windows x64, di bawah)** — menerapkan peningkatan tingkat klien sekali jalan (18 terjemahan antarmuka, cincin kuota di obrolan, penggeser penalaran, bilah status mengambang, ganti akun Google, serta model eksternal & perutean), lengkap dengan tampilan sesi dan jaringan mandiri. Tutup `regravity.exe` setelah diterapkan.
-> - **[Plugin Regravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — plugin tanpa tambalan yang berjalan langsung di bilah sisi dan panel samping Antigravity (Sesi, Penggunaan & kesehatan cache, Cek jaringan & kecepatan, alat Agen, pengingat pascapemadatan, serta pelindung keamanan); tetap aktif melewati pembaruan klien.
+Regravity tersedia dalam dua bentuk yang dapat digunakan secara terpisah maupun bersamaan:
+- **`regravity.exe` (Windows x64)** — jendela pengaturan portabel untuk terjemahan antarmuka, overlay obrolan, pergantian akun Google, model eksternal, serta alat sesi dan jaringan bawaan. Tutup setelah pengaturan diterapkan.
+- **[Plugin Antigravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — berjalan secara bawaan di dalam Antigravity tanpa menambal klien, sehingga tetap berfungsi melewati pembaruan.
 
-[Unduh regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) untuk **Windows x64** dan jalankan langsung tanpa instalasi. Jendela pengaturan mendukung 19 bahasa yang dapat diganti di kiri bawah.
+[Unduh regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) dan jalankan langsung (19 bahasa jendela pengaturan tersedia di menu kiri bawah):
 
-1. **Periksa folder.** Gunakan **Ubah lokasi** untuk memilih folder tempat `Antigravity.exe` berada jika diperlukan.
-2. **Pilih pengaturan Anda.** Pilih salah satu dari 18 terjemahan di bagian **Bahasa**, atau tetap gunakan bahasa Inggris. Di bagian **Fitur**, aktifkan hanya kontrol yang Anda inginkan. Terjemahan tidak mengubah perintah maupun riwayat obrolan.
-3. **Simpan pekerjaan Anda** dan keluar dari Antigravity. Klik **Terapkan perubahan**. Setelah Antigravity terbuka kembali, Regravity dapat ditutup.
+1. **Konfirmasi folder instalasi.** Gunakan **Ubah lokasi** jika Antigravity terpasang di direktori kustom.
+2. **Pilih bahasa dan fitur.** Pilih bahasa di bagian **Bahasa** (atau tetap gunakan bahasa Inggris) lalu aktifkan opsi yang diinginkan di bagian **Fitur**. Terjemahan hanya mencakup teks antarmuka dan tidak pernah menyentuh perintah maupun riwayat obrolan Anda.
+3. **Keluar dari Antigravity dan terapkan.** Simpan pekerjaan Anda, keluar dari Antigravity sepenuhnya, lalu klik **Terapkan perubahan**. Setelah Antigravity terbuka kembali, Regravity dapat ditutup.
 
 > [!WARNING]
-> Jika Antigravity masih berjalan di baki sistem (system tray), keluar dari sana terlebih dahulu. **Paksa keluar dan coba lagi** dapat memutus sesi aktif dan menghilangkan perubahan yang belum disimpan.
+> Jika Antigravity mengecil ke baki sistem (system tray) saat ditutup, keluar dari baki sistem terlebih dahulu. **Paksa keluar dan coba lagi** dapat memutus sesi aktif dan menghilangkan perubahan yang belum disimpan.
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.40.0, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
@@ -48,14 +47,17 @@
 
 ## Kontrol obrolan
 
-| Aktifkan di Fitur | Cara menggunakan |
+| Fitur | Fungsi |
 | --- | --- |
-| **Metrik sesi** | Arahkan kursor ke cincin di samping pemilih model untuk melihat kuota 5 jam dan mingguan beserta waktu reset. Setelah pemanggilan, periksa pemakaian konteks, kecepatan, rasio hit cache, dan waktu hingga token pertama. |
-| **Penggeser tingkat penalaran** | Buka menu model, seret ke tingkat yang didukung, lalu lepaskan untuk menerapkan. |
-| **Bilah status mengambang** | Pantau obrolan latar belakang, lihat permintaan persetujuan, dan klik baris untuk kembali ke percakapan terkait. Ciutkan bilah atau atur opasitas serta suara di lacinya. |
-| **Pengingat pascapemadatan** | Setelah obrolan panjang dipadatkan, pemanggilan berikutnya mendapat ringkasan satu kali berisi permintaan, langkah aktif, galat terbaru, berkas terkait, dan status Git yang tersedia. |
+| **Metrik sesi** | Arahkan kursor ke cincin di samping pemilih model untuk melihat kuota 5 jam dan mingguan, waktu reset, pemakaian konteks, kecepatan, dan rasio hit cache. |
+| **Penggeser tingkat penalaran** | Atur tingkat penalaran yang didukung langsung dari dalam pemilih model. |
+| **Bilah status mengambang** | Pantau tugas latar belakang dan permintaan persetujuan dari bilah ringkas yang selalu di atas; klik baris mana saja untuk langsung kembali. |
+| **Sematkan pesan di obrolan** | Sematkan pesan atau teks yang disorot untuk menandainya di rel lompat kiri, mempertahankan aturan penting setelah pemadatan konteks, atau membuka obrolan baru dengan sematan terlampir. |
+| **Pengingat pascapemadatan** | Setelah obrolan panjang dipadatkan, secara otomatis memulihkan tujuan terbaru, langkah aktif, aturan yang disematkan, dan konteks ruang kerja pada giliran berikutnya. |
+| **Pengingat selesai tugas panjang** | Mengirim notifikasi desktop (dengan suara opsional) saat proses panjang selesai atau berhenti karena galat. |
+| **Pagar pengaman** | Meminta konfirmasi sebelum menjalankan perintah terminal berisiko tinggi atau mengakses berkas sensitif seperti `.env` dan kunci privat. |
 
-Tiga kontrol pertama menambal `app.asar` saat Anda mengklik **Terapkan perubahan**. **Pengingat pascapemadatan** berlaku seketika tanpa mulai ulang: mendaftarkan hook `PreInvocation` di `~/.gemini/config/hooks.json` (menggunakan Node.js, Python 3, atau PowerShell), menyaring rahasia umum, dan membatasi ringkasan hingga 16 KiB (biarkan mati jika tidak ingin menyertakan detail ruang kerja). Jika Anda juga memasang [Plugin Regravity](#plugin-antigravity), keduanya berbagi status sehingga tidak menyisipkan duplikat.
+Empat fitur pertama diterapkan bersamaan saat Anda mengklik **Terapkan perubahan**. **Pengingat pascapemadatan**, **Pengingat selesai tugas panjang**, dan **Pagar pengaman** langsung berlaku tanpa mulai ulang, serta otomatis mencegah eksekusi ganda jika Anda juga mengaktifkan plugin Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Bilah status mengambang dalam mode terang dengan pil mini ringkas dan mode gelap dengan laci pengaturan langsung"></a>
 
@@ -69,12 +71,12 @@ Tiga kontrol pertama menambal `app.asar` saat Anda mengklik **Terapkan perubahan
 ## Akun dan model
 
 > [!IMPORTANT]
-> Fitur penambal klien (terjemahan antarmuka, kontrol obrolan, pergantian akun Google, dan model eksternal) memerlukan build Antigravity terverifikasi (saat ini **2.41.1** di Windows x64). Tunda pembaruan klien jika Anda mengandalkan model eksternal atau ganti akun hingga rilis Regravity yang cocok tersedia; alat tanpa tambalan (Sesi, Penggunaan, Cek jaringan, Pengingat memori, dan [Plugin Regravity](#plugin-antigravity)) tetap berfungsi lintas pembaruan.
+> Fitur yang menambal klien (terjemahan antarmuka, overlay obrolan, pergantian akun, dan model eksternal) menargetkan build Windows yang terverifikasi — saat ini **Antigravity 2.41.1**. Jika Anda mengandalkannya, tunggu rilis Regravity yang sesuai sebelum memperbarui Antigravity. Tampilan baca-saja dan plugin tetap berfungsi melewati pembaruan klien.
 
-- **Akun Google**: Masuk di dalam Antigravity, lalu klik **Simpan akun saat ini** pada menu **Akun Google**. Gunakan **Tambah akun Google** untuk menambahkan akun lain dengan proyek dan riwayat lokal bersama, periksa paket `FREE`/`PRO`/`ULTRA` beserta kuota, dan beralih melalui **Beralih dan mulai ulang**.
-- **ChatGPT & layanan kustom**: Di **Penyedia dan model**, masuk ke ChatGPT, klik **Pindai lokal** (`扫描本机`) untuk mendeteksi server lokal, atau tambahkan layanan kustom (**Chat Completions**, **Responses**, atau **Anthropic Messages**). Pilih model, uji massal dengan **Uji yang dipilih**, nyalakan **Fast mode**, dan aktifkan Orchestrator secara opsional.
-- **Perutean model**: Di **Perutean model** (`模型调度`), **fallback otomatis obrolan utama** (saat 429/kuota habis/5xx, dengan rotasi akun ChatGPT opsional, rantai per model, dan jeda) serta **perutean hemat subtugas** (subagen riset baca-saja dan judul/ringkasan latar belakang, dengan tingkat penalaran tersendiri serta kembali otomatis ke model asli) bekerja secara terpisah.
-- **Privasi & pembersihan**: Setiap penyedia memiliki sakelar independen; menonaktifkannya tetap menyimpan kunci dan pilihan model. **Sembunyikan detail akun** menyamarkan jalur, akun, URL, alamat IP, dan log di seluruh aplikasi.
+- **Akun Google**: Masuk di dalam Antigravity, lalu klik **Simpan akun saat ini** di bagian **Akun Google** (`Google 账号`). Tambahkan akun lain untuk melihat kuota berdampingan dan beralih lewat **Beralih dan mulai ulang** tanpa mengganggu proyek maupun riwayat lokal.
+- **ChatGPT & layanan kustom**: Di bagian **Penyedia dan model** (`供应商和模型`), masuk ke ChatGPT, pindai gateway model lokal, atau tambahkan endpoint yang kompatibel dengan OpenAI dan Anthropic. Pilih model langsung di tempat, uji koneksi, aktifkan **Fast mode** pada model ChatGPT yang didukung, dan izinkan eksekusi Orchestrator secara opsional.
+- **Rute model**: Di bagian **Rute model** (`模型调度`), atur **Fallback otomatis obrolan utama** agar otomatis beralih ke model cadangan saat permintaan terkena batas laju atau galat, serta **Perutean hemat subtugas** untuk mengirim riset baca-saja atau pembuatan judul/ringkasan latar belakang ke model yang lebih ringan tanpa mengganggu obrolan utama.
+- **Sakelar & privasi**: Setiap penyedia dapat dinonaktifkan tanpa kehilangan kunci maupun pilihan modelnya. **Sembunyikan detail akun** (`隐私打码`) menyamarkan jalur, akun, alamat, dan log sebelum Anda mengambil tangkapan layar.
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Akun Google tersimpan dengan lencana ULTRA, PRO, dan FREE serta cincin kuota per grup model"></a>
@@ -100,11 +102,11 @@ Tiga kontrol pertama menambal `app.asar` saat Anda mengklik **Terapkan perubahan
 
 ## Sesi dan jaringan
 
-Alat baca-saja ini bekerja langsung di jendela `regravity.exe` tanpa menambal Antigravity — atau secara bawaan di dalam Antigravity melalui [Plugin Regravity](#plugin-antigravity).
+Alat baca-saja ini bekerja di dalam `regravity.exe` tanpa menambal Antigravity — atau langsung di dalam Antigravity melalui plugin di bawah ini.
 
-- **Penggunaan sesi** menampilkan total token, rasio hit cache, aktivitas harian, dan pemakaian per model. Saring obrolan terbaru berdasarkan ruang kerja atau kata kunci.
-- **Sesi** mencari riwayat lokal. Baca Markdown, ciutkan blok pemikiran dan pemanggilan alat, tandai dengan catatan, ekspor ke Markdown, atau pindahkan sesi lama ke Recycle Bin.
-- **Cek jaringan** membandingkan pengaturan proxy serta wilayah IPv4/IPv6. Jalankan pemeriksaan layanan AI atau sertakan situs streaming, ukur kecepatan dan jitter, lalu salin laporan yang telah disamarkan.
+- **Penggunaan sesi**: Tinjau total token, rasio hit cache, estimasi biaya API, aktivitas harian, rincian per model/ruang kerja, serta peringatan kesehatan cache.
+- **Sesi**: Cari percakapan lokal, lompat antar kecocokan, sembunyikan atau tampilkan blok pemikiran dan alat, kelola markah dan catatan, ekspor Markdown, atau kirim sesi lama ke Recycle Bin.
+- **Cek jaringan**: Periksa perutean proxy/TUN serta wilayah keluar IPv4/IPv6, uji jangkauan layanan AI, jalankan uji kecepatan sesuai permintaan, dan salin laporan diagnostik yang sudah disamarkan.
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dasbor penggunaan sesi dengan ringkasan token, peta panas aktivitas, dan tren harian"></a>
@@ -117,42 +119,41 @@ Alat baca-saja ini bekerja langsung di jendela `regravity.exe` tanpa menambal An
 
 ## Plugin Antigravity
 
-Di **Windows, macOS, dan Linux** (**Antigravity 2.39+** dengan **Node.js 22.5+**), plugin tanpa tambalan di [`plugins/regravity`](../../plugins/regravity/README.md) berjalan langsung dari bilah sisi kiri atau panel samping (`+`) Antigravity tanpa mengubah `app.asar`:
+Untuk **Windows, macOS, dan Linux** (**Antigravity 2.39+** dan **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) menghadirkan **Sesi**, **Penggunaan**, **Cek jaringan**, **Fitur**, serta alat yang dapat diakses dari obrolan (termasuk membaca dan menyimpan sematan percakapan) langsung ke bilah sisi dan panel samping Antigravity tanpa mengubah klien.
 
-- **Ruang kerja 4 tab & alat Agen**: Telusuri **Sesi** lokal (catatan markah, lampirkan pil serah-terima ke obrolan, ekspor `.md` ke `~/Downloads`), cek **Penggunaan & kesehatan cache**, jalankan **Cek jaringan & uji kecepatan Cloudflare**, atau minta langsung ke Agen di obrolan (`~115 token` saat siaga).
-- **Hook instan**: Ubah sakelar **Pengingat pascapemadatan** (aktif bawaan), **Pengingat selesai tugas panjang**, serta **Konfirmasi perintah berbahaya / berkas sensitif** tanpa mulai ulang (`0 ms` beban saat mati).
-
-**Instalasi atau pembaruan satu klik lewat Agen (tempel perintah ini ke obrolan Antigravity):**
+- **Di Windows dengan `regravity.exe`**: Anda juga dapat mengaktifkan **Plugin pendamping & Skill** langsung di bagian **Fitur** (bersifat opt-in; suntingan lokal selalu dipertahankan, dan pembaruan otomatis untuk berkas yang belum diubah bersifat opsional).
+- **Mandiri / macOS / Linux**: Tempel perintah di bawah ini ke obrolan Antigravity mana saja untuk memasang atau memperbaruinya secara otomatis:
 
 ```text
 Tolong pasang (atau perbarui) plugin Regravity: pastikan Node.js 22.5+ terpasang, ambil hanya direktori plugins/regravity dari https://github.com/wadewu-ml/regravity ke folder plugin global Antigravity saya (~/.gemini/config/plugins/regravity di macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity di Windows), bersihkan berkas sementara, dan jangan mengedit manual ~/.gemini/config/config.json. Pastikan plugin dan server regravity_studio siap, lalu berikan tautan [Regravity](customization://regravity).
 ```
 
-Lihat **[Panduan Plugin Regravity](../../plugins/regravity/README.md)** untuk pemasangan manual dan perbandingan lengkap dengan `regravity.exe`.
+Lihat **[Panduan Plugin Regravity](../../plugins/regravity/README.md)** untuk pemasangan manual dan perbandingan dengan `regravity.exe`.
 
 ## Pembaruan dan pemulihan
 
-- **Perbarui** dari **Pengaturan** saat titik biru muncul, atau ganti langsung berkas aplikasinya. Buka kembali Regravity dan klik **Terapkan ulang** setelah pembaruan klien atau alat. Membuka jendela pengaturan juga menyegarkan pengingat pascapemadatan yang sedang aktif.
-- **Pulihkan** dengan menyimpan pekerjaan Anda, keluar dari Antigravity, lalu memilih **Pengaturan → Pulihkan versi asli**. Biarkan `resources/app.asar.clean-backup` tetap di tempatnya. Untuk menghapus pengingat pascapemadatan, matikan secara terpisah di **Fitur**.
+- **Pembaruan**: Periksa **Pengaturan** saat titik biru muncul, atau ganti `regravity.exe`. Setelah pembaruan Antigravity, buka kembali Regravity untuk memulihkan pengaturan bahasa dan fitur sebelumnya dalam satu klik.
+- **Pemulihan**: Simpan pekerjaan Anda, keluar dari Antigravity, lalu pilih **Pengaturan → Pulihkan versi asli**. Biarkan `resources/app.asar.clean-backup` tetap di tempatnya. Hook instan dan plugin pendamping dapat dimatikan secara terpisah di bagian **Fitur**.
 
 ## PowerShell
 
-Gunakan kode bahasa apa pun dari `.\regravity.exe locales` sebagai pengganti `en`.
+Ganti `en` dengan kode bahasa mana pun yang ditampilkan oleh `.\regravity.exe locales`.
 
 | Tugas | Perintah |
 | --- | --- |
-| Tampilkan kode bahasa | `.\regravity.exe locales` |
+| Tampilkan daftar bahasa | `.\regravity.exe locales` |
 | Terapkan bahasa Indonesia | `.\regravity.exe apply --locale id` |
-| Terapkan metrik / penggeser / HUD | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud` |
-| Aktifkan / nonaktifkan penyedia | `.\regravity.exe apply --locale en --account-models` / `.\regravity.exe apply --locale en --account-models=false` |
-| Pengingat pascapemadatan | `.\regravity.exe rehydrate --enable` / `.\regravity.exe rehydrate --disable` |
+| Terapkan overlay obrolan | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud --message-pins` |
+| Aktifkan / nonaktifkan model | `.\regravity.exe apply --locale en --account-models` / `--account-models=false` |
+| Hook pengingat pascapemadatan | `.\regravity.exe rehydrate --enable` / `--disable` |
+| Plugin pendamping | `.\regravity.exe plugin --install` / `--update` / `--remove` |
 | Status / diagnostik / pulihkan | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **Bangun dari kode sumber** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
 ## Pemecahan masalah
 
-- **WebView2 tidak ditemukan saat dijalankan** — Instal [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) lalu jalankan kembali `regravity.exe`.
+- **WebView2 tidak ditemukan saat dijalankan**: Instal [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) lalu jalankan kembali `regravity.exe`.
 
 ---
 

@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p><em>Antigravity が飛び立つ先で、Regravity があなたの言語とコントロールを取り戻します。</em></p>
-  <p><strong>Google Antigravity</strong> 向け拡張スイート：Windows デスクトップツールで 18 言語 UI 翻訳・チャット内クォータ表示・思考強度スライダー・フローティングバー・アカウント切替・外部モデル/ルーティングを提供し、さらにクロスプラットフォームのゼロパッチプラグインでセッション管理・使用量診断・ネットワーク検査・安全ガードレールを利用できます。</p>
+  <p><strong>Google Antigravity</strong> 向けの軽量拡張ツール：Windows で 18 言語の UI 翻訳、チャット拡張、アカウント切替、外部モデルを提供し、クロスプラットフォームのプラグインで Antigravity 内からセッション管理、使用量、ネットワーク診断、安全ガードレールを利用できます。</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub リリース一覧"></a>
@@ -26,19 +26,18 @@
 
 ## クイックスタート
 
-> [!TIP]
-> **2 つの利用形態（単独でも併用でも競合しません）：**
-> - **`regravity.exe` デスクトップ設定ツール（Windows x64、下記）**：18 言語の UI 翻訳、チャット内の残り枠リング、推論レベルスライダー、フローティング HUD、Google アカウント切り替え、外部モデルと自動フォールバックを一度の適用で追加します（適用後は閉じて構いません）。
-> - **[Regravity プラグイン](#antigravity-プラグイン)（Windows / macOS / Linux、Antigravity 2.39+）**：パッチ不要で Antigravity の左サイドバーや補助ペイン内で直接動作します（セッション管理、使用量とキャッシュ診断、ネットワーク診断・速度テスト、Agent ツール、圧縮後の記憶補助、安全ガードレール）。クライアント更新後もそのまま維持されます。
+Regravity には単独でも併用でも使える 2 つの形態があります。
+- **`regravity.exe`（Windows x64）** — UI 翻訳、チャット拡張、Google アカウント切替、外部モデル、セッション／ネットワーク診断をまとめて設定できるポータブルツール。適用後は閉じて構いません。
+- **[Antigravity プラグイン](#antigravity-プラグイン)（Windows / macOS / Linux、Antigravity 2.39+）** — クライアントを書き換えずに Antigravity 内で動作し、アップデート後もそのまま使い続けられます。
 
-**Windows x64** 向けの [regravity.exe をダウンロード](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)してそのまま実行します（インストール不要）。設定画面は左下から 19 言語に切り替えられます。
+[regravity.exe をダウンロード](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) してそのまま起動します（左下メニューで設定画面の 19 言語を切り替えられます）：
 
-1. **フォルダーを確認します。** 必要に応じて **場所を変更する** をクリックし、`Antigravity.exe` のあるフォルダーを選択します。
-2. **言語と機能を選びます。** **表示言語** で日本語など 18 種類の翻訳を選ぶか、英語のままにします。翻訳はプロンプトや会話履歴を書き換えません。**機能拡張** で使いたい機能だけをオンにします。
-3. **作業を保存して Antigravity を終了**し、**変更を適用する** をクリックします。Antigravity が再び開いたら Regravity は閉じてかまいません。
+1. **インストール先を確認する。** カスタムフォルダーにインストールしている場合は **場所を変更する** で指定します。
+2. **言語と機能を選ぶ。** **表示言語** で言語を選ぶか英語のままにし、**機能拡張** で使いたい項目をオンにします。翻訳の対象は UI テキストのみで、プロンプトや会話履歴には一切触れません。
+3. **Antigravity を終了して適用する。** 作業を保存して Antigravity を完全に終了し、**変更を適用する** をクリックします。Antigravity が再び開いたら Regravity は閉じて構いません。
 
 > [!WARNING]
-> Antigravity がシステムトレイに残っている場合はトレイから終了してください。**強制終了して再試行してください** を使うと進行中のセッションが中断され、未保存の編集が失われるおそれがあります。
+> ウィンドウを閉じたあとシステムトレイに残る場合は、トレイから完全に終了してください。**強制終了して再試行してください** は進行中のセッションを中断し、未保存の編集を失うおそれがあります。
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
@@ -48,14 +47,17 @@
 
 ## チャット拡張
 
-| 機能拡張でオンにする項目 | 使い方 |
+| 機能 | 内容 |
 | --- | --- |
-| **セッション指標** | モデル選択メニュー横のリングにホバーすると、5 時間枠・週次枠の残量とリセット時刻を確認できます。呼び出し後はコンテキスト使用率、速度、キャッシュヒット率、最初のトークンまでの時間も表示します。 |
-| **推論レベルのスライダー** | モデル選択メニューを開き、対応する段階までドラッグして離すと適用されます。 |
-| **フローティングステータスバー** | バックグラウンドの会話や承認待ちを追跡し、行をクリックして該当チャットへ戻れます。バーの折りたたみ、ドロワーでの不透明度や通知音の調整にも対応します。 |
-| **圧縮後の記憶補助** | 長い会話が圧縮された直後の呼び出しに、依頼内容、進行中のステップ、直近のエラー、関連ファイル、利用可能な Git 状態の要約を 1 回だけ補います。 |
+| **セッション指標** | モデル選択メニュー横のリングにホバーすると、5 時間・週次の残り枠、リセット時刻、コンテキスト使用率、速度、キャッシュヒットを確認できます。 |
+| **推論レベルのスライダー** | モデル選択メニュー内で対応する推論レベルを直接切り替えられます。 |
+| **フローティングステータスバー** | 常に最前面に表示されるコンパクトなバーでバックグラウンドタスクや承認待ちを確認し、行をクリックして該当チャットへ戻れます。 |
+| **チャットメッセージピン留め** | メッセージや選択箇所をピン留めして左のジャンプレールに表示し、コンテキスト圧縮後も重要な制約を保持したり、ピンを引き継いで新しいチャットを開けます。 |
+| **圧縮後の記憶補助** | 長い会話が圧縮された次のターンで、直近の目標、進行中の手順、ピン留めした制約、ワークスペース状況を自動で補います。 |
+| **長時間タスクの完了通知** | 長めの実行が完了またはエラー停止した際にデスクトップ通知（サウンド設定可）を送ります。 |
+| **安全ガードレール** | 破壊的な端末コマンドの実行や `.env`・秘密鍵など機密ファイルへのアクセス前に確認を求めます。 |
 
-上の 3 項目は **変更を適用する** でクライアントにパッチを適用します。**圧縮後の記憶補助** は再起動なしで即座に有効になり、Node.js・Python 3・PowerShell のいずれかで `~/.gemini/config/hooks.json` に `PreInvocation` フックを登録します（機密情報を自動除外し上限は既定 16 KiB。ワークスペース情報を含めたくない場合はオフのままにしてください）。下記の [Regravity プラグイン](#antigravity-プラグイン) と併用しても状態が共有され、重複注入は起きません。
+上の 4 項目は **変更を適用する** をクリックするとまとめて適用されます。**圧縮後の記憶補助**、**長時間タスクの完了通知**、**安全ガードレール** は再起動不要で即座に有効になり、Antigravity プラグインを併用している場合も自動で重複実行を避けます。
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="ライトモードのフローティングステータスバーと折りたたみミニピル、および内蔵設定ドロワーを開いたダークモード表示"></a>
 
@@ -69,12 +71,12 @@
 ## アカウントとモデル
 
 > [!IMPORTANT]
-> クライアントを書き換える機能（UI 翻訳、チャット UI 拡張、Google アカウント切り替え、外部モデル）には、動作確認済みの Antigravity ビルド（現在は Windows x64 版 **2.41.1**）が必要です。外部モデルやアカウント切り替えを利用している場合は対応リリースが出るまで更新を控えてください。パッチ不要の機能（セッション管理、使用量、ネットワーク診断、記憶補助、[Regravity プラグイン](#antigravity-プラグイン)）はクライアント更新後もそのまま動作します。
+> クライアントを書き換える機能（UI 翻訳、チャット拡張、アカウント切替、外部モデル）は動作確認済みの Windows ビルド（現在は **Antigravity 2.41.1**）を対象としています。これらを常用している場合は、対応する Regravity リリースを待ってから Antigravity を更新してください。読み取り専用ツールとプラグインはクライアント更新後もそのまま動作します。
 
-- **Google アカウント**：Antigravity 内でログインし、**Google アカウント**（`Google 账号`）の **現在のアカウントを保存** をクリックします。**Google アカウントを追加** からローカルのプロジェクトと履歴を共有したまま複数アカウントを追加でき、`FREE`/`PRO`/`ULTRA` プランと利用枠を確認して **切り替えて再起動** で切り替えられます。
-- **ChatGPT とカスタムサービス**：**プロバイダーとモデル**（`供应商和模型`）で ChatGPT にログインするか、**ローカルをスキャン**（`扫描本机`）でローカルサーバーを検出し、カスタムサービス（**Chat Completions**、**Responses**、**Anthropic Messages**）を追加します。モデルを選んで **選択済みモデルをテスト** で一括検証し、対応 ChatGPT モデルの **高速モード** や Orchestrator 実行も切り替えられます。
-- **モデルルーティング**：**モデルルーティング**（`模型调度`）では、**メイン会話の自動フォールバック**（429・枠切れ・5xx 時の順送り切替、ChatGPT アカウントローテーション、モデル別ルール、クールダウン）と **サブタスク節約ルーティング**（読み取り専用調査サブエージェントや背景のタイトル・要約を独立振り分け、個別思考強度・障害時の元モデル復帰対応）が互いに独立して動作します。
-- **個別スイッチとプライバシー**：各プロバイダーは個別にオン／オフでき、オフにしても保存済みのキーとモデル選択は保持されます。サイドバー下部の **アカウント情報を隠す**（`隐私打码`）をオンにすると、パス、アカウント、URL、IP アドレス、ログをアプリ全体でマスクします。
+- **Google アカウント**：Antigravity 内でログイン後、**Google アカウント**（`Google 账号`）で **現在のアカウントを保存** をクリックします。複数アカウントを追加して残り枠を並べて比較でき、ローカルのプロジェクトや会話履歴を保ったまま **切り替えて再起動** で切り替えられます。
+- **ChatGPT とカスタムサービス**：**プロバイダーとモデル**（`供应商和模型`）で ChatGPT にログイン、ローカルのモデルゲートウェイをスキャン、または OpenAI / Anthropic 互換エンドポイントを追加できます。インラインでのモデル選択、接続テスト、対応 ChatGPT モデルの **高速モード**、任意の Orchestrator 実行に対応します。
+- **モデルルーティング**：**モデルルーティング**（`模型调度`）で、レート制限やエラー時に自動で予備モデルへ切り替える **メイン会話の自動フォールバック** と、読み取り専用の調査やタイトル／要約を軽量モデルへ振り分ける **サブタスク節約ルーティング** を設定できます。
+- **個別スイッチとプライバシー**：各プロバイダーはオフにしてもキーやモデル選択が保持されます。**アカウント情報を隠す**（`隐私打码`）を使うと、スクリーンショット前にパス、アカウント、アドレス、ログをまとめてマスクできます。
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA・PRO・FREE バッジとグループ別リング表示を備えた保存済み Google アカウント一覧"></a>
@@ -100,11 +102,11 @@
 
 ## セッションとネットワーク
 
-これら 3 つの読み取り専用ツールは、パッチなしで `regravity.exe` ウィンドウ内でそのまま使えるほか、下記の [Regravity プラグイン](#antigravity-プラグイン) で Antigravity 内部から直接利用することもできます。
+これらのツールは読み取り専用で、Antigravity にパッチを当てずに `regravity.exe` 内で使えるほか、下記のプラグイン経由で Antigravity 本体から直接開くこともできます。
 
-- **セッション使用量** はトークン合計、キャッシュヒット率、日別アクティビティ、モデル別内訳を集計します。最近のチャットをワークスペースやキーワードで絞り込めます。
-- **セッション管理** はローカル履歴を全文検索できます。Markdown での閲覧、思考ブロックやツール呼び出しの折りたたみ、メモ付きブックマーク、Markdown エクスポート、古いセッションのごみ箱への移動に対応します。
-- **ネットワーク診断** はプロキシ設定と IPv4/IPv6 の出口地域を比較します。AI サービスの接続確認や動画配信サイトを含む診断、速度とジッターの個別測定、マスク済みレポートのコピーが行えます。
+- **セッション使用量**：トークン合計、キャッシュヒット率、推定 API コスト、日別アクティビティ、モデル／ワークスペース別の内訳、キャッシュ健全性アラートを確認できます。
+- **セッション管理**：ローカル会話を検索し、一致箇所へ移動したり、思考ブロックやツール呼び出しを切り替えたり、ブックマークとメモの管理、Markdown エクスポート、古いセッションのごみ箱への移動が行えます。
+- **ネットワーク診断**：プロキシ／TUN の経路と IPv4/IPv6 出口地域、AI サービスの到達性を確認し、オンデマンドで速度テストを実行してマスク済みの診断レポートをコピーできます。
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="トークン集計、アクティビティヒートマップ、日別推移を表示するセッション使用量ダッシュボード"></a>
@@ -117,42 +119,41 @@
 
 ## Antigravity プラグイン
 
-**Windows、macOS、Linux**（**Antigravity 2.39+** および **Node.js 22.5+**）では、`app.asar` を書き換えない単体プラグイン [`plugins/regravity`](../../plugins/regravity/README.md) を左サイドバーまたはチャット横の補助ペイン（`+` メニュー）から開けます。
+**Windows、macOS、Linux**（**Antigravity 2.39+** および **Node.js 22.5+**）向けに、[`plugins/regravity`](../../plugins/regravity/README.md) はクライアントを変更せずに **セッション管理**、**セッション使用量**、**ネットワーク診断**、**機能拡張**、およびチャットから呼び出せるツール（会話ピンの読み書きを含む）を Antigravity のサイドバーと補助ペインへ追加します。
 
-- **4 タブ画面と Agent ツール**：ローカルの **セッション管理**（メモ付きブックマーク、引き継ぎピルのチャット添付、`~/Downloads` への `.md` 出力）、**使用量とキャッシュ健全性**、**ネットワーク診断と Cloudflare 速度測定** を備え、チャットから直接 Agent に検索や診断を依頼することもできます（待機時のコンテキスト消費は約 `115 tokens`）。
-- **即時反映のフック**：**圧縮後の記憶補助**（既定でオン）、**長時間タスク完了通知**、**危険なコマンド／機密ファイル保護** を再起動なしで切り替えられます（オフ時はオーバーヘッド `0 ms`）。
-
-**Agent によるワンクリック導入・更新（以下のプロンプトを Antigravity のチャットに貼り付けて送信）：**
+- **Windows で `regravity.exe` を使う場合**：**機能拡張** から **コンパニオンプラグイン & Skill** を直接オンにできます（オプトイン制でローカル編集は常に保護され、未変更ファイルの自動更新も任意で設定可能）。
+- **単体導入 / macOS / Linux**：以下のプロンプトを Antigravity のチャットに貼り付けて送信すると自動でインストールまたは更新できます：
 
 ```text
 Regravity プラグインをインストール（または更新）してください：Node.js 22.5+ が入っているか確認したうえで、https://github.com/wadewu-ml/regravity から plugins/regravity ディレクトリのみを取得し、Antigravity のグローバルプラグインフォルダ（macOS/Linux は ~/.gemini/config/plugins/regravity、Windows は %USERPROFILE%\.gemini\config\plugins\regravity）に配置してください。一時ファイルは削除し、~/.gemini/config/config.json は手動編集しないでください。最後にプラグインと regravity_studio サーバーの認識を確認し、[Regravity](customization://regravity) のリンクを教えてください。
 ```
 
-手動インストール手順や `regravity.exe` との機能比較は **[Regravity Plugin Guide](../../plugins/regravity/README.md)** を参照してください。
+手動インストール手順や `regravity.exe` との比較は **[Regravity Plugin Guide](../../plugins/regravity/README.md)** を参照してください。
 
 ## アップデートと復元
 
-- **アップデート**：青い点が表示されたら **設定** から更新するか、実行ファイルを置き換えます。クライアントやツールの更新後は Regravity を開き直して **再適用** をクリックしてください。設定画面を開くと、有効な圧縮後の記憶補助スクリプトも自動更新されます。
-- **復元**：作業を保存して Antigravity を終了し、**設定 → オリジナルに戻す** を選択します。`resources/app.asar.clean-backup` は削除せず残しておいてください。圧縮後の記憶補助フックを削除する場合は、**機能拡張** で個別にオフにします。
+- **アップデート**：青い点が表示されたら **設定** から更新するか、`regravity.exe` を置き換えます。Antigravity をアップデートしたあとも、Regravity を開き直せば以前の言語・機能設定をワンクリックで復元できます。
+- **復元**：作業を保存して Antigravity を終了し、**設定 → オリジナルに戻す** を選択します。`resources/app.asar.clean-backup` は削除せず残してください。即時反映フックやコンパニオンプラグインは **機能拡張** から個別にオフにできます。
 
 ## PowerShell
 
-`en` の部分は `.\regravity.exe locales` で表示される任意の言語コードに置き換えられます。
+`en` の部分は `.\regravity.exe locales` に表示される任意の言語コードに置き換えられます。
 
 | 操作 | コマンド |
 | --- | --- |
-| 言語コードを一覧表示 | `.\regravity.exe locales` |
+| 言語コード一覧 | `.\regravity.exe locales` |
 | 日本語を適用 | `.\regravity.exe apply --locale ja` |
-| 英語のまま拡張機能を適用 | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud` |
-| プロバイダーの有効化 / 無効化 | `.\regravity.exe apply --locale en --account-models` / `.\regravity.exe apply --locale en --account-models=false` |
-| 圧縮後の記憶補助の有効化 / 無効化 | `.\regravity.exe rehydrate --enable` / `.\regravity.exe rehydrate --disable` |
-| 状態確認 / 診断 / 復元 | `.\regravity.exe status` / `doctor` / `restore` |
+| チャット拡張を適用 | `.\regravity.exe apply --locale en --session-metrics --effort-slider --floating-hud --message-pins` |
+| 外部モデルの有効 / 無効 | `.\regravity.exe apply --locale en --account-models` / `--account-models=false` |
+| 圧縮後の記憶補助フック | `.\regravity.exe rehydrate --enable` / `--disable` |
+| コンパニオンプラグイン | `.\regravity.exe plugin --install` / `--update` / `--remove` |
+| 状態 / 診断 / 復元 | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **ソースからビルド**（Windows、PowerShell 7、Go 1.26.3+、Wails v2 CLI）：`.\build.ps1 -Target gui` → `build/bin/regravity.exe`。
 
 ## トラブルシューティング
 
-- **起動時に WebView2 が見つからない** — [Microsoft Edge WebView2 ランタイム](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) をインストールしてから `regravity.exe` を再起動してください。
+- **起動時に WebView2 が見つからない**：[Microsoft Edge WebView2 ランタイム](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) をインストールして `regravity.exe` を再起動してください。
 
 ---
 
