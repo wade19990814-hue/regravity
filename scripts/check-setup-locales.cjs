@@ -90,17 +90,17 @@ if (crlfFiles.length) {
 const glossaryRules = [
   {
     files: ['assets/patches/pins-labels.json', 'frontend/dist/index.html', 'plugins/regravity/server/app.html'],
-    pattern: /取消图钉/g,
+    pattern: /取消图钉/,
     message: 'Use "取消钉住" instead of "取消图钉" (see docs/design-principles.md Glossary)',
   },
   {
     files: ['frontend/dist/index.html', 'plugins/regravity/server/app.html', 'plugins/regravity/README.zh-CN.md'],
-    pattern: /压缩防失忆/g,
+    pattern: /压缩防失忆/,
     message: 'Use "压缩防遗忘" instead of "压缩防失忆" (see docs/design-principles.md Glossary)',
   },
   {
     files: ['frontend/dist/index.html'],
-    pattern: /data-en="Network Check"/g,
+    pattern: /data-en="Network Check"/,
     message: 'Use sentence case "Network check" instead of "Network Check"',
   },
 ];

@@ -54,7 +54,7 @@
   box-shadow: 0 0 0 3px var(--info-halo);
 }
 .netcheck-verdict-text {
-  font-size: 14.5px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--ink);
   line-height: 1.45;
@@ -76,8 +76,8 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
   font-weight: 500;
   background: var(--fill);
   color: var(--secondary);
@@ -91,7 +91,7 @@
   color: var(--danger);
 }
 .netcheck-proxy-toggle {
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   flex: none;
 }
 .netcheck-proxy-drawer {
@@ -100,7 +100,7 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 8px 10px;
-  border-radius: 9px;
+  border-radius: var(--r-md);
   background: var(--canvas);
   border: 1px solid var(--line-subtle);
 }
@@ -108,11 +108,11 @@
   height: 30px;
   min-width: 190px;
   padding: 0 10px;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 .netcheck-proxy-input:focus {
@@ -121,7 +121,7 @@
 }
 .netcheck-warnings {
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--warn-soft);
   border: 1px solid rgba(217, 119, 6, 0.22);
   display: flex;
@@ -130,7 +130,7 @@
 }
 .netcheck-warning-line {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--warn);
   font-weight: 500;
@@ -155,12 +155,12 @@
   flex: none;
 }
 .netcheck-speed-title {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--ink);
 }
 .netcheck-speed-sub {
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--secondary);
 }
 .netcheck-speed-metrics {
@@ -177,11 +177,11 @@
   white-space: nowrap;
 }
 .netcheck-speed-stat-label {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--secondary);
 }
 .netcheck-speed-stat-val {
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 650;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -200,7 +200,7 @@
 .netcheck-speed-track {
   flex: 1;
   height: 5px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--fill);
   overflow: hidden;
 }
@@ -208,16 +208,16 @@
   height: 100%;
   width: 0%;
   background: var(--accent);
-  border-radius: 999px;
-  transition: width 0.2s ease;
+  border-radius: var(--r-pill);
+  transition: width var(--dur-base) ease;
 }
 .netcheck-speed-stage {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--secondary);
   white-space: nowrap;
 }
 .netcheck-speed-msg {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--warn);
 }
 .netcheck-services-card {
@@ -235,7 +235,7 @@
 }
 .netcheck-group-title {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--secondary);
   letter-spacing: 0.02em;
@@ -252,8 +252,8 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  border-radius: 6px;
-  transition: background-color 0.12s;
+  border-radius: var(--r-sm);
+  transition: background-color var(--dur-fast);
 }
 .netcheck-row:hover {
   background: var(--fill);
@@ -272,7 +272,7 @@
   min-width: 0;
 }
 .netcheck-row-name {
-  font-size: 13.5px;
+  font-size: var(--fs-base);
   font-weight: 550;
   color: var(--ink);
   overflow: hidden;
@@ -280,10 +280,10 @@
   white-space: nowrap;
 }
 .netcheck-region-tag {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 650;
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   background: var(--fill);
   color: var(--secondary);
   flex: none;
@@ -295,7 +295,7 @@
   flex: none;
 }
 .netcheck-row-detail {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--secondary);
   white-space: nowrap;
 }
@@ -304,7 +304,7 @@
 .netcheck-row-detail.error { color: var(--danger); font-weight: 500; }
 .netcheck-row-latency {
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--secondary);
   font-variant-numeric: tabular-nums;
   cursor: default;
@@ -313,13 +313,13 @@
   border: 0;
   background: transparent;
   color: var(--secondary);
-  font-size: 13px;
+  font-size: var(--fs-base);
   line-height: 1;
   padding: 2px 5px;
-  border-radius: 5px;
+  border-radius: var(--r-xs);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.12s, background-color 0.12s, color 0.12s;
+  transition: opacity var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
 }
 .netcheck-row:hover .netcheck-row-retest,
 .netcheck-row-retest:focus-visible,
@@ -332,7 +332,7 @@
 }
 .netcheck-row-hint {
   padding-inline-start: 16px;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   line-height: 1.4;
   color: var(--warn);
 }
@@ -342,7 +342,7 @@
   justify-content: flex-end;
   gap: 5px;
   padding: 2px 4px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--secondary);
   opacity: 0.82;
   font-variant-numeric: tabular-nums;

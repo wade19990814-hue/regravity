@@ -92,13 +92,10 @@ func findAntigravityElectronExe() string {
 	if runtime.GOOS != "windows" {
 		return ""
 	}
-	candidates := []string{}
-	if local := strings.TrimSpace(os.Getenv("LOCALAPPDATA")); local != "" {
-		candidates = append(candidates, filepath.Join(local, "Programs", "antigravity", "Antigravity.exe"))
-	}
-	for _, c := range candidates {
-		if info, err := os.Stat(c); err == nil && !info.IsDir() {
-			return c
+	for _, dir := range PossibleAppDirs() {
+		candidate := filepath.Join(dir, antigravityExe)
+		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+			return candidate
 		}
 	}
 	return ""

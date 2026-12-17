@@ -46,28 +46,44 @@ const setupCss = fs.readFileSync(setupCssPath, 'utf8');
 const lightSetupBlock = extractRuleBlock(setupCss, ':root');
 const darkSetupBlock = extractRuleBlock(setupCss, ':root[data-resolved-theme="dark"]');
 
-// 1. Guard against literal hex colors outside :root blocks across all frontend/dist/*.css.
-const setupCssFiles = fs.readdirSync(setupDistDir).filter(name => name.endsWith('.css')).sort();
-for (const fileName of setupCssFiles) {
-  const fullPath = path.join(setupDistDir, fileName);
-  const cssText = fileName === 'style.css' ? setupCss : fs.readFileSync(fullPath, 'utf8');
+function scanCssLiterals(label, cssText, rootRanges, checkHex) {
   const lines = cssText.split('\n');
   let offset = 0;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const lineStart = offset;
     offset += line.length + 1;
-    if (fileName === 'style.css') {
-      const inLightRoot = lineStart >= lightSetupBlock.start && lineStart < lightSetupBlock.end;
-      const inDarkRoot = lineStart >= darkSetupBlock.start && lineStart < darkSetupBlock.end;
-      if (inLightRoot || inDarkRoot) continue;
-    }
+    if (rootRanges.some(([start, end]) => lineStart >= start && lineStart < end)) continue;
     const stripped = line.replace(/\/\*[\s\S]*?\*\//g, '');
-    const hexMatch = stripped.match(/#[0-9a-fA-F]{3,8}\b/);
-    if (hexMatch) {
-      errors.push(`frontend/dist/${fileName}:${i + 1}: literal hex color ${hexMatch[0]} outside :root (use a CSS token)`);
+    if (checkHex) {
+      const hexMatch = stripped.match(/#[0-9a-fA-F]{3,8}\b/);
+      if (hexMatch) {
+        errors.push(`${label}:${i + 1}: literal hex color ${hexMatch[0]} outside :root (use a CSS token)`);
+      }
+    }
+    const fsMatch = stripped.match(/font-size\s*:\s*([0-9.]+px)\b/);
+    if (fsMatch) {
+      errors.push(`${label}:${i + 1}: literal font-size ${fsMatch[1]} outside :root (use var(--fs-*))`);
+    }
+    const brMatch = stripped.match(/border-radius\s*:\s*([^;}\n]+)/);
+    if (brMatch) {
+      const pxMatch = brMatch[1].match(/\b([0-9.]+px)\b/);
+      if (pxMatch) {
+        errors.push(`${label}:${i + 1}: literal border-radius ${pxMatch[1]} outside :root (use var(--r-*))`);
+      }
     }
   }
+}
+
+// 1. Guard against literal hex colors, font-sizes, and border-radii outside :root in frontend/dist/*.css.
+const setupCssFiles = fs.readdirSync(setupDistDir).filter(name => name.endsWith('.css')).sort();
+for (const fileName of setupCssFiles) {
+  const fullPath = path.join(setupDistDir, fileName);
+  const cssText = fileName === 'style.css' ? setupCss : fs.readFileSync(fullPath, 'utf8');
+  const rootRanges = fileName === 'style.css'
+    ? [[lightSetupBlock.start, lightSetupBlock.end], [darkSetupBlock.start, darkSetupBlock.end]]
+    : [];
+  scanCssLiterals(`frontend/dist/${fileName}`, cssText, rootRanges, true);
 }
 
 // 1b. Verify shared-ui.js stays byte-identical between setup window and standalone plugin.
@@ -81,7 +97,7 @@ if (!fs.existsSync(setupSharedUiPath) || !fs.existsSync(pluginSharedUiPath)) {
   }
 }
 
-// 2. Verify shared design tokens stay in sync between setup window and standalone plugin.
+// 2. Verify shared design tokens and scale literals in standalone plugin app.html.
 const pluginHtml = fs.readFileSync(pluginHtmlPath, 'utf8');
 const styleMatch = pluginHtml.match(/<style>([\s\S]*?)<\/style>/);
 if (!styleMatch) {
@@ -90,6 +106,13 @@ if (!styleMatch) {
 const pluginCss = styleMatch[1];
 const lightPluginBlock = extractRuleBlock(pluginCss, ':root');
 const darkPluginBlock = extractRuleBlock(pluginCss, ':root[data-theme="dark"]');
+
+scanCssLiterals(
+  'plugins/regravity/server/app.html <style>',
+  pluginCss,
+  [[lightPluginBlock.start, lightPluginBlock.end], [darkPluginBlock.start, darkPluginBlock.end]],
+  false
+);
 
 const setupLight = parseTokens(lightSetupBlock.body);
 const setupDark = parseTokens(darkSetupBlock.body);
@@ -138,10 +161,18 @@ const sharedScaleTokens = [
   '--tooltip-muted',
   '--card-radius',
   '--control-radius',
+  '--r-xs',
   '--r-sm',
   '--r-md',
   '--r-lg',
   '--r-pill',
+  '--fs-xs',
+  '--fs-sm',
+  '--fs-base',
+  '--fs-md',
+  '--fs-lg',
+  '--fs-xl',
+  '--fs-2xl',
   '--dur-fast',
   '--dur-base',
   '--ease',
@@ -179,5 +210,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Checked design tokens: 0 literal hex colors outside :root in style.css, ${sharedThemeTokens.length} light/dark + ${sharedScaleTokens.length} scale tokens in parity with plugin.`
+  `Checked design tokens: 0 literal hex/font-size/radius outside :root across ${setupCssFiles.length} setup stylesheets + plugin, ${sharedThemeTokens.length} light/dark + ${sharedScaleTokens.length} scale tokens in parity.`
 );
