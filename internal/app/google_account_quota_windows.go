@@ -311,14 +311,14 @@ func fetchSingleGoogleQuota(ctx context.Context, client *http.Client, appDir str
 		googleQuotaMu.Unlock()
 	}
 
-	q, statusCode, err := queryCloudCodeQuota(ctx, client, tok.Access)
+	q, statusCode, errCode, err := queryCloudCodeQuota(ctx, client, tok.Access)
 	if statusCode == http.StatusUnauthorized && tok.Refresh != "" {
 		// Retry once after forcing a token refresh.
 		if refreshed, rErr := refreshGoogleAccessToken(ctx, client, appDir, idToken, tok.Refresh); rErr == nil {
 			googleQuotaMu.Lock()
 			googleRefreshedTokens[entry.id] = refreshed
 			googleQuotaMu.Unlock()
-			q, statusCode, err = queryCloudCodeQuota(ctx, client, refreshed.access)
+			q, statusCode, errCode, err = queryCloudCodeQuota(ctx, client, refreshed.access)
 		}
 	}
 	if err != nil {
@@ -327,7 +327,7 @@ func fetchSingleGoogleQuota(ctx context.Context, client *http.Client, appDir str
 			base.Error = "token_expired"
 		} else if statusCode == http.StatusForbidden {
 			base.Forbidden = true
-			base.Error = "forbidden"
+			base.Error = cmp.Or(errCode, "forbidden")
 		} else {
 			base.Error = err.Error()
 		}
@@ -560,67 +560,113 @@ type cloudCodeProjectMeta struct {
 	isGcpTos  bool
 }
 
-func queryCloudCodeQuota(ctx context.Context, client *http.Client, accessToken string) (GoogleAccountQuota, int, error) {
+func queryCloudCodeQuota(ctx context.Context, client *http.Client, accessToken string) (GoogleAccountQuota, int, string, error) {
 	return queryCloudCodeQuotaAt(ctx, client, cloudCodeDailyBaseURL, cloudCodeProdBaseURL, accessToken)
 }
 
-func queryCloudCodeQuotaAt(ctx context.Context, client *http.Client, dailyBase, prodBase, accessToken string) (GoogleAccountQuota, int, error) {
-	meta, status, err := fetchCloudCodeProjectMeta(ctx, client, dailyBase, accessToken)
+func queryCloudCodeQuotaAt(ctx context.Context, client *http.Client, dailyBase, prodBase, accessToken string) (GoogleAccountQuota, int, string, error) {
+	meta, status, errCode, err := fetchCloudCodeProjectMeta(ctx, client, dailyBase, accessToken)
 	if err != nil {
-		return GoogleAccountQuota{}, status, err
+		return GoogleAccountQuota{}, status, errCode, err
 	}
 	summaryBase := dailyBase
 	if meta.isGcpTos && meta.projectID != "" && prodBase != "" {
 		summaryBase = prodBase
 	}
-	windows, status, err := fetchCloudCodeQuotaSummary(ctx, client, summaryBase, accessToken, meta.projectID)
+	windows, status, errCode, err := fetchCloudCodeQuotaSummary(ctx, client, summaryBase, accessToken, meta.projectID)
 	if err != nil {
-		return GoogleAccountQuota{}, status, err
+		return GoogleAccountQuota{}, status, errCode, err
 	}
 	return GoogleAccountQuota{
 		Tier:    normalizeSubscriptionTier(meta.tier),
 		Windows: windows,
-	}, http.StatusOK, nil
+	}, http.StatusOK, "", nil
 }
 
-func postCloudCodeJSON(ctx context.Context, client *http.Client, endpoint, accessToken, userAgent string, payload any) ([]byte, int, error) {
+func postCloudCodeJSON(ctx context.Context, client *http.Client, endpoint, accessToken, userAgent string, payload any) ([]byte, int, string, error) {
 	encoded, _ := json.Marshal(payload)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(encoded))
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, "", err
 	}
 	req.Header.Set("Authorization", "Bearer "+accessToken)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("User-Agent", userAgent)
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, 0, errors.New("network_error")
+		return nil, 0, "", errors.New("network_error")
 	}
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
 	if resp.StatusCode != http.StatusOK {
-		return nil, resp.StatusCode, fmt.Errorf("quota_http_%d", resp.StatusCode)
+		return body, resp.StatusCode, classifyCloudCodeError(resp.StatusCode, body), fmt.Errorf("quota_http_%d", resp.StatusCode)
 	}
-	return body, http.StatusOK, nil
+	return body, http.StatusOK, "", nil
 }
 
-func fetchCloudCodeProjectMeta(ctx context.Context, client *http.Client, baseURL, accessToken string) (cloudCodeProjectMeta, int, error) {
+func classifyCloudCodeError(statusCode int, body []byte) string {
+	if statusCode != http.StatusForbidden {
+		return ""
+	}
+	var parsed struct {
+		Error struct {
+			Message string `json:"message"`
+			Details []struct {
+				Reason   string            `json:"reason"`
+				Metadata map[string]string `json:"metadata"`
+			} `json:"details"`
+		} `json:"error"`
+	}
+	_ = json.Unmarshal(body, &parsed)
+
+	var reasons []string
+	hasValidationURL := false
+	for _, d := range parsed.Error.Details {
+		if r := strings.ToUpper(strings.TrimSpace(d.Reason)); r != "" {
+			reasons = append(reasons, r)
+		}
+		if d.Metadata != nil && strings.TrimSpace(d.Metadata["validation_url"]) != "" {
+			hasValidationURL = true
+		}
+	}
+	combined := strings.ToLower(cmp.Or(parsed.Error.Message, string(body)))
+
+	for _, r := range reasons {
+		if r == "TOS_VIOLATION" || r == "TERMS_OF_SERVICE" {
+			return "tos_violation"
+		}
+	}
+	if strings.Contains(combined, "terms of service") || strings.Contains(combined, "service has been disabled") {
+		return "tos_violation"
+	}
+	for _, r := range reasons {
+		if r == "VALIDATION_REQUIRED" {
+			return "verification_required"
+		}
+	}
+	if hasValidationURL || strings.Contains(combined, "verify your account") || strings.Contains(combined, "validation_required") {
+		return "verification_required"
+	}
+	return "forbidden"
+}
+
+func fetchCloudCodeProjectMeta(ctx context.Context, client *http.Client, baseURL, accessToken string) (cloudCodeProjectMeta, int, string, error) {
 	payload := map[string]any{
 		"metadata": map[string]any{
 			"ideName":       "antigravity",
 			"ideType":       "ANTIGRAVITY",
-			"ideVersion":    "2.37.0",
+			"ideVersion":    "2.41.1",
 			"platform":      "WINDOWS_AMD64",
 			"updateChannel": "stable",
 			"pluginType":    "GEMINI",
 		},
 	}
-	body, status, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:loadCodeAssist", accessToken,
-		"antigravity/2.37.0 windows/amd64 google-api-nodejs-client/10.3.0", payload)
+	body, status, errCode, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:loadCodeAssist", accessToken,
+		"antigravity/2.41.1 windows/amd64 google-api-nodejs-client/10.3.0", payload)
 	if err != nil {
-		return cloudCodeProjectMeta{}, status, err
+		return cloudCodeProjectMeta{}, status, errCode, err
 	}
-	return parseLoadCodeAssistResponse(body), status, nil
+	return parseLoadCodeAssistResponse(body), status, "", nil
 }
 
 func parseLoadCodeAssistResponse(body []byte) cloudCodeProjectMeta {
@@ -666,33 +712,39 @@ func parseLoadCodeAssistResponse(body []byte) cloudCodeProjectMeta {
 }
 
 func normalizeSubscriptionTier(raw string) string {
-	lower := strings.ToLower(strings.TrimSpace(raw))
-	if lower == "" {
+	trimmed := strings.TrimSpace(raw)
+	lower := strings.ToLower(trimmed)
+	if lower == "" || lower == "unknown" {
 		return ""
 	}
+	slug := strings.NewReplacer("_", "-", " ", "-").Replace(lower)
 	switch {
-	case strings.Contains(lower, "ultra"):
+	case strings.Contains(slug, "ultra-lite") || strings.Contains(slug, "ultra-5x"):
+		return "ULTRA 5X"
+	case slug == "g1-ultra-tier" || strings.Contains(slug, "ultra-20x"):
+		return "ULTRA 20X"
+	case strings.Contains(slug, "ultra"):
 		return "ULTRA"
-	case strings.Contains(lower, "pro"):
+	case strings.Contains(slug, "pro"):
 		return "PRO"
-	case strings.Contains(lower, "free"), strings.Contains(lower, "standard"):
+	case strings.Contains(slug, "free"), strings.Contains(slug, "standard"):
 		return "FREE"
 	default:
-		return strings.ToUpper(strings.TrimSpace(raw))
+		return strings.ToUpper(trimmed)
 	}
 }
 
-func fetchCloudCodeQuotaSummary(ctx context.Context, client *http.Client, baseURL, accessToken, projectID string) ([]GoogleQuotaWindow, int, error) {
+func fetchCloudCodeQuotaSummary(ctx context.Context, client *http.Client, baseURL, accessToken, projectID string) ([]GoogleQuotaWindow, int, string, error) {
 	payload := map[string]any{}
 	if projectID != "" {
 		payload["project"] = projectID
 	}
-	body, status, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:retrieveUserQuotaSummary", accessToken,
-		"antigravity/2.37.0 (aidev_client; os_type=windows; arch=amd64; cl=1003475615)", payload)
+	body, status, errCode, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:retrieveUserQuotaSummary", accessToken,
+		"antigravity/2.41.1 (aidev_client; os_type=windows; arch=amd64; cl=1003475615)", payload)
 	if err != nil {
-		return nil, status, err
+		return nil, status, errCode, err
 	}
-	return parseQuotaSummaryResponse(body), status, nil
+	return parseQuotaSummaryResponse(body), status, "", nil
 }
 
 func parseQuotaSummaryResponse(body []byte) []GoogleQuotaWindow {

@@ -122,9 +122,9 @@ func TestQueryCloudCodeQuotaParsingAndRouting(t *testing.T) {
 	}))
 	defer dailySrv.Close()
 
-	q, status, err := queryCloudCodeQuotaAt(context.Background(), dailySrv.Client(), dailySrv.URL, prodSrv.URL, "token-xyz")
-	if err != nil || status != http.StatusOK {
-		t.Fatalf("queryCloudCodeQuotaAt failed: status=%d err=%v", status, err)
+	q, status, errCode, err := queryCloudCodeQuotaAt(context.Background(), dailySrv.Client(), dailySrv.URL, prodSrv.URL, "token-xyz")
+	if err != nil || status != http.StatusOK || errCode != "" {
+		t.Fatalf("queryCloudCodeQuotaAt failed: status=%d code=%q err=%v", status, errCode, err)
 	}
 	if !dailyHit || !prodHit {
 		t.Fatalf("expected daily loadCodeAssist + prod quota summary, daily=%v prod=%v", dailyHit, prodHit)
@@ -170,4 +170,45 @@ func mustParseTime(t *testing.T, v string) (out time.Time) {
 		t.Fatal(err)
 	}
 	return out
+}
+
+func TestNormalizeSubscriptionTierVariants(t *testing.T) {
+	cases := []struct {
+		in, want string
+	}{
+		{"g1-ultra-lite-tier", "ULTRA 5X"},
+		{"G1_ULTRA_LITE_TIER", "ULTRA 5X"},
+		{"Google AI Ultra 5x", "ULTRA 5X"},
+		{"g1-ultra-tier", "ULTRA 20X"},
+		{"G1_ULTRA_TIER", "ULTRA 20X"},
+		{"Google AI Ultra 20x", "ULTRA 20X"},
+		{"gcp-ge-ultra-tier", "ULTRA"},
+		{"g1-pro-tier", "PRO"},
+		{"free-tier", "FREE"},
+		{"unknown", ""},
+		{"  ", ""},
+	}
+	for _, tc := range cases {
+		if got := normalizeSubscriptionTier(tc.in); got != tc.want {
+			t.Fatalf("normalizeSubscriptionTier(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestClassifyCloudCodeForbiddenReasons(t *testing.T) {
+	tosBody := []byte(`{"error":{"message":"This service has been disabled in this account for violation of Terms of Service."}}`)
+	if got := classifyCloudCodeError(http.StatusForbidden, tosBody); got != "tos_violation" {
+		t.Fatalf("expected tos_violation, got %q", got)
+	}
+	verifyBody := []byte(`{"error":{"message":"Verify your account to continue","details":[{"reason":"VALIDATION_REQUIRED","metadata":{"validation_url":"https://accounts.google.com/verify"}}]}}`)
+	if got := classifyCloudCodeError(http.StatusForbidden, verifyBody); got != "verification_required" {
+		t.Fatalf("expected verification_required, got %q", got)
+	}
+	genericBody := []byte(`{"error":{"message":"Permission denied"}}`)
+	if got := classifyCloudCodeError(http.StatusForbidden, genericBody); got != "forbidden" {
+		t.Fatalf("expected forbidden, got %q", got)
+	}
+	if got := classifyCloudCodeError(http.StatusInternalServerError, tosBody); got != "" {
+		t.Fatalf("non-403 should return empty code, got %q", got)
+	}
 }

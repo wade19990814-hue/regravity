@@ -15,7 +15,7 @@ import (
 	"regravity/internal/agdata"
 )
 
-const cacheSchemaVersion = 1
+const cacheSchemaVersion = 2
 
 type TokenTotals struct {
 	Input      uint64 `json:"input"`
@@ -125,10 +125,19 @@ type cachedBucket struct {
 	TokenTotals
 }
 
+type cachedExactTurn struct {
+	Day   string `json:"d"`
+	Model string `json:"m"`
+	MsgID string `json:"id"`
+	TokenTotals
+}
+
 type cachedConversation struct {
-	Fingerprint  fileFingerprint `json:"fp"`
-	LastActiveMs int64           `json:"lastActiveMs"`
-	Buckets      []cachedBucket  `json:"buckets"`
+	Fingerprint  fileFingerprint   `json:"fp"`
+	CreatedAtMs  int64             `json:"createdAtMs,omitempty"`
+	LastActiveMs int64             `json:"lastActiveMs"`
+	Buckets      []cachedBucket    `json:"buckets,omitempty"`
+	ExactTurns   []cachedExactTurn `json:"exactTurns,omitempty"`
 }
 
 type diskCache struct {
@@ -351,6 +360,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 	var step0Meta []byte
 	if err := db.QueryRow("SELECT metadata FROM steps WHERE idx = 0").Scan(&step0Meta); err == nil && len(step0Meta) > 0 {
 		createdAtMs = parseStepMetadataProto(step0Meta).TimestampMs
+		result.CreatedAtMs = createdAtMs
 	}
 
 	type stepInfo struct {
@@ -382,9 +392,16 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 		model string
 	}
 	buckets := make(map[bucketKey]*TokenTotals)
+	seenLocalMsg := make(map[string]struct{})
 	addTurn := func(tsMs int64, model string, u *parsedUsage) {
 		if u == nil || !u.HasUsageData {
 			return
+		}
+		if u.MessageIDHash != "" {
+			if _, dup := seenLocalMsg[u.MessageIDHash]; dup {
+				return
+			}
+			seenLocalMsg[u.MessageIDHash] = struct{}{}
 		}
 		if tsMs <= 0 {
 			if createdAtMs > 0 {
@@ -395,11 +412,14 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 				tsMs = fp.DBMtimeMs
 			}
 		}
+		if result.CreatedAtMs == 0 || (tsMs > 0 && tsMs < result.CreatedAtMs) {
+			result.CreatedAtMs = tsMs
+		}
 		if tsMs > result.LastActiveMs {
 			result.LastActiveMs = tsMs
 		}
 		day := time.UnixMilli(tsMs).Local().Format("2006-01-02")
-		addTotals(buckets, bucketKey{day: day, model: model}, TokenTotals{
+		totals := TokenTotals{
 			Input:      u.Input,
 			Thinking:   u.Thinking,
 			Output:     u.Output,
@@ -408,7 +428,17 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 			Cache:      u.CacheRead + u.CacheWrite,
 			Total:      u.Total,
 			Turns:      1,
-		})
+		}
+		if u.MessageIDHash != "" {
+			result.ExactTurns = append(result.ExactTurns, cachedExactTurn{
+				Day:         day,
+				Model:       model,
+				MsgID:       u.MessageIDHash,
+				TokenTotals: totals,
+			})
+			return
+		}
+		addTotals(buckets, bucketKey{day: day, model: model}, totals)
 	}
 
 	// Prefer gen_metadata when it carries usage so we get full responseModel and avoid double-counting.
@@ -660,42 +690,73 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 	var totalCostUSD float64
 	earliestTrendDay := ""
 
-	for id, entry := range s.entries {
+	// Process conversations in deterministic chronological order so an original
+	// conversation retains ownership of shared message_ids over any later fork.
+	orderedIDs := make([]string, 0, len(s.entries))
+	for id := range s.entries {
+		orderedIDs = append(orderedIDs, id)
+	}
+	sort.Slice(orderedIDs, func(i, j int) bool {
+		ei, ej := s.entries[orderedIDs[i]], s.entries[orderedIDs[j]]
+		ti := cmp.Or(ei.CreatedAtMs, ei.LastActiveMs)
+		tj := cmp.Or(ej.CreatedAtMs, ej.LastActiveMs)
+		if ti != tj {
+			return ti < tj
+		}
+		return orderedIDs[i] < orderedIDs[j]
+	})
+
+	seenMsgIDs := make(map[string]struct{})
+	for _, id := range orderedIDs {
+		entry := s.entries[id]
 		var convTotals TokenTotals
 		convModels := make(map[string]*TokenTotals)
 		convModelCosts := make(map[string]float64)
 		var convCostUSD float64
 		matched := false
 
-		for _, b := range entry.Buckets {
+		fold := func(day, model string, totals TokenTotals) {
 			// Full activity heatmap always spans all recorded days.
-			act := activityByDay[b.Day]
+			act := activityByDay[day]
 			if act == nil {
-				act = &DailyActivity{Date: b.Day}
-				activityByDay[b.Day] = act
+				act = &DailyActivity{Date: day}
+				activityByDay[day] = act
 			}
-			act.Total += b.Total
-			act.Turns += b.Turns
+			act.Total += totals.Total
+			act.Turns += totals.Turns
 
-			if cutoffDay != "" && b.Day < cutoffDay {
-				continue
+			if cutoffDay != "" && day < cutoffDay {
+				return
 			}
 			matched = true
-			if earliestTrendDay == "" || b.Day < earliestTrendDay {
-				earliestTrendDay = b.Day
+			if earliestTrendDay == "" || day < earliestTrendDay {
+				earliestTrendDay = day
 			}
 
-			bucketCost := estimateCostUSD(b.Model, b.TokenTotals)
+			bucketCost := estimateCostUSD(model, totals)
 			totalCostUSD += bucketCost
 			convCostUSD += bucketCost
-			modelCosts[b.Model] += bucketCost
-			convModelCosts[b.Model] += bucketCost
+			modelCosts[model] += bucketCost
+			convModelCosts[model] += bucketCost
 
-			summary.add(b.TokenTotals)
-			convTotals.add(b.TokenTotals)
-			addTotals(trendByDay, b.Day, b.TokenTotals)
-			addTotals(modelMap, b.Model, b.TokenTotals)
-			addTotals(convModels, b.Model, b.TokenTotals)
+			summary.add(totals)
+			convTotals.add(totals)
+			addTotals(trendByDay, day, totals)
+			addTotals(modelMap, model, totals)
+			addTotals(convModels, model, totals)
+		}
+
+		for _, b := range entry.Buckets {
+			fold(b.Day, b.Model, b.TokenTotals)
+		}
+		for _, t := range entry.ExactTurns {
+			if t.MsgID != "" {
+				if _, dup := seenMsgIDs[t.MsgID]; dup {
+					continue
+				}
+				seenMsgIDs[t.MsgID] = struct{}{}
+			}
+			fold(t.Day, t.Model, t.TokenTotals)
 		}
 
 		if !matched {

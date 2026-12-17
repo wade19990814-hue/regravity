@@ -343,3 +343,114 @@ func TestAnalyzeCacheAlertsDateScoped(t *testing.T) {
 		t.Fatalf("expected drops>=1 and switches>=2, got %+v", alert)
 	}
 }
+
+func makeUsageProtoWithMsgID(modelEnum, input, combined, cacheWrite, cacheRead, thinking uint64, msgID string) []byte {
+	buf := makeUsageProto(modelEnum, input, combined, cacheWrite, cacheRead, thinking, 0, false)
+	if msgID != "" {
+		buf = append(buf, encodeBytesField(7, []byte(msgID))...)
+	}
+	return buf
+}
+
+func TestScannerDeduplicatesForkedMessageIDs(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.Local)
+	tParent := now.Add(-2 * time.Hour)
+	tFork := now.Add(-1 * time.Hour)
+
+	writeConv := func(id string, createdAt time.Time, turns []struct {
+		ts    time.Time
+		msgID string
+		in    uint64
+	}) {
+		t.Helper()
+		db, err := sql.Open("sqlite", filepath.Join(convDir, id+".db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		if _, err := db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+			CREATE TABLE gen_metadata (id INTEGER PRIMARY KEY, data BLOB);`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(`INSERT INTO steps VALUES (0, 1, ?)`, encodeBytesField(1, makeTimestampProto(createdAt))); err != nil {
+			t.Fatal(err)
+		}
+		for i, tr := range turns {
+			u := makeUsageProtoWithMsgID(1437, tr.in, 200, 0, 1000, 0, tr.msgID)
+			stepMeta := append(encodeBytesField(1, makeTimestampProto(tr.ts)), encodeBytesField(9, u)...)
+			if _, err := db.Exec(`INSERT INTO steps VALUES (?, 15, ?)`, i+1, stepMeta); err != nil {
+				t.Fatal(err)
+			}
+			inner := append(encodeVarintField(3, 1437), encodeBytesField(4, u)...)
+			gm := append(encodeBytesField(1, inner), encodeVarintField(2, uint64(i+1))...)
+			if _, err := db.Exec(`INSERT INTO gen_metadata VALUES (?, ?)`, i+1, gm); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	// Parent conversation has shared-1 and shared-2 (each 1000+200+1000 = 2200).
+	writeConv("conv-parent", tParent, []struct {
+		ts    time.Time
+		msgID string
+		in    uint64
+	}{
+		{tParent.Add(time.Minute), "msg-shared-1", 1000},
+		{tParent.Add(2 * time.Minute), "msg-shared-2", 1000},
+	})
+	// Forked conversation inherits shared-1 and shared-2, plus adds 1 new turn (3000+200+1000 = 4200).
+	writeConv("conv-fork", tFork, []struct {
+		ts    time.Time
+		msgID string
+		in    uint64
+	}{
+		{tParent.Add(time.Minute), "msg-shared-1", 1000},
+		{tParent.Add(2 * time.Minute), "msg-shared-2", 1000},
+		{tFork.Add(time.Minute), "msg-fork-new", 3000},
+	})
+
+	cachePath := filepath.Join(t.TempDir(), "usage-cache.json")
+	svc := NewService(root, cachePath)
+	svc.now = func() time.Time { return now }
+
+	checkDash := func(label string, dash *Dashboard) {
+		t.Helper()
+		// Total unique turns = 3 (parent: 2, fork: 1); total tokens = 2200 + 2200 + 4200 = 8600.
+		if dash.Summary.Turns != 3 || dash.Summary.Total != 8600 {
+			t.Fatalf("%s: expected 3 turns / 8600 total after fork dedup, got turns=%d total=%d", label, dash.Summary.Turns, dash.Summary.Total)
+		}
+		byID := map[string]ConversationUsage{}
+		for _, c := range dash.Conversations {
+			byID[c.ID] = c
+		}
+		if byID["conv-parent"].Turns != 2 || byID["conv-parent"].Total != 4400 {
+			t.Fatalf("%s: parent should retain shared turns, got %+v", label, byID["conv-parent"])
+		}
+		if byID["conv-fork"].Turns != 1 || byID["conv-fork"].Total != 4200 {
+			t.Fatalf("%s: fork should only count post-fork turns, got %+v", label, byID["conv-fork"])
+		}
+	}
+
+	dash1, err := svc.Query("7d", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkDash("fresh scan", dash1)
+
+	// Reload from disk cache and verify deduplication still holds identically.
+	svc2 := NewService(root, cachePath)
+	svc2.now = func() time.Time { return now }
+	dash2, err := svc2.Query("7d", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dash2.Meta.CachedCount != 2 || dash2.Meta.ScannedCount != 0 {
+		t.Fatalf("expected 2 cached / 0 scanned on reload, got %+v", dash2.Meta)
+	}
+	checkDash("cached reload", dash2)
+}

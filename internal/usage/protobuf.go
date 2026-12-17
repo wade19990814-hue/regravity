@@ -1,7 +1,9 @@
 package usage
 
 import (
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"math"
 	"strconv"
 	"strings"
@@ -10,14 +12,24 @@ import (
 const maxPositiveInt64 = uint64(math.MaxInt64)
 
 type parsedUsage struct {
-	ModelEnum    uint64
-	Input        uint64
-	Thinking     uint64
-	Output       uint64
-	CacheRead    uint64
-	CacheWrite   uint64
-	Total        uint64
-	HasUsageData bool
+	ModelEnum     uint64
+	MessageIDHash string
+	Input         uint64
+	Thinking      uint64
+	Output        uint64
+	CacheRead     uint64
+	CacheWrite    uint64
+	Total         uint64
+	HasUsageData  bool
+}
+
+func hashMessageID(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(trimmed))
+	return hex.EncodeToString(sum[:12])
 }
 
 type parsedStepMetadata struct {
@@ -133,6 +145,7 @@ func parseUsageProto(buf []byte) *parsedUsage {
 	}
 	var (
 		modelEnum      uint64
+		messageIDHash  string
 		inputTokens    uint64
 		rawCombined    uint64
 		hasRawCombined bool
@@ -143,7 +156,14 @@ func parseUsageProto(buf []byte) *parsedUsage {
 		hasResponseOut bool
 		sawRecognized  bool
 	)
-	visitProtoFields(buf, func(fieldNum uint32, wireType byte, v uint64, _ []byte) {
+	visitProtoFields(buf, func(fieldNum uint32, wireType byte, v uint64, b []byte) {
+		if fieldNum == 7 && wireType == 2 {
+			sawRecognized = true
+			if h := hashMessageID(string(b)); h != "" {
+				messageIDHash = h
+			}
+			return
+		}
 		if wireType != 0 {
 			return
 		}
@@ -190,14 +210,15 @@ func parseUsageProto(buf []byte) *parsedUsage {
 	}
 	total := inputTokens + outputTokens + thinkingTokens + cacheRead + cacheWrite
 	return &parsedUsage{
-		ModelEnum:    modelEnum,
-		Input:        inputTokens,
-		Thinking:     thinkingTokens,
-		Output:       outputTokens,
-		CacheRead:    cacheRead,
-		CacheWrite:   cacheWrite,
-		Total:        total,
-		HasUsageData: total > 0,
+		ModelEnum:     modelEnum,
+		MessageIDHash: messageIDHash,
+		Input:         inputTokens,
+		Thinking:      thinkingTokens,
+		Output:        outputTokens,
+		CacheRead:     cacheRead,
+		CacheWrite:    cacheWrite,
+		Total:         total,
+		HasUsageData:  total > 0,
 	}
 }
 
