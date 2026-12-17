@@ -1663,6 +1663,7 @@
   };
 
   window.addEventListener('message', (event) => {
+    if (event.source !== window.parent) return;
     const msg = event.data;
     if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
     if (msg.id !== undefined && (Object.hasOwn(msg, 'result') || Object.hasOwn(msg, 'error'))) {
@@ -2005,6 +2006,9 @@
     expandedConvs: new Set(),
     turnCache: new Map(),
     listReqSeq: 0,
+    bmReqSeq: 0,
+    detailReqSeq: 0,
+    usageReqSeq: 0,
     hitNodes: [],
     hitIdx: -1,
   };
@@ -3411,29 +3415,36 @@
   }
 
   async function loadBookmarks() {
+    const seq = ++state.bmReqSeq;
     try {
       const res = await callServerTool('app_list_bookmarks', { query: state.bmQuery });
+      if (seq !== state.bmReqSeq) return;
       state.bookmarks = res?.bookmarks || [];
       el('bookmarkBadge').textContent = state.bookmarks.length > 0 ? String(state.bookmarks.length) : '';
       renderBookmarksView();
     } catch (err) {
-      setStatus(err.message, '', 'error');
+      if (seq === state.bmReqSeq) setStatus(err.message, '', 'error');
     }
   }
 
   async function loadSessionDetail(id) {
+    const seq = ++state.detailReqSeq;
     state.loadingDetail = true;
     renderSessionDetail();
     try {
       const detail = await callServerTool('app_get_session_detail', { sessionId: id });
-      if (state.selectedId === id) {
+      if (seq === state.detailReqSeq && state.selectedId === id) {
         state.detail = detail;
         state.loadingDetail = false;
         renderSessionDetail();
       }
     } catch (err) {
-      state.loadingDetail = false;
-      setStatus(err.message, '', 'error');
+      if (seq === state.detailReqSeq && state.selectedId === id) {
+        if (state.detail?.id !== id) state.detail = null;
+        state.loadingDetail = false;
+        renderSessionDetail();
+        setStatus(err.message, '', 'error');
+      }
     }
   }
 
@@ -4409,15 +4420,18 @@
   }
 
   async function loadUsage(forceRefresh = false) {
+    const seq = ++state.usageReqSeq;
     el('btnRefreshTop').classList.add('is-spinning');
     setStatus(tr('loading'), '');
     try {
-      state.usage = await callServerTool('app_get_usage_dashboard', { range: state.range, forceRefresh });
+      const usage = await callServerTool('app_get_usage_dashboard', { range: state.range, forceRefresh });
+      if (seq !== state.usageReqSeq) return;
+      state.usage = usage;
       renderUsageAll();
     } catch (err) {
-      setStatus(err.message, '', 'error');
+      if (seq === state.usageReqSeq) setStatus(err.message, '', 'error');
     } finally {
-      el('btnRefreshTop').classList.remove('is-spinning');
+      if (seq === state.usageReqSeq) el('btnRefreshTop').classList.remove('is-spinning');
     }
   }
 
