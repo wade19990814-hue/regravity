@@ -122,6 +122,14 @@ func saveGoogleQuotaCacheLocked() {
 
 func mergeGoogleQuotaResult(prev GoogleAccountQuota, hasPrev bool, fetched GoogleAccountQuota) GoogleAccountQuota {
 	if fetched.Error != "" && len(fetched.Windows) == 0 && hasPrev && len(prev.Windows) > 0 {
+		// If the live tier changed (e.g. ULTRA 5X downgraded to FREE),
+		// do not keep misleading quota rings from the previous subscription tier.
+		if fetched.Tier != "" && prev.Tier != "" && fetched.Tier != prev.Tier {
+			return fetched
+		}
+		if fetched.Tier != "" {
+			prev.Tier = fetched.Tier
+		}
 		prev.Stale = true
 		prev.Error = fetched.Error
 		prev.NeedsLogin = fetched.NeedsLogin
@@ -351,6 +359,9 @@ func fetchSingleGoogleQuota(ctx context.Context, client *http.Client, appDir str
 		}
 	}
 	if err != nil {
+		if q.Tier != "" {
+			base.Tier = q.Tier
+		}
 		if statusCode == http.StatusUnauthorized {
 			base.NeedsLogin = true
 			base.Error = "token_expired"
@@ -602,12 +613,13 @@ func queryCloudCodeQuotaAt(ctx context.Context, client *http.Client, dailyBase, 
 	if meta.isGcpTos && meta.projectID != "" && prodBase != "" {
 		summaryBase = prodBase
 	}
+	tier := normalizeSubscriptionTier(meta.tier)
 	windows, status, errCode, err := fetchCloudCodeQuotaSummary(ctx, client, summaryBase, accessToken, meta.projectID)
 	if err != nil {
-		return GoogleAccountQuota{}, status, errCode, err
+		return GoogleAccountQuota{Tier: tier}, status, errCode, err
 	}
 	return GoogleAccountQuota{
-		Tier:    normalizeSubscriptionTier(meta.tier),
+		Tier:    tier,
 		Windows: windows,
 	}, http.StatusOK, "", nil
 }
@@ -675,6 +687,9 @@ func classifyCloudCodeError(statusCode int, body []byte) string {
 	}
 	if hasValidationURL || strings.Contains(combined, "verify your account") || strings.Contains(combined, "validation_required") {
 		return "verification_required"
+	}
+	if strings.Contains(combined, "valid license") {
+		return "no_license"
 	}
 	return "forbidden"
 }

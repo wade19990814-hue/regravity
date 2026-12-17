@@ -2608,10 +2608,17 @@ dialog.model-settings { width: min(720px, 94vw); }
 }
 
 .google-quota-note {
-  padding: 10px 14px;
+  padding: 8px 14px 10px;
   background: none;
   font-size: var(--fs-sm);
   color: var(--secondary);
+}
+.google-card-quotas.is-stale {
+  opacity: 0.55;
+}
+.google-card-quotas + .google-quota-note {
+  padding-top: 6px;
+  border-top: 1px solid var(--line-subtle);
 }
 .google-quota-note.is-warn {
   color: var(--warn);

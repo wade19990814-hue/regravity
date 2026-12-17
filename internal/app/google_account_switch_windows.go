@@ -389,6 +389,12 @@ func (p googleAccountSwitch) capture(ctx context.Context) (string, googleSavedAc
 	for attempt := 0; ; attempt++ {
 		token, err := state.token(email)
 		if err != nil {
+			if attempt == 0 {
+				if latest, ok := p.waitForGoogleWriteback(ctx, state); ok {
+					state = latest
+					continue
+				}
+			}
 			return "", googleSavedAccount{}, err
 		}
 		if !p.hasVerifiedAuthorization(email, state) {

@@ -231,3 +231,26 @@ func TestMergeGoogleQuotaResultPreservesForbidden(t *testing.T) {
 		t.Fatalf("expected stale fallback to retain windows and copy Forbidden, got %+v", merged)
 	}
 }
+
+func TestMergeGoogleQuotaResultDropsStaleOnTierDowngrade(t *testing.T) {
+	prev := GoogleAccountQuota{
+		AccountID: "acct-2",
+		Tier:      "ULTRA 5X",
+		Windows:   []GoogleQuotaWindow{{ID: "gemini:5h", Percentage: 76}},
+		UpdatedAt: 1000,
+	}
+	fetched := GoogleAccountQuota{
+		AccountID: "acct-2",
+		Tier:      "FREE",
+		Forbidden: true,
+		Error:     "no_license",
+		UpdatedAt: 2000,
+	}
+	merged := mergeGoogleQuotaResult(prev, true, fetched)
+	if merged.Tier != "FREE" || merged.Stale || !merged.Forbidden || merged.Error != "no_license" || len(merged.Windows) != 0 {
+		t.Fatalf("expected tier downgrade to replace stale paid windows with FREE/no_license, got %+v", merged)
+	}
+	if got := classifyCloudCodeError(http.StatusForbidden, []byte(`{"error":{"code":403,"message":"You do not have a valid license of this product."}}`)); got != "no_license" {
+		t.Fatalf("expected no_license classification, got %q", got)
+	}
+}

@@ -316,23 +316,31 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
           buildQuotaColumn('Carbon', [['carbon:weekly', false]], byId),
         ].filter(Boolean);
         if (cols.length) {
-          const panel = element('div', 'google-card-quotas' + (cols.length === 1 ? ' is-single' : ''));
+          const panelCls = 'google-card-quotas'
+            + (cols.length === 1 ? ' is-single' : '')
+            + (quota?.stale || quota?.needsLogin || quota?.forbidden ? ' is-stale' : '');
+          const panel = element('div', panelCls);
           panel.append(...cols);
           row.append(panel);
         }
       } else if (loading) {
         row.append(element('div', 'google-quota-note', label('正在查询额度…', 'Loading quota…')));
-      } else if (quota?.needsLogin) {
-        row.append(element('div', 'google-quota-note is-warn', label('登录已过期，请重新登录此账号后保存。', 'Sign-in expired. Re-sign in and save this account.')));
-      } else if (quota?.forbidden) {
-        const forbiddenMsg = quota.error === 'tos_violation'
-          ? label('该账号因服务条款限制已被停用。', 'This account is restricted due to Terms of Service.')
-          : quota.error === 'verification_required'
-            ? label('该账号需要先完成 Google 账号验证。', 'This account requires Google verification.')
-            : label('该账号暂无 Antigravity 访问权限。', 'This account has no Antigravity access.');
-        row.append(element('div', 'google-quota-note is-warn', forbiddenMsg));
-      } else if (quota?.error) {
-        row.append(element('div', 'google-quota-note is-warn', label('暂时无法获取额度，请点击刷新重试。', 'Could not fetch quota. Click refresh to retry.')));
+      }
+      if (!loading) {
+        if (quota?.needsLogin) {
+          row.append(element('div', 'google-quota-note is-warn', label('登录已过期，请重新登录此账号后保存。', 'Sign-in expired. Re-sign in and save this account.')));
+        } else if (quota?.forbidden) {
+          const forbiddenMsg = quota.error === 'tos_violation'
+            ? label('该账号因服务条款限制已被停用。', 'This account is restricted due to Terms of Service.')
+            : quota.error === 'verification_required'
+              ? label('该账号需要先完成 Google 账号验证。', 'This account requires Google verification.')
+              : quota.error === 'no_license'
+                ? label('该账号当前无有效 Antigravity 订阅许可（订阅可能已过期）。', 'No active Antigravity license on this account (subscription may have expired).')
+                : label('该账号暂无 Antigravity 访问权限。', 'This account has no Antigravity access.');
+          row.append(element('div', 'google-quota-note is-warn', forbiddenMsg));
+        } else if (quota?.error) {
+          row.append(element('div', 'google-quota-note is-warn', label('暂时无法获取额度，请点击刷新重试。', 'Could not fetch quota. Click refresh to retry.')));
+        }
       }
     }
     return row;
