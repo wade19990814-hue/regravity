@@ -58,14 +58,13 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 
 Az első négy funkció együtt lép életbe a **Módosítások alkalmazása** gombra kattintva. A **Tömörítés utáni memóriasegéd** és a **Biztonsági korlátok** újraindítás nélkül azonnal működnek, és automatikusan elkerülik a dupla futtatást, ha az Antigravity bővítmény is engedélyezve van.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Modellválasztó magasra állított gondolkodási szinttel"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Modellválasztó maximálisra állított gondolkodási szinttel"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Üzenet-kitűzők panel Mindig/Következő 1x injektálással, egyéni kitűzővel és Új chat kitűzőkkel"></a>
 </p>
 
-<p align="center"><sub>A magas és a maximális gondolkodási szint összehasonlítása</sub></p>
+<p align="center"><sub>Üzenet-kitűzők: bekezdésugrás, 3 állapotú injektálás és Új chat kitűzőkkel</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal"></a>
 
 ## Fiókok és modellek
 
@@ -81,6 +80,12 @@ Az első négy funkció együtt lép életbe a **Módosítások alkalmazása** g
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Mentett Google-fiókok ULTRA, PRO és FREE jelvényekkel, valamint modellcsoportonkénti kvótagyűrűkkel"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Szolgáltatókapcsolók és beágyazott modellválasztás elrejtett fiókadatokkal"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Modell-útválasztás panel automatikus tartaléklánccal, részfeladat-irányítással és élő naplóval"></a>
+</p>
+
+<p align="center"><sub>Modell-útválasztás: automatikus tartalék és részfeladat-megtakarítás (újraindítás nélkül)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Ezek az eszközök csak olvasási módban, az Antigravity módosítása nélkül
 - **Hálózat teszt**: Ellenőrizheti a proxy/TUN útválasztást és az IPv4/IPv6 kilépési régiókat, az AI-szolgáltatások elérhetőségét, futtathat igény szerinti sebességtesztet, és másolhat anonimizált diagnosztikai jelentést.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Munkamenet-használati áttekintés tokenösszesítéssel, aktivitási hőtérképpel és napi trenddel"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Helyi munkamenet-archívum sötét módban könyvjelzőkkel, gondolkodási blokkal és eszközhívás-kapcsolóval"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Helyi Jegyzetek oldal sötét módban kereséssel, projekt/munkamenet címkékkel, Markdown tartalommal és másolással"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Helyi Jegyzetek oldal sötét módban kereséssel, projekt/munkamenet címkékkel, Markdown tartalommal és másolással"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Munkamenet-használati áttekintés tokenösszesítéssel, aktivitási hőtérképpel és napi trenddel"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Hálózat-ellenőrzés maszkolt proxyval és IPv4/IPv6 kilépési régiókkal, sebességteszttel és AI-szolgáltatások állapotával"></a>
 </p>
 

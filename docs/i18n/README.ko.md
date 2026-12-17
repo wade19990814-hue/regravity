@@ -58,14 +58,13 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 
 처음 4개 기능은 **변경사항 적용**을 클릭할 때 함께 적용됩니다. **압축 후 기억 보조**와 **안전 가드레일**은 재시작 없이 즉시 적용되며, Antigravity 플러그인을 함께 사용해도 중복 실행되지 않습니다.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="라이트 모드의 플로팅 상태 표시줄과 접힌 미니 필, 그리고 인라인 설정 서랍이 열린 다크 모드"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="추론 강도가 높음으로 설정된 모델 선택 메뉴"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="추론 강도가 최고로 설정된 모델 선택 메뉴"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="대화 내 메시지 핀 팝오버: 점프 레일, 항상/다음 1회 주입 필, 사용자 지정 핀, 핀으로 새 대화"></a>
 </p>
 
-<p align="center"><sub>추론 강도 높음과 최고 비교 보기</sub></p>
+<p align="center"><sub>대화 내 메시지 핀: 문단 점프, 3상태 주입 필, 핀으로 새 대화</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="라이트 모드의 플로팅 상태 표시줄과 접힌 미니 필, 그리고 인라인 설정 서랍이 열린 다크 모드"></a>
 
 ## 계정 및 모델
 
@@ -81,6 +80,12 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO, FREE 배지와 모델 그룹별 원형 한도 표시가 있는 저장된 Google 계정 목록"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="계정 정보를 가린 공급자 스위치 및 인라인 모델 선택"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="모델 라우팅 화면: 메인 채팅 자동 폴백 체인, 서브태스크 절약 라우팅, 실시간 활동"></a>
+</p>
+
+<p align="center"><sub>모델 라우팅: 자동 폴백 및 서브태스크 비용 절감 라우팅(재시작 불필요)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 - **네트워크 진단**: 프록시·TUN 경로와 IPv4/IPv6 출구 지역을 확인하고 AI 서비스 연결 상태를 점검하며, 필요할 때 속도 테스트를 실행하고 민감 정보가 가려진 진단 보고서를 복사할 수 있습니다.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="토큰 요약, 활동 히트맵, 일별 추이가 표시된 세션 사용량 대시보드"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="북마크, 사고 블록, 도구 호출 토글이 있는 다크 모드의 로컬 세션 관리"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="다크 모드 로컬 노트 페이지: 검색, 프로젝트/세션 태그, Markdown 본문, 복사 및 이동 동작"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="다크 모드 로컬 노트 페이지: 검색, 프로젝트/세션 태그, Markdown 본문, 복사 및 이동 동작"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="토큰 요약, 활동 히트맵, 일별 추이가 표시된 세션 사용량 대시보드"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="마스킹된 프록시·IPv4/IPv6 출구 지역, 속도 측정, AI 서비스 연결 상태를 보여 주는 네트워크 진단"></a>
 </p>
 

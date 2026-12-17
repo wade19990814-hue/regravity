@@ -58,14 +58,13 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 
 Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. **Apoyo de memoria poscompactación** y **Barreras de seguridad** entran en vigor al instante sin reiniciar y evitan ejecuciones duplicadas automáticamente si también activas el plugin de Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de estado flotante en modo claro con minicápsula contraída y en modo oscuro con panel de ajustes integrado"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Selector de modelos con el nivel de razonamiento en Alto"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Selector de modelos con el nivel de razonamiento en Máximo"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Panel de pines de mensajes en chat con inyección Siempre/Siguiente 1x, pin personalizado y Nuevo chat con pines"></a>
 </p>
 
-<p align="center"><sub>Comparar nivel de razonamiento Alto y Máximo</sub></p>
+<p align="center"><sub>Pines de mensajes: salto exacto, inyección en 3 estados y Nuevo chat con pines</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de estado flotante en modo claro con minicápsula contraída y en modo oscuro con panel de ajustes integrado"></a>
 
 ## Cuentas y modelos
 
@@ -81,6 +80,12 @@ Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. *
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Cuentas de Google guardadas con insignias ULTRA, PRO y FREE y anillos de cuota por grupo de modelos"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interruptores de proveedores y selección de modelos integrada con datos de cuenta ocultos"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Panel de enrutamiento de modelos con respaldo automático, subtareas y actividad en vivo"></a>
+</p>
+
+<p align="center"><sub>Enrutamiento de modelos: respaldo automático y subtareas (sin reiniciar)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Estas herramientas son de solo lectura y funcionan dentro de `regravity.exe` sin
 - **Prueba de red**: Revisa el enrutamiento proxy/TUN y las regiones de salida IPv4/IPv6, comprueba la disponibilidad de servicios de IA, ejecuta una prueba de velocidad bajo demanda y copia un informe de diagnóstico censurado.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel de uso de sesiones con resumen de tokens, mapa de calor de actividad y tendencia diaria"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivo de sesiones locales en modo oscuro con marcadores, bloque de razonamiento e interruptor de llamadas a herramientas"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Página local de Notas en modo oscuro con búsqueda, etiquetas de proyecto/sesión, Markdown y acciones de copia/salto"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Página local de Notas en modo oscuro con búsqueda, etiquetas de proyecto/sesión, Markdown y acciones de copia/salto"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel de uso de sesiones con resumen de tokens, mapa de calor de actividad y tendencia diaria"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Comprobación de red con proxy y regiones de salida IPv4/IPv6 enmascaradas, prueba de velocidad y estado de servicios de IA"></a>
 </p>
 

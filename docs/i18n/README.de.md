@@ -58,14 +58,13 @@ Regravity gibt es in zwei Formen, die einzeln oder zusammen funktionieren:
 
 Die ersten vier Funktionen werden gemeinsam über **Änderungen übernehmen** aktiviert. **Komprimierungs-Gedächtnisstütze** und **Sicherheitsleitplanken** wirken sofort ohne Neustart und verhindern doppelte Ausführungen automatisch, wenn zusätzlich das Antigravity-Plugin aktiv ist.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Schwebende Statusleiste im hellen Modus mit eingeklappter Mini-Pille und im dunklen Modus mit geöffneter Einstellungsleiste"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Modellauswahl mit Denkaufwand auf Stufe Hoch"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Modellauswahl mit Denkaufwand auf Maximalstufe"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Chat-Nachrichten-Pins-Popover mit Immer/Nächste 1x-Injektion, eigenem Pin und Neuem Chat mit Pins"></a>
 </p>
 
-<p align="center"><sub>Denkaufwand Hoch und Maximal im Vergleich</sub></p>
+<p align="center"><sub>Chat-Nachrichten-Pins: Absatzsprung, 3-Stufen-Injektion und Neuer Chat mit Pins</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Schwebende Statusleiste im hellen Modus mit eingeklappter Mini-Pille und im dunklen Modus mit geöffneter Einstellungsleiste"></a>
 
 ## Konten und Modelle
 
@@ -81,6 +80,12 @@ Die ersten vier Funktionen werden gemeinsam über **Änderungen übernehmen** ak
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Gespeicherte Google-Konten mit ULTRA-, PRO- und FREE-Abzeichen sowie gruppierten Kontingentringen"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Anbieterschalter und direkte Modellauswahl mit ausgeblendeten Kontodaten"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Modell-Routing mit Auto-Fallback-Kette, Subtask-Routing und Live-Aktivität"></a>
+</p>
+
+<p align="center"><sub>Modell-Routing: Auto-Fallback & Subtask-Routing (sofort aktiv, ohne Neustart)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Diese Werkzeuge arbeiten schreibgeschützt direkt in `regravity.exe`, ohne Antig
 - **Netzwerkprüfung**: Prüft Proxy-/TUN-Routing und IPv4/IPv6-Ausgangsregionen, testet die Erreichbarkeit von KI-Diensten, führt bei Bedarf einen Geschwindigkeitstest aus und kopiert einen geschwärzten Diagnosebericht.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Sitzungsverbrauchs-Dashboard mit Token-Übersicht, Aktivitäts-Heatmap und Tagestrend"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokales Sitzungsarchiv im dunklen Modus mit Lesezeichen, Denkblock und Schalter für Werkzeugaufrufe"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Lokale Notizen-Seite im Dunkelmodus mit Suche, Projekt-/Sitzungs-Tags, Markdown-Inhalt und Kopier-/Sprungaktionen"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Lokale Notizen-Seite im Dunkelmodus mit Suche, Projekt-/Sitzungs-Tags, Markdown-Inhalt und Kopier-/Sprungaktionen"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Sitzungsverbrauchs-Dashboard mit Token-Übersicht, Aktivitäts-Heatmap und Tagestrend"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Netzwerkprüfung mit maskiertem Proxy und IPv4/IPv6-Ausgangsregionen, Geschwindigkeitstest und KI-Dienststatus"></a>
 </p>
 

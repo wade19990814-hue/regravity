@@ -58,14 +58,13 @@ Regravity è disponibile in due forme che funzionano da sole o affiancate:
 
 Le prime quattro funzioni vengono applicate insieme quando fai clic su **Applica modifiche**. **Supporto memoria post-compattazione** e **Barriere di sicurezza** hanno effetto immediato senza riavvio ed evitano automaticamente esecuzioni doppie se attivi anche il plugin per Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra di stato mobile in modalità chiara con mini-capsula compressa e in modalità scura con il pannello delle impostazioni integrato"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Selettore del modello con livello di ragionamento impostato su Alto"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Selettore del modello con livello di ragionamento impostato su Massimo"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Pannello pin dei messaggi con iniezione Sempre/Prossimo 1x, pin personalizzato e Nuova chat con pin"></a>
 </p>
 
-<p align="center"><sub>Confronta il livello di ragionamento Alto e Massimo</sub></p>
+<p align="center"><sub>Pin dei messaggi: salto al paragrafo, iniezione a 3 stati e Nuova chat con pin</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra di stato mobile in modalità chiara con mini-capsula compressa e in modalità scura con il pannello delle impostazioni integrato"></a>
 
 ## Account e modelli
 
@@ -81,6 +80,12 @@ Le prime quattro funzioni vengono applicate insieme quando fai clic su **Applica
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Account Google salvati con badge ULTRA, PRO e FREE e anelli di quota per gruppo di modelli"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interruttori dei provider e selezione modelli integrata con dettagli account nascosti"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Pannello routing modelli con fallback automatico, sottotask e attività live"></a>
+</p>
+
+<p align="center"><sub>Routing modelli: fallback automatico e sottotask (attivo senza riavvio)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Questi strumenti sono in sola lettura e funzionano dentro `regravity.exe` senza 
 - **Verifica rete**: Controlla l’instradamento proxy/TUN e le regioni di uscita IPv4/IPv6, verifica la raggiungibilità dei servizi IA, avvia uno speed test su richiesta e copia un report diagnostico oscurato.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dashboard Uso sessioni con riepilogo dei token, mappa termica di attività e andamento giornaliero"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivio sessioni locali in modalità scura con segnalibri, blocco di ragionamento e interruttore per le chiamate agli strumenti"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Pagina Note locali in modalità scura con ricerca, tag progetto/sessione, Markdown e azioni di copia/apertura"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Pagina Note locali in modalità scura con ricerca, tag progetto/sessione, Markdown e azioni di copia/apertura"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dashboard Uso sessioni con riepilogo dei token, mappa termica di attività e andamento giornaliero"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Controllo rete con proxy e regioni di uscita IPv4/IPv6 mascherate, speed test e stato dei servizi IA"></a>
 </p>
 

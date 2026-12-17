@@ -58,14 +58,13 @@
 
 تُطبَّق الميزات الأربع الأولى معًا عند النقر على **تطبيق التغييرات**. أما **تذكير بعد ضغط السياق** و**حواجز الأمان** فتسري فورًا دون إعادة تشغيل، وتتجنّب التكرار تلقائيًا إذا فعّلت إضافة Antigravity أيضًا.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="شريط الحالة العائم في الوضع الفاتح مع الكبسولة المصغّرة وفي الوضع الداكن مع درج الإعدادات المباشر"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="قائمة اختيار النموذج مع ضبط مستوى الاستدلال على High"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="قائمة اختيار النموذج مع ضبط مستوى الاستدلال على Max"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="نافذة دبابيس الرسائل مع الحقن الدائم أو للدور التالي ودبوس مخصص ومحادثة جديدة بالدبابيس"></a>
 </p>
 
-<p align="center"><sub>مقارنة بين مستويي الاستدلال المرتفع والأقصى</sub></p>
+<p align="center"><sub>دبابيس الرسائل: قفز دقيق للفقرة، حقن بثلاث حالات، ومحادثة جديدة بالدبابيس</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="شريط الحالة العائم في الوضع الفاتح مع الكبسولة المصغّرة وفي الوضع الداكن مع درج الإعدادات المباشر"></a>
 
 ## الحسابات والنماذج
 
@@ -81,6 +80,12 @@
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="حسابات Google المحفوظة مع شارات ULTRA وPRO وFREE وحلقات الحصص حسب مجموعة النماذج"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="مفاتيح المزوّدين واختيار النماذج المدمج مع إخفاء بيانات الحسابات"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="لوحة توجيه النماذج مع التبديل التلقائي وتوجيه المهام الفرعية والنشاط المباشر"></a>
+</p>
+
+<p align="center"><sub>توجيه النماذج: تبديل تلقائي وتوفير للمهام الفرعية (فوري دون إعادة تشغيل)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@
 - **فحص الشبكة**: تحقّق من توجيه الوكيل/TUN ومناطق خروج IPv4/IPv6، وافحص قابلية الوصول إلى خدمات الذكاء الاصطناعي، وشغّل اختبار سرعة عند الطلب، وانسخ تقرير تشخيص مخفي البيانات الحساسة.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="لوحة استخدام الجلسات مع ملخص الرموز وخريطة النشاط الحرارية والاتجاه اليومي"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="أرشيف الجلسات المحلية في الوضع الداكن مع الإشارات المرجعية وكتلة التفكير ومفتاح الأدوات"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="صفحة الملاحظات المحلية بالوضع الداكن مع البحث ووسوم المشروع/الجلسة ومحتوى Markdown ونسخ وفتح الجلسة"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="صفحة الملاحظات المحلية بالوضع الداكن مع البحث ووسوم المشروع/الجلسة ومحتوى Markdown ونسخ وفتح الجلسة"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="لوحة استخدام الجلسات مع ملخص الرموز وخريطة النشاط الحرارية والاتجاه اليومي"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="فحص الشبكة يعرض الوكيل ومناطق خروج IPv4/IPv6 المخفية واختبار السرعة وتوفر خدمات الذكاء الاصطناعي"></a>
 </p>
 

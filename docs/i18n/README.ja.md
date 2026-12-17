@@ -58,14 +58,13 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
 
 上の 4 項目は **変更を適用する** をクリックするとまとめて適用されます。**圧縮後の記憶補助**と**安全ガードレール** は再起動不要で即座に有効になり、Antigravity プラグインを併用している場合も自動で重複実行を避けます。
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="ライトモードのフローティングステータスバーと折りたたみミニピル、および内蔵設定ドロワーを開いたダークモード表示"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="推論レベルが「高」に設定されたモデル選択メニュー"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="推論レベルが「最大」に設定されたモデル選択メニュー"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="チャット内メッセージピン：ジャンプバー入口、毎ターン／次のみ注入ピル、カスタムピン、ピン付き新規チャット"></a>
 </p>
 
-<p align="center"><sub>推論レベル「高」と「最大」の比較を見る</sub></p>
+<p align="center"><sub>チャット内メッセージピン：段落ジャンプ、3状態注入ピル、ピン付き新規チャット</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="ライトモードのフローティングステータスバーと折りたたみミニピル、および内蔵設定ドロワーを開いたダークモード表示"></a>
 
 ## アカウントとモデル
 
@@ -81,6 +80,12 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA・PRO・FREE バッジとグループ別リング表示を備えた保存済み Google アカウント一覧"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="アカウント情報を隠したプロバイダー設定とインラインのモデル選択"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="モデルルーティング画面：メインチャット自動フォールバック、サブタスク節約ルーティング、稼働ログ"></a>
+</p>
+
+<p align="center"><sub>モデルルーティング：自動フォールバックとサブタスク省コスト分流（再起動不要）</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
 - **ネットワーク診断**：プロキシ／TUN の経路と IPv4/IPv6 出口地域、AI サービスの到達性を確認し、オンデマンドで速度テストを実行してマスク済みの診断レポートをコピーできます。
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="トークン集計、アクティビティヒートマップ、日別推移を表示するセッション使用量ダッシュボード"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="ブックマーク、思考ブロック、ツール呼び出し切り替えを備えたダークモードのローカルセッション管理"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="ダークモードのローカルノート画面：検索、プロジェクト・セッションタグ、Markdown 本文、コピー・ジャンプ操作"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="ダークモードのローカルノート画面：検索、プロジェクト・セッションタグ、Markdown 本文、コピー・ジャンプ操作"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="トークン集計、アクティビティヒートマップ、日別推移を表示するセッション使用量ダッシュボード"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="マスク済みのプロキシ・IPv4/IPv6 出口地域、速度テスト、AI サービス接続状況を示すネットワーク診断"></a>
 </p>
 

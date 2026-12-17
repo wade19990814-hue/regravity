@@ -58,14 +58,13 @@ Regravity доступен в двух форматах, которые рабо
 
 Первые четыре функции применяются вместе по нажатию **Применить изменения**. **Памятка после сжатия** и **Защитные барьеры** начинают работать сразу без перезапуска и автоматически не дублируются, если у вас также включён плагин для Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Плавающая строка состояния в светлой теме со свёрнутой мини-капсулой и в тёмной теме со встроенной панелью настроек"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Меню выбора модели с высоким уровнем рассуждений"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Меню выбора модели с максимальным уровнем рассуждений"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Панель закреплений сообщений с режимами Всегда/Следующий 1x, своим пином и Новым чатом с пинами"></a>
 </p>
 
-<p align="center"><sub>Сравнить высокий и максимальный уровни рассуждений</sub></p>
+<p align="center"><sub>Закрепления сообщений: переход к абзацу, 3 режима инъекции и Новый чат с пинами</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Плавающая строка состояния в светлой теме со свёрнутой мини-капсулой и в тёмной теме со встроенной панелью настроек"></a>
 
 ## Аккаунты и модели
 
@@ -81,6 +80,12 @@ Regravity доступен в двух форматах, которые рабо
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Сохранённые аккаунты Google со значками ULTRA, PRO и FREE и кольцевыми индикаторами квот по группам моделей"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Переключатели провайдеров и встроенный выбор моделей со скрытыми данными аккаунтов"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Маршрутизация моделей: авто-фоллбэк, экономия на подзадачах и живая активность"></a>
+</p>
+
+<p align="center"><sub>Маршрутизация моделей: авто-фоллбэк и распределение подзадач (без перезапуска)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Regravity доступен в двух форматах, которые рабо
 - **Проверка сети**: Проверяйте маршрутизацию через прокси/TUN и регионы выхода IPv4/IPv6, доступность ИИ-сервисов, запускайте тест скорости по запросу и копируйте обезличенный диагностический отчёт.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Панель расхода сессий со сводкой по токенам, тепловой картой активности и дневной динамикой"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Локальный архив сессий в тёмной теме с закладками, блоком рассуждений и переключателем вызовов инструментов"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Страница локальных заметок в тёмной теме с поиском, тегами проекта/сессии, Markdown и действиями копирования/перехода"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Страница локальных заметок в тёмной теме с поиском, тегами проекта/сессии, Markdown и действиями копирования/перехода"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Панель расхода сессий со сводкой по токенам, тепловой картой активности и дневной динамикой"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Проверка сети со скрытым прокси и регионами выхода IPv4/IPv6, тестом скорости и доступностью ИИ-сервисов"></a>
 </p>
 

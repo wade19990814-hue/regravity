@@ -58,14 +58,13 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 
 Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụng thay đổi**. **Hỗ trợ ghi nhớ sau nén** và **Rào chắn an toàn** có hiệu lực ngay không cần khởi động lại, và tự động tránh chạy trùng nếu bạn cũng bật plugin Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Bộ chọn mô hình với mức suy luận đặt ở mức cao"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Bộ chọn mô hình với mức suy luận đặt ở mức cao nhất"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Bảng ghim tin nhắn trong chat với chế độ Luôn chèn/Lượt tới 1x, ghim tùy chỉnh và Chat mới kèm ghim"></a>
 </p>
 
-<p align="center"><sub>So sánh mức suy luận cao và cao nhất</sub></p>
+<p align="center"><sub>Ghim tin nhắn: nhảy đúng đoạn, chèn 3 trạng thái và Chat mới kèm ghim</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp"></a>
 
 ## Tài khoản và mô hình
 
@@ -81,6 +80,12 @@ Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụ
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Danh sách tài khoản Google đã lưu với huy hiệu ULTRA, PRO, FREE và vòng hạn mức theo nhóm mô hình"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Công tắc nhà cung cấp và chọn mô hình trực tiếp khi đã ẩn thông tin tài khoản"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Bảng điều phối mô hình với chuỗi dự phòng tự động, phân luồng tác vụ phụ và hoạt động trực tiếp"></a>
+</p>
+
+<p align="center"><sub>Điều phối mô hình: dự phòng tự động & tiết kiệm cho tác vụ phụ (không cần khởi động lại)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Các công cụ này hoàn toàn chỉ đọc và hoạt động ngay trong `reg
 - **Kiểm tra mạng**: Kiểm tra định tuyến proxy/TUN và khu vực đầu ra IPv4/IPv6, kiểm tra khả năng truy cập các dịch vụ AI, đo tốc độ theo nhu cầu và sao chép báo cáo chẩn đoán đã ẩn thông tin nhạy cảm.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Bảng tổng quan mức dùng phiên với thống kê token, biểu đồ nhiệt hoạt động và xu hướng hằng ngày"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Kho lưu trữ phiên cục bộ ở chế độ tối với dấu trang, khối suy nghĩ và công tắc lệnh gọi công cụ"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Trang Ghi chú cục bộ ở chế độ tối với tìm kiếm, thẻ dự án/phiên, Markdown và thao tác sao chép/mở phiên"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Trang Ghi chú cục bộ ở chế độ tối với tìm kiếm, thẻ dự án/phiên, Markdown và thao tác sao chép/mở phiên"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Bảng tổng quan mức dùng phiên với thống kê token, biểu đồ nhiệt hoạt động và xu hướng hằng ngày"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Kiểm tra mạng hiển thị proxy và vùng IPv4/IPv6 đã che, đo tốc độ và trạng thái kết nối dịch vụ AI"></a>
 </p>
 

@@ -58,14 +58,13 @@ O Regravity está disponível em dois formatos que funcionam de forma independen
 
 Os quatro primeiros recursos entram em vigor juntos ao clicar em **Aplicar alterações**. **Auxílio de memória pós-compactação** e **Travas de segurança** valem imediatamente sem reiniciar e evitam execuções duplicadas automaticamente se você também usar o plugin do Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de status flutuante no modo claro com minipílula recolhida e no modo escuro com o painel de configurações integrado"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Seletor de modelos com esforço de raciocínio definido como Alto"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Seletor de modelos com esforço de raciocínio definido como Máximo"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Painel de pins de mensagens no chat com injeção Sempre/Próximo 1x, pin personalizado e Novo chat com pins"></a>
 </p>
 
-<p align="center"><sub>Comparar esforço de raciocínio Alto e Máximo</sub></p>
+<p align="center"><sub>Pins de mensagens: salto exato, injeção em 3 estados e Novo chat com pins</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de status flutuante no modo claro com minipílula recolhida e no modo escuro com o painel de configurações integrado"></a>
 
 ## Contas e modelos
 
@@ -81,6 +80,12 @@ Os quatro primeiros recursos entram em vigor juntos ao clicar em **Aplicar alter
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Contas do Google salvas com selos ULTRA, PRO e FREE e anéis de cota por grupo de modelos"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Controles de provedores e seleção de modelos integrada com dados da conta ocultos"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Painel de roteamento de modelos com fallback automático, subtarefas e atividade ao vivo"></a>
+</p>
+
+<p align="center"><sub>Roteamento de modelos: fallback automático e subtarefas (sem reiniciar)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Essas ferramentas são somente leitura e funcionam dentro do `regravity.exe` sem
 - **Teste de rede**: Verifique o roteamento de proxy/TUN e regiões de saída IPv4/IPv6, teste a disponibilidade de serviços de IA, faça um teste de velocidade sob demanda e copie um relatório anonimizado.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Painel de uso de sessões com resumo de tokens, mapa de calor de atividade e tendência diária"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Arquivo de sessões locais no modo escuro com favoritos, bloco de raciocínio e botão de chamadas de ferramentas"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Página local de Notas em modo escuro com busca, tags de projeto/sessão, Markdown e ações de copiar/abrir"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Página local de Notas em modo escuro com busca, tags de projeto/sessão, Markdown e ações de copiar/abrir"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Painel de uso de sessões com resumo de tokens, mapa de calor de atividade e tendência diária"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Verificação de rede com proxy e regiões de saída IPv4/IPv6 mascarados, teste de velocidade e disponibilidade de serviços de IA"></a>
 </p>
 

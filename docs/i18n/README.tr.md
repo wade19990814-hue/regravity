@@ -58,14 +58,13 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 
 İlk dört özellik **Değişiklikleri uygula** tıklandığında birlikte uygulanır. **Sıkıştırma sonrası hafıza desteği** ve **Güvenlik korkulukları** yeniden başlatma olmadan anında devreye girer ve Antigravity eklentisini de etkinleştirdiyseniz çift çalışmayı otomatik olarak önler.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Düşünme düzeyi yüksek olarak ayarlanmış model seçici"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Düşünme düzeyi en yüksek olarak ayarlanmış model seçici"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Sohbet içi mesaj sabitleme paneli: Her Zaman/Sonraki 1x ekleme, özel pin ve Pinlerle yeni sohbet"></a>
 </p>
 
-<p align="center"><sub>Yüksek ve en yüksek düşünme düzeylerini karşılaştırın</sub></p>
+<p align="center"><sub>Mesaj sabitleme: paragraf atlama, 3 durumlu ekleme ve Pinlerle yeni sohbet</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
 
 ## Hesaplar ve modeller
 
@@ -81,6 +80,12 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO ve FREE rozetleri ile grup bazlı halka kota göstergeli kayıtlı Google hesapları"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Hesap bilgileri gizlenmiş sağlayıcı anahtarları ve satır içi model seçimi"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Model yönlendirme paneli: otomatik yedekleme zinciri, alt görev yönlendirme ve canlı etkinlik"></a>
+</p>
+
+<p align="center"><sub>Model yönlendirme: otomatik yedekleme ve alt görev tasarrufu (yeniden başlatmadan)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Bu araçlar salt okunurdur ve Antigravity'yi yamalamadan `regravity.exe` içinde
 - **Ağ testi**: Proxy/TUN yönlendirmesi ile IPv4/IPv6 çıkış bölgelerini inceleyin, yapay zekâ hizmetlerinin erişilebilirliğini kontrol edin, isteğe bağlı hız testi çalıştırın ve maskelenmiş bir tanılama raporu kopyalayın.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Token özeti, etkinlik ısı haritası ve günlük eğilim içeren oturum kullanımı panosu"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Koyu temada yer imleri, düşünme bloğu ve araç çağrısı anahtarıyla yerel oturum arşivi"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Koyu modda yerel Notlar sayfası: arama, proje/oturum etiketleri, Markdown içeriği ve kopyalama/gitme eylemleri"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Koyu modda yerel Notlar sayfası: arama, proje/oturum etiketleri, Markdown içeriği ve kopyalama/gitme eylemleri"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Token özeti, etkinlik ısı haritası ve günlük eğilim içeren oturum kullanımı panosu"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Gizlenmiş proxy ve IPv4/IPv6 çıkış bölgeleri, hız testi ve yapay zekâ servis erişilebilirliğini gösteren ağ kontrolü"></a>
 </p>
 

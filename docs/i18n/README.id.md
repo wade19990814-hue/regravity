@@ -58,14 +58,13 @@ Regravity tersedia dalam dua bentuk yang dapat digunakan secara terpisah maupun 
 
 Empat fitur pertama diterapkan bersamaan saat Anda mengklik **Terapkan perubahan**. **Pengingat pascapemadatan** dan **Pagar pengaman** langsung berlaku tanpa mulai ulang, serta otomatis mencegah eksekusi ganda jika Anda juga mengaktifkan plugin Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Bilah status mengambang dalam mode terang dengan pil mini ringkas dan mode gelap dengan laci pengaturan langsung"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Pemilih model dengan tingkat penalaran diatur ke tinggi"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Pemilih model dengan tingkat penalaran diatur ke maksimum"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Panel pin pesan di obrolan dengan sisipan Selalu/Berikutnya 1x, pin kustom, dan Obrolan baru dengan pin"></a>
 </p>
 
-<p align="center"><sub>Bandingkan tingkat penalaran tinggi dan maksimum</sub></p>
+<p align="center"><sub>Pin pesan: lompat paragraf, sisipan 3 status, dan Obrolan baru dengan pin</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Bilah status mengambang dalam mode terang dengan pil mini ringkas dan mode gelap dengan laci pengaturan langsung"></a>
 
 ## Akun dan model
 
@@ -81,6 +80,12 @@ Empat fitur pertama diterapkan bersamaan saat Anda mengklik **Terapkan perubahan
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Akun Google tersimpan dengan lencana ULTRA, PRO, dan FREE serta cincin kuota per grup model"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Sakelar penyedia dan pemilihan model sebaris dengan detail akun disembunyikan"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Panel perutean model dengan fallback otomatis, perutean subtugas, dan aktivitas langsung"></a>
+</p>
+
+<p align="center"><sub>Perutean model: fallback otomatis & penghematan subtugas (tanpa restart)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Alat baca-saja ini bekerja di dalam `regravity.exe` tanpa menambal Antigravity â
 - **Cek jaringan**: Periksa perutean proxy/TUN serta wilayah keluar IPv4/IPv6, uji jangkauan layanan AI, jalankan uji kecepatan sesuai permintaan, dan salin laporan diagnostik yang sudah disamarkan.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dasbor penggunaan sesi dengan ringkasan token, peta panas aktivitas, dan tren harian"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Arsip sesi lokal dalam mode gelap dengan markah, blok pemikiran, dan sakelar pemanggilan alat"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Halaman Catatan lokal dalam mode gelap dengan pencarian, tag proyek/sesi, Markdown, dan tombol salin/buka sesi"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Halaman Catatan lokal dalam mode gelap dengan pencarian, tag proyek/sesi, Markdown, dan tombol salin/buka sesi"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dasbor penggunaan sesi dengan ringkasan token, peta panas aktivitas, dan tren harian"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Cek jaringan menampilkan proxy dan wilayah keluar IPv4/IPv6 tersamarkan, uji kecepatan, serta ketersediaan layanan AI"></a>
 </p>
 

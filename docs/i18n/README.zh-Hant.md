@@ -58,14 +58,13 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 
 前 4 項在點選 **套用變更** 時一併生效；後 2 項開關即時生效、無需重啟，若同時啟用了獨立外掛會自動去重，不會重複觸發。
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="背景懸浮狀態列：淺色展開卡片與收合迷你膠囊，以及深色模式內建設定抽屜"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="模型選單中的思考強度滑塊，目前為高"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="模型選單中的思考強度滑塊，目前為極高"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="對話內訊息圖釘彈窗：左側跳轉欄入口、常駐與下輪 1x 注入膠囊、自訂圖釘與帶圖釘開新對話"></a>
 </p>
 
-<p align="center"><sub>對比高與極高兩個思考檔位</sub></p>
+<p align="center"><sub>對話訊息圖釘：精準定位、3 態注入膠囊與帶圖釘開新對話</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="背景懸浮狀態列：淺色展開卡片與收合迷你膠囊，以及深色模式內建設定抽屜"></a>
 
 ## 帳號與模型
 
@@ -81,6 +80,12 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="已儲存的 Google 帳號卡片，顯示 ULTRA、PRO 與 FREE 等級徽章及各模型群組環形剩餘額度"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="開啟隱私遮罩後的供應商開關與內嵌模型選取"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="模型調度頁面：主對話自動接力備選鏈、子任務省額分流與即時調度動態"></a>
+</p>
+
+<p align="center"><sub>模型調度：主對話自動接力與子任務省額分流（儲存即生效，無需重啟）</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 - **網路檢測**：檢視代理／TUN 與 IPv4/IPv6 出口地區、測試常用 AI 服務連通性、按需測速，並複製去識別化診斷報告。
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="對話用量儀表板：token 彙總、活躍熱力圖與每日趨勢"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="深色模式下的工作階段管理：書籤、思考區塊與工具呼叫開關"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="深色模式下的本地筆記頁面：搜尋、所屬專案與來源會話標籤、Markdown 內文及複製/跳轉操作"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="深色模式下的本地筆記頁面：搜尋、所屬專案與來源會話標籤、Markdown 內文及複製/跳轉操作"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="對話用量儀表板：token 彙總、活躍熱力圖與每日趨勢"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="網路檢測：遮罩後的代理與 IPv4/IPv6 出口地區、頻寬測速及 AI 服務連通性"></a>
 </p>
 

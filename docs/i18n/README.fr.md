@@ -58,14 +58,13 @@ Regravity existe sous deux formes qui fonctionnent séparément ou côte à côt
 
 Les quatre premières fonctions s’appliquent ensemble lorsque vous cliquez sur **Appliquer les modifications**. **Aide-mémoire après compactage** et **Garde-fous de sécurité** prennent effet immédiatement sans redémarrage et évitent automatiquement les doublons si le plugin Antigravity est également activé.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barre d’état flottante en mode clair avec mini-pilule réduite et en mode sombre avec tiroir de réglages intégré"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Sélecteur de modèle avec effort de raisonnement réglé sur Élevé"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Sélecteur de modèle avec effort de raisonnement réglé sur Maximal"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Fenêtre des épingles de messages avec injection Toujours/Suivant 1x, épingle personnalisée et Nouveau chat avec épingles"></a>
 </p>
 
-<p align="center"><sub>Comparer les niveaux de raisonnement Élevé et Maximal</sub></p>
+<p align="center"><sub>Épingles de messages : saut précis, injection à 3 états et Nouveau chat avec épingles</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barre d’état flottante en mode clair avec mini-pilule réduite et en mode sombre avec tiroir de réglages intégré"></a>
 
 ## Comptes et modèles
 
@@ -81,6 +80,12 @@ Les quatre premières fonctions s’appliquent ensemble lorsque vous cliquez sur
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Comptes Google enregistrés avec badges ULTRA, PRO et FREE et anneaux de quota par groupe de modèles"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Interrupteurs de fournisseurs et sélection de modèles intégrée avec détails de compte masqués"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Panneau de routage de modèles avec bascule automatique, sous-tâches et activité en direct"></a>
+</p>
+
+<p align="center"><sub>Routage de modèles : bascule automatique et sous-tâches (sans redémarrage)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Ces outils en lecture seule fonctionnent dans `regravity.exe` sans modifier Anti
 - **Diagnostic réseau** : Vérifiez le routage proxy/TUN et les régions de sortie IPv4/IPv6, contrôlez l’accessibilité des services IA, lancez un test de débit à la demande et copiez un rapport de diagnostic masqué.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tableau de bord d’utilisation des sessions avec résumé des jetons, carte thermique d’activité et tendance quotidienne"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archive locale des sessions en mode sombre avec favoris, bloc de réflexion et affichage des appels d’outils"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Page Notes locales en mode sombre avec recherche, étiquettes de projet/session, Markdown et actions copier/ouvrir"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Page Notes locales en mode sombre avec recherche, étiquettes de projet/session, Markdown et actions copier/ouvrir"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tableau de bord d’utilisation des sessions avec résumé des jetons, carte thermique d’activité et tendance quotidienne"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Diagnostic réseau affichant proxy et régions de sortie IPv4/IPv6 masqués, test de débit et disponibilité des services d’IA"></a>
 </p>
 

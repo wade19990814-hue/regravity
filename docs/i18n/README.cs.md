@@ -58,14 +58,13 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 
 První čtyři funkce se použijí společně po kliknutí na **Použít změny**. **Podpora paměti po zhuštění** a **Bezpečnostní pojistky** platí ihned bez restartu a automaticky zabraňují duplicitnímu spuštění, pokud zapnete i plugin pro Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Nabídka modelu s úrovní uvažování nastavenou na vysokou"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Nabídka modelu s úrovní uvažování nastavenou na maximální"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Panel připnutých zpráv s režimy Vždy/Příští 1x, vlastním pinem a Novým chatem s piny"></a>
 </p>
 
-<p align="center"><sub>Porovnání vysoké a maximální úrovně uvažování</sub></p>
+<p align="center"><sub>Připínání zpráv: skok na odstavec, 3 režimy vkládání a Nový chat s piny</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení"></a>
 
 ## Účty a modely
 
@@ -81,6 +80,12 @@ První čtyři funkce se použijí společně po kliknutí na **Použít změny*
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Uložené účty Google se štítky ULTRA, PRO a FREE a kruhovými ukazateli kvót podle skupin modelů"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Přepínače poskytovatelů a integrovaný výběr modelů se skrytými údaji o účtech"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Panel směrování modelů s automatickým fallbackem, podúkoly a živou aktivitou"></a>
+</p>
+
+<p align="center"><sub>Směrování modelů: automatický fallback a úspora u podúkolů (bez restartu)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Tyto nástroje pracují jen pro čtení uvnitř `regravity.exe` bez úprav Antig
 - **Test sítě**: Zkontrolujte směrování proxy/TUN a výstupní regiony IPv4/IPv6, ověřte dostupnost AI služeb, spusťte test rychlosti na vyžádání a zkopírujte anonymizovaný diagnostický protokol.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Přehled využití relací se souhrnem tokenů, tepelnou mapou aktivity a denním trendem"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokální archiv relací v tmavém režimu se záložkami, blokem uvažování a přepínačem volání nástrojů"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Stránka místních Poznámek v tmavém režimu s vyhledáváním, štítky projektu/relace, Markdownem a kopírováním"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Stránka místních Poznámek v tmavém režimu s vyhledáváním, štítky projektu/relace, Markdownem a kopírováním"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Přehled využití relací se souhrnem tokenů, tepelnou mapou aktivity a denním trendem"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Test sítě se skrytým proxy a výstupními regiony IPv4/IPv6, měřením rychlosti a dostupností AI služeb"></a>
 </p>
 

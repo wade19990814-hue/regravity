@@ -58,14 +58,13 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 
 Pierwsze cztery funkcje stosują się razem po kliknięciu **Zastosuj zmiany**. **Wsparcie pamięci po kompresji** oraz **Bariery bezpieczeństwa** działają od razu bez ponownego uruchamiania i automatycznie unikają duplikowania, jeśli włączysz także wtyczkę Antigravity.
 
-<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień"></a>
-
 <p align="center">
-  <a href="../images/thinking-effort-high.webp"><img src="../images/thinking-effort-high.webp" width="45%" alt="Menu wyboru modelu z wysokim poziomem rozumowania"></a>
-  <a href="../images/thinking-effort-max.webp"><img src="../images/thinking-effort-max.webp" width="45%" alt="Menu wyboru modelu z maksymalnym poziomem rozumowania"></a>
+  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Panel przypięć wiadomości z trybami Zawsze/Następna 1x, własnym pinem i Nowym czatem z pinami"></a>
 </p>
 
-<p align="center"><sub>Porównaj wysoki i maksymalny poziom rozumowania</sub></p>
+<p align="center"><sub>Przypinanie wiadomości: skok do akapitu, 3 tryby wstrzykiwania i Nowy czat z pinami</sub></p>
+
+<a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień"></a>
 
 ## Konta i modele
 
@@ -81,6 +80,12 @@ Pierwsze cztery funkcje stosują się razem po kliknięciu **Zastosuj zmiany**. 
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Zapisane konta Google z odznakami ULTRA, PRO i FREE oraz pierścieniami limitów według grup modeli"></a>
   <a href="../images/providers.webp"><img src="../images/providers.webp" width="49%" alt="Przełączniki dostawców i wybór modeli bezpośrednio w kartach z ukrytymi danymi kont"></a>
 </p>
+
+<p align="center">
+  <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Panel routingu modeli z automatycznym fallbackiem, podzadaniami i aktywnością na żywo"></a>
+</p>
+
+<p align="center"><sub>Routing modeli: automatyczny fallback i oszczędzanie na podzadaniach (bez restartu)</sub></p>
 
 <table>
   <tr>
@@ -108,12 +113,12 @@ Te narzędzia działają w trybie tylko do odczytu bezpośrednio w `regravity.ex
 - **Test sieci**: Sprawdzaj routing proxy/TUN oraz regiony wyjścia IPv4/IPv6, dostępność usług AI, uruchamiaj test prędkości na żądanie i kopiuj zanonimizowany raport diagnostyczny.
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel zużycia sesji z podsumowaniem tokenów, mapą cieplną aktywności i dziennym trendem"></a>
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokalne archiwum sesji w trybie ciemnym z zakładkami, blokiem rozumowania i przełącznikiem wywołań narzędzi"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Strona lokalnych Notatek w trybie ciemnym z wyszukiwaniem, tagami projektu/sesji, Markdownem i akcjami kopiuj/otwórz"></a>
 </p>
 
 <p align="center">
-  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Strona lokalnych Notatek w trybie ciemnym z wyszukiwaniem, tagami projektu/sesji, Markdownem i akcjami kopiuj/otwórz"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel zużycia sesji z podsumowaniem tokenów, mapą cieplną aktywności i dziennym trendem"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Test sieci z zamaskowanym proxy i regionami wyjścia IPv4/IPv6, testem prędkości oraz dostępnością usług AI"></a>
 </p>
 
