@@ -1,6 +1,7 @@
 package core
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -353,5 +354,40 @@ func TestCompanionPluginPrunesRetiredManagedFiles(t *testing.T) {
 	}
 	if !slices.Equal(recycled, []string{"task_notify.cjs"}) {
 		t.Fatalf("expected task_notify.cjs recycled, got %v", recycled)
+	}
+}
+
+func TestCompanionPluginPrunesRetiredManagedFilesPropagatesCleanupError(t *testing.T) {
+	hooks := `{"regravity-compact-rehydrate":{"enabled":true}}` + "\\n"
+	fsV1 := samplePluginFS("// mcp v1\\n", "# Skill v1\\n", hooks)
+	fsV1["plugins/regravity/scripts/task_notify.cjs"] = &fstest.MapFile{Data: []byte("// retired\\n")}
+	fsV2 := samplePluginFS("// mcp v2\\n", "# Skill v2\\n", hooks)
+
+	svc := newTestService(t)
+	svc.HooksDir = t.TempDir()
+	svc.PluginFS = fsV1
+	svc.PluginRoot = "plugins/regravity"
+	st1, err := svc.InstallCompanionPlugin()
+	if err != nil {
+		t.Fatalf("InstallCompanionPlugin: %v", err)
+	}
+	retiredPath := filepath.Join(st1.InstallDir, "scripts", "task_notify.cjs")
+	before, ok := readCompanionManifest(st1.InstallDir)
+	if !ok || before.Files["scripts/task_notify.cjs"] == "" {
+		t.Fatal("expected retired file in initial manifest")
+	}
+
+	sentinel := errors.New("recycle failed")
+	svc.recycleFiles = func([]string) error { return sentinel }
+	svc.PluginFS = fsV2
+	if _, err := svc.UpdateCompanionPlugin(false); !errors.Is(err, sentinel) {
+		t.Fatalf("expected cleanup error %v, got %v", sentinel, err)
+	}
+	if _, err := os.Stat(retiredPath); err != nil {
+		t.Fatalf("retired file must remain after failed cleanup, stat err=%v", err)
+	}
+	after, ok := readCompanionManifest(st1.InstallDir)
+	if !ok || after.Files["scripts/task_notify.cjs"] == "" {
+		t.Fatal("manifest must remain unchanged when retired cleanup fails")
 	}
 }
