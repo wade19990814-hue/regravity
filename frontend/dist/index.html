@@ -377,7 +377,7 @@
           <section class="group-section" id="companionPluginSection">
             <div class="group-section-head">
               <h3 class="section-title" data-en="Companion plugin &amp; Skill">配套插件与 Skill</h3>
-              <span class="timing-tag" data-en="Optional · manual update">按需手动更新</span>
+              <span class="timing-tag timing-instant" data-en="Takes effect immediately">开关即时生效</span>
             </div>
 
             <div class="card settings-card">
@@ -391,7 +391,7 @@
                     </svg>
                   </span>
                   <span class="feature-copy">
-                    <span class="feature-title-line"><span class="feature-title" data-en="Regravity companion plugin (Skill + MCP)">Regravity 配套插件（Skill + MCP）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Installs the pin-sync MCP, companion Skill, and 4-tab sidebar into ~/.gemini/config/plugins/regravity. Regravity never auto-installs or overwrites local edits; removal moves it to the Recycle Bin.">将图钉读写 MCP、配套 Skill 与 4 标签侧栏安装到 ~/.gemini/config/plugins/regravity。Regravity 不会自动安装，也不会未经确认覆盖你本地修改过的文件；移除时会移至回收站。</span></span></span>
+                    <span class="feature-title-line"><span class="feature-title" data-en="Regravity companion plugin (Skill + MCP)">Regravity 配套插件（Skill + MCP）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Installs the pin-sync MCP, companion Skill, and 4-tab sidebar into ~/.gemini/config/plugins/regravity. Local edits trigger a confirmation before overwriting, and overwritten or removed files are backed up to the Recycle Bin.">将图钉读写 MCP、配套 Skill 与 4 标签侧栏安装到 ~/.gemini/config/plugins/regravity。覆盖本地修改前会先弹窗确认，被覆盖或移除的文件都会先移至回收站备份。</span></span></span>
                     <span class="feature-desc" data-en="Let the active chat model read and write conversation pins and Regravity tools. Enable it in Antigravity’s Plugins page after installing.">让当前对话模型直接读写会话图钉并调用 Regravity 工具，安装后需在 Antigravity 插件页启用。</span>
                   </span>
                   <span class="setting-detail" id="companionPluginDetail"></span>
@@ -399,19 +399,21 @@
                     aria-describedby="companionPluginDetail" disabled>
                 </label>
 
-                <div class="feature-subrow hidden" id="companionPluginAutoRow">
-                  <label class="feature-subrow-check">
-                    <input type="checkbox" id="companionPluginAutoUpdate" disabled>
-                    <span data-en="Auto-update unmodified files with Regravity">随 Regravity 自动更新未改文件</span>
+                <div class="companion-plugin-tray hidden" id="companionPluginTray">
+                  <label class="companion-plugin-tray-row companion-plugin-tray-toggle">
+                    <span class="companion-plugin-tray-copy">
+                      <span class="companion-plugin-tray-title" data-en="Sync updates with Regravity">随 Regravity 同步更新</span>
+                      <span class="companion-plugin-tray-desc" data-en="Overwrite with the bundled plugin on new releases; asks first if local edits are detected.">发现新版时自动覆盖升级；检测到本地修改会先弹窗确认。</span>
+                    </span>
+                    <input class="setting-switch setting-switch-sm" type="checkbox" role="switch" id="companionPluginAutoUpdate" disabled>
                   </label>
-                </div>
 
-                <div class="feature-subrow companion-plugin-subrow hidden" id="companionPluginSubrow">
-                  <span class="companion-plugin-note" id="companionPluginNote"></span>
-                  <div class="companion-plugin-actions">
-                    <button type="button" class="btn-xs btn-primary hidden" id="btnCompanionPluginUpdate" data-en="Update plugin">更新插件</button>
-                    <button type="button" class="btn-xs btn-outline hidden" id="btnCompanionPluginUpdateClean" data-en="Update unmodified">仅更新未改文件</button>
-                    <button type="button" class="btn-xs btn-outline hidden" id="btnCompanionPluginOverwrite" data-en="Overwrite">覆盖更新</button>
+                  <div class="companion-plugin-tray-row companion-plugin-tray-alert hidden" id="companionPluginSubrow">
+                    <span class="companion-plugin-alert-copy">
+                      <span class="companion-plugin-dot" id="companionPluginDot" aria-hidden="true"></span>
+                      <span id="companionPluginNote"></span>
+                    </span>
+                    <button type="button" class="btn-xs btn-primary" id="btnCompanionPluginUpdate" data-en="Update plugin">更新插件</button>
                   </div>
                 </div>
               </div>

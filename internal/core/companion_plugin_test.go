@@ -216,18 +216,12 @@ func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
 		t.Fatalf("expected AutoUpdate to default off, got %+v", st1)
 	}
 
-	// User toggles hooks.json enabled=false and customizes SKILL.md.
+	// 1. Clean install (no local edits): AutoUpdate OFF leaves v2 pending;
+	// turning AutoUpdate ON auto-overwrites cleanly while preserving hooks enabled=false.
 	hooksPath := filepath.Join(st1.InstallDir, "hooks.json")
 	if err := os.WriteFile(hooksPath, []byte(strings.Replace(hooksV1, `"enabled": true`, `"enabled": false`, 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	skillPath := filepath.Join(st1.InstallDir, "skills", "regravity", "SKILL.md")
-	customSkill := "# User Custom Skill\n"
-	if err := os.WriteFile(skillPath, []byte(customSkill), 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	// Bundle ships v2 while AutoUpdate is OFF -> RefreshCompanionPluginIfAutoUpdate must be a no-op.
 	svc.PluginFS = samplePluginFS("// mcp v2\n", "# Skill v2\n", hooksV2)
 	stOff, err := svc.RefreshCompanionPluginIfAutoUpdate()
 	if err != nil {
@@ -240,41 +234,41 @@ func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
 		t.Fatalf("mcp.mjs must not auto-update when AutoUpdate=false, got %q", got)
 	}
 
-	// Opting into AutoUpdate immediately refreshes unmodified files while keeping SKILL.md & hooks enabled=false.
 	stOn, err := svc.SetCompanionPluginAutoUpdate(true)
 	if err != nil {
 		t.Fatalf("SetCompanionPluginAutoUpdate(true): %v", err)
 	}
-	if !stOn.AutoUpdate || stOn.UpdateAvailable || !stOn.HasLocalEdits {
-		t.Fatalf("expected AutoUpdate=true, outdated cleared, local edit preserved, got %+v", stOn)
+	if !stOn.AutoUpdate || !stOn.UpToDate || stOn.UpdateAvailable || stOn.HasLocalEdits {
+		t.Fatalf("expected clean auto-sync to v2, got %+v", stOn)
 	}
 	if got, _ := os.ReadFile(filepath.Join(st1.InstallDir, "server", "mcp.mjs")); string(got) != "// mcp v2\n" {
 		t.Fatalf("expected mcp.mjs updated to v2, got %q", got)
-	}
-	if got, _ := os.ReadFile(skillPath); string(got) != customSkill {
-		t.Fatalf("custom SKILL.md must never be overwritten, got %q", got)
 	}
 	if got, _ := os.ReadFile(hooksPath); !strings.Contains(string(got), `"enabled": false`) || !strings.Contains(string(got), `"timeout": 10`) {
 		t.Fatalf("expected hooks.json updated to v2 while preserving enabled=false, got:\n%s", got)
 	}
 
-	// Next Regravity bundle ships v3 -> RefreshCompanionPluginIfAutoUpdate auto-updates unmodified files again.
+	// 2. When the user later edits SKILL.md locally and Regravity ships v3,
+	// RefreshCompanionPluginIfAutoUpdate must NOT silently overwrite — it leaves
+	// disk untouched and reports HasLocalEdits so the GUI can prompt for confirmation.
+	skillPath := filepath.Join(st1.InstallDir, "skills", "regravity", "SKILL.md")
+	customSkill := "# User Custom Skill\n"
+	if err := os.WriteFile(skillPath, []byte(customSkill), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	svc.PluginFS = samplePluginFS("// mcp v3\n", "# Skill v3\n", hooksV3)
-	stV3, err := svc.RefreshCompanionPluginIfAutoUpdate()
+	stPrompt, err := svc.RefreshCompanionPluginIfAutoUpdate()
 	if err != nil {
-		t.Fatalf("RefreshCompanionPluginIfAutoUpdate (v3): %v", err)
+		t.Fatalf("RefreshCompanionPluginIfAutoUpdate (v3 with local edit): %v", err)
 	}
-	if !stV3.AutoUpdate || stV3.UpdateAvailable || !stV3.HasLocalEdits {
-		t.Fatalf("expected v3 auto-updated cleanly with custom SKILL.md preserved, got %+v", stV3)
-	}
-	if got, _ := os.ReadFile(filepath.Join(st1.InstallDir, "server", "mcp.mjs")); string(got) != "// mcp v3\n" {
-		t.Fatalf("expected mcp.mjs auto-updated to v3, got %q", got)
+	if !stPrompt.AutoUpdate || !stPrompt.HasLocalEdits || !stPrompt.UpdateAvailable {
+		t.Fatalf("expected auto-update to pause for user confirmation when local edits exist, got %+v", stPrompt)
 	}
 	if got, _ := os.ReadFile(skillPath); string(got) != customSkill {
-		t.Fatalf("custom SKILL.md overwritten on v3 auto-update: %q", got)
+		t.Fatalf("custom SKILL.md must not be silently overwritten, got %q", got)
 	}
-	if got, _ := os.ReadFile(hooksPath); !strings.Contains(string(got), `"enabled": false`) || !strings.Contains(string(got), `"timeout": 15`) {
-		t.Fatalf("expected hooks.json auto-updated to v3 while preserving enabled=false, got:\n%s", got)
+	if got, _ := os.ReadFile(filepath.Join(st1.InstallDir, "server", "mcp.mjs")); string(got) != "// mcp v2\n" {
+		t.Fatalf("mcp.mjs should remain at v2 until user confirms full overwrite, got %q", got)
 	}
 
 	// Disabling AutoUpdate persists false without touching files.

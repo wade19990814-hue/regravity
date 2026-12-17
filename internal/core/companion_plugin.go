@@ -563,22 +563,22 @@ func (s *Service) SetCompanionPluginAutoUpdate(enabled bool) (*CompanionPluginSt
 	if err := writeCompanionManifest(dir, manifest); err != nil {
 		return nil, err
 	}
-	if enabled && cur.UpdateAvailable {
-		return s.UpdateCompanionPlugin(false)
+	if enabled && cur.UpdateAvailable && !cur.HasLocalEdits {
+		return s.UpdateCompanionPlugin(true)
 	}
 	return inspectCompanionPlugin(dir, bundled), nil
 }
 
-// RefreshCompanionPluginIfAutoUpdate updates only unmodified or missing
-// companion plugin files when the user has explicitly enabled AutoUpdate.
-// When AutoUpdate is off (the default) or the plugin is not installed, it is
-// strictly read-only.
+// RefreshCompanionPluginIfAutoUpdate overwrites the installed companion plugin
+// with the bundled copy when AutoUpdate is enabled and no local edits exist.
+// When local edits are detected, it leaves disk untouched so the GUI can prompt
+// the user for confirmation before overwriting.
 func (s *Service) RefreshCompanionPluginIfAutoUpdate() (*CompanionPluginStatus, error) {
 	st, err := s.GetCompanionPluginStatus()
-	if err != nil || !st.Installed || !st.AutoUpdate || !st.UpdateAvailable {
+	if err != nil || !st.Installed || !st.AutoUpdate || !st.UpdateAvailable || st.HasLocalEdits {
 		return st, err
 	}
-	return s.UpdateCompanionPlugin(false)
+	return s.UpdateCompanionPlugin(true)
 }
 
 // RemoveCompanionPlugin moves ~/.gemini/config/plugins/regravity to the Recycle

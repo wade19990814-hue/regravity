@@ -12,6 +12,7 @@ let pluginState = {
   outdatedFiles: ['server/mcp.mjs'],
 };
 let pluginAutoUpdateCalls = [];
+let pluginUpdateCalls = [];
 const themeCalls = [];
 const bgCalls = [];
 window.runtime = {
@@ -32,7 +33,15 @@ window.go = {app: {App: {
     option => ({code: option.value, name: option.textContent, coverage: 100})),
   GetCompanionPlugin: async () => ({...pluginState}),
   InstallCompanionPlugin: async () => ({...pluginState, installed: true}),
-  UpdateCompanionPlugin: async () => ({...pluginState, updateAvailable: false, outdatedFiles: []}),
+  UpdateCompanionPlugin: async (overwrite) => {
+    pluginUpdateCalls.push(Boolean(overwrite));
+    if (overwrite) {
+      pluginState = {...pluginState, hasLocalEdits: false, modifiedFiles: [], updateAvailable: false, outdatedFiles: []};
+    } else {
+      pluginState = {...pluginState, updateAvailable: false, outdatedFiles: []};
+    }
+    return {...pluginState};
+  },
   RemoveCompanionPlugin: async () => ({...pluginState, installed: false}),
   SetCompanionPluginAutoUpdate: async (enabled) => {
     pluginAutoUpdateCalls.push(enabled);
@@ -96,7 +105,10 @@ verify(async () => {
   check('companion plugin auto-update defaults off', autoPluginBox.checked, false);
   autoPluginBox.click();
   await settle(20);
-  check('companion plugin auto-update toggles on', autoPluginBox.checked && pluginAutoUpdateCalls.at(-1) === true, true);
+  check('enabling auto-sync with local edits prompts for overwrite confirmation', document.getElementById('msgModal').open && !autoPluginBox.checked, true);
+  document.getElementById('btnForceRetry').click();
+  await settle(20);
+  check('confirming overwrite updates plugin and turns auto-sync on', autoPluginBox.checked && pluginUpdateCalls.at(-1) === true && pluginAutoUpdateCalls.at(-1) === true, true);
   document.getElementById('sessionMetrics').click();
   const summary = document.getElementById('changeSummary');
   const launch = document.getElementById('btnSecondaryAction');

@@ -875,31 +875,80 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   display: none;
 }
 
-.feature-subrow-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  color: var(--ink);
+.companion-plugin-tray {
+  margin-top: -2px;
+  margin-bottom: 16px;
+  margin-inline-start: 48px;
+  border-radius: 10px;
+  background: var(--surface-hover);
+  border: 1px solid var(--line-subtle);
+  overflow: hidden;
 }
 
-.companion-plugin-subrow {
+.companion-plugin-tray-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 10px 14px;
+  padding: 10px 14px;
 }
 
-.companion-plugin-note {
-  flex: 1 1 220px;
+.companion-plugin-tray-toggle {
+  cursor: pointer;
+}
+
+.companion-plugin-tray-toggle:hover:has(input:enabled) .companion-plugin-tray-title {
+  color: var(--accent-ink);
+}
+
+.companion-plugin-tray-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.companion-plugin-tray-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.companion-plugin-tray-desc {
+  font-size: 12px;
+  color: var(--secondary);
+  line-height: 1.45;
+}
+
+.companion-plugin-tray-alert {
+  border-top: 1px solid var(--line-subtle);
+  font-size: 12.5px;
+  color: var(--secondary);
+}
+
+.companion-plugin-alert-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
   min-width: 0;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-.companion-plugin-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.companion-plugin-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   flex: none;
+  background: var(--accent);
+}
+
+.companion-plugin-dot[data-kind="warn"] {
+  background: var(--warn);
 }
 
 label.feature-setting:hover:has(input:enabled) .feature-title { color: var(--accent-ink); }
@@ -984,6 +1033,9 @@ label.feature-setting:hover:has(input:enabled) .feature-title { color: var(--acc
 .setting-switch:checked::after { transform: translateX(15px); }
 .setting-switch:indeterminate { background: var(--warn); }
 .setting-switch:indeterminate::after { transform: translateX(7.5px); }
+.setting-switch-sm { width: 30px; height: 17px; }
+.setting-switch-sm::after { width: 13px; height: 13px; }
+.setting-switch-sm:checked::after { transform: translateX(13px); }
 
 /* Bottom action bar */
 .action-row {
