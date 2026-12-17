@@ -83,7 +83,9 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 		if err == nil {
 			_, _ = io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
-			samples = append(samples, time.Since(t0).Milliseconds())
+			if resp.StatusCode >= http.StatusOK && resp.StatusCode < http.StatusBadRequest {
+				samples = append(samples, time.Since(t0).Milliseconds())
+			}
 		}
 		emit(SpeedTestProgress{Stage: "latency", Percent: 5 + (i+1)*2})
 	}
@@ -112,6 +114,9 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 	}
 	expectedTotal := ep.DownloadChunkBytes * int64(chunks)
 	dlClient := newSpeedHTTPClient(proxyURL, 20*time.Second)
+	if tr, ok := dlClient.Transport.(*http.Transport); ok {
+		defer tr.CloseIdleConnections()
+	}
 	buf := make([]byte, 32*1024)
 	var dlRead int64
 	dlStart := time.Now()
@@ -244,7 +249,10 @@ downloadDone:
 		lastEmit: time.Now(),
 		onRead: func(sent int64) {
 			mbps := calcMbps(sent, time.Since(ulStart))
-			pct := 65 + int(math.Min(1, float64(sent)/float64(ep.UploadBytes))*32)
+			pct := 65
+			if ep.UploadBytes > 0 {
+				pct = 65 + int(math.Min(1, float64(sent)/float64(ep.UploadBytes))*32)
+			}
 			emit(SpeedTestProgress{
 				Stage:        "upload",
 				Percent:      pct,
@@ -265,6 +273,9 @@ downloadDone:
 	ulReq.Header.Set("User-Agent", browserUA)
 
 	ulClient := newSpeedHTTPClient(proxyURL, 25*time.Second)
+	if tr, ok := ulClient.Transport.(*http.Transport); ok {
+		defer tr.CloseIdleConnections()
+	}
 	ulResp, err := ulClient.Do(ulReq)
 	if err != nil {
 		if errors.Is(err, context.Canceled) || ctx.Err() != nil {

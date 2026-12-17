@@ -40,3 +40,32 @@ func TestSpeedTestRejectedUploadDoesNotReportSuccess(t *testing.T) {
 		t.Fatalf("want upload failure, no upload throughput and a preserved download result; got %+v; stages %v", result, stages)
 	}
 }
+
+func TestSpeedTestIgnoresErrorPingStatusCodes(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/ping":
+			time.Sleep(15 * time.Millisecond)
+			w.WriteHeader(http.StatusBadGateway)
+		case "/download":
+			_, _ = io.WriteString(w, strings.Repeat("0", 4096))
+		case "/upload":
+			_, _ = io.Copy(io.Discard, r.Body)
+			w.WriteHeader(http.StatusOK)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	ep := speedEndpoints{
+		PingURL: srv.URL + "/ping", DownloadURL: srv.URL + "/download", UploadURL: srv.URL + "/upload",
+		DownloadChunkBytes: 4096, DownloadChunks: 1, DownloadBudget: time.Second, UploadBytes: 0,
+	}
+	result, err := runSpeedTestWithEndpoints(context.Background(), "", ep, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.LatencyMs != 0 || result.JitterMs != 0 {
+		t.Fatalf("expected HTTP 502 ping samples to be ignored, got latency=%d jitter=%d", result.LatencyMs, result.JitterMs)
+	}
+}

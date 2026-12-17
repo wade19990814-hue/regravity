@@ -345,6 +345,9 @@ func (p googleAccountSwitch) run(ctx context.Context, action, label string) erro
 		if errors.Is(err, os.ErrNotExist) {
 			return accountError("google_missing", "Google account not found.", "")
 		}
+		if err == nil {
+			deleteGoogleQuotaCacheEntry(label)
+		}
 		return err
 	case "google-capture":
 		_, current, err := p.capture(ctx)

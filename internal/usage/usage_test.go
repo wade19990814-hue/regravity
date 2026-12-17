@@ -454,3 +454,96 @@ func TestScannerDeduplicatesForkedMessageIDs(t *testing.T) {
 	}
 	checkDash("cached reload", dash2)
 }
+
+func TestScannerDoesNotPoisonCacheOnQueryError(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 17, 10, 0, 0, 0, time.Local)
+	dbPath := filepath.Join(convDir, "conv-locked.db")
+
+	// Start with a valid DB so the cache holds non-zero tokens.
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+		CREATE TABLE gen_metadata (id INTEGER PRIMARY KEY, data BLOB);`); err != nil {
+		t.Fatal(err)
+	}
+	turnUsage := makeUsageProto(1437, 1000, 500, 0, 2000, 200, 0, false)
+	stepMeta := append(encodeBytesField(1, makeTimestampProto(now)), encodeBytesField(9, turnUsage)...)
+	if _, err := db.Exec(`INSERT INTO steps VALUES (1, 15, ?)`, stepMeta); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.Close()
+
+	cachePath := filepath.Join(t.TempDir(), "usage-cache.json")
+	svc := NewService(root, cachePath)
+	svc.now = func() time.Time { return now }
+
+	dash1, err := svc.Query("7d", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dash1.Summary.Total != 3500 {
+		t.Fatalf("expected initial total 3500, got %d", dash1.Summary.Total)
+	}
+
+	// Overwrite with unreadable bytes so db.Query fails (simulating SQLITE_BUSY / corrupt read).
+	if err := os.WriteFile(dbPath, []byte("not a valid sqlite file"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dash2, err := svc.Query("7d", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Previous valid cached entry must be preserved instead of overwritten with 0 tokens.
+	if dash2.Summary.Total != 3500 {
+		t.Fatalf("expected previous cached total 3500 preserved on query failure, got %d", dash2.Summary.Total)
+	}
+	if dash2.Meta.ScannedCount != 0 {
+		t.Fatalf("expected failed scan not counted as scanned, got %d", dash2.Meta.ScannedCount)
+	}
+}
+
+func TestScannerOrdersFallbackStepsDeterministically(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 17, 10, 0, 0, 0, time.Local)
+	dbPath := filepath.Join(convDir, "conv-order.db")
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+		CREATE TABLE gen_metadata (id INTEGER PRIMARY KEY, data BLOB);`); err != nil {
+		t.Fatal(err)
+	}
+	// Two unconsumed step_type=15 rows sharing the same message ID (field 7) with different totals.
+	makeStep := func(input uint64) []byte {
+		u := append(makeUsageProto(1437, input, 100, 0, 0, 0, 0, false), encodeBytesField(7, []byte("shared-resp-id"))...)
+		return append(encodeBytesField(1, makeTimestampProto(now)), encodeBytesField(9, u)...)
+	}
+	if _, err := db.Exec(`INSERT INTO steps VALUES (1, 15, ?), (2, 15, ?)`, makeStep(111), makeStep(999)); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.Close()
+
+	info, err := os.Stat(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fp := fileFingerprint{DBSize: info.Size(), DBMtimeMs: info.ModTime().UnixMilli()}
+	for range 20 {
+		got, ok := scanConversationDB(dbPath, fp, 0)
+		if !ok || len(got.ExactTurns) != 1 || got.ExactTurns[0].Input != 111 {
+			t.Fatalf("expected deterministic lowest-idx step (input=111), got ok=%v turns=%+v", ok, got.ExactTurns)
+		}
+	}
+}

@@ -120,6 +120,30 @@ func saveGoogleQuotaCacheLocked() {
 	_ = replacePrivateFile(p, encoded)
 }
 
+func mergeGoogleQuotaResult(prev GoogleAccountQuota, hasPrev bool, fetched GoogleAccountQuota) GoogleAccountQuota {
+	if fetched.Error != "" && len(fetched.Windows) == 0 && hasPrev && len(prev.Windows) > 0 {
+		prev.Stale = true
+		prev.Error = fetched.Error
+		prev.NeedsLogin = fetched.NeedsLogin
+		prev.Forbidden = fetched.Forbidden
+		return prev
+	}
+	return fetched
+}
+
+func deleteGoogleQuotaCacheEntry(id string) {
+	if id == "" {
+		return
+	}
+	googleQuotaMu.Lock()
+	defer googleQuotaMu.Unlock()
+	loadGoogleQuotaCacheLocked()
+	if _, ok := googleQuotaMemCache[id]; ok {
+		delete(googleQuotaMemCache, id)
+		saveGoogleQuotaCacheLocked()
+	}
+}
+
 func getGoogleAccountQuotas(ctx context.Context, appDir, targetID string, forceRefresh bool) (map[string]any, error) {
 	vault, err := googleAccountVault()
 	if err != nil {
@@ -136,8 +160,10 @@ func getGoogleAccountQuotas(ctx context.Context, appDir, targetID string, forceR
 		}
 	}
 
+	knownIDs := make(map[string]struct{}, len(accounts))
 	var targets []savedGoogleEntry
 	for _, entry := range accounts {
+		knownIDs[entry.id] = struct{}{}
 		if targetID != "" && entry.id != targetID {
 			continue
 		}
@@ -146,18 +172,28 @@ func getGoogleAccountQuotas(ctx context.Context, appDir, targetID string, forceR
 
 	googleQuotaMu.Lock()
 	loadGoogleQuotaCacheLocked()
+	pruned := false
+	for id := range googleQuotaMemCache {
+		if _, ok := knownIDs[id]; !ok {
+			delete(googleQuotaMemCache, id)
+			pruned = true
+		}
+	}
 	now := time.Now()
 	results := make(map[string]GoogleAccountQuota, len(targets))
 	var toFetch []savedGoogleEntry
 	for _, entry := range targets {
 		cached, ok := googleQuotaMemCache[entry.id]
-		fresh := ok && cached.Error == "" && !cached.NeedsLogin && !cached.Stale &&
+		fresh := ok && cached.Error == "" && !cached.NeedsLogin && !cached.Forbidden && !cached.Stale &&
 			now.Sub(time.Unix(cached.UpdatedAt, 0)) < googleQuotaCacheTTL
 		if !forceRefresh && fresh {
 			results[entry.id] = cached
 		} else {
 			toFetch = append(toFetch, entry)
 		}
+	}
+	if pruned && len(toFetch) == 0 {
+		saveGoogleQuotaCacheLocked()
 	}
 	googleQuotaMu.Unlock()
 
@@ -189,17 +225,10 @@ func getGoogleAccountQuotas(ctx context.Context, appDir, targetID string, forceR
 
 		googleQuotaMu.Lock()
 		for id, q := range results {
-			if q.Error != "" && len(q.Windows) == 0 {
-				if prev, ok := googleQuotaMemCache[id]; ok && len(prev.Windows) > 0 {
-					prev.Stale = true
-					prev.Error = q.Error
-					prev.NeedsLogin = q.NeedsLogin
-					results[id] = prev
-					googleQuotaMemCache[id] = prev
-					continue
-				}
-			}
-			googleQuotaMemCache[id] = q
+			prev, hasPrev := googleQuotaMemCache[id]
+			merged := mergeGoogleQuotaResult(prev, hasPrev, q)
+			results[id] = merged
+			googleQuotaMemCache[id] = merged
 		}
 		saveGoogleQuotaCacheLocked()
 		googleQuotaMu.Unlock()

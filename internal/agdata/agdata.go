@@ -183,9 +183,14 @@ func WriteJSONAtomic(path string, v any, indent bool) error {
 		_ = os.Remove(tmp)
 		return err
 	}
-	if err := os.Rename(tmp, path); err != nil {
-		_ = os.Remove(tmp)
-		return os.WriteFile(path, raw, 0o600)
+	var renameErr error
+	for attempt := 0; attempt < 5; attempt++ {
+		renameErr = os.Rename(tmp, path)
+		if renameErr == nil {
+			return nil
+		}
+		time.Sleep(time.Duration(attempt+1) * 15 * time.Millisecond)
 	}
-	return nil
+	_ = os.Remove(tmp)
+	return renameErr
 }

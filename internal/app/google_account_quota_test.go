@@ -212,3 +212,22 @@ func TestClassifyCloudCodeForbiddenReasons(t *testing.T) {
 		t.Fatalf("non-403 should return empty code, got %q", got)
 	}
 }
+
+func TestMergeGoogleQuotaResultPreservesForbidden(t *testing.T) {
+	prev := GoogleAccountQuota{
+		AccountID: "acct-1",
+		Tier:      "PRO",
+		Windows:   []GoogleQuotaWindow{{ID: "gemini:5h", Percentage: 80}},
+		UpdatedAt: 1000,
+	}
+	fetched := GoogleAccountQuota{
+		AccountID: "acct-1",
+		Forbidden: true,
+		Error:     "tos_violation",
+		UpdatedAt: 2000,
+	}
+	merged := mergeGoogleQuotaResult(prev, true, fetched)
+	if !merged.Stale || !merged.Forbidden || merged.Error != "tos_violation" || len(merged.Windows) != 1 {
+		t.Fatalf("expected stale fallback to retain windows and copy Forbidden, got %+v", merged)
+	}
+}

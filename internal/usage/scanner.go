@@ -247,8 +247,12 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 		fp     fileFingerprint
 	}
 
+	type dbFileEntry struct {
+		name string
+		info os.FileInfo
+	}
 	walStats := make(map[string]os.FileInfo)
-	var dbNames []string
+	var dbFiles []dbFileEntry
 	for _, de := range dirEntries {
 		if de.IsDir() {
 			continue
@@ -259,23 +263,21 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 				walStats[strings.TrimSuffix(name, ".db-wal")] = info
 			}
 		} else if strings.HasSuffix(name, ".db") {
-			dbNames = append(dbNames, name)
+			if info, err := de.Info(); err == nil {
+				dbFiles = append(dbFiles, dbFileEntry{name: name, info: info})
+			}
 		}
 	}
 
-	present := make(map[string]struct{}, len(dbNames))
+	present := make(map[string]struct{}, len(dbFiles))
 	var jobs []scanJob
-	for _, name := range dbNames {
-		id := strings.TrimSuffix(name, ".db")
+	for _, df := range dbFiles {
+		id := strings.TrimSuffix(df.name, ".db")
 		present[id] = struct{}{}
-		dbPath := filepath.Join(convDir, name)
-		info, err := os.Stat(dbPath)
-		if err != nil {
-			continue
-		}
+		dbPath := filepath.Join(convDir, df.name)
 		fp := fileFingerprint{
-			DBSize:    info.Size(),
-			DBMtimeMs: info.ModTime().UnixMilli(),
+			DBSize:    df.info.Size(),
+			DBMtimeMs: df.info.ModTime().UnixMilli(),
 		}
 		if wi, ok := walStats[id]; ok {
 			fp.WALSize = wi.Size()
@@ -310,6 +312,7 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 		type scanRes struct {
 			id    string
 			entry cachedConversation
+			ok    bool
 		}
 		resCh := make(chan scanRes, len(jobs))
 
@@ -320,8 +323,8 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 				defer wg.Done()
 				for job := range jobCh {
 					meta := s.metas[job.id]
-					entry := scanConversationDB(job.dbPath, job.fp, meta.LastActiveMs)
-					resCh <- scanRes{id: job.id, entry: entry}
+					entry, ok := scanConversationDB(job.dbPath, job.fp, meta.LastActiveMs)
+					resCh <- scanRes{id: job.id, entry: entry, ok: ok}
 				}
 			}()
 		}
@@ -329,6 +332,9 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 		close(resCh)
 
 		for r := range resCh {
+			if !r.ok {
+				continue
+			}
 			s.entries[r.id] = r.entry
 			scanned++
 			changed = true
@@ -341,7 +347,11 @@ func (s *Service) scanLocked(forceRefresh bool) (scanned, cached int) {
 	return scanned, cached
 }
 
-func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64) cachedConversation {
+func isMissingSQLiteTable(err error) bool {
+	return err != nil && strings.Contains(strings.ToLower(err.Error()), "no such table")
+}
+
+func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64) (cachedConversation, bool) {
 	result := cachedConversation{
 		Fingerprint:  fp,
 		LastActiveMs: fallbackMetaMs,
@@ -352,7 +362,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 
 	db, err := agdata.OpenReadOnlySQLite(dbPath)
 	if err != nil {
-		return result
+		return result, false
 	}
 	defer db.Close()
 
@@ -370,7 +380,12 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 		consumed     bool
 	}
 	steps := make(map[int]*stepInfo)
-	if rows, err := db.Query("SELECT idx, metadata FROM steps WHERE step_type = 15"); err == nil {
+	rows, err := db.Query("SELECT idx, metadata FROM steps WHERE step_type = 15")
+	if err != nil {
+		if !isMissingSQLiteTable(err) {
+			return result, false
+		}
+	} else {
 		for rows.Next() {
 			var idx int
 			var blob []byte
@@ -384,7 +399,11 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 				fallbackEnum: parsed.FallbackModelEnum,
 			}
 		}
+		rowsErr := rows.Err()
 		rows.Close()
+		if rowsErr != nil {
+			return result, false
+		}
 	}
 
 	type bucketKey struct {
@@ -442,10 +461,15 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 	}
 
 	// Prefer gen_metadata when it carries usage so we get full responseModel and avoid double-counting.
-	if rows, err := db.Query("SELECT data FROM gen_metadata"); err == nil {
-		for rows.Next() {
+	gmRows, gmErr := db.Query("SELECT data FROM gen_metadata")
+	if gmErr != nil {
+		if !isMissingSQLiteTable(gmErr) {
+			return result, false
+		}
+	} else {
+		for gmRows.Next() {
 			var blob []byte
-			if err := rows.Scan(&blob); err != nil || len(blob) == 0 {
+			if err := gmRows.Scan(&blob); err != nil || len(blob) == 0 {
 				continue
 			}
 			gm := parseGenMetadataProto(blob)
@@ -481,16 +505,28 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 				}
 			}
 		}
-		rows.Close()
+		gmRowsErr := gmRows.Err()
+		gmRows.Close()
+		if gmRowsErr != nil {
+			return result, false
+		}
 	}
 
-	// Remaining step_type=15 turns that had no gen_metadata entry.
-	for _, st := range steps {
-		if st.consumed || st.usage == nil || !st.usage.HasUsageData {
-			continue
+	// Remaining step_type=15 turns that had no gen_metadata entry (ordered by idx for deterministic dedup).
+	if len(steps) > 0 {
+		stepIndices := make([]int, 0, len(steps))
+		for idx := range steps {
+			stepIndices = append(stepIndices, idx)
 		}
-		model := resolveModelName("", "", cmp.Or(st.usage.ModelEnum, st.fallbackEnum))
-		addTurn(st.tsMs, model, st.usage)
+		sort.Ints(stepIndices)
+		for _, idx := range stepIndices {
+			st := steps[idx]
+			if st.consumed || st.usage == nil || !st.usage.HasUsageData {
+				continue
+			}
+			model := resolveModelName("", "", cmp.Or(st.usage.ModelEnum, st.fallbackEnum))
+			addTurn(st.tsMs, model, st.usage)
+		}
 	}
 
 	if len(buckets) > 0 {
@@ -509,7 +545,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 			return result.Buckets[i].Model < result.Buckets[j].Model
 		})
 	}
-	return result
+	return result, true
 }
 
 func addTotals[K comparable](m map[K]*TokenTotals, key K, delta TokenTotals) {
