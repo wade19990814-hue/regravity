@@ -54,10 +54,9 @@ Regravity è disponibile in due forme che funzionano da sole o affiancate:
 | **Barra di stato mobile** | Tieni d’occhio attività in background e approvazioni in sospeso da una barra compatta sempre in primo piano; fai clic su una riga per tornare subito alla chat. |
 | **Messaggi fissati nella chat** | Fissa messaggi o brani evidenziati per segnarli sulla barra di navigazione a sinistra, conservare regole chiave dopo la compattazione del contesto o aprire una nuova chat con i messaggi fissati allegati. |
 | **Supporto memoria post-compattazione** | Dopo la compattazione di una chat lunga, ripristina automaticamente al turno successivo gli obiettivi recenti, i passaggi attivi, le regole fissate e il contesto dell’area di lavoro. |
-| **Promemoria completamento attività lunghe** | Invia una notifica desktop (con suono opzionale) quando un’esecuzione lunga termina o si arresta con un errore. |
 | **Barriere di sicurezza** | Chiede conferma prima di eseguire comandi distruttivi nel terminale o accedere a file sensibili come `.env` e chiavi private. |
 
-Le prime quattro funzioni vengono applicate insieme quando fai clic su **Applica modifiche**. **Supporto memoria post-compattazione**, **Promemoria completamento attività lunghe** e **Barriere di sicurezza** hanno effetto immediato senza riavvio ed evitano automaticamente esecuzioni doppie se attivi anche il plugin per Antigravity.
+Le prime quattro funzioni vengono applicate insieme quando fai clic su **Applica modifiche**. **Supporto memoria post-compattazione** e **Barriere di sicurezza** hanno effetto immediato senza riavvio ed evitano automaticamente esecuzioni doppie se attivi anche il plugin per Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra di stato mobile in modalità chiara con mini-capsula compressa e in modalità scura con il pannello delle impostazioni integrato"></a>
 

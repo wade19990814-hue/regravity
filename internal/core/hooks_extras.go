@@ -11,31 +11,24 @@ import (
 )
 
 const (
-	SafetyGuardHookName      = "regravity-safety-guard"
-	TaskNotifyHookName       = "regravity-task-notify"
-	safetyGuardScriptName    = "regravity_safety_guard.cjs"
-	taskNotifyScriptName     = "regravity_task_notify.cjs"
-	hookExtrasSettingsName   = "regravity_hooks_settings.json"
-	safetyGuardToolMatcher   = "run_command|write_file|edit_file|replace_file_content|multi_replace_file_content|write_to_file|read_file|view_file"
-	defaultNotifyMinDuration = 30
+	SafetyGuardHookName        = "regravity-safety-guard"
+	safetyGuardScriptName      = "regravity_safety_guard.cjs"
+	legacyTaskNotifyHookName   = "regravity-task-notify"
+	legacyTaskNotifyScriptName = "regravity_task_notify.cjs"
+	hookExtrasSettingsName     = "regravity_hooks_settings.json"
+	safetyGuardToolMatcher     = "run_command|write_file|edit_file|replace_file_content|multi_replace_file_content|write_to_file|read_file|view_file"
 )
 
 //go:embed safety_guard_hook.cjs
 var safetyGuardNodeScript []byte
 
-//go:embed task_notify_hook.cjs
-var taskNotifyNodeScript []byte
-
-// HookExtrasConfig configures the zero-patch Stop notification and PreToolUse safety guard hooks.
+// HookExtrasConfig configures the zero-patch PreToolUse safety guard hooks.
 type HookExtrasConfig struct {
-	NotifyOnComplete       bool `json:"notifyOnComplete"`
-	NotifyMinSeconds       int  `json:"notifyMinSeconds"`
-	NotifySound            bool `json:"notifySound"`
 	GuardDangerousCommands bool `json:"guardDangerousCommands"`
 	GuardSensitiveFiles    bool `json:"guardSensitiveFiles"`
 }
 
-// HookExtrasStatus reports the current state of the optional Stop and PreToolUse hooks.
+// HookExtrasStatus reports the current state of the optional PreToolUse safety guard hooks.
 type HookExtrasStatus struct {
 	HookExtrasConfig
 	HooksPath string `json:"hooksPath"`
@@ -51,35 +44,14 @@ type safetyGuardHookEntry struct {
 	PreToolUse []preToolMatcherGroup `json:"PreToolUse"`
 }
 
-type taskNotifyHookEntry struct {
-	Enabled *bool         `json:"enabled,omitempty"`
-	Stop    []hookHandler `json:"Stop"`
-}
-
 type hookExtrasSettingsDisk struct {
-	Version                int   `json:"version"`
-	NotifyOnComplete       bool  `json:"notifyOnComplete"`
-	NotifyMinSeconds       *int  `json:"notifyMinSeconds,omitempty"`
-	NotifySound            *bool `json:"notifySound,omitempty"`
-	GuardDangerousCommands bool  `json:"guardDangerousCommands"`
-	GuardSensitiveFiles    bool  `json:"guardSensitiveFiles"`
-}
-
-func clampNotifySeconds(v int) int {
-	if v < 0 {
-		return 0
-	}
-	if v > 600 {
-		return 600
-	}
-	return v
+	Version                int  `json:"version"`
+	GuardDangerousCommands bool `json:"guardDangerousCommands"`
+	GuardSensitiveFiles    bool `json:"guardSensitiveFiles"`
 }
 
 func readHookExtrasSettings(settingsPath string) HookExtrasConfig {
-	cfg := HookExtrasConfig{
-		NotifyMinSeconds: defaultNotifyMinDuration,
-		NotifySound:      true,
-	}
+	var cfg HookExtrasConfig
 	raw, err := os.ReadFile(settingsPath)
 	if err != nil {
 		return cfg
@@ -87,13 +59,6 @@ func readHookExtrasSettings(settingsPath string) HookExtrasConfig {
 	var disk hookExtrasSettingsDisk
 	if err := json.Unmarshal(raw, &disk); err != nil {
 		return cfg
-	}
-	cfg.NotifyOnComplete = disk.NotifyOnComplete
-	if disk.NotifyMinSeconds != nil {
-		cfg.NotifyMinSeconds = clampNotifySeconds(*disk.NotifyMinSeconds)
-	}
-	if disk.NotifySound != nil {
-		cfg.NotifySound = *disk.NotifySound
 	}
 	cfg.GuardDangerousCommands = disk.GuardDangerousCommands
 	cfg.GuardSensitiveFiles = disk.GuardSensitiveFiles
@@ -116,23 +81,9 @@ func (s *Service) GetHookExtrasStatus() (*HookExtrasStatus, error) {
 
 	root, exists, err := readHooksJSON(hooksPath)
 	if err != nil || !exists {
-		status.NotifyOnComplete = false
 		status.GuardDangerousCommands = false
 		status.GuardSensitiveFiles = false
 		return status, err
-	}
-
-	notifyActive := false
-	if rawNotify, ok := root[TaskNotifyHookName]; ok {
-		var entry taskNotifyHookEntry
-		if json.Unmarshal(rawNotify, &entry) == nil && (entry.Enabled == nil || *entry.Enabled) && len(entry.Stop) > 0 {
-			if info, statErr := os.Stat(filepath.Join(hooksDir, taskNotifyScriptName)); statErr == nil && !info.IsDir() {
-				notifyActive = true
-			}
-		}
-	}
-	if !notifyActive {
-		status.NotifyOnComplete = false
 	}
 
 	guardActive := false
@@ -151,7 +102,37 @@ func (s *Service) GetHookExtrasStatus() (*HookExtrasStatus, error) {
 	return status, nil
 }
 
-// RefreshHookExtrasIfEnabled atomically updates enabled safety_guard / task_notify scripts when embedded bytes change.
+// cleanupRetiredTaskNotifyHook removes the retired Stop notification hook entry and script
+// from existing user installations so it does not keep firing in the background.
+func cleanupRetiredTaskNotifyHook(configDir string, guardActive bool) {
+	hooksPath := filepath.Join(configDir, "hooks.json")
+	hooksDir := filepath.Join(configDir, "hooks")
+
+	if root, exists, err := readHooksJSON(hooksPath); err == nil && exists {
+		if _, hasLegacy := root[legacyTaskNotifyHookName]; hasLegacy {
+			delete(root, legacyTaskNotifyHookName)
+			if encoded, mErr := json.MarshalIndent(root, "", "  "); mErr == nil {
+				encoded = append(encoded, '\n')
+				_ = writeBytesAtomically(hooksPath, encoded, 0o600)
+			}
+		}
+	}
+
+	legacyScript := filepath.Join(hooksDir, legacyTaskNotifyScriptName)
+	if linfo, err := os.Lstat(legacyScript); err == nil && linfo.Mode().IsRegular() {
+		_ = os.Remove(legacyScript)
+	}
+
+	if !guardActive {
+		settingsPath := filepath.Join(hooksDir, hookExtrasSettingsName)
+		if linfo, err := os.Lstat(settingsPath); err == nil && linfo.Mode().IsRegular() {
+			_ = os.Remove(settingsPath)
+		}
+	}
+}
+
+// RefreshHookExtrasIfEnabled atomically updates enabled safety_guard scripts when embedded bytes change
+// and cleans up the retired Stop task-notify hook if still present from an earlier release.
 func (s *Service) RefreshHookExtrasIfEnabled() (*HookExtrasStatus, error) {
 	status, err := s.GetHookExtrasStatus()
 	if err != nil || status == nil {
@@ -161,38 +142,30 @@ func (s *Service) RefreshHookExtrasIfEnabled() (*HookExtrasStatus, error) {
 	if dirErr != nil {
 		return status, nil
 	}
-	hooksDir := filepath.Join(configDir, "hooks")
-	refreshOne := func(active bool, name string, expected []byte) {
-		if !active {
-			return
-		}
-		p := filepath.Join(hooksDir, name)
-		linfo, lerr := os.Lstat(p)
-		if lerr != nil || !linfo.Mode().IsRegular() {
-			return
-		}
-		cur, rerr := os.ReadFile(p)
-		if rerr == nil && !bytes.Equal(cur, expected) {
-			_ = writeBytesAtomically(p, expected, 0o700)
+	guardActive := status.GuardDangerousCommands || status.GuardSensitiveFiles
+	cleanupRetiredTaskNotifyHook(configDir, guardActive)
+
+	if guardActive {
+		p := filepath.Join(configDir, "hooks", safetyGuardScriptName)
+		if linfo, lerr := os.Lstat(p); lerr == nil && linfo.Mode().IsRegular() {
+			if cur, rerr := os.ReadFile(p); rerr == nil && !bytes.Equal(cur, safetyGuardNodeScript) {
+				_ = writeBytesAtomically(p, safetyGuardNodeScript, 0o700)
+			}
 		}
 	}
-	refreshOne(status.NotifyOnComplete, taskNotifyScriptName, taskNotifyNodeScript)
-	refreshOne(status.GuardDangerousCommands || status.GuardSensitiveFiles, safetyGuardScriptName, safetyGuardNodeScript)
 	return status, nil
 }
 
-// SetHookExtras installs, updates, or removes the optional Stop and PreToolUse hooks in ~/.gemini/config/hooks.json.
+// SetHookExtras installs, updates, or removes the optional PreToolUse safety guard hooks in ~/.gemini/config/hooks.json.
 func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error) {
 	configDir, err := s.resolveHooksConfigDir()
 	if err != nil {
 		return nil, err
 	}
-	cfg.NotifyMinSeconds = clampNotifySeconds(cfg.NotifyMinSeconds)
-	wantNotify := cfg.NotifyOnComplete
 	wantGuard := cfg.GuardDangerousCommands || cfg.GuardSensitiveFiles
 
-	if (wantNotify || wantGuard) && !probeExecutable("node", "--version") {
-		return nil, errors.New("Node.js runtime not found for safety guard / notification hooks")
+	if wantGuard && !probeExecutable("node", "--version") {
+		return nil, errors.New("Node.js runtime not found for safety guard hooks")
 	}
 
 	hooksPath := filepath.Join(configDir, "hooks.json")
@@ -202,14 +175,15 @@ func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error)
 		return nil, err
 	}
 
+	// Always prune the retired Stop task-notify hook if present.
+	delete(root, legacyTaskNotifyHookName)
+	if linfo, lerr := os.Lstat(filepath.Join(hooksDir, legacyTaskNotifyScriptName)); lerr == nil && linfo.Mode().IsRegular() {
+		_ = os.Remove(filepath.Join(hooksDir, legacyTaskNotifyScriptName))
+	}
+
 	settingsPath := filepath.Join(hooksDir, hookExtrasSettingsName)
-	minSec := cfg.NotifyMinSeconds
-	sound := cfg.NotifySound
 	settingsBytes, err := json.MarshalIndent(hookExtrasSettingsDisk{
 		Version:                1,
-		NotifyOnComplete:       cfg.NotifyOnComplete,
-		NotifyMinSeconds:       &minSec,
-		NotifySound:            &sound,
 		GuardDangerousCommands: cfg.GuardDangerousCommands,
 		GuardSensitiveFiles:    cfg.GuardSensitiveFiles,
 	}, "", "  ")
@@ -218,7 +192,7 @@ func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error)
 	}
 	settingsBytes = append(settingsBytes, '\n')
 
-	if wantNotify || wantGuard {
+	if wantGuard {
 		if err := writeBytesAtomically(settingsPath, settingsBytes, 0o600); err != nil {
 			return nil, fmt.Errorf("cannot write hook settings %s: %w", settingsPath, err)
 		}
@@ -227,28 +201,6 @@ func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error)
 	}
 
 	enabledFlag := true
-	if wantNotify {
-		scriptPath := filepath.Join(hooksDir, taskNotifyScriptName)
-		if err := writeBytesAtomically(scriptPath, taskNotifyNodeScript, 0o700); err != nil {
-			return nil, fmt.Errorf("cannot write hook script %s: %w", scriptPath, err)
-		}
-		rawEntry, err := json.Marshal(taskNotifyHookEntry{
-			Enabled: &enabledFlag,
-			Stop: []hookHandler{{
-				Type:    "command",
-				Command: "node hooks/" + taskNotifyScriptName,
-				Timeout: 5,
-			}},
-		})
-		if err != nil {
-			return nil, err
-		}
-		root[TaskNotifyHookName] = rawEntry
-	} else {
-		delete(root, TaskNotifyHookName)
-		_ = os.Remove(filepath.Join(hooksDir, taskNotifyScriptName))
-	}
-
 	if wantGuard {
 		scriptPath := filepath.Join(hooksDir, safetyGuardScriptName)
 		if err := writeBytesAtomically(scriptPath, safetyGuardNodeScript, 0o700); err != nil {

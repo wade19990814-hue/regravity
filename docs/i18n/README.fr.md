@@ -54,10 +54,9 @@ Regravity existe sous deux formes qui fonctionnent séparément ou côte à côt
 | **Barre d’état flottante** | Suivez les tâches en arrière-plan et les approbations en attente depuis une barre compacte toujours visible ; cliquez sur une ligne pour revenir directement à la conversation. |
 | **Épinglage de messages dans le chat** | Épinglez des messages ou du texte sélectionné pour les marquer sur le rail de navigation gauche, conserver les règles clés après compactage ou ouvrir un nouveau chat avec vos épingles jointes. |
 | **Aide-mémoire après compactage** | Après la compression d’une longue conversation, rétablit automatiquement au tour suivant les objectifs récents, les étapes en cours, les règles épinglées et le contexte de l’espace de travail. |
-| **Rappel de fin des tâches longues** | Envoie une notification de bureau (avec son en option) lorsqu’une exécution longue se termine ou s’arrête sur une erreur. |
 | **Garde-fous de sécurité** | Demande confirmation avant d’exécuter une commande terminal destructive ou d’accéder à des fichiers sensibles tels que `.env` et les clés privées. |
 
-Les quatre premières fonctions s’appliquent ensemble lorsque vous cliquez sur **Appliquer les modifications**. **Aide-mémoire après compactage**, **Rappel de fin des tâches longues** et **Garde-fous de sécurité** prennent effet immédiatement sans redémarrage et évitent automatiquement les doublons si le plugin Antigravity est également activé.
+Les quatre premières fonctions s’appliquent ensemble lorsque vous cliquez sur **Appliquer les modifications**. **Aide-mémoire après compactage** et **Garde-fous de sécurité** prennent effet immédiatement sans redémarrage et évitent automatiquement les doublons si le plugin Antigravity est également activé.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barre d’état flottante en mode clair avec mini-pilule réduite et en mode sombre avec tiroir de réglages intégré"></a>
 

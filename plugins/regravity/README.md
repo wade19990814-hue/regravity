@@ -59,7 +59,6 @@ Manage these switches in the **Features** tab (changes take effect immediately):
 | Hook | Default | Behavior |
 | --- | --- | --- |
 | **Post-compact memory aid** | **ON** | Restores recent goals, active steps, pinned rules, modified files, and recent errors after context compaction. |
-| **Long-task completion reminder** | OFF | Sends a desktop notification (and optional sound) when a long run finishes or stops with an error. |
 | **Confirm destructive shell commands** | OFF | Asks for confirmation before destructive terminal commands. |
 | **Protect sensitive files** | OFF | Asks for confirmation before reading or editing `.env` files, private keys, or credentials. |
 
@@ -74,7 +73,7 @@ You can use either one alone, or run both together on Windows without conflict.
 | **Platforms** | Windows, macOS, Linux (Antigravity 2.39+) | Windows x64 (verified client build) |
 | **Client patching** | None — survives updates automatically | Patches client UI/runtime (one-click recovery after updates) |
 | **Sessions, Usage, Network Check** | Inside Antigravity sidebar & side pane + chat tools | Standalone window (read-only, no patch needed) |
-| **Memory aid, reminders, guardrails** | Built-in toggles (auto-deduplicates with desktop app) | Global hook toggles (no patch needed) |
+| **Memory aid & safety guardrails** | Built-in toggles (auto-deduplicates with desktop app) | Global hook toggles (no patch needed) |
 | **18 UI translations, quota ring, effort slider, floating HUD, message pins** | — | Supported |
 | **Google account switching, ChatGPT / custom models & model routing** | — | Supported |
 

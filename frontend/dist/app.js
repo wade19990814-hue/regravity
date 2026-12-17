@@ -71,7 +71,6 @@
     " · 对话消息图钉": " · In-chat message pins: ",
     " · 账号与外部模型": " · Accounts & external models: ",
     " · 压缩防遗忘：": " · Post-compact memory aid: ",
-    " · 长任务完成提醒：": " · Long-task completion reminder: ",
     " · 高危终端命令二次确认：": " · Confirm destructive shell commands: ",
     " · 敏感文件访问保护：": " · Protect sensitive files: ",
     " · 配套插件：": " · Companion plugin: ",
@@ -266,11 +265,6 @@
   var elCompactRehydrate = document.getElementById('compactRehydrate');
   var elCompactRehydrateDetail = document.getElementById('compactRehydrateDetail');
   var compactRehydrateBusy = false;
-  var elTaskNotify = document.getElementById('taskNotify');
-  var elTaskNotifyDetail = document.getElementById('taskNotifyDetail');
-  var elTaskNotifyOpts = document.getElementById('taskNotifyOpts');
-  var elTaskNotifyMinSec = document.getElementById('taskNotifyMinSec');
-  var elTaskNotifySound = document.getElementById('taskNotifySound');
   var elGuardDangerousCmd = document.getElementById('guardDangerousCmd');
   var elGuardDangerousCmdDetail = document.getElementById('guardDangerousCmdDetail');
   var elGuardSensitiveFiles = document.getElementById('guardSensitiveFiles');
@@ -901,26 +895,12 @@
   }
 
   function renderHookExtrasDetails() {
-    if (elTaskNotifyOpts) {
-      elTaskNotifyOpts.classList.toggle('hidden', !elTaskNotify?.checked);
-    }
-    renderOneHookDetail(elTaskNotifyDetail, 'notify', Boolean(elTaskNotify?.checked));
     renderOneHookDetail(elGuardDangerousCmdDetail, 'dangerous', Boolean(elGuardDangerousCmd?.checked));
     renderOneHookDetail(elGuardSensitiveFilesDetail, 'sensitive', Boolean(elGuardSensitiveFiles?.checked));
   }
 
   function applyHookExtrasState(hx) {
     if (!hx || hookExtrasBusy) return;
-    if (elTaskNotify) elTaskNotify.checked = Boolean(hx.notifyOnComplete);
-    if (elTaskNotifyMinSec && typeof hx.notifyMinSeconds === 'number') {
-      var secVal = String(hx.notifyMinSeconds);
-      if (Array.from(elTaskNotifyMinSec.options).some(function (o) { return o.value === secVal; })) {
-        elTaskNotifyMinSec.value = secVal;
-      }
-    }
-    if (elTaskNotifySound && typeof hx.notifySound === 'boolean') {
-      elTaskNotifySound.checked = hx.notifySound;
-    }
     if (elGuardDangerousCmd) elGuardDangerousCmd.checked = Boolean(hx.guardDangerousCommands);
     if (elGuardSensitiveFiles) elGuardSensitiveFiles.checked = Boolean(hx.guardSensitiveFiles);
     renderHookExtrasDetails();
@@ -1020,9 +1000,6 @@
     }
     elCompactRehydrate.disabled = isOperating || compactRehydrateBusy || !backend()?.SetCompactRehydrate;
     var hookDisabled = isOperating || hookExtrasBusy || !backend()?.SetHookExtras;
-    if (elTaskNotify) elTaskNotify.disabled = hookDisabled;
-    if (elTaskNotifyMinSec) elTaskNotifyMinSec.disabled = hookDisabled;
-    if (elTaskNotifySound) elTaskNotifySound.disabled = hookDisabled;
     if (elGuardDangerousCmd) elGuardDangerousCmd.disabled = hookDisabled;
     if (elGuardSensitiveFiles) elGuardSensitiveFiles.disabled = hookDisabled;
     renderHookExtrasDetails();
@@ -1439,9 +1416,6 @@
       hookExtrasSavingKey = savingKey;
       renderPrimaryLabel();
       var res = await app.SetHookExtras({
-        notifyOnComplete: Boolean(elTaskNotify?.checked),
-        notifyMinSeconds: Number(elTaskNotifyMinSec?.value || 30),
-        notifySound: Boolean(elTaskNotifySound?.checked),
         guardDangerousCommands: Boolean(elGuardDangerousCmd?.checked),
         guardSensitiveFiles: Boolean(elGuardSensitiveFiles?.checked),
       });
@@ -1461,22 +1435,6 @@
       hookExtrasSavingKey = '';
       renderPrimaryLabel();
     }
-  }
-  if (elTaskNotify) {
-    elTaskNotify.addEventListener('change', function () {
-      var desired = elTaskNotify.checked;
-      saveHookExtras('notify', ' · 长任务完成提醒：', desired, function () { elTaskNotify.checked = !desired; });
-    });
-  }
-  if (elTaskNotifyMinSec) {
-    elTaskNotifyMinSec.addEventListener('change', function () {
-      saveHookExtras('notify', '', true);
-    });
-  }
-  if (elTaskNotifySound) {
-    elTaskNotifySound.addEventListener('change', function () {
-      saveHookExtras('notify', '', true);
-    });
   }
   if (elGuardDangerousCmd) {
     elGuardDangerousCmd.addEventListener('change', function () {

@@ -54,10 +54,9 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 | **Plovoucí stavový řádek** | Sledujte úlohy na pozadí a čekající schválení na kompaktní liště vždy nahoře; kliknutím na libovolný řádek se vrátíte přímo do chatu. |
 | **Připínání zpráv v chatu** | Připínejte zprávy nebo označený text pro zvýraznění na levé navigační liště, zachování klíčových pravidel po zhuštění kontextu nebo otevření nového chatu s připnutými položkami. |
 | **Podpora paměti po zhuštění** | Po zhuštění dlouhé konverzace v dalším tahu automaticky doplní nedávné cíle, rozpracované kroky, připnutá pravidla a kontext pracovního prostoru. |
-| **Upozornění na dokončení dlouhých úloh** | Pošle systémové oznámení (s volitelným zvukem), když delší běh skončí nebo se zastaví s chybou. |
 | **Bezpečnostní pojistky** | Vyžádá si potvrzení před spuštěním destruktivních příkazů v terminálu nebo přístupem k citlivým souborům, jako jsou `.env` a soukromé klíče. |
 
-První čtyři funkce se použijí společně po kliknutí na **Použít změny**. **Podpora paměti po zhuštění**, **Upozornění na dokončení dlouhých úloh** a **Bezpečnostní pojistky** platí ihned bez restartu a automaticky zabraňují duplicitnímu spuštění, pokud zapnete i plugin pro Antigravity.
+První čtyři funkce se použijí společně po kliknutí na **Použít změny**. **Podpora paměti po zhuštění** a **Bezpečnostní pojistky** platí ihned bez restartu a automaticky zabraňují duplicitnímu spuštění, pokud zapnete i plugin pro Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení"></a>
 

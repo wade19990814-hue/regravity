@@ -54,10 +54,9 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 | **Barra de estado flotante** | Supervisa tareas en segundo plano y aprobaciones pendientes desde una barra compacta siempre visible; haz clic en cualquier fila para volver de inmediato. |
 | **Fijado de mensajes en el chat** | Fija mensajes o fragmentos seleccionados para marcarlos en la barra izquierda de salto, conservar reglas clave tras la compactación o abrir un nuevo chat con esos pines adjuntos. |
 | **Apoyo de memoria poscompactación** | Cuando se comprime una conversación larga, recupera automáticamente los objetivos recientes, pasos activos, reglas fijadas y contexto del espacio de trabajo en el siguiente turno. |
-| **Aviso al finalizar tareas largas** | Envía una notificación de escritorio (con sonido opcional) cuando una ejecución larga termina o se detiene con un error. |
 | **Barreras de seguridad** | Pide confirmación antes de ejecutar comandos destructivos en el terminal o acceder a archivos sensibles como `.env` y claves privadas. |
 
-Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. **Apoyo de memoria poscompactación**, **Aviso al finalizar tareas largas** y **Barreras de seguridad** entran en vigor al instante sin reiniciar y evitan ejecuciones duplicadas automáticamente si también activas el plugin de Antigravity.
+Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. **Apoyo de memoria poscompactación** y **Barreras de seguridad** entran en vigor al instante sin reiniciar y evitan ejecuciones duplicadas automáticamente si también activas el plugin de Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de estado flotante en modo claro con minicápsula contraída y en modo oscuro con panel de ajustes integrado"></a>
 

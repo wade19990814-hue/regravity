@@ -1516,35 +1516,6 @@
               </label>
               <div class="feature-notice hidden" id="memoryAidGlobalNotice"></div>
             </div>
-
-            <div class="setting-item" id="rowTaskNotify">
-              <label class="feature-setting" for="chkTaskNotify">
-                <span class="feature-symbol" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 13.5H5l1.2-1.8V8.8a3.8 3.8 0 1 1 7.6 0v2.9L15 13.5z"/>
-                    <path d="M8.5 15.8a1.7 1.7 0 0 0 3 0"/>
-                  </svg>
-                </span>
-                <span class="feature-copy">
-                  <span class="feature-title" id="taskNotifyTitle"></span>
-                  <span class="feature-desc" id="taskNotifyDesc"></span>
-                </span>
-                <input class="setting-switch" type="checkbox" role="switch" id="chkTaskNotify">
-              </label>
-              <div class="feature-subrow hidden" id="taskNotifyOpts">
-                <span id="lblNotifyMinSec"></span>
-                <div class="select-wrap">
-                  <select class="select" id="selNotifyMinSec"></select>
-                  <svg class="select-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="6 8 10 12 14 8"/>
-                  </svg>
-                </div>
-                <label class="filter-pill is-compact">
-                  <input type="checkbox" id="chkNotifySound" checked>
-                  <span id="lblNotifySound"></span>
-                </label>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -1715,11 +1686,6 @@
       featuresTimingTag: 'Instant',
       memoryAidTitle: 'Post-compact memory aid',
       memoryAidDesc: 'Recap Git state, active plan steps, recent errors, and user corrections after compaction.',
-      taskNotifyTitle: 'Long-task completion reminder',
-      taskNotifyDesc: 'Send a desktop notification when a long run finishes or stops with an error.',
-      notifyMinLabel: 'Notify after',
-      notifyAlways: 'Every turn', notify15s: '15 seconds', notify30s: '30 seconds', notify60s: '60 seconds',
-      notifySoundLabel: 'Play sound',
       guardCmdTitle: 'Confirm destructive shell commands',
       guardCmdDesc: 'Require confirmation before rm -rf, git push --force, git reset --hard, DROP TABLE, or curl | sh.',
       guardFilesTitle: 'Protect sensitive files',
@@ -1823,11 +1789,6 @@
       featuresTimingTag: '即时生效',
       memoryAidTitle: '压缩防失忆',
       memoryAidDesc: '上下文压缩后自动补充 Git 状态、未完成步骤、近期报错与用户要求，减少遗忘。',
-      taskNotifyTitle: '长任务完成提醒',
-      taskNotifyDesc: '耗时较长的任务完成或异常中断时发送桌面提醒，短问答不打扰。',
-      notifyMinLabel: '触发阈值',
-      notifyAlways: '每次结束', notify15s: '超过 15 秒', notify30s: '超过 30 秒', notify60s: '超过 60 秒',
-      notifySoundLabel: '提示音',
       guardCmdTitle: '高危终端命令确认',
       guardCmdDesc: '执行 rm -rf、git push --force、git reset --hard、DROP TABLE、curl | sh 前强制确认。',
       guardFilesTitle: '敏感文件访问保护',
@@ -1939,9 +1900,6 @@
     subTab: 'all',
     privacy: false,
     memoryAidEnabled: true,
-    notifyOnComplete: false,
-    notifyMinSeconds: 30,
-    notifySound: true,
     guardDangerousCommands: false,
     guardSensitiveFiles: false,
     globalHookActive: false,
@@ -2125,8 +2083,8 @@
 
   function updateFooterSummary() {
     if (state.tab === 'features') {
-      const enabledCount = [state.memoryAidEnabled, state.notifyOnComplete, state.guardDangerousCommands, state.guardSensitiveFiles].filter(Boolean).length;
-      setStatus(`${tr('featuresTitle')} · ${enabledCount} / 4 ${tr('memoryAidOn')}`, tr('featuresTimingTag'));
+      const enabledCount = [state.memoryAidEnabled, state.guardDangerousCommands, state.guardSensitiveFiles].filter(Boolean).length;
+      setStatus(`${tr('featuresTitle')} · ${enabledCount} / 3 ${tr('memoryAidOn')}`, tr('featuresTimingTag'));
       return;
     }
     if (state.tab === 'network') {
@@ -2720,12 +2678,6 @@
   function applySettings(s) {
     if (!s || typeof s !== 'object') return;
     if (s.memoryAidEnabled !== undefined) state.memoryAidEnabled = s.memoryAidEnabled !== false;
-    if (s.notifyOnComplete !== undefined) state.notifyOnComplete = Boolean(s.notifyOnComplete);
-    if (s.notifyMinSeconds !== undefined) {
-      const v = Number(s.notifyMinSeconds);
-      if (Number.isFinite(v) && v >= 0) state.notifyMinSeconds = v;
-    }
-    if (s.notifySound !== undefined) state.notifySound = s.notifySound !== false;
     if (s.guardDangerousCommands !== undefined) state.guardDangerousCommands = Boolean(s.guardDangerousCommands);
     if (s.guardSensitiveFiles !== undefined) state.guardSensitiveFiles = Boolean(s.guardSensitiveFiles);
     if (s.globalHookActive !== undefined) state.globalHookActive = Boolean(s.globalHookActive);
@@ -2739,7 +2691,6 @@
       if (row) row.classList.toggle('is-enabled', Boolean(val));
     };
     bindSwitch('chkMemoryAid', 'rowMemoryAid', state.memoryAidEnabled);
-    bindSwitch('chkTaskNotify', 'rowTaskNotify', state.notifyOnComplete);
     bindSwitch('chkGuardCmd', 'rowGuardCmd', state.guardDangerousCommands);
     bindSwitch('chkGuardFiles', 'rowGuardFiles', state.guardSensitiveFiles);
 
@@ -2749,9 +2700,6 @@
       notice.classList.toggle('hidden', !showNotice);
       notice.textContent = showNotice ? tr('memoryAidGlobalNotice') : '';
     }
-    el('taskNotifyOpts')?.classList.toggle('hidden', !state.notifyOnComplete);
-    if (el('selNotifyMinSec')) el('selNotifyMinSec').value = String(state.notifyMinSeconds);
-    if (el('chkNotifySound')) el('chkNotifySound').checked = Boolean(state.notifySound);
   }
 
   function renderDiagnostics() {
@@ -2819,16 +2767,6 @@
     el('safetyGroupTitle').textContent = tr('safetyGroupTitle');
     el('memoryAidTitle').textContent = tr('memoryAidTitle');
     el('memoryAidDesc').textContent = tr('memoryAidDesc');
-    el('taskNotifyTitle').textContent = tr('taskNotifyTitle');
-    el('taskNotifyDesc').textContent = tr('taskNotifyDesc');
-    el('lblNotifyMinSec').textContent = tr('notifyMinLabel');
-    el('selNotifyMinSec').replaceChildren(
-      new Option(tr('notifyAlways'), '0'),
-      new Option(tr('notify15s'), '15'),
-      new Option(tr('notify30s'), '30'),
-      new Option(tr('notify60s'), '60'),
-    );
-    el('lblNotifySound').textContent = tr('notifySoundLabel');
     el('guardCmdTitle').textContent = tr('guardCmdTitle');
     el('guardCmdDesc').textContent = tr('guardCmdDesc');
     el('guardFilesTitle').textContent = tr('guardFilesTitle');
@@ -4481,9 +4419,6 @@
     if (state.savingSettings) return;
     const prev = {
       memoryAidEnabled: state.memoryAidEnabled,
-      notifyOnComplete: state.notifyOnComplete,
-      notifyMinSeconds: state.notifyMinSeconds,
-      notifySound: state.notifySound,
       guardDangerousCommands: state.guardDangerousCommands,
       guardSensitiveFiles: state.guardSensitiveFiles,
     };
@@ -4508,9 +4443,6 @@
     const val = Boolean(e.target.checked);
     saveSettingPatch({ memoryAidEnabled: val }, res => val ? tr('memoryAidOnToast') : (res?.globalHookActive ? tr('memoryAidOffGlobalToast') : tr('memoryAidOffToast')));
   });
-  el('chkTaskNotify').addEventListener('change', e => saveSettingPatch({ notifyOnComplete: Boolean(e.target.checked) }));
-  el('selNotifyMinSec').addEventListener('change', e => saveSettingPatch({ notifyMinSeconds: Number(e.target.value) }));
-  el('chkNotifySound').addEventListener('change', e => saveSettingPatch({ notifySound: Boolean(e.target.checked) }));
   el('chkGuardCmd').addEventListener('change', e => saveSettingPatch({ guardDangerousCommands: Boolean(e.target.checked) }));
   el('chkGuardFiles').addEventListener('change', e => saveSettingPatch({ guardSensitiveFiles: Boolean(e.target.checked) }));
   el('btnClearUsageCache').addEventListener('click', async () => {

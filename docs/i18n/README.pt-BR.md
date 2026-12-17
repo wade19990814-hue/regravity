@@ -54,10 +54,9 @@ O Regravity está disponível em dois formatos que funcionam de forma independen
 | **Barra de status flutuante** | Acompanhe tarefas em segundo plano e aprovações pendentes em uma barra compacta sempre visível; clique em qualquer linha para voltar direto à conversa. |
 | **Fixação de mensagens no chat** | Fixe mensagens ou trechos selecionados para marcá-los na barra lateral de navegação, preservar regras importantes após a compactação ou abrir um novo chat com os itens fixados anexados. |
 | **Auxílio de memória pós-compactação** | Após a compactação de uma conversa longa, restaura automaticamente objetivos recentes, etapas ativas, regras fixadas e o contexto do espaço de trabalho na próxima rodada. |
-| **Aviso de conclusão de tarefas longas** | Envia uma notificação na área de trabalho (com som opcional) quando uma execução longa termina ou para com erro. |
 | **Travas de segurança** | Pede confirmação antes de executar comandos destrutivos no terminal ou acessar arquivos sensíveis como `.env` e chaves privadas. |
 
-Os quatro primeiros recursos entram em vigor juntos ao clicar em **Aplicar alterações**. **Auxílio de memória pós-compactação**, **Aviso de conclusão de tarefas longas** e **Travas de segurança** valem imediatamente sem reiniciar e evitam execuções duplicadas automaticamente se você também usar o plugin do Antigravity.
+Os quatro primeiros recursos entram em vigor juntos ao clicar em **Aplicar alterações**. **Auxílio de memória pós-compactação** e **Travas de segurança** valem imediatamente sem reiniciar e evitam execuções duplicadas automaticamente se você também usar o plugin do Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de status flutuante no modo claro com minipílula recolhida e no modo escuro com o painel de configurações integrado"></a>
 

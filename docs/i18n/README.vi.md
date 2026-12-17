@@ -54,10 +54,9 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 | **Thanh trạng thái nổi** | Theo dõi tác vụ chạy nền và yêu cầu chờ duyệt trên thanh gọn luôn hiển thị trên cùng; nhấp vào bất kỳ dòng nào để quay lại ngay cuộc trò chuyện. |
 | **Ghim tin nhắn trong khung chat** | Ghim tin nhắn hoặc đoạn văn bản bôi đen để đánh dấu trên thanh điều hướng bên trái, giữ lại các quy tắc quan trọng sau khi nén ngữ cảnh, hoặc mở cuộc trò chuyện mới kèm các mục đã ghim. |
 | **Hỗ trợ ghi nhớ sau nén** | Sau khi hội thoại dài được nén, tự động khôi phục mục tiêu gần đây, các bước đang làm, quy tắc đã ghim và ngữ cảnh không gian làm việc ở lượt tiếp theo. |
-| **Nhắc khi tác vụ dài hoàn tất** | Gửi thông báo trên màn hình (có thể kèm âm thanh) khi tác vụ kéo dài hoàn thành hoặc dừng do lỗi. |
 | **Rào chắn an toàn** | Hỏi xác nhận trước khi chạy lệnh terminal nguy hiểm hoặc truy cập tệp nhạy cảm như `.env` và khóa riêng tư. |
 
-Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụng thay đổi**. **Hỗ trợ ghi nhớ sau nén**, **Nhắc khi tác vụ dài hoàn tất** và **Rào chắn an toàn** có hiệu lực ngay không cần khởi động lại, và tự động tránh chạy trùng nếu bạn cũng bật plugin Antigravity.
+Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụng thay đổi**. **Hỗ trợ ghi nhớ sau nén** và **Rào chắn an toàn** có hiệu lực ngay không cần khởi động lại, và tự động tránh chạy trùng nếu bạn cũng bật plugin Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp"></a>
 

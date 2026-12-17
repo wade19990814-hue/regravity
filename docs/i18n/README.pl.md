@@ -54,10 +54,9 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 | **Pływający pasek stanu** | Śledź zadania w tle i oczekujące zatwierdzenia na kompaktowym pasku zawsze na wierzchu; kliknij dowolny wiersz, aby wrócić do rozmowy. |
 | **Przypinanie wiadomości w czacie** | Przypinaj wiadomości lub zaznaczone fragmenty, aby oznaczać je na lewym pasku szybkich skoków, zachowywać kluczowe reguły po kompresji kontekstu lub otwierać nowy czat z dołączonymi przypięciami. |
 | **Wsparcie pamięci po kompresji** | Po skompresowaniu długiej rozmowy automatycznie przywraca w kolejnej turze ostatnie cele, aktywne kroki, przypięte reguły i kontekst przestrzeni roboczej. |
-| **Powiadomienie o zakończeniu długich zadań** | Wysyła powiadomienie pulpitu (z opcjonalnym dźwiękiem), gdy dłuższe zadanie zakończy się lub zatrzyma z błędem. |
 | **Bariery bezpieczeństwa** | Prosi o potwierdzenie przed uruchomieniem destrukcyjnych poleceń terminala lub dostępem do wrażliwych plików, takich jak `.env` i klucze prywatne. |
 
-Pierwsze cztery funkcje stosują się razem po kliknięciu **Zastosuj zmiany**. **Wsparcie pamięci po kompresji**, **Powiadomienie o zakończeniu długich zadań** oraz **Bariery bezpieczeństwa** działają od razu bez ponownego uruchamiania i automatycznie unikają duplikowania, jeśli włączysz także wtyczkę Antigravity.
+Pierwsze cztery funkcje stosują się razem po kliknięciu **Zastosuj zmiany**. **Wsparcie pamięci po kompresji** oraz **Bariery bezpieczeństwa** działają od razu bez ponownego uruchamiania i automatycznie unikają duplikowania, jeśli włączysz także wtyczkę Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień"></a>
 

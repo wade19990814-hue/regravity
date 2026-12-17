@@ -219,7 +219,7 @@ func (a *App) SetCompactRehydrate(enabled bool) (*core.RehydrateStatus, error) {
 	return a.svc.SetRehydrateEnabled(enabled)
 }
 
-// GetHookExtras reports the state of the zero-patch Stop notification and PreToolUse safety guard hooks.
+// GetHookExtras reports the state of the zero-patch PreToolUse safety guard hooks.
 func (a *App) GetHookExtras() (*core.HookExtrasStatus, error) {
 	if a.opMu.TryLock() {
 		st, err := a.svc.RefreshHookExtrasIfEnabled()
@@ -229,7 +229,7 @@ func (a *App) GetHookExtras() (*core.HookExtrasStatus, error) {
 	return a.svc.GetHookExtrasStatus()
 }
 
-// SetHookExtras installs, updates, or removes the zero-patch Stop notification and PreToolUse safety guard hooks.
+// SetHookExtras installs, updates, or removes the zero-patch PreToolUse safety guard hooks.
 func (a *App) SetHookExtras(cfg core.HookExtrasConfig) (*core.HookExtrasStatus, error) {
 	if !a.opMu.TryLock() {
 		return nil, errors.New("正在执行另一项操作。")

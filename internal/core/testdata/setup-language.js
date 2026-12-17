@@ -7,7 +7,7 @@ window.go = {app: {App: {
     AppVersion: 'test',
     CurrentLanguage: 'en',
     CompactRehydrate: false,
-    HookExtras: {notifyOnComplete: false, notifyMinSeconds: 30, notifySound: true, guardDangerousCommands: false, guardSensitiveFiles: false},
+    HookExtras: {guardDangerousCommands: false, guardSensitiveFiles: false},
   }),
   SetCompactRehydrate: async (enabled) => ({enabled, runtime: enabled ? 'node' : ''}),
   SetHookExtras: async (cfg) => ({...cfg, hooksPath: 'D:/hooks.json'}),
@@ -63,10 +63,6 @@ verify(async () => {
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
   check('compact rehydrate shows enabled state', byId('compactRehydrateDetail').textContent, '已开启');
-  byId('taskNotify').click();
-  await settle(20);
-  check('task notify toggles immediately', byId('taskNotify').checked, true);
-  check('task notify options reveal when enabled', byId('taskNotifyOpts').classList.contains('hidden'), false);
   byId('guardDangerousCmd').click();
   await settle(20);
   byId('guardSensitiveFiles').click();
@@ -102,7 +98,6 @@ verify(async () => {
         ['floatingHud', 'Floating status bar'],
         ['messagePins', 'In-chat message pins'],
         ['compactRehydrate', 'Post-compact memory aid'],
-        ['taskNotify', 'Long-task completion reminder'],
         ['guardDangerousCmd', 'Confirm destructive shell commands'],
         ['guardSensitiveFiles', 'Protect sensitive files'],
       ]) {

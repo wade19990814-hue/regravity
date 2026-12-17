@@ -54,10 +54,9 @@ Regravity gibt es in zwei Formen, die einzeln oder zusammen funktionieren:
 | **Schwebende Statusleiste** | Zeigt Hintergrundaufgaben und offene Bestätigungen in einer kompakten Leiste im Vordergrund; ein Klick auf eine Zeile springt direkt zurück. |
 | **Chat-Nachrichten-Pins** | Pinnt Nachrichten oder markierte Textstellen an die linke Sprungleiste, bewahrt wichtige Regeln nach der Kontextkomprimierung oder öffnet einen neuen Chat mit angehängten Pins. |
 | **Komprimierungs-Gedächtnisstütze** | Stellt nach der Komprimierung langer Chats im nächsten Schritt automatisch aktuelle Ziele, aktive Schritte, gepinnte Regeln und Arbeitsbereichs-Kontext wieder her. |
-| **Erinnerung bei Abschluss langer Aufgaben** | Sendet eine Desktop-Benachrichtigung (optional mit Ton), wenn ein längerer Durchlauf endet oder mit einem Fehler abbricht. |
 | **Sicherheitsleitplanken** | Fragt vor destruktiven Terminalbefehlen oder dem Zugriff auf sensible Dateien wie `.env` und private Schlüssel nach einer Bestätigung. |
 
-Die ersten vier Funktionen werden gemeinsam über **Änderungen übernehmen** aktiviert. **Komprimierungs-Gedächtnisstütze**, **Erinnerung bei Abschluss langer Aufgaben** und **Sicherheitsleitplanken** wirken sofort ohne Neustart und verhindern doppelte Ausführungen automatisch, wenn zusätzlich das Antigravity-Plugin aktiv ist.
+Die ersten vier Funktionen werden gemeinsam über **Änderungen übernehmen** aktiviert. **Komprimierungs-Gedächtnisstütze** und **Sicherheitsleitplanken** wirken sofort ohne Neustart und verhindern doppelte Ausführungen automatisch, wenn zusätzlich das Antigravity-Plugin aktiv ist.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Schwebende Statusleiste im hellen Modus mit eingeklappter Mini-Pille und im dunklen Modus mit geöffneter Einstellungsleiste"></a>
 

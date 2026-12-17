@@ -54,10 +54,9 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 | **Lebegő állapotsor** | Kövesse a háttérfeladatokat és a függőben lévő jóváhagyásokat egy kompakt, mindig felül lévő sávon; bármelyik sorra kattintva azonnal visszaugorhat. |
 | **Üzenetek kitűzése a csevegésben** | Tűzzön ki üzeneteket vagy kijelölt szövegrészeket a bal oldali ugrósávon való megjelöléshez, a kulcsszabályok megőrzéséhez kontextustömörítés után, vagy új csevegés indításához csatolt kitűzésekkel. |
 | **Tömörítés utáni memóriasegéd** | Egy hosszú beszélgetés tömörítése után a következő körben automatikusan visszaadja a legutóbbi célokat, az aktív lépéseket, a kitűzött szabályokat és a munkaterület kontextusát. |
-| **Értesítés hosszú feladatok végén** | Asztali értesítést küld (opcionális hangjelzéssel), amikor egy hosszabb futás befejeződik vagy hibával leáll. |
 | **Biztonsági korlátok** | Megerősítést kér a romboló terminálparancsok futtatása, illetve az olyan érzékeny fájlok elérése előtt, mint a `.env` és a privát kulcsok. |
 
-Az első négy funkció együtt lép életbe a **Módosítások alkalmazása** gombra kattintva. A **Tömörítés utáni memóriasegéd**, az **Értesítés hosszú feladatok végén** és a **Biztonsági korlátok** újraindítás nélkül azonnal működnek, és automatikusan elkerülik a dupla futtatást, ha az Antigravity bővítmény is engedélyezve van.
+Az első négy funkció együtt lép életbe a **Módosítások alkalmazása** gombra kattintva. A **Tömörítés utáni memóriasegéd** és a **Biztonsági korlátok** újraindítás nélkül azonnal működnek, és automatikusan elkerülik a dupla futtatást, ha az Antigravity bővítmény is engedélyezve van.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal"></a>
 

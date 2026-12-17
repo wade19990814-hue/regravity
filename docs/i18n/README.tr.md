@@ -54,10 +54,9 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 | **Yüzen durum çubuğu** | Arka plan görevlerini ve bekleyen onayları her zaman üstte kalan kompakt bir çubuktan takip edin; doğrudan o sohbete dönmek için herhangi bir satıra tıklayın. |
 | **Sohbet içi mesaj sabitleme** | Mesajları veya seçili metinleri sabitleyerek sol gezinme çubuğunda işaretleyin, bağlam sıkıştırmasından sonra önemli kuralları koruyun veya sabitlenen öğelerle yeni bir sohbet açın. |
 | **Sıkıştırma sonrası hafıza desteği** | Uzun bir sohbet sıkıştırıldıktan sonra bir sonraki turda son hedefleri, etkin adımları, sabitlenmiş kuralları ve çalışma alanı bağlamını otomatik olarak geri getirir. |
-| **Uzun görev tamamlanma bildirimi** | Uzun bir çalışma tamamlandığında veya hatayla durduğunda masaüstü bildirimi (isteğe bağlı sesle) gönderir. |
 | **Güvenlik korkulukları** | Yıkıcı terminal komutlarını çalıştırmadan veya `.env` ve özel anahtarlar gibi hassas dosyalara erişmeden önce onay ister. |
 
-İlk dört özellik **Değişiklikleri uygula** tıklandığında birlikte uygulanır. **Sıkıştırma sonrası hafıza desteği**, **Uzun görev tamamlanma bildirimi** ve **Güvenlik korkulukları** yeniden başlatma olmadan anında devreye girer ve Antigravity eklentisini de etkinleştirdiyseniz çift çalışmayı otomatik olarak önler.
+İlk dört özellik **Değişiklikleri uygula** tıklandığında birlikte uygulanır. **Sıkıştırma sonrası hafıza desteği** ve **Güvenlik korkulukları** yeniden başlatma olmadan anında devreye girer ve Antigravity eklentisini de etkinleştirdiyseniz çift çalışmayı otomatik olarak önler.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
 

@@ -774,7 +774,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatal("plugins/regravity/assets/logo.svg drifted from build/appicon.svg")
 	}
 
-	// 2. Validate root hooks.json (PreInvocation + PreToolUse + Stop), skill, and byte-identical rehydrate script.
+	// 2. Validate root hooks.json (PreInvocation + PreToolUse), skill, and byte-identical scripts.
 	hooksBytes, err := os.ReadFile(filepath.Join(pluginDir, "hooks.json"))
 	if err != nil {
 		t.Fatalf("read hooks.json: %v", err)
@@ -794,11 +794,6 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 				Timeout int    `json:"timeout"`
 			} `json:"hooks"`
 		} `json:"PreToolUse"`
-		Stop []struct {
-			Type    string `json:"type"`
-			Command string `json:"command"`
-			Timeout int    `json:"timeout"`
-		} `json:"Stop"`
 	}
 	if err := json.Unmarshal(hooksBytes, &hooksMap); err != nil {
 		t.Fatalf("parse hooks.json: %v", err)
@@ -812,9 +807,8 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		guardEntry.PreToolUse[0].Hooks[0].Command != "node ./scripts/safety_guard.cjs" {
 		t.Fatalf("unexpected plugin hooks.json PreToolUse entry (expected enabled=false by default): %+v", hooksMap)
 	}
-	notifyEntry, ok := hooksMap["regravity-task-notify"]
-	if !ok || notifyEntry.Enabled == nil || *notifyEntry.Enabled || len(notifyEntry.Stop) != 1 || notifyEntry.Stop[0].Command != "node ./scripts/task_notify.cjs" {
-		t.Fatalf("unexpected plugin hooks.json Stop entry (expected enabled=false by default): %+v", hooksMap)
+	if _, hasRetired := hooksMap[legacyTaskNotifyHookName]; hasRetired {
+		t.Fatalf("retired %s entry must not exist in plugin hooks.json", legacyTaskNotifyHookName)
 	}
 	skillBytes, err := os.ReadFile(filepath.Join(pluginDir, "skills", "regravity", "SKILL.md"))
 	if err != nil || !strings.Contains(string(skillBytes), "open_regravity") || !strings.Contains(string(skillBytes), "search_bookmarks") {
@@ -833,13 +827,6 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	}
 	if !bytes.Equal(pluginGuardScript, safetyGuardNodeScript) {
 		t.Fatal("plugins/regravity/scripts/safety_guard.cjs drifted from internal/core/safety_guard_hook.cjs")
-	}
-	pluginNotifyScript, err := os.ReadFile(filepath.Join(pluginDir, "scripts", "task_notify.cjs"))
-	if err != nil {
-		t.Fatalf("read plugin task_notify.cjs: %v", err)
-	}
-	if !bytes.Equal(pluginNotifyScript, taskNotifyNodeScript) {
-		t.Fatal("plugins/regravity/scripts/task_notify.cjs drifted from internal/core/task_notify_hook.cjs")
 	}
 
 	// 3. Validate mcp_config.json uses portable ${PLUGIN_ROOT} and ${PLUGIN_DATA}.
@@ -957,7 +944,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"app_list_bookmarks","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"app_get_usage_dashboard","arguments":{"range":"30d"}}}`,
 		`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"app_get_settings","arguments":{}}}`,
-		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"memoryAidEnabled":false,"guardDangerousCommands":true,"guardSensitiveFiles":true,"notifyOnComplete":true,"notifyMinSeconds":15}}}`,
+		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"memoryAidEnabled":false,"guardDangerousCommands":true,"guardSensitiveFiles":true}}}`,
 		`{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"query":"Keep constraint"}}}`,
 		`{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"app_get_diagnostics","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"app_clear_usage_cache","arguments":{}}}`,
@@ -1029,7 +1016,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if s9 := byID[9]["result"].(map[string]any)["structuredContent"].(map[string]any); s9["memoryAidEnabled"] != true {
 		t.Fatalf("expected default memoryAidEnabled=true, got %v", s9)
 	}
-	if s10 := byID[10]["result"].(map[string]any)["structuredContent"].(map[string]any); s10["memoryAidEnabled"] != false || s10["guardDangerousCommands"] != true || s10["guardSensitiveFiles"] != true || s10["notifyOnComplete"] != true {
+	if s10 := byID[10]["result"].(map[string]any)["structuredContent"].(map[string]any); s10["memoryAidEnabled"] != false || s10["guardDangerousCommands"] != true || s10["guardSensitiveFiles"] != true {
 		t.Fatalf("expected updated settings, got %v", s10)
 	}
 	// Verify hooks.json enabled flags were synced alongside settings.json.
@@ -1043,13 +1030,13 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if err := json.Unmarshal(syncedHooksBytes, &syncedHooks); err != nil {
 		t.Fatalf("parse synced hooks.json: %v", err)
 	}
-	if syncedHooks[RehydrateHookName].Enabled || !syncedHooks["regravity-safety-guard"].Enabled || !syncedHooks["regravity-task-notify"].Enabled {
+	if syncedHooks[RehydrateHookName].Enabled || !syncedHooks["regravity-safety-guard"].Enabled {
 		t.Fatalf("expected hooks.json enabled flags to mirror settings.json, got %+v", syncedHooks)
 	}
 	if bmSearch := byID[11]["result"].(map[string]any)["structuredContent"].(map[string]any)["bookmarks"].([]any); len(bmSearch) != 1 {
 		t.Fatalf("expected search_bookmarks to return 1 match, got %d", len(bmSearch))
 	}
-	if diag := byID[12]["result"].(map[string]any)["structuredContent"].(map[string]any); len(diag["hooks"].([]any)) != 3 || diag["bookmarkCount"].(float64) != 1 {
+	if diag := byID[12]["result"].(map[string]any)["structuredContent"].(map[string]any); len(diag["hooks"].([]any)) != 2 || diag["bookmarkCount"].(float64) != 1 {
 		t.Fatalf("unexpected diagnostics payload: %v", diag)
 	}
 	// Verify search_sessions redacts inline secrets and avoids misleading "0 msgs" when unparsed.
@@ -1111,7 +1098,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatalf("expected remove_pin to clear pin, got: %s", rmOut)
 	}
 
-	// 4d. Verify plugin hooks honor PLUGIN_DATA/settings.json (rehydrate, safety_guard, task_notify).
+	// 4d. Verify plugin hooks honor PLUGIN_DATA/settings.json (rehydrate, safety_guard).
 	runPluginScriptWithStderr := func(scriptRel string, payload map[string]any, extraEnv ...string) (map[string]any, string) {
 		ctx2, cancel2 := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel2()
@@ -1172,29 +1159,6 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatalf("expected decision=allow on .env.example, got %v", res)
 	}
 
-	// Stop task_notify scans backward beyond 64 KB so long turns (>64 KB output) still fire notifications.
-	longTr := filepath.Join(t.TempDir(), "transcript.jsonl")
-	oldStart := time.Now().Add(-95 * time.Second).UTC().Format(time.RFC3339)
-	bigPad := strings.Repeat("x", 90000)
-	longLines := strings.Join([]string{
-		`{"step_index":0,"type":"USER_INPUT","created_at":"` + oldStart + `","content":"Long build"}`,
-		`{"step_index":1,"type":"PLANNER_RESPONSE","content":"` + bigPad + `"}`,
-	}, "\n") + "\n"
-	if err := os.WriteFile(longTr, []byte(longLines), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if res, notifyStderr := runPluginScriptWithStderr("./scripts/task_notify.cjs", map[string]any{
-		"terminationReason": "NO_TOOL_CALL", "fullyIdle": true, "transcriptPath": longTr,
-	}, "REGRAVITY_NOTIFY_DRY_RUN=1"); len(res) != 0 || !strings.Contains(notifyStderr, "[dry-run] Antigravity finished your task") {
-		t.Fatalf("expected task_notify to locate USER_INPUT beyond 64 KB and fire dry-run notification, res=%v stderr=%q", res, notifyStderr)
-	}
-	// Repeating Stop on the same turn (e.g. both plugin + global desktop hook active) must deduplicate via regravity_notify_state.json.
-	if resDup, dupStderr := runPluginScriptWithStderr("./scripts/task_notify.cjs", map[string]any{
-		"terminationReason": "NO_TOOL_CALL", "fullyIdle": true, "transcriptPath": longTr,
-	}, "REGRAVITY_NOTIFY_DRY_RUN=1"); len(resDup) != 0 || strings.Contains(dupStderr, "[dry-run]") {
-		t.Fatalf("expected second task_notify run on same turn to deduplicate, res=%v stderr=%q", resDup, dupStderr)
-	}
-
 	// Rehydrate hook respects memoryAidEnabled=false -> {}, then true -> injectSteps;
 	// safety_guard with both switches disabled must still emit {"decision":"allow"}.
 	toggleConvDir := t.TempDir()
@@ -1231,16 +1195,13 @@ func TestDesktopHookExtrasLifecycle(t *testing.T) {
 		t.Fatalf("SetRehydrateEnabled(true): %v", err)
 	}
 	st, err := svc.SetHookExtras(HookExtrasConfig{
-		NotifyOnComplete:       true,
-		NotifyMinSeconds:       15,
-		NotifySound:            false,
 		GuardDangerousCommands: true,
 		GuardSensitiveFiles:    true,
 	})
 	if err != nil {
 		t.Fatalf("SetHookExtras: %v", err)
 	}
-	if !st.NotifyOnComplete || st.NotifyMinSeconds != 15 || st.NotifySound || !st.GuardDangerousCommands || !st.GuardSensitiveFiles {
+	if !st.GuardDangerousCommands || !st.GuardSensitiveFiles {
 		t.Fatalf("unexpected HookExtrasStatus: %+v", st)
 	}
 
@@ -1253,23 +1214,52 @@ func TestDesktopHookExtrasLifecycle(t *testing.T) {
 		t.Fatalf("expected force_ask from global desktop safety guard, got %v", blocked)
 	}
 
-	// Disabling guard rails removes regravity-safety-guard from hooks.json while preserving rehydrate and notify.
+	// Disabling guard rails removes regravity-safety-guard from hooks.json while preserving rehydrate.
 	st2, err := svc.SetHookExtras(HookExtrasConfig{
-		NotifyOnComplete:       true,
-		NotifyMinSeconds:       15,
-		NotifySound:            false,
 		GuardDangerousCommands: false,
 		GuardSensitiveFiles:    false,
 	})
 	if err != nil {
 		t.Fatalf("SetHookExtras disable guards: %v", err)
 	}
-	if st2.GuardDangerousCommands || st2.GuardSensitiveFiles || !st2.NotifyOnComplete {
+	if st2.GuardDangerousCommands || st2.GuardSensitiveFiles {
 		t.Fatalf("unexpected status after disabling guards: %+v", st2)
 	}
 	rehydrateSt, err := svc.GetRehydrateStatus()
 	if err != nil || !rehydrateSt.Enabled {
 		t.Fatalf("expected rehydrate hook untouched, got %+v err=%v", rehydrateSt, err)
+	}
+
+	// Simulate an existing installation with the retired regravity-task-notify hook and verify RefreshHookExtrasIfEnabled cleans it up.
+	legacyScriptPath := filepath.Join(hooksConfigDir, "hooks", legacyTaskNotifyScriptName)
+	if err := os.WriteFile(legacyScriptPath, []byte("// legacy\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	hooksPath := filepath.Join(hooksConfigDir, "hooks.json")
+	rawHooks, _, err := readHooksJSON(hooksPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawHooks[legacyTaskNotifyHookName] = json.RawMessage(`{"enabled":true,"Stop":[{"type":"command","command":"node hooks/regravity_task_notify.cjs","timeout":5}]}`)
+	enc, err := json.MarshalIndent(rawHooks, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(hooksPath, append(enc, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.RefreshHookExtrasIfEnabled(); err != nil {
+		t.Fatalf("RefreshHookExtrasIfEnabled: %v", err)
+	}
+	afterHooks, _, err := readHooksJSON(hooksPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, stillPresent := afterHooks[legacyTaskNotifyHookName]; stillPresent {
+		t.Fatalf("expected retired %s entry to be pruned from hooks.json", legacyTaskNotifyHookName)
+	}
+	if _, err := os.Stat(legacyScriptPath); !os.IsNotExist(err) {
+		t.Fatalf("expected retired %s script to be removed, stat err=%v", legacyTaskNotifyScriptName, err)
 	}
 }
 

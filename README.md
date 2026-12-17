@@ -54,10 +54,9 @@ Regravity ships in two forms that work independently or side by side:
 | **Floating status bar** | Track background tasks and pending approvals from a compact always-on-top bar; click any row to jump straight back. |
 | **In-chat message pins** | Pin messages or highlighted text to mark them on the left jump rail, keep key rules after context compaction, or open a new chat with pins attached. |
 | **Post-compact memory aid** | After a long conversation is compressed, automatically restores recent goals, active steps, pinned rules, and workspace context on the next turn. |
-| **Long-task completion reminder** | Sends a desktop notification (with optional sound) when a long run finishes or stops with an error. |
 | **Safety guardrails** | Asks for confirmation before running destructive terminal commands or accessing sensitive files such as `.env` and private keys. |
 
-The first four features apply together when you click **Apply changes**. **Post-compact memory aid**, **Long-task completion reminder**, and **Safety guardrails** take effect immediately without restarting, and automatically avoid duplicate runs if you also enable the Antigravity plugin.
+The first four features apply together when you click **Apply changes**. **Post-compact memory aid** and **Safety guardrails** take effect immediately without restarting, and automatically avoid duplicate runs if you also enable the Antigravity plugin.
 
 <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
 

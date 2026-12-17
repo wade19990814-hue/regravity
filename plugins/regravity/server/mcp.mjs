@@ -622,9 +622,6 @@ function parseTranscript(filePath) {
 
 const DEFAULT_SETTINGS = {
   memoryAidEnabled: true,
-  notifyOnComplete: false,
-  notifyMinSeconds: 30,
-  notifySound: true,
   guardDangerousCommands: false,
   guardSensitiveFiles: false,
 };
@@ -632,12 +629,8 @@ const DEFAULT_SETTINGS = {
 function loadSettings() {
   try {
     const parsed = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf8'));
-    const minSec = Number(parsed?.notifyMinSeconds);
     return {
       memoryAidEnabled: parsed?.memoryAidEnabled !== false,
-      notifyOnComplete: Boolean(parsed?.notifyOnComplete),
-      notifyMinSeconds: Number.isFinite(minSec) ? Math.max(0, Math.min(600, Math.round(minSec))) : DEFAULT_SETTINGS.notifyMinSeconds,
-      notifySound: parsed?.notifySound !== false,
       guardDangerousCommands: Boolean(parsed?.guardDangerousCommands),
       guardSensitiveFiles: Boolean(parsed?.guardSensitiveFiles),
     };
@@ -667,8 +660,7 @@ function isAnyGlobalDesktopHookActive() {
     const hooksPath = path.join(os.homedir(), '.gemini', 'config', 'hooks.json');
     const parsed = JSON.parse(fs.readFileSync(hooksPath, 'utf8'));
     return isGlobalHookEntryEnabled(parsed, 'regravity-compact-rehydrate', 'PreInvocation') ||
-           isGlobalHookEntryEnabled(parsed, 'regravity-safety-guard', 'PreToolUse') ||
-           isGlobalHookEntryEnabled(parsed, 'regravity-task-notify', 'Stop');
+           isGlobalHookEntryEnabled(parsed, 'regravity-safety-guard', 'PreToolUse');
   } catch {
     return false;
   }
@@ -692,8 +684,11 @@ function syncHooksJsonEnabled(settings) {
     const want = {
       'regravity-compact-rehydrate': Boolean(settings.memoryAidEnabled),
       'regravity-safety-guard': Boolean(settings.guardDangerousCommands || settings.guardSensitiveFiles),
-      'regravity-task-notify': Boolean(settings.notifyOnComplete),
     };
+    if (Object.prototype.hasOwnProperty.call(parsed, 'regravity-task-notify')) {
+      delete parsed['regravity-task-notify'];
+      changed = true;
+    }
     for (const [key, enabled] of Object.entries(want)) {
       if (parsed[key] && typeof parsed[key] === 'object' && parsed[key].enabled !== enabled) {
         parsed[key].enabled = enabled;
@@ -708,12 +703,8 @@ function syncHooksJsonEnabled(settings) {
 
 function saveSettings(patch) {
   const cur = loadSettings();
-  const minSec = patch?.notifyMinSeconds !== undefined ? Number(patch.notifyMinSeconds) : cur.notifyMinSeconds;
   const next = {
     memoryAidEnabled: typeof patch?.memoryAidEnabled === 'boolean' ? patch.memoryAidEnabled : cur.memoryAidEnabled,
-    notifyOnComplete: typeof patch?.notifyOnComplete === 'boolean' ? patch.notifyOnComplete : cur.notifyOnComplete,
-    notifyMinSeconds: Number.isFinite(minSec) ? Math.max(0, Math.min(600, Math.round(minSec))) : cur.notifyMinSeconds,
-    notifySound: typeof patch?.notifySound === 'boolean' ? patch.notifySound : cur.notifySound,
     guardDangerousCommands: typeof patch?.guardDangerousCommands === 'boolean' ? patch.guardDangerousCommands : cur.guardDangerousCommands,
     guardSensitiveFiles: typeof patch?.guardSensitiveFiles === 'boolean' ? patch.guardSensitiveFiles : cur.guardSensitiveFiles,
   };
@@ -742,7 +733,7 @@ function getDiagnosticsPayload() {
     settingsBytes: fileSizeSafe(SETTINGS_PATH),
     bookmarkCount: bookmarks.length,
     globalHookActive: isAnyGlobalDesktopHookActive(),
-    hooks: ['PreInvocation', 'PreToolUse', 'Stop'],
+    hooks: ['PreInvocation', 'PreToolUse'],
     proxyEnv: detectProxyEnv(),
   };
 }
@@ -2038,9 +2029,6 @@ const TOOLS = [
       type: 'object',
       properties: {
         memoryAidEnabled: { type: 'boolean' },
-        notifyOnComplete: { type: 'boolean' },
-        notifyMinSeconds: { type: 'integer' },
-        notifySound: { type: 'boolean' },
         guardDangerousCommands: { type: 'boolean' },
         guardSensitiveFiles: { type: 'boolean' },
       },

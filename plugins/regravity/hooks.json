@@ -23,15 +23,5 @@
         ]
       }
     ]
-  },
-  "regravity-task-notify": {
-    "enabled": false,
-    "Stop": [
-      {
-        "type": "command",
-        "command": "node ./scripts/task_notify.cjs",
-        "timeout": 5
-      }
-    ]
   }
 }

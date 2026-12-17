@@ -54,10 +54,9 @@ Regravity tersedia dalam dua bentuk yang dapat digunakan secara terpisah maupun 
 | **Bilah status mengambang** | Pantau tugas latar belakang dan permintaan persetujuan dari bilah ringkas yang selalu di atas; klik baris mana saja untuk langsung kembali. |
 | **Sematkan pesan di obrolan** | Sematkan pesan atau teks yang disorot untuk menandainya di rel lompat kiri, mempertahankan aturan penting setelah pemadatan konteks, atau membuka obrolan baru dengan sematan terlampir. |
 | **Pengingat pascapemadatan** | Setelah obrolan panjang dipadatkan, secara otomatis memulihkan tujuan terbaru, langkah aktif, aturan yang disematkan, dan konteks ruang kerja pada giliran berikutnya. |
-| **Pengingat selesai tugas panjang** | Mengirim notifikasi desktop (dengan suara opsional) saat proses panjang selesai atau berhenti karena galat. |
 | **Pagar pengaman** | Meminta konfirmasi sebelum menjalankan perintah terminal berisiko tinggi atau mengakses berkas sensitif seperti `.env` dan kunci privat. |
 
-Empat fitur pertama diterapkan bersamaan saat Anda mengklik **Terapkan perubahan**. **Pengingat pascapemadatan**, **Pengingat selesai tugas panjang**, dan **Pagar pengaman** langsung berlaku tanpa mulai ulang, serta otomatis mencegah eksekusi ganda jika Anda juga mengaktifkan plugin Antigravity.
+Empat fitur pertama diterapkan bersamaan saat Anda mengklik **Terapkan perubahan**. **Pengingat pascapemadatan** dan **Pagar pengaman** langsung berlaku tanpa mulai ulang, serta otomatis mencegah eksekusi ganda jika Anda juga mengaktifkan plugin Antigravity.
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Bilah status mengambang dalam mode terang dengan pil mini ringkas dan mode gelap dengan laci pengaturan langsung"></a>
 

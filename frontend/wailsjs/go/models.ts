@@ -100,9 +100,6 @@ export namespace core {
 	    }
 	}
 	export class HookExtrasConfig {
-	    notifyOnComplete: boolean;
-	    notifyMinSeconds: number;
-	    notifySound: boolean;
 	    guardDangerousCommands: boolean;
 	    guardSensitiveFiles: boolean;
 	
@@ -112,17 +109,11 @@ export namespace core {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.notifyOnComplete = source["notifyOnComplete"];
-	        this.notifyMinSeconds = source["notifyMinSeconds"];
-	        this.notifySound = source["notifySound"];
 	        this.guardDangerousCommands = source["guardDangerousCommands"];
 	        this.guardSensitiveFiles = source["guardSensitiveFiles"];
 	    }
 	}
 	export class HookExtrasStatus {
-	    notifyOnComplete: boolean;
-	    notifyMinSeconds: number;
-	    notifySound: boolean;
 	    guardDangerousCommands: boolean;
 	    guardSensitiveFiles: boolean;
 	    hooksPath: string;
@@ -133,9 +124,6 @@ export namespace core {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
-	        this.notifyOnComplete = source["notifyOnComplete"];
-	        this.notifyMinSeconds = source["notifyMinSeconds"];
-	        this.notifySound = source["notifySound"];
 	        this.guardDangerousCommands = source["guardDangerousCommands"];
 	        this.guardSensitiveFiles = source["guardSensitiveFiles"];
 	        this.hooksPath = source["hooksPath"];
