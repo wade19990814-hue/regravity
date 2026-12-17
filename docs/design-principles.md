@@ -1,0 +1,83 @@
+# Regravity Design Principles & Product Philosophy
+
+This document is the canonical reference for product scope, UX/UI decisions, visual tokens, terminology, and aesthetic alignment across all Regravity surfaces (`regravity.exe` setup window, Antigravity client-injected overlays, and the standalone plugin).
+
+## 1. Product Positioning & Boundaries
+
+**One-line positioning**
+> Make Google Antigravity **better to use and under your control**: less window switching, less lost context, fewer quota walls — and always one-click reversible.
+
+Every new feature or significant enhancement must directly serve at least one of those pillars.
+
+### Feature Tiers
+- **Core** (highest quality bar; adapted first on Antigravity updates):
+  - Session metrics & quota awareness
+  - Thinking-effort slider & Fast mode
+  - Floating HUD (core status/jump experience)
+  - In-chat message pins & post-compact memory aid
+  - Local session search, bookmarks & handoff
+  - Model bridge, external providers & model routing
+  - Google & ChatGPT account switching
+  - **UI translations (retained advantage item)**: not the sole reason Regravity exists as official i18n matures, but retained where Regravity offers better accuracy, more natural wording, or broader coverage; re-evaluate dynamically as official localization evolves.
+- **Peripheral** (keep functional; do not pile on new scope; eligible to downgrade or retire if maintenance cost spikes):
+  - Network check
+  - Deep usage analytics / extra charting dimensions
+  - Extra floating HUD settings
+- **Standalone Plugin (`plugins/regravity`)**:
+  - Cross-platform (**Windows, macOS, Linux**), zero-patch native entry point for read-only views (Sessions, Session usage, Network check), chat tools, and hooks.
+  - `regravity.exe` retains these read-only views on Windows; long-term architecture converges both surfaces onto shared frontend/backend logic (Node backend direction to preserve cross-platform support, guarded first by contract tests).
+
+### Feature Retirement Rule
+During each Antigravity version adaptation, review features against three triggers. Any feature hitting one becomes a downgrade or retirement candidate for user sign-off:
+1. Adaptation/maintenance cost clearly outweighs user value.
+2. Official Antigravity ships an equivalent native capability without a meaningful quality gap.
+3. The owner no longer uses it in daily work.
+
+## 2. Design Principles
+
+### Product & Interaction
+1. **Native first, minimal intrusion**
+   Extend native Antigravity affordances (`.agy-selection-pill`, left navigator rail, native popovers) rather than bolting on duplicate buttons or hijacking core controls like the send button. Prefer zero-patch mechanisms (plugin, hooks) over `app.asar` patches whenever feasible.
+2. **Subtraction by default**
+   Hide by default. Hide sections with no data instead of showing `—` placeholders. Reveal secondary actions on hover or focus. Move explanations and mechanism details into info-tips rather than paragraphs in the main flow.
+3. **Reversible and opt-in**
+   Anything that mutates user-owned assets (config files, installed plugins, accounts, client archives) must be explicitly opted in. Separate pending changes from applied state so users can cancel or apply together. Move overwritten or removed files to the Recycle Bin first.
+4. **One concept, one name, one implementation**
+   Use the Glossary below consistently across all surfaces and all 19 languages. Avoid duplicating logic or styling by hand across `regravity.exe`, injected overlays, and the plugin.
+5. **Speak the user's language**
+   Primary UI copy describes user-visible outcomes ("Post-compact memory aid"), not internal mechanisms (`PreInvocation`, byte budgets, file paths). Keep technical details in info-tips, docs, or code comments.
+
+### Visual System
+6. **No value without a token**
+   Colors, font sizes, border radii, spacing, and transitions must reference `var(--*)` tokens. Do not introduce ad-hoc hex colors, half-step font sizes (`12.5px`, `13.5px`), or arbitrary radii outside `:root`.
+7. **Color communicates state only**
+   Default surfaces and controls stay neutral. Reserve saturated color for primary actions and a single shared semantic status palette (`--ok`, `--warn`, `--danger`, `--info` with `-soft` / `-halo` variants).
+8. **Overlays feel native to the host**
+   Antigravity-injected overlays inherit host CSS variables in fallback order (`--vscode-*` → shadcn tokens → system colors). Only the standalone transparent Floating HUD window may define its own palette, mapped to the same semantic status tokens.
+
+## 3. Terminology Glossary
+
+Use these exact terms across UI copy, plugin tabs, injected overlays, and locale files:
+
+| Concept | English | 简体中文 | Notes |
+| --- | --- | --- | --- |
+| Pinned message or text selection inside a conversation | Pin / Unpin | 图钉（钉住 / 取消钉住） | Message-level only; keep verb forms consistent (`Unpin`, `取消钉住`). |
+| Saved session entry in Sessions view | Bookmark | 收藏 | Shares storage with pins; UI must clarify the relationship when shown together. |
+| A whole Antigravity session (lists, usage, metrics) | Session | 会话 | Use for session lists, metrics, and usage summaries. |
+| The message stream inside a session | Conversation | 对话 | Use only when referring to message content/flow. |
+| Connectivity & proxy check | Network check | 网络检查 | Sentence case (`Network check`, not `Network Check`). |
+| Token & cost analytics view | Session usage | 会话用量 | Use consistently in both setup window and plugin tab. |
+| Failover & subtask routing | Model routing | 模型调度 | Code/module identifier: `routing`. |
+
+## 4. Aesthetic Alignment & Enforcement
+
+- **Prototype gate**: For any new UI or noticeable visual change, align on a lightweight prototype (2–3 directions via static HTML or interactive walkthrough) before implementation. Once chosen, implement strictly via principles and tokens instead of iterating on built binaries.
+- **Automated enforcement**: Mechanical checks (token compliance outside `:root`, setup-vs-plugin token parity, glossary lint) belong in `scripts/check.ps1` and `scripts/check-setup-locales.cjs`.
+- **Workflow enforcement**: Non-mechanical checks (product fit, maintenance surface declaration, design principle self-check) run in `.agents/skills/design-injected-ui/SKILL.md` Gate 2.
+- **Decision log**: Whenever the user corrects an aesthetic or interaction choice, distill it into a durable rule below so the same correction is never needed twice.
+
+## 5. Aesthetic Decision Log
+
+Record format: `YYYY-MM-DD — Rule | Rationale | Good vs. Bad`.
+
+- `2026-12-17` — **Initial calibration**: Adopted the 8 design principles, terminology glossary, cross-platform plugin positioning, and product focus on making Antigravity better to use (with UI translations retained as a quality/coverage advantage item rather than the sole product pillar).
