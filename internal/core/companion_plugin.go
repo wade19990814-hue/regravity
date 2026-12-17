@@ -327,30 +327,7 @@ func writePluginFile(dir, rel string, data []byte) error {
 		return err
 	}
 	full := filepath.Join(dir, filepath.FromSlash(rel))
-	parent := filepath.Dir(full)
-	if err := os.MkdirAll(parent, 0o755); err != nil {
-		return err
-	}
-	tmpFile, err := os.CreateTemp(parent, filepath.Base(full)+".*.tmp")
-	if err != nil {
-		return err
-	}
-	tmp := tmpFile.Name()
-	if _, err := tmpFile.Write(data); err != nil {
-		_ = tmpFile.Close()
-		_ = os.Remove(tmp)
-		return err
-	}
-	_ = tmpFile.Chmod(0o644)
-	if err := tmpFile.Close(); err != nil {
-		_ = os.Remove(tmp)
-		return err
-	}
-	if err := os.Rename(tmp, full); err != nil {
-		_ = os.Remove(tmp)
-		return err
-	}
-	return nil
+	return writeBytesAtomically(full, data, 0o644)
 }
 
 func writeCompanionManifest(dir string, m *companionManifest) error {
@@ -517,6 +494,44 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 		}
 		nextManifest.Files[rel] = recordedHashForFile(rel, bundledData)
 	}
+
+	// Prune retired managed files that were previously installed by Regravity but are no longer bundled.
+	if hasPrev {
+		var retired []string
+		for rel, recordedHash := range prevManifest.Files {
+			if _, stillBundled := bundled[rel]; stillBundled {
+				continue
+			}
+			if err := ensureNoSymlinkSegments(dir, rel); err != nil {
+				continue
+			}
+			full := filepath.Join(dir, filepath.FromSlash(rel))
+			st, err := os.Lstat(full)
+			if err != nil || !st.Mode().IsRegular() {
+				continue
+			}
+			diskData, rerr := os.ReadFile(full)
+			if rerr != nil {
+				continue
+			}
+			if !overwriteModified && !contentMatchesRecordedHash(rel, diskData, recordedHash) {
+				// Preserve user-edited retired files unless overwriteModified was confirmed.
+				continue
+			}
+			retired = append(retired, full)
+		}
+		if len(retired) > 0 {
+			sort.Strings(retired)
+			if s.recycleFiles != nil {
+				_ = s.recycleFiles(retired)
+			} else {
+				for _, p := range retired {
+					_ = os.Remove(p)
+				}
+			}
+		}
+	}
+
 	if err := writeCompanionManifest(dir, nextManifest); err != nil {
 		return nil, err
 	}

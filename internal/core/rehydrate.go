@@ -101,30 +101,34 @@ func findAntigravityElectronExe() string {
 	return ""
 }
 
-func buildElectronNodeWrapper(electronExe string) []byte {
-	return []byte(fmt.Sprintf("@echo off\r\nsetlocal\r\nset ELECTRON_RUN_AS_NODE=1\r\n\"%s\" \"%%~dp0%s\" %%*\r\n", electronExe, rehydrateScriptName))
+func buildElectronNodeWrapperFor(electronExe, scriptName string) []byte {
+	return []byte(fmt.Sprintf("@echo off\r\nsetlocal\r\nset ELECTRON_RUN_AS_NODE=1\r\n\"%s\" \"%%~dp0%s\" %%*\r\n", electronExe, scriptName))
 }
 
-func detectRehydrateRuntime() (*rehydrateRuntimeSpec, error) {
+func detectNodeHookRuntime(scriptName, wrapperName string, scriptBody []byte, label string) (*rehydrateRuntimeSpec, error) {
 	if probeExecutable("node", "--version") {
 		return &rehydrateRuntimeSpec{
 			name:       "node",
-			scriptName: rehydrateScriptName,
-			scriptBody: rehydrateNodeScript,
-			command:    "node hooks/" + rehydrateScriptName,
+			scriptName: scriptName,
+			scriptBody: scriptBody,
+			command:    "node hooks/" + scriptName,
 		}, nil
 	}
 	if exe := findAntigravityElectronExe(); exe != "" {
 		return &rehydrateRuntimeSpec{
 			name:        "electron-node",
-			scriptName:  rehydrateScriptName,
-			scriptBody:  rehydrateNodeScript,
-			wrapperName: rehydrateWrapperName,
-			wrapperBody: buildElectronNodeWrapper(exe),
-			command:     "hooks/" + rehydrateWrapperName,
+			scriptName:  scriptName,
+			scriptBody:  scriptBody,
+			wrapperName: wrapperName,
+			wrapperBody: buildElectronNodeWrapperFor(exe, scriptName),
+			command:     "hooks/" + wrapperName,
 		}, nil
 	}
-	return nil, errors.New("no Node.js runtime found for context recovery hook (install Node.js or Antigravity)")
+	return nil, fmt.Errorf("no Node.js runtime found for %s (install Node.js or Antigravity)", label)
+}
+
+func detectRehydrateRuntime() (*rehydrateRuntimeSpec, error) {
+	return detectNodeHookRuntime(rehydrateScriptName, rehydrateWrapperName, rehydrateNodeScript, "context recovery hook")
 }
 
 func readHooksJSON(hooksPath string) (map[string]json.RawMessage, bool, error) {

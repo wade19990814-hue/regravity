@@ -2112,7 +2112,6 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       } else if (action === 'status' && result.googleRecovery?.adding && !result.googleRecovery?.awaitingExit && !result.offline) {
         message = label('请在 Antigravity 中登录新账号，登录完成后将自动保存。','Sign in to a new account in Antigravity. It will be saved automatically.');
       }
-      if (action === 'status' && result.googleDelivery === 'copied') message = copied;
       if (!result.offline && applying) message = label('已应用模型','Models applied') + ' · ' + result.runningModels.length;
       const warning = [result.warningDiagnostic || result.warning, googleAction ? '' : (result.catalogueDiagnostic || result.catalogueError)].filter(Boolean).map(errorText).join(' · ');
       notice([message, privateDetail, warning].filter(Boolean).join(' · '), '',

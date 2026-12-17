@@ -4,15 +4,16 @@ import (
 	"bytes"
 	_ "embed"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 const (
 	SafetyGuardHookName        = "regravity-safety-guard"
 	safetyGuardScriptName      = "regravity_safety_guard.cjs"
+	safetyGuardWrapperName     = "regravity_safety_guard.cmd"
 	legacyTaskNotifyHookName   = "regravity-task-notify"
 	legacyTaskNotifyScriptName = "regravity_task_notify.cjs"
 	hookExtrasSettingsName     = "regravity_hooks_settings.json"
@@ -90,7 +91,17 @@ func (s *Service) GetHookExtrasStatus() (*HookExtrasStatus, error) {
 	if rawGuard, ok := root[SafetyGuardHookName]; ok {
 		var entry safetyGuardHookEntry
 		if json.Unmarshal(rawGuard, &entry) == nil && (entry.Enabled == nil || *entry.Enabled) && len(entry.PreToolUse) > 0 {
+			scriptOK := false
 			if info, statErr := os.Stat(filepath.Join(hooksDir, safetyGuardScriptName)); statErr == nil && !info.IsDir() {
+				scriptOK = true
+			}
+			wrapperOK := true
+			if len(entry.PreToolUse[0].Hooks) > 0 && strings.Contains(strings.ToLower(entry.PreToolUse[0].Hooks[0].Command), safetyGuardWrapperName) {
+				if winfo, werr := os.Stat(filepath.Join(hooksDir, safetyGuardWrapperName)); werr != nil || winfo.IsDir() {
+					wrapperOK = false
+				}
+			}
+			if scriptOK && wrapperOK {
 				guardActive = true
 			}
 		}
@@ -152,6 +163,23 @@ func (s *Service) RefreshHookExtrasIfEnabled() (*HookExtrasStatus, error) {
 				_ = writeBytesAtomically(p, safetyGuardNodeScript, 0o700)
 			}
 		}
+		// Keep registered PreToolUse tool matcher synchronized with safetyGuardToolMatcher.
+		hooksPath := filepath.Join(configDir, "hooks.json")
+		if root, exists, rerr := readHooksJSON(hooksPath); rerr == nil && exists {
+			if rawGuard, ok := root[SafetyGuardHookName]; ok {
+				var entry safetyGuardHookEntry
+				if json.Unmarshal(rawGuard, &entry) == nil && len(entry.PreToolUse) > 0 && entry.PreToolUse[0].Matcher != safetyGuardToolMatcher {
+					entry.PreToolUse[0].Matcher = safetyGuardToolMatcher
+					if updated, merr := json.Marshal(entry); merr == nil {
+						root[SafetyGuardHookName] = updated
+						if encoded, eerr := json.MarshalIndent(root, "", "  "); eerr == nil {
+							encoded = append(encoded, '\n')
+							_ = writeBytesAtomically(hooksPath, encoded, 0o600)
+						}
+					}
+				}
+			}
+		}
 	}
 	return status, nil
 }
@@ -164,8 +192,12 @@ func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error)
 	}
 	wantGuard := cfg.GuardDangerousCommands || cfg.GuardSensitiveFiles
 
-	if wantGuard && !probeExecutable("node", "--version") {
-		return nil, errors.New("Node.js runtime not found for safety guard hooks")
+	var guardSpec *rehydrateRuntimeSpec
+	if wantGuard {
+		guardSpec, err = detectNodeHookRuntime(safetyGuardScriptName, safetyGuardWrapperName, safetyGuardNodeScript, "safety guard hooks")
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	hooksPath := filepath.Join(configDir, "hooks.json")
@@ -202,9 +234,17 @@ func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error)
 
 	enabledFlag := true
 	if wantGuard {
-		scriptPath := filepath.Join(hooksDir, safetyGuardScriptName)
-		if err := writeBytesAtomically(scriptPath, safetyGuardNodeScript, 0o700); err != nil {
+		scriptPath := filepath.Join(hooksDir, guardSpec.scriptName)
+		if err := writeBytesAtomically(scriptPath, guardSpec.scriptBody, 0o700); err != nil {
 			return nil, fmt.Errorf("cannot write hook script %s: %w", scriptPath, err)
+		}
+		if guardSpec.wrapperName != "" && len(guardSpec.wrapperBody) > 0 {
+			wrapperPath := filepath.Join(hooksDir, guardSpec.wrapperName)
+			if err := writeBytesAtomically(wrapperPath, guardSpec.wrapperBody, 0o700); err != nil {
+				return nil, fmt.Errorf("cannot write hook wrapper %s: %w", wrapperPath, err)
+			}
+		} else {
+			_ = os.Remove(filepath.Join(hooksDir, safetyGuardWrapperName))
 		}
 		rawEntry, err := json.Marshal(safetyGuardHookEntry{
 			Enabled: &enabledFlag,
@@ -212,7 +252,7 @@ func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error)
 				Matcher: safetyGuardToolMatcher,
 				Hooks: []hookHandler{{
 					Type:    "command",
-					Command: "node hooks/" + safetyGuardScriptName,
+					Command: guardSpec.command,
 					Timeout: 5,
 				}},
 			}},
@@ -224,6 +264,7 @@ func (s *Service) SetHookExtras(cfg HookExtrasConfig) (*HookExtrasStatus, error)
 	} else {
 		delete(root, SafetyGuardHookName)
 		_ = os.Remove(filepath.Join(hooksDir, safetyGuardScriptName))
+		_ = os.Remove(filepath.Join(hooksDir, safetyGuardWrapperName))
 	}
 
 	if existed || len(root) > 0 {

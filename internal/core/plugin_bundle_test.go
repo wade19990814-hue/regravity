@@ -111,6 +111,17 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if !bytes.Equal(pluginGuardScript, safetyGuardNodeScript) {
 		t.Fatal("plugins/regravity/scripts/safety_guard.cjs drifted from internal/core/safety_guard_hook.cjs")
 	}
+	pluginSharedUI, err := os.ReadFile(filepath.Join(pluginDir, "server", "shared-ui.js"))
+	if err != nil {
+		t.Fatalf("read plugin server/shared-ui.js: %v", err)
+	}
+	desktopSharedUI, err := os.ReadFile(filepath.Join("..", "..", "frontend", "dist", "shared-ui.js"))
+	if err != nil {
+		t.Fatalf("read frontend/dist/shared-ui.js: %v", err)
+	}
+	if !bytes.Equal(pluginSharedUI, desktopSharedUI) {
+		t.Fatal("plugins/regravity/server/shared-ui.js drifted from frontend/dist/shared-ui.js")
+	}
 
 	// 3. Validate mcp_config.json uses portable ${PLUGIN_ROOT} and ${PLUGIN_DATA}.
 	mcpRaw, err := os.ReadFile(filepath.Join(pluginDir, "mcp_config.json"))

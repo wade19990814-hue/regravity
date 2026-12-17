@@ -6,7 +6,7 @@ const account = {id: 'sample', active: true, status: 'connected', sharing: true,
 const second = {...account, active: false, id: 'second', account: {email: 'two@example.test'}};
 const googleAccount = {id: 'desktop', active: true, identity: {email: 'personal@example.test', name: 'Personal'}};
 const state = {canRemoveSelectedService:true,disabledProviders:[],customServices:[],selectedCustom:['old-model'],catalogueError:'',instanceId:'first', runningGoogle:'desktop', runningExecutor:false, serviceReady:true, runningModels:['test-model-1'],
-  sharedWorkspace: true, accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1'],
+  accounts: [], google: [googleAccount, {id: 'next', label: 'Work'}], sharing: false, available: [], selectedModels: ['test-model-1'],
   routing: {fallbackEnabled:false, rotateChatGPTAccounts:false, fallbackChain:[], smartRoutingEnabled:false, researchRoute:'', auxiliaryRoute:''}};
 const available = Array.from({length: 8}, (_, i) => 'test-model-' + i);
 const actions = [];
@@ -164,7 +164,7 @@ window.go = {app: {App: {
         disabledProviders:[...disabled], runningExecutor:target.executor, executor:selection.executor,
         ...(hasCustomExecutor ? {runningCustomExecutor:customExecRunning, customExecutor:customExecSaved} : {}),
         selectedModels:selection.models, selectedCustom:custom, available:[],
-        catalogueError:onboarding ? 'HTTP 401' : '', serviceReady:!onboarding, googleDelivery:onboarding ? 'copied' : ''}), 650);
+        catalogueError:onboarding ? 'HTTP 401' : '', serviceReady:!onboarding}), 650);
       return structuredClone({...state, target});
     }
     if (action === 'switch') state.accounts.forEach(row => {row.active = row.id === value;});

@@ -309,3 +309,49 @@ func TestCompanionPluginUpdateRecoversPartialDirMissingPluginJSON(t *testing.T) 
 		t.Fatalf("partial custom SKILL.md was clobbered: %q", gotSkill)
 	}
 }
+
+func TestCompanionPluginPrunesRetiredManagedFiles(t *testing.T) {
+	hooks := `{"regravity-compact-rehydrate":{"enabled":true}}` + "\n"
+	fsV1 := samplePluginFS("// mcp v1\n", "# Skill v1\n", hooks)
+	fsV1["plugins/regravity/scripts/task_notify.cjs"] = &fstest.MapFile{Data: []byte("// retired\n")}
+	fsV2 := samplePluginFS("// mcp v2\n", "# Skill v2\n", hooks)
+
+	svc := newTestService(t)
+	svc.HooksDir = t.TempDir()
+	svc.PluginFS = fsV1
+	svc.PluginRoot = "plugins/regravity"
+	var recycled []string
+	svc.recycleFiles = func(paths []string) error {
+		for _, p := range paths {
+			recycled = append(recycled, filepath.Base(p))
+			if err := os.Remove(p); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+
+	st1, err := svc.InstallCompanionPlugin()
+	if err != nil {
+		t.Fatalf("InstallCompanionPlugin: %v", err)
+	}
+	retiredPath := filepath.Join(st1.InstallDir, "scripts", "task_notify.cjs")
+	if _, err := os.Stat(retiredPath); err != nil {
+		t.Fatalf("expected v1 retired file installed: %v", err)
+	}
+
+	svc.PluginFS = fsV2
+	st2, err := svc.UpdateCompanionPlugin(false)
+	if err != nil {
+		t.Fatalf("UpdateCompanionPlugin: %v", err)
+	}
+	if !st2.UpToDate {
+		t.Fatalf("expected UpToDate after v2 update, got %+v", st2)
+	}
+	if _, err := os.Stat(retiredPath); !os.IsNotExist(err) {
+		t.Fatalf("expected retired managed file to be removed, stat err=%v", err)
+	}
+	if !slices.Equal(recycled, []string{"task_notify.cjs"}) {
+		t.Fatalf("expected task_notify.cjs recycled, got %v", recycled)
+	}
+}

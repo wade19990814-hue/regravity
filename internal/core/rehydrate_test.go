@@ -651,6 +651,32 @@ func TestDesktopHookExtrasLifecycle(t *testing.T) {
 		t.Fatalf("expected force_ask from global desktop safety guard, got %v", blocked)
 	}
 
+	// Verify RefreshHookExtrasIfEnabled refreshes an outdated safetyGuardToolMatcher in hooks.json.
+	hooksPath := filepath.Join(hooksConfigDir, "hooks.json")
+	outdatedHooks, _, err := readHooksJSON(hooksPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outdatedHooks[SafetyGuardHookName] = json.RawMessage(`{"enabled":true,"PreToolUse":[{"matcher":"run_command","hooks":[{"type":"command","command":"node hooks/regravity_safety_guard.cjs","timeout":5}]}]}`)
+	outdatedEnc, err := json.MarshalIndent(outdatedHooks, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(hooksPath, append(outdatedEnc, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.RefreshHookExtrasIfEnabled(); err != nil {
+		t.Fatalf("RefreshHookExtrasIfEnabled (matcher sync): %v", err)
+	}
+	refreshedHooks, _, err := readHooksJSON(hooksPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var refreshedGuard safetyGuardHookEntry
+	if err := json.Unmarshal(refreshedHooks[SafetyGuardHookName], &refreshedGuard); err != nil || len(refreshedGuard.PreToolUse) != 1 || refreshedGuard.PreToolUse[0].Matcher != safetyGuardToolMatcher {
+		t.Fatalf("expected safetyGuardToolMatcher refreshed, got %+v err=%v", refreshedGuard, err)
+	}
+
 	// Disabling guard rails removes regravity-safety-guard from hooks.json while preserving rehydrate.
 	st2, err := svc.SetHookExtras(HookExtrasConfig{
 		GuardDangerousCommands: false,
@@ -672,7 +698,6 @@ func TestDesktopHookExtrasLifecycle(t *testing.T) {
 	if err := os.WriteFile(legacyScriptPath, []byte("// legacy\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	hooksPath := filepath.Join(hooksConfigDir, "hooks.json")
 	rawHooks, _, err := readHooksJSON(hooksPath)
 	if err != nil {
 		t.Fatal(err)

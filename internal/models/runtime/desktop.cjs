@@ -9,7 +9,6 @@ const { prepareServer } = require('./server.cjs');
 const { createHash, randomUUID } = require('node:crypto');
 const { createChatGPTAuth, CHATGPT_AUTH_ISSUER, OPENAI_API_BASE_URL, chatGPTRequestError } = require('./vendor/siwc.cjs');
 const { createChatGPTAccounts } = require('./vendor/siwc-accounts.cjs');
-const { googleProfiles } = require('./google-profiles.cjs');
 const { SlotTable, groupId, subscriptionPickerLabels, externalModel } = require('./vendor/native-models.cjs');
 const { generateResponses } = require('./vendor/responses.cjs');
 const toolState = require('./tool-state.cjs');
@@ -97,7 +96,6 @@ function connections() {
   });
 }
 const instanceId = randomUUID();
-let google;
 let executor = false, runningExecutor = false, customExecutor = false, runningCustomExecutor = false;
 let runningModels = [], runningGoogle, isWsl, warning = '';
 const subscriptionExecutorActive = () => executor && subscriptionEnabled() && active.length > 0;
@@ -217,9 +215,6 @@ function send(url, options) {
 }
 const ready = app.whenReady().then(async () => {
   if (!app.hasSingleInstanceLock()) return;
-  try {
-    google = googleProfiles(directory);
-  } catch { warn(providerError('google_config', {params:{path:directory}})); }
   accounts = createChatGPTAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
       encrypt: s => safeStorage.encryptString(s), decrypt: b => safeStorage.decryptString(b) },
@@ -441,11 +436,7 @@ async function view(withGoogle = true) {
   catch { chatAccountsUnavailable = true; }
   const status = saved.find(row => row.active) || {};
   const observed = withGoogle ? await readGoogleIdentity() : undefined;
-  if (runningGoogle === 'desktop') google?.rememberIdentity(observed);
-  const desktopProfile = (google?.list() || []).find(p => p.id === 'desktop') || { id: 'desktop', label: 'Antigravity', active: true };
-  const profiles = [{ ...desktopProfile, active: true }];
-  // The active row describes the live session, even if the host cannot confirm it during startup.
-  if (withGoogle) profiles[0].identity = observed ?? null;
+  const profiles = [{ id: 'desktop', label: 'Antigravity', active: true, identity: withGoogle ? (observed ?? null) : null }];
   let customServices = [], customError = '';
   try { customServices = services.list(); }
   catch (error) { customError = error.message; }
@@ -460,7 +451,7 @@ async function view(withGoogle = true) {
   return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, runningCustomExecutor, customExecutor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true, canCancelServiceTest:true,
     canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
-    serviceReady: !!require('./languageServer').getLsPort(), sharedWorkspace: true, accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
+    serviceReady: !!require('./languageServer').getLsPort(), accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     modelEfforts: Object.fromEntries([...active, ...available].filter(row => Array.isArray(row.reasoningEfforts) && row.reasoningEfforts.length).map(row => [row.model, row.reasoningEfforts])),
     selected: active[0]?.model, selectedModels: active.map(row => row.model), nativeModels,
@@ -472,7 +463,7 @@ async function view(withGoogle = true) {
       cooldowns: routingCooldowns.list(),
       recent: routingActivity.recent.slice(0, MAX_ROUTING_RECENT),
     },
-    chatDelivery, googleDelivery: '' };
+    chatDelivery };
 }
 function writeSelection(rows, enableExecutor, ids, disabled, enableCustomExecutor = customExecutor, nextRouting = routing, persistRouting = hasSavedRouting) {
   const payload = {models: rows, executor: enableExecutor, customExecutor: enableCustomExecutor, custom:ids, disabledProviders:[...disabled]};

@@ -54,15 +54,6 @@ test('malformed model selection and an unavailable controller leave native start
   assert.equal(env.host.launch('original.exe',false), 'original.exe');
   assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
 });
-test('a corrupt Google profile still launches safely with the default identity while switching is disabled', async t => {
-  const env = setup(t), file = path.join(env.directory,'google-profiles.json');
-  fs.writeFileSync(file,'unfinished');
-  env.start();
-  await env.host.endpoint(official,false);
-  assert.equal(env.host.launch('original.exe',false), 'original.exe');
-  assert.equal(env.prompts.length, 0);
-  assert.equal(fs.readFileSync(file,'utf8'),'unfinished');
-});
 test('damaged service configuration leaves the account panel and stored selection available', async t => {
   const env = setup(t), file = path.join(env.directory,'custom-services.json');
   fs.writeFileSync(file,'unfinished');
@@ -492,19 +483,7 @@ test('Google account switching actions are rejected without modifying stored pro
   for (const [action, value] of [['google-add','Work'], ['google-add-copy','Work'], ['google-switch','deadbeef'], ['google-remove','deadbeef']]) {
     await assert.rejects(env.action(action, value), { code: 'google_disabled' });
   }
-  assert.equal(fs.existsSync(path.join(env.directory,'google-profiles.json')),false);
 });
-test('saved non-default Google profile falls back safely to desktop without consuming pending login', async t => {
-  const env = setup(t);
-  const profiles = require('../runtime/google-profiles.cjs').googleProfiles(env.directory);
-  profiles.add('Work','copy');
-  env.start();
-  await env.host.endpoint(official,false);
-  assert.equal(env.host.launch('original.exe',false), 'original.exe');
-  assert.equal(env.host.googleCopyMode, false);
-  assert.equal(require('../runtime/google-profiles.cjs').googleProfiles(env.directory).takeLogin(),'copy');
-});
-
 
 test('local Google identity requires valid native authorization and a current email', async t => {
   let user = {}, auth = {}, requests = [], baseUrl = 'https://127.0.0.1:12345';
