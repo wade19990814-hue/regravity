@@ -14,9 +14,11 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
 
 ## Gate 1: Inspect Real Internals Before Designing
 1. For Antigravity client overlays, inspect `resources/app.asar.clean-backup`
-   (or live React Fiber / DOM structure) first—never guess selectors, layout
-   containers, or state ownership. Match React Fiber state by prop shape, never
-   by minified component names.
+   and the real renderer JSX embedded in `resources/bin/language_server.exe`
+   (`main.js`) first—never rely on simplified test fixtures or guess wrapper
+   divs, selectors, or state ownership. Mirror the real wrapper hierarchy in
+   `internal/core/testdata/*.html` and match React Fiber state by prop shape,
+   never by minified component names.
 2. Identify native affordances to integrate with functionally (e.g., native
    selection pill, native left navigator rail, native theme tokens) instead of
    bolting on duplicate buttons or hijacking core controls like the send button.
@@ -77,6 +79,22 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
    `check-setup-locales.cjs`) rejects literals across **all** target surfaces
    (both setup CSS and `plugins/regravity/server/app.html`). In lint scripts,
    never call `.test()` on stateful `/g` regexes inside multi-file loops.
+6. **Windows live-delivery verification**:
+   - Before claiming a local build is active, check `Get-Process regravity` to
+     confirm which executable path the user is actually running (e.g.,
+     `D:\tools\regravity\regravity.exe` vs `build\bin\regravity.exe`).
+   - Launch GUI binaries detached via `explorer.exe "<path>"` (never plain
+     `Start-Process`, which dies with the tool's Windows Job Object) and verify
+     a live process with `MainWindowTitle`.
+   - For Windows icon or shell-cached visual changes: verify 100% opaque pixel
+     fill (`alpha >= 128` bbox = `(0,0,size,size)`), verify `WM_SETICON(ICON_BIG)`
+     on the live HWND, and bypass or flush Windows 11's path-keyed Explorer icon
+     cache (uncached filename probe or clearing `iconcache*.db` + restarting
+     `explorer.exe`; `ie4uinit.exe -show` alone is insufficient). Never argue a
+     visual fix worked when the rendered output has not visibly changed.
+   - When the user asks to apply, verify, or clean up a fix, execute the safe
+     reversible path directly instead of asking them to pick between technical
+     workarounds.
 
 ## Surface-Specific Non-Negotiables
 
