@@ -16,6 +16,8 @@ const RETRYABLE_ERROR_CODES = new Set([
   'rate_limit_exceeded',
   'insufficient_quota',
   'overloaded_error',
+  'api_error',
+  'server_error',
   'RESOURCE_EXHAUSTED',
   'subscription_sharing_usage_limit_exceeded',
   'subscription_sharing_usage_unavailable',

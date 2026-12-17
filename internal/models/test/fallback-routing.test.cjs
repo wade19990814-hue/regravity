@@ -922,3 +922,58 @@ test('executeWithFallback: suppresses repeated notice during cooldown-skip tool 
   assert.equal(cascadeChunks.length, 2);
   assert.equal(cascadeChunks[0].candidates[0].content.parts[0].text, '[Regravity Fallback] cooldown (HTTP 429) → Backup 2\n\n');
 });
+
+test('SlotTable.assign reclaims stale slots when pool is exhausted while keeping active slots stable', () => {
+  const { SlotTable } = require('../runtime/vendor/native-models.cjs');
+  const table = new SlotTable();
+  const initialIds = Array.from({ length: 451 }, (_, i) => `regravity-custom-old-${i}`);
+  const first = table.assign(initialIds, []);
+  assert.equal(Object.keys(first).length, 451);
+
+  // Keep 1 active model, replace the rest with new models: stale slots must be reclaimed instead of throwing slots_full.
+  const nextIds = ['regravity-custom-old-0', 'regravity-custom-new-1', 'regravity-custom-new-2'];
+  const second = table.assign(nextIds, []);
+  assert.equal(second['regravity-custom-old-0'], first['regravity-custom-old-0']);
+  assert.ok(second['regravity-custom-new-1'] >= 1200 && second['regravity-custom-new-1'] <= 1650);
+  assert.ok(second['regravity-custom-new-2'] >= 1200 && second['regravity-custom-new-2'] <= 1650);
+  assert.notEqual(second['regravity-custom-new-1'], second['regravity-custom-new-2']);
+});
+
+test('httpError preserves Retry-After and Chat Completions SSE error preserves retryable status/code', async () => {
+  const { httpError } = require('../runtime/vendor/provider-wire.cjs');
+  const { generateChat } = require('../runtime/vendor/chat-completions.cjs');
+
+  const fakeResp = {
+    status: 429,
+    headers: new Headers({ 'retry-after': '45' }),
+    text: async () => JSON.stringify({ error: { message: 'Slow down' } }),
+  };
+  const err = await httpError(fakeResp);
+  assert.equal(err.status, 429);
+  assert.equal(err.retryAfter, '45');
+  assert.equal(isRetryableError(err), true);
+
+  const sseBody = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('data: {"error":{"code":429,"type":"rate_limit_exceeded","message":"Upstream overloaded"}}\n\n'));
+      controller.close();
+    },
+  });
+  await assert.rejects(
+    generateChat({
+      connection: { apiKey: 'sk-test', baseUrl: 'https://api.example.com/v1', model: 'gpt-test' },
+      request: { contents: [{ role: 'user', parts: [{ text: 'hi' }] }] },
+      onChunk: async () => {},
+      send: async () => new Response(sseBody, { status: 200, headers: { 'content-type': 'text/event-stream' } }),
+    }),
+    streamErr => {
+      assert.equal(streamErr.status, 429);
+      assert.equal(streamErr.code, 'rate_limit_exceeded');
+      assert.equal(isRetryableError(streamErr), true);
+      return true;
+    },
+  );
+
+  assert.equal(isRetryableError(Object.assign(new Error('Anthropic error'), { code: 'api_error' })), true);
+  assert.equal(isRetryableError(Object.assign(new Error('OpenAI error'), { code: 'server_error' })), true);
+});

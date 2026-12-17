@@ -90,7 +90,16 @@ async function generateChat({ connection, request, signal, onChunk, reasoningEff
     } catch {
       throw new Error('The model provider returned invalid stream data');
     }
-    if (event.error) throw new Error('The model provider reported a stream error');
+    if (event.error) {
+      const errObj = typeof event.error === 'object' ? event.error : { message: String(event.error) };
+      const status = Number.isInteger(errObj.status) ? errObj.status : (Number.isInteger(errObj.code) ? errObj.code : undefined);
+      const code = typeof errObj.code === 'string' ? errObj.code : (typeof errObj.type === 'string' ? errObj.type : undefined);
+      const detail = [code, errObj.message].filter(Boolean).join(': ');
+      const err = new Error(`The model provider reported a stream error${detail ? `: ${detail.slice(0, 500)}` : ''}`);
+      if (status) err.status = status;
+      if (code) err.code = code;
+      throw err;
+    }
     const choice = event.choices?.find((item) => item.index === 0 || item.index == null);
     if (choice) {
       const delta = choice.delta || {};

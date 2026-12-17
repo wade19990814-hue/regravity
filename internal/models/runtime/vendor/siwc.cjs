@@ -223,7 +223,7 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
       finishPage(status.sharing ? 'success' : 'limited');
       return status;
     } catch (error) {
-      finishPage?.(error.code === 'access_denied' ? 'denied' : error.code === 'account_exists' ? 'duplicate' : 'failed');
+      finishPage?.(error.code === 'access_denied' || error.code === 'auth_denied' ? 'denied' : error.code === 'account_exists' ? 'duplicate' : 'failed');
       throw error;
     } finally {
       server?.close();

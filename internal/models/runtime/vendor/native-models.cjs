@@ -88,6 +88,7 @@ class SlotTable {
         changed = true;
       }
     }
+    const activeIds = new Set(ids);
     for (const id of ids) {
       const slot = slots[id];
       if (slot !== undefined && !taken.has(slot)) {
@@ -95,13 +96,26 @@ class SlotTable {
         continue;
       }
       if (slot !== undefined) console.error(`外部模型 ${id} 的编号 M${slot} 已被官方目录占用，改用新编号。`);
-      const free = [];
-      for (let number = SLOT_FIRST; number <= SLOT_LAST && !free.length; number++) {
-        if (!taken.has(number) && !Object.values(slots).includes(number)) free.push(number);
+      const inUse = new Set(Object.values(slots));
+      let chosen;
+      for (let number = SLOT_FIRST; number <= SLOT_LAST; number++) {
+        if (!taken.has(number) && !inUse.has(number)) {
+          chosen = number;
+          break;
+        }
       }
-      if (!free.length) throw providerError('slots_full');
-      slots[id] = free[0];
-      taken.add(free[0]);
+      if (chosen === undefined) {
+        for (const [staleId, staleSlot] of Object.entries(slots)) {
+          if (!activeIds.has(staleId) && !taken.has(staleSlot) && staleSlot >= SLOT_FIRST && staleSlot <= SLOT_LAST) {
+            delete slots[staleId];
+            chosen = staleSlot;
+            break;
+          }
+        }
+      }
+      if (chosen === undefined) throw providerError('slots_full');
+      slots[id] = chosen;
+      taken.add(chosen);
       changed = true;
     }
     if (changed && this.file) {

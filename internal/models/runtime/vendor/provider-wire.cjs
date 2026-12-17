@@ -181,7 +181,11 @@ async function httpError(response) {
   } catch {
     // A body that is not JSON carries no usable explanation.
   }
-  return Object.assign(new Error(`Model provider returned HTTP ${response.status}${detail ? `: ${detail.slice(0, 500)}` : ''}`), {status:response.status});
+  const retryAfter = response.headers?.get?.('retry-after') || undefined;
+  return Object.assign(
+    new Error(`Model provider returned HTTP ${response.status}${detail ? `: ${detail.slice(0, 500)}` : ''}`),
+    retryAfter ? { status: response.status, retryAfter } : { status: response.status },
+  );
 }
 
 // OpenAI includes reasoning in output tokens. Gemini reports candidate and thought tokens separately.

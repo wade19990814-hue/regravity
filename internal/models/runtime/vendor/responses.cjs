@@ -226,7 +226,11 @@ async function generateResponses({ connection, request, signal, onChunk, reasoni
     method: 'POST', headers, body: JSON.stringify(payload), signal, redirect: 'error',
   });
   if (!response.ok) {
-    if (usesSubscription) throw Object.assign(chatGPTRequestError(await response.json().catch(() => null), response.status), {status:response.status});
+    if (usesSubscription) {
+      const retryAfter = response.headers?.get?.('retry-after') || undefined;
+      const extra = retryAfter ? { status: response.status, retryAfter } : { status: response.status };
+      throw Object.assign(chatGPTRequestError(await response.json().catch(() => null), response.status), extra);
+    }
     throw await httpError(response);
   }
   if (!response.body) throw new Error('The model provider returned an empty response');
@@ -235,7 +239,12 @@ async function generateResponses({ connection, request, signal, onChunk, reasoni
   let completed;
   for await (const data of sseData(response.body)) {
     if (data === '[DONE]') break;
-    const event = JSON.parse(data);
+    let event;
+    try {
+      event = JSON.parse(data);
+    } catch {
+      throw new Error('The model provider returned invalid stream data');
+    }
     if (event.type === 'response.output_text.delta' || event.type === 'response.refusal.delta') {
       await onChunk(responseChunk([{ text: event.delta }]));
     } else if (event.type === 'response.reasoning_summary_text.delta') {

@@ -226,7 +226,7 @@ async function startBridge({
           if (!res.writableEnded) res.end();
         };
 
-        const forwardNative = async (targetModel, emit, { isFallback, canRetry }) => {
+        const forwardNative = async (targetModel, emit, { isFallback, canRetry, fallbackOnAnyError = false }) => {
           if (res.headersSent) throw Object.assign(new Error('Response headers already sent'), { status: 400 });
           const effectiveModel = targetModel || model;
           let nativeBody = body;
@@ -270,7 +270,7 @@ async function startBridge({
               await response.body?.cancel?.().catch(() => {});
               throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status, retryAfter });
             }
-            if (canRetry && isRetryableStatus(response.status)) {
+            if (canRetry && (fallbackOnAnyError || isRetryableStatus(response.status))) {
               const errorBody = Buffer.from(await response.arrayBuffer());
               const err = new Error(`HTTP ${response.status}`);
               err.status = response.status;
@@ -507,7 +507,11 @@ async function startBridge({
               const isPrimary = target === primaryTarget;
               if (isPrimary) {
                 if (primaryIsNative) {
-                  await forwardNative(primaryNativeModel, emit, { isFallback: false, canRetry: true });
+                  await forwardNative(primaryNativeModel, emit, {
+                    isFallback: false,
+                    canRetry: true,
+                    fallbackOnAnyError: isSmartRouted && origKey !== primaryKey,
+                  });
                 } else {
                   await runExternal(target, emit, {
                     isPrimary: !isSmartRouted,
