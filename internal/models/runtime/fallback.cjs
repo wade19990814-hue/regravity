@@ -276,6 +276,26 @@ function formatFallbackReason(error) {
   return 'upstream error';
 }
 
+function isToolContinuationTurn(request) {
+  const contents = request?.contents;
+  if (!Array.isArray(contents) || contents.length === 0) return false;
+  const last = contents[contents.length - 1];
+  if (!last || last.role !== 'user') return false;
+  const parts = Array.isArray(last.parts) ? last.parts : [];
+  if (parts.length === 0) return false;
+  let hasFunctionResponse = false;
+  for (const part of parts) {
+    if (!part || typeof part !== 'object') continue;
+    if (part.functionResponse) {
+      hasFunctionResponse = true;
+      continue;
+    }
+    if (typeof part.text === 'string' && part.text.trim()) return false;
+    if (part.inlineData || part.fileData) return false;
+  }
+  return hasFunctionResponse;
+}
+
 function fallbackNoticeChunk(reason, label) {
   return {
     candidates: [{
@@ -284,7 +304,7 @@ function fallbackNoticeChunk(reason, label) {
         role: 'model',
         parts: [{
           thought: true,
-          text: `[Regravity Fallback] ${singleLine(reason)} → ${singleLine(label)}\n`,
+          text: `[Regravity Fallback] ${singleLine(reason)} → ${singleLine(label)}\n\n`,
         }],
       },
     }],
@@ -471,6 +491,7 @@ async function executeWithFallback({
       ? `cooldown (${primaryCooldown.reason || '429'})`
       : formatFallbackReason(primaryError);
     const label = formatTargetLabel(candidate, labelLookup);
+    const suppressNotice = skippedPrimaryByCooldown && failures.length === 0 && isToolContinuationTurn(request);
     let noticeSent = false;
     let takeoverRecorded = false;
     const recordTakeover = async () => {
@@ -489,7 +510,7 @@ async function executeWithFallback({
     const emitFallback = async chunk => {
       streamed = true;
       await recordTakeover();
-      if (emitNotice && !noticeSent) {
+      if (emitNotice && !noticeSent && !suppressNotice) {
         noticeSent = true;
         await onChunk(fallbackNoticeChunk(reason, label));
       }
@@ -535,6 +556,7 @@ module.exports = {
   isRetryableStatus,
   isRetryableError,
   isCompatibleWithExternal,
+  isToolContinuationTurn,
   executeWithFallback,
   parseTargetKey,
   formatTargetLabel,

@@ -101,7 +101,7 @@ func safeEvent(event string) string {
 	case "custom-selection-unavailable", "authorization-link-copied", "authorization-browser-opened", "selection",
 		"fast-preferences-unavailable", "models", "catalogue-upgrade-deferred", "tool-results", "tool-calls",
 		"generation-completed", "catalogue", "native-generation", "request-failed",
-		"routing-saved", "routing-cooldowns-cleared", "routing-bridge-activated", "smart-route", "smart-route-skip", "fallback":
+		"routing-saved", "routing-cooldowns-cleared", "routing-bridge-activated", "smart-route", "smart-route-skip", "fallback", "cooldown-skip":
 		return event
 	}
 	for _, code := range []string{"ERR_CONNECTION_CLOSED", "ERR_CONNECTION_RESET", "ERR_NETWORK_CHANGED", "ERR_TIMED_OUT", "ERR_NAME_NOT_RESOLVED"} {

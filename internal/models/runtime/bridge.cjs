@@ -474,27 +474,33 @@ async function startBridge({
             onCooldownSkip: ({ from, to, cooldown }) => {
               const fromKey = targetKey(from);
               const toKey = targetKey(to);
-              record('fallback', undefined, formatTargetLabel(toKey || to, labelLookup));
+              const fromLabel = formatTargetLabel(from, labelLookup);
+              const toLabel = formatTargetLabel(toKey || to, labelLookup);
+              const reason = cooldown?.reason || 'cooldown';
+              record('cooldown-skip', undefined, toLabel, { from: fromLabel, reason });
               onRoutingEvent?.({
                 type: 'cooldown-skip',
                 fromKey,
-                fromLabel: formatTargetLabel(from, labelLookup),
+                fromLabel,
                 toKey,
-                toLabel: formatTargetLabel(to, labelLookup),
-                reason: cooldown?.reason || 'cooldown',
+                toLabel,
+                reason,
               });
             },
             onFallback: ({ from, to, error }) => {
               const fromKey = targetKey(from);
               const toKey = targetKey(to);
-              record('fallback', undefined, formatTargetLabel(toKey || to, labelLookup));
+              const fromLabel = formatTargetLabel(from, labelLookup);
+              const toLabel = formatTargetLabel(toKey || to, labelLookup);
+              const reason = formatFallbackReason(error);
+              record('fallback', undefined, toLabel, { from: fromLabel, reason });
               onRoutingEvent?.({
                 type: 'fallback',
                 fromKey,
-                fromLabel: formatTargetLabel(from, labelLookup),
+                fromLabel,
                 toKey,
-                toLabel: formatTargetLabel(to, labelLookup),
-                reason: formatFallbackReason(error),
+                toLabel,
+                reason,
               });
             },
             runTarget: async (target, emit) => {

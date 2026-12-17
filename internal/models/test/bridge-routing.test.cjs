@@ -135,7 +135,7 @@ test('native Gemini HTTP 429 fails over seamlessly to an external Anthropic cust
     slots: new SlotTable(),
     send,
     getRouting: () => routing,
-    record: (event, count, model) => recorded.push({ event, count, model }),
+    record: (event, count, model, extra) => recorded.push({ event, count, model, extra }),
     generate: (row, request, effort, signal, onChunk) => services.generate(row, request, signal, onChunk, effort),
   });
   t.after(() => bridge.close());
@@ -157,7 +157,7 @@ test('native Gemini HTTP 429 fails over seamlessly to an external Anthropic cust
   assert.ok(chunks.length >= 2);
   const noticePart = chunks[0].candidates[0].content.parts[0];
   assert.equal(noticePart.thought, true);
-  assert.match(noticePart.text, /^\[Regravity Fallback\] HTTP 429 → claude-sonnet-4-5\n$/);
+  assert.match(noticePart.text, /^\[Regravity Fallback\] HTTP 429 → claude-sonnet-4-5\n\n$/);
   const combinedText = chunks
     .flatMap(c => c.candidates?.[0]?.content?.parts || [])
     .filter(p => !p.thought && typeof p.text === 'string')
@@ -168,6 +168,10 @@ test('native Gemini HTTP 429 fails over seamlessly to an external Anthropic cust
   assert.equal(anthropicCalls.length, 1);
   assert.equal(anthropicCalls[0].headers['x-api-key'], 'sk-ant-test');
   assert.equal(anthropicCalls[0].headers['anthropic-version'], '2023-06-01');
+  const fbRec = recorded.find(r => r.event === 'fallback');
+  assert.ok(fbRec);
+  assert.equal(fbRec.model, 'claude-sonnet-4-5');
+  assert.deepEqual(fbRec.extra, { from: 'Native: gemini-2.5-pro', reason: 'HTTP 429' });
   assert.ok(recorded.some(e => e.event === 'fallback' && e.model === 'claude-sonnet-4-5'));
 });
 
@@ -183,7 +187,7 @@ test('native Gemini HTTP 429 with responseMimeType application/json skips extern
     connections: () => [customRow],
     slots: new SlotTable(),
     getRouting: () => ({ fallbackEnabled: true, fallbackChain: [`custom:${customRow.id}`] }),
-    record: (event, count, model) => recorded.push({ event, count, model }),
+    record: (event, count, model, extra) => recorded.push({ event, count, model, extra }),
     send: async () => new Response(originalErrorBody, {
       status: 429,
       headers: { 'content-type': 'application/json', 'retry-after': '42' },
@@ -226,7 +230,7 @@ test('external model 503 fails over to second custom model, while mid-stream err
     connections: () => [primaryRow, backupRow],
     slots: new SlotTable(),
     getRouting: () => ({ fallbackEnabled: true, fallbackChain: [`custom:${backupRow.id}`] }),
-    record: (event, count, model) => recorded.push({ event, count, model }),
+    record: (event, count, model, extra) => recorded.push({ event, count, model, extra }),
     send: async () => { throw new Error('Should not hit official'); },
     generate: async (row, _request, _effort, _signal, onChunk) => {
       calls.push(row.id);
@@ -259,7 +263,7 @@ test('external model 503 fails over to second custom model, while mid-stream err
   const chunks1 = parseSseEvents(await res1.text());
   assert.equal(chunks1.length, 2);
   assert.equal(chunks1[0].candidates[0].content.parts[0].thought, true);
-  assert.match(chunks1[0].candidates[0].content.parts[0].text, /^\[Regravity Fallback\] HTTP 503 → Backup Custom\n$/);
+  assert.match(chunks1[0].candidates[0].content.parts[0].text, /^\[Regravity Fallback\] HTTP 503 → Backup Custom\n\n$/);
   assert.equal(chunks1[1].candidates[0].content.parts[0].text, 'Served by backup!');
   assert.deepEqual(calls, [primaryRow.id, backupRow.id]);
   assert.ok(recorded.some(e => e.event === 'fallback' && e.model === 'Backup Custom'));
@@ -307,7 +311,7 @@ test('smart routing routes read-only research subagents to native or external ta
     connections: () => [customResearch],
     slots: new SlotTable(),
     getRouting: () => routing,
-    record: (event, count, model) => recorded.push({ event, count, model }),
+    record: (event, count, model, extra) => recorded.push({ event, count, model, extra }),
     send: async (_url, init) => {
       const parsed = JSON.parse(init.body);
       nativeEnvelopes.push(parsed);

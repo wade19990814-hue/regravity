@@ -199,12 +199,17 @@ ipcMain.handle('regravity:speed', (event, group, enabled) => {
   notifySpeed();
   return speedOptions();
 });
-function record(event, count, model) {
+function record(event, count, model, extra) {
   try {
     const log = path.join(directory, 'events.jsonl');
     if (fs.existsSync(log) && fs.statSync(log).size > 128 * 1024) fs.renameSync(log, log + '.1');
-    fs.appendFileSync(log,
-      JSON.stringify({ time: new Date().toISOString(), event, count, model }) + '\n');
+    const entry = { time: new Date().toISOString(), event, count, model };
+    if (extra && typeof extra === 'object') {
+      for (const [k, v] of Object.entries(extra)) {
+        if (v !== undefined && v !== '') entry[k] = v;
+      }
+    }
+    fs.appendFileSync(log, JSON.stringify(entry) + '\n');
   } catch { /* Diagnostics must not interrupt chat or sign-in. */ }
 }
 function send(url, options) {

@@ -9,6 +9,7 @@ const {
   isRetryableStatus,
   isRetryableError,
   isCompatibleWithExternal,
+  isToolContinuationTurn,
   executeWithFallback,
   parseTargetKey,
   formatTargetLabel,
@@ -227,7 +228,7 @@ test('executeWithFallback: primary 429 fails over cleanly and prepends a single-
   assert.equal(chunks.length, 3);
   const noticePart = chunks[0].candidates[0].content.parts[0];
   assert.equal(noticePart.thought, true);
-  assert.equal(noticePart.text, '[Regravity Fallback] HTTP 429 → Custom: claude-sonnet\n');
+  assert.equal(noticePart.text, '[Regravity Fallback] HTTP 429 → Custom: claude-sonnet\n\n');
   assert.equal(chunks[1].candidates[0].content.parts[0].text, 'Hello ');
   assert.equal(chunks[2].candidates[0].content.parts[0].text, 'world!');
 });
@@ -255,7 +256,7 @@ test('executeWithFallback: multi-hop chain (primary 429 -> fallback1 503 -> fall
   // Only one thought notice (for the candidate that actually streamed), never for failed relay-1.
   assert.equal(chunks.length, 2);
   assert.equal(chunks[0].candidates[0].content.parts[0].thought, true);
-  assert.match(chunks[0].candidates[0].content.parts[0].text, /^\[Regravity Fallback\] HTTP 429 → Native: gemini-3-flash\n$/);
+  assert.match(chunks[0].candidates[0].content.parts[0].text, /^\[Regravity Fallback\] HTTP 429 → Native: gemini-3-flash\n\n$/);
   assert.equal(chunks[1].candidates[0].content.parts[0].text, 'Recovered');
 });
 
@@ -395,7 +396,7 @@ test('executeWithFallback: supports object targets for ChatGPT account rotation'
 
   assert.deepEqual(tried, ['acct-1', 'acct-2']);
   assert.equal(outcome.target, backup);
-  assert.equal(chunks[0].candidates[0].content.parts[0].text, '[Regravity Fallback] HTTP 429 → GPT-5.4 (acct-2)\n');
+  assert.equal(chunks[0].candidates[0].content.parts[0].text, '[Regravity Fallback] HTTP 429 → GPT-5.4 (acct-2)\n\n');
 });
 
 test('classifySubtask and resolveSmartRoute: read-only research subagent vs main agent with write/exec tools', () => {
@@ -823,4 +824,101 @@ test('executeWithFallback: fallbackOnAnyPrimaryError does NOT cool down primary 
   assert.deepEqual(tried, ['custom:cheap-research', 'native:gemini-4-neon']);
   assert.equal(outcome.fallbackUsed, true);
   assert.equal(cooldowns.isCoolingDown('custom:cheap-research'), false);
+});
+
+test('executeWithFallback: suppresses repeated notice during cooldown-skip tool continuations but keeps it on fresh user turns and cascades', async () => {
+  const toolTurnReq = {
+    contents: [
+      { role: 'user', parts: [{ text: 'Audit changes' }] },
+      { role: 'model', parts: [{ functionCall: { name: 'run_command', args: {} } }] },
+      { role: 'user', parts: [{ functionResponse: { name: 'run_command', response: { output: 'ok' } } }] },
+    ],
+  };
+  const freshUserReq = {
+    contents: [
+      ...toolTurnReq.contents,
+      { role: 'model', parts: [{ text: 'Done.' }] },
+      { role: 'user', parts: [{ text: 'Now check tests' }] },
+    ],
+  };
+  const toolTurnWithQueuedUserText = {
+    contents: [
+      { role: 'user', parts: [{ functionResponse: { name: 'run_command', response: { output: 'ok' } } }, { text: 'Switch plan' }] },
+    ],
+  };
+  assert.equal(isToolContinuationTurn(toolTurnReq), true);
+  assert.equal(isToolContinuationTurn(freshUserReq), false);
+  assert.equal(isToolContinuationTurn(toolTurnWithQueuedUserText), false);
+
+  const cooldowns = createCooldownTracker();
+  const labels = { 'native:claude-opus': 'Claude Opus', 'custom:deepseek': 'DeepSeek Flash', 'custom:backup2': 'Backup 2' };
+
+  // 1) Initial 429 during a tool continuation MUST emit the takeover notice.
+  const firstChunks = [];
+  await executeWithFallback({
+    primaryTarget: 'native:claude-opus',
+    candidates: ['custom:deepseek', 'custom:backup2'],
+    request: toolTurnReq,
+    cooldowns,
+    labelLookup: labels,
+    onChunk: chunk => firstChunks.push(chunk),
+    runTarget: async (target, emit) => {
+      if (target === 'native:claude-opus') throw Object.assign(new Error('HTTP 429'), { status: 429 });
+      await emit({ candidates: [{ index: 0, content: { role: 'model', parts: [{ text: 'Step 1' }] } }] });
+    },
+  });
+  assert.equal(firstChunks.length, 2);
+  assert.equal(firstChunks[0].candidates[0].content.parts[0].text, '[Regravity Fallback] HTTP 429 → DeepSeek Flash\n\n');
+
+  // 2) Subsequent tool continuation while primary is cooling down MUST NOT repeat the notice.
+  const contChunks = [];
+  let skipCalled = 0;
+  await executeWithFallback({
+    primaryTarget: 'native:claude-opus',
+    candidates: ['custom:deepseek', 'custom:backup2'],
+    request: toolTurnReq,
+    cooldowns,
+    labelLookup: labels,
+    onCooldownSkip: () => { skipCalled += 1; },
+    onChunk: chunk => contChunks.push(chunk),
+    runTarget: async (_target, emit) => {
+      await emit({ candidates: [{ index: 0, content: { role: 'model', parts: [{ functionCall: { name: 'read_file', args: {} } }] } }] });
+    },
+  });
+  assert.equal(skipCalled, 1);
+  assert.equal(contChunks.length, 1);
+  assert.equal(contChunks[0].candidates[0].content.parts[0].thought, undefined);
+
+  // 3) A fresh user turn while primary is still cooling down MUST emit the cooldown notice once.
+  const freshChunks = [];
+  await executeWithFallback({
+    primaryTarget: 'native:claude-opus',
+    candidates: ['custom:deepseek', 'custom:backup2'],
+    request: freshUserReq,
+    cooldowns,
+    labelLookup: labels,
+    onChunk: chunk => freshChunks.push(chunk),
+    runTarget: async (_target, emit) => {
+      await emit({ candidates: [{ index: 0, content: { role: 'model', parts: [{ text: 'Step 3' }] } }] });
+    },
+  });
+  assert.equal(freshChunks.length, 2);
+  assert.equal(freshChunks[0].candidates[0].content.parts[0].text, '[Regravity Fallback] cooldown (HTTP 429) → DeepSeek Flash\n\n');
+
+  // 4) If the first healthy fallback fails mid-cooldown and cascades to a second candidate, MUST emit notice even on a tool turn.
+  const cascadeChunks = [];
+  await executeWithFallback({
+    primaryTarget: 'native:claude-opus',
+    candidates: ['custom:deepseek', 'custom:backup2'],
+    request: toolTurnReq,
+    cooldowns,
+    labelLookup: labels,
+    onChunk: chunk => cascadeChunks.push(chunk),
+    runTarget: async (target, emit) => {
+      if (target === 'custom:deepseek') throw Object.assign(new Error('HTTP 503'), { status: 503 });
+      await emit({ candidates: [{ index: 0, content: { role: 'model', parts: [{ text: 'Step 4' }] } }] });
+    },
+  });
+  assert.equal(cascadeChunks.length, 2);
+  assert.equal(cascadeChunks[0].candidates[0].content.parts[0].text, '[Regravity Fallback] cooldown (HTTP 429) → Backup 2\n\n');
 });
