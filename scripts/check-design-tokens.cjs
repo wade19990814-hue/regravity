@@ -4,8 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
-const setupCssPath = path.join(repoRoot, 'frontend', 'dist', 'style.css');
+const setupDistDir = path.join(repoRoot, 'frontend', 'dist');
+const setupCssPath = path.join(setupDistDir, 'style.css');
 const pluginHtmlPath = path.join(repoRoot, 'plugins', 'regravity', 'server', 'app.html');
+const setupSharedUiPath = path.join(setupDistDir, 'shared-ui.js');
+const pluginSharedUiPath = path.join(repoRoot, 'plugins', 'regravity', 'server', 'shared-ui.js');
 
 function extractRuleBlock(css, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -43,20 +46,38 @@ const setupCss = fs.readFileSync(setupCssPath, 'utf8');
 const lightSetupBlock = extractRuleBlock(setupCss, ':root');
 const darkSetupBlock = extractRuleBlock(setupCss, ':root[data-resolved-theme="dark"]');
 
-// 1. Guard against literal hex colors outside :root blocks in frontend/dist/style.css.
-const setupLines = setupCss.split('\n');
-let offset = 0;
-for (let i = 0; i < setupLines.length; i++) {
-  const line = setupLines[i];
-  const lineStart = offset;
-  offset += line.length + 1;
-  const inLightRoot = lineStart >= lightSetupBlock.start && lineStart < lightSetupBlock.end;
-  const inDarkRoot = lineStart >= darkSetupBlock.start && lineStart < darkSetupBlock.end;
-  if (inLightRoot || inDarkRoot) continue;
-  const stripped = line.replace(/\/\*[\s\S]*?\*\//g, '');
-  const hexMatch = stripped.match(/#[0-9a-fA-F]{3,8}\b/);
-  if (hexMatch) {
-    errors.push(`frontend/dist/style.css:${i + 1}: literal hex color ${hexMatch[0]} outside :root (use a CSS token)`);
+// 1. Guard against literal hex colors outside :root blocks across all frontend/dist/*.css.
+const setupCssFiles = fs.readdirSync(setupDistDir).filter(name => name.endsWith('.css')).sort();
+for (const fileName of setupCssFiles) {
+  const fullPath = path.join(setupDistDir, fileName);
+  const cssText = fileName === 'style.css' ? setupCss : fs.readFileSync(fullPath, 'utf8');
+  const lines = cssText.split('\n');
+  let offset = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lineStart = offset;
+    offset += line.length + 1;
+    if (fileName === 'style.css') {
+      const inLightRoot = lineStart >= lightSetupBlock.start && lineStart < lightSetupBlock.end;
+      const inDarkRoot = lineStart >= darkSetupBlock.start && lineStart < darkSetupBlock.end;
+      if (inLightRoot || inDarkRoot) continue;
+    }
+    const stripped = line.replace(/\/\*[\s\S]*?\*\//g, '');
+    const hexMatch = stripped.match(/#[0-9a-fA-F]{3,8}\b/);
+    if (hexMatch) {
+      errors.push(`frontend/dist/${fileName}:${i + 1}: literal hex color ${hexMatch[0]} outside :root (use a CSS token)`);
+    }
+  }
+}
+
+// 1b. Verify shared-ui.js stays byte-identical between setup window and standalone plugin.
+if (!fs.existsSync(setupSharedUiPath) || !fs.existsSync(pluginSharedUiPath)) {
+  errors.push('Missing shared-ui.js in frontend/dist or plugins/regravity/server');
+} else {
+  const setupShared = fs.readFileSync(setupSharedUiPath);
+  const pluginShared = fs.readFileSync(pluginSharedUiPath);
+  if (!setupShared.equals(pluginShared)) {
+    errors.push('frontend/dist/shared-ui.js and plugins/regravity/server/shared-ui.js have drifted; keep them byte-identical');
   }
 }
 
@@ -112,6 +133,9 @@ const sharedThemeTokens = [
 ];
 
 const sharedScaleTokens = [
+  '--tooltip-bg',
+  '--tooltip-ink',
+  '--tooltip-muted',
   '--card-radius',
   '--control-radius',
   '--r-sm',

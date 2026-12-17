@@ -49,6 +49,7 @@ try {
         Get-ChildItem -LiteralPath 'frontend/dist' -Filter '*.js' -File
         Get-ChildItem -LiteralPath 'plugins/regravity/scripts' -Filter '*.cjs' -File
         Get-ChildItem -LiteralPath 'plugins/regravity/server' -Filter '*.mjs' -File
+        Get-ChildItem -LiteralPath 'plugins/regravity/server' -Filter '*.js' -File
     )
     foreach ($script in $jsTargets) {
         & node --check $script.FullName

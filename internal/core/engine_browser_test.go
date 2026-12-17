@@ -262,15 +262,18 @@ func TestFloatingHudInBrowser(t *testing.T) {
 func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	t.Helper()
 	html := readTestFile(t, "../../frontend/dist/index.html")
-	style := readTestFile(t, "../../frontend/dist/style.css")
-	html = strings.Replace(html, `<link rel="stylesheet" href="style.css">`, "<style>"+style+"</style>", 1)
-	html = strings.Replace(html, `<script src="provider-diagnostics.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/provider-diagnostics.js")+"</script>", 1)
-	localeData := readTestFile(t, "../../frontend/dist/setup-locales.js")
-	html = strings.Replace(html, `<script src="setup-locales.js"></script>`, "<script>"+localeData+"</script>", 1)
-	html = strings.Replace(html, `<script src="accounts.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/accounts.js")+"</script>", 1)
-	html = strings.Replace(html, `<script src="usage.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/usage.js")+"</script>", 1)
-	html = strings.Replace(html, `<script src="sessions.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/sessions.js")+"</script>", 1)
-	html = strings.Replace(html, `<script src="netcheck.js"></script>`, "<script>"+readTestFile(t, "../../frontend/dist/netcheck.js")+"</script>", 1)
+	for _, cssFile := range []string{"style.css", "usage.css", "sessions.css", "netcheck.css"} {
+		tag := `<link rel="stylesheet" href="` + cssFile + `">`
+		if strings.Contains(html, tag) {
+			html = strings.Replace(html, tag, "<style>"+readTestFile(t, "../../frontend/dist/"+cssFile)+"</style>", 1)
+		}
+	}
+	for _, jsFile := range []string{"shared-ui.js", "provider-diagnostics.js", "setup-locales.js", "accounts.js", "usage.js", "sessions.js", "netcheck.js"} {
+		tag := `<script src="` + jsFile + `"></script>`
+		if strings.Contains(html, tag) {
+			html = strings.Replace(html, tag, "<script>"+readTestFile(t, "../../frontend/dist/"+jsFile)+"</script>", 1)
+		}
+	}
 	app := readTestFile(t, "../../frontend/dist/app.js")
 	checks := strings.Join(setup, "\n") + "\n" + readTestFile(t, script)
 	scripts := "<script>" + checks + "</script><script>" + app + "</script>"

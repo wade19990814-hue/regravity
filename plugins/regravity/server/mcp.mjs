@@ -2331,7 +2331,12 @@ async function handleMessage(msg) {
         send({ jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown resource URI: ${params?.uri}` } });
         return;
       }
-      const html = fs.readFileSync(APP_HTML_PATH, 'utf8');
+      let html = fs.readFileSync(APP_HTML_PATH, 'utf8');
+      const sharedUiPath = path.join(__dirname, 'shared-ui.js');
+      if (html.includes('<!-- REGRAVITY_SHARED_UI -->') && fs.existsSync(sharedUiPath)) {
+        const sharedUi = fs.readFileSync(sharedUiPath, 'utf8');
+        html = html.replace('<!-- REGRAVITY_SHARED_UI -->', `<script>\n${sharedUi}\n</script>`);
+      }
       send({
         jsonrpc: '2.0',
         id,

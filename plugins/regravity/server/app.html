@@ -34,6 +34,9 @@
     --info: #315edb;
     --info-soft: #edf2ff;
     --info-halo: rgb(49 94 219 / 20%);
+    --tooltip-bg: #1b1d21;
+    --tooltip-ink: #f3f5f8;
+    --tooltip-muted: #d5dae2;
     --switch-track: #c4c9d4;
     --card-shadow: 0 1px 2px rgb(15 23 42 / 5%);
     --heatmap-0: #eff1f4;
@@ -1057,6 +1060,27 @@
     .usage-kpi:nth-child(n+4) { border-top: 1px solid var(--line-subtle); }
     .sessions-split { grid-template-columns: minmax(236px, 270px) minmax(0, 1fr); }
   }
+  /* Shared inline hover info-tip badge & floating popover */
+  .info-tip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: var(--r-pill);
+    color: var(--secondary); opacity: 0.72; cursor: help; flex: none; vertical-align: middle;
+    transition: color var(--dur-fast) ease, opacity var(--dur-fast) ease, background-color var(--dur-fast) ease;
+  }
+  .info-tip svg { width: 14px; height: 14px; display: block; }
+  .info-tip:hover, .info-tip:focus-visible { color: var(--accent-ink); opacity: 1; background: var(--accent-soft); outline: none; }
+  .info-tip-text { display: none; }
+  .info-tip-pop {
+    position: fixed; z-index: 10000; pointer-events: none; max-width: 280px;
+    padding: 8px 11px; border-radius: 10px;
+    background: var(--tooltip-bg); color: var(--tooltip-ink);
+    border: 1px solid rgb(255 255 255 / 12%); box-shadow: 0 10px 26px rgb(0 0 0 / 28%);
+    font-size: 12px; font-weight: 400; line-height: 1.5; text-align: start;
+    white-space: normal; word-break: break-word; opacity: 0; transform: translateY(3px);
+    transition: opacity var(--dur-fast) ease, transform var(--dur-fast) ease;
+  }
+  .info-tip-pop.is-open { opacity: 1; transform: translateY(0); }
+
   @media (max-width: 700px) {
     .topbar { padding: 6px 12px; flex-wrap: wrap; min-height: 46px; gap: 8px; }
     .sessions-shell { padding: 10px 12px 8px; }
@@ -1603,9 +1627,11 @@
 
 <div class="usage-tooltip hidden" id="usageTooltip" role="tooltip"></div>
 
+<!-- REGRAVITY_SHARED_UI -->
 <script>
 (() => {
   'use strict';
+  if (window.RegravitySharedUI) window.RegravitySharedUI.initInfoTips();
 
   // -------------------------------------------------------------------------
   // SEP-1865 MCP Apps JSON-RPC 2.0 Host Bridge
