@@ -1223,19 +1223,19 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
   if (stage === 'latency') {
     // Reuse a persistent keep-alive TLS connection across latency -> download -> upload
     // so subsequent stages don't pay another cold TCP+TLS handshake over slow TUN nodes.
-    const agent = getSharedSpeedAgent(proxyUrl);
+    let agent = getSharedSpeedAgent(proxyUrl);
     const samples = [];
     let lastErr = '';
     let consecutiveFails = 0;
     const stageStart = Date.now();
-    const stageBudgetMs = 10000;
-    for (let i = 0; i < 6; i++) {
+    const stageBudgetMs = 12000;
+    for (let attempt = 0; attempt < 8 && samples.length < 6; attempt++) {
       const elapsed = Date.now() - stageStart;
-      if (i > 0 && elapsed >= stageBudgetMs) break;
+      if (attempt > 0 && elapsed >= stageBudgetMs) break;
       const remaining = Math.max(2000, stageBudgetMs - elapsed);
-      // Keep per-ping timeout short (3.5s) so a blackholed cold SYN/TLS over TUN
-      // fails fast and reconnects in ~150ms instead of hanging for 10s.
-      const perReqTimeout = Math.min(3500, remaining);
+      // Keep per-ping timeout short (2.5s) so a blackholed cold TLS handshake over TUN
+      // fails fast and retries on a fresh socket instead of hanging.
+      const perReqTimeout = Math.min(2500, remaining);
       const r = await transferWithAgent('https://speed.cloudflare.com/__down?bytes=0', { agent, timeoutMs: perReqTimeout });
       if (r.ok && r.statusCode >= 200 && r.statusCode < 400) {
         samples.push(r.elapsedMs);
@@ -1243,7 +1243,9 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
       } else {
         lastErr = r.error || `HTTP ${r.statusCode}`;
         consecutiveFails += 1;
-        if (consecutiveFails >= 2 && samples.length === 0) break;
+        resetSharedSpeedAgent();
+        agent = getSharedSpeedAgent(proxyUrl);
+        if (consecutiveFails >= 4 && samples.length === 0) break;
       }
     }
     if (samples.length === 0) resetSharedSpeedAgent();

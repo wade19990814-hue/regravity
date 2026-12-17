@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	defaultLatencyPerReqTimeout = 3500 * time.Millisecond
-	defaultLatencyBudget        = 10 * time.Second
+	defaultLatencyPerReqTimeout = 2500 * time.Millisecond
+	defaultLatencyBudget        = 12 * time.Second
 	defaultDownloadChunkBytes   = 1 * 1024 * 1024 // 1 MB per request (avoids Cloudflare large-chunk 403)
 	defaultDownloadChunks       = 6               // up to 6 MB total (parity with standalone plugin)
 	defaultDownloadBudget       = 10 * time.Second
@@ -72,21 +72,21 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 		defer tr.CloseIdleConnections()
 	}
 
-	// Stage 1: Latency & jitter (6 samples on a reused keep-alive connection;
-	// keep per-ping timeout short so a blackholed cold SYN/TLS over TUN fails fast and reconnects).
+	// Stage 1: Latency & jitter (up to 6 steady samples on a reused keep-alive connection;
+	// keep per-ping timeout short so a blackholed cold TLS handshake over TUN fails fast and reconnects).
 	emit(SpeedTestProgress{Stage: "latency", Percent: 5})
 	var samples []int64
 	var lastPingErr error
 	consecutiveFails := 0
 	latStart := time.Now()
-	for i := 0; i < 6; i++ {
+	for attempt := 0; attempt < 8 && len(samples) < 6; attempt++ {
 		if err := ctx.Err(); err != nil {
 			result.Canceled = true
 			result.DurationMs = time.Since(started).Milliseconds()
 			emit(SpeedTestProgress{Stage: "canceled", Percent: 0})
 			return result, nil
 		}
-		if i > 0 && time.Since(latStart) >= defaultLatencyBudget {
+		if attempt > 0 && time.Since(latStart) >= defaultLatencyBudget {
 			break
 		}
 		remaining := defaultLatencyBudget - time.Since(latStart)
@@ -108,14 +108,20 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 			} else {
 				lastPingErr = fmt.Errorf("HTTP %d", resp.StatusCode)
 				consecutiveFails++
+				if tr, ok := speedClient.Transport.(*http.Transport); ok {
+					tr.CloseIdleConnections()
+				}
 			}
 		} else {
 			lastPingErr = err
 			consecutiveFails++
+			if tr, ok := speedClient.Transport.(*http.Transport); ok {
+				tr.CloseIdleConnections()
+			}
 		}
 		cancel()
-		emit(SpeedTestProgress{Stage: "latency", Percent: 5 + (i+1)*2})
-		if consecutiveFails >= 2 && len(samples) == 0 {
+		emit(SpeedTestProgress{Stage: "latency", Percent: min(17, 5+len(samples)*2)})
+		if consecutiveFails >= 4 && len(samples) == 0 {
 			break
 		}
 	}

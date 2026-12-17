@@ -4357,10 +4357,7 @@
       if (seq !== state.speedSeq) return;
       state.speedData.latencyMs = lat?.latencyMs || 0;
       state.speedData.jitterMs = lat?.jitterMs || 0;
-      if (lat?.error && !lat.latencyMs) {
-        state.speedError = lat.error;
-        return;
-      }
+      const latErr = (lat?.error && !lat.latencyMs) ? lat.error : '';
 
       state.speedPercent = 42;
       state.speedStageText = tr('speedStageDownload');
@@ -4385,6 +4382,7 @@
         state.speedError = ul.error;
         return;
       }
+      if (latErr) state.speedError = latErr;
 
       state.speedPercent = 100;
       showToast(tr('speedDone'), 'ok');
