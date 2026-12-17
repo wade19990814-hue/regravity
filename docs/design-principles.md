@@ -65,7 +65,8 @@ Use these exact terms across UI copy, plugin tabs, injected overlays, and locale
 | Saved session entry in Sessions view | Bookmark | 收藏 | Shares storage with pins; UI must clarify the relationship when shown together. |
 | A whole Antigravity session (lists, usage, metrics) | Session | 会话 | Use for session lists, metrics, and usage summaries. |
 | The message stream inside a session | Conversation | 对话 | Use only when referring to message content/flow. |
-| Connectivity & proxy check | Network check | 网络检查 | Sentence case (`Network check`, not `Network Check`). |
+| Connectivity & proxy check | Network check | 网络检测 | Sentence case (`Network check`, not `Network Check`). |
+| Post-compaction context recovery | Post-compact memory aid | 压缩防遗忘 | Avoid `压缩防失忆`; use `压缩防遗忘` consistently. |
 | Token & cost analytics view | Session usage | 会话用量 | Use consistently in both setup window and plugin tab. |
 | Failover & subtask routing | Model routing | 模型调度 | Code/module identifier: `routing`. |
 

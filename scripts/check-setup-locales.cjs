@@ -86,6 +86,35 @@ if (crlfFiles.length) {
   errors.push(`CRLF line endings found in ${crlfFiles.length} file(s): ${crlfFiles.slice(0, 10).join(', ')}`);
 }
 
+// Glossary lint: guard against drifted terminology across UI surfaces.
+const glossaryRules = [
+  {
+    files: ['assets/patches/pins-labels.json', 'frontend/dist/index.html', 'plugins/regravity/server/app.html'],
+    pattern: /取消图钉/g,
+    message: 'Use "取消钉住" instead of "取消图钉" (see docs/design-principles.md Glossary)',
+  },
+  {
+    files: ['frontend/dist/index.html', 'plugins/regravity/server/app.html', 'plugins/regravity/README.zh-CN.md'],
+    pattern: /压缩防失忆/g,
+    message: 'Use "压缩防遗忘" instead of "压缩防失忆" (see docs/design-principles.md Glossary)',
+  },
+  {
+    files: ['frontend/dist/index.html'],
+    pattern: /data-en="Network Check"/g,
+    message: 'Use sentence case "Network check" instead of "Network Check"',
+  },
+];
+for (const rule of glossaryRules) {
+  for (const rel of rule.files) {
+    const full = path.join(root, rel);
+    if (!fs.existsSync(full)) continue;
+    const text = fs.readFileSync(full, 'utf8');
+    if (rule.pattern.test(text)) {
+      errors.push(`${rel}: ${rule.message}`);
+    }
+  }
+}
+
 if (errors.length) {
   throw new Error(errors.join('\n'));
 }

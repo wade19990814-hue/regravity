@@ -1,0 +1,159 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const repoRoot = path.resolve(__dirname, '..');
+const setupCssPath = path.join(repoRoot, 'frontend', 'dist', 'style.css');
+const pluginHtmlPath = path.join(repoRoot, 'plugins', 'regravity', 'server', 'app.html');
+
+function extractRuleBlock(css, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([\\s\\S]*?)\\n\\s*\\}`, 'm');
+  const match = css.match(re);
+  if (!match) {
+    throw new Error(`Could not find selector block ${selector}`);
+  }
+  return {
+    body: match[1],
+    start: match.index,
+    end: match.index + match[0].length,
+  };
+}
+
+function parseTokens(blockBody) {
+  const tokens = new Map();
+  for (const line of blockBody.split('\n')) {
+    const trimmed = line.trim();
+    const match = trimmed.match(/^(--[a-z0-9-]+)\s*:\s*([^;]+);$/i);
+    if (!match) continue;
+    tokens.set(match[1], match[2].trim());
+  }
+  return tokens;
+}
+
+function unwrapHostFallback(value) {
+  const match = value.match(/^var\(\s*--[a-z0-9-]+\s*,\s*(.+)\)$/i);
+  return match ? match[1].trim() : value.trim();
+}
+
+const errors = [];
+
+const setupCss = fs.readFileSync(setupCssPath, 'utf8');
+const lightSetupBlock = extractRuleBlock(setupCss, ':root');
+const darkSetupBlock = extractRuleBlock(setupCss, ':root[data-resolved-theme="dark"]');
+
+// 1. Guard against literal hex colors outside :root blocks in frontend/dist/style.css.
+const setupLines = setupCss.split('\n');
+let offset = 0;
+for (let i = 0; i < setupLines.length; i++) {
+  const line = setupLines[i];
+  const lineStart = offset;
+  offset += line.length + 1;
+  const inLightRoot = lineStart >= lightSetupBlock.start && lineStart < lightSetupBlock.end;
+  const inDarkRoot = lineStart >= darkSetupBlock.start && lineStart < darkSetupBlock.end;
+  if (inLightRoot || inDarkRoot) continue;
+  const stripped = line.replace(/\/\*[\s\S]*?\*\//g, '');
+  const hexMatch = stripped.match(/#[0-9a-fA-F]{3,8}\b/);
+  if (hexMatch) {
+    errors.push(`frontend/dist/style.css:${i + 1}: literal hex color ${hexMatch[0]} outside :root (use a CSS token)`);
+  }
+}
+
+// 2. Verify shared design tokens stay in sync between setup window and standalone plugin.
+const pluginHtml = fs.readFileSync(pluginHtmlPath, 'utf8');
+const styleMatch = pluginHtml.match(/<style>([\s\S]*?)<\/style>/);
+if (!styleMatch) {
+  throw new Error('Could not find <style> block in plugins/regravity/server/app.html');
+}
+const pluginCss = styleMatch[1];
+const lightPluginBlock = extractRuleBlock(pluginCss, ':root');
+const darkPluginBlock = extractRuleBlock(pluginCss, ':root[data-theme="dark"]');
+
+const setupLight = parseTokens(lightSetupBlock.body);
+const setupDark = parseTokens(darkSetupBlock.body);
+const pluginLight = parseTokens(lightPluginBlock.body);
+const pluginDark = parseTokens(darkPluginBlock.body);
+
+const sharedThemeTokens = [
+  '--canvas',
+  '--surface',
+  '--surface-hover',
+  '--ink',
+  '--secondary',
+  '--line',
+  '--line-subtle',
+  '--fill',
+  '--fill-hover',
+  '--accent',
+  '--accent-hover',
+  '--accent-soft',
+  '--accent-border',
+  '--accent-ink',
+  '--ok',
+  '--ok-soft',
+  '--ok-halo',
+  '--warn',
+  '--warn-soft',
+  '--warn-halo',
+  '--danger',
+  '--danger-soft',
+  '--danger-halo',
+  '--info',
+  '--info-soft',
+  '--info-halo',
+  '--switch-track',
+  '--heatmap-0',
+  '--heatmap-1',
+  '--heatmap-2',
+  '--heatmap-3',
+  '--heatmap-4',
+  '--usage-thinking',
+];
+
+const sharedScaleTokens = [
+  '--card-radius',
+  '--control-radius',
+  '--r-sm',
+  '--r-md',
+  '--r-lg',
+  '--r-pill',
+  '--dur-fast',
+  '--dur-base',
+  '--ease',
+];
+
+function checkParity(themeLabel, keys, setupMap, pluginMap) {
+  for (const key of keys) {
+    const setupVal = setupMap.get(key);
+    const pluginRaw = pluginMap.get(key);
+    if (!setupVal) {
+      errors.push(`frontend/dist/style.css (${themeLabel}): missing required token ${key}`);
+      continue;
+    }
+    if (!pluginRaw) {
+      errors.push(`plugins/regravity/server/app.html (${themeLabel}): missing required token ${key}`);
+      continue;
+    }
+    const pluginVal = unwrapHostFallback(pluginRaw);
+    if (setupVal !== pluginVal) {
+      errors.push(
+        `Token drift (${themeLabel}) for ${key}: setup=${setupVal} vs plugin=${pluginVal}`
+      );
+    }
+  }
+}
+
+checkParity('light', [...sharedThemeTokens, ...sharedScaleTokens], setupLight, pluginLight);
+checkParity('dark', sharedThemeTokens, setupDark, pluginDark);
+
+if (errors.length > 0) {
+  for (const err of errors) {
+    console.error(`ERROR: ${err}`);
+  }
+  process.exit(1);
+}
+
+console.log(
+  `Checked design tokens: 0 literal hex colors outside :root in style.css, ${sharedThemeTokens.length} light/dark + ${sharedScaleTokens.length} scale tokens in parity with plugin.`
+);

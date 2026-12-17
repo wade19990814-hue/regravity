@@ -36,6 +36,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Guide checks failed.' }
     & node scripts/check-setup-locales.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Setup locale / LF checks failed.' }
+    & node scripts/check-design-tokens.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Design token checks failed.' }
     $unformatted = @(& gofmt -l .)
     if ($LASTEXITCODE -ne 0) { throw "gofmt failed ($LASTEXITCODE)." }
     if ($unformatted) { throw "Run gofmt -w on: $($unformatted -join ', ')" }

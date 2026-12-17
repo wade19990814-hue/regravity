@@ -24,10 +24,16 @@
     --accent-ink: #244fc5;
     --ok: var(--color-text-success, #1f7a4c);
     --ok-soft: #e6f4ec;
+    --ok-halo: rgb(31 122 76 / 18%);
     --warn: var(--color-text-warning, #a15c07);
     --warn-soft: #fef3e2;
+    --warn-halo: rgb(161 92 7 / 20%);
     --danger: var(--color-text-danger, #c62828);
     --danger-soft: #fdecec;
+    --danger-halo: rgb(198 40 40 / 18%);
+    --info: #315edb;
+    --info-soft: #edf2ff;
+    --info-halo: rgb(49 94 219 / 20%);
     --switch-track: #c4c9d4;
     --card-shadow: 0 1px 2px rgb(15 23 42 / 5%);
     --heatmap-0: #eff1f4;
@@ -36,37 +42,50 @@
     --heatmap-3: #1d7ff2;
     --heatmap-4: #0b4da2;
     --usage-thinking: #0f9d76;
-    --card-radius: 12px;
-    --control-radius: 8px;
+    --card-radius: 14px;
+    --control-radius: 9px;
+    --r-sm: 6px;
+    --r-md: var(--control-radius);
+    --r-lg: var(--card-radius);
+    --r-pill: 999px;
+    --dur-fast: 120ms;
+    --dur-base: 180ms;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --font: var(--font-sans, "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif);
     --mono: var(--font-mono, ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace);
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
     --canvas: var(--color-background-primary, #14161a);
-    --surface: var(--color-background-secondary, #1c2028);
-    --surface-hover: var(--color-background-tertiary, #252b36);
+    --surface: var(--color-background-secondary, #1f242d);
+    --surface-hover: var(--color-background-tertiary, #272d38);
     --ink: var(--color-text-primary, #eef2f7);
     --secondary: var(--color-text-secondary, #a1abbc);
     --tertiary: var(--color-text-tertiary, #7c8698);
     --line: var(--color-border-primary, #2e3440);
-    --line-subtle: var(--color-border-secondary, #262c36);
-    --fill: var(--color-background-tertiary, #282e3a);
-    --fill-hover: #323a49;
-    --accent: #4d78f0;
-    --accent-hover: #3c67e0;
-    --accent-soft: rgb(77 120 240 / 16%);
-    --accent-border: rgb(77 120 240 / 46%);
+    --line-subtle: var(--color-border-secondary, #282d37);
+    --fill: var(--color-background-tertiary, #2a303c);
+    --fill-hover: #343c4b;
+    --accent: #426be1;
+    --accent-hover: #345bd1;
+    --accent-soft: rgb(47 129 247 / 16%);
+    --accent-border: rgb(47 129 247 / 48%);
     --accent-ink: #a7c2ff;
     --ok: var(--color-text-success, #34d399);
     --ok-soft: rgb(52 211 153 / 14%);
+    --ok-halo: rgb(52 211 153 / 22%);
     --warn: var(--color-text-warning, #fbbf24);
     --warn-soft: rgb(251 191 36 / 14%);
+    --warn-halo: rgb(251 191 36 / 22%);
     --danger: var(--color-text-danger, #f87171);
     --danger-soft: rgb(248 113 113 / 14%);
+    --danger-halo: rgb(248 113 113 / 22%);
+    --info: #60a5fa;
+    --info-soft: rgb(96 165 250 / 16%);
+    --info-halo: rgb(96 165 250 / 22%);
     --switch-track: #464e5e;
     --card-shadow: 0 1px 2px rgb(0 0 0 / 26%);
-    --heatmap-0: #252b36;
+    --heatmap-0: #272d38;
     --heatmap-1: #163252;
     --heatmap-2: #1d4f8a;
     --heatmap-3: #256fd4;
@@ -1787,7 +1806,7 @@
       featuresGroupTitle: '对话辅助',
       safetyGroupTitle: '安全护栏',
       featuresTimingTag: '即时生效',
-      memoryAidTitle: '压缩防失忆',
+      memoryAidTitle: '压缩防遗忘',
       memoryAidDesc: '上下文压缩后自动补充 Git 状态、未完成步骤、近期报错与用户要求，减少遗忘。',
       guardCmdTitle: '高危终端命令确认',
       guardCmdDesc: '执行 rm -rf、git push --force、git reset --hard、DROP TABLE、curl | sh 前强制确认。',
@@ -1801,9 +1820,9 @@
       clearUsageCache: '清理缓存', clearedUsageCache: '已清理用量缓存，下次查看用量时将重新扫描。',
       memoryAidOn: '已开启',
       settingSaved: '设置已保存（无需重启，立即生效）。',
-      memoryAidOnToast: '压缩防失忆已开启（无需重启，立即生效）。',
-      memoryAidOffToast: '压缩防失忆已关闭（无需重启，立即生效）。',
-      memoryAidOffGlobalToast: '插件压缩防失忆已关闭（提示：桌面端全局 Hook 仍处于开启状态）。',
+      memoryAidOnToast: '压缩防遗忘已开启（无需重启，立即生效）。',
+      memoryAidOffToast: '压缩防遗忘已关闭（无需重启，立即生效）。',
+      memoryAidOffGlobalToast: '插件压缩防遗忘已关闭（提示：桌面端全局 Hook 仍处于开启状态）。',
       memoryAidGlobalNotice: '提示：本机同时启用了 Regravity 桌面端全局 Hook（~/.gemini/config/hooks.json）。关闭此处开关仅暂停插件内置钩子，桌面端全局 Hook 仍会继续生效。',
       // Network check i18n
       netcheckTitle: '网络检测', netcheckSubtitle: '诊断出口地区、AI 服务连通性与当前节点带宽速度。',

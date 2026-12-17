@@ -37,7 +37,7 @@
   },
   "zh-CN": {
     "pin": "钉住消息",
-    "unpin": "取消图钉",
+    "unpin": "取消钉住",
     "pinSelection": "钉住选中片段",
     "pinned": "已钉住",
     "pinsTitle": "消息图钉",
@@ -64,7 +64,7 @@
     "handoffBusy": "创建中…",
     "toastPinned": "已钉住并锁定到压缩记忆",
     "toastPinnedSelection": "已钉住选中片段",
-    "toastUnpinned": "已取消图钉",
+    "toastUnpinned": "已取消钉住",
     "toastCopied": "已复制到剪贴板",
     "toastQuoted": "已引用到输入框",
     "toastQuotedCopy": "已复制，按 Ctrl+V 粘贴",
