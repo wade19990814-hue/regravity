@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="최신 Windows x64용 Regravity 다운로드"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 릴리스"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Antigravity App 2.41.1 호환 확인">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Antigravity App 2.41.3 호환 확인">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 라이선스"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 ## 계정 및 모델
 
 > [!IMPORTANT]
-> 클라이언트 패치 기능(UI 번역, 채팅 오버레이, 계정 전환, 외부 모델)은 검증된 Windows 빌드(현재 **Antigravity 2.41.1**)를 대상으로 합니다. 이 기능에 의존한다면 호환되는 Regravity 릴리스가 나올 때까지 Antigravity 업데이트를 잠시 미루세요. 읽기 전용 보기와 플러그인은 클라이언트 업데이트 후에도 계속 작동합니다.
+> 클라이언트 패치 기능(UI 번역, 채팅 오버레이, 계정 전환, 외부 모델)은 검증된 Windows 빌드(현재 **Antigravity 2.41.3**)를 대상으로 합니다. 이 기능에 의존한다면 호환되는 Regravity 릴리스가 나올 때까지 Antigravity 업데이트를 잠시 미루세요. 읽기 전용 보기와 플러그인은 클라이언트 업데이트 후에도 계속 작동합니다.
 
 - **Google 계정**: Antigravity에서 로그인한 뒤 **Google 계정**(`Google 账号`)에서 **현재 계정 저장**을 클릭하세요. 여러 계정을 추가해 한도를 나란히 확인하고, 로컬 프로젝트와 대화 기록을 유지한 채 **전환 후 다시 시작**으로 전환할 수 있습니다.
 - **ChatGPT 및 사용자 지정 서비스**: **공급자 및 모델**(`供应商和模型`)에서 ChatGPT에 로그인하거나 로컬 모델 게이트웨이를 스캔하고, OpenAI·Anthropic 호환 엔드포인트를 추가할 수 있습니다. 인라인 모델 선택, 연결 테스트, 지원 ChatGPT 모델의 **고속 모드**, 선택적 Orchestrator 실행을 지원합니다.

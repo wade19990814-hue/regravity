@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Pobierz najnowszą wersję Regravity dla Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Wydania na GitHubie"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Przetestowano z Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Przetestowano z Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licencja MIT"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Pierwsze cztery funkcje stosują się razem po kliknięciu **Zastosuj zmiany**. 
 ## Konta i modele
 
 > [!IMPORTANT]
-> Funkcje modyfikujące klienta (tłumaczenia, nakładki czatu, przełączanie kont i zewnętrzne modele) są przeznaczone dla zweryfikowanej kompilacji Windows — obecnie **Antigravity 2.41.1**. Jeśli z nich korzystasz, poczekaj z aktualizacją Antigravity na dopasowane wydanie Regravity. Widoki tylko do odczytu oraz wtyczka działają nadal po aktualizacjach klienta.
+> Funkcje modyfikujące klienta (tłumaczenia, nakładki czatu, przełączanie kont i zewnętrzne modele) są przeznaczone dla zweryfikowanej kompilacji Windows — obecnie **Antigravity 2.41.3**. Jeśli z nich korzystasz, poczekaj z aktualizacją Antigravity na dopasowane wydanie Regravity. Widoki tylko do odczytu oraz wtyczka działają nadal po aktualizacjach klienta.
 
 - **Konta Google**: Zaloguj się w Antigravity, a następnie w sekcji **Konta Google** (`Google 账号`) kliknij **Zapisz bieżące konto**. Dodaj kolejne konta, aby porównywać limity obok siebie i przełączać je przyciskiem **Przełącz i uruchom ponownie** bez utraty lokalnych projektów i historii.
 - **ChatGPT i własne usługi**: W sekcji **Dostawcy i modele** (`供应商和模型`) zaloguj się do ChatGPT, przeskanuj lokalne bramki modeli albo dodaj punkty końcowe zgodne z OpenAI i Anthropic. Wybieraj modele na miejscu, testuj połączenia, przełączaj **Fast mode** w obsługiwanych modelach ChatGPT i opcjonalnie zezwól na wykonanie przez Orchestratora.

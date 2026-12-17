@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Unduh Regravity terbaru untuk Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Rilis GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Diuji dengan Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Diuji dengan Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Lisensi MIT"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Empat fitur pertama diterapkan bersamaan saat Anda mengklik **Terapkan perubahan
 ## Akun dan model
 
 > [!IMPORTANT]
-> Fitur yang menambal klien (terjemahan antarmuka, overlay obrolan, pergantian akun, dan model eksternal) menargetkan build Windows yang terverifikasi — saat ini **Antigravity 2.41.1**. Jika Anda mengandalkannya, tunggu rilis Regravity yang sesuai sebelum memperbarui Antigravity. Tampilan baca-saja dan plugin tetap berfungsi melewati pembaruan klien.
+> Fitur yang menambal klien (terjemahan antarmuka, overlay obrolan, pergantian akun, dan model eksternal) menargetkan build Windows yang terverifikasi — saat ini **Antigravity 2.41.3**. Jika Anda mengandalkannya, tunggu rilis Regravity yang sesuai sebelum memperbarui Antigravity. Tampilan baca-saja dan plugin tetap berfungsi melewati pembaruan klien.
 
 - **Akun Google**: Masuk di dalam Antigravity, lalu klik **Simpan akun saat ini** di bagian **Akun Google** (`Google 账号`). Tambahkan akun lain untuk melihat kuota berdampingan dan beralih lewat **Beralih dan mulai ulang** tanpa mengganggu proyek maupun riwayat lokal.
 - **ChatGPT & layanan kustom**: Di bagian **Penyedia dan model** (`供应商和模型`), masuk ke ChatGPT, pindai gateway model lokal, atau tambahkan endpoint yang kompatibel dengan OpenAI dan Anthropic. Pilih model langsung di tempat, uji koneksi, aktifkan **Fast mode** pada model ChatGPT yang didukung, dan izinkan eksekusi Orchestrator secara opsional.

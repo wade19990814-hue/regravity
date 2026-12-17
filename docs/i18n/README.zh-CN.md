@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 发布记录"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="已验证适配 Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="已验证适配 Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 许可证"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 ## 账号与模型
 
 > [!IMPORTANT]
-> 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.41.1**）。若日常依赖这些能力，建议等 Regravity 适配后再升级客户端；只读工具与独立插件不受客户端更新影响。
+> 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.41.3**）。若日常依赖这些能力，建议等 Regravity 适配后再升级客户端；只读工具与独立插件不受客户端更新影响。
 
 - **Google 账号**：在 Antigravity 登录后，于 **Google 账号** 点击 **保存当前账号**。可保存多个账号并排查看额度，点击 **切换并重启** 即可切换，本地项目与对话历史保持不变。
 - **ChatGPT 与自定义服务**：在 **供应商和模型** 登录 ChatGPT、扫描本机模型网关，或添加兼容 OpenAI / Anthropic 协议的自定义服务；支持内联选模型、批量连通性测试、ChatGPT **快速模式** 以及按供应商开启 Orchestrator 执行。

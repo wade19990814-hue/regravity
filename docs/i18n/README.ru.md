@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Скачать последнюю версию Regravity для Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Выпуски на GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Проверено с Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Проверено с Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Лицензия MIT"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Regravity доступен в двух форматах, которые рабо
 ## Аккаунты и модели
 
 > [!IMPORTANT]
-> Функции с модификацией клиента (переводы, элементы в чате, переключение аккаунтов и внешние модели) рассчитаны на проверенную сборку для Windows — сейчас это **Antigravity 2.41.1**. Если вы полагаетесь на них, дождитесь совместимого выпуска Regravity перед обновлением Antigravity. Инструменты только для чтения и плагин продолжают работать при обновлениях клиента.
+> Функции с модификацией клиента (переводы, элементы в чате, переключение аккаунтов и внешние модели) рассчитаны на проверенную сборку для Windows — сейчас это **Antigravity 2.41.3**. Если вы полагаетесь на них, дождитесь совместимого выпуска Regravity перед обновлением Antigravity. Инструменты только для чтения и плагин продолжают работать при обновлениях клиента.
 
 - **Аккаунты Google**: Войдите в Antigravity и нажмите **Сохранить текущий аккаунт** в разделе **Аккаунты Google**. Добавьте другие аккаунты, чтобы сравнивать квоты рядом, и переключайтесь кнопкой **Переключить и перезапустить**, не затрагивая локальные проекты и историю.
 - **ChatGPT и пользовательские сервисы**: В разделе **Провайдеры и модели** войдите в ChatGPT, найдите локальные шлюзы моделей или добавьте конечные точки с поддержкой OpenAI и Anthropic. Выбирайте модели прямо в списке, проверяйте подключения, включайте **Fast mode** для поддерживаемых моделей ChatGPT и при необходимости разрешайте выполнение в Orchestrator.

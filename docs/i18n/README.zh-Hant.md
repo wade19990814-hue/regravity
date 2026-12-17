@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 版本記錄"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 授權條款"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 ## 帳號與模型
 
 > [!IMPORTANT]
-> 需要修改用戶端的功能（介面語言、對話控制項、帳號切換與外部模型）依賴已驗證的 Windows 版本（目前為 **Antigravity 2.41.1**）。若日常仰賴這些能力，建議等 Regravity 適配後再升級用戶端；唯讀工具與獨立外掛不受用戶端更新影響。
+> 需要修改用戶端的功能（介面語言、對話控制項、帳號切換與外部模型）依賴已驗證的 Windows 版本（目前為 **Antigravity 2.41.3**）。若日常仰賴這些能力，建議等 Regravity 適配後再升級用戶端；唯讀工具與獨立外掛不受用戶端更新影響。
 
 - **Google 帳號**：在 Antigravity 登入後，於 **Google 帳號**（`Google 账号`）點選 **儲存目前帳號**。可儲存多個帳號並排查看額度，點選 **切換並重新啟動** 即可切換，本機專案與對話紀錄保持不變。
 - **ChatGPT 與自訂服務**：在 **供應商與模型**（`供应商和模型`）登入 ChatGPT、掃描本機模型閘道，或新增相容 OpenAI / Anthropic 協定的自訂服務；支援內嵌選取模型、連通性測試、ChatGPT **快速模式**，以及按供應商開啟 Orchestrator 執行。

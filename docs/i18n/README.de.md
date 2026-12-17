@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub-Versionen"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Getestet mit Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Getestet mit Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-Lizenz"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Die ersten vier Funktionen werden gemeinsam über **Änderungen übernehmen** ak
 ## Konten und Modelle
 
 > [!IMPORTANT]
-> Gepatchte Client-Funktionen (Übersetzungen, Chat-Overlays, Kontowechsel und externe Modelle) setzen einen verifizierten Windows-Build voraus — derzeit **Antigravity 2.41.1**. Wenn Sie darauf angewiesen sind, warten Sie vor einem Antigravity-Update auf das passende Regravity-Release. Schreibgeschützte Ansichten und das Plugin laufen über Updates hinweg weiter.
+> Gepatchte Client-Funktionen (Übersetzungen, Chat-Overlays, Kontowechsel und externe Modelle) setzen einen verifizierten Windows-Build voraus — derzeit **Antigravity 2.41.3**. Wenn Sie darauf angewiesen sind, warten Sie vor einem Antigravity-Update auf das passende Regravity-Release. Schreibgeschützte Ansichten und das Plugin laufen über Updates hinweg weiter.
 
 - **Google-Konten**: Melden Sie sich in Antigravity an und klicken Sie unter **Google-Konten** (`Google 账号`) auf **Aktuelles Konto speichern**. Fügen Sie weitere Konten hinzu, um Kontingente nebeneinander zu vergleichen und per **Wechseln und neu starten** zu wechseln, während lokale Projekte und Verläufe erhalten bleiben.
 - **ChatGPT & eigene Dienste**: Melden Sie sich unter **Anbieter und Modelle** (`供应商和模型`) bei ChatGPT an, scannen Sie lokale Modell-Gateways oder fügen Sie OpenAI- und Anthropic-kompatible Endpunkte hinzu. Modelle lassen sich direkt auswählen und testen; für unterstützte ChatGPT-Modelle gibt es zudem den **Fast-Modus** sowie optional die Orchestrator-Ausführung.

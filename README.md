@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.41.3">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT License"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ The first four features apply together when you click **Apply changes**. **Post-
 ## Accounts and models
 
 > [!IMPORTANT]
-> Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.41.1**. If you rely on them, wait for a matching Regravity release before updating Antigravity. Read-only views and the plugin continue working across client updates.
+> Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.41.3**. If you rely on them, wait for a matching Regravity release before updating Antigravity. Read-only views and the plugin continue working across client updates.
 
 - **Google accounts**: Sign in inside Antigravity, then click **Save current account** under **Google accounts** (`Google 账号`). Add more accounts to view quotas side by side and switch with **Switch and restart** while keeping local projects and history intact.
 - **ChatGPT & custom services**: Under **Providers and models** (`供应商和模型`), sign in to ChatGPT, scan local model gateways, or add OpenAI- and Anthropic-compatible endpoints. Select models inline, test connections, toggle **Fast mode** on supported ChatGPT models, and optionally allow Orchestrator execution.

@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Изтегляне на последната версия на Regravity за Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Издания в GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Тествано с Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Тествано с Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Лиценз MIT"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Regravity се предлага в две форми, които работят 
 ## Акаунти и модели
 
 > [!IMPORTANT]
-> Функциите, които модифицират клиента (преводи, контроли в чата, смяна на акаунти и външни модели), са предназначени за проверена версия за Windows — в момента **Antigravity 2.41.1**. Ако разчитате на тях, изчакайте съвместимо издание на Regravity, преди да обновите Antigravity. Изгледите само за четене и добавката продължават да работят при обновяване на клиента.
+> Функциите, които модифицират клиента (преводи, контроли в чата, смяна на акаунти и външни модели), са предназначени за проверена версия за Windows — в момента **Antigravity 2.41.3**. Ако разчитате на тях, изчакайте съвместимо издание на Regravity, преди да обновите Antigravity. Изгледите само за четене и добавката продължават да работят при обновяване на клиента.
 
 - **Google акаунти**: Влезте в Antigravity, след което натиснете **Запазване на текущия профил** в **Google акаунти** (`Google 账号`). Добавете още профили, за да сравнявате квотите един до друг и да превключвате чрез **Смяна и рестартиране**, без да губите локалните проекти и историята.
 - **ChatGPT и персонализирани услуги**: В **Доставчици и модели** (`供应商和模型`) влезте в ChatGPT, сканирайте локални моделни шлюзове или добавете крайни точки, съвместими с OpenAI и Anthropic. Избирайте модели директно в списъка, тествайте връзките, превключвайте **Fast mode** за поддържаните ChatGPT модели и по желание разрешете изпълнение чрез Orchestrator.

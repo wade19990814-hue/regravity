@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Descargar la última versión de Regravity para Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versiones en GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Probado con Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Probado con Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licencia MIT"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. *
 ## Cuentas y modelos
 
 > [!IMPORTANT]
-> Las funciones que parchean el cliente (traducciones, controles del chat, cambio de cuenta y modelos externos) dependen de una compilación verificada para Windows — actualmente **Antigravity 2.41.1**. Si dependes de ellas, espera a una versión compatible de Regravity antes de actualizar Antigravity. Las vistas de solo lectura y el plugin siguen funcionando tras actualizar el cliente.
+> Las funciones que parchean el cliente (traducciones, controles del chat, cambio de cuenta y modelos externos) dependen de una compilación verificada para Windows — actualmente **Antigravity 2.41.3**. Si dependes de ellas, espera a una versión compatible de Regravity antes de actualizar Antigravity. Las vistas de solo lectura y el plugin siguen funcionando tras actualizar el cliente.
 
 - **Cuentas de Google**: Inicia sesión en Antigravity y pulsa **Guardar cuenta actual** en **Cuentas de Google** (`Google 账号`). Añade más cuentas para comparar cuotas en paralelo y alternar con **Cambiar y reiniciar** conservando proyectos e historial locales.
 - **ChatGPT y servicios personalizados**: En **Proveedores y modelos** (`供应商和模型`), inicia sesión en ChatGPT, escanea pasarelas locales de modelos o añade endpoints compatibles con OpenAI y Anthropic. Elige modelos en línea, prueba conexiones, activa el **modo rápido** en modelos ChatGPT compatibles y permite opcionalmente la ejecución con Orchestrator.

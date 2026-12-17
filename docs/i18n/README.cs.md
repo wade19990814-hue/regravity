@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Vydání na GitHubu"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Ověřeno s Antigravity App 2.41.1">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Ověřeno s Antigravity App 2.41.3">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licence MIT"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ První čtyři funkce se použijí společně po kliknutí na **Použít změny*
 ## Účty a modely
 
 > [!IMPORTANT]
-> Funkce upravující klienta (překlady, prvky v chatu, přepínání účtů a externí modely) cílí na ověřené sestavení pro Windows — aktuálně **Antigravity 2.41.1**. Pokud na ně spoléháte, počkejte před aktualizací Antigravity na odpovídající vydání Regravity. Nástroje jen pro čtení a plugin fungují dál i po aktualizacích klienta.
+> Funkce upravující klienta (překlady, prvky v chatu, přepínání účtů a externí modely) cílí na ověřené sestavení pro Windows — aktuálně **Antigravity 2.41.3**. Pokud na ně spoléháte, počkejte před aktualizací Antigravity na odpovídající vydání Regravity. Nástroje jen pro čtení a plugin fungují dál i po aktualizacích klienta.
 
 - **Účty Google**: Přihlaste se v Antigravity a v části **Účty Google** (`Google 账号`) klikněte na **Uložit aktuální účet**. Přidejte další účty, sledujte jejich kvóty vedle sebe a přepínejte tlačítkem **Přepnout a restartovat** bez ztráty místních projektů a historie.
 - **ChatGPT a vlastní služby**: V části **Poskytovatelé a modely** (`供应商和模型`) se přihlaste k ChatGPT, vyhledejte lokální brány modelů nebo přidejte koncové body kompatibilní s OpenAI a Anthropic. Vybírejte modely přímo na místě, testujte připojení, zapínejte **Fast mode** u podporovaných modelů ChatGPT a volitelně povolte spouštění v Orchestratoru.

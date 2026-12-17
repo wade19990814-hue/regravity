@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Kiadások a GitHubon"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.1_tested-26344D?style=for-the-badge" alt="Antigravity App 2.41.1 verzióval tesztelve">
+    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Antigravity App 2.41.3 verzióval tesztelve">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-licenc"></a>
   </p>
   <p>
@@ -70,7 +70,7 @@ Az első négy funkció együtt lép életbe a **Módosítások alkalmazása** g
 ## Fiókok és modellek
 
 > [!IMPORTANT]
-> A klienst módosító funkciók (fordítások, csevegési elemek, fiókváltás és külső modellek) egy ellenőrzött Windows-kiadásra épülnek — jelenleg az **Antigravity 2.41.1** verzióra. Ha ezekre támaszkodik, az Antigravity frissítése előtt várja meg a hozzá illő Regravity-kiadást. A csak olvasható nézetek és a bővítmény a kliensfrissítések után is tovább működnek.
+> A klienst módosító funkciók (fordítások, csevegési elemek, fiókváltás és külső modellek) egy ellenőrzött Windows-kiadásra épülnek — jelenleg az **Antigravity 2.41.3** verzióra. Ha ezekre támaszkodik, az Antigravity frissítése előtt várja meg a hozzá illő Regravity-kiadást. A csak olvasható nézetek és a bővítmény a kliensfrissítések után is tovább működnek.
 
 - **Google-fiókok**: Jelentkezzen be az Antigravityben, majd a **Google-fiókok** (`Google 账号`) alatt kattintson a **Jelenlegi fiók mentése** gombra. Adjon hozzá további fiókokat a keretek egymás melletti áttekintéséhez, és váltson a **Váltás és újraindítás** gombbal a helyi projektek és előzmények megőrzése mellett.
 - **ChatGPT és egyéni szolgáltatások**: A **Szolgáltatók és modellek** (`供应商和模型`) alatt jelentkezzen be a ChatGPT-be, keressen helyi modellátjárókat, vagy adjon hozzá OpenAI- és Anthropic-kompatibilis végpontokat. Válasszon modelleket közvetlenül helyben, tesztelje a kapcsolatokat, kapcsolja be a **Fast mode** opciót a támogatott ChatGPT-modelleken, és igény szerint engedélyezze az Orchestrator végrehajtást.
