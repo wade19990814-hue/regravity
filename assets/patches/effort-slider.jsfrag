@@ -189,13 +189,13 @@ function agMountEffortSliders(labels) {
             const shadow = host.attachShadow({mode:'open'});
             shadow.innerHTML = `<style>
               :host {display:block; flex:none; font:inherit; color:inherit}
-              .control {margin:4px 5px 0; padding:8px 5px 5px; border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+              .control {margin:4px 5px 0; padding:8px 5px 5px; border-top:1px solid var(--vscode-widget-border,var(--border,color-mix(in srgb,currentColor 12%,transparent)))}
               header {display:flex; align-items:baseline; justify-content:center; gap:7px; line-height:17px}
               label {font-size:12px; font-weight:550}
-              output {color:color-mix(in srgb,currentColor 70%,transparent); font-size:12px; font-weight:500}
+              output {color:var(--vscode-descriptionForeground,var(--muted-foreground,color-mix(in srgb,currentColor 70%,transparent))); font-size:12px; font-weight:500}
               .rail {--handle:36px; --inset:calc(var(--handle) / 2); --fill-tail:2px;
                 position:relative; width:min(100%,clamp(190px,98%,272px)); height:30px; margin:2px auto 0; direction:ltr}
-              .track {--ink:light-dark(#101011,#b0b0b5); position:absolute; inset:3px 0; border-radius:99px; background:light-dark(#d9d9db,#424245)}
+              .track {--ink:var(--vscode-foreground,var(--foreground,light-dark(#101011,#b0b0b5))); position:absolute; inset:3px 0; border-radius:99px; background:var(--vscode-input-background,var(--muted,light-dark(#d9d9db,#424245)))}
               .travel {position:absolute; inset:0 var(--inset); pointer-events:none}
               /* Keep the fill visible past the handle, except where it reaches the end of the track. */
               .fill {position:absolute; inset:0 auto 0 calc(-1 * var(--inset));
@@ -208,7 +208,7 @@ function agMountEffortSliders(labels) {
                 transition:mask-position 960ms cubic-bezier(.3,.12,.47,.96)}
               .marks {position:absolute;inset:0;opacity:var(--dots-opacity,1);transition:opacity 400ms ease}
               .marks i {position:absolute;top:50%;translate:-50% -50%;width:3px;height:3px;border-radius:50%;
-                background:light-dark(#87878b,#68686d);opacity:.7}
+                background:var(--vscode-descriptionForeground,var(--muted-foreground,light-dark(#87878b,#68686d)));opacity:.7}
               .aurora::before,.aurora::after {content:"";position:absolute;inset:0}
               .aurora::before {background:
                 radial-gradient(ellipse at 70% 45%,#d3aaffbb,transparent 40%),

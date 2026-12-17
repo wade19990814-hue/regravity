@@ -82,9 +82,9 @@
       [data-regravity-fast]:is(:hover,:focus-visible) {background:color-mix(in srgb,currentColor 8%,transparent)}
       [data-regravity-fast] svg {stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;fill:none;opacity:.52}
       [data-regravity-fast][aria-pressed="true"] svg {fill:currentColor;opacity:1}
-      [data-regravity-speed-tip] {position:fixed;position-area:top;position-try-fallbacks:flip-block;inset:auto;margin:0 0 5px;border:0;border-radius:12px;background:#1b1c1e;color:#fff;padding:6px 11px;font:500 13px/1.35 system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 5px 15px #0002;pointer-events:none}
+      [data-regravity-speed-tip] {position:fixed;position-area:top;position-try-fallbacks:flip-block;inset:auto;margin:0 0 5px;border:1px solid var(--vscode-editorHoverWidget-border,var(--border,transparent));border-radius:12px;background:var(--vscode-editorHoverWidget-background,var(--popover,#1b1c1e));color:var(--vscode-editorHoverWidget-foreground,var(--popover-foreground,#fff));padding:6px 11px;font:500 13px/1.35 system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 5px 15px #0002;pointer-events:none}
       [data-regravity-speed-tip] strong,[data-regravity-speed-tip] span {display:block}
-      [data-regravity-speed-tip] span {color:#bcbdbf;font-weight:400}
+      [data-regravity-speed-tip] span {color:var(--vscode-descriptionForeground,var(--muted-foreground,#bcbdbf));font-weight:400}
     `;
     document.head.append(style);
     const update = () => refresh().catch(() => {});
