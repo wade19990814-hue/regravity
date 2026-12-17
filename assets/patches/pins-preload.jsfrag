@@ -840,29 +840,29 @@
   white-space: nowrap;
   transition: opacity .12s ease;
 }
-.rg-pin-mem-pip {
-  width: 5px;
-  height: 5px;
+.rg-pin-state-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
   border-radius: 999px;
-  background: var(--rg-pin-mem);
-  flex: none;
-}
-.rg-pin-mem-pip.is-once {
-  background: var(--rg-pin-accent);
-}
-.rg-pin-once-tag {
-  font-size: 9.5px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
+}
+.rg-pin-state-pill.is-once {
   color: var(--rg-pin-accent);
   background: var(--rg-pin-accent-soft);
-  padding: 1px 4px;
-  border-radius: 999px;
+}
+.rg-pin-state-pill.is-always {
+  color: var(--rg-pin-mem);
+  background: color-mix(in srgb, var(--rg-pin-mem) 12%, transparent);
 }
 .rg-pin-item-actions {
   display: none;
   align-items: center;
-  gap: 1px;
+  gap: 3px;
 }
 .rg-pin-item:hover .rg-pin-meta,
 .rg-pin-item:focus-within .rg-pin-meta { display: none; }
@@ -873,32 +873,57 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   color: var(--rg-muted);
   cursor: pointer;
-  transition: background-color .12s ease, color .12s ease;
+  transition: background-color .12s ease, color .12s ease, border-color .12s ease;
 }
 .rg-pin-act svg { width: 13px; height: 13px; display: block; }
 .rg-pin-act:hover { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
-.rg-pin-act.is-mem-once { position: relative; color: var(--rg-pin-accent); background: var(--rg-pin-accent-soft); }
-.rg-pin-act.is-mem-once:hover { color: var(--rg-pin-accent); background: color-mix(in srgb, var(--rg-pin-accent) 18%, transparent); }
-.rg-pin-act.is-mem-once::after {
-  content: '1';
-  position: absolute;
-  right: 1px;
-  bottom: 0;
-  font-size: 8px;
-  font-weight: 700;
+.rg-pin-act.is-mem {
+  width: auto;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1;
-  color: var(--rg-pin-accent);
+  white-space: nowrap;
+  margin-inline-end: 2px;
 }
-.rg-pin-act.is-mem-on { color: var(--rg-pin-mem); background: color-mix(in srgb, var(--rg-pin-mem) 12%, transparent); }
-.rg-pin-act.is-mem-on:hover { color: var(--rg-pin-mem); background: color-mix(in srgb, var(--rg-pin-mem) 18%, transparent); }
+.rg-pin-act.is-mem:hover {
+  border-color: color-mix(in srgb, currentColor 26%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: inherit;
+}
+.rg-pin-act.is-mem-once {
+  color: var(--rg-pin-accent);
+  background: var(--rg-pin-accent-soft);
+  border-color: color-mix(in srgb, var(--rg-pin-accent) 28%, transparent);
+  font-weight: 600;
+}
+.rg-pin-act.is-mem-once:hover {
+  color: var(--rg-pin-accent);
+  background: color-mix(in srgb, var(--rg-pin-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--rg-pin-accent) 40%, transparent);
+}
+.rg-pin-act.is-mem-on {
+  color: var(--rg-pin-mem);
+  background: color-mix(in srgb, var(--rg-pin-mem) 12%, transparent);
+  border-color: color-mix(in srgb, var(--rg-pin-mem) 28%, transparent);
+  font-weight: 600;
+}
+.rg-pin-act.is-mem-on:hover {
+  color: var(--rg-pin-mem);
+  background: color-mix(in srgb, var(--rg-pin-mem) 19%, transparent);
+  border-color: color-mix(in srgb, var(--rg-pin-mem) 40%, transparent);
+}
 .rg-pin-act.is-danger:hover { color: var(--rg-pin-danger); background: color-mix(in srgb, var(--rg-pin-danger) 12%, transparent); }
 
 .rg-pin-edit-row {
@@ -2127,21 +2152,22 @@
         const railEnd = document.createElement('div');
         railEnd.className = 'rg-pin-rail-end';
 
-        // Resting state: quiet metadata (#turn or excerpt + once/always inject indicator)
+        // Resting state: quiet metadata (#turn or excerpt + crisp once/always pill)
         const injectMode = resolveInjectMode(item);
         const meta = document.createElement('span');
         meta.className = 'rg-pin-meta';
         if (injectMode === 'once') {
             const tag = document.createElement('span');
-            tag.className = 'rg-pin-once-tag';
-            tag.textContent = '1×';
+            tag.className = 'rg-pin-state-pill is-once';
+            tag.textContent = labels.injectOnce || 'Next 1×';
             tag.title = labels.memoryOnce || labels.memoryOn;
             meta.appendChild(tag);
         } else if (injectMode === 'always') {
-            const pip = document.createElement('span');
-            pip.className = 'rg-pin-mem-pip';
-            pip.title = labels.memoryOn;
-            meta.appendChild(pip);
+            const tag = document.createElement('span');
+            tag.className = 'rg-pin-state-pill is-always';
+            tag.textContent = labels.injectAlways || 'Always';
+            tag.title = labels.memoryOn;
+            meta.appendChild(tag);
         }
         const metaLabel = item.role === 'note'
             ? labels.roleNote
@@ -2151,8 +2177,7 @@
         if (metaLabel) meta.appendChild(document.createTextNode(metaLabel));
         railEnd.appendChild(meta);
 
-        // Hover / focus-within state: crisp icon-only actions (no redundant composer quote inside same chat;
-        // Antigravity's native Ctrl+L selection quote already handles structured quoting).
+        // Hover / focus-within state: self-explanatory inject pill + subtle edit/delete icons
         const actions = document.createElement('div');
         actions.className = 'rg-pin-item-actions';
 
@@ -2160,28 +2185,34 @@
             const memTip = injectMode === 'always'
                 ? labels.memoryOn
                 : (injectMode === 'once' ? (labels.memoryOnce || labels.memoryOn) : labels.memoryOff);
+            const memText = injectMode === 'always'
+                ? (labels.injectAlways || 'Always')
+                : (injectMode === 'once' ? (labels.injectOnce || 'Next 1×') : (labels.injectBtn || 'Inject'));
             const memCls = 'is-mem' + (injectMode === 'always' ? ' is-mem-on' : (injectMode === 'once' ? ' is-mem-once' : ''));
-            const memBtn = makeActionButton(
-                ICON_MEMORY,
-                memTip,
-                memCls,
-                async () => {
-                    const nextMode = nextInjectMode(resolveInjectMode(item));
-                    const res = await ipcRenderer.invoke('regravity:pins-save', {
-                        ...item,
-                        injectMode: nextMode,
-                        pinnedToMemory: nextMode === 'always',
-                    });
-                    if (res) {
-                        state.sessionPins = res.sessionPins || [];
-                        state.allBookmarks = res.allBookmarks || [];
-                        state.totalCount = res.totalCount || state.allBookmarks.length;
-                        decorateDom();
-                        renderPopover();
-                    }
-                }
-            );
+            const memBtn = document.createElement('button');
+            memBtn.type = 'button';
+            memBtn.className = 'rg-pin-act ' + memCls;
+            memBtn.textContent = memText;
+            memBtn.title = memTip;
+            memBtn.setAttribute('aria-label', memTip);
             memBtn.dataset.injectMode = injectMode;
+            memBtn.addEventListener('click', async e => {
+                e.preventDefault();
+                e.stopPropagation();
+                const nextMode = nextInjectMode(resolveInjectMode(item));
+                const res = await ipcRenderer.invoke('regravity:pins-save', {
+                    ...item,
+                    injectMode: nextMode,
+                    pinnedToMemory: nextMode === 'always',
+                });
+                if (res) {
+                    state.sessionPins = res.sessionPins || [];
+                    state.allBookmarks = res.allBookmarks || [];
+                    state.totalCount = res.totalCount || state.allBookmarks.length;
+                    decorateDom();
+                    renderPopover();
+                }
+            });
             actions.appendChild(memBtn);
         }
 
