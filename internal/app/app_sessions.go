@@ -133,6 +133,42 @@ func (a *App) DeleteSessionBookmark(bookmarkID string) error {
 	return svc.DeleteBookmark(bookmarkID)
 }
 
+// ListNotes lists saved local notes, optionally filtered by query.
+func (a *App) ListNotes(query string) ([]sessions.Note, error) {
+	svc, err := a.sessionService()
+	if err != nil {
+		return nil, err
+	}
+	return svc.ListNotes(query)
+}
+
+// SaveNote creates or updates a standalone local note.
+func (a *App) SaveNote(req sessions.SaveNoteRequest) (*sessions.Note, error) {
+	svc, err := a.sessionService()
+	if err != nil {
+		return nil, err
+	}
+	return svc.SaveNote(req)
+}
+
+// DeleteNote deletes a saved local note by ID.
+func (a *App) DeleteNote(id string) error {
+	svc, err := a.sessionService()
+	if err != nil {
+		return err
+	}
+	return svc.DeleteNote(id)
+}
+
+// ConvertBookmarkToNote converts an existing pin/bookmark into a local note.
+func (a *App) ConvertBookmarkToNote(bookmarkID string) (*sessions.Note, error) {
+	svc, err := a.sessionService()
+	if err != nil {
+		return nil, err
+	}
+	return svc.ConvertBookmarkToNote(bookmarkID)
+}
+
 // RecycleSessions moves the selected sessions' local files to the Recycle Bin.
 func (a *App) RecycleSessions(sessionIDs []string) (*sessions.RecycleResult, error) {
 	svc, err := a.sessionService()

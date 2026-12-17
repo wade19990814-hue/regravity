@@ -1,11 +1,12 @@
 ---
 name: regravity
 description: >-
-  Manage live Regravity conversation pins/bookmarks, search prior Antigravity
-  sessions, generate clean handoffs for fresh chats, inspect token usage, or run
-  AI network checks. Activate whenever the user asks to pin/unpin/review
-  constraints or decisions, carry conclusions across chats or side-questions,
-  recall past bookmarks, or diagnose usage/network issues.
+  Manage live Regravity conversation pins/bookmarks and local Notes, search
+  prior Antigravity sessions, generate clean handoffs for fresh chats, inspect
+  token usage, or run AI network checks. Activate whenever the user asks to
+  pin/unpin/review constraints or decisions, read/search/save Regravity notes,
+  carry conclusions across chats or side-questions, recall past bookmarks, or
+  diagnose usage/network issues.
 ---
 
 # Regravity Toolkit & Live Pin Memory
@@ -35,6 +36,12 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
   optional `note`, `role: "note" | "assistant" | "user"`, `pinnedToMemory`,
   `turnOrdinal`, `stepIndex`, `id`).
 - **`remove_pin`**: Delete an obsolete or superseded pin by `id`.
+- **`search_notes`**: List or search standalone local Regravity notes by keyword,
+  project/workspace, or source `sessionId` (returns title, content, timestamp,
+  project, session title, and session ID).
+- **`save_note`**: Create or update a persistent local Regravity note (`content`,
+  optional `title`, `workspace`, `sessionId`, `sessionTitle`, `id`).
+- **`delete_note`**: Delete a saved local Regravity note by `id`.
 - **`search_bookmarks`**: Search high-signal user-curated pins and notes across
   all past local conversations.
 - **`search_sessions`**: Find prior local conversations by keyword or workspace.

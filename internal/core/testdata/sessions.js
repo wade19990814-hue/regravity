@@ -147,6 +147,7 @@ const sessionDetails = {
 };
 
 let savedBookmarks = [];
+let savedNotes = [];
 let exportedCalls = [];
 let recycledCalls = [];
 let saveBookmarkGate = null;
@@ -329,6 +330,59 @@ window.go = {
       },
       DeleteSessionBookmark: async (id) => {
         savedBookmarks = savedBookmarks.filter(b => b.id !== id);
+      },
+      ListNotes: async (query) => {
+        const q = (query || '').trim().toLowerCase();
+        return savedNotes.filter(n => !q || (n.title + n.content + (n.sessionTitle || '') + (n.workspace || '') + (n.sessionId || '')).toLowerCase().includes(q));
+      },
+      SaveNote: async (req) => {
+        const existingIdx = savedNotes.findIndex(n => (req.id && n.id === req.id) || (!req.id && req.sourcePinId && n.sourcePinId === req.sourcePinId));
+        const now = Date.now();
+        if (existingIdx >= 0) {
+          savedNotes[existingIdx] = { ...savedNotes[existingIdx], ...req, updatedAtMs: now };
+          return savedNotes[existingIdx];
+        }
+        const note = {
+          id: req.id || 'note-' + (savedNotes.length + 1),
+          title: req.title || (req.content || '').split('\n')[0] || 'Untitled note',
+          content: req.content || '',
+          sessionId: req.sessionId || '',
+          sessionTitle: req.sessionTitle || '',
+          workspace: req.workspace || '',
+          sourcePinId: req.sourcePinId || '',
+          createdAtMs: now,
+          updatedAtMs: now,
+        };
+        savedNotes.unshift(note);
+        return note;
+      },
+      DeleteNote: async (id) => {
+        savedNotes = savedNotes.filter(n => n.id !== id);
+      },
+      ConvertBookmarkToNote: async (bookmarkId) => {
+        const bm = savedBookmarks.find(b => b.id === bookmarkId);
+        if (!bm) throw new Error('bookmark not found');
+        const existing = savedNotes.find(n => n.sourcePinId === bm.id);
+        const now = Date.now();
+        if (existing) {
+          existing.title = bm.note || bm.excerpt;
+          existing.content = bm.excerpt || bm.note;
+          existing.updatedAtMs = now;
+          return existing;
+        }
+        const note = {
+          id: 'note-' + (savedNotes.length + 1),
+          title: bm.note || bm.excerpt,
+          content: bm.excerpt || bm.note,
+          sessionId: bm.sessionId || '',
+          sessionTitle: bm.sessionTitle || '',
+          workspace: bm.workspace || '',
+          sourcePinId: bm.id,
+          createdAtMs: now,
+          updatedAtMs: now,
+        };
+        savedNotes.unshift(note);
+        return note;
       },
       RecycleSessions: async (ids) => {
         recycledCalls.push(ids);
@@ -766,4 +820,40 @@ verify(async () => {
   check('Keep after /compact only filter narrows bookmark list', memOnlyCards > 0 && memOnlyCards < allBmCards, true);
   byId('bookmarksMemoryOnly').click();
   await settle(30);
+
+  // Convert a pin/bookmark to a standalone Note, verify metadata, copy, create, and delete.
+  const convertBtn = [...byId('sessionsBookmarkList').querySelectorAll('.bookmark-actions .btn-ghost')]
+    .find(btn => btn.textContent === 'Save as note' || btn.textContent === '转为笔记');
+  check('bookmark card renders Save as note button', Boolean(convertBtn), true);
+  convertBtn.click();
+  await settle(80);
+  check('notes badge updates to 1 after converting bookmark', byId('sessionsNotesBadge').textContent, '1');
+  byId('sessionsTabNotes').click();
+  await settle(60);
+  check('Notes tab reveals Notes view', byId('sessionsNotesView').classList.contains('hidden'), false);
+  check('converted note card renders project and session pills',
+    byId('sessionsNotesList').querySelectorAll('.note-card').length === 1 &&
+    byId('sessionsNotesList').querySelectorAll('.note-card-pill').length >= 2, true);
+
+  const copiedNotesBefore = copiedTexts.length;
+  const noteCopyBtn = [...byId('sessionsNotesList').querySelectorAll('.note-card-actions .btn-ghost')]
+    .find(btn => btn.textContent === 'Copy' || btn.textContent === '复制');
+  noteCopyBtn.click();
+  await settle(30);
+  check('copying note writes markdown with metadata to clipboard',
+    copiedTexts.length === copiedNotesBefore + 1 && copiedTexts[copiedTexts.length - 1].includes('regravity'), true);
+
+  byId('notesCreateBtn').click();
+  await settle(30);
+  byId('notesEditorHost').querySelector('.note-editor-input').value = 'Standalone Note';
+  byId('notesEditorHost').querySelector('.note-editor-textarea').value = 'Local reusable note body';
+  byId('notesEditorHost').querySelector('.btn-primary').click();
+  await settle(80);
+  check('creating standalone note updates list to 2 notes',
+    byId('sessionsNotesList').querySelectorAll('.note-card').length, 2);
+
+  byId('sessionsNotesList').querySelector('.note-card .btn-danger-ghost').click();
+  await settle(60);
+  check('deleting a note reduces list back to 1 note',
+    byId('sessionsNotesList').querySelectorAll('.note-card').length, 1);
 });

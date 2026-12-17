@@ -227,13 +227,13 @@
       check('nav rail hosts primary pin trigger when visible', Boolean(navTrigger), true);
       check('fallback composer button removed when nav rail is active', document.querySelector('.rg-pin-footer-btn'), null);
 
-      // 2b. Empty state popover hides footer bar and keeps submit button hidden until text is entered
+      // 2b. Empty state popover hides footer bar and keeps note input collapsed until + button is clicked
       navTrigger.click();
       await settle(60);
       const emptyPop = document.querySelector('[data-testid="regravity-pins-popover"]');
       check('empty state hides footer bar', emptyPop.querySelector('.rg-pin-pop-foot'), null);
-      check('rule submit button is hidden when input is empty',
-        emptyPop.querySelector('.rg-pin-submit').classList.contains('is-visible'), false);
+      check('note input bar is collapsed by default', emptyPop.querySelector('.rg-pin-bar'), null);
+      check('header exposes + button to expand note input', Boolean(emptyPop.querySelector('.rg-pin-add-btn')), true);
       navTrigger.click();
       await settle(60);
 
@@ -380,13 +380,15 @@
         store.some(b => b.isSelection && b.pinnedToMemory === false && b.excerpt.includes('refreshToken')), true);
       selPill.remove();
 
-      // 6. Open popover while composer already has text, verify key events stay isolated and sticky rule submit reveals on input
+      // 6. Open popover while composer already has text, expand note input via header + button, verify key isolation
       navTrigger.click();
       await settle(80);
       const popover = document.querySelector('[data-testid="regravity-pins-popover"]');
       check('popover opens from left nav rail while composer has text', Boolean(popover), true);
       check('same-session rows omit redundant quote-into-composer button',
         popover.querySelector('.rg-pin-item .rg-pin-act.is-quote'), null);
+      popover.querySelector('.rg-pin-add-btn').click();
+      await settle(60);
       let leakedKey = false;
       document.addEventListener('keydown', () => { leakedKey = true; }, { once: true });
       const stickyInput = popover.querySelector('.rg-pin-bar .rg-pin-input');
@@ -398,6 +400,7 @@
       check('rule submit button reveals smoothly once text is typed', submitBtn.classList.contains('is-visible'), true);
       submitBtn.click();
       await settle(80);
+      check('note input collapses automatically after submit', popover.querySelector('.rg-pin-bar'), null);
       check('custom note saved as role=note and count becomes 5', navTrigger.textContent.trim(), '5');
       check('custom note starts as bookmark-only (injectMode=off, pinnedToMemory=false)',
         store.some(b => b.role === 'note' && b.injectMode === 'off' && b.pinnedToMemory === false && b.excerpt.includes('Never change public CLI flags')), true);

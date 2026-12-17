@@ -25,6 +25,7 @@
         tab: 'session', // 'session' | 'all'
         searchQuery: '',
         ruleDraft: '',
+        addingNote: false,
         editingId: '',
         handoffBusy: false,
         hoveredNavTurn: null,
@@ -43,7 +44,7 @@
 
     const PIN_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.7 3.3l4 4-1.4 1.4-1.1-.4-3.1 3.1.5 2.5-1.4 1.4-2.8-2.8-3.8 3.8-.7-.7 3.8-3.8-2.8-2.8 1.4-1.4 2.5.5 3.1-3.1-.4-1.1 1.4-1.4z"/></svg>';
     const PIN_FILLED_SVG = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M12.7 2.8a1 1 0 0 1 1.4 0l3.1 3.1a1 1 0 0 1-.3 1.6l-1.1.4-2.8 2.8.4 2.1a1 1 0 0 1-.27.9l-1.1 1.1a.9.9 0 0 1-1.27 0L8.2 12.2l-3.9 3.9a.75.75 0 1 1-1.06-1.06l3.9-3.9-2.56-2.56a.9.9 0 0 1 0-1.27l1.1-1.1a1 1 0 0 1 .9-.27l2.1.4 2.8-2.8.4-1.1a1 1 0 0 1 .81-.64z"/></svg>';
-    const ICON_MEMORY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l4.8 1.9v3.6c0 3.1-2 5.2-4.8 6.1-2.8-.9-4.8-3-4.8-6.1V4.1L8 2.2z"/><path d="M5.8 8.1l1.5 1.5 3-3.1"/></svg>';
+    const ICON_PLUS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>';
     const ICON_EDIT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 2.6a1.4 1.4 0 0 1 2 2L5.5 12.5 2.5 13.5l1-3 7.9-7.9z"/></svg>';
     const ICON_OPEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/><path d="M9.5 2.5h4v4"/><path d="M13.3 2.7L7.5 8.5"/></svg>';
     const ICON_TRASH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.5h10.4"/><path d="M6 4.5V3.3c0-.44.36-.8.8-.8h2.4c.44 0 .8.36.8.8v1.2"/><path d="M4.5 4.5l.6 8.1c.04.5.46.9.96.9h3.88c.5 0 .92-.4.96-.9l.6-8.1"/></svg>';
@@ -392,8 +393,8 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: inherit;
-  opacity: 0.58;
+  color: var(--rg-muted, inherit);
+  opacity: 0.72;
   cursor: pointer;
   transition: opacity .15s ease, background-color .15s ease, color .15s ease;
   flex: none;
@@ -636,49 +637,61 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px 8px;
+  padding: 9px 14px 8px;
 }
 .rg-pin-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: color-mix(in srgb, currentColor 5.5%, transparent);
+  gap: 14px;
 }
 .rg-pin-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   border: 0;
   background: transparent;
   color: var(--rg-muted);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
-  padding: 3px 9px;
-  border-radius: 6px;
+  padding: 2px 0;
   cursor: pointer;
-  transition: background-color .14s ease, color .14s ease, box-shadow .14s ease;
+  transition: color .14s ease;
 }
 .rg-pin-tab:hover { color: inherit; }
 .rg-pin-tab.is-active {
-  background: var(--vscode-editorWidget-background, var(--background, #ffffff));
   color: inherit;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 9%);
+  font-weight: 600;
+}
+.rg-pin-tab.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
 }
 .rg-pin-tab-count {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
-  opacity: 0.65;
+  opacity: 0.55;
   font-variant-numeric: tabular-nums;
 }
+.rg-pin-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.rg-pin-add-btn,
 .rg-pin-close {
   border: 0;
   background: transparent;
   color: var(--rg-muted);
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border-radius: 6px;
   cursor: pointer;
@@ -687,8 +700,14 @@
   justify-content: center;
   transition: background-color .14s ease, color .14s ease;
 }
+.rg-pin-add-btn svg,
 .rg-pin-close svg { width: 13px; height: 13px; display: block; }
+.rg-pin-add-btn:hover,
 .rg-pin-close:hover { background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; }
+.rg-pin-add-btn.is-open {
+  background: var(--rg-pin-accent-soft);
+  color: var(--rg-pin-accent);
+}
 
 /* Quiet quick-input / search bar */
 .rg-pin-bar {
@@ -763,28 +782,28 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 9px 12px;
-  border-top: 1px solid color-mix(in srgb, currentColor 7%, transparent);
+  padding: 9px 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 6.5%, transparent);
   transition: background-color .12s ease;
 }
 .rg-pin-item:hover {
-  background: color-mix(in srgb, currentColor 4%, transparent);
+  background: color-mix(in srgb, currentColor 3.5%, transparent);
 }
 .rg-pin-row {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 .rg-pin-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   margin-top: 6px;
   border-radius: 999px;
-  background: var(--rg-pin-accent);
+  background: color-mix(in srgb, currentColor 24%, transparent);
   flex: none;
 }
-.rg-pin-dot.is-note { background: var(--rg-pin-rule); }
+.rg-pin-dot.is-active { background: var(--rg-pin-accent); }
 .rg-pin-jump {
   flex: 1 1 auto;
   min-width: 0;
@@ -846,8 +865,8 @@
   height: 18px;
   padding: 0 6px;
   border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
 }
@@ -856,13 +875,13 @@
   background: var(--rg-pin-accent-soft);
 }
 .rg-pin-state-pill.is-always {
-  color: var(--rg-pin-mem);
-  background: color-mix(in srgb, var(--rg-pin-mem) 12%, transparent);
+  color: #ffffff;
+  background: var(--rg-pin-accent);
 }
 .rg-pin-item-actions {
   display: none;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 .rg-pin-item:hover .rg-pin-meta,
 .rg-pin-item:focus-within .rg-pin-meta { display: none; }
@@ -873,24 +892,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--rg-muted);
   cursor: pointer;
-  transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+  transition: background-color .12s ease, color .12s ease;
 }
 .rg-pin-act svg { width: 13px; height: 13px; display: block; }
-.rg-pin-act:hover { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
+.rg-pin-act:hover { background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; }
 .rg-pin-act.is-mem {
   width: auto;
-  height: 22px;
-  padding: 0 8px;
+  height: 20px;
+  padding: 0 7px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border: 0;
+  background: color-mix(in srgb, currentColor 6%, transparent);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -898,31 +918,26 @@
   margin-inline-end: 2px;
 }
 .rg-pin-act.is-mem:hover {
-  border-color: color-mix(in srgb, currentColor 26%, transparent);
-  background: color-mix(in srgb, currentColor 7%, transparent);
+  background: color-mix(in srgb, currentColor 11%, transparent);
   color: inherit;
 }
 .rg-pin-act.is-mem-once {
   color: var(--rg-pin-accent);
   background: var(--rg-pin-accent-soft);
-  border-color: color-mix(in srgb, var(--rg-pin-accent) 28%, transparent);
-  font-weight: 600;
+  font-weight: 500;
 }
 .rg-pin-act.is-mem-once:hover {
   color: var(--rg-pin-accent);
-  background: color-mix(in srgb, var(--rg-pin-accent) 18%, transparent);
-  border-color: color-mix(in srgb, var(--rg-pin-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--rg-pin-accent) 16%, transparent);
 }
 .rg-pin-act.is-mem-on {
-  color: var(--rg-pin-mem);
-  background: color-mix(in srgb, var(--rg-pin-mem) 12%, transparent);
-  border-color: color-mix(in srgb, var(--rg-pin-mem) 28%, transparent);
-  font-weight: 600;
+  color: #ffffff;
+  background: var(--rg-pin-accent);
+  font-weight: 500;
 }
 .rg-pin-act.is-mem-on:hover {
-  color: var(--rg-pin-mem);
-  background: color-mix(in srgb, var(--rg-pin-mem) 19%, transparent);
-  border-color: color-mix(in srgb, var(--rg-pin-mem) 40%, transparent);
+  color: #ffffff;
+  background: color-mix(in srgb, var(--rg-pin-accent) 88%, #000000);
 }
 .rg-pin-act.is-danger:hover { color: var(--rg-pin-danger); background: color-mix(in srgb, var(--rg-pin-danger) 12%, transparent); }
 
@@ -935,22 +950,22 @@
 }
 .rg-pin-edit-row .rg-pin-input { height: 26px; font-size: 11.5px; padding: 0 8px; }
 
-/* Subtle footer bar (hidden when empty) */
+/* Quiet footer bar (hidden when empty) */
 .rg-pin-pop-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
-  border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+  padding: 7px 14px;
+  border-top: 1px solid color-mix(in srgb, currentColor 6.5%, transparent);
 }
 .rg-pin-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 7px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
   border: 0;
   background: transparent;
   color: var(--rg-muted);
@@ -961,15 +976,15 @@
   white-space: nowrap;
   transition: background-color .14s ease, color .14s ease;
 }
-.rg-pin-btn svg { width: 13px; height: 13px; display: block; flex: none; }
+.rg-pin-btn svg { width: 12.5px; height: 12.5px; display: block; flex: none; }
 .rg-pin-btn:hover { background: color-mix(in srgb, currentColor 7%, transparent); color: inherit; }
 .rg-pin-btn:disabled { opacity: 0.4; cursor: default; }
 .rg-pin-btn.is-primary {
-  background: var(--rg-pin-accent-soft);
-  color: var(--rg-pin-accent);
+  background: transparent;
+  color: var(--rg-muted);
 }
 .rg-pin-btn.is-primary:hover {
-  background: var(--rg-pin-accent-hover);
+  background: var(--rg-pin-accent-soft);
   color: var(--rg-pin-accent);
 }
 
@@ -1069,7 +1084,7 @@
             if (!draft) return;
             state.draftAppliedFor.add(sid);
             for (let i = 0; i < 10; i++) {
-                if (insertIntoComposer(draft, true)) {
+                if (await insertIntoComposer(draft, true)) {
                     showToast(labels.toastQuoted);
                     return;
                 }
@@ -1080,7 +1095,7 @@
         } catch {}
     }
 
-    function insertIntoComposer(text, silentFallback = false) {
+    async function insertIntoComposer(text, silentFallback = false) {
         const str = String(text || '');
         if (!str) return false;
         const root = activeConversationRoot() || document;
@@ -1096,7 +1111,9 @@
         }
         try {
             target.focus();
+            const probe = str.replace(/\s+/g, ' ').trim().slice(0, 48);
             if (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT') {
+                if (probe && target.value.replace(/\s+/g, ' ').includes(probe)) return true;
                 const prefix = target.value && !target.value.endsWith('\n') ? '\n\n' : '';
                 target.value += prefix + str;
                 target.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1104,6 +1121,7 @@
                 return true;
             }
             const before = target.textContent || '';
+            if (probe && before.replace(/\s+/g, ' ').includes(probe)) return true;
             const sel = window.getSelection?.();
             if (sel) {
                 const range = document.createRange();
@@ -1119,11 +1137,18 @@
                 dt.setData('text/plain', payload);
                 const pasteEv = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
                 target.dispatchEvent(pasteEv);
-                inserted = (target.textContent || '').length > before.length;
+                if (pasteEv.defaultPrevented) {
+                    // Lexical/React editors process paste asynchronously; wait a tick instead of falling through to execCommand.
+                    await new Promise(r => setTimeout(r, 80));
+                    inserted = true;
+                } else {
+                    inserted = (target.textContent || '').length > before.length;
+                }
             } catch {}
             if (!inserted) {
                 try {
                     document.execCommand('insertText', false, payload);
+                    await new Promise(r => setTimeout(r, 40));
                     inserted = (target.textContent || '').length > before.length;
                 } catch {}
             }
@@ -1951,7 +1976,7 @@
             btn.setAttribute('aria-label', labels.pinSelection);
             btn.innerHTML = PIN_SVG;
             const span = document.createElement('span');
-            span.textContent = labels.addRuleBtn;
+            span.textContent = labels.pinShort || labels.addRuleBtn;
             btn.appendChild(span);
             btn.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); });
             btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
@@ -2054,6 +2079,7 @@
     function closePopover() {
         state.open = false;
         state.editingId = '';
+        state.addingNote = false;
         if (popoverEl) {
             try { popoverEl.hidePopover?.(); } catch {}
             popoverEl.remove();
@@ -2107,10 +2133,7 @@
         const row = document.createElement('div');
         row.className = 'rg-pin-row';
 
-        const dot = document.createElement('span');
-        dot.className = 'rg-pin-dot' + (item.role === 'note' ? ' is-note' : '');
-        dot.setAttribute('aria-hidden', 'true');
-        row.appendChild(dot);
+        const injectMode = resolveInjectMode(item);
 
         const bodyBtn = document.createElement('button');
         bodyBtn.type = 'button';
@@ -2153,7 +2176,6 @@
         railEnd.className = 'rg-pin-rail-end';
 
         // Resting state: quiet metadata (#turn or excerpt + crisp once/always pill)
-        const injectMode = resolveInjectMode(item);
         const meta = document.createElement('span');
         meta.className = 'rg-pin-meta';
         if (injectMode === 'once') {
@@ -2316,16 +2338,38 @@
             makeTab('all', labels.tabAll, state.totalCount)
         );
 
+        const headActions = document.createElement('div');
+        headActions.className = 'rg-pin-head-actions';
+        if (state.tab === 'session') {
+            const addNoteToggle = document.createElement('button');
+            addNoteToggle.type = 'button';
+            addNoteToggle.className = 'rg-pin-add-btn' + (state.addingNote ? ' is-open' : '');
+            addNoteToggle.innerHTML = ICON_PLUS;
+            const addTip = labels.addNoteBtn || labels.addRuleBtn;
+            addNoteToggle.title = addTip;
+            addNoteToggle.setAttribute('aria-label', addTip);
+            addNoteToggle.setAttribute('aria-expanded', String(state.addingNote));
+            addNoteToggle.addEventListener('click', () => {
+                state.addingNote = !state.addingNote;
+                renderPopover();
+                if (state.addingNote) {
+                    setTimeout(() => popoverEl?.querySelector?.('.rg-pin-bar .rg-pin-input')?.focus?.(), 0);
+                }
+            });
+            headActions.appendChild(addNoteToggle);
+        }
+
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
         closeBtn.className = 'rg-pin-close';
         closeBtn.innerHTML = ICON_CLOSE;
         closeBtn.setAttribute('aria-label', labels.cancel);
         closeBtn.addEventListener('click', closePopover);
-        head.append(tabs, closeBtn);
+        headActions.appendChild(closeBtn);
+        head.append(tabs, headActions);
         popoverEl.appendChild(head);
 
-        if (state.tab === 'session') {
+        if (state.tab === 'session' && state.addingNote) {
             const form = document.createElement('form');
             form.className = 'rg-pin-bar has-submit';
             const input = document.createElement('input');
@@ -2358,6 +2402,7 @@
                 if (res) {
                     input.value = '';
                     state.ruleDraft = '';
+                    state.addingNote = false;
                     state.sessionPins = res.sessionPins || [];
                     state.allBookmarks = res.allBookmarks || [];
                     state.totalCount = res.totalCount || state.allBookmarks.length;
@@ -2368,7 +2413,7 @@
             });
             form.append(input, addBtn);
             popoverEl.appendChild(form);
-        } else {
+        } else if (state.tab === 'all') {
             const bar = document.createElement('div');
             bar.className = 'rg-pin-bar';
             const search = document.createElement('input');

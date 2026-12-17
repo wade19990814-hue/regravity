@@ -18,6 +18,14 @@ export function CheckForUpdate(arg1) {
   return window['go']['app']['App']['CheckForUpdate'](arg1);
 }
 
+export function ConvertBookmarkToNote(arg1) {
+  return window['go']['app']['App']['ConvertBookmarkToNote'](arg1);
+}
+
+export function DeleteNote(arg1) {
+  return window['go']['app']['App']['DeleteNote'](arg1);
+}
+
 export function DeleteSessionBookmark(arg1) {
   return window['go']['app']['App']['DeleteSessionBookmark'](arg1);
 }
@@ -94,6 +102,10 @@ export function LaunchAntigravity() {
   return window['go']['app']['App']['LaunchAntigravity']();
 }
 
+export function ListNotes(arg1) {
+  return window['go']['app']['App']['ListNotes'](arg1);
+}
+
 export function ListSessionBookmarks(arg1) {
   return window['go']['app']['App']['ListSessionBookmarks'](arg1);
 }
@@ -128,6 +140,10 @@ export function RunNetworkCheck(arg1, arg2) {
 
 export function RunSingleNetworkProbe(arg1, arg2) {
   return window['go']['app']['App']['RunSingleNetworkProbe'](arg1, arg2);
+}
+
+export function SaveNote(arg1) {
+  return window['go']['app']['App']['SaveNote'](arg1);
 }
 
 export function SaveSessionBookmark(arg1) {

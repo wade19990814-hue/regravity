@@ -1038,3 +1038,126 @@
     grid-template-rows: minmax(150px, 38%) minmax(0, 1fr);
   }
 }
+
+/* Sub-view C: Local notes */
+.sessions-notes-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.sessions-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-bottom: 12px;
+}
+.note-editor-card,
+.note-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.note-editor-card {
+  border-color: var(--accent-halo);
+}
+.note-editor-input,
+.note-editor-textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-base);
+  padding: 7px 10px;
+  outline: none;
+}
+.note-editor-input:focus,
+.note-editor-textarea:focus {
+  border-color: var(--accent);
+}
+.note-editor-textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.note-editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.note-editor-meta-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.note-editor-meta-inputs .note-editor-input {
+  max-width: 220px;
+  font-size: var(--fs-sm);
+  padding: 5px 8px;
+}
+.note-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.note-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.note-card-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.note-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.note-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+}
+.note-card-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+  border: 1px solid var(--line-subtle);
+  color: var(--secondary);
+  font-size: var(--fs-xs);
+}
+.note-card-id {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+}
+.note-card-body {
+  font-size: var(--fs-base);
+  color: var(--ink);
+  line-height: 1.55;
+  word-break: break-word;
+}

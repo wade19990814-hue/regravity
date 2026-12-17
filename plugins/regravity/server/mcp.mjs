@@ -771,6 +771,107 @@ function saveBookmarksList(list) {
   writeJsonAtomic(resolveBookmarksPath(), { version: 1, bookmarks: list });
 }
 
+function resolveNotesPath() {
+  return path.join(path.dirname(resolveBookmarksPath()), 'notes.json');
+}
+
+function loadNotes() {
+  const filePath = resolveNotesPath();
+  if (!fs.existsSync(filePath)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return Array.isArray(parsed?.notes) ? parsed.notes : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveNotesList(list) {
+  writeJsonAtomic(resolveNotesPath(), { version: 1, notes: list });
+}
+
+function deriveNoteTitle(title, content) {
+  let t = String(title || '').trim();
+  if (!t) {
+    const firstLine = String(content || '').trim().split(/\r?\n/)[0] || '';
+    t = firstLine.replace(/^[#\-*•>\s]+/, '').trim();
+  }
+  t = truncateRunes(t, 100);
+  return t || 'Untitled note';
+}
+
+function saveLocalNote(req) {
+  const titleRaw = redactSecrets(String(req.title || '').trim());
+  const contentRaw = truncateRunes(redactSecrets(String(req.content || '').trim()), 16000);
+  if (!titleRaw && !contentRaw) throw new Error('Note title or content is required');
+  const title = deriveNoteTitle(titleRaw, contentRaw);
+  const rawSid = String(req.sessionId || '').trim().toLowerCase();
+  const sessionId = SESSION_ID_RE.test(rawSid) ? rawSid : '';
+  const sessionTitle = truncateRunes(redactSecrets(String(req.sessionTitle || '').trim()), 160);
+  const workspace = truncateRunes(redactSecrets(String(req.workspace || '').trim()), 260);
+  const sourcePinId = String(req.sourcePinId || '').trim().slice(0, 64);
+
+  const list = loadNotes();
+  const nowMs = Date.now();
+  const reqId = String(req.id || '').trim();
+  let idx = -1;
+  for (let i = 0; i < list.length; i++) {
+    const cur = list[i];
+    if (!cur || typeof cur !== 'object') continue;
+    if (reqId && cur.id === reqId) { idx = i; break; }
+    if (!reqId && sourcePinId && cur.sourcePinId === sourcePinId) { idx = i; break; }
+  }
+  let saved;
+  if (idx >= 0) {
+    const prev = list[idx];
+    saved = {
+      ...prev,
+      title,
+      content: contentRaw,
+      sessionId: sessionId || prev.sessionId || '',
+      sessionTitle: sessionTitle || prev.sessionTitle || '',
+      workspace: workspace || prev.workspace || '',
+      sourcePinId: sourcePinId || prev.sourcePinId || '',
+      updatedAtMs: nowMs,
+    };
+    list[idx] = saved;
+  } else {
+    saved = {
+      id: crypto.randomBytes(8).toString('hex'),
+      title,
+      content: contentRaw,
+      ...(sessionId ? { sessionId } : {}),
+      ...(sessionTitle ? { sessionTitle } : {}),
+      ...(workspace ? { workspace } : {}),
+      ...(sourcePinId ? { sourcePinId } : {}),
+      createdAtMs: nowMs,
+      updatedAtMs: nowMs,
+    };
+    list.push(saved);
+  }
+  saveNotesList(list);
+  return saved;
+}
+
+function deleteLocalNote(id) {
+  const target = String(id || '').trim();
+  if (!target) throw new Error('id is required');
+  const list = loadNotes();
+  const next = list.filter(n => n && n.id !== target);
+  saveNotesList(next);
+  return { deleted: target, remaining: next.length };
+}
+
+function redactNoteForModel(n) {
+  return {
+    ...n,
+    title: redactSecrets(n.title || ''),
+    content: redactSecrets(n.content || ''),
+    sessionTitle: redactSecrets(n.sessionTitle || ''),
+    workspace: redactSecrets(n.workspace || ''),
+  };
+}
+
 function truncateRunes(s, limit) {
   const arr = Array.from(String(s || '').trim());
   if (arr.length <= limit) return arr.join('');
@@ -1933,6 +2034,49 @@ const TOOLS = [
     },
   },
   {
+    name: 'search_notes',
+    title: 'Search local Regravity notes',
+    description: 'List or search standalone local Regravity notes by keyword, project/workspace, or source sessionId. Returns secret-redacted notes with timestamp, project, session title, and session ID.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Optional substring to match in title, content, session title, session ID, or workspace.' },
+        workspace: { type: 'string', description: 'Optional workspace/project filter.' },
+        sessionId: { type: 'string', description: 'Optional source conversation UUID filter.' },
+        limit: { type: 'integer', description: 'Maximum results (default 20, max 50).' },
+      },
+    },
+  },
+  {
+    name: 'save_note',
+    title: 'Save or update a local Regravity note',
+    description: 'Create or update a persistent local note stored in Regravity (with optional title, project/workspace, source sessionId, and sessionTitle). Secrets are auto-redacted.',
+    inputSchema: {
+      type: 'object',
+      required: ['content'],
+      properties: {
+        id: { type: 'string', description: 'Optional existing note ID to update in place.' },
+        title: { type: 'string', description: 'Optional short note title (auto-derived from first line if omitted).' },
+        content: { type: 'string', description: 'Markdown note body (max 16000 chars).' },
+        workspace: { type: 'string', description: 'Optional project/workspace name.' },
+        sessionId: { type: 'string', description: 'Optional source conversation UUID.' },
+        sessionTitle: { type: 'string', description: 'Optional source conversation title.' },
+      },
+    },
+  },
+  {
+    name: 'delete_note',
+    title: 'Delete a local Regravity note',
+    description: 'Delete a saved local Regravity note by its ID (obtain IDs from search_notes).',
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Note ID to delete.' },
+      },
+    },
+  },
+  {
     name: 'get_usage_summary',
     title: 'Summarize local token usage',
     description: 'Summarize Antigravity token totals, cache hit rate, estimated API equivalent cost, and model/workspace breakdown for a time range.',
@@ -2192,6 +2336,46 @@ async function handleToolCall(name, args = {}) {
     case 'remove_pin': {
       const res = deleteBookmark(args.id);
       return toolResult(`Removed pin \`${res.deleted}\`.`, res);
+    }
+    case 'search_notes': {
+      const q = String(args.query || '').trim().toLowerCase();
+      const ws = String(args.workspace || '').trim().toLowerCase();
+      const sid = String(args.sessionId || '').trim().toLowerCase();
+      const limit = Math.max(1, Math.min(50, Number(args.limit) || 20));
+      const matched = loadNotes()
+        .filter(n => {
+          if (!n || typeof n !== 'object') return false;
+          if (ws && !String(n.workspace || '').toLowerCase().includes(ws)) return false;
+          if (sid && String(n.sessionId || '').toLowerCase() !== sid) return false;
+          if (q) {
+            const hay = `${n.title || ''}\n${n.content || ''}\n${n.sessionTitle || ''}\n${n.sessionId || ''}\n${n.workspace || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0))
+        .slice(0, limit)
+        .map(redactNoteForModel);
+      const lines = matched.map(n => {
+        const dt = (n.updatedAtMs || n.createdAtMs) ? new Date(n.updatedAtMs || n.createdAtMs).toISOString().slice(0, 16).replace('T', ' ') : '';
+        const meta = [
+          `id:\`${n.id}\``,
+          dt,
+          n.workspace ? `project:${n.workspace}` : '',
+          n.sessionTitle ? `session:${n.sessionTitle}` : '',
+          n.sessionId ? `\`${n.sessionId}\`` : '',
+        ].filter(Boolean).join(' · ');
+        return `- **${n.title || 'Untitled'}** (${meta})\n  ${truncateText(String(n.content || '').replace(/\s+/g, ' '), 320)}`;
+      });
+      return toolResult(lines.length ? lines.join('\n') : 'No matching notes found.', { notes: matched });
+    }
+    case 'save_note': {
+      const saved = saveLocalNote(args);
+      return toolResult(`Saved note \`${saved.id}\`: **${saved.title}**`, { note: saved });
+    }
+    case 'delete_note': {
+      const res = deleteLocalNote(args.id);
+      return toolResult(`Deleted note \`${res.deleted}\`.`, res);
     }
     case 'get_session_handoff': {
       const md = renderSessionHandoff(args.sessionId);

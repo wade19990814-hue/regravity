@@ -50,9 +50,15 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   }
 
   let active = false;
-  let subView = 'all'; // 'all' | 'bookmarks'
+  let subView = 'all'; // 'all' | 'bookmarks' | 'notes'
   let listData = null;
   let bookmarks = [];
+  let notes = [];
+  let noteQuery = '';
+  let notesReqSeq = 0;
+  let noteSearchTimer = null;
+  let editingNoteId = null;
+  let creatingNote = false;
   let selectedId = '';
   let detailData = null;
   let query = '';
@@ -1526,6 +1532,15 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         loadDetail(bm.sessionId);
       });
 
+      const toNoteBtn = document.createElement('button');
+      toNoteBtn.type = 'button';
+      toNoteBtn.className = 'btn-xs btn-ghost';
+      toNoteBtn.disabled = isMasked() || !backend()?.ConvertBookmarkToNote;
+      toNoteBtn.textContent = label('转为笔记', 'Save as note');
+      toNoteBtn.addEventListener('click', () => {
+        if (!isMasked()) convertPinToNote(bm.id);
+      });
+
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn-xs btn-ghost';
@@ -1546,7 +1561,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         if (!isMasked()) removeBookmark(bm.id);
       });
 
-      actions.append(memBtn, jumpBtn, editBtn, delBtn);
+      actions.append(memBtn, toNoteBtn, jumpBtn, editBtn, delBtn);
       head.append(actions);
       card.append(head);
 
@@ -1599,10 +1614,240 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     list.replaceChildren(frag);
   }
 
+  function formatNoteCopyMarkdown(n) {
+    const lines = [`# ${n.title || ''}`];
+    const meta = [];
+    if (n.updatedAtMs || n.createdAtMs) meta.push(`- **时间**: ${formatShortTime(n.updatedAtMs || n.createdAtMs)}`);
+    if (n.workspace) meta.push(`- **项目**: ${n.workspace}`);
+    if (n.sessionTitle || n.sessionId) {
+      meta.push(`- **会话**: ${n.sessionTitle || ''}${n.sessionId ? ` (\`${n.sessionId}\`)` : ''}`.trim());
+    }
+    if (meta.length) lines.push('', ...meta);
+    if (n.content) lines.push('', n.content);
+    return lines.join('\n').trimEnd() + '\n';
+  }
+
+  function buildNoteEditorForm(initial, onSave, onCancel) {
+    const form = mk('form', 'note-editor-card');
+    const titleInp = mk('input', 'note-editor-input');
+    titleInp.type = 'text';
+    titleInp.value = initial?.title || '';
+    titleInp.placeholder = label('笔记标题（可留空自动提取）', 'Note title (optional)');
+
+    const bodyArea = mk('textarea', 'note-editor-textarea');
+    bodyArea.value = initial?.content || '';
+    bodyArea.placeholder = label('输入笔记内容（支持 Markdown）…', 'Write note content (Markdown supported)…');
+
+    const row = mk('div', 'note-editor-row');
+    const metaInputs = mk('div', 'note-editor-meta-inputs');
+    const wsInp = mk('input', 'note-editor-input');
+    wsInp.type = 'text';
+    wsInp.value = initial?.workspace || '';
+    wsInp.placeholder = label('关联项目（可选）', 'Project (optional)');
+    metaInputs.append(wsInp);
+
+    const acts = mk('div', 'note-editor-actions');
+    const cancelBtn = mk('button', 'btn-xs btn-ghost', label('取消', 'Cancel'));
+    cancelBtn.type = 'button';
+    cancelBtn.addEventListener('click', onCancel);
+    const saveBtn = mk('button', 'btn-xs btn-primary', label('保存', 'Save'));
+    saveBtn.type = 'submit';
+    acts.append(cancelBtn, saveBtn);
+    row.append(metaInputs, acts);
+    form.append(titleInp, bodyArea, row);
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const titleVal = titleInp.value.trim();
+      const contentVal = bodyArea.value.trim();
+      if (!titleVal && !contentVal) return;
+      saveBtn.disabled = true;
+      try {
+        await onSave({
+          id: initial?.id || '',
+          title: titleVal,
+          content: contentVal,
+          workspace: wsInp.value.trim(),
+          sessionId: initial?.sessionId || '',
+          sessionTitle: initial?.sessionTitle || '',
+          sourcePinId: initial?.sourcePinId || '',
+        });
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+    return form;
+  }
+
+  function renderNotesBadge() {
+    const badge = el('sessionsNotesBadge');
+    if (badge) badge.textContent = notes.length ? String(notes.length) : '';
+  }
+
+  function renderNotes() {
+    renderNotesBadge();
+    const editorHost = el('notesEditorHost');
+    if (editorHost) {
+      editorHost.classList.toggle('hidden', !creatingNote || isMasked());
+      if (creatingNote && !isMasked()) {
+        editorHost.replaceChildren(buildNoteEditorForm(
+          null,
+          async payload => {
+            const app = backend();
+            if (!app?.SaveNote) return;
+            await app.SaveNote(payload);
+            creatingNote = false;
+            await loadNotes();
+            setStatus(label('已保存笔记', 'Note saved'));
+          },
+          () => { creatingNote = false; renderNotes(); }
+        ));
+      } else {
+        editorHost.replaceChildren();
+      }
+    }
+
+    const list = el('sessionsNotesList');
+    if (!list) return;
+    if (!notes.length) {
+      const emptyMsg = noteQuery
+        ? label('没有匹配的笔记。', 'No matching notes.')
+        : label('暂无笔记。点击「新建笔记」或在「我的收藏」中将图钉转为笔记。', 'No notes yet. Click "New note" or convert a pin from Bookmarks.');
+      list.replaceChildren(mk('div', 'sessions-detail-empty', emptyMsg));
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const n of notes) {
+      if (editingNoteId === n.id && !isMasked()) {
+        frag.append(buildNoteEditorForm(
+          n,
+          async payload => {
+            const app = backend();
+            if (!app?.SaveNote) return;
+            await app.SaveNote(payload);
+            editingNoteId = null;
+            await loadNotes();
+            setStatus(label('已更新笔记', 'Note updated'));
+          },
+          () => { editingNoteId = null; renderNotes(); }
+        ));
+        continue;
+      }
+
+      const card = mk('article', 'note-card');
+      const head = mk('div', 'note-card-head');
+      const titleEl = mk('h4', 'note-card-title');
+      if (isMasked()) titleEl.textContent = label('详情已打码', 'Details hidden');
+      else appendHighlighted(titleEl, n.title || '', noteQuery);
+
+      const acts = mk('div', 'note-card-actions');
+      const copyBtn = mk('button', 'btn-xs btn-ghost', label('复制', 'Copy'));
+      copyBtn.type = 'button';
+      copyBtn.disabled = isMasked();
+      copyBtn.addEventListener('click', async () => {
+        if (isMasked()) return;
+        const ok = await copyText(formatNoteCopyMarkdown(n));
+        if (ok) setStatus(label('笔记已复制', 'Note copied'));
+      });
+      acts.append(copyBtn);
+
+      if (n.sessionId) {
+        const jumpBtn = mk('button', 'btn-xs btn-ghost', label('查看会话', 'Open session'));
+        jumpBtn.type = 'button';
+        jumpBtn.addEventListener('click', () => {
+          selectedId = n.sessionId;
+          switchSubView('all');
+          renderList();
+          loadDetail(n.sessionId);
+        });
+        acts.append(jumpBtn);
+      }
+
+      const editBtn = mk('button', 'btn-xs btn-ghost', label('编辑', 'Edit'));
+      editBtn.type = 'button';
+      editBtn.disabled = isMasked();
+      editBtn.addEventListener('click', () => {
+        if (isMasked()) return;
+        editingNoteId = n.id;
+        renderNotes();
+      });
+
+      const delBtn = mk('button', 'btn-xs btn-danger-ghost', label('删除', 'Delete'));
+      delBtn.type = 'button';
+      delBtn.disabled = isMasked();
+      delBtn.addEventListener('click', () => {
+        if (!isMasked()) deleteNoteById(n.id);
+      });
+
+      acts.append(editBtn, delBtn);
+      head.append(titleEl, acts);
+      card.append(head);
+
+      const meta = mk('div', 'note-card-meta');
+      const ts = n.updatedAtMs || n.createdAtMs;
+      if (ts) meta.append(mk('span', '', formatShortTime(ts)));
+      if (n.workspace) meta.append(mk('span', 'note-card-pill', maskedWorkspace(n.workspace)));
+      if (n.sessionTitle) meta.append(mk('span', 'note-card-pill', maskedSessionTitle(n.sessionId, n.sessionTitle)));
+      if (n.sessionId && !isMasked()) meta.append(mk('span', 'note-card-id', n.sessionId));
+      card.append(meta);
+
+      if (n.content) {
+        const body = mk('div', 'note-card-body');
+        if (isMasked()) body.textContent = label('详情已打码', 'Details hidden');
+        else renderRichContent(body, n.content, noteQuery);
+        card.append(body);
+      }
+      frag.append(card);
+    }
+    list.replaceChildren(frag);
+  }
+
+  async function loadNotes() {
+    const app = backend();
+    if (!app?.ListNotes) return;
+    const seq = ++notesReqSeq;
+    try {
+      const next = await app.ListNotes(noteQuery);
+      if (seq !== notesReqSeq) return;
+      notes = Array.isArray(next) ? next : [];
+      renderNotes();
+    } catch (err) {
+      if (seq !== notesReqSeq) return;
+      setStatus(errorText(err), true);
+    }
+  }
+
+  async function deleteNoteById(id) {
+    const app = backend();
+    if (!app?.DeleteNote || !id) return;
+    try {
+      await app.DeleteNote(id);
+      if (editingNoteId === id) editingNoteId = null;
+      await loadNotes();
+      setStatus(label('已删除笔记', 'Note deleted'));
+    } catch (err) {
+      setStatus(errorText(err), true);
+    }
+  }
+
+  async function convertPinToNote(bookmarkId) {
+    const app = backend();
+    if (!app?.ConvertBookmarkToNote || !bookmarkId) return;
+    try {
+      await app.ConvertBookmarkToNote(bookmarkId);
+      await loadNotes();
+      setStatus(label('已转为笔记，可在「笔记」页查看', 'Saved as note — view in Notes tab'));
+    } catch (err) {
+      setStatus(errorText(err), true);
+    }
+  }
+
   function switchSubView(next) {
-    subView = next === 'bookmarks' ? 'bookmarks' : 'all';
+    subView = next === 'bookmarks' ? 'bookmarks' : (next === 'notes' ? 'notes' : 'all');
     const tabAll = el('sessionsTabAll');
     const tabBm = el('sessionsTabBookmarks');
+    const tabNotes = el('sessionsTabNotes');
     if (tabAll) {
       tabAll.classList.toggle('is-active', subView === 'all');
       tabAll.setAttribute('aria-selected', String(subView === 'all'));
@@ -1611,10 +1856,17 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       tabBm.classList.toggle('is-active', subView === 'bookmarks');
       tabBm.setAttribute('aria-selected', String(subView === 'bookmarks'));
     }
+    if (tabNotes) {
+      tabNotes.classList.toggle('is-active', subView === 'notes');
+      tabNotes.setAttribute('aria-selected', String(subView === 'notes'));
+    }
     el('sessionsAllView')?.classList.toggle('hidden', subView !== 'all');
     el('sessionsBookmarksView')?.classList.toggle('hidden', subView !== 'bookmarks');
+    el('sessionsNotesView')?.classList.toggle('hidden', subView !== 'notes');
     if (subView === 'bookmarks') {
       loadBookmarks();
+    } else if (subView === 'notes') {
+      loadNotes();
     }
   }
 
@@ -1961,8 +2213,20 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   // Event bindings
   el('sessionsTabAll')?.addEventListener('click', () => switchSubView('all'));
   el('sessionsTabBookmarks')?.addEventListener('click', () => switchSubView('bookmarks'));
+  el('sessionsTabNotes')?.addEventListener('click', () => switchSubView('notes'));
+  el('notesCreateBtn')?.addEventListener('click', () => {
+    if (isMasked()) return;
+    creatingNote = !creatingNote;
+    renderNotes();
+  });
+  el('notesSearch')?.addEventListener('input', e => {
+    noteQuery = e.target.value || '';
+    clearTimeout(noteSearchTimer);
+    noteSearchTimer = setTimeout(() => loadNotes(), 160);
+  });
   el('sessionsRefresh')?.addEventListener('click', () => {
     if (subView === 'bookmarks') loadBookmarks();
+    if (subView === 'notes') loadNotes();
     loadList(true);
     if (selectedId) loadDetail(selectedId);
   });
@@ -2070,11 +2334,14 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       editingStep = null;
       editingSessionNote = false;
       editingBookmarkId = null;
+      editingNoteId = null;
+      creatingNote = false;
     }
     renderStatus();
     renderList();
     renderDetail();
     if (subView === 'bookmarks') renderBookmarks();
+    if (subView === 'notes') renderNotes();
   });
 
   syncStaticPlaceholders();
@@ -2090,6 +2357,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           loadList(false, target);
         } else {
           if (subView === 'bookmarks') loadBookmarks();
+          loadNotes();
           loadList(!listData);
         }
       }
@@ -2132,6 +2400,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       renderList();
       renderDetail();
       if (subView === 'bookmarks') renderBookmarks();
+      if (subView === 'notes') renderNotes();
     },
     renderMarkdown(container, text, term) {
       renderRichContent(container, text, term || '');

@@ -109,6 +109,7 @@ type cachedSessionStat struct {
 type Service struct {
 	dataDir       string
 	bookmarksPath string
+	notesPath     string
 	now           func() time.Time
 	recycleFn     func(paths []string) error
 
@@ -121,6 +122,10 @@ type Service struct {
 	bookmarksLoaded  bool
 	bookmarksModTime time.Time
 	bookmarksSize    int64
+	notes            []Note
+	notesLoaded      bool
+	notesModTime     time.Time
+	notesSize        int64
 }
 
 // NewDefaultService points at ~/.gemini/antigravity and %LOCALAPPDATA%/Regravity/session-bookmarks.json.
@@ -137,6 +142,7 @@ func NewService(dataDir, bookmarksPath string) *Service {
 	return &Service{
 		dataDir:         dataDir,
 		bookmarksPath:   bookmarksPath,
+		notesPath:       notesPathForBookmarks(bookmarksPath),
 		now:             time.Now,
 		recycleFn:       recycle.MoveToRecycleBin,
 		transcriptCache: make(map[string]cachedTranscript),

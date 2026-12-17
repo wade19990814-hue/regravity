@@ -605,6 +605,34 @@ export namespace sessions {
 	        this.pinnedToMemory = source["pinnedToMemory"];
 	    }
 	}
+	export class Note {
+	    id: string;
+	    title: string;
+	    content: string;
+	    sessionId?: string;
+	    sessionTitle?: string;
+	    workspace?: string;
+	    sourcePinId?: string;
+	    createdAtMs: number;
+	    updatedAtMs: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Note(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.content = source["content"];
+	        this.sessionId = source["sessionId"];
+	        this.sessionTitle = source["sessionTitle"];
+	        this.workspace = source["workspace"];
+	        this.sourcePinId = source["sourcePinId"];
+	        this.createdAtMs = source["createdAtMs"];
+	        this.updatedAtMs = source["updatedAtMs"];
+	    }
+	}
 	export class RecycleFailure {
 	    id: string;
 	    error: string;
@@ -687,6 +715,30 @@ export namespace sessions {
 	        this.role = source["role"];
 	        this.excerpt = source["excerpt"];
 	        this.note = source["note"];
+	    }
+	}
+	export class SaveNoteRequest {
+	    id?: string;
+	    title: string;
+	    content: string;
+	    sessionId?: string;
+	    sessionTitle?: string;
+	    workspace?: string;
+	    sourcePinId?: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new SaveNoteRequest(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.title = source["title"];
+	        this.content = source["content"];
+	        this.sessionId = source["sessionId"];
+	        this.sessionTitle = source["sessionTitle"];
+	        this.workspace = source["workspace"];
+	        this.sourcePinId = source["sourcePinId"];
 	    }
 	}
 	export class SessionDetail {

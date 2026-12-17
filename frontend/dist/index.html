@@ -803,6 +803,10 @@
                   <span data-en="Bookmarks">我的收藏</span>
                   <span class="sessions-bm-count" id="sessionsBookmarkBadge"></span>
                 </button>
+                <button type="button" class="usage-seg-btn" id="sessionsTabNotes" role="tab" aria-selected="false">
+                  <span data-en="Notes">笔记</span>
+                  <span class="sessions-bm-count" id="sessionsNotesBadge"></span>
+                </button>
               </div>
               <button type="button" class="btn-sm btn-ghost" id="sessionsRefresh" data-en="Refresh">刷新</button>
             </div>
@@ -906,6 +910,22 @@
               </label>
             </div>
             <div class="sessions-bookmark-list" id="sessionsBookmarkList"></div>
+          </div>
+
+          <!-- Sub-view C: Standalone local notes -->
+          <div class="sessions-notes-view hidden" id="sessionsNotesView">
+            <div class="sessions-toolbar">
+              <div class="sessions-search-wrap">
+                <svg class="sessions-search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.5"/>
+                  <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+                </svg>
+                <input type="search" id="notesSearch" class="sessions-search-input" placeholder="搜索笔记标题、内容、会话或项目…" />
+              </div>
+              <button type="button" class="btn-sm btn-primary" id="notesCreateBtn" data-en="New note">新建笔记</button>
+            </div>
+            <div class="note-editor-host hidden" id="notesEditorHost"></div>
+            <div class="sessions-notes-list" id="sessionsNotesList"></div>
           </div>
 
           <p id="sessionsStatus" class="manager-notice sessions-status-line" role="status"></p>

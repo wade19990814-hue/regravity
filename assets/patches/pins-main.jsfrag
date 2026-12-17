@@ -370,30 +370,22 @@
         };
     }
 
-    function buildHandoffCapsule(sessionId, title, workspace, sessionPins, signals) {
-        const pinnedRules = [];
-        const otherBookmarks = [];
+    function buildHandoffCapsule(sessionId, title, _workspace, sessionPins) {
+        const lines = [];
+        const cleanTitle = redactSecrets(String(title || '').trim());
+        if (cleanTitle) {
+            lines.push(`继续处理来自对话「${cleanTitle}」（\`${sessionId}\`）的任务，请重点参考以下图钉内容：`);
+        } else {
+            lines.push(`继续处理来自对话 \`${sessionId}\` 的任务，请重点参考以下图钉内容：`);
+        }
+        lines.push('');
         for (const item of sessionPins) {
             const note = truncateRunes(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
             const excerpt = truncateRunes(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
             const line = note && excerpt ? `- **${note}**: ${excerpt}` : note ? `- ${note}` : excerpt ? `- ${excerpt}` : '';
-            if (!line) continue;
-            if (item.pinnedToMemory || item.role === 'note') pinnedRules.push(line);
-            else otherBookmarks.push(line);
+            if (line) lines.push(line);
         }
-        const out = [
-            `# Session Handoff${title ? `: ${redactSecrets(title)}` : ''}`,
-            '',
-            'Continue this task cleanly from the pinned constraints and hard state below.',
-        ];
-        if (workspace) out.push('', `- **Workspace**: ${redactSecrets(workspace)}`);
-        out.push(`- **Source session**: \`${sessionId}\``);
-        if (pinnedRules.length) out.push('', '## Pinned Constraints & Decisions (Must Follow)', ...pinnedRules);
-        if (otherBookmarks.length) out.push('', '## Bookmarked Excerpts', ...otherBookmarks);
-        if (signals.activeSteps.length) out.push('', '## Active Plan & Steps', ...signals.activeSteps);
-        if (signals.editedFiles.length) out.push('', '## Recently Modified Files', ...signals.editedFiles.map(p => '- ' + p));
-        if (signals.toolErrors.length) out.push('', '## Recent Errors', ...signals.toolErrors.map(e => '- ' + e));
-        return out.join('\n').trimEnd() + '\n';
+        return lines.join('\n').trimEnd() + '\n';
     }
 
     ipcMain.handle('regravity:pins-list', (event, sessionId) => {
@@ -552,7 +544,6 @@
         if (!sid) return null;
         const list = readBookmarks();
         const sessionPins = sortSessionPins(list.filter(b => b && String(b.sessionId || '').toLowerCase() === sid && b.role !== 'session'));
-        const signals = readTranscriptSignals(sid);
 
         let convMeta = null;
         try {
@@ -568,7 +559,7 @@
             || ''
         ).trim();
         const workspace = String(sessionPins.find(p => p.workspace)?.workspace || '').trim();
-        const capsule = buildHandoffCapsule(sid, rawTitle, workspace, sessionPins, signals);
+        const capsule = buildHandoffCapsule(sid, rawTitle, workspace, sessionPins);
         try { clipboard?.writeText?.(capsule); } catch {}
 
         let newId = '';
