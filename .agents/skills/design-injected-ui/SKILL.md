@@ -24,6 +24,10 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
    (`frontend/dist/index.html`, `app.js`, `style.css`, `plugins/regravity/server/app.html`)
    for exact helper names (`t`, `tf`, `showMessage`, `setOperatingState`),
    existing tokens, and visual patterns before editing.
+4. Before defining or changing scale tokens (font sizes, radii, spacing), measure
+   the actual value distribution across all target surfaces first so the scale
+   matches real usage instead of guessing. Reuse existing core discovery helpers
+   (e.g., `PossibleAppDirs()`) rather than hardcoding default paths.
 
 ## Gate 2: Align on Product Fit, Principles & Prototype Before Coding
 1. Before writing production code or invoking `/swarm` on a new feature or
@@ -36,7 +40,9 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
    - **Exact trigger, placement, and core user flow**: for new UI or noticeable
      visual changes, offer 2–3 lightweight prototype directions (static HTML or
      interactive walkthrough via `generative_ui`) so aesthetic alignment happens
-     once before coding.
+     once before coding. For cross-surface visual refactors (palette, typography,
+     radii), proactively deliver a Light/Dark before-vs-after HTML comparison via
+     `generative_ui` without waiting to be asked.
    - **Data sources & terminology**: never invent or hardcode model names or
      speculative metrics; verify all labels against the Glossary in
      `docs/design-principles.md`.
@@ -66,6 +72,11 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
    `try { ... } finally { setOperatingState(false); }`.
 4. Run `pwsh -File scripts/check.ps1 -Browser` and confirm 0 failures before
    building `build/bin/regravity.exe` for user testing.
+5. Never declare a token or lint consolidation complete until existing call sites
+   are migrated AND the static check (`scripts/check-design-tokens.cjs` /
+   `check-setup-locales.cjs`) rejects literals across **all** target surfaces
+   (both setup CSS and `plugins/regravity/server/app.html`). In lint scripts,
+   never call `.test()` on stateful `/g` regexes inside multi-file loops.
 
 ## Surface-Specific Non-Negotiables
 
