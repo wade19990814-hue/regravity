@@ -13,12 +13,46 @@ import (
 )
 
 var (
+	kernel32            = windows.NewLazySystemDLL("kernel32.dll")
+	getModuleHandle     = kernel32.NewProc("GetModuleHandleW")
 	user32              = windows.NewLazySystemDLL("user32.dll")
 	findWindow          = user32.NewProc("FindWindowW")
 	isIconic            = user32.NewProc("IsIconic")
 	showWindowAsync     = user32.NewProc("ShowWindowAsync")
 	setForegroundWindow = user32.NewProc("SetForegroundWindow")
+	loadImage           = user32.NewProc("LoadImageW")
+	sendMessage         = user32.NewProc("SendMessageW")
 )
+
+// applyHighResWindowIcon explicitly sets WM_SETICON(ICON_BIG) using the 256x256
+// embedded icon resource (ID 3). Wails v2 only sends WM_SETICON(ICON_SMALL) via
+// LoadIconW, which causes Windows 11 high-DPI taskbars (e.g. 150% = 36px) to
+// render a smaller 32px icon centered inside the 36px taskbar slot.
+func applyHighResWindowIcon() {
+	const (
+		appIconResourceID = 3
+		imageIcon         = 1
+		lrShared          = 0x00008000
+		wmSetIcon         = 0x0080
+		iconSmall         = 0
+		iconBig           = 1
+	)
+	className, err := windows.UTF16PtrFromString(guiWindowClass)
+	if err != nil {
+		return
+	}
+	hwnd, _, _ := findWindow.Call(uintptr(unsafe.Pointer(className)), 0)
+	if hwnd == 0 {
+		return
+	}
+	hInst, _, _ := getModuleHandle.Call(0)
+	if hIconBig, _, _ := loadImage.Call(hInst, appIconResourceID, imageIcon, 256, 256, lrShared); hIconBig != 0 {
+		sendMessage.Call(hwnd, wmSetIcon, iconBig, hIconBig)
+	}
+	if hIconSmall, _, _ := loadImage.Call(hInst, appIconResourceID, imageIcon, 32, 32, lrShared); hIconSmall != 0 {
+		sendMessage.Call(hwnd, wmSetIcon, iconSmall, hIconSmall)
+	}
+}
 
 // A named handle elects one GUI per interactive session, including when two
 // launches race before Wails has created a window. Windows closes it on exit.

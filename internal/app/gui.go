@@ -79,8 +79,11 @@ func RunGUI(svc *core.Service) {
 		},
 		BackgroundColour: &options.RGBA{R: 244, G: 246, B: 249, A: 255},
 		OnStartup:        app.startup,
-		OnBeforeClose:    app.beforeClose,
-		ErrorFormatter:   formatAppError,
+		OnDomReady: func(ctx context.Context) {
+			applyHighResWindowIcon()
+		},
+		OnBeforeClose:  app.beforeClose,
+		ErrorFormatter: formatAppError,
 		Bind: []interface{}{
 			app,
 		},
