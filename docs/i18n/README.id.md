@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Mulai cepat](#mulai-cepat) · [Kontrol obrolan](#kontrol-obrolan) · [Akun dan model](#akun-dan-model) · [Sesi dan jaringan](#sesi-dan-jaringan) · [Plugin](#plugin-antigravity) · [Pembaruan dan pemulihan](#pembaruan-dan-pemulihan) · [CLI](#powershell)
+[Mulai cepat](#mulai-cepat) · [Kontrol obrolan](#kontrol-obrolan) · [Akun dan model](#akun-dan-model) · [Sesi dan jaringan](#sesi-dan-jaringan) · [Plugin](#plugin-antigravity) · [Pembaruan dan pemulihan](#pembaruan-dan-pemulihan)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Pemilih model obrolan dan penggeser tingkat penalaran"></a>
@@ -40,10 +40,10 @@ Regravity tersedia dalam dua bentuk yang dapat digunakan secara terpisah maupun 
 > Jika Antigravity mengecil ke baki sistem (system tray) saat ditutup, keluar dari baki sistem terlebih dahulu. **Paksa keluar dan coba lagi** dapat memutus sesi aktif dan menghilangkan perubahan yang belum disimpan.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.41.1, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.41.3, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
 </p>
 
-<p align="center"><sub>Pengaturan pada Antigravity 2.41.1</sub></p>
+<p align="center"><sub>Pengaturan pada Antigravity 2.41.3</sub></p>
 
 ## Kontrol obrolan
 
@@ -52,7 +52,7 @@ Regravity tersedia dalam dua bentuk yang dapat digunakan secara terpisah maupun 
 | **Metrik sesi** | Arahkan kursor ke cincin di samping pemilih model untuk melihat kuota 5 jam dan mingguan, waktu reset, pemakaian konteks, kecepatan, dan rasio hit cache. |
 | **Penggeser tingkat penalaran** | Atur tingkat penalaran yang didukung langsung dari dalam pemilih model. |
 | **Bilah status mengambang** | Pantau tugas latar belakang dan permintaan persetujuan dari bilah ringkas yang selalu di atas; klik baris mana saja untuk langsung kembali. |
-| **Sematkan pesan di obrolan** | Sematkan pesan atau teks yang disorot untuk menandainya di rel lompat kiri, mempertahankan aturan penting setelah pemadatan konteks, atau membuka obrolan baru dengan sematan terlampir. |
+| **Pin pesan di obrolan** | Sematkan pesan, kutipan pilihan, atau pin kustom ke bilah lompat dengan loncatan paragraf yang tepat; klik sekali untuk menyisipkan di giliran berikutnya, klik ganda untuk setiap giliran, atau mulai obrolan baru hanya dengan pin. |
 | **Pengingat pascapemadatan** | Setelah obrolan panjang dipadatkan, secara otomatis memulihkan tujuan terbaru, langkah aktif, aturan yang disematkan, dan konteks ruang kerja pada giliran berikutnya. |
 | **Pagar pengaman** | Meminta konfirmasi sebelum menjalankan perintah terminal berisiko tinggi atau mengakses berkas sensitif seperti `.env` dan kunci privat. |
 
@@ -104,7 +104,7 @@ Empat fitur pertama diterapkan bersamaan saat Anda mengklik **Terapkan perubahan
 Alat baca-saja ini bekerja di dalam `regravity.exe` tanpa menambal Antigravity — atau langsung di dalam Antigravity melalui plugin di bawah ini.
 
 - **Penggunaan sesi**: Tinjau total token, rasio hit cache, estimasi biaya API, aktivitas harian, rincian per model/ruang kerja, serta peringatan kesehatan cache.
-- **Sesi**: Cari percakapan lokal, lompat antar kecocokan, sembunyikan atau tampilkan blok pemikiran dan alat, kelola markah dan catatan, ekspor Markdown, atau kirim sesi lama ke Recycle Bin.
+- **Sesi & Catatan Lokal**: Cari percakapan lokal, alihkan blok pemikiran dan alat, ekspor Markdown, atau kirim sesi lama ke Recycle Bin. Sub-halaman **Catatan** menyimpan catatan lokal (dengan waktu, ID/judul sesi, dan proyek), mengubah pin menjadi catatan dalam satu klik, serta dapat dibaca dan disimpan langsung oleh Antigravity melalui Regravity Skill & MCP.
 - **Cek jaringan**: Periksa perutean proxy/TUN serta wilayah keluar IPv4/IPv6, uji jangkauan layanan AI, jalankan uji kecepatan sesuai permintaan, dan salin laporan diagnostik yang sudah disamarkan.
 
 <p align="center">
@@ -134,7 +134,8 @@ Lihat **[Panduan Plugin Regravity](../../plugins/regravity/README.md)** untuk pe
 - **Pembaruan**: Periksa **Pengaturan** saat titik biru muncul, atau ganti `regravity.exe`. Setelah pembaruan Antigravity, buka kembali Regravity untuk memulihkan pengaturan bahasa dan fitur sebelumnya dalam satu klik.
 - **Pemulihan**: Simpan pekerjaan Anda, keluar dari Antigravity, lalu pilih **Pengaturan → Pulihkan versi asli**. Biarkan `resources/app.asar.clean-backup` tetap di tempatnya. Hook instan dan plugin pendamping dapat dimatikan secara terpisah di bagian **Fitur**.
 
-## PowerShell
+<details>
+<summary>Perintah PowerShell, bangun dari sumber & pemecahan masalah</summary>
 
 Ganti `en` dengan kode bahasa mana pun yang ditampilkan oleh `.\regravity.exe locales`.
 
@@ -150,9 +151,9 @@ Ganti `en` dengan kode bahasa mana pun yang ditampilkan oleh `.\regravity.exe lo
 
 - **Bangun dari kode sumber** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Pemecahan masalah
-
 - **WebView2 tidak ditemukan saat dijalankan**: Instal [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) lalu jalankan kembali `regravity.exe`.
+
+</details>
 
 ---
 

@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[빠른 시작](#빠른-시작) · [채팅 기능](#채팅-기능) · [계정 및 모델](#계정-및-모델) · [세션 및 네트워크](#세션-및-네트워크) · [플러그인](#antigravity-플러그인) · [업데이트 및 복원](#업데이트-및-복원) · [CLI](#powershell)
+[빠른 시작](#빠른-시작) · [채팅 기능](#채팅-기능) · [계정 및 모델](#계정-및-모델) · [세션 및 네트워크](#세션-및-네트워크) · [플러그인](#antigravity-플러그인) · [업데이트 및 복원](#업데이트-및-복원)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a>
@@ -40,10 +40,10 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 > 창을 닫았을 때 Antigravity가 시스템 트레이로 최소화된다면 트레이에서 먼저 종료하세요. **강제 종료 후 다시 시도**는 진행 중인 세션을 중단하고 저장하지 않은 편집 내용을 잃을 수 있습니다.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.41.1, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.41.3, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.41.1 설정 창</sub></p>
+<p align="center"><sub>Antigravity 2.41.3 설정 창</sub></p>
 
 ## 채팅 기능
 
@@ -52,7 +52,7 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 | **세션 지표** | 모델 선택기 옆 원형 표시기에 마우스를 올리면 5시간·주간 한도, 초기화 시각, 컨텍스트 사용량, 속도, 캐시 적중률을 확인할 수 있습니다. |
 | **추론 강도 슬라이더** | 모델 선택기 안에서 지원하는 추론 강도를 바로 조절합니다. |
 | **플로팅 상태 표시줄** | 항상 위에 떠 있는 작은 바로 백그라운드 작업과 승인 대기 요청을 확인하고, 항목을 클릭해 바로 돌아갑니다. |
-| **대화 메시지 핀 고정** | 메시지나 선택한 텍스트를 고정해 왼쪽 이동 레일에 표시하고, 컨텍스트 압축 후에도 핵심 규칙을 유지하거나 핀을 붙인 채 새 대화를 열 수 있습니다. |
+| **대화 내 메시지 핀** | 메시지, 선택한 구절 또는 사용자 지정 핀을 점프 레일에 고정해 정확한 문단으로 이동합니다. 한 번 클릭하면 다음 턴에만 주입, 두 번 클릭하면 매 턴 유지하며 핀만 담아 새 대화를 시작할 수 있습니다. |
 | **압축 후 기억 보조** | 긴 대화가 압축된 다음 턴에 최근 목표, 진행 중인 단계, 고정된 규칙, 작업 공간 맥락을 자동으로 복원합니다. |
 | **안전 가드레일** | 위험한 터미널 명령 실행이나 `.env`, 개인 키 같은 민감한 파일 접근 전에 확인을 요청합니다. |
 
@@ -104,7 +104,7 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 이 도구들은 읽기 전용으로 Antigravity를 패치하지 않고 `regravity.exe`에서 바로 사용할 수 있으며, 아래 플러그인을 통해 Antigravity 내부에서도 그대로 열 수 있습니다.
 
 - **세션 사용량**: 총 토큰 수, 캐시 적중률, 예상 API 비용, 일별 활동, 모델·작업 공간별 분석, 캐시 상태 알림을 확인합니다.
-- **세션 관리**: 로컬 대화를 검색하고 일치 항목 간에 이동하며, 사고·도구 블록 표시 전환, 북마크와 메모 관리, Markdown 내보내기, 오래된 세션의 휴지통 이동을 지원합니다.
+- **세션 관리 및 로컬 노트**: 로컬 대화를 전문 검색하고 일치 항목으로 이동하며, 사고·도구 블록 전환, Markdown 내보내기 및 휴지통 정리를 지원합니다. 전용 **노트** 하위 페이지에서 시간·세션 ID/제목·프로젝트가 기록된 로컬 노트를 작성·검색·복사하고, 핀을 한 번에 노트로 변환하거나 Regravity Skill / MCP를 통해 Antigravity에서 직접 읽고 저장할 수 있습니다.
 - **네트워크 진단**: 프록시·TUN 경로와 IPv4/IPv6 출구 지역을 확인하고 AI 서비스 연결 상태를 점검하며, 필요할 때 속도 테스트를 실행하고 민감 정보가 가려진 진단 보고서를 복사할 수 있습니다.
 
 <p align="center">
@@ -134,7 +134,8 @@ Regravity 플러그인을 설치(또는 업데이트)해 주세요: Node.js 22.5
 - **업데이트**: 파란 점이 나타나면 **설정**에서 확인하거나 `regravity.exe`를 교체하세요. Antigravity 업데이트 후에도 Regravity를 다시 열면 이전 언어와 기능 구성을 원클릭으로 복구할 수 있습니다.
 - **복원**: 작업을 저장하고 Antigravity를 종료한 뒤 **설정 → 원본 복원**을 선택하세요. `resources/app.asar.clean-backup` 파일은 그대로 두어야 합니다. 즉시 적용 훅과 컴패니언 플러그인은 **기능 확장**에서 개별적으로 끌 수 있습니다.
 
-## PowerShell
+<details>
+<summary>PowerShell CLI, 소스 빌드 및 문제 해결</summary>
 
 `en` 자리에 `.\regravity.exe locales`가 출력하는 언어 코드를 넣어 사용할 수 있습니다.
 
@@ -150,9 +151,9 @@ Regravity 플러그인을 설치(또는 업데이트)해 주세요: Node.js 22.5
 
 - **소스에서 빌드** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## 문제 해결
-
 - **시작 시 WebView2 누락**: [Microsoft Edge WebView2 런타임](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download)을 설치한 뒤 `regravity.exe`를 다시 실행하세요.
+
+</details>
 
 ---
 

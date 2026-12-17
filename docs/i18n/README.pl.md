@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Szybki start](#szybki-start) · [Sterowanie czatem](#sterowanie-czatem) · [Konta i modele](#konta-i-modele) · [Sesje i sieć](#sesje-i-sieć) · [Wtyczka](#wtyczka-antigravity) · [Aktualizacje i przywracanie](#aktualizacje-i-przywracanie) · [CLI](#powershell)
+[Szybki start](#szybki-start) · [Sterowanie czatem](#sterowanie-czatem) · [Konta i modele](#konta-i-modele) · [Sesje i sieć](#sesje-i-sieć) · [Wtyczka](#wtyczka-antigravity) · [Aktualizacje i przywracanie](#aktualizacje-i-przywracanie)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Menu wyboru modelu czatu i suwak poziomu rozumowania"></a>
@@ -40,10 +40,10 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 > Jeśli po zamknięciu okna Antigravity minimalizuje się do zasobnika systemowego, najpierw zamknij je stamtąd. **Wymuś zakończenie i spróbuj ponownie** może przerwać aktywne sesje i spowodować utratę niezapisanych zmian.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno ustawień Regravity z Antigravity v2.41.1, paskiem nawigacji i wybranym językiem chińskim uproszczonym"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno ustawień Regravity z Antigravity v2.41.3, paskiem nawigacji i wybranym językiem chińskim uproszczonym"></a>
 </p>
 
-<p align="center"><sub>Konfiguracja na Antigravity 2.41.1</sub></p>
+<p align="center"><sub>Konfiguracja na Antigravity 2.41.3</sub></p>
 
 ## Sterowanie czatem
 
@@ -52,7 +52,7 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 | **Statystyki sesji** | Najedź na pierścień obok listy modeli, aby zobaczyć limity 5-godzinne i tygodniowe, czasy odnowienia, użycie kontekstu, szybkość i trafienia w pamięć podręczną. |
 | **Suwak poziomu rozumowania** | Reguluj obsługiwane poziomy rozumowania bezpośrednio w menu wyboru modelu. |
 | **Pływający pasek stanu** | Śledź zadania w tle i oczekujące zatwierdzenia na kompaktowym pasku zawsze na wierzchu; kliknij dowolny wiersz, aby wrócić do rozmowy. |
-| **Przypinanie wiadomości w czacie** | Przypinaj wiadomości lub zaznaczone fragmenty, aby oznaczać je na lewym pasku szybkich skoków, zachowywać kluczowe reguły po kompresji kontekstu lub otwierać nowy czat z dołączonymi przypięciami. |
+| **Przypinanie wiadomości w czacie** | Przypinaj wiadomości, zaznaczone fragmenty lub własne piny na pasku skoków z dokładnym przejściem do akapitu; pojedyncze kliknięcie wstrzykuje w kolejnej turze, podwójne w każdej turze, lub rozpocznij nowy czat z samymi pinami. |
 | **Wsparcie pamięci po kompresji** | Po skompresowaniu długiej rozmowy automatycznie przywraca w kolejnej turze ostatnie cele, aktywne kroki, przypięte reguły i kontekst przestrzeni roboczej. |
 | **Bariery bezpieczeństwa** | Prosi o potwierdzenie przed uruchomieniem destrukcyjnych poleceń terminala lub dostępem do wrażliwych plików, takich jak `.env` i klucze prywatne. |
 
@@ -104,7 +104,7 @@ Pierwsze cztery funkcje stosują się razem po kliknięciu **Zastosuj zmiany**. 
 Te narzędzia działają w trybie tylko do odczytu bezpośrednio w `regravity.exe` bez modyfikowania Antigravity — lub wewnątrz samego Antigravity poprzez poniższą wtyczkę.
 
 - **Zużycie sesji**: Przeglądaj sumy tokenów, trafienia w pamięć podręczną, szacowany koszt API, dzienną aktywność, podział na modele/przestrzenie robocze oraz alerty kondycji pamięci podręcznej.
-- **Sesje**: Przeszukuj lokalne rozmowy, przeskakuj między dopasowaniami, przełączaj bloki rozumowania i wywołań narzędzi, zarządzaj zakładkami i notatkami, eksportuj do Markdowna lub przenoś stare sesje do Kosza.
+- **Sesje i lokalne notatki**: Przeszukuj lokalne rozmowy, przełączaj bloki myślenia i narzędzi, eksportuj Markdown lub przenoś stare sesje do Kosza. Osobna podstrona **Notatki** przechowuje lokalne notatki (z czasem, ID/tytułem sesji i projektem), zamienia piny w notatki jednym kliknięciem i udostępnia je Antigravity przez Regravity Skill i MCP.
 - **Test sieci**: Sprawdzaj routing proxy/TUN oraz regiony wyjścia IPv4/IPv6, dostępność usług AI, uruchamiaj test prędkości na żądanie i kopiuj zanonimizowany raport diagnostyczny.
 
 <p align="center">
@@ -134,7 +134,8 @@ Zobacz **[Przewodnik po wtyczce Regravity](../../plugins/regravity/README.md)**,
 - **Aktualizacja**: Otwórz **Ustawienia**, gdy pojawi się niebieska kropka, albo podmień `regravity.exe`. Po aktualizacji Antigravity otwórz ponownie Regravity, aby jednym kliknięciem przywrócić poprzedni język i zestaw funkcji.
 - **Przywracanie**: Zapisz pracę, zamknij Antigravity i wybierz **Ustawienia → Przywróć oryginał**. Nie usuwaj pliku `resources/app.asar.clean-backup`. Natychmiastowe hooki oraz wtyczkę towarzyszącą można wyłączać niezależnie w sekcji **Funkcje**.
 
-## PowerShell
+<details>
+<summary>Polecenia PowerShell, budowanie ze źródeł i rozwiązywanie problemów</summary>
 
 Zastąp `en` dowolnym kodem języka z listy `.\regravity.exe locales`.
 
@@ -150,9 +151,9 @@ Zastąp `en` dowolnym kodem języka z listy `.\regravity.exe locales`.
 
 - **Kompilacja ze źródeł** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Rozwiązywanie problemów
-
 - **Brak WebView2 przy uruchomieniu**: Zainstaluj [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) i ponownie uruchom `regravity.exe`.
+
+</details>
 
 ---
 

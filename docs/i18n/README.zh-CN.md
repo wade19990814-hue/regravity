@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p><em>反重力起飞，Regravity 让它落地——回归你的语言与掌控。</em></p>
-  <p>面向 <strong>Google Antigravity</strong> 的轻量增强工具：在 Windows 上提供 18 种界面语言、对话控件、多账号切换与外部模型调度；另附跨平台免补丁插件，可直接在客户端内使用会话管理、用量统计、网络检测与安全护栏。</p>
+  <p>面向 <strong>Google Antigravity</strong> 的轻量增强工具：在 Windows 上提供 18 种界面语言、对话控件、多账号切换、外部模型调度，以及本地会话、笔记、用量统计与网络检测；另附跨平台免补丁插件。</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 发布记录"></a>
@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[快速上手](#快速上手) · [对话增强](#对话增强) · [账号与模型](#账号与模型) · [会话与网络](#会话与网络) · [独立插件](#独立插件) · [更新与还原](#更新与还原) · [命令行](#powershell)
+[快速上手](#快速上手) · [对话增强](#对话增强) · [账号与模型](#账号与模型) · [会话、笔记与网络](#会话笔记与网络) · [独立插件](#独立插件) · [更新与还原](#更新与还原)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="对话模型选择菜单与思考强度滑块"></a>
@@ -27,23 +27,19 @@
 ## 快速上手
 
 Regravity 提供两种形态，可单独使用，也可以同时使用：
-- **`regravity.exe`（Windows x64）**：单文件桌面设置工具，负责客户端界面语言、对话内控件、多账号切换、外部模型与调度，并自带会话和网络工具。应用完成后即可关闭。
-- **[Antigravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：免修改客户端，直接运行在 Antigravity 内部，客户端升级后无需重新配置。
+- **`regravity.exe`（Windows x64）**：单文件桌面工具，负责 18 种界面语言、对话控件、多账号切换、外部模型与调度，并内置会话、笔记与网络工具。应用后即可关闭。
+- **[Antigravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：免修改客户端，直接运行在 Antigravity 内部，客户端升级后自动保留。
 
-[下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行（左下角支持切换 19 种设置窗口语言）：
+[下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行：
 
-1. **确认安装目录。** 若客户端装在自定义路径，点 **更改位置** 选择包含 `Antigravity.exe` 的文件夹。
-2. **选择语言与功能。** 在 **界面语言** 选择需要的语言（或保持英文），在 **功能增强** 打开需要的开关。翻译仅覆盖界面文本，不改动输入内容与聊天记录。
-3. **退出 Antigravity 并应用。** 保存工作、完全退出 Antigravity 后点击 **应用更改**。待客户端重新打开，即可关闭 Regravity。
-
-> [!WARNING]
-> 若关闭窗口后 Antigravity 仍留在系统托盘，请先从托盘彻底退出。**强制退出并重试** 可能中断正在进行的会话并丢失未保存的修改。
+1. **选择语言与功能。** 在 **界面语言** 选择需要的语言（或保持英文），在 **功能增强** 打开需要的开关。翻译仅覆盖界面文本，不改动输入内容与聊天记录。
+2. **退出 Antigravity 并应用。** 彻底退出 Antigravity（包含系统托盘），点击 **应用更改**。重新打开客户端后即可关闭 Regravity。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.41.1、左侧导航栏以及已选简体中文"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.41.3、左侧导航栏以及已选简体中文"></a>
 </p>
 
-<p align="center"><sub>设置窗口（Antigravity 2.41.1）</sub></p>
+<p align="center"><sub>设置窗口（Antigravity 2.41.3）</sub></p>
 
 ## 对话增强
 
@@ -52,11 +48,11 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 | **会话指标** | 悬停模型菜单旁的圆环，查看 5 小时和每周额度、重置时间、上下文占比、速度与缓存命中。 |
 | **思考强度滑块** | 在模型菜单内直接拖动切换支持的思考档位。 |
 | **悬浮状态条** | 切到其他窗口时仍能看到后台任务进度与待确认请求，点击任意一行直接回到对应会话。 |
-| **对话消息图钉** | 收藏重要消息、划词片段或自定义笔记，在侧边跳转栏标亮并精准定位到段落；支持按需单次注入下一轮，或常驻每轮与压缩后保留。 |
+| **对话消息图钉** | 将重要消息、划词片段或自定义图钉固定到侧边跳转栏并精准定位段落；单击注入下一轮（`下轮 1×`），双击常驻每轮生效（`每轮生效`），或只携带图钉一键开启新对话。 |
 | **压缩防遗忘** | 长对话压缩后的下一轮自动补充近期目标、未完成步骤、已钉约束与工作区上下文。 |
 | **安全护栏** | 执行高危终端命令或读写 `.env`、私钥等敏感文件前弹出二次确认。 |
 
-前 4 项在点击 **应用更改** 时一并生效；后 2 项开关即时生效、无需重启，若同时启用了独立插件会自动去重，不会重复触发。
+前 4 项在应用并重启后生效；**压缩防遗忘** 与 **安全护栏** 即时生效，且与独立插件自动去重。
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="后台悬浮状态条：浅色展开卡片与折叠迷你丸，以及深色模式内置设置抽屉"></a>
 
@@ -70,12 +66,12 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 ## 账号与模型
 
 > [!IMPORTANT]
-> 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.41.3**）。若日常依赖这些能力，建议等 Regravity 适配后再升级客户端；只读工具与独立插件不受客户端更新影响。
+> 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.41.3**）。只读工具与独立插件不受客户端更新影响。
 
-- **Google 账号**：在 Antigravity 登录后，于 **Google 账号** 点击 **保存当前账号**。可保存多个账号并排查看额度，点击 **切换并重启** 即可切换，本地项目与对话历史保持不变。
-- **ChatGPT 与自定义服务**：在 **供应商和模型** 登录 ChatGPT、扫描本机模型网关，或添加兼容 OpenAI / Anthropic 协议的自定义服务；支持内联选模型、批量连通性测试、ChatGPT **快速模式** 以及按供应商开启 Orchestrator 执行。
-- **模型调度**：在 **模型调度** 中分别配置 **主对话自动接力**（遇到限流、额度耗尽或服务端异常时按序切换备用模型）与 **子任务省额分流**（将只读探索与后台标题/摘要分流到更轻量的模型，不影响主对话上下文）。
-- **独立开关与隐私**：关闭任意供应商都不会清空已保存的密钥和模型选择；左下角 **隐私打码** 会统一隐藏路径、账号、服务地址与日志，方便截图分享。
+- **Google 账号**：保存多个已登录账号，并排查看实时配额（自动识别订阅降级与配额错误），点击 **切换并重启** 即可无缝切换，本地项目与对话历史保持不变。
+- **ChatGPT 与自定义服务**：登录 ChatGPT、扫描本机模型网关，或添加兼容 OpenAI / Anthropic 协议的自定义服务；支持内联选模型、连通性测试、ChatGPT **快速模式** 与 Orchestrator 执行。
+- **模型调度**：分别配置 **主对话自动接力**（限流、额度耗尽或服务端异常时自动切换备用模型）与 **子任务省额分流**（将只读探索与后台标题/摘要分流到更轻量模型）。
+- **隐私打码**：左下角 **隐私打码** 统一隐藏路径、账号、服务地址与日志，方便截图分享。
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="已保存的 Google 账号卡片，显示 ULTRA、PRO 与 FREE 等级标签及各模型组环形剩余额度"></a>
@@ -99,13 +95,13 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
   </tr>
 </table>
 
-## 会话与网络
+## 会话、笔记与网络
 
-以下工具全程只读，可直接在 `regravity.exe` 中打开（无需给客户端打补丁），也可以通过下方独立插件直接在 Antigravity 内使用。
+以下工具无需给客户端打补丁，可直接在 `regravity.exe` 中打开，也可以通过下方独立插件直接在 Antigravity 内使用。
 
+- **会话管理与本地笔记**：全文检索本地对话、定位命中内容、折叠思考与工具调用、导出 Markdown 或回收旧会话。内置独立的 **笔记** 子页，支持本地新建、搜索、编辑、复制带元数据的 Markdown（自动记录时间、来源会话 ID/标题与所属项目），支持将图钉一键转为笔记，并可通过 Regravity Skill 与 MCP 工具直接被 Antigravity 读取和保存。
 - **会话用量**：查看 token 总量、缓存命中率、参考 API 费用、每日活跃趋势、按模型/工作区统计以及缓存健康提醒。
-- **会话管理**：全文检索本地对话、定位命中内容、折叠思考与工具调用、管理收藏备注、导出 Markdown，或将旧会话移入回收站。
-- **网络检测**：查看代理/TUN 与 IPv4/IPv6 出口地区、检测常用 AI 服务连通性、按需测速，并复制脱敏诊断报告。
+- **网络检测**：查看代理/TUN 与 **IPv4 / IPv6** 出口地区（悬停显示运营商）、检测常用 AI 服务连通性、按需测速并复制脱敏报告。
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="会话用量看板：总 token、活跃热力图与每日趋势"></a>
@@ -118,9 +114,9 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 
 ## 独立插件
 
-面向 **Windows、macOS 和 Linux**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**），[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 将 **会话管理**、**会话用量**、**网络检测**、**功能增强** 以及可供当前对话模型直接调用的工具（包含读写会话图钉）直接嵌入 Antigravity 侧栏与辅助栏，无需修改客户端。
+面向 **Windows、macOS 和 Linux**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**），[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 将 **会话管理**、**会话用量**、**网络检测**、**功能增强** 以及可供当前模型直接调用的 Skill / MCP 工具（读写 **会话图钉** 与 **本地笔记**）直接嵌入 Antigravity，无需修改客户端。
 
-- **Windows 用户使用 `regravity.exe`**：可直接在 **功能增强 → 配套插件与 Skill** 中按需开启（默认不自动安装，始终保留你本地修改过的文件，并可选随 Regravity 自动更新未改动文件）。
+- **Windows 用户使用 `regravity.exe`**：在 **功能增强 → Regravity 配套插件** 中按需开启（始终保留本地修改，覆盖前先弹窗确认并移入回收站备份）。
 - **独立安装 / macOS / Linux**：复制下方提示词发送到任意 Antigravity 对话即可自动安装或更新：
 
 ```text
@@ -131,12 +127,13 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 
 ## 更新与还原
 
-- **更新**：看到 **设置** 旁出现蓝点时可直接在线更新，或手动替换 `regravity.exe`。Antigravity 客户端更新后，打开 Regravity 即可一键载入或恢复上次的语言与功能设置。
-- **还原**：保存工作、退出 Antigravity，进入 **设置 → 还原官方版本**。请勿删除安装目录下的 `resources/app.asar.clean-backup`。即时生效的钩子与配套插件均可在 **功能增强** 中单独关闭。
+- **更新**：看到 **设置** 旁出现蓝点时可直接在线更新，或手动替换 `regravity.exe`。客户端更新后，重新打开 Regravity 即可一键恢复上次的语言与功能设置。
+- **还原**：退出 Antigravity 后进入 **设置 → 还原官方版本**（请保留 `resources/app.asar.clean-backup`）。即时钩子与配套插件可在 **功能增强** 中单独关闭。
 
-## PowerShell
+<details>
+<summary>PowerShell 命令行、源码构建与常见问题</summary>
 
-可将 `en` 替换为 `.\regravity.exe locales` 列出的任意语言代码。
+可将 `en` 替换为 `.\regravity.exe locales` 列出的任意语言代码：
 
 | 操作 | 命令 |
 | --- | --- |
@@ -148,11 +145,10 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 | 配套插件管理 | `.\regravity.exe plugin --install` / `--update` / `--remove` |
 | 状态 / 诊断 / 还原 | `.\regravity.exe status` / `doctor` / `restore` |
 
-- **从源码构建**（Windows、PowerShell 7、Go 1.26.3+、Wails v2 CLI）：运行 `.\build.ps1 -Target gui`，产物生成在 `build/bin/regravity.exe`。
-
-## 常见问题
-
+- **从源码构建**（Windows、PowerShell 7、Go 1.26.3+、Wails v2 CLI）：运行 `.\build.ps1 -Target gui` → `build/bin/regravity.exe`。
 - **启动时提示缺少 WebView2**：安装 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) 后重新打开 `regravity.exe`。
+
+</details>
 
 ---
 

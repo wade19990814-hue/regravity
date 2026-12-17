@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Inicio rápido](#inicio-rápido) · [Controles del chat](#controles-del-chat) · [Modelos](#cuentas-y-modelos) · [Sesiones](#sesiones-y-red) · [Plugin](#plugin-para-antigravity) · [Restaurar](#actualizar-y-restaurar) · [CLI](#powershell)
+[Inicio rápido](#inicio-rápido) · [Controles del chat](#controles-del-chat) · [Modelos](#cuentas-y-modelos) · [Sesiones](#sesiones-y-red) · [Plugin](#plugin-para-antigravity) · [Restaurar](#actualizar-y-restaurar)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Selector de modelos del chat y control del nivel de razonamiento"></a>
@@ -40,10 +40,10 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 > Si Antigravity se minimiza a la bandeja del sistema al cerrarlo, sal primero desde la bandeja. **Forzar el cierre y volver a intentarlo** puede interrumpir sesiones activas y perder cambios sin guardar.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Ventana de configuración de Regravity con Antigravity v2.41.1, navegación lateral y chino simplificado seleccionado"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Ventana de configuración de Regravity con Antigravity v2.41.3, navegación lateral y chino simplificado seleccionado"></a>
 </p>
 
-<p align="center"><sub>Configuración en Antigravity 2.41.1</sub></p>
+<p align="center"><sub>Configuración en Antigravity 2.41.3</sub></p>
 
 ## Controles del chat
 
@@ -52,7 +52,7 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 | **Métricas de sesión** | Pasa el cursor sobre el anillo junto al selector de modelos para ver cuotas de 5 horas y semanales, horas de reinicio, uso de contexto, velocidad y aciertos de caché. |
 | **Control del nivel de razonamiento** | Ajusta los niveles de razonamiento compatibles directamente desde el selector de modelos. |
 | **Barra de estado flotante** | Supervisa tareas en segundo plano y aprobaciones pendientes desde una barra compacta siempre visible; haz clic en cualquier fila para volver de inmediato. |
-| **Fijado de mensajes en el chat** | Fija mensajes o fragmentos seleccionados para marcarlos en la barra izquierda de salto, conservar reglas clave tras la compactación o abrir un nuevo chat con esos pines adjuntos. |
+| **Pines de mensajes en chat** | Fija mensajes, fragmentos seleccionados o pines personalizados en la barra lateral con salto exacto al párrafo; un clic inyecta para el siguiente turno, doble clic mantiene en cada turno, o abre un chat nuevo solo con tus pines. |
 | **Apoyo de memoria poscompactación** | Cuando se comprime una conversación larga, recupera automáticamente los objetivos recientes, pasos activos, reglas fijadas y contexto del espacio de trabajo en el siguiente turno. |
 | **Barreras de seguridad** | Pide confirmación antes de ejecutar comandos destructivos en el terminal o acceder a archivos sensibles como `.env` y claves privadas. |
 
@@ -104,7 +104,7 @@ Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. *
 Estas herramientas son de solo lectura y funcionan dentro de `regravity.exe` sin parchear Antigravity — o directamente dentro de Antigravity con el plugin de abajo.
 
 - **Uso de sesiones**: Revisa totales de tokens, tasa de aciertos de caché, coste estimado de API, actividad diaria, desglose por modelo o espacio de trabajo y alertas de salud de caché.
-- **Sesiones**: Busca conversaciones locales, salta entre coincidencias, muestra u oculta bloques de razonamiento y herramientas, gestiona marcadores y notas, exporta a Markdown o envía sesiones antiguas a la Papelera de reciclaje.
+- **Sesiones y Notas locales**: Busca conversaciones locales, salta entre coincidencias, alterna bloques de pensamiento y herramientas, exporta Markdown o envía sesiones antiguas a la Papelera. La subpágina **Notas** permite crear, buscar, copiar (con fecha, ID/título de sesión y proyecto) y convertir pines en notas con un clic, accesibles desde Antigravity mediante Regravity Skill y MCP.
 - **Prueba de red**: Revisa el enrutamiento proxy/TUN y las regiones de salida IPv4/IPv6, comprueba la disponibilidad de servicios de IA, ejecuta una prueba de velocidad bajo demanda y copia un informe de diagnóstico censurado.
 
 <p align="center">
@@ -134,7 +134,8 @@ Consulta la **[Guía del plugin Regravity](../../plugins/regravity/README.md)** 
 - **Actualizar**: Entra en **Ajustes** cuando aparezca el punto azul, o sustituye `regravity.exe`. Después de actualizar Antigravity, vuelve a abrir Regravity para recuperar en un clic tu configuración anterior de idioma y funciones.
 - **Restaurar**: Guarda tu trabajo, cierra Antigravity y elige **Ajustes → Restaurar original**. Mantén `resources/app.asar.clean-backup` en su sitio. Los hooks instantáneos y el plugin complementario pueden desactivarse de forma independiente en **Funciones**.
 
-## PowerShell
+<details>
+<summary>Comandos de PowerShell, compilación desde el código fuente y solución de problemas</summary>
 
 Sustituye `en` por cualquier código de idioma que muestre `.\regravity.exe locales`.
 
@@ -150,9 +151,9 @@ Sustituye `en` por cualquier código de idioma que muestre `.\regravity.exe loca
 
 - **Compilar desde el código fuente** (Windows, PowerShell 7, Go 1.26.3+, CLI de Wails v2): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Solución de problemas
-
 - **Falta WebView2 al iniciar**: Instala el [entorno de ejecución de Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) y vuelve a abrir `regravity.exe`.
+
+</details>
 
 ---
 

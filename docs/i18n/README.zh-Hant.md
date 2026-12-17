@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[快速上手](#快速上手) · [對話增強](#對話增強) · [帳號與模型](#帳號與模型) · [工作階段與網路](#工作階段與網路) · [獨立外掛](#獨立外掛) · [更新與還原](#更新與還原) · [命令列](#powershell)
+[快速上手](#快速上手) · [對話增強](#對話增強) · [帳號與模型](#帳號與模型) · [工作階段與網路](#工作階段與網路) · [獨立外掛](#獨立外掛) · [更新與還原](#更新與還原)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="對話模型選擇選單與思考強度滑塊"></a>
@@ -40,10 +40,10 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 > 若關閉視窗後 Antigravity 仍留在系統匣，請先從系統匣徹底結束。**強制退出並重試** 可能中斷進行中的工作階段並遺失未儲存的變更。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 設定視窗，顯示 Antigravity v2.41.1、左側導覽列以及已選取簡體中文"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 設定視窗，顯示 Antigravity v2.41.3、左側導覽列以及已選取簡體中文"></a>
 </p>
 
-<p align="center"><sub>設定視窗（Antigravity 2.41.1）</sub></p>
+<p align="center"><sub>設定視窗（Antigravity 2.41.3）</sub></p>
 
 ## 對話增強
 
@@ -52,7 +52,7 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 | **會話指標** | 游標停留在模型選單旁的圓環，查看 5 小時與每週額度、重設時間、上下文占比、速度與快取命中。 |
 | **思考強度滑塊** | 在模型選單內直接拖曳切換支援的思考檔位。 |
 | **懸浮狀態列** | 切到其他視窗時仍能看到背景任務進度與待確認請求，點選任一列直接回到對應對話。 |
-| **對話訊息圖釘** | 在聊天中釘住重要訊息或選取片段，於左側跳轉欄標亮定位、壓縮後保留關鍵約束，或帶著圖釘一鍵開啟新對話。 |
+| **對話訊息圖釘** | 將重要訊息、劃詞片段或自訂圖釘固定到側邊跳轉欄並精準定位段落；單擊注入下一輪（下輪 1×），雙擊常駐每輪生效（每輪生效），或只攜帶圖釘一鍵開啟新對話。 |
 | **壓縮防遺忘** | 長對話壓縮後的下一輪自動補充近期目標、進行中步驟、已釘約束與工作區上下文。 |
 | **安全護欄** | 執行高危終端機指令或存取 `.env`、私鑰等敏感檔案前跳出二次確認。 |
 
@@ -104,7 +104,7 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 以下工具全程唯讀，可直接在 `regravity.exe` 中開啟（無需為用戶端打補丁），也可透過下方獨立外掛直接在 Antigravity 內使用。
 
 - **對話用量**：檢視 token 總量、快取命中率、預估 API 費用、每日活躍趨勢、依模型／工作區統計以及快取健康提醒。
-- **工作階段管理**：全文搜尋本機對話、跳轉命中位置、收合思考與工具呼叫、管理書籤與備註、匯出 Markdown，或將舊對話移至資源回收筒。
+- **會話管理與本地筆記**：全文檢索本地對話、定位命中內容、折疊思考與工具呼叫、匯出 Markdown 或回收舊會話。內建獨立的 **筆記** 子頁，支援本地新建、搜尋、編輯、複製帶中繼資料的 Markdown（自動記錄時間、來源會話 ID/標題與專案），支援將圖釘一鍵轉為筆記，並可透過 Regravity Skill 與 MCP 工具由 Antigravity 直接讀取與儲存。
 - **網路檢測**：檢視代理／TUN 與 IPv4/IPv6 出口地區、測試常用 AI 服務連通性、按需測速，並複製去識別化診斷報告。
 
 <p align="center">
@@ -134,7 +134,8 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 - **更新**：看到 **設定** 旁出現藍點時可直接更新，或手動取代 `regravity.exe`。Antigravity 用戶端更新後，重新開啟 Regravity 即可一鍵恢復上次的語言與功能設定。
 - **還原**：儲存工作、結束 Antigravity，再進入 **設定 → 還原官方版本**。請勿刪除安裝目錄內的 `resources/app.asar.clean-backup`。即時生效的掛鉤與配套外掛皆可在 **功能增強** 中單獨關閉。
 
-## PowerShell
+<details>
+<summary>PowerShell 命令列、從原始碼建置與常見問題</summary>
 
 可將 `en` 換成 `.\regravity.exe locales` 列出的任一語言代碼。
 
@@ -150,9 +151,9 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 
 - **從原始碼建置**（Windows、PowerShell 7、Go 1.26.3+、Wails v2 CLI）：`.\build.ps1 -Target gui` → `build/bin/regravity.exe`。
 
-## 常見問題
-
 - **啟動時提示缺少 WebView2**：請安裝 [Microsoft Edge WebView2 執行階段](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) 後重新開啟 `regravity.exe`。
+
+</details>
 
 ---
 

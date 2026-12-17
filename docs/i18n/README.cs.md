@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Rychlý start](#rychlý-start) · [Ovládání chatu](#ovládání-chatu) · [Účty a modely](#účty-a-modely) · [Relace a síť](#relace-a-síť) · [Plugin](#plugin-pro-antigravity) · [Aktualizace a obnovení](#aktualizace-a-obnovení) · [CLI](#powershell)
+[Rychlý start](#rychlý-start) · [Ovládání chatu](#ovládání-chatu) · [Účty a modely](#účty-a-modely) · [Relace a síť](#relace-a-síť) · [Plugin](#plugin-pro-antigravity) · [Aktualizace a obnovení](#aktualizace-a-obnovení)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Nabídka modelů chatu a posuvník úrovně uvažování"></a>
@@ -40,10 +40,10 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 > Pokud se Antigravity po zavření minimalizuje do oznamovací oblasti systému, ukončete jej nejprve odtud. **Vynutit ukončení a zkusit znovu** může přerušit běžící relace a způsobit ztrátu neuložených úprav.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.41.1, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.41.3, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
 </p>
 
-<p align="center"><sub>Nastavení pro Antigravity 2.41.1</sub></p>
+<p align="center"><sub>Nastavení pro Antigravity 2.41.3</sub></p>
 
 ## Ovládání chatu
 
@@ -52,7 +52,7 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 | **Metriky relace** | Najeďte na kroužek vedle výběru modelu pro zobrazení 5hodinových a týdenních kvót, časů obnovení, využití kontextu, rychlosti a zásahů do mezipaměti. |
 | **Posuvník úrovně uvažování** | Nastavujte podporované úrovně uvažování přímo v nabídce výběru modelu. |
 | **Plovoucí stavový řádek** | Sledujte úlohy na pozadí a čekající schválení na kompaktní liště vždy nahoře; kliknutím na libovolný řádek se vrátíte přímo do chatu. |
-| **Připínání zpráv v chatu** | Připínejte zprávy nebo označený text pro zvýraznění na levé navigační liště, zachování klíčových pravidel po zhuštění kontextu nebo otevření nového chatu s připnutými položkami. |
+| **Připínání zpráv v chatu** | Připněte zprávy, vybrané úryvky nebo vlastní piny na boční lištu s přesným skokem na odstavec; jedno kliknutí vloží pro další tah, dvojklik pro každý tah, nebo spusťte nový chat jen s piny. |
 | **Podpora paměti po zhuštění** | Po zhuštění dlouhé konverzace v dalším tahu automaticky doplní nedávné cíle, rozpracované kroky, připnutá pravidla a kontext pracovního prostoru. |
 | **Bezpečnostní pojistky** | Vyžádá si potvrzení před spuštěním destruktivních příkazů v terminálu nebo přístupem k citlivým souborům, jako jsou `.env` a soukromé klíče. |
 
@@ -104,7 +104,7 @@ První čtyři funkce se použijí společně po kliknutí na **Použít změny*
 Tyto nástroje pracují jen pro čtení uvnitř `regravity.exe` bez úprav Antigravity — nebo přímo v Antigravity prostřednictvím pluginu níže.
 
 - **Využití relací**: Prohlížejte součty tokenů, míru zásahů mezipaměti, odhadovanou cenu API, denní aktivitu, rozpis podle modelů/pracovních prostorů a upozornění ke stavu mezipaměti.
-- **Relace**: Prohledávejte lokální konverzace, přeskakujte mezi shodami, přepínejte bloky uvažování a volání nástrojů, spravujte záložky a poznámky, exportujte Markdown nebo přesouvejte staré relace do Koše.
+- **Relace a místní poznámky**: Prohledávejte místní konverzace, přepínejte bloky uvažování a nástrojů, exportujte Markdown nebo přesuňte staré relace do Koše. Samostatná podstránka **Poznámky** ukládá místní poznámky (s časem, ID/názvem relace a projektem), převádí piny na poznámky jedním kliknutím a zpřístupňuje je Antigravity přes Regravity Skill a MCP.
 - **Test sítě**: Zkontrolujte směrování proxy/TUN a výstupní regiony IPv4/IPv6, ověřte dostupnost AI služeb, spusťte test rychlosti na vyžádání a zkopírujte anonymizovaný diagnostický protokol.
 
 <p align="center">
@@ -134,7 +134,8 @@ Ruční instalaci a srovnání s `regravity.exe` najdete v **[Příručce k plug
 - **Aktualizace**: Jakmile se objeví modrá tečka, otevřete **Nastavení**, případně nahraďte `regravity.exe`. Po aktualizaci Antigravity znovu otevřete Regravity a jedním kliknutím obnovte předchozí nastavení jazyka a funkcí.
 - **Obnovení**: Uložte práci, ukončete Antigravity a zvolte **Nastavení → Obnovit původní verzi**. Ponechte na místě soubor `resources/app.asar.clean-backup`. Okamžité hooky i doprovodný plugin lze nezávisle vypnout v části **Funkce**.
 
-## PowerShell
+<details>
+<summary>Příkazy PowerShell, sestavení ze zdrojů a řešení potíží</summary>
 
 Místo `en` použijte libovolný kód jazyka z výpisu `.\regravity.exe locales`.
 
@@ -150,9 +151,9 @@ Místo `en` použijte libovolný kód jazyka z výpisu `.\regravity.exe locales`
 
 - **Sestavení ze zdrojového kódu** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Řešení potíží
-
 - **Chybějící WebView2 při spuštění**: Nainstalujte [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) a znovu spusťte `regravity.exe`.
+
+</details>
 
 ---
 

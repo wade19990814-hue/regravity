@@ -49,7 +49,8 @@ Use **Hide details** in the top bar before taking screenshots to mask titles, wo
 The plugin includes the `regravity` skill and tools so you can ask the active model directly in chat:
 - *"Find my previous session on model routing and generate a handoff summary."*
 - *"Pin this architectural constraint to the current conversation so it survives compaction."*
-- *"List my pinned notes for this session."*
+- *"List my pinned items for this session."*
+- *"Search my saved local notes for auth design, or save this conclusion as a local note."*
 - *"Summarize my token usage and cache hit rate over the last 7 days."*
 - *"Run an AI network connectivity check."*
 

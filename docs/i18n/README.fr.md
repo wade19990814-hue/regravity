@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Démarrage rapide](#démarrage-rapide) · [Commandes du chat](#commandes-du-chat) · [Modèles](#comptes-et-modèles) · [Sessions](#sessions-et-réseau) · [Plugin](#plugin-antigravity) · [Restauration](#mise-à-jour-et-restauration) · [CLI](#powershell)
+[Démarrage rapide](#démarrage-rapide) · [Commandes du chat](#commandes-du-chat) · [Modèles](#comptes-et-modèles) · [Sessions](#sessions-et-réseau) · [Plugin](#plugin-antigravity) · [Restauration](#mise-à-jour-et-restauration)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Sélecteur de modèle du chat et curseur d’effort de raisonnement"></a>
@@ -40,10 +40,10 @@ Regravity existe sous deux formes qui fonctionnent séparément ou côte à côt
 > Si Antigravity se réduit dans la zone de notification à la fermeture, quittez-le d’abord depuis l’icône de la barre. **Forcer à quitter et réessayer** peut interrompre des sessions actives et faire perdre des modifications non enregistrées.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.41.1, la navigation latérale et le chinois simplifié sélectionné"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.41.3, la navigation latérale et le chinois simplifié sélectionné"></a>
 </p>
 
-<p align="center"><sub>Configuration sur Antigravity 2.41.1</sub></p>
+<p align="center"><sub>Configuration sur Antigravity 2.41.3</sub></p>
 
 ## Commandes du chat
 
@@ -52,7 +52,7 @@ Regravity existe sous deux formes qui fonctionnent séparément ou côte à côt
 | **Métriques de session** | Survolez l’anneau à côté du sélecteur de modèle pour afficher les quotas sur 5 heures et hebdomadaires, les heures de réinitialisation, le contexte utilisé, le débit et le cache. |
 | **Curseur d’effort de raisonnement** | Réglez les niveaux de réflexion pris en charge directement dans le sélecteur de modèle. |
 | **Barre d’état flottante** | Suivez les tâches en arrière-plan et les approbations en attente depuis une barre compacte toujours visible ; cliquez sur une ligne pour revenir directement à la conversation. |
-| **Épinglage de messages dans le chat** | Épinglez des messages ou du texte sélectionné pour les marquer sur le rail de navigation gauche, conserver les règles clés après compactage ou ouvrir un nouveau chat avec vos épingles jointes. |
+| **Épingles de messages** | Épinglez messages, extraits sélectionnés ou épingles personnalisées sur la barre de navigation avec saut précis au paragraphe ; un clic injecte pour le tour suivant, un double-clic maintient à chaque tour, ou lance un nouveau chat avec uniquement vos épingles. |
 | **Aide-mémoire après compactage** | Après la compression d’une longue conversation, rétablit automatiquement au tour suivant les objectifs récents, les étapes en cours, les règles épinglées et le contexte de l’espace de travail. |
 | **Garde-fous de sécurité** | Demande confirmation avant d’exécuter une commande terminal destructive ou d’accéder à des fichiers sensibles tels que `.env` et les clés privées. |
 
@@ -104,7 +104,7 @@ Les quatre premières fonctions s’appliquent ensemble lorsque vous cliquez sur
 Ces outils en lecture seule fonctionnent dans `regravity.exe` sans modifier Antigravity — ou directement dans Antigravity via le plugin ci-dessous.
 
 - **Utilisation des sessions** : Consultez le total de jetons, le taux de cache, le coût API estimé, l’activité quotidienne, la répartition par modèle ou espace de travail et les alertes de santé du cache.
-- **Sessions** : Recherchez dans vos conversations locales, naviguez d’une occurrence à l’autre, affichez ou repliez les blocs de réflexion et d’outils, gérez favoris et notes, exportez en Markdown ou déplacez les anciennes sessions vers la Corbeille.
+- **Sessions et Notes locales** : Recherchez dans les conversations locales, naviguez entre les résultats, masquez/affichez la réflexion et les outils, exportez en Markdown ou recyclez d’anciennes sessions. La sous-page dédiée **Notes** permet de créer, rechercher, copier (avec horodatage, ID/titre de session et projet) et convertir une épingle en note en un clic, accessible dans Antigravity via le Skill et MCP Regravity.
 - **Diagnostic réseau** : Vérifiez le routage proxy/TUN et les régions de sortie IPv4/IPv6, contrôlez l’accessibilité des services IA, lancez un test de débit à la demande et copiez un rapport de diagnostic masqué.
 
 <p align="center">
@@ -134,7 +134,8 @@ Consultez le **[Guide du plugin Regravity](../../plugins/regravity/README.md)** 
 - **Mettre à jour** : Ouvrez **Paramètres** dès que le point bleu apparaît, ou remplacez `regravity.exe`. Après une mise à jour d’Antigravity, rouvrez Regravity pour restaurer en un clic votre configuration précédente de langue et de fonctions.
 - **Restaurer** : Enregistrez votre travail, quittez Antigravity puis choisissez **Paramètres → Restaurer l'original**. Conservez `resources/app.asar.clean-backup` à son emplacement. Les hooks instantanés et le plugin compagnon peuvent être désactivés séparément dans **Fonctions**.
 
-## PowerShell
+<details>
+<summary>Commandes PowerShell, compilation depuis les sources et dépannage</summary>
 
 Remplacez `en` par n’importe quel code de langue affiché par `.\regravity.exe locales`.
 
@@ -150,9 +151,9 @@ Remplacez `en` par n’importe quel code de langue affiché par `.\regravity.exe
 
 - **Compiler depuis les sources** (Windows, PowerShell 7, Go 1.26.3+, CLI Wails v2) : `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Dépannage
-
 - **WebView2 manquant au démarrage** : Installez le [runtime Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) puis relancez `regravity.exe`.
+
+</details>
 
 ---
 

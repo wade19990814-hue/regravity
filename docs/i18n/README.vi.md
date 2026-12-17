@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Bắt đầu nhanh](#bắt-đầu-nhanh) · [Điều khiển trò chuyện](#điều-khiển-trò-chuyện) · [Tài khoản và mô hình](#tài-khoản-và-mô-hình) · [Phiên và mạng](#phiên-và-mạng) · [Plugin](#plugin-antigravity) · [Cập nhật và khôi phục](#cập-nhật-và-khôi-phục) · [CLI](#powershell)
+[Bắt đầu nhanh](#bắt-đầu-nhanh) · [Điều khiển trò chuyện](#điều-khiển-trò-chuyện) · [Tài khoản và mô hình](#tài-khoản-và-mô-hình) · [Phiên và mạng](#phiên-và-mạng) · [Plugin](#plugin-antigravity) · [Cập nhật và khôi phục](#cập-nhật-và-khôi-phục)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Menu chọn mô hình trò chuyện và thanh trượt mức suy luận"></a>
@@ -40,10 +40,10 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 > Nếu Antigravity thu nhỏ vào khay hệ thống khi đóng, hãy thoát hẳn từ khay trước. **Buộc thoát và thử lại** có thể ngắt phiên đang chạy và làm mất nội dung chưa lưu.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.41.1, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.41.3, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
 </p>
 
-<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.41.1</sub></p>
+<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.41.3</sub></p>
 
 ## Điều khiển trò chuyện
 
@@ -52,7 +52,7 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 | **Chỉ số phiên** | Di chuột vào vòng tròn cạnh bộ chọn mô hình để xem hạn mức 5 giờ và theo tuần, giờ đặt lại, mức dùng ngữ cảnh, tốc độ và tỷ lệ trúng bộ nhớ đệm. |
 | **Thanh trượt mức suy luận** | Chỉnh trực tiếp mức suy luận được hỗ trợ ngay trong menu chọn mô hình. |
 | **Thanh trạng thái nổi** | Theo dõi tác vụ chạy nền và yêu cầu chờ duyệt trên thanh gọn luôn hiển thị trên cùng; nhấp vào bất kỳ dòng nào để quay lại ngay cuộc trò chuyện. |
-| **Ghim tin nhắn trong khung chat** | Ghim tin nhắn hoặc đoạn văn bản bôi đen để đánh dấu trên thanh điều hướng bên trái, giữ lại các quy tắc quan trọng sau khi nén ngữ cảnh, hoặc mở cuộc trò chuyện mới kèm các mục đã ghim. |
+| **Ghim tin nhắn trong chat** | Ghim tin nhắn, đoạn bôi đen hoặc ghim tùy chỉnh lên thanh nhảy để tới đúng đoạn văn; nhấp một lần để chèn cho lượt tiếp theo, nhấp đúp để giữ mọi lượt, hoặc mở chat mới chỉ mang theo các ghim. |
 | **Hỗ trợ ghi nhớ sau nén** | Sau khi hội thoại dài được nén, tự động khôi phục mục tiêu gần đây, các bước đang làm, quy tắc đã ghim và ngữ cảnh không gian làm việc ở lượt tiếp theo. |
 | **Rào chắn an toàn** | Hỏi xác nhận trước khi chạy lệnh terminal nguy hiểm hoặc truy cập tệp nhạy cảm như `.env` và khóa riêng tư. |
 
@@ -104,7 +104,7 @@ Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụ
 Các công cụ này hoàn toàn chỉ đọc và hoạt động ngay trong `regravity.exe` mà không cần sửa Antigravity — hoặc ngay bên trong Antigravity qua plugin bên dưới.
 
 - **Mức dùng phiên**: Xem tổng số token, tỷ lệ trúng bộ nhớ đệm, chi phí API ước tính, hoạt động hằng ngày, phân tách theo mô hình/không gian làm việc và cảnh báo sức khỏe bộ nhớ đệm.
-- **Quản lý phiên**: Tìm kiếm hội thoại cục bộ, nhảy giữa các kết quả khớp, bật/tắt khối suy luận và gọi công cụ, quản lý dấu trang kèm ghi chú, xuất Markdown hoặc chuyển phiên cũ vào Thùng rác.
+- **Phiên trò chuyện & Ghi chú cục bộ**: Tìm kiếm toàn văn hội thoại cục bộ, bật/tắt khối suy nghĩ và công cụ, xuất Markdown hoặc đưa phiên cũ vào Thùng rác. Trang con **Ghi chú** lưu ghi chú cục bộ (kèm thời gian, ID/tiêu đề phiên và dự án), chuyển ghim thành ghi chú trong một lần nhấp và cho phép Antigravity đọc/lưu trực tiếp qua Regravity Skill & MCP.
 - **Kiểm tra mạng**: Kiểm tra định tuyến proxy/TUN và khu vực đầu ra IPv4/IPv6, kiểm tra khả năng truy cập các dịch vụ AI, đo tốc độ theo nhu cầu và sao chép báo cáo chẩn đoán đã ẩn thông tin nhạy cảm.
 
 <p align="center">
@@ -134,7 +134,8 @@ Xem **[Hướng dẫn Plugin Regravity](../../plugins/regravity/README.md)** đ�
 - **Cập nhật**: Kiểm tra mục **Cài đặt** khi có chấm xanh, hoặc thay thế tệp `regravity.exe`. Sau khi Antigravity cập nhật, chỉ cần mở lại Regravity để khôi phục ngôn ngữ và thiết lập tính năng trước đó chỉ bằng một cú nhấp.
 - **Khôi phục**: Lưu công việc, thoát Antigravity rồi chọn **Cài đặt → Khôi phục bản gốc**. Giữ nguyên tệp `resources/app.asar.clean-backup`. Các hook hiệu lực tức thì và plugin đồng hành đều có thể tắt riêng trong mục **Tính năng**.
 
-## PowerShell
+<details>
+<summary>Lệnh PowerShell, biên dịch từ mã nguồn & khắc phục sự cố</summary>
 
 Thay `en` bằng bất kỳ mã ngôn ngữ nào trong danh sách `.\regravity.exe locales`.
 
@@ -150,9 +151,9 @@ Thay `en` bằng bất kỳ mã ngôn ngữ nào trong danh sách `.\regravity.e
 
 - **Biên dịch từ mã nguồn** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Khắc phục sự cố
-
 - **Thiếu WebView2 khi khởi động**: Cài đặt [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) rồi mở lại `regravity.exe`.
+
+</details>
 
 ---
 

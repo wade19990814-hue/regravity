@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Gyors kezdés](#gyors-kezdés) · [Csevegésvezérlők](#csevegésvezérlők) · [Fiókok és modellek](#fiókok-és-modellek) · [Munkamenetek és hálózat](#munkamenetek-és-hálózat) · [Bővítmény](#antigravity-bővítmény) · [Frissítés és visszaállítás](#frissítés-és-visszaállítás) · [CLI](#powershell)
+[Gyors kezdés](#gyors-kezdés) · [Csevegésvezérlők](#csevegésvezérlők) · [Fiókok és modellek](#fiókok-és-modellek) · [Munkamenetek és hálózat](#munkamenetek-és-hálózat) · [Bővítmény](#antigravity-bővítmény) · [Frissítés és visszaállítás](#frissítés-és-visszaállítás)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Csevegési modellválasztó és gondolkodási szint csúszkája"></a>
@@ -40,10 +40,10 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 > Ha bezáráskor az Antigravity a rendszertálcára kerül, előbb ott lépjen ki belőle. A **Kényszerített kilépés és újrapróbálás** megszakíthatja az aktív munkameneteket, és a nem mentett módosítások elveszéséhez vezethet.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.41.1 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.41.3 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
 </p>
 
-<p align="center"><sub>Beállítás Antigravity 2.41.1 verzión</sub></p>
+<p align="center"><sub>Beállítás Antigravity 2.41.3 verzión</sub></p>
 
 ## Csevegésvezérlők
 
@@ -52,7 +52,7 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 | **Munkamenet-mutatók** | Vigye az egeret a modellválasztó melletti gyűrű fölé az 5 órás és heti keretek, a megújulási idők, a kontextushasználat, a sebesség és a gyorsítótár-találatok megtekintéséhez. |
 | **Gondolkodási szint csúszkája** | A támogatott gondolkodási szinteket közvetlenül a modellválasztó menüben állíthatja be. |
 | **Lebegő állapotsor** | Kövesse a háttérfeladatokat és a függőben lévő jóváhagyásokat egy kompakt, mindig felül lévő sávon; bármelyik sorra kattintva azonnal visszaugorhat. |
-| **Üzenetek kitűzése a csevegésben** | Tűzzön ki üzeneteket vagy kijelölt szövegrészeket a bal oldali ugrósávon való megjelöléshez, a kulcsszabályok megőrzéséhez kontextustömörítés után, vagy új csevegés indításához csatolt kitűzésekkel. |
+| **Üzenet-kitűzők a chatben** | Tűzz ki üzeneteket, kijelölt részleteket vagy egyéni kitűzőket az oldalsávra pontos bekezdésugrással; egy kattintás a következő körre injektál, dupla kattintás minden körben, vagy indíts új chatet csak a kitűzőkkel. |
 | **Tömörítés utáni memóriasegéd** | Egy hosszú beszélgetés tömörítése után a következő körben automatikusan visszaadja a legutóbbi célokat, az aktív lépéseket, a kitűzött szabályokat és a munkaterület kontextusát. |
 | **Biztonsági korlátok** | Megerősítést kér a romboló terminálparancsok futtatása, illetve az olyan érzékeny fájlok elérése előtt, mint a `.env` és a privát kulcsok. |
 
@@ -104,7 +104,7 @@ Az első négy funkció együtt lép életbe a **Módosítások alkalmazása** g
 Ezek az eszközök csak olvasási módban, az Antigravity módosítása nélkül működnek a `regravity.exe` ablakában — vagy közvetlenül az Antigravityn belül az alábbi bővítménnyel.
 
 - **Munkamenet-használat**: Áttekintheti az összesített tokeneket, a gyorsítótár-találati arányt, a becsült API-költséget, a napi aktivitást, a modell/munkaterület szerinti bontást és a gyorsítótár állapotára vonatkozó figyelmeztetéseket.
-- **Munkamenetek**: Kereshet a helyi beszélgetésekben, ugorhat a találatok között, ki- és bekapcsolhatja a gondolkodási és eszközblokkokat, kezelheti a könyvjelzőket és jegyzeteket, exportálhat Markdownba, vagy a Lomtárba helyezheti a régi munkameneteket.
+- **Munkamenetek és helyi jegyzetek**: Keress a helyi beszélgetésekben, kapcsold ki/be a gondolkodás és eszköz blokkokat, exportálj Markdown-t vagy küldd a régi munkameneteket a Lomtárba. Az önálló **Jegyzetek** aloldal helyi jegyzeteket tárol (időbélyeggel, munkamenet-azonosítóval/címmel és projekttel), egy kattintással jegyzetté alakítja a kitűzőket, és a Regravity Skill / MCP révén az Antigravity számára is elérhetővé teszi őket.
 - **Hálózat teszt**: Ellenőrizheti a proxy/TUN útválasztást és az IPv4/IPv6 kilépési régiókat, az AI-szolgáltatások elérhetőségét, futtathat igény szerinti sebességtesztet, és másolhat anonimizált diagnosztikai jelentést.
 
 <p align="center">
@@ -134,7 +134,8 @@ A kézi telepítéshez és a `regravity.exe` összehasonlításához lásd a **[
 - **Frissítés**: Ellenőrizze a **Beállítások** lapot, amikor megjelenik a kék pötty, vagy cserélje le a `regravity.exe` fájlt. Antigravity-frissítés után nyissa meg újra a Regravityt, és egyetlen kattintással állítsa vissza a korábbi nyelvi és funkcióbeállításait.
 - **Visszaállítás**: Mentse a munkáját, lépjen ki az Antigravityből, majd válassza a **Beállítások → Eredeti verzió visszaállítása** menüpontot. Hagyja a helyén a `resources/app.asar.clean-backup` fájlt. Az azonnali hookok és a kiegészítő bővítmény külön-külön is kikapcsolhatók a **Funkciók** alatt.
 
-## PowerShell
+<details>
+<summary>PowerShell parancsok, forrásból fordítás és hibaelhárítás</summary>
 
 Az `en` helyére a `.\regravity.exe locales` parancs által listázott bármely nyelvkód beírható.
 
@@ -150,9 +151,9 @@ Az `en` helyére a `.\regravity.exe locales` parancs által listázott bármely 
 
 - **Fordítás forrásból** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Hibaelhárítás
-
 - **Hiányzó WebView2 indításkor**: Telepítse a [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) csomagot, majd indítsa újra a `regravity.exe` fájlt.
+
+</details>
 
 ---
 

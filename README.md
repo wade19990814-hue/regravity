@@ -1,7 +1,7 @@
 <div align="center">
   <h1><img src="./docs/images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
   <p><em>Antigravity takes off; Regravity brings it back to your language and control.</em></p>
-  <p>A lightweight tool for <strong>Google Antigravity</strong>: add 18 UI languages, chat controls, account switching, and external models on Windows, or use the cross-platform plugin inside Antigravity for sessions, usage, network checks, and safety hooks.</p>
+  <p>A lightweight companion for <strong>Google Antigravity</strong>: 18 UI languages, chat controls, multi-account switching, external models &amp; routing, local sessions, notes, usage, and network checks on Windows — plus a cross-platform zero-patch plugin.</p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Quick start](#quick-start) · [Chat controls](#chat-controls) · [Models](#accounts-and-models) · [Sessions](#sessions-and-network) · [Plugin](#antigravity-plugin) · [Restore](#update-and-restore) · [CLI](#powershell)
+[Quick start](#quick-start) · [Chat controls](#chat-controls) · [Models](#accounts-and-models) · [Sessions & Notes](#sessions-notes-and-network) · [Plugin](#antigravity-plugin) · [Restore](#update-and-restore)
 
 <p align="center">
   <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="34%" alt="Chat model picker and thinking-effort slider"></a>
@@ -27,23 +27,19 @@
 ## Quick start
 
 Regravity ships in two forms that work independently or side by side:
-- **`regravity.exe` (Windows x64)** — portable setup window for UI translations, chat overlays, Google account switching, external models, and built-in session/network tools. Close it once your settings are applied.
-- **[Antigravity Plugin](#antigravity-plugin) (Windows / macOS / Linux, Antigravity 2.39+)** — runs natively inside Antigravity without patching the client, so it keeps working across updates.
+- **`regravity.exe` (Windows x64)** — portable setup app for 18 UI languages, chat overlays, Google account switching, external models, and built-in sessions/notes/network tools. Close it after applying.
+- **[Antigravity Plugin](#antigravity-plugin) (Windows / macOS / Linux, Antigravity 2.39+)** — zero-patch plugin inside Antigravity that survives client updates automatically.
 
-[Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly (19 setup languages available in the bottom-left menu):
+[Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly:
 
-1. **Confirm the installation folder.** Use **Change location** if Antigravity is installed in a custom directory.
-2. **Choose language and features.** Pick a language under **Language** (or keep English) and enable the options you want under **Features**. Translation only covers interface text and never touches your prompts or chat history.
-3. **Quit Antigravity and apply.** Save your work, exit Antigravity completely, and click **Apply changes**. Once Antigravity reopens, you can close Regravity.
-
-> [!WARNING]
-> If Antigravity minimizes to the system tray when closed, quit it from the tray first. **Force quit and retry** can interrupt active sessions and lose unsaved edits.
+1. **Choose language & features.** Pick a UI language (or keep English) and toggle the options you want under **Features**. Translation only covers interface text and never modifies your prompts or chat history.
+2. **Quit Antigravity and apply.** Exit Antigravity completely (including the system tray) and click **Apply changes**. Reopen Antigravity and close Regravity.
 
 <p align="center">
-  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.41.1, sidebar navigation, and Simplified Chinese selected"></a>
+  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.41.3, sidebar navigation, and Simplified Chinese selected"></a>
 </p>
 
-<p align="center"><sub>Setup on Antigravity 2.41.1</sub></p>
+<p align="center"><sub>Setup on Antigravity 2.41.3</sub></p>
 
 ## Chat controls
 
@@ -52,11 +48,11 @@ Regravity ships in two forms that work independently or side by side:
 | **Session metrics** | Hover the ring beside the model picker for 5-hour and weekly quotas, reset times, context usage, speed, and cache hits. |
 | **Thinking effort slider** | Adjust supported thinking levels directly inside the model picker. |
 | **Floating status bar** | Track background tasks and pending approvals from a compact always-on-top bar; click any row to jump straight back. |
-| **In-chat message pins** | Bookmark messages, highlighted excerpts, or custom notes on the jump rail with exact-paragraph jump; click once to inject for the next turn, or twice to keep across turns and compaction. |
-| **Post-compact memory aid** | After a long conversation is compressed, automatically restores recent goals, active steps, pinned rules, and workspace context on the next turn. |
+| **In-chat message pins** | Pin messages, highlighted excerpts, or custom pins onto the jump rail with exact-paragraph jump; click once to inject for the next turn (`Next 1×`), double-click to inject every turn (`Always`), or start a new chat carrying only your pins. |
+| **Post-compact memory aid** | Automatically restores recent goals, active steps, pinned rules, and workspace context on the next turn after compaction. |
 | **Safety guardrails** | Asks for confirmation before running destructive terminal commands or accessing sensitive files such as `.env` and private keys. |
 
-The first four features apply together when you click **Apply changes**. **Post-compact memory aid** and **Safety guardrails** take effect immediately without restarting, and automatically avoid duplicate runs if you also enable the Antigravity plugin.
+The first four features apply on restart; **Post-compact memory aid** and **Safety guardrails** take effect immediately and deduplicate automatically with the plugin.
 
 <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
 
@@ -70,12 +66,12 @@ The first four features apply together when you click **Apply changes**. **Post-
 ## Accounts and models
 
 > [!IMPORTANT]
-> Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.41.3**. If you rely on them, wait for a matching Regravity release before updating Antigravity. Read-only views and the plugin continue working across client updates.
+> Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.41.3**. Read-only views and the plugin continue working across client updates.
 
-- **Google accounts**: Sign in inside Antigravity, then click **Save current account** under **Google accounts** (`Google 账号`). Add more accounts to view quotas side by side and switch with **Switch and restart** while keeping local projects and history intact.
-- **ChatGPT & custom services**: Under **Providers and models** (`供应商和模型`), sign in to ChatGPT, scan local model gateways, or add OpenAI- and Anthropic-compatible endpoints. Select models inline, test connections, toggle **Fast mode** on supported ChatGPT models, and optionally allow Orchestrator execution.
-- **Model routing**: Under **Model routing** (`模型调度`), configure **Main-chat auto-fallback** to switch to backup models automatically when a request hits rate limits or errors, and **Subtask cost-saving routing** to send read-only research or background title/summary calls to lighter models without disrupting your main conversation.
-- **Switches & privacy**: Every provider can be disabled without losing its keys or model picks. **Hide account details** (`隐私打码`) masks paths, accounts, addresses, and logs before you take screenshots.
+- **Google accounts**: Save multiple signed-in accounts, view live quotas side by side (including tier changes and quota errors), and switch with **Switch and restart** while keeping local projects and history intact.
+- **ChatGPT & custom services**: Sign in to ChatGPT, scan local model gateways, or add OpenAI- and Anthropic-compatible endpoints; select models inline, test connections, toggle **Fast mode**, and optionally enable Orchestrator execution.
+- **Model routing**: Configure **Main-chat auto-fallback** for rate limits or server errors, and **Subtask cost-saving routing** to send read-only research or background title/summary calls to lighter models.
+- **Privacy mask**: **Hide account details** (`隐私打码`) masks paths, accounts, addresses, and logs before taking screenshots.
 
 <p align="center">
   <a href="./docs/images/google-accounts.webp"><img src="./docs/images/google-accounts.webp" width="49%" alt="Saved Google accounts with ULTRA, PRO, and FREE tier badges and grouped model quota rings"></a>
@@ -99,13 +95,13 @@ The first four features apply together when you click **Apply changes**. **Post-
   </tr>
 </table>
 
-## Sessions and network
+## Sessions, notes, and network
 
-These tools are read-only and work inside `regravity.exe` without patching Antigravity — or inside Antigravity itself via the plugin below.
+These tools work without patching Antigravity — inside `regravity.exe` or inside Antigravity via the plugin below.
 
+- **Sessions & Local Notes**: Search local conversations, jump between matches, toggle thinking and tool blocks, export Markdown, or recycle old sessions. Open the dedicated **Notes** sub-page to create, search, edit, and copy reusable local notes (with timestamp, source session ID/title, and project), convert any pinned item into a note in one click, and let Antigravity read or save your notes directly via the Regravity Skill & MCP tools.
 - **Session usage**: Review token totals, cache hit rate, estimated API cost, daily activity, model/workspace breakdowns, and cache health alerts.
-- **Sessions**: Search local conversations, jump between matches, toggle thinking and tool blocks, manage bookmarks and notes, export Markdown, or send old sessions to the Recycle Bin.
-- **Network check**: Inspect proxy/TUN routing and IPv4/IPv6 exit regions, check AI service reachability, run an on-demand speed test, and copy a redacted diagnostic report.
+- **Network check**: Inspect proxy/TUN routing and **IPv4 / IPv6** exit regions (with ISP tooltip), check AI service reachability, run an on-demand speed test, and copy a redacted report.
 
 <p align="center">
   <a href="./docs/images/session-usage.webp"><img src="./docs/images/session-usage.webp" width="49%" alt="Session usage dashboard with token summary, activity heatmap, and daily trend"></a>
@@ -118,25 +114,26 @@ These tools are read-only and work inside `regravity.exe` without patching Antig
 
 ## Antigravity plugin
 
-For **Windows, macOS, and Linux** (**Antigravity 2.39+** and **Node.js 22.5+**), [`plugins/regravity`](./plugins/regravity/README.md) brings **Sessions**, **Usage**, **Network check**, **Features**, and chat-accessible tools (including reading and saving conversation pins) directly into Antigravity's sidebar and side pane without modifying the client.
+For **Windows, macOS, and Linux** (**Antigravity 2.39+** and **Node.js 22.5+**), [`plugins/regravity`](./plugins/regravity/README.md) brings **Sessions**, **Usage**, **Network check**, **Features**, and chat-accessible Skill/MCP tools (reading and saving both **conversation pins** and **local notes**) directly into Antigravity without patching the client.
 
-- **On Windows with `regravity.exe`**: You can turn on **Companion plugin & Skill** directly under **Features** (opt-in; local edits are always preserved, and auto-updating unmodified files is optional).
-- **Standalone / macOS / Linux**: Paste the prompt below into any Antigravity chat to install or update it automatically:
+- **On Windows with `regravity.exe`**: Turn on **Regravity companion plugin** under **Features** (opt-in; local edits are preserved and backed up to the Recycle Bin before any confirmed overwrite).
+- **Standalone / macOS / Linux**: Paste this prompt into any Antigravity chat to install or update automatically:
 
 ```text
 Install (or update) the Regravity plugin for me: verify Node.js 22.5+ is installed, fetch only the plugins/regravity directory from https://github.com/wadewu-ml/regravity into my global Antigravity plugins folder (~/.gemini/config/plugins/regravity on macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity on Windows), clean up any temporary files, and do not hand-edit ~/.gemini/config/config.json. Confirm the plugin and regravity_studio MCP server are ready, then give me the [Regravity](customization://regravity) link.
 ```
 
-See the **[Regravity Plugin Guide](./plugins/regravity/README.md)** for manual installation and a comparison with `regravity.exe`.
+See the **[Regravity Plugin Guide](./plugins/regravity/README.md)** for manual setup and a full comparison with `regravity.exe`.
 
 ## Update and restore
 
-- **Update**: Check **Settings** when the blue dot appears, or replace `regravity.exe`. After an Antigravity update, reopen Regravity to restore your previous language and feature setup in one click.
-- **Restore**: Save your work, quit Antigravity, and choose **Settings → Restore original**. Keep `resources/app.asar.clean-backup` in place. Instant hooks and the companion plugin can be switched off independently under **Features**.
+- **Update**: Check **Settings** when the blue dot appears, or replace `regravity.exe`. After an Antigravity update, reopen Regravity to restore your language and features in one click.
+- **Restore**: Quit Antigravity and choose **Settings → Restore original** (keep `resources/app.asar.clean-backup` in place). Instant hooks and the companion plugin can be toggled off independently under **Features**.
 
-## PowerShell
+<details>
+<summary>CLI commands, build from source &amp; troubleshooting</summary>
 
-Replace `en` with any language code listed by `.\regravity.exe locales`.
+Replace `en` with any language code from `.\regravity.exe locales`:
 
 | Task | Command |
 | --- | --- |
@@ -149,10 +146,9 @@ Replace `en` with any language code listed by `.\regravity.exe locales`.
 | Status / doctor / restore | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **Build from source** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
-
-## Troubleshooting
-
 - **Missing WebView2 on startup**: Install the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) and relaunch `regravity.exe`.
+
+</details>
 
 ---
 

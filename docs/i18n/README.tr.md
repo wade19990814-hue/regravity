@@ -15,7 +15,7 @@
   </p>
 </div>
 
-[Hızlı başlangıç](#hızlı-başlangıç) · [Sohbet denetimleri](#sohbet-denetimleri) · [Hesaplar ve modeller](#hesaplar-ve-modeller) · [Oturumlar ve ağ](#oturumlar-ve-ağ) · [Eklenti](#antigravity-eklentisi) · [Güncelleme ve geri yükleme](#güncelleme-ve-geri-yükleme) · [CLI](#powershell)
+[Hızlı başlangıç](#hızlı-başlangıç) · [Sohbet denetimleri](#sohbet-denetimleri) · [Hesaplar ve modeller](#hesaplar-ve-modeller) · [Oturumlar ve ağ](#oturumlar-ve-ağ) · [Eklenti](#antigravity-eklentisi) · [Güncelleme ve geri yükleme](#güncelleme-ve-geri-yükleme)
 
 <p align="center">
   <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı"></a>
@@ -40,10 +40,10 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 > Antigravity kapatıldığında sistem tepsisine küçülüyorsa önce tepsiden çıkın. **Çıkmaya zorla ve yeniden dene** etkin oturumları kesintiye uğratabilir ve kaydedilmemiş düzenlemeleri kaybetmenize yol açabilir.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.41.1, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.41.3, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.41.1 kurulumu</sub></p>
+<p align="center"><sub>Antigravity 2.41.3 kurulumu</sub></p>
 
 ## Sohbet denetimleri
 
@@ -52,7 +52,7 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 | **Oturum ölçümleri** | 5 saatlik ve haftalık kotaları, sıfırlanma saatlerini, bağlam kullanımını, hızı ve önbellek isabetlerini görmek için model seçicinin yanındaki halkanın üzerine gelin. |
 | **Düşünme düzeyi kaydırıcısı** | Desteklenen düşünme düzeylerini doğrudan model seçici içinden ayarlayın. |
 | **Yüzen durum çubuğu** | Arka plan görevlerini ve bekleyen onayları her zaman üstte kalan kompakt bir çubuktan takip edin; doğrudan o sohbete dönmek için herhangi bir satıra tıklayın. |
-| **Sohbet içi mesaj sabitleme** | Mesajları veya seçili metinleri sabitleyerek sol gezinme çubuğunda işaretleyin, bağlam sıkıştırmasından sonra önemli kuralları koruyun veya sabitlenen öğelerle yeni bir sohbet açın. |
+| **Sohbet içi mesaj sabitleme** | Mesajları, seçili alıntıları veya özel pinleri atlama çubuğuna sabitleyip tam paragrafa atlayın; tek tık sonraki tur için ekler, çift tık her turda korur veya yalnızca pinlerinizle yeni sohbet başlatın. |
 | **Sıkıştırma sonrası hafıza desteği** | Uzun bir sohbet sıkıştırıldıktan sonra bir sonraki turda son hedefleri, etkin adımları, sabitlenmiş kuralları ve çalışma alanı bağlamını otomatik olarak geri getirir. |
 | **Güvenlik korkulukları** | Yıkıcı terminal komutlarını çalıştırmadan veya `.env` ve özel anahtarlar gibi hassas dosyalara erişmeden önce onay ister. |
 
@@ -104,7 +104,7 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 Bu araçlar salt okunurdur ve Antigravity'yi yamalamadan `regravity.exe` içinde ya da aşağıdaki eklentiyle doğrudan Antigravity içinde çalışır.
 
 - **Oturum kullanımı**: Token toplamlarını, önbellek isabet oranını, tahmini API maliyetini, günlük etkinliği, model/çalışma alanı dağılımlarını ve önbellek sağlığı uyarılarını inceleyin.
-- **Oturumlar**: Yerel sohbetlerde arama yapın, eşleşmeler arasında atlayın, düşünme ve araç bloklarını açıp kapatın, yer imleri ve notları yönetin, Markdown dışa aktarın veya eski oturumları Geri Dönüşüm Kutusu'na gönderin.
+- **Oturumlar ve Yerel Notlar**: Yerel sohbetlerde arama yapın, düşünme/araç bloklarını açıp kapatın, Markdown dışa aktarın veya eski oturumları Geri Dönüşüm Kutusu’na gönderin. Ayrı **Notlar** alt sayfası tarih, oturum kimliği/başlığı ve proje bilgisiyle yerel notlar saklar, pinleri tek tıkla nota dönüştürür ve Regravity Skill / MCP üzerinden Antigravity’nin erişimine açar.
 - **Ağ testi**: Proxy/TUN yönlendirmesi ile IPv4/IPv6 çıkış bölgelerini inceleyin, yapay zekâ hizmetlerinin erişilebilirliğini kontrol edin, isteğe bağlı hız testi çalıştırın ve maskelenmiş bir tanılama raporu kopyalayın.
 
 <p align="center">
@@ -134,7 +134,8 @@ Manuel kurulum ve `regravity.exe` ile karşılaştırma için **[Regravity Eklen
 - **Güncelleme**: Mavi nokta göründüğünde **Ayarlar** bölümünü kontrol edin veya `regravity.exe` dosyasını değiştirin. Bir Antigravity güncellemesinden sonra Regravity'yi yeniden açarak önceki dil ve özellik kurulumunuzu tek tıkla geri yükleyebilirsiniz.
 - **Geri yükleme**: Çalışmanızı kaydedin, Antigravity'den çıkın ve **Ayarlar → Orijinali geri yükle** seçeneğini kullanın. `resources/app.asar.clean-backup` dosyasını yerinde tutun. Anında etkinleşen kancalar ve yardımcı eklenti **Özellikler** altından ayrı ayrı kapatılabilir.
 
-## PowerShell
+<details>
+<summary>PowerShell CLI, kaynaktan derleme ve sorun giderme</summary>
 
 `en` yerine `.\regravity.exe locales` çıktısındaki herhangi bir dil kodunu yazabilirsiniz.
 
@@ -150,9 +151,9 @@ Manuel kurulum ve `regravity.exe` ile karşılaştırma için **[Regravity Eklen
 
 - **Kaynaktan derleme** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
 
-## Sorun giderme
-
 - **Başlangıçta WebView2 eksik uyarısı**: [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) bileşenini kurup `regravity.exe` dosyasını yeniden başlatın.
+
+</details>
 
 ---
 
