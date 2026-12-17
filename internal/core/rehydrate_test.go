@@ -271,30 +271,6 @@ func runHookCommand(t *testing.T, runtimeName, scriptPath string, stdinPayload m
 			t.Skip("node not installed")
 		}
 		args = []string{scriptPath}
-	case "python":
-		for _, cand := range []string{"python3", "python"} {
-			if probeExecutable(cand, "--version") {
-				if found, err := exec.LookPath(cand); err == nil {
-					bin = found
-					args = []string{scriptPath}
-					break
-				}
-			}
-		}
-		if bin == "" {
-			t.Skip("python not installed")
-		}
-	case "powershell":
-		for _, candidate := range []string{"pwsh", "powershell.exe"} {
-			if found, err := exec.LookPath(candidate); err == nil {
-				bin = found
-				break
-			}
-		}
-		if bin == "" {
-			t.Skip("PowerShell not installed")
-		}
-		args = []string{"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", scriptPath}
 	default:
 		t.Fatalf("unsupported test runtime %s", runtimeName)
 	}
@@ -325,8 +301,6 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 		body    []byte
 	}{
 		{"node", "regravity_compact_rehydrate.cjs", rehydrateNodeScript},
-		{"python", "regravity_compact_rehydrate.py", rehydratePythonScript},
-		{"powershell", "regravity_compact_rehydrate.ps1", rehydratePowerShellScript},
 	}
 
 	for _, tc := range scripts {
@@ -1337,30 +1311,6 @@ func TestRehydrateHookInjectsPinnedMemory(t *testing.T) {
 				return bin, []string{p}
 			},
 		},
-		{
-			name:   "python",
-			script: rehydratePythonScript,
-			ext:    ".py",
-			cmd: func(p string) (string, []string) {
-				for _, name := range []string{"python", "python3"} {
-					if bin, err := exec.LookPath(name); err == nil {
-						return bin, []string{p}
-					}
-				}
-				return "", nil
-			},
-		},
-		{
-			name:   "powershell",
-			script: rehydratePowerShellScript,
-			ext:    ".ps1",
-			cmd: func(p string) (string, []string) {
-				if bin, err := exec.LookPath("powershell"); err == nil {
-					return bin, []string{"-NoProfile", "-ExecutionPolicy", "Bypass", "-File", p}
-				}
-				return "", nil
-			},
-		},
 	}
 
 	ranAny := false
@@ -1448,30 +1398,6 @@ func TestRehydrateHookLivePinsDeltaSync(t *testing.T) {
 					return "", nil
 				}
 				return bin, []string{p}
-			},
-		},
-		{
-			name:   "python",
-			script: rehydratePythonScript,
-			ext:    ".py",
-			cmd: func(p string) (string, []string) {
-				for _, name := range []string{"python", "python3"} {
-					if bin, err := exec.LookPath(name); err == nil {
-						return bin, []string{p}
-					}
-				}
-				return "", nil
-			},
-		},
-		{
-			name:   "powershell",
-			script: rehydratePowerShellScript,
-			ext:    ".ps1",
-			cmd: func(p string) (string, []string) {
-				if bin, err := exec.LookPath("powershell"); err == nil {
-					return bin, []string{"-NoProfile", "-ExecutionPolicy", "Bypass", "-File", p}
-				}
-				return "", nil
 			},
 		},
 	}
@@ -1563,5 +1489,39 @@ func TestRehydrateHookLivePinsDeltaSync(t *testing.T) {
 	}
 	if !ranAny {
 		t.Skip("no hook runtime available")
+	}
+}
+
+func TestRehydrateMigratesLegacyPythonHook(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not installed")
+	}
+	hooksDir := t.TempDir()
+	svc := &Service{HooksDir: hooksDir}
+
+	legacyScript := filepath.Join(hooksDir, "hooks", "regravity_compact_rehydrate.py")
+	if err := os.MkdirAll(filepath.Dir(legacyScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacyScript, []byte("# legacy python hook\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	hooksJSON := `{"regravity-compact-rehydrate":{"enabled":true,"PreInvocation":[{"type":"command","command":"python3 hooks/regravity_compact_rehydrate.py","timeout":10}]}}`
+	if err := os.WriteFile(filepath.Join(hooksDir, "hooks.json"), []byte(hooksJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	st, err := svc.RefreshRehydrateIfEnabled()
+	if err != nil {
+		t.Fatalf("RefreshRehydrateIfEnabled: %v", err)
+	}
+	if !st.Enabled || st.Runtime != "node" || filepath.Base(st.ScriptPath) != rehydrateScriptName {
+		t.Fatalf("expected migration to node runtime, got %+v", st)
+	}
+	if _, err := os.Stat(legacyScript); !os.IsNotExist(err) {
+		t.Fatalf("expected legacy python hook to be removed, stat err=%v", err)
+	}
+	if _, err := os.Stat(st.ScriptPath); err != nil {
+		t.Fatalf("expected migrated node hook to exist: %v", err)
 	}
 }
