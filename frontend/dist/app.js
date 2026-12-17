@@ -376,8 +376,26 @@
     }
   });
 
+  var setupLocalesPromise = null;
+  function ensureSetupLocalesLoaded() {
+    if (typeof window.setupMessages !== 'undefined' || typeof setupMessages !== 'undefined') {
+      return Promise.resolve();
+    }
+    if (setupLocalesPromise) return setupLocalesPromise;
+    setupLocalesPromise = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = 'setup-locales.js';
+      script.onload = function () { resolve(); };
+      script.onerror = function () { setupLocalesPromise = null; resolve(); };
+      document.head.appendChild(script);
+    });
+    return setupLocalesPromise;
+  }
+
   function fromEnglish(text) {
-    return setupLanguage === 'en' ? text : setupMessages[setupLanguage]?.[text] ?? text;
+    if (setupLanguage === 'en') return text;
+    var table = typeof setupMessages !== 'undefined' ? setupMessages : window.setupMessages;
+    return table?.[setupLanguage]?.[text] ?? text;
   }
 
   function t(text) {
@@ -407,6 +425,10 @@
   }
 
   function renderSetupLanguage() {
+    if (setupLanguage !== 'zh-CN' && setupLanguage !== 'en' && typeof setupMessages === 'undefined' && typeof window.setupMessages === 'undefined') {
+      ensureSetupLocalesLoaded().then(renderSetupLanguage);
+      return;
+    }
     document.documentElement.lang = setupLanguage;
     document.documentElement.dir = setupLanguage === 'ar' ? 'rtl' : 'ltr';
     if (elUpdateStatus.textContent) elUpdateStatus.textContent = t('已取消更新');
@@ -872,25 +894,25 @@
       elStatusDesc.textContent += t(' 状态文件与实际内容不一致，以 app.asar 的实际内容为准。');
     }
   }
-  function renderRehydrateDetail(enabled) {
+  function renderRehydrateDetail() {
     if (compactRehydrateBusy) {
       elCompactRehydrateDetail.textContent = t('正在保存…');
       elCompactRehydrateDetail.dataset.state = 'pending';
       return;
     }
-    elCompactRehydrateDetail.textContent = enabled ? t('已开启') : '';
-    elCompactRehydrateDetail.dataset.state = enabled ? 'ok' : '';
+    elCompactRehydrateDetail.textContent = '';
+    elCompactRehydrateDetail.dataset.state = '';
   }
 
-  function renderOneHookDetail(node, key, enabled) {
+  function renderOneHookDetail(node, key) {
     if (!node) return;
     if (hookExtrasBusy && hookExtrasSavingKey === key) {
       node.textContent = t('正在保存…');
       node.dataset.state = 'pending';
       return;
     }
-    node.textContent = enabled ? t('已开启') : '';
-    node.dataset.state = enabled ? 'ok' : '';
+    node.textContent = '';
+    node.dataset.state = '';
   }
 
   function renderHookExtrasDetails() {
@@ -1821,7 +1843,11 @@
 
   window.addEventListener('DOMContentLoaded', function () {
     renderSetupLanguage();
-    // Wait briefly for the Wails IPC layer to attach window.go.
-    setTimeout(detectInstallation, 120);
+    // Run immediately when Wails IPC is already attached; fall back to a brief wait if late.
+    if (backend()) {
+      detectInstallation();
+    } else {
+      setTimeout(detectInstallation, 25);
+    }
   });
 })();

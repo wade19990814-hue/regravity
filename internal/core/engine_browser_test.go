@@ -268,6 +268,9 @@ func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 			html = strings.Replace(html, tag, "<style>"+readTestFile(t, "../../frontend/dist/"+cssFile)+"</style>", 1)
 		}
 	}
+	if strings.Contains(html, `<!-- LAZY_SETUP_LOCALES -->`) {
+		html = strings.Replace(html, `<!-- LAZY_SETUP_LOCALES -->`, "<script>"+readTestFile(t, "../../frontend/dist/setup-locales.js")+"</script>", 1)
+	}
 	for _, jsFile := range []string{"shared-ui.js", "provider-diagnostics.js", "setup-locales.js", "accounts.js", "usage.js", "sessions.js", "netcheck.js"} {
 		tag := `<script src="` + jsFile + `"></script>`
 		if strings.Contains(html, tag) {

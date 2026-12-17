@@ -2139,7 +2139,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   function installationDetail() {
     const st = status();
     const badge = el('accountsDetail');
-    badge.textContent = st ? (st.AccountModels ? label('已启用','On') : label('未启用','Off')) : '';
+    badge.textContent = st ? (st.AccountModels ? label('已开启','On') : label('未启用','Off')) : '';
     badge.dataset.state = st?.AccountModels ? 'on' : 'off';
     updateRoutingNavBadge();
   }

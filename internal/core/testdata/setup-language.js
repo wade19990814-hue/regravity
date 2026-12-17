@@ -62,12 +62,12 @@ verify(async () => {
   byId('compactRehydrate').click();
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
-  check('compact rehydrate shows enabled state', byId('compactRehydrateDetail').textContent, '已开启');
+  check('compact rehydrate omits redundant enabled label next to ON switch', byId('compactRehydrateDetail').textContent, '');
   byId('guardDangerousCmd').click();
   await settle(20);
   byId('guardSensitiveFiles').click();
   await settle(20);
-  check('safety guardrails show enabled state', byId('guardSensitiveFilesDetail').textContent, '已开启');
+  check('safety guardrails toggle immediately without redundant label', byId('guardSensitiveFiles').checked && byId('guardSensitiveFilesDetail').textContent === '', true);
   selectLanguage('en');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
