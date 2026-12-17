@@ -367,37 +367,21 @@ function bookmarkFilesSignature(candidates) {
     return parts.join(';');
 }
 
-function loadPinnedMemoryLines(conversationId, candidatesArg) {
-    if (!conversationId) return [];
-    const targetId = conversationId.toLowerCase();
-    const candidates = candidatesArg || bookmarkFileCandidates();
-
-    const seenIds = new Set();
-    const matched = [];
-    for (const filePath of candidates) {
-        if (!filePath || !isRegularNonSymlinkFile(filePath)) continue;
-        try {
-            const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-            const list = Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
-            for (const item of list) {
-                if (!item || typeof item !== 'object') continue;
-                if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
-                if (item.pinnedToMemory !== true && item.role !== 'note') continue;
-                const dedupeKey = String(item.id || `${item.stepIndex}|${item.anchorHash || ''}|${item.excerpt || ''}|${item.note || ''}`);
-                if (seenIds.has(dedupeKey)) continue;
-                seenIds.add(dedupeKey);
-                matched.push(item);
-            }
-        } catch {
-            // Ignore malformed or unreadable bookmark stores.
-        }
+function resolveInjectMode(item) {
+    if (!item || typeof item !== 'object') return 'off';
+    if (item.injectMode === 'once' || item.injectMode === 'always' || item.injectMode === 'off') {
+        return item.injectMode;
     }
-    if (!matched.length) return [];
-    matched.sort((a, b) => (Number(a.createdAtMs) || 0) - (Number(b.createdAtMs) || 0));
+    if (item.pinnedToMemory === true) return 'always';
+    return 'off';
+}
 
+function formatBookmarkLines(items, maxBudget) {
+    if (!Array.isArray(items) || !items.length) return [];
+    const sorted = [...items].sort((a, b) => (Number(a.createdAtMs) || 0) - (Number(b.createdAtMs) || 0));
     const lines = [];
-    let budget = 3600;
-    for (const item of matched) {
+    let budget = maxBudget || 3600;
+    for (const item of sorted) {
         const note = truncateText(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
         const excerpt = truncateText(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
         let line = '';
@@ -413,6 +397,95 @@ function loadPinnedMemoryLines(conversationId, candidatesArg) {
     return lines;
 }
 
+function loadPinnedInjectionGroups(conversationId, candidatesArg) {
+    if (!conversationId) return { alwaysLines: [], onceLines: [], onceHits: [] };
+    const targetId = conversationId.toLowerCase();
+    const candidates = candidatesArg || bookmarkFileCandidates();
+
+    const seenIds = new Set();
+    const alwaysItems = [];
+    const onceItems = [];
+    const onceHits = [];
+    for (const filePath of candidates) {
+        if (!filePath || !isRegularNonSymlinkFile(filePath)) continue;
+        try {
+            const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+            const list = Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
+            const fileOnceIds = [];
+            for (const item of list) {
+                if (!item || typeof item !== 'object') continue;
+                if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
+                const mode = resolveInjectMode(item);
+                if (mode === 'off') continue;
+                const dedupeKey = String(item.id || `${item.stepIndex}|${item.anchorHash || ''}|${item.excerpt || ''}|${item.note || ''}`);
+                if (seenIds.has(dedupeKey)) continue;
+                seenIds.add(dedupeKey);
+                if (mode === 'once') {
+                    onceItems.push(item);
+                    if (item.id) fileOnceIds.push(String(item.id));
+                } else {
+                    alwaysItems.push(item);
+                }
+            }
+            if (fileOnceIds.length) {
+                onceHits.push({ filePath, ids: new Set(fileOnceIds) });
+            }
+        } catch {
+            // Ignore malformed or unreadable bookmark stores.
+        }
+    }
+    return {
+        alwaysLines: formatBookmarkLines(alwaysItems, 3600),
+        onceLines: formatBookmarkLines(onceItems, 2400),
+        onceHits,
+    };
+}
+
+function consumeOnceBookmarks(onceHits, conversationId) {
+    if (!Array.isArray(onceHits) || !onceHits.length) return;
+    const targetId = String(conversationId || '').toLowerCase();
+    for (const hit of onceHits) {
+        if (!hit?.filePath || !isRegularNonSymlinkFile(hit.filePath)) continue;
+        try {
+            const parsed = JSON.parse(fs.readFileSync(hit.filePath, 'utf8'));
+            if (!parsed || !Array.isArray(parsed.bookmarks)) continue;
+            let changed = false;
+            const nowMs = Date.now();
+            for (const item of parsed.bookmarks) {
+                if (!item || typeof item !== 'object') continue;
+                if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
+                if (resolveInjectMode(item) !== 'once') continue;
+                if (hit.ids.size && item.id && !hit.ids.has(String(item.id))) continue;
+                item.injectMode = 'off';
+                item.pinnedToMemory = false;
+                item.updatedAtMs = nowMs;
+                changed = true;
+            }
+            if (!changed) continue;
+            const tmp = `${hit.filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+            try {
+                fs.writeFileSync(tmp, JSON.stringify(parsed, null, 2) + '\n', { mode: 0o600 });
+                let lastErr = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        fs.renameSync(tmp, hit.filePath);
+                        lastErr = null;
+                        break;
+                    } catch (err) {
+                        lastErr = err;
+                        if (err?.code !== 'EPERM' && err?.code !== 'EBUSY') break;
+                    }
+                }
+                if (lastErr) throw lastErr;
+            } catch {
+                try { fs.unlinkSync(tmp); } catch { /* ignore */ }
+            }
+        } catch {
+            // Best-effort reset; never fail the hook.
+        }
+    }
+}
+
 function hashPinnedLines(lines) {
     if (!Array.isArray(lines) || !lines.length) return '';
     return crypto.createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 12);
@@ -423,29 +496,43 @@ function inspectPinnedDelta(conversationId, prevState) {
     const fileSig = bookmarkFilesSignature(candidates);
     const prevHash = typeof prevState?.lastPinsHash === 'string' ? prevState.lastPinsHash : '';
     if (prevState && typeof prevState.lastPinsFileSig === 'string' && prevState.lastPinsFileSig === fileSig) {
-        return { changed: false, cleared: false, fileSig, hash: prevHash, lines: [] };
+        return { changed: false, cleared: false, fileSig, hash: prevHash, lines: [], onceLines: [], onceHits: [] };
     }
-    const lines = loadPinnedMemoryLines(conversationId, candidates);
-    const hash = hashPinnedLines(lines);
+    const groups = loadPinnedInjectionGroups(conversationId, candidates);
+    const hash = hashPinnedLines(groups.alwaysLines);
     return {
         changed: hash !== prevHash,
         cleared: hash === '' && prevHash !== '',
         fileSig,
         hash,
-        lines,
+        lines: groups.alwaysLines,
+        onceLines: groups.onceLines,
+        onceHits: groups.onceHits,
+        candidates,
     };
 }
 
-function buildPinnedDeltaMarkdown(lines, cleared) {
-    if (cleared) {
-        return '[Regravity Pinned Constraints Updated]\nAll previously pinned constraints for this conversation have been removed by the user.';
+function buildPinnedDeltaMarkdown(lines, cleared, onceLines) {
+    const sections = [];
+    if (Array.isArray(onceLines) && onceLines.length) {
+        sections.push([
+            '[Regravity Context Reference]',
+            'The user attached the following pinned reference(s) for this turn only:',
+            '',
+            ...onceLines,
+        ].join('\n'));
     }
-    return [
-        '[Regravity Pinned Constraints Updated]',
-        'Active pinned constraints and bookmarks for this conversation were updated. Keep them in mind for this and subsequent turns:',
-        '',
-        ...lines,
-    ].join('\n');
+    if (cleared) {
+        sections.push('[Regravity Pinned Constraints Updated]\nAll previously pinned constraints for this conversation have been removed by the user.');
+    } else if (Array.isArray(lines) && lines.length) {
+        sections.push([
+            '[Regravity Pinned Constraints Updated]',
+            'Active pinned constraints and bookmarks for this conversation were updated. Keep them in mind for this and subsequent turns:',
+            '',
+            ...lines,
+        ].join('\n'));
+    }
+    return sections.join('\n\n');
 }
 
 function buildRecoveryMarkdown(data) {
@@ -460,6 +547,9 @@ function buildRecoveryMarkdown(data) {
     }
 
     const blocks = [];
+    if (Array.isArray(data.onceMemoryLines) && data.onceMemoryLines.length) {
+        blocks.push({ priority: 0, title: '### One-Time Context References (User-Attached)', items: [...data.onceMemoryLines] });
+    }
     if (Array.isArray(data.pinnedMemoryLines) && data.pinnedMemoryLines.length) {
         blocks.push({ priority: 0, title: '### Pinned Constraints & Decisions (User-Pinned)', items: [...data.pinnedMemoryLines] });
     }
@@ -572,30 +662,44 @@ function main() {
     const conversationId = resolveConversationId(payload, transcriptPath);
     const finishNoCompact = (baseState, forceWrite) => {
         const delta = inspectPinnedDelta(conversationId, prevState);
+        const hasOnce = Array.isArray(delta.onceLines) && delta.onceLines.length > 0;
+        let nextFileSig = delta.fileSig;
+        if (hasOnce) {
+            consumeOnceBookmarks(delta.onceHits, conversationId);
+            nextFileSig = bookmarkFilesSignature(delta.candidates || bookmarkFileCandidates());
+        }
         const needWrite = forceWrite
             || delta.changed
+            || hasOnce
             || !prevState
-            || prevState.lastPinsFileSig !== delta.fileSig
+            || prevState.lastPinsFileSig !== nextFileSig
             || prevState.lastPinsHash !== delta.hash;
         if (needWrite) {
             writeStateFile(statePath, {
                 ...baseState,
                 lastPinsHash: delta.hash,
-                lastPinsFileSig: delta.fileSig,
+                lastPinsFileSig: nextFileSig,
                 updatedAt: new Date().toISOString(),
             });
         }
-        if (delta.changed) {
-            emit({
-                injectSteps: [
-                    {
-                        systemMessage: {
-                            systemMessage: buildPinnedDeltaMarkdown(delta.lines, delta.cleared),
+        if (delta.changed || hasOnce) {
+            const md = buildPinnedDeltaMarkdown(
+                delta.changed ? delta.lines : [],
+                delta.changed && delta.cleared,
+                hasOnce ? delta.onceLines : []
+            );
+            if (md) {
+                emit({
+                    injectSteps: [
+                        {
+                            systemMessage: {
+                                systemMessage: md,
+                            },
                         },
-                    },
-                ],
-            });
-            return;
+                    ],
+                });
+                return;
+            }
         }
         emit({});
     };
@@ -828,8 +932,13 @@ function main() {
     }
 
     const bmCandidates = bookmarkFileCandidates();
+    const bmGroups = loadPinnedInjectionGroups(conversationId, bmCandidates);
+    const pinnedMemoryLines = bmGroups.alwaysLines;
+    const onceMemoryLines = bmGroups.onceLines;
+    if (bmGroups.onceHits.length) {
+        consumeOnceBookmarks(bmGroups.onceHits, conversationId);
+    }
     const bmFileSig = bookmarkFilesSignature(bmCandidates);
-    const pinnedMemoryLines = loadPinnedMemoryLines(conversationId, bmCandidates);
     const pinnedHash = hashPinnedLines(pinnedMemoryLines);
 
     writeStateFile(statePath, {
@@ -855,6 +964,7 @@ function main() {
     const actions = actionsRev.reverse();
 
     const hasSignal = hasHistoricalMedia
+        || onceMemoryLines.length > 0
         || pinnedMemoryLines.length > 0
         || prompts.length > 0
         || activeSteps.length > 0
@@ -871,6 +981,7 @@ function main() {
     const gitLines = getWorkspaceGitSnapshot(payload);
     const markdown = buildRecoveryMarkdown({
         hasHistoricalMedia,
+        onceMemoryLines,
         pinnedMemoryLines,
         gitLines,
         activeSteps,

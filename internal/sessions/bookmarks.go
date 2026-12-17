@@ -26,7 +26,8 @@ type Bookmark struct {
 	AnchorHash     string `json:"anchorHash,omitempty"`
 	IsSelection    bool   `json:"isSelection,omitempty"`
 	PinnedToMemory bool   `json:"pinnedToMemory,omitempty"`
-	Role           string `json:"role"` // "user" | "assistant" | "session" | "note"
+	InjectMode     string `json:"injectMode,omitempty"` // "off" | "once" | "always"
+	Role           string `json:"role"`                 // "user" | "assistant" | "session" | "note"
 	Excerpt        string `json:"excerpt"`
 	Note           string `json:"note"`
 	CreatedAtMs    int64  `json:"createdAtMs"`
@@ -44,6 +45,7 @@ type SaveBookmarkRequest struct {
 	AnchorHash     string `json:"anchorHash,omitempty"`
 	IsSelection    bool   `json:"isSelection,omitempty"`
 	PinnedToMemory *bool  `json:"pinnedToMemory,omitempty"`
+	InjectMode     string `json:"injectMode,omitempty"`
 	Role           string `json:"role"`
 	Excerpt        string `json:"excerpt"`
 	Note           string `json:"note"`
@@ -52,6 +54,15 @@ type SaveBookmarkRequest struct {
 type bookmarkFile struct {
 	Version   int        `json:"version"`
 	Bookmarks []Bookmark `json:"bookmarks"`
+}
+
+func normalizeInjectMode(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "off", "once", "always":
+		return strings.ToLower(strings.TrimSpace(raw))
+	default:
+		return ""
+	}
 }
 
 func newBookmarkID() string {
@@ -234,18 +245,34 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 		if hash := strings.TrimSpace(req.AnchorHash); hash != "" {
 			saved.AnchorHash = hash
 		}
-		if req.PinnedToMemory != nil {
+		if mode := normalizeInjectMode(req.InjectMode); mode != "" {
+			saved.InjectMode = mode
+			saved.PinnedToMemory = mode == "always"
+		} else if req.PinnedToMemory != nil {
 			saved.PinnedToMemory = *req.PinnedToMemory
+			if *req.PinnedToMemory {
+				saved.InjectMode = "always"
+			} else {
+				saved.InjectMode = "off"
+			}
 		}
 		saved.Note = note
 		saved.UpdatedAtMs = nowMs
 		next[idx] = saved
 	} else {
+		injectMode := normalizeInjectMode(req.InjectMode)
 		pinnedMem := false
-		if req.PinnedToMemory != nil {
+		if injectMode != "" {
+			pinnedMem = injectMode == "always"
+		} else if req.PinnedToMemory != nil {
 			pinnedMem = *req.PinnedToMemory
-		} else if role == "note" {
-			pinnedMem = true
+			if pinnedMem {
+				injectMode = "always"
+			} else {
+				injectMode = "off"
+			}
+		} else {
+			injectMode = "off"
 		}
 		saved = Bookmark{
 			ID:             newBookmarkID(),
@@ -257,6 +284,7 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 			AnchorHash:     strings.TrimSpace(req.AnchorHash),
 			IsSelection:    req.IsSelection,
 			PinnedToMemory: pinnedMem,
+			InjectMode:     injectMode,
 			Role:           role,
 			Excerpt:        excerpt,
 			Note:           note,

@@ -2575,7 +2575,8 @@ dialog.model-settings { width: min(720px, 94vw); }
 .quota-ring.level-warn .quota-ring-fill { stroke: var(--warn); }
 .quota-ring.level-danger .quota-ring-fill { stroke: var(--danger); }
 .quota-meter-pct {
-  text-align: end;
+  text-align: start;
+  min-width: 36px;
   font-weight: 650;
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;

@@ -70,17 +70,20 @@
           if (existing) {
             Object.assign(existing, {
               ...req,
+              injectMode: req.injectMode || existing.injectMode || (req.pinnedToMemory ? 'always' : 'off'),
               pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : existing.pinnedToMemory,
               updatedAtMs: Date.now(),
             });
             saved = existing;
           } else {
+            const mode = req.injectMode || (req.pinnedToMemory ? 'always' : 'off');
             saved = {
               id: 'pin-' + (nextId++),
-              pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : true,
               createdAtMs: Date.now(),
               updatedAtMs: Date.now(),
               ...req,
+              injectMode: mode,
+              pinnedToMemory: mode === 'always',
             };
             store.push(saved);
           }
@@ -170,10 +173,10 @@
     verify(async () => {
       await settle(180);
 
-      // 1. When left navigator is hidden, pin trigger falls back to LEFT composer group (never touching right Send group)
+      // 1. When left navigator is hidden and session has 0 pins, composer footer stays clean (no uninvited pin icon)
       const userPinBtn = document.querySelector('[data-testid="user-message-actions"] .rg-pin-msg-btn');
       const agentPinBtn = document.querySelector('[data-testid="cascade-system-message-toolbar"] .rg-pin-msg-btn');
-      const footerTrigger = document.querySelector('.composer-left .rg-pin-footer-btn');
+      const footerTriggerEmpty = document.querySelector('.agy-composer-footer .rg-pin-footer-btn');
       const rightGroupHasPin = Boolean(document.querySelector('.composer-right .rg-pin-footer-btn'));
       const footerLastChildIsRightGroup = document.querySelector('.agy-composer-footer').lastElementChild.classList.contains('composer-right');
       check('user pin button mounted', Boolean(userPinBtn), true);
@@ -185,7 +188,7 @@
       check('user pin button sits before wrapped native actions group (preserving Rewind as rightmost)',
         userActionOrder,
         'SPAN,PIN,native-actions-wrap');
-      check('fallback pin trigger mounts inside left composer group', Boolean(footerTrigger), true);
+      check('empty session does not pollute composer footer with bare pin button', Boolean(footerTriggerEmpty), false);
       check('right send group is never polluted by pin button', rightGroupHasPin, false);
       check('composer footer keeps right send group as rightmost child', footerLastChildIsRightGroup, true);
 
@@ -373,8 +376,8 @@
       pillPinBtn.click();
       await settle(100);
       check('clicking selection-pill pin saves excerpt and increments count to 4', navTrigger.textContent.trim(), '4');
-      check('selection-pill excerpt persisted with isSelection=true',
-        store.some(b => b.isSelection && b.excerpt.includes('refreshToken')), true);
+      check('selection-pill excerpt persisted with isSelection=true and pinnedToMemory=false by default',
+        store.some(b => b.isSelection && b.pinnedToMemory === false && b.excerpt.includes('refreshToken')), true);
       selPill.remove();
 
       // 6. Open popover while composer already has text, verify key events stay isolated and sticky rule submit reveals on input
@@ -395,24 +398,35 @@
       check('rule submit button reveals smoothly once text is typed', submitBtn.classList.contains('is-visible'), true);
       submitBtn.click();
       await settle(80);
-      check('sticky rule saved as role=note and count becomes 5', navTrigger.textContent.trim(), '5');
-      check('sticky rule exists in store with pinnedToMemory=true',
-        store.some(b => b.role === 'note' && b.pinnedToMemory && b.excerpt.includes('Never change public CLI flags')), true);
+      check('custom note saved as role=note and count becomes 5', navTrigger.textContent.trim(), '5');
+      check('custom note starts as bookmark-only (injectMode=off, pinnedToMemory=false)',
+        store.some(b => b.role === 'note' && b.injectMode === 'off' && b.pinnedToMemory === false && b.excerpt.includes('Never change public CLI flags')), true);
 
-      // 7. Toggle memory lock on first item via icon action
+      // 7. 3-state inject button cycles off -> once (1x) -> always -> off
       const firstMemBtn = popover.querySelector('.rg-pin-item .rg-pin-act.is-mem');
-      const wasMemOn = firstMemBtn.classList.contains('is-mem-on');
+      check('first item starts with injectMode=off', firstMemBtn.dataset.injectMode, 'off');
       firstMemBtn.click();
       await settle(80);
-      check('memory lock icon toggles state',
-        popover.querySelector('.rg-pin-item .rg-pin-act.is-mem').classList.contains('is-mem-on'), !wasMemOn);
+      const afterOnce = popover.querySelector('.rg-pin-item .rg-pin-act.is-mem');
+      check('1st click switches injectMode to once', afterOnce.dataset.injectMode, 'once');
+      check('once state applies is-mem-once highlight', afterOnce.classList.contains('is-mem-once'), true);
+      afterOnce.click();
+      await settle(80);
+      const afterAlways = popover.querySelector('.rg-pin-item .rg-pin-act.is-mem');
+      check('2nd click upgrades injectMode to always', afterAlways.dataset.injectMode, 'always');
+      check('always state applies is-mem-on highlight', afterAlways.classList.contains('is-mem-on'), true);
+      afterAlways.click();
+      await settle(80);
+      check('3rd click resets injectMode back to off',
+        popover.querySelector('.rg-pin-item .rg-pin-act.is-mem').dataset.injectMode, 'off');
 
-      // 8. Jump to pinned assistant turn triggers soft blue highlight pulse
-      const jumpBtn = [...popover.querySelectorAll('.rg-pin-jump')].find(b => b.textContent.includes('refreshToken()'));
-      check('jump button exists for pinned agent turn', Boolean(jumpBtn), true);
+      // 8. Jump to pinned assistant excerpt locates and flashes the exact paragraph inside the turn
+      const jumpBtn = [...popover.querySelectorAll('.rg-pin-jump')].find(b => b.textContent.includes('refreshToken()') && !b.textContent.includes('Use a single-flight'));
+      check('jump button exists for pinned agent excerpt', Boolean(jumpBtn), true);
       jumpBtn.click();
       await settle(80);
       check('jump flashes target agent turn', document.querySelector('[data-testid="agent-response"]').classList.contains('rg-pin-flash'), true);
+      check('jump flashes exact excerpt paragraph inside agent turn', document.querySelector('#agentPara').classList.contains('rg-pin-flash'), true);
 
       // 9. Reopen popover, switch to All bookmarks, copy cross-session bookmark cleanly to clipboard
       navTrigger.click();

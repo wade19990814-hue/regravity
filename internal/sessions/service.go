@@ -89,6 +89,21 @@ type cachedTranscript struct {
 	SearchText    string
 }
 
+type cachedSessionStat struct {
+	brainMtimeMs int64
+	dbSize       int64
+	dbMtimeMs    int64
+	walSize      int64
+	walMtimeMs   int64
+	annSize      int64
+	annMtimeMs   int64
+	trSize       int64
+	trMtimeMs    int64
+	archived     bool
+	sizeBytes    int64
+	latestMs     int64
+}
+
 // Service manages read-only indexing, search, Markdown export, bookmarks,
 // and safe Recycle Bin cleanup for local Antigravity sessions.
 type Service struct {
@@ -99,6 +114,7 @@ type Service struct {
 
 	mu               sync.Mutex
 	transcriptCache  map[string]cachedTranscript
+	statCache        map[string]cachedSessionStat
 	metas            map[string]agdata.ConversationSummary
 	lastMetaScan     time.Time
 	bookmarks        []Bookmark
@@ -124,6 +140,7 @@ func NewService(dataDir, bookmarksPath string) *Service {
 		now:             time.Now,
 		recycleFn:       recycle.MoveToRecycleBin,
 		transcriptCache: make(map[string]cachedTranscript),
+		statCache:       make(map[string]cachedSessionStat),
 		metas:           make(map[string]agdata.ConversationSummary),
 	}
 }
@@ -346,15 +363,60 @@ func (s *Service) readTranscriptSummary(id string, forceRefresh bool) (cachedTra
 	return entry, true
 }
 
+func (s *Service) readSessionStat(id string, forceRefresh bool) cachedSessionStat {
+	statInfo := func(p string) (size, mtimeMs int64, exists bool) {
+		info, err := os.Stat(p)
+		if err != nil {
+			return 0, 0, false
+		}
+		return info.Size(), info.ModTime().UnixMilli(), true
+	}
+	_, brainMtime, _ := statInfo(filepath.Join(s.dataDir, "brain", id))
+	dbSize, dbMtime, _ := statInfo(filepath.Join(s.dataDir, "conversations", id+".db"))
+	walSize, walMtime, _ := statInfo(filepath.Join(s.dataDir, "conversations", id+".db-wal"))
+	annSize, annMtime, _ := statInfo(filepath.Join(s.dataDir, "annotations", id+".pbtxt"))
+	trSize, trMtime, _ := statInfo(transcriptPathFor(s.dataDir, id))
+
+	if !forceRefresh {
+		if cached, ok := s.statCache[id]; ok &&
+			cached.brainMtimeMs == brainMtime &&
+			cached.dbSize == dbSize && cached.dbMtimeMs == dbMtime &&
+			cached.walSize == walSize && cached.walMtimeMs == walMtime &&
+			cached.annSize == annSize && cached.annMtimeMs == annMtime &&
+			cached.trSize == trSize && cached.trMtimeMs == trMtime {
+			return cached
+		}
+	}
+
+	sizeBytes, latestMs := s.sessionSizeAndMtime(id)
+	archived := s.isSessionArchived(id)
+	return cachedSessionStat{
+		brainMtimeMs: brainMtime,
+		dbSize:       dbSize,
+		dbMtimeMs:    dbMtime,
+		walSize:      walSize,
+		walMtimeMs:   walMtime,
+		annSize:      annSize,
+		annMtimeMs:   annMtime,
+		trSize:       trSize,
+		trMtimeMs:    trMtime,
+		archived:     archived,
+		sizeBytes:    sizeBytes,
+		latestMs:     latestMs,
+	}
+}
+
 type sessionScan struct {
-	archived            bool
-	sizeBytes, latestMs int64
-	transcript          cachedTranscript
-	hasTranscript       bool
+	stat          cachedSessionStat
+	archived      bool
+	sizeBytes     int64
+	latestMs      int64
+	transcript    cachedTranscript
+	hasTranscript bool
 }
 
 func (s *Service) scanSessionsLocked(ids []string, forceRefresh bool) []sessionScan {
-	// Each worker owns one result slot at a time. Keep the old cache read-only
+	// Each worker owns one result slot at a time. Keep the old caches read-only
 	// until all workers finish, then drop entries for missing sessions/logs.
 	scans := make([]sessionScan, len(ids))
 	jobs := make(chan int)
@@ -364,8 +426,11 @@ func (s *Service) scanSessionsLocked(ids []string, forceRefresh bool) []sessionS
 			for i := range jobs {
 				id := ids[i]
 				scan := &scans[i]
-				scan.archived = s.isSessionArchived(id)
-				scan.sizeBytes, scan.latestMs = s.sessionSizeAndMtime(id)
+				st := s.readSessionStat(id, forceRefresh)
+				scan.stat = st
+				scan.archived = st.archived
+				scan.sizeBytes = st.sizeBytes
+				scan.latestMs = st.latestMs
 				scan.transcript, scan.hasTranscript = s.readTranscriptSummary(id, forceRefresh)
 			}
 		})
@@ -377,7 +442,9 @@ func (s *Service) scanSessionsLocked(ids []string, forceRefresh bool) []sessionS
 	wg.Wait()
 
 	s.transcriptCache = make(map[string]cachedTranscript, len(ids))
+	s.statCache = make(map[string]cachedSessionStat, len(ids))
 	for i, scan := range scans {
+		s.statCache[ids[i]] = scan.stat
 		if scan.hasTranscript {
 			s.transcriptCache[ids[i]] = scan.transcript
 		}
@@ -815,6 +882,7 @@ func (s *Service) RecycleSessions(sessionIDs []string) (*RecycleResult, error) {
 			continue
 		}
 		delete(s.transcriptCache, id)
+		delete(s.statCache, id)
 		res.RecycledIDs = append(res.RecycledIDs, id)
 		res.FreedBytes += sizeBefore
 	}

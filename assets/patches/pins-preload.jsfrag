@@ -10,8 +10,6 @@
     const navCardSel = '[data-testid="conversation-navigator-card"]';
     const navGroupCardSel = '[data-testid="conversation-navigator-group-card"]';
     const selectionPillSel = '.agy-selection-pill';
-    const footerSel = '.agy-composer-footer';
-    const modelSel = '[data-testid="model-selector-trigger"]';
     const userMsgSel = '[data-testid="user-message"]';
     const userActionsSel = '[data-testid="user-message-actions"]';
     const agentRespSel = '[data-testid="agent-response"]';
@@ -468,35 +466,6 @@
 }
 .rg-selection-pin-btn svg { width: 13px; height: 13px; display: block; flex: none; }
 
-/* Fallback composer trigger (only shown when left navigator rail is hidden) */
-.rg-pin-footer-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--vscode-descriptionForeground, var(--muted-foreground, inherit));
-  font: inherit;
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: background-color .14s ease, color .14s ease;
-  flex: none;
-}
-.rg-pin-footer-btn:hover, .rg-pin-footer-btn[aria-expanded="true"] {
-  color: inherit;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-}
-.rg-pin-footer-btn.has-pins {
-  color: var(--rg-pin-accent);
-  background: var(--rg-pin-accent-soft);
-}
-.rg-pin-footer-btn svg { width: 13px; height: 13px; display: block; flex: none; }
-
 /* Left navigator rail top trigger — strictly centered on the 28px rail axis */
 .rg-pin-nav-btn {
   pointer-events: auto;
@@ -878,6 +847,18 @@
   background: var(--rg-pin-mem);
   flex: none;
 }
+.rg-pin-mem-pip.is-once {
+  background: var(--rg-pin-accent);
+}
+.rg-pin-once-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rg-pin-accent);
+  background: var(--rg-pin-accent-soft);
+  padding: 1px 4px;
+  border-radius: 999px;
+}
 .rg-pin-item-actions {
   display: none;
   align-items: center;
@@ -904,8 +885,20 @@
 }
 .rg-pin-act svg { width: 13px; height: 13px; display: block; }
 .rg-pin-act:hover { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
-.rg-pin-act.is-mem-on { color: var(--rg-pin-mem); }
-.rg-pin-act.is-mem-on:hover { color: var(--rg-pin-mem); background: color-mix(in srgb, var(--rg-pin-mem) 13%, transparent); }
+.rg-pin-act.is-mem-once { position: relative; color: var(--rg-pin-accent); background: var(--rg-pin-accent-soft); }
+.rg-pin-act.is-mem-once:hover { color: var(--rg-pin-accent); background: color-mix(in srgb, var(--rg-pin-accent) 18%, transparent); }
+.rg-pin-act.is-mem-once::after {
+  content: '1';
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rg-pin-accent);
+}
+.rg-pin-act.is-mem-on { color: var(--rg-pin-mem); background: color-mix(in srgb, var(--rg-pin-mem) 12%, transparent); }
+.rg-pin-act.is-mem-on:hover { color: var(--rg-pin-mem); background: color-mix(in srgb, var(--rg-pin-mem) 18%, transparent); }
 .rg-pin-act.is-danger:hover { color: var(--rg-pin-danger); background: color-mix(in srgb, var(--rg-pin-danger) 12%, transparent); }
 
 .rg-pin-edit-row {
@@ -1187,7 +1180,8 @@
                 turnOrdinal,
                 anchorHash: hash,
                 isSelection: true,
-                pinnedToMemory: true,
+                injectMode: 'off',
+                pinnedToMemory: false,
                 role,
                 excerpt: selected,
                 note: '',
@@ -1225,7 +1219,8 @@
             turnOrdinal,
             anchorHash: hash,
             isSelection: false,
-            pinnedToMemory: true,
+            injectMode: 'off',
+            pinnedToMemory: false,
             role,
             excerpt,
             note: '',
@@ -1289,13 +1284,40 @@
         return null;
     }
 
-    function flashTarget(target) {
+    function findExcerptElement(container, pin) {
+        if (!container || !pin?.isSelection || !pin.excerpt) return null;
+        const needle = String(pin.excerpt).replace(/\s+/g, ' ').trim();
+        if (needle.length < 4) return null;
+        const shortNeedle = needle.slice(0, 64);
+        const skipSel = '.rg-pin-msg-btn, .rg-pin-chip, [data-testid="user-message-actions"], [data-testid="cascade-system-message-toolbar"]';
+        const blocks = container.querySelectorAll('p, li, pre, code, blockquote, h1, h2, h3, h4, h5, h6, td, th, [data-testid="user-message-content"], [data-bubble-side="agent"]');
+        let best = null;
+        let bestLen = Infinity;
+        for (const el of blocks) {
+            if (el.closest(skipSel)) continue;
+            const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+            if (text.includes(needle) || text.includes(shortNeedle)) {
+                if (text.length <= bestLen) {
+                    best = el;
+                    bestLen = text.length;
+                }
+            }
+        }
+        return best;
+    }
+
+    function flashTarget(target, pin) {
         if (!target) return;
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        target.classList.remove('rg-pin-flash');
-        void target.offsetWidth;
-        target.classList.add('rg-pin-flash');
-        setTimeout(() => target.classList.remove('rg-pin-flash'), 1400);
+        const focusEl = findExcerptElement(target, pin) || target;
+        focusEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const pulse = (el) => {
+            el.classList.remove('rg-pin-flash');
+            void el.offsetWidth;
+            el.classList.add('rg-pin-flash');
+            setTimeout(() => el.classList.remove('rg-pin-flash'), 1400);
+        };
+        pulse(focusEl);
+        if (focusEl !== target) pulse(target);
     }
 
     function findChapterBarForPin(root, nav, pin, bridge) {
@@ -1319,7 +1341,7 @@
             const bridge = readNavBridge() || lastBridge;
             const el = findTargetInDom(curRoot, pin, bridge);
             if (el) {
-                flashTarget(el);
+                flashTarget(el, pin);
                 return true;
             }
         }
@@ -1334,7 +1356,7 @@
         const direct = findTargetInDom(root, pin, bridge);
         if (direct) {
             closePopover();
-            flashTarget(direct);
+            flashTarget(direct, pin);
             return;
         }
         const turnIdx = resolvePinTurnIndex(pin, bridge);
@@ -1363,7 +1385,7 @@
                     const curBridge = readNavBridge() || lastBridge;
                     const el = findTargetInDom(curRoot, pin, curBridge);
                     if (el) {
-                        flashTarget(el);
+                        flashTarget(el, pin);
                         return;
                     }
                     const expandedDot = nav.querySelector(`button[data-turn-index="${turnIdx}"]`);
@@ -1430,10 +1452,10 @@
             btn.setAttribute('aria-pressed', String(isPinned));
         }
 
-        // Only show an inline chip when the user added a note or pinned selection excerpts;
-        // ordinary pinned turns stay quiet with just the blue pin icon.
+        // Show an inline clickable chip when the user added a note, pinned selection excerpts,
+        // or pinned a message in a short conversation where the sidebar navigator is not visible yet.
         const noteText = whole?.note || '';
-        const showChip = Boolean(noteText || selCount > 0);
+        const showChip = Boolean(noteText || selCount > 0 || (isPinned && !navVisibleInDom()));
         let chip = hostBar.querySelector(':scope > .rg-pin-chip');
         if (showChip) {
             if (!chip) {
@@ -1448,7 +1470,9 @@
                 btn.after(chip);
             }
             const countSuffix = selCount > 0 ? (whole ? ` +${selCount}` : ` ×${selCount}`) : '';
-            const chipText = noteText ? `${noteText}${countSuffix}` : `${labels.badgeExcerpt}${countSuffix}`;
+            const chipText = noteText
+                ? `${noteText}${countSuffix}`
+                : (selCount > 0 ? `${labels.badgeExcerpt}${countSuffix}` : labels.pinned);
             if (chip.textContent !== chipText) chip.textContent = chipText;
             chip.title = labels.pinsTitle;
         } else if (chip) {
@@ -1502,7 +1526,8 @@
             turnOrdinal: turnIndex + 1,
             anchorHash: fnv1aHex(excerpt),
             isSelection: false,
-            pinnedToMemory: true,
+            injectMode: 'off',
+            pinnedToMemory: false,
             role: 'user',
             excerpt,
             note: '',
@@ -1657,49 +1682,27 @@
         });
     }
 
-    function leftComposerSlot(footer) {
-        if (!footer) return null;
-        const model = footer.querySelector(modelSel);
-        let trigger = model?.closest?.('button, [role="button"]') ?? model;
-        while (trigger && trigger !== footer && footer.contains(trigger)) {
-            const parent = trigger.parentElement;
-            if (!parent) break;
-            const style = getComputedStyle(parent);
-            if (['flex', 'inline-flex'].includes(style.display) && style.flexDirection.startsWith('row')) {
-                let after = trigger;
-                while (after.nextElementSibling && (
-                    after.nextElementSibling.matches('[data-regravity-fast], .ai18n-metrics-trigger, .ai18n-metrics-root, .ai18n-usage-control')
-                    || after.nextElementSibling.classList?.contains('ai18n-metrics-trigger')
-                )) {
-                    after = after.nextElementSibling;
-                }
-                return { parent, after };
-            }
-            trigger = parent;
-        }
-        const firstChild = footer.firstElementChild;
-        if (firstChild && firstChild instanceof HTMLElement && !firstChild.matches('button, [role="button"]')) {
-            return { parent: firstChild, after: null };
-        }
-        return { parent: footer, prepend: true };
+    function navVisibleInDom(root) {
+        const nav = root?.querySelector?.(navSel) || document.querySelector(navSel);
+        return Boolean(
+            nav
+            && !nav.classList.contains('invisible')
+            && nav.getAttribute('aria-hidden') !== 'true'
+            && nav.getClientRects().length > 0
+        );
     }
 
-    function updateTriggerVisual(btn, isNav) {
+    function updateTriggerVisual(btn) {
         const count = state.sessionPins.length;
-        const sig = `${isNav ? 'nav' : 'foot'}:${count}:${state.open ? 1 : 0}`;
+        const sig = `nav:${count}:${state.open ? 1 : 0}`;
         if (btn.dataset.rgSig === sig) return;
         btn.dataset.rgSig = sig;
         btn.classList.toggle('has-pins', count > 0);
         btn.setAttribute('aria-expanded', String(state.open));
         btn.title = labels.pinsTitle;
         btn.setAttribute('aria-label', count > 0 ? `${labels.pinsTitle} (${count})` : labels.pinsTitle);
-        if (isNav) {
-            btn.innerHTML = (count > 0 ? PIN_FILLED_SVG : PIN_SVG)
-                + (count > 0 ? `<span class="rg-pin-nav-count">${count}</span>` : '');
-        } else {
-            btn.innerHTML = (count > 0 ? PIN_FILLED_SVG : PIN_SVG)
-                + (count > 0 ? `<span>${count}</span>` : '');
-        }
+        btn.innerHTML = (count > 0 ? PIN_FILLED_SVG : PIN_SVG)
+            + (count > 0 ? `<span class="rg-pin-nav-count">${count}</span>` : '');
     }
 
     function parseBarTurnCount(btn) {
@@ -1805,7 +1808,7 @@
             });
             nav.insertBefore(btn, nav.firstElementChild);
         }
-        updateTriggerVisual(btn, true);
+        updateTriggerVisual(btn);
         state.lastTrigger = btn;
 
         if (nav.dataset.rgNavWired !== '1') {
@@ -1878,43 +1881,7 @@
 
         decorateNavHoverCard(bridge);
         decorateGroupHoverCard(root, nav, bridge);
-        const footer = root?.querySelector?.(footerSel) || document.querySelector(footerSel);
-        footer?.querySelector?.('.rg-pin-footer-btn')?.remove();
         return true;
-    }
-
-    function decorateFooter(root) {
-        const footer = root?.querySelector?.(footerSel) || document.querySelector(footerSel);
-        if (!footer) return;
-        let btn = footer.querySelector('.rg-pin-footer-btn');
-        if (!btn) {
-            btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'rg-pin-footer-btn';
-            btn.setAttribute('data-testid', 'regravity-pins-trigger');
-            btn.addEventListener('click', e => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (state.open) closePopover();
-                else openPopover(btn, 'session');
-            });
-        }
-        const slot = leftComposerSlot(footer);
-        if (slot && slot.parent) {
-            if (slot.after && slot.after.parentElement === slot.parent) {
-                if (btn.parentElement !== slot.parent || btn.previousElementSibling !== slot.after) {
-                    slot.after.after(btn);
-                }
-            } else if (slot.prepend) {
-                if (btn.parentElement !== slot.parent || slot.parent.firstElementChild !== btn) {
-                    slot.parent.insertBefore(btn, slot.parent.firstElementChild);
-                }
-            } else if (btn.parentElement !== slot.parent) {
-                slot.parent.appendChild(btn);
-            }
-        }
-        updateTriggerVisual(btn, false);
-        state.lastTrigger = btn;
     }
 
     function selectionMessageContext(root) {
@@ -1994,9 +1961,7 @@
             const pos = resolveElementPosition(root, respEl, 'assistant', idx + 1, bridge, users);
             decorateMessage(respEl, 'assistant', pos.stepIndex, pos.turnOrdinal, innerRow);
         });
-        if (!decorateNavigator(root, bridge)) {
-            decorateFooter(root);
-        }
+        decorateNavigator(root, bridge);
         decorateSelectionPill(root);
     }
 
@@ -2038,6 +2003,7 @@
             popoverEl.setAttribute('role', 'dialog');
             popoverEl.setAttribute('aria-label', labels.pinsTitle);
             popoverEl.setAttribute('data-testid', 'regravity-pins-popover');
+            popoverEl.tabIndex = -1;
             for (const evName of ['keydown', 'keyup', 'keypress']) {
                 popoverEl.addEventListener(evName, e => {
                     if (e.key === 'Escape') {
@@ -2056,7 +2022,7 @@
         positionPopover(state.lastTrigger);
         const root = activeConversationRoot();
         const bridge = readNavBridge();
-        if (!decorateNavigator(root, bridge)) decorateFooter(root);
+        decorateNavigator(root, bridge);
         void refreshPins(state.sessionId);
     }
 
@@ -2070,7 +2036,7 @@
         }
         const root = activeConversationRoot();
         const bridge = readNavBridge();
-        if (!decorateNavigator(root, bridge)) decorateFooter(root);
+        decorateNavigator(root, bridge);
     }
 
     function quoteTextFor(item) {
@@ -2092,6 +2058,20 @@
             onClick();
         });
         return btn;
+    }
+
+    function resolveInjectMode(item) {
+        if (!item || typeof item !== 'object') return 'off';
+        if (item.injectMode === 'once' || item.injectMode === 'always' || item.injectMode === 'off') {
+            return item.injectMode;
+        }
+        return item.pinnedToMemory === true ? 'always' : 'off';
+    }
+
+    function nextInjectMode(mode) {
+        if (mode === 'off') return 'once';
+        if (mode === 'once') return 'always';
+        return 'off';
     }
 
     function renderPinRow(item, isAllTab) {
@@ -2147,10 +2127,17 @@
         const railEnd = document.createElement('div');
         railEnd.className = 'rg-pin-rail-end';
 
-        // Resting state: quiet metadata (#turn or excerpt + subtle green memory dot)
+        // Resting state: quiet metadata (#turn or excerpt + once/always inject indicator)
+        const injectMode = resolveInjectMode(item);
         const meta = document.createElement('span');
         meta.className = 'rg-pin-meta';
-        if (item.pinnedToMemory) {
+        if (injectMode === 'once') {
+            const tag = document.createElement('span');
+            tag.className = 'rg-pin-once-tag';
+            tag.textContent = '1×';
+            tag.title = labels.memoryOnce || labels.memoryOn;
+            meta.appendChild(tag);
+        } else if (injectMode === 'always') {
             const pip = document.createElement('span');
             pip.className = 'rg-pin-mem-pip';
             pip.title = labels.memoryOn;
@@ -2170,15 +2157,20 @@
         actions.className = 'rg-pin-item-actions';
 
         if (!isAllTab || item.sessionId === state.sessionId) {
-            const memTip = item.pinnedToMemory ? labels.memoryOn : labels.memoryOff;
-            actions.appendChild(makeActionButton(
+            const memTip = injectMode === 'always'
+                ? labels.memoryOn
+                : (injectMode === 'once' ? (labels.memoryOnce || labels.memoryOn) : labels.memoryOff);
+            const memCls = 'is-mem' + (injectMode === 'always' ? ' is-mem-on' : (injectMode === 'once' ? ' is-mem-once' : ''));
+            const memBtn = makeActionButton(
                 ICON_MEMORY,
                 memTip,
-                'is-mem' + (item.pinnedToMemory ? ' is-mem-on' : ''),
+                memCls,
                 async () => {
+                    const nextMode = nextInjectMode(resolveInjectMode(item));
                     const res = await ipcRenderer.invoke('regravity:pins-save', {
                         ...item,
-                        pinnedToMemory: !item.pinnedToMemory,
+                        injectMode: nextMode,
+                        pinnedToMemory: nextMode === 'always',
                     });
                     if (res) {
                         state.sessionPins = res.sessionPins || [];
@@ -2188,7 +2180,9 @@
                         renderPopover();
                     }
                 }
-            ));
+            );
+            memBtn.dataset.injectMode = injectMode;
+            actions.appendChild(memBtn);
         }
 
         if (isAllTab && item.sessionId && item.sessionId !== state.sessionId) {
@@ -2327,7 +2321,8 @@
                     role: 'note',
                     excerpt: val,
                     note: '',
-                    pinnedToMemory: true,
+                    injectMode: 'off',
+                    pinnedToMemory: false,
                 });
                 if (res) {
                     input.value = '';
@@ -2453,7 +2448,7 @@
 
     function isOwnNode(node) {
         if (!node || node.nodeType !== 1) return false;
-        return Boolean(node.closest?.('.rg-pin-popover, .rg-pin-toast, .rg-pin-msg-btn, .rg-pin-chip, .rg-pin-nav-btn, .rg-pin-footer-btn, .rg-nav-card-bar, .rg-group-row-dot, .rg-group-row-note, .rg-selection-pin-btn'));
+        return Boolean(node.closest?.('.rg-pin-popover, .rg-pin-toast, .rg-pin-msg-btn, .rg-pin-chip, .rg-pin-nav-btn, .rg-nav-card-bar, .rg-group-row-dot, .rg-group-row-note, .rg-selection-pin-btn'));
     }
 
     document.addEventListener('click', e => {

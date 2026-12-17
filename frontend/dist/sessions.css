@@ -111,11 +111,10 @@
   padding: 0 12px;
 }
 .sessions-clean-toggle.is-active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--canvas);
+  background: var(--accent-soft);
+  border-color: var(--accent-halo);
+  color: var(--accent);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
 }
 
 .sessions-clean-bar {
@@ -386,18 +385,17 @@
   color: var(--ink);
 }
 .session-filter-pill:has(input:checked) {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--canvas);
+  border-color: var(--accent-halo);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
 }
 .session-filter-pill input {
   accent-color: var(--accent);
   margin: 0;
 }
 .session-filter-pill:has(input:checked) input {
-  accent-color: var(--canvas);
+  accent-color: var(--accent);
 }
 .session-thinking, .session-tool-group {
   border-radius: var(--r-md);

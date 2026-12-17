@@ -543,6 +543,7 @@ export namespace sessions {
 	    anchorHash?: string;
 	    isSelection?: boolean;
 	    pinnedToMemory?: boolean;
+	    injectMode?: string;
 	    role: string;
 	    excerpt: string;
 	    note: string;
@@ -564,6 +565,7 @@ export namespace sessions {
 	        this.anchorHash = source["anchorHash"];
 	        this.isSelection = source["isSelection"];
 	        this.pinnedToMemory = source["pinnedToMemory"];
+	        this.injectMode = source["injectMode"];
 	        this.role = source["role"];
 	        this.excerpt = source["excerpt"];
 	        this.note = source["note"];
@@ -661,6 +663,7 @@ export namespace sessions {
 	    anchorHash?: string;
 	    isSelection?: boolean;
 	    pinnedToMemory?: boolean;
+	    injectMode?: string;
 	    role: string;
 	    excerpt: string;
 	    note: string;
@@ -680,6 +683,7 @@ export namespace sessions {
 	        this.anchorHash = source["anchorHash"];
 	        this.isSelection = source["isSelection"];
 	        this.pinnedToMemory = source["pinnedToMemory"];
+	        this.injectMode = source["injectMode"];
 	        this.role = source["role"];
 	        this.excerpt = source["excerpt"];
 	        this.note = source["note"];

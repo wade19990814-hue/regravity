@@ -459,9 +459,13 @@
             }
         }
 
+        const normalizeInjectMode = (raw) => (raw === 'off' || raw === 'once' || raw === 'always') ? raw : '';
+        const reqMode = normalizeInjectMode(req.injectMode);
         let saved;
         if (idx >= 0) {
             const prev = list[idx];
+            const prevMode = normalizeInjectMode(prev.injectMode) || (prev.pinnedToMemory ? 'always' : 'off');
+            const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : prevMode);
             saved = {
                 ...prev,
                 sessionTitle: sessionTitle || prev.sessionTitle || '',
@@ -469,13 +473,15 @@
                 stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
                 turnOrdinal: turnOrdinal || prev.turnOrdinal || 0,
                 anchorHash: anchorHash || prev.anchorHash || '',
-                pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : !!prev.pinnedToMemory,
+                injectMode: nextMode,
+                pinnedToMemory: nextMode === 'always',
                 excerpt: excerpt || prev.excerpt || '',
                 note: typeof req.note === 'string' ? note : (prev.note || ''),
                 updatedAtMs: nowMs,
             };
             list[idx] = saved;
         } else {
+            const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : 'off');
             saved = {
                 id: randomBytes(8).toString('hex'),
                 sessionId,
@@ -485,7 +491,8 @@
                 ...(turnOrdinal ? { turnOrdinal } : {}),
                 ...(anchorHash ? { anchorHash } : {}),
                 ...(isSelection ? { isSelection: true } : {}),
-                pinnedToMemory: typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : true,
+                injectMode: nextMode,
+                pinnedToMemory: nextMode === 'always',
                 role,
                 excerpt,
                 note,

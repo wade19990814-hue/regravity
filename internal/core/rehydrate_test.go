@@ -973,6 +973,31 @@ func TestRehydrateHookLivePinsDeltaSync(t *testing.T) {
 			if r5 := invoke(); len(r5) != 0 {
 				t.Fatalf("%s expected {} after removal notice already sent, got %v", spec.name, r5)
 			}
+
+			// 5. One-shot inject (injectMode="once") injects once, auto-resets on disk to "off", then next turn returns {}
+			bmOnce := `{"version":1,"bookmarks":[{"id":"once-1","sessionId":"` + sid + `","stepIndex":0,"role":"assistant","injectMode":"once","pinnedToMemory":false,"note":"Check this","excerpt":"Use mutex on refreshToken()"}]}`
+			if err := os.WriteFile(bmPath, []byte(bmOnce), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			r6 := invoke()
+			steps6, _ := r6["injectSteps"].([]any)
+			if len(steps6) != 1 {
+				t.Fatalf("%s expected one-shot reference injection, got %v", spec.name, r6)
+			}
+			msg6, _ := steps6[0].(map[string]any)["systemMessage"].(map[string]any)["systemMessage"].(string)
+			if !strings.Contains(msg6, "[Regravity Context Reference]") || !strings.Contains(msg6, "Use mutex on refreshToken()") {
+				t.Fatalf("%s unexpected one-shot payload:\n%s", spec.name, msg6)
+			}
+			rawAfter, err := os.ReadFile(bmPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(rawAfter), `"injectMode": "off"`) {
+				t.Fatalf("%s expected one-shot bookmark to auto-reset to off on disk, got:\n%s", spec.name, string(rawAfter))
+			}
+			if r7 := invoke(); len(r7) != 0 {
+				t.Fatalf("%s expected {} on next turn after one-shot consumed, got %v", spec.name, r7)
+			}
 		})
 	}
 	if !ranAny {
