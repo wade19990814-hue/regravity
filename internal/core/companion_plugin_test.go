@@ -358,10 +358,10 @@ func TestCompanionPluginPrunesRetiredManagedFiles(t *testing.T) {
 }
 
 func TestCompanionPluginPrunesRetiredManagedFilesPropagatesCleanupError(t *testing.T) {
-	hooks := `{"regravity-compact-rehydrate":{"enabled":true}}` + "\\n"
-	fsV1 := samplePluginFS("// mcp v1\\n", "# Skill v1\\n", hooks)
-	fsV1["plugins/regravity/scripts/task_notify.cjs"] = &fstest.MapFile{Data: []byte("// retired\\n")}
-	fsV2 := samplePluginFS("// mcp v2\\n", "# Skill v2\\n", hooks)
+	hooks := `{"regravity-compact-rehydrate":{"enabled":true}}` + "\n"
+	fsV1 := samplePluginFS("// mcp v1\n", "# Skill v1\n", hooks)
+	fsV1["plugins/regravity/scripts/task_notify.cjs"] = &fstest.MapFile{Data: []byte("// retired\n")}
+	fsV2 := samplePluginFS("// mcp v2\n", "# Skill v2\n", hooks)
 
 	svc := newTestService(t)
 	svc.HooksDir = t.TempDir()
