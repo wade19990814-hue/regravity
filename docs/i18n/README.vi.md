@@ -113,7 +113,8 @@ Các công cụ này hoàn toàn chỉ đọc và hoạt động ngay trong `reg
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Kiểm tra mạng hiển thị proxy và vùng IPv4/IPv6 đã che, đo tốc độ và trạng thái kết nối dịch vụ AI"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Trang Ghi chú cục bộ ở chế độ tối với tìm kiếm, thẻ dự án/phiên, Markdown và thao tác sao chép/mở phiên"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Kiểm tra mạng hiển thị proxy và vùng IPv4/IPv6 đã che, đo tốc độ và trạng thái kết nối dịch vụ AI"></a>
 </p>
 
 ## Plugin Antigravity

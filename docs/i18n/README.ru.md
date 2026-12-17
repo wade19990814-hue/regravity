@@ -113,7 +113,8 @@ Regravity доступен в двух форматах, которые рабо
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Проверка сети со скрытым прокси и регионами выхода IPv4/IPv6, тестом скорости и доступностью ИИ-сервисов"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Страница локальных заметок в тёмной теме с поиском, тегами проекта/сессии, Markdown и действиями копирования/перехода"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Проверка сети со скрытым прокси и регионами выхода IPv4/IPv6, тестом скорости и доступностью ИИ-сервисов"></a>
 </p>
 
 ## Плагин для Antigravity

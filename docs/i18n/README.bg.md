@@ -113,7 +113,8 @@ Regravity се предлага в две форми, които работят 
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Проверка на мрежата със скрито прокси и изходни региони IPv4/IPv6, тест на скоростта и достъпност на AI услугите"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Страница за локални Бележки в тъмен режим с търсене, етикети за проект/сесия, Markdown и копиране"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Проверка на мрежата със скрито прокси и изходни региони IPv4/IPv6, тест на скоростта и достъпност на AI услугите"></a>
 </p>
 
 ## Добавка за Antigravity

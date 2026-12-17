@@ -113,7 +113,8 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="마스킹된 프록시·IPv4/IPv6 출구 지역, 속도 측정, AI 서비스 연결 상태를 보여 주는 네트워크 진단"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="다크 모드 로컬 노트 페이지: 검색, 프로젝트/세션 태그, Markdown 본문, 복사 및 이동 동작"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="마스킹된 프록시·IPv4/IPv6 출구 지역, 속도 측정, AI 서비스 연결 상태를 보여 주는 네트워크 진단"></a>
 </p>
 
 ## Antigravity 플러그인

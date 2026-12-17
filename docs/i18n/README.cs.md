@@ -113,7 +113,8 @@ Tyto nástroje pracují jen pro čtení uvnitř `regravity.exe` bez úprav Antig
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Test sítě se skrytým proxy a výstupními regiony IPv4/IPv6, měřením rychlosti a dostupností AI služeb"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Stránka místních Poznámek v tmavém režimu s vyhledáváním, štítky projektu/relace, Markdownem a kopírováním"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Test sítě se skrytým proxy a výstupními regiony IPv4/IPv6, měřením rychlosti a dostupností AI služeb"></a>
 </p>
 
 ## Plugin pro Antigravity

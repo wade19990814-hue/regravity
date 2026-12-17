@@ -113,7 +113,8 @@ Ezek az eszközök csak olvasási módban, az Antigravity módosítása nélkül
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Hálózat-ellenőrzés maszkolt proxyval és IPv4/IPv6 kilépési régiókkal, sebességteszttel és AI-szolgáltatások állapotával"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Helyi Jegyzetek oldal sötét módban kereséssel, projekt/munkamenet címkékkel, Markdown tartalommal és másolással"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Hálózat-ellenőrzés maszkolt proxyval és IPv4/IPv6 kilépési régiókkal, sebességteszttel és AI-szolgáltatások állapotával"></a>
 </p>
 
 ## Antigravity bővítmény

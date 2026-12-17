@@ -109,7 +109,8 @@ These tools work without patching Antigravity — inside `regravity.exe` or insi
 </p>
 
 <p align="center">
-  <a href="./docs/images/network-check.webp"><img src="./docs/images/network-check.webp" width="58%" alt="Network check showing masked proxy and IPv4/IPv6 exit regions, speed test, and AI service availability"></a>
+  <a href="./docs/images/sessions-notes.webp"><img src="./docs/images/sessions-notes.webp" width="49%" alt="Standalone local Notes page in dark mode with search, project/session tags, Markdown body, and copy/jump actions"></a>
+  <a href="./docs/images/network-check.webp"><img src="./docs/images/network-check.webp" width="49%" alt="Network check showing masked proxy and IPv4/IPv6 exit regions, speed test, and AI service availability"></a>
 </p>
 
 ## Antigravity plugin

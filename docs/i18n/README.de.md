@@ -113,7 +113,8 @@ Diese Werkzeuge arbeiten schreibgeschützt direkt in `regravity.exe`, ohne Antig
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Netzwerkprüfung mit maskiertem Proxy und IPv4/IPv6-Ausgangsregionen, Geschwindigkeitstest und KI-Dienststatus"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Lokale Notizen-Seite im Dunkelmodus mit Suche, Projekt-/Sitzungs-Tags, Markdown-Inhalt und Kopier-/Sprungaktionen"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Netzwerkprüfung mit maskiertem Proxy und IPv4/IPv6-Ausgangsregionen, Geschwindigkeitstest und KI-Dienststatus"></a>
 </p>
 
 ## Antigravity-Plugin

@@ -109,7 +109,8 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="网络检测：脱敏代理与 IPv4/IPv6 出口地区、带宽测速及 AI 服务连通性"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="深色模式下的本地笔记页面：搜索、所属项目与来源会话标签、Markdown 正文及复制/跳转操作"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="网络检测：脱敏代理与 IPv4/IPv6 出口地区、带宽测速及 AI 服务连通性"></a>
 </p>
 
 ## 独立插件

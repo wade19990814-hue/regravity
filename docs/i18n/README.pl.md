@@ -113,7 +113,8 @@ Te narzędzia działają w trybie tylko do odczytu bezpośrednio w `regravity.ex
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Test sieci z zamaskowanym proxy i regionami wyjścia IPv4/IPv6, testem prędkości oraz dostępnością usług AI"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Strona lokalnych Notatek w trybie ciemnym z wyszukiwaniem, tagami projektu/sesji, Markdownem i akcjami kopiuj/otwórz"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Test sieci z zamaskowanym proxy i regionami wyjścia IPv4/IPv6, testem prędkości oraz dostępnością usług AI"></a>
 </p>
 
 ## Wtyczka Antigravity

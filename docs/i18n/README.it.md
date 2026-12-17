@@ -113,7 +113,8 @@ Questi strumenti sono in sola lettura e funzionano dentro `regravity.exe` senza 
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Controllo rete con proxy e regioni di uscita IPv4/IPv6 mascherate, speed test e stato dei servizi IA"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Pagina Note locali in modalità scura con ricerca, tag progetto/sessione, Markdown e azioni di copia/apertura"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Controllo rete con proxy e regioni di uscita IPv4/IPv6 mascherate, speed test e stato dei servizi IA"></a>
 </p>
 
 ## Plugin per Antigravity

@@ -113,7 +113,8 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="マスク済みのプロキシ・IPv4/IPv6 出口地域、速度テスト、AI サービス接続状況を示すネットワーク診断"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="ダークモードのローカルノート画面：検索、プロジェクト・セッションタグ、Markdown 本文、コピー・ジャンプ操作"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="マスク済みのプロキシ・IPv4/IPv6 出口地域、速度テスト、AI サービス接続状況を示すネットワーク診断"></a>
 </p>
 
 ## Antigravity プラグイン

@@ -113,7 +113,8 @@
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="فحص الشبكة يعرض الوكيل ومناطق خروج IPv4/IPv6 المخفية واختبار السرعة وتوفر خدمات الذكاء الاصطناعي"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="صفحة الملاحظات المحلية بالوضع الداكن مع البحث ووسوم المشروع/الجلسة ومحتوى Markdown ونسخ وفتح الجلسة"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="فحص الشبكة يعرض الوكيل ومناطق خروج IPv4/IPv6 المخفية واختبار السرعة وتوفر خدمات الذكاء الاصطناعي"></a>
 </p>
 
 ## إضافة Antigravity

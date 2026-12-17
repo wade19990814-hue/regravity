@@ -113,7 +113,8 @@ Alat baca-saja ini bekerja di dalam `regravity.exe` tanpa menambal Antigravity â
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Cek jaringan menampilkan proxy dan wilayah keluar IPv4/IPv6 tersamarkan, uji kecepatan, serta ketersediaan layanan AI"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Halaman Catatan lokal dalam mode gelap dengan pencarian, tag proyek/sesi, Markdown, dan tombol salin/buka sesi"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Cek jaringan menampilkan proxy dan wilayah keluar IPv4/IPv6 tersamarkan, uji kecepatan, serta ketersediaan layanan AI"></a>
 </p>
 
 ## Plugin Antigravity

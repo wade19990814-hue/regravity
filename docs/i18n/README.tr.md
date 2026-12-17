@@ -113,7 +113,8 @@ Bu araçlar salt okunurdur ve Antigravity'yi yamalamadan `regravity.exe` içinde
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="Gizlenmiş proxy ve IPv4/IPv6 çıkış bölgeleri, hız testi ve yapay zekâ servis erişilebilirliğini gösteren ağ kontrolü"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Koyu modda yerel Notlar sayfası: arama, proje/oturum etiketleri, Markdown içeriği ve kopyalama/gitme eylemleri"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Gizlenmiş proxy ve IPv4/IPv6 çıkış bölgeleri, hız testi ve yapay zekâ servis erişilebilirliğini gösteren ağ kontrolü"></a>
 </p>
 
 ## Antigravity eklentisi

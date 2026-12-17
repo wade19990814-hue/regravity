@@ -113,7 +113,8 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 </p>
 
 <p align="center">
-  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="58%" alt="網路檢測：遮罩後的代理與 IPv4/IPv6 出口地區、頻寬測速及 AI 服務連通性"></a>
+  <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="深色模式下的本地筆記頁面：搜尋、所屬專案與來源會話標籤、Markdown 內文及複製/跳轉操作"></a>
+  <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="網路檢測：遮罩後的代理與 IPv4/IPv6 出口地區、頻寬測速及 AI 服務連通性"></a>
 </p>
 
 ## 獨立外掛
