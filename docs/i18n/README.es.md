@@ -40,10 +40,10 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 > Si Antigravity se minimiza a la bandeja del sistema al cerrarlo, sal primero desde la bandeja. **Forzar el cierre y volver a intentarlo** puede interrumpir sesiones activas y perder cambios sin guardar.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Ventana de configuración de Regravity con Antigravity v2.40.0, navegación lateral y chino simplificado seleccionado"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Ventana de configuración de Regravity con Antigravity v2.41.1, navegación lateral y chino simplificado seleccionado"></a>
 </p>
 
-<p align="center"><sub>Configuración en Antigravity 2.40.0</sub></p>
+<p align="center"><sub>Configuración en Antigravity 2.41.1</sub></p>
 
 ## Controles del chat
 

@@ -40,10 +40,10 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 > Pokud se Antigravity po zavření minimalizuje do oznamovací oblasti systému, ukončete jej nejprve odtud. **Vynutit ukončení a zkusit znovu** může přerušit běžící relace a způsobit ztrátu neuložených úprav.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.40.0, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.41.1, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
 </p>
 
-<p align="center"><sub>Nastavení pro Antigravity 2.40.0</sub></p>
+<p align="center"><sub>Nastavení pro Antigravity 2.41.1</sub></p>
 
 ## Ovládání chatu
 

@@ -40,10 +40,10 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
 > ウィンドウを閉じたあとシステムトレイに残る場合は、トレイから完全に終了してください。**強制終了して再試行してください** は進行中のセッションを中断し、未保存の編集を失うおそれがあります。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.40.0、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.41.1、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.40.0 での設定画面</sub></p>
+<p align="center"><sub>Antigravity 2.41.1 での設定画面</sub></p>
 
 ## チャット拡張
 

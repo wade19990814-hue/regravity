@@ -40,10 +40,10 @@ Regravity 提供两种形态，可单独使用，也可以同时使用：
 > 若关闭窗口后 Antigravity 仍留在系统托盘，请先从托盘彻底退出。**强制退出并重试** 可能中断正在进行的会话并丢失未保存的修改。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.40.0、左侧导航栏以及已选简体中文"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.41.1、左侧导航栏以及已选简体中文"></a>
 </p>
 
-<p align="center"><sub>设置窗口（Antigravity 2.40.0）</sub></p>
+<p align="center"><sub>设置窗口（Antigravity 2.41.1）</sub></p>
 
 ## 对话增强
 

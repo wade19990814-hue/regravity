@@ -40,10 +40,10 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 > Nếu Antigravity thu nhỏ vào khay hệ thống khi đóng, hãy thoát hẳn từ khay trước. **Buộc thoát và thử lại** có thể ngắt phiên đang chạy và làm mất nội dung chưa lưu.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.40.0, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.41.1, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
 </p>
 
-<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.40.0</sub></p>
+<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.41.1</sub></p>
 
 ## Điều khiển trò chuyện
 

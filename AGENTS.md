@@ -41,4 +41,5 @@ Regravity is a portable Windows tool and cross-platform Antigravity plugin that 
 
 - Release only after `check.ps1 -Browser` and `live-smoke.ps1` pass; fold same-day fixes into one release. Update `VERSION`, write bilingual notes, run `pwsh -File scripts/release.ps1 -NotesPath <path>`, then commit `VERSION` + `wails.json` as `Release v<VERSION>` and run `pwsh -File scripts/publish.ps1` when publishing is requested.
 - `README.md` is the English default; keep `docs/i18n/` in sync. Bump verified client version with `pwsh -File scripts/bump-verified-version.ps1 -To <x.y.z>`. Always preserve the three disclaimer clauses (affiliation, trademarks, scope of use).
+- **Documentation screenshots**: Render, visually inspect, and encode all setup-window and client-overlay screenshots yourself in headless Chrome (see `.agents/skills/render-doc-screenshots/SKILL.md`); never ask the user to manually capture or crop UI screenshots.
 - Review & delivery: when asked to review and deliver, fix scoped findings and verify in the same task; bring product decisions to the user.

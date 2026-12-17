@@ -40,10 +40,10 @@ Regravity доступен в двух форматах, которые рабо
 > Если при закрытии Antigravity сворачивается в системный трей, сначала выйдите из него в трее. **Принудительно выйти и повторить попытку** может прервать активные сессии и привести к потере несохранённых правок.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Окно настроек Regravity с Antigravity v2.40.0, боковой навигацией и выбранным упрощённым китайским"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Окно настроек Regravity с Antigravity v2.41.1, боковой навигацией и выбранным упрощённым китайским"></a>
 </p>
 
-<p align="center"><sub>Настройка для Antigravity 2.40.0</sub></p>
+<p align="center"><sub>Настройка для Antigravity 2.41.1</sub></p>
 
 ## Управление в чате
 

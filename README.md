@@ -40,10 +40,10 @@ Regravity ships in two forms that work independently or side by side:
 > If Antigravity minimizes to the system tray when closed, quit it from the tray first. **Force quit and retry** can interrupt active sessions and lose unsaved edits.
 
 <p align="center">
-  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.40.0, sidebar navigation, and Simplified Chinese selected"></a>
+  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.41.1, sidebar navigation, and Simplified Chinese selected"></a>
 </p>
 
-<p align="center"><sub>Setup on Antigravity 2.40.0</sub></p>
+<p align="center"><sub>Setup on Antigravity 2.41.1</sub></p>
 
 ## Chat controls
 
