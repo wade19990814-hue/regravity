@@ -983,7 +983,7 @@ func probeMetaAI(ctx context.Context, proxyURL *url.URL, target string) ProbeRes
 		res.HintKey = "hint_region_blocked"
 	case resp.StatusCode == http.StatusTooManyRequests || strings.Contains(text, "AbraRateLimitedErrorRoot"):
 		res.Status = StatusWarn
-		res.Detail = "Rate limited (HTTP 403)"
+		res.Detail = fmt.Sprintf("Rate limited (HTTP %d)", resp.StatusCode)
 	case strings.Contains(text, "__rd_verify_") && strings.Contains(text, "executeChallenge"):
 		res.Status = StatusWarn
 		res.Detail = "CAPTCHA / risk challenge"
@@ -1127,12 +1127,30 @@ func sanitizeTargetURL(raw string) string {
 	return u.String()
 }
 
-func probeCustomService(ctx context.Context, proxyURL *url.URL, target CustomServiceTarget) ProbeResult {
-	base := strings.TrimRight(strings.TrimSpace(target.BaseURL), "/")
-	probeURL := base
-	if probeURL != "" && !strings.HasSuffix(probeURL, "/models") {
-		probeURL += "/models"
+func buildCustomProbeURL(baseURL string) string {
+	trimmed := strings.TrimSpace(baseURL)
+	if trimmed == "" {
+		return ""
 	}
+	u, err := url.Parse(trimmed)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		base := strings.TrimRight(trimmed, "/")
+		if base != "" && !strings.HasSuffix(base, "/models") {
+			return base + "/models"
+		}
+		return base
+	}
+	u.Fragment = ""
+	path := strings.TrimRight(u.Path, "/")
+	if !strings.HasSuffix(path, "/models") {
+		path += "/models"
+	}
+	u.Path = path
+	return u.String()
+}
+
+func probeCustomService(ctx context.Context, proxyURL *url.URL, target CustomServiceTarget) ProbeResult {
+	probeURL := buildCustomProbeURL(target.BaseURL)
 	res := ProbeResult{
 		ID:        "custom:" + target.ID,
 		Name:      target.Name,

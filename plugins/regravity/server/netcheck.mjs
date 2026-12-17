@@ -394,14 +394,22 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
       return;
     }
 
-    const mod = target.protocol === 'https:' ? https : http;
-    const reqOpts = proxyUrl && target.protocol === 'http:'
+    const useHttpForwardProxy = Boolean(proxyUrl && target.protocol === 'http:');
+    const mod = useHttpForwardProxy
+      ? (proxyUrl.protocol === 'https:' ? https : http)
+      : (target.protocol === 'https:' ? https : http);
+    const forwardHeaders = { ...reqHeaders, Host: target.host };
+    if (useHttpForwardProxy && (proxyUrl.username || proxyUrl.password)) {
+      const auth = Buffer.from(`${decodeURIComponent(proxyUrl.username)}:${decodeURIComponent(proxyUrl.password)}`).toString('base64');
+      forwardHeaders['Proxy-Authorization'] = `Basic ${auth}`;
+    }
+    const reqOpts = useHttpForwardProxy
       ? {
           host: proxyUrl.hostname,
-          port: Number(proxyUrl.port) || 80,
+          port: Number(proxyUrl.port) || (proxyUrl.protocol === 'https:' ? 443 : 80),
           path: target.href,
           method,
-          headers: { ...reqHeaders, Host: target.host },
+          headers: forwardHeaders,
           maxHeaderSize: 65536,
         }
       : {
@@ -631,7 +639,7 @@ const PROBE_DEFS = {
         return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
       }
       if (r.statusCode === 429 || text.includes('AbraRateLimitedErrorRoot')) {
-        return { status: 'warn', statusCode: r.statusCode, detail: 'Rate limited (HTTP 403)', latencyMs: r.latencyMs };
+        return { status: 'warn', statusCode: r.statusCode, detail: `Rate limited (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
       }
       if (text.includes('__rd_verify_') && text.includes('executeChallenge')) {
         return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / risk challenge', latencyMs: r.latencyMs };
@@ -794,9 +802,23 @@ const PROBE_DEFS = {
 const MINIMAL_IDS = ['google_204', 'google_oauth', 'antigravity_api', 'github_api', 'gemini', 'chatgpt', 'claude', 'grok', 'meta_ai', 'perplexity'];
 const FULL_EXTRA_IDS = ['youtube', 'netflix', 'disney', 'spotify', 'tiktok', 'google_search'];
 
+export function buildCustomProbeUrl(baseUrl) {
+  const trimmed = String(baseUrl || '').trim();
+  if (!trimmed) return '';
+  try {
+    const u = new URL(trimmed);
+    u.hash = '';
+    const pathname = u.pathname.replace(/\/+$/, '');
+    u.pathname = pathname.endsWith('/models') ? pathname : `${pathname}/models`;
+    return u.href;
+  } catch {
+    const base = trimmed.replace(/\/+$/, '');
+    return base && !base.endsWith('/models') ? `${base}/models` : base;
+  }
+}
+
 async function probeCustomService(proxyUrl, svc) {
-  const base = String(svc?.baseUrl || '').trim().replace(/\/+$/, '');
-  const probeUrl = base && !base.endsWith('/models') ? `${base}/models` : base;
+  const probeUrl = buildCustomProbeUrl(svc?.baseUrl);
   const safeTargetUrl = redactTargetUrl(probeUrl);
   if (!probeUrl) {
     return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: '', status: 'error', detail: 'Missing Base URL' };

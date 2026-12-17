@@ -373,3 +373,21 @@ func TestProxyCredentialAndTargetURLRedaction(t *testing.T) {
 		t.Fatalf("sanitizeTargetURL = %q", got)
 	}
 }
+
+func TestBuildCustomProbeURL(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{"https://api.example.com/v1", "https://api.example.com/v1/models"},
+		{"https://api.example.com/v1/", "https://api.example.com/v1/models"},
+		{"https://api.example.com/v1/models", "https://api.example.com/v1/models"},
+		{"https://api.example.com/v1?api-version=2024-06-01#top", "https://api.example.com/v1/models?api-version=2024-06-01"},
+		{"https://api.example.com/v1/models/?key=abc", "https://api.example.com/v1/models?key=abc"},
+	}
+	for _, tc := range cases {
+		if got := buildCustomProbeURL(tc.in); got != tc.want {
+			t.Fatalf("buildCustomProbeURL(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
