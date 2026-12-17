@@ -522,12 +522,28 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 		}
 		if len(retired) > 0 {
 			sort.Strings(retired)
+			var pruneErr error
 			if s.recycleFiles != nil {
-				_ = s.recycleFiles(retired)
+				pruneErr = s.recycleFiles(retired)
 			} else {
 				for _, p := range retired {
-					_ = os.Remove(p)
+					if err := os.Remove(p); err != nil && !os.IsNotExist(err) {
+						pruneErr = err
+						break
+					}
 				}
+			}
+			if pruneErr != nil {
+				for rel, recordedHash := range prevManifest.Files {
+					if _, stillBundled := bundled[rel]; stillBundled {
+						continue
+					}
+					if _, err := os.Lstat(filepath.Join(dir, filepath.FromSlash(rel))); err == nil {
+						nextManifest.Files[rel] = recordedHash
+					}
+				}
+				_ = writeCompanionManifest(dir, nextManifest)
+				return nil, fmt.Errorf("failed to remove retired companion plugin files: %w", pruneErr)
 			}
 		}
 	}

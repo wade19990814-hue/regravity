@@ -858,9 +858,13 @@ function saveBookmark(req) {
     if (stepIndex < 0 && cur.stepIndex < 0 && cur.role === role && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
   }
 
+  const normMode = (raw) => (raw === 'off' || raw === 'once' || raw === 'always') ? raw : '';
+  const reqMode = normMode(req.injectMode);
   let saved;
   if (idx >= 0) {
     const prev = list[idx];
+    const prevMode = normMode(prev.injectMode) || (prev.pinnedToMemory ? 'always' : 'off');
+    const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : prevMode);
     saved = {
       ...prev,
       sessionTitle: String(req.sessionTitle || '').trim() || prev.sessionTitle || '',
@@ -868,14 +872,15 @@ function saveBookmark(req) {
       stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
       ...(turnOrdinal || prev.turnOrdinal ? { turnOrdinal: turnOrdinal || prev.turnOrdinal } : {}),
       ...(anchorHash || prev.anchorHash ? { anchorHash: anchorHash || prev.anchorHash } : {}),
-      ...(typeof req.pinnedToMemory === 'boolean' ? { pinnedToMemory: req.pinnedToMemory } : (typeof prev.pinnedToMemory === 'boolean' ? { pinnedToMemory: prev.pinnedToMemory } : {})),
+      injectMode: nextMode,
+      pinnedToMemory: nextMode === 'always',
       excerpt: excerpt || prev.excerpt || '',
       note: typeof req.note === 'string' ? note : (prev.note || ''),
       updatedAtMs: nowMs,
     };
     list[idx] = saved;
   } else {
-    const defaultMemory = typeof req.pinnedToMemory === 'boolean' ? req.pinnedToMemory : (role === 'note');
+    const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : 'off');
     saved = {
       id: crypto.randomBytes(8).toString('hex'),
       sessionId,
@@ -885,7 +890,8 @@ function saveBookmark(req) {
       ...(turnOrdinal ? { turnOrdinal } : {}),
       ...(anchorHash ? { anchorHash } : {}),
       ...(isSelection ? { isSelection: true } : {}),
-      ...(defaultMemory ? { pinnedToMemory: true } : (req.pinnedToMemory === false ? { pinnedToMemory: false } : {})),
+      injectMode: nextMode,
+      pinnedToMemory: nextMode === 'always',
       role,
       excerpt,
       note,
@@ -962,7 +968,7 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
   const sessionBookmarkedSet = new Set();
   for (const b of bookmarks) {
     bmCountBySession.set(b.sessionId, (bmCountBySession.get(b.sessionId) || 0) + 1);
-    if (b.stepIndex < 0) sessionBookmarkedSet.add(b.sessionId);
+    if (b.role === 'session' || (!b.role && b.stepIndex < 0)) sessionBookmarkedSet.add(b.sessionId);
   }
 
   const idSet = new Set();
@@ -1296,7 +1302,7 @@ function renderSessionHandoff(sessionId) {
   let activeSteps = [];
   const edited = [], seenEdited = new Set();
   const errors = [], seenErrors = new Set();
-  const trPath = transcriptPathFor(detail.id);
+  const trPath = transcriptPathFor(detail.id, true);
   if (trPath) {
     try {
       const raw = fs.readFileSync(trPath, 'utf8');

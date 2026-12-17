@@ -355,3 +355,54 @@ func TestCompanionPluginPrunesRetiredManagedFiles(t *testing.T) {
 		t.Fatalf("expected task_notify.cjs recycled, got %v", recycled)
 	}
 }
+
+func TestCompanionPluginRetiredCleanupFailurePropagatesAndRetries(t *testing.T) {
+	hooks := `{"regravity-compact-rehydrate":{"enabled":true}}` + "\n"
+	fsV1 := samplePluginFS("// mcp v1\n", "# Skill v1\n", hooks)
+	fsV1["plugins/regravity/scripts/task_notify.cjs"] = &fstest.MapFile{Data: []byte("// retired\n")}
+	fsV2 := samplePluginFS("// mcp v2\n", "# Skill v2\n", hooks)
+
+	svc := newTestService(t)
+	svc.HooksDir = t.TempDir()
+	svc.PluginFS = fsV1
+	svc.PluginRoot = "plugins/regravity"
+	failRecycle := true
+	svc.recycleFiles = func(paths []string) error {
+		if failRecycle {
+			return os.ErrPermission
+		}
+		for _, p := range paths {
+			if err := os.Remove(p); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+
+	st1, err := svc.InstallCompanionPlugin()
+	if err != nil {
+		t.Fatalf("InstallCompanionPlugin: %v", err)
+	}
+	retiredPath := filepath.Join(st1.InstallDir, "scripts", "task_notify.cjs")
+
+	svc.PluginFS = fsV2
+	if _, err := svc.UpdateCompanionPlugin(false); err == nil {
+		t.Fatalf("expected UpdateCompanionPlugin to return error when retired cleanup fails")
+	}
+	if _, err := os.Stat(retiredPath); err != nil {
+		t.Fatalf("expected retired file to still exist after failed cleanup: %v", err)
+	}
+
+	// Retry after lock/permission clears: retired file must still be tracked and pruned.
+	failRecycle = false
+	st2, err := svc.UpdateCompanionPlugin(false)
+	if err != nil {
+		t.Fatalf("retry UpdateCompanionPlugin: %v", err)
+	}
+	if !st2.UpToDate {
+		t.Fatalf("expected UpToDate after retry, got %+v", st2)
+	}
+	if _, err := os.Stat(retiredPath); !os.IsNotExist(err) {
+		t.Fatalf("expected retired file removed on retry, stat err=%v", err)
+	}
+}
