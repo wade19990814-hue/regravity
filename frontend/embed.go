@@ -1,11 +1,17 @@
+//go:build !packedlocales
+
 package frontend
 
-import "embed"
+import (
+	"embed"
+	"io/fs"
+)
+
+//go:embed all:dist
+var rawFiles embed.FS
 
 // Files contains the static settings window served by Wails.
-//
-//go:embed all:dist
-var Files embed.FS
+var Files fs.FS = rawFiles
 
 // ProviderDiagnostics is also embedded in the installed Electron main process.
 //

@@ -63,7 +63,7 @@ if ($Target -in @('all', 'gui')) {
     if (Test-Path -LiteralPath $binDir) {
         Get-ChildItem -LiteralPath $binDir -Force | Remove-Item -Recurse -Force
     }
-    & $wails.Source build -tags $buildTags -ldflags $ldflags
+    & $wails.Source build -trimpath -tags $buildTags -ldflags $ldflags
     if ($LASTEXITCODE -ne 0) { throw "wails build failed with exit code $LASTEXITCODE" }
     $gui = Join-Path $PSScriptRoot 'build\bin\regravity.exe'
     $resourceVersion = (Get-Item -LiteralPath $gui).VersionInfo
@@ -75,7 +75,7 @@ if ($Target -in @('all', 'gui')) {
 
 if ($Target -in @('all', 'cli')) {
     Write-Host '  -> CLI (go build)'
-    & $go build -tags "$buildTags,cli" -ldflags "$ldflags -s -w" -o 'bin\regravity.exe' .
+    & $go build -trimpath -tags "$buildTags,cli" -ldflags "$ldflags -s -w" -o 'bin\regravity.exe' .
     if ($LASTEXITCODE -ne 0) { throw "go build failed with exit code $LASTEXITCODE" }
     $cli = Join-Path $PSScriptRoot 'bin\regravity.exe'
     Write-Host ("     {0}  {1:N2} MB" -f $cli, ((Get-Item -LiteralPath $cli).Length / 1MB))

@@ -12,6 +12,17 @@ import (
 //go:embed build/generated/locales.zip
 var packedLocales string
 
-func openLocaleAssets() (fs.FS, error) {
-	return zip.NewReader(strings.NewReader(packedLocales), int64(len(packedLocales)))
+//go:embed build/generated/assets.zip
+var packedAssets string
+
+func openBundledAssets() (locales, patches, plugin fs.FS, err error) {
+	locales, err = zip.NewReader(strings.NewReader(packedLocales), int64(len(packedLocales)))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	assets, err := zip.NewReader(strings.NewReader(packedAssets), int64(len(packedAssets)))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return locales, assets, assets, nil
 }

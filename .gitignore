@@ -1,6 +1,7 @@
 # Build output
 build/bin/
 build/generated/
+frontend/generated/
 
 # Binaries
 *.exe

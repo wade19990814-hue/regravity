@@ -1,7 +1,6 @@
 package main
 
 import (
-	"embed"
 	"fmt"
 	"os"
 
@@ -9,19 +8,13 @@ import (
 	"regravity/internal/core"
 )
 
-//go:embed assets/patches
-var patchesFS embed.FS
-
-//go:embed plugins/regravity
-var companionPluginFS embed.FS
-
 // One binary is both the windowed app and the command line tool. The locale
 // store is built once and shared, so a window click and a console command can
 // never disagree about which language packs exist.
 func main() {
-	locales, err := openLocaleAssets()
+	locales, patchesFS, companionPluginFS, err := openBundledAssets()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "error loading the bundled locales:", err)
+		fmt.Fprintln(os.Stderr, "error loading the bundled assets:", err)
 		os.Exit(1)
 	}
 	store, err := core.NewLocaleStore(locales, patchesFS, "assets/locales", "assets/patches")

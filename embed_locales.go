@@ -12,4 +12,12 @@ import (
 //go:embed assets/locales/*.json
 var sourceLocales embed.FS
 
-func openLocaleAssets() (fs.FS, error) { return sourceLocales, nil }
+//go:embed assets/patches
+var sourcePatches embed.FS
+
+//go:embed plugins/regravity
+var sourcePlugin embed.FS
+
+func openBundledAssets() (locales, patches, plugin fs.FS, err error) {
+	return sourceLocales, sourcePatches, sourcePlugin, nil
+}

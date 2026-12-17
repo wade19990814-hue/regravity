@@ -52,7 +52,7 @@ Regravity ships in two forms that work independently or side by side:
 | **Session metrics** | Hover the ring beside the model picker for 5-hour and weekly quotas, reset times, context usage, speed, and cache hits. |
 | **Thinking effort slider** | Adjust supported thinking levels directly inside the model picker. |
 | **Floating status bar** | Track background tasks and pending approvals from a compact always-on-top bar; click any row to jump straight back. |
-| **In-chat message pins** | Pin messages or highlighted text to mark them on the left jump rail, keep key rules after context compaction, or open a new chat with pins attached. |
+| **In-chat message pins** | Bookmark messages, highlighted excerpts, or custom notes on the jump rail with exact-paragraph jump; click once to inject for the next turn, or twice to keep across turns and compaction. |
 | **Post-compact memory aid** | After a long conversation is compressed, automatically restores recent goals, active steps, pinned rules, and workspace context on the next turn. |
 | **Safety guardrails** | Asks for confirmation before running destructive terminal commands or accessing sensitive files such as `.env` and private keys. |
 
