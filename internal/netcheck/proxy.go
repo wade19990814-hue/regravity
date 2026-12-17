@@ -3,6 +3,7 @@ package netcheck
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -287,10 +288,27 @@ func newHTTPClient(proxyURL *url.URL, dialNetwork string, timeout time.Duration,
 			MinVersion: tls.VersionTLS12,
 		},
 		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-			if dialNetwork != "" && proxyURL == nil {
+			if proxyURL == nil {
 				host, _, splitErr := net.SplitHostPort(addr)
-				if splitErr != nil || !isOppositeLiteralIP(host, dialNetwork) {
-					network = dialNetwork
+				if dialNetwork != "" {
+					if splitErr != nil || !isOppositeLiteralIP(host, dialNetwork) {
+						network = dialNetwork
+					}
+				} else if splitErr == nil && !isOppositeLiteralIP(host, "tcp4") && !isLoopbackHost(host) {
+					// Prefer IPv4 first on direct/TUN connections so Windows GetAddrInfoW does not
+					// stall ~11s waiting on dead site-local IPv6 DNS (fec0:0:0:ffff::1) for AAAA records.
+					conn, err := dialer.DialContext(ctx, "tcp4", addr)
+					if err == nil {
+						return conn, nil
+					}
+					if ctx.Err() != nil {
+						return nil, err
+					}
+					var dnsErr *net.DNSError
+					if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
+						return dialer.DialContext(ctx, "tcp6", addr)
+					}
+					return nil, err
 				}
 			}
 			return dialer.DialContext(ctx, network, addr)

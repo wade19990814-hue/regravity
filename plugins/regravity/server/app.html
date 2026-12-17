@@ -1772,7 +1772,7 @@
       netVerdictWarn: 'Reachable with partial warnings — inspect highlighted rows below.',
       netVerdictBlocked: 'Core AI service or exit region is restricted.',
       netProxyToggle: 'Proxy settings', netProxyAuto: 'Auto (env / system)', netProxyCustom: 'Custom proxy',
-      netExitPill: 'Exit', netProxyPill: 'Proxy', netDirect: 'Direct', netEnvProxy: 'Env proxy', netSystemProxy: 'System proxy',
+      netExitPill: 'IPv4', netIspLabel: 'ISP', netV6Unavailable: 'IPv6: unavailable', netProxyPill: 'Proxy', netDirect: 'Direct', netEnvProxy: 'Env proxy', netSystemProxy: 'System proxy',
       netWarnNoV4: 'IPv4 exit lookup failed — verify your proxy or network connection.',
       netWarnDualStack: 'IPv4 and IPv6 exit regions differ — align both stacks or disable IPv6 on your proxy to avoid Gemini/Antigravity region errors.',
       netWarnRestricted: 'Current exit region is restricted for Google / OpenAI services.',
@@ -1875,7 +1875,7 @@
       netVerdictWarn: '部分服务存在延迟或异常提醒，请查看下方标亮项。',
       netVerdictBlocked: '核心 AI 服务或当前出口地区受限，建议切换节点。',
       netProxyToggle: '代理设置', netProxyAuto: '自动（系统 / 环境变量）', netProxyCustom: '指定本地代理',
-      netExitPill: '出口', netProxyPill: '代理', netDirect: '直连', netEnvProxy: '环境变量代理', netSystemProxy: '系统代理',
+      netExitPill: 'IPv4', netIspLabel: '运营商', netV6Unavailable: 'IPv6: 未连通', netProxyPill: '代理', netDirect: '直连', netEnvProxy: '环境变量代理', netSystemProxy: '系统代理',
       netWarnNoV4: 'IPv4 出口探测失败，请检查代理或网络连接。',
       netWarnDualStack: 'IPv4 与 IPv6 出口地区不一致，可能导致 Gemini / Antigravity 报地区不支持，建议统一出口或在代理中关闭 IPv6。',
       netWarnRestricted: '当前出口地区位于 Google / OpenAI 受限列表，可能导致服务不可用。',
@@ -4201,11 +4201,15 @@
     if (r.ipv4?.available) {
       const ipDisplay = state.privacy ? (r.ipv4.ipRedacted || '[hidden]') : r.ipv4.ip;
       const loc = [r.ipv4.countryCode, r.ipv4.country].filter(Boolean).join(' ');
-      pills.push(mk('span', 'netcheck-meta-pill is-strong', null,
+      const v4Pill = mk('span', 'netcheck-meta-pill is-strong', null,
         mk('span', 'diag-dot ' + (r.restrictedRegion ? 'is-warn' : 'is-ok')),
         document.createTextNode(`${tr('netExitPill')}: ${loc || '—'} · ${ipDisplay}`),
-      ));
-      if (r.ipv4.asn && !state.privacy) pills.push(mk('span', 'netcheck-meta-pill', `${r.ipv4.asn}${r.ipv4.isp ? ' · ' + r.ipv4.isp : ''}`));
+      );
+      if (!state.privacy && (r.ipv4.isp || r.ipv4.asn)) {
+        const ispDetail = r.ipv4.isp && r.ipv4.asn ? `${r.ipv4.isp} (${r.ipv4.asn})` : (r.ipv4.isp || r.ipv4.asn);
+        v4Pill.title = `${tr('netIspLabel')}: ${ispDetail}`;
+      }
+      pills.push(v4Pill);
     }
     if (r.ipv6?.available) {
       const v6Display = r.ipv6.countryCode || (state.privacy ? (r.ipv6.ipRedacted || '[hidden]') : r.ipv6.ip);
@@ -4213,6 +4217,8 @@
         mk('span', 'diag-dot ' + (r.dualStackMismatch ? 'is-warn' : 'is-ok')),
         document.createTextNode(`IPv6: ${v6Display}`),
       ));
+    } else if (r.ipv6) {
+      pills.push(mk('span', 'netcheck-meta-pill', tr('netV6Unavailable')));
     }
     pills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText(r.proxyMode, r.proxyUsed, r.env)}`));
     metaItems.replaceChildren(...pills);

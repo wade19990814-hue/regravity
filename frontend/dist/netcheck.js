@@ -222,12 +222,21 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     }
   }
 
-  function appendMetaPill(text, cls, ltr) {
+  function appendMetaPill(text, cls, ltr, title) {
     const span = document.createElement('span');
     span.className = 'netcheck-meta-pill' + (cls ? ' ' + cls : '');
     if (ltr) span.dir = 'ltr';
+    if (title) span.title = title;
     span.textContent = text;
     metaItems.appendChild(span);
+  }
+
+  function formatIspTooltip(v4) {
+    const isp = (v4.isp || '').trim();
+    const asn = (v4.asn || '').trim();
+    if (!isp && !asn) return '';
+    const detail = isp && asn ? `${isp} (${asn})` : (isp || asn);
+    return label('运营商', 'ISP') + ': ' + detail;
   }
 
   function renderMetaRow() {
@@ -235,7 +244,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     const masked = privacyEnabled();
     const hiddenText = label('已打码', 'Hidden');
 
-    // Exit IPv4 (shown after check)
+    // Exit IPv4 (shown after check; ISP/ASN details live in hover tooltip to keep header clean)
     if (reportData && reportData.ipv4) {
       const v4 = reportData.ipv4;
       if (v4.available) {
@@ -245,21 +254,23 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
         parts.push(masked ? maskIP(v4.ip) : v4.ip);
         if (!masked && v4.city) parts.push(v4.city);
         const cls = restrictedCodes.includes(cc) ? 'blocked' : 'ok';
-        appendMetaPill(label('出口', 'Exit') + ': ' + parts.join(' · '), cls, false);
-        if (!masked && (v4.asn || v4.isp)) {
-          appendMetaPill([v4.asn, v4.isp].filter(Boolean).join(' · '), '', true);
-        }
+        const tip = masked ? '' : formatIspTooltip(v4);
+        appendMetaPill('IPv4: ' + parts.join(' · '), cls, false, tip);
       } else {
         appendMetaPill(label('IPv4 未连通', 'IPv4 unavailable'), 'blocked', false);
       }
     }
 
-    // Only show IPv6 pill when IPv6 is actually connected (avoid cluttering when unused)
-    if (reportData && reportData.ipv6 && reportData.ipv6.available) {
+    // Show explicit IPv6 stack status after check so users can tell IPv4-only vs dual-stack at a glance.
+    if (reportData && reportData.ipv6) {
       const v6 = reportData.ipv6;
-      const cc = v6.countryCode || '';
-      const cls = (reportData.dualStackMismatch || restrictedCodes.includes(cc)) ? 'blocked' : 'ok';
-      appendMetaPill('IPv6: ' + (cc || (masked ? maskIP(v6.ip) : v6.ip)), cls, false);
+      if (v6.available) {
+        const cc = v6.countryCode || '';
+        const cls = (reportData.dualStackMismatch || restrictedCodes.includes(cc)) ? 'blocked' : 'ok';
+        appendMetaPill('IPv6: ' + (cc || (masked ? maskIP(v6.ip) : v6.ip)), cls, false);
+      } else {
+        appendMetaPill(label('IPv6: 未连通', 'IPv6: unavailable'), 'muted', false);
+      }
     }
 
     // Active proxy summary
