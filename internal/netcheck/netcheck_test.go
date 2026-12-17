@@ -323,3 +323,53 @@ func TestGeoIPFallbackAndIPv6Validation(t *testing.T) {
 		t.Fatalf("calcLatencyStats = (%d, %d), want median 42", med, jit)
 	}
 }
+
+func TestProxyCredentialAndTargetURLRedaction(t *testing.T) {
+	t.Setenv("HTTPS_PROXY", "http://alice:super-secret@proxy.example.com:8080")
+	t.Setenv("HTTP_PROXY", "http://bob:pw123@proxy2.example.com:8081")
+	t.Setenv("ALL_PROXY", "socks5://carol:pw456@proxy3.example.com:1080")
+
+	env := DetectProxyEnv()
+	for name, val := range map[string]string{
+		"EnvHTTPSProxy":  env.EnvHTTPSProxy,
+		"EnvHTTPProxy":   env.EnvHTTPProxy,
+		"EnvAllProxy":    env.EnvAllProxy,
+		"EffectiveProxy": env.EffectiveProxy,
+	} {
+		if strings.Contains(val, "secret") || strings.Contains(val, "pw123") || strings.Contains(val, "pw456") || strings.Contains(val, "@") {
+			t.Fatalf("%s leaked credentials: %q", name, val)
+		}
+	}
+	if env.EffectiveProxy != "http://proxy.example.com:8080" {
+		t.Fatalf("EffectiveProxy = %q, want http://proxy.example.com:8080", env.EffectiveProxy)
+	}
+
+	u, mode, proxyUsed, err := resolveProxy("", env)
+	if err != nil {
+		t.Fatalf("resolveProxy(env) err: %v", err)
+	}
+	if mode != "auto" || proxyUsed != "http://proxy.example.com:8080" {
+		t.Fatalf("resolveProxy(env) = (%q, %q), want (auto, http://proxy.example.com:8080)", mode, proxyUsed)
+	}
+	if u == nil || u.User == nil || u.User.Username() != "alice" {
+		t.Fatalf("resolveProxy(env) dropped transport credentials: %v", u)
+	}
+
+	uCustom, modeCustom, usedCustom, err := resolveProxy("http://dave:topsecret@custom.local:7890", env)
+	if err != nil {
+		t.Fatalf("resolveProxy(custom) err: %v", err)
+	}
+	if modeCustom != "custom" || usedCustom != "http://custom.local:7890" {
+		t.Fatalf("resolveProxy(custom) = (%q, %q)", modeCustom, usedCustom)
+	}
+	if uCustom == nil || uCustom.User == nil || uCustom.User.Username() != "dave" {
+		t.Fatalf("resolveProxy(custom) dropped transport credentials: %v", uCustom)
+	}
+
+	if got := redactProxyString("http=u:p@127.0.0.1:7890;https=u:p@127.0.0.1:7891"); got != "http=127.0.0.1:7890;https=127.0.0.1:7891" {
+		t.Fatalf("redactProxyString(win) = %q", got)
+	}
+	if got := sanitizeTargetURL("https://user:pass@api.example.com/v1/models?api_key=sk-1234567890#frag"); got != "https://api.example.com/v1/models" {
+		t.Fatalf("sanitizeTargetURL = %q", got)
+	}
+}

@@ -27,6 +27,7 @@ type ProxyEnvInfo struct {
 	TunAdapters         []string `json:"tunAdapters,omitempty"`
 	EffectiveMode       string   `json:"effectiveMode"`
 	EffectiveProxy      string   `json:"effectiveProxy,omitempty"`
+	rawEffectiveProxy   string
 }
 
 // ExitInfo holds public IP and geolocation data for one IP family.

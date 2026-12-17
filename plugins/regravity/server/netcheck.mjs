@@ -147,6 +147,48 @@ function readMacSystemProxy() {
   }
 }
 
+const RAW_EFFECTIVE_PROXY = Symbol('rawEffectiveProxy');
+
+function redactProxyString(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (s.includes('=') && !s.includes('://')) {
+    return s.split(';').map((part) => {
+      const trimmed = part.trim();
+      if (!trimmed) return '';
+      const idx = trimmed.indexOf('=');
+      if (idx < 0) return redactProxyString(trimmed);
+      return `${trimmed.slice(0, idx).trim()}=${redactProxyString(trimmed.slice(idx + 1).trim())}`;
+    }).filter(Boolean).join(';');
+  }
+  try {
+    const withScheme = /^[a-z]+:\/\//i.test(s) ? s : `http://${s}`;
+    const u = new URL(withScheme);
+    return /^[a-z]+:\/\//i.test(s)
+      ? redactProxyUrl(u)
+      : `${u.hostname}${u.port ? ':' + u.port : ''}`;
+  } catch {
+    const at = s.lastIndexOf('@');
+    if (at >= 0) {
+      const sep = s.indexOf('://');
+      return sep >= 0 && sep < at ? `${s.slice(0, sep + 3)}${s.slice(at + 1)}` : s.slice(at + 1);
+    }
+    return s;
+  }
+}
+
+function redactTargetUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    return `${u.origin}${u.pathname}`;
+  } catch {
+    const cut = s.search(/[?#]/);
+    return redactProxyString(cut >= 0 ? s.slice(0, cut) : s);
+  }
+}
+
 export function detectProxyEnv() {
   const envHttp = process.env.HTTP_PROXY || process.env.http_proxy || '';
   const envHttps = process.env.HTTPS_PROXY || process.env.https_proxy || '';
@@ -157,15 +199,16 @@ export function detectProxyEnv() {
   const tunActive = tunAdapters.length > 0;
   if (envProxy) {
     return {
-      envHttpProxy: envHttp,
-      envHttpsProxy: envHttps,
-      envAllProxy: envAll,
+      envHttpProxy: redactProxyString(envHttp),
+      envHttpsProxy: redactProxyString(envHttps),
+      envAllProxy: redactProxyString(envAll),
       systemProxyEnabled: Boolean(sysProxy),
-      systemProxyServer: sysProxy,
+      systemProxyServer: redactProxyString(sysProxy),
       tunActive,
       tunAdapters,
       effectiveMode: 'env',
-      effectiveProxy: envProxy,
+      effectiveProxy: redactProxyString(envProxy),
+      [RAW_EFFECTIVE_PROXY]: envProxy,
     };
   }
   return {
@@ -173,11 +216,12 @@ export function detectProxyEnv() {
     envHttpsProxy: '',
     envAllProxy: '',
     systemProxyEnabled: Boolean(sysProxy),
-    systemProxyServer: sysProxy,
+    systemProxyServer: redactProxyString(sysProxy),
     tunActive,
     tunAdapters,
     effectiveMode: sysProxy ? 'system' : (tunActive ? 'tun' : 'direct'),
-    effectiveProxy: sysProxy,
+    effectiveProxy: redactProxyString(sysProxy),
+    [RAW_EFFECTIVE_PROXY]: sysProxy,
   };
 }
 
@@ -198,9 +242,10 @@ function resolveProxy(customProxy, env) {
     const u = normalizeProxyUrl(raw);
     return { proxyUrl: u, proxyMode: 'custom', proxyUsed: redactProxyUrl(u) };
   }
-  if (env.effectiveProxy) {
+  const effective = env?.[RAW_EFFECTIVE_PROXY] || env?.effectiveProxy || '';
+  if (effective) {
     try {
-      const u = normalizeProxyUrl(env.effectiveProxy);
+      const u = normalizeProxyUrl(effective);
       return { proxyUrl: u, proxyMode: env.effectiveMode || 'env', proxyUsed: redactProxyUrl(u) };
     } catch {
       return { proxyUrl: null, proxyMode: 'direct', proxyUsed: '' };
@@ -752,17 +797,18 @@ const FULL_EXTRA_IDS = ['youtube', 'netflix', 'disney', 'spotify', 'tiktok', 'go
 async function probeCustomService(proxyUrl, svc) {
   const base = String(svc?.baseUrl || '').trim().replace(/\/+$/, '');
   const probeUrl = base && !base.endsWith('/models') ? `${base}/models` : base;
+  const safeTargetUrl = redactTargetUrl(probeUrl);
   if (!probeUrl) {
     return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: '', status: 'error', detail: 'Missing Base URL' };
   }
   const r = await probeHttp(probeUrl, { proxyUrl });
   if (!r.ok) {
-    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: probeUrl, status: 'error', detail: shortErr(r.error), hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
+    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'error', detail: shortErr(r.error), hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
   }
   if (r.statusCode < 500) {
-    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: probeUrl, status: 'ok', statusCode: r.statusCode, detail: `Reachable (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
+    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'ok', statusCode: r.statusCode, detail: `Reachable (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
   }
-  return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: probeUrl, status: 'warn', statusCode: r.statusCode, detail: `Server error (HTTP ${r.statusCode})`, hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
+  return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'warn', statusCode: r.statusCode, detail: `Server error (HTTP ${r.statusCode})`, hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
 }
 
 async function probeExitIP(echoUrl, { proxyUrl = null, echoTimeoutMs = 6000, geoTimeoutMs = 5000, family = 0, expectV6 = false } = {}) {
@@ -955,6 +1001,26 @@ export function formatRedactedReport(report) {
     lines.push(`- [${p.status}] ${pName}${p.region ? ` (${p.region})` : ''}: ${p.detail || ''}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}`);
   }
   return lines.join('\n') + '\n';
+}
+
+export function sanitizeReportForModel(report) {
+  if (!report || typeof report !== 'object') return report;
+  const redactExit = (exit) => {
+    if (!exit || typeof exit !== 'object') return exit;
+    const redacted = exit.ipRedacted || redactIP(exit.ip);
+    return { ...exit, ip: redacted, ipRedacted: redacted };
+  };
+  const safeProbes = (report.probes || []).map((p) => (
+    p.category === 'custom'
+      ? { ...p, name: 'Custom service [REDACTED]', targetUrl: '' }
+      : { ...p, targetUrl: redactTargetUrl(p.targetUrl) }
+  ));
+  return {
+    ...report,
+    ipv4: redactExit(report.ipv4),
+    ipv6: redactExit(report.ipv6),
+    probes: safeProbes,
+  };
 }
 
 // ---------------------------------------------------------------------------

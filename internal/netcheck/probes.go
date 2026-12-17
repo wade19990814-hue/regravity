@@ -1109,6 +1109,24 @@ func probeGitHubAPI(ctx context.Context, proxyURL *url.URL, target string) Probe
 	return res
 }
 
+func sanitizeTargetURL(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	u, err := url.Parse(s)
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		if i := strings.IndexAny(s, "?#"); i >= 0 {
+			s = s[:i]
+		}
+		return stripProxyCredentialsFallback(s)
+	}
+	u.User = nil
+	u.RawQuery = ""
+	u.Fragment = ""
+	return u.String()
+}
+
 func probeCustomService(ctx context.Context, proxyURL *url.URL, target CustomServiceTarget) ProbeResult {
 	base := strings.TrimRight(strings.TrimSpace(target.BaseURL), "/")
 	probeURL := base
@@ -1119,7 +1137,7 @@ func probeCustomService(ctx context.Context, proxyURL *url.URL, target CustomSer
 		ID:        "custom:" + target.ID,
 		Name:      target.Name,
 		Category:  CategoryCustom,
-		TargetURL: probeURL,
+		TargetURL: sanitizeTargetURL(probeURL),
 	}
 	if probeURL == "" {
 		res.Status = StatusError

@@ -19,36 +19,41 @@ var tunAdapterKeywords = []string{
 
 // DetectProxyEnv inspects environment variables, OS proxy settings, and active TUN adapters.
 func DetectProxyEnv() ProxyEnvInfo {
+	rawHTTP := firstNonEmptyEnv("HTTP_PROXY", "http_proxy")
+	rawHTTPS := firstNonEmptyEnv("HTTPS_PROXY", "https_proxy")
+	rawAll := firstNonEmptyEnv("ALL_PROXY", "all_proxy")
+	sysEnabled, rawSysServer, sysOverride := readSystemProxy()
+
 	info := ProxyEnvInfo{
-		EnvHTTPProxy:  firstNonEmptyEnv("HTTP_PROXY", "http_proxy"),
-		EnvHTTPSProxy: firstNonEmptyEnv("HTTPS_PROXY", "https_proxy"),
-		EnvAllProxy:   firstNonEmptyEnv("ALL_PROXY", "all_proxy"),
+		EnvHTTPProxy:        redactProxyString(rawHTTP),
+		EnvHTTPSProxy:       redactProxyString(rawHTTPS),
+		EnvAllProxy:         redactProxyString(rawAll),
+		SystemProxyEnabled:  sysEnabled,
+		SystemProxyServer:   redactProxyString(rawSysServer),
+		SystemProxyOverride: sysOverride,
+		TunAdapters:         detectTunAdapters(),
 	}
-	sysEnabled, sysServer, sysOverride := readSystemProxy()
-	info.SystemProxyEnabled = sysEnabled
-	info.SystemProxyServer = sysServer
-	info.SystemProxyOverride = sysOverride
-	info.TunAdapters = detectTunAdapters()
 	info.TunActive = len(info.TunAdapters) > 0
 
 	switch {
-	case info.EnvHTTPSProxy != "":
+	case rawHTTPS != "":
 		info.EffectiveMode = "env"
-		info.EffectiveProxy = normalizeProxyString(info.EnvHTTPSProxy)
-	case info.EnvHTTPProxy != "":
+		info.rawEffectiveProxy = normalizeProxyString(rawHTTPS)
+	case rawHTTP != "":
 		info.EffectiveMode = "env"
-		info.EffectiveProxy = normalizeProxyString(info.EnvHTTPProxy)
-	case info.EnvAllProxy != "":
+		info.rawEffectiveProxy = normalizeProxyString(rawHTTP)
+	case rawAll != "":
 		info.EffectiveMode = "env"
-		info.EffectiveProxy = normalizeProxyString(info.EnvAllProxy)
-	case info.SystemProxyEnabled && info.SystemProxyServer != "":
+		info.rawEffectiveProxy = normalizeProxyString(rawAll)
+	case info.SystemProxyEnabled && rawSysServer != "":
 		info.EffectiveMode = "system"
-		info.EffectiveProxy = normalizeProxyString(info.SystemProxyServer)
+		info.rawEffectiveProxy = normalizeProxyString(rawSysServer)
 	case info.TunActive:
 		info.EffectiveMode = "tun"
 	default:
 		info.EffectiveMode = "direct"
 	}
+	info.EffectiveProxy = redactProxyString(info.rawEffectiveProxy)
 	return info
 }
 
@@ -181,6 +186,63 @@ func ParseProxyURL(raw string) (*url.URL, error) {
 	return u, nil
 }
 
+// redactProxyURL strips userinfo, query, and fragment from a parsed proxy URL.
+func redactProxyURL(u *url.URL) string {
+	if u == nil {
+		return ""
+	}
+	return fmt.Sprintf("%s://%s", strings.ToLower(u.Scheme), u.Host)
+}
+
+// redactProxyString strips credentials from a raw proxy URL or Windows ProxyServer string.
+func redactProxyString(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	if strings.Contains(s, "=") && !strings.Contains(s, "://") {
+		parts := strings.Split(s, ";")
+		out := make([]string, 0, len(parts))
+		for _, part := range parts {
+			part = strings.TrimSpace(part)
+			if part == "" {
+				continue
+			}
+			kv := strings.SplitN(part, "=", 2)
+			if len(kv) != 2 {
+				out = append(out, stripProxyCredentialsFallback(part))
+				continue
+			}
+			out = append(out, strings.TrimSpace(kv[0])+"="+stripProxyCredentialsFallback(strings.TrimSpace(kv[1])))
+		}
+		return strings.Join(out, ";")
+	}
+	if u, err := ParseProxyURL(s); err == nil && u != nil {
+		return redactProxyURL(u)
+	}
+	return stripProxyCredentialsFallback(s)
+}
+
+func stripProxyCredentialsFallback(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	if u, err := url.Parse(ensureScheme(s, "http")); err == nil && u.Host != "" {
+		if strings.Contains(s, "://") {
+			return fmt.Sprintf("%s://%s", strings.ToLower(u.Scheme), u.Host)
+		}
+		return u.Host
+	}
+	if idx := strings.LastIndex(s, "@"); idx >= 0 {
+		if sep := strings.Index(s, "://"); sep >= 0 && sep < idx {
+			return s[:sep+3] + s[idx+1:]
+		}
+		return s[idx+1:]
+	}
+	return s
+}
+
 // resolveProxy picks the effective proxy URL for a check run.
 func resolveProxy(customProxy string, env ProxyEnvInfo) (*url.URL, string, string, error) {
 	if strings.TrimSpace(customProxy) != "" {
@@ -188,12 +250,16 @@ func resolveProxy(customProxy string, env ProxyEnvInfo) (*url.URL, string, strin
 		if err != nil {
 			return nil, "custom", "", err
 		}
-		return u, "custom", u.String(), nil
+		return u, "custom", redactProxyURL(u), nil
 	}
-	if env.EffectiveProxy != "" {
-		u, err := ParseProxyURL(env.EffectiveProxy)
+	effective := env.rawEffectiveProxy
+	if effective == "" {
+		effective = env.EffectiveProxy
+	}
+	if effective != "" {
+		u, err := ParseProxyURL(effective)
 		if err == nil && u != nil {
-			return u, "auto", u.String(), nil
+			return u, "auto", redactProxyURL(u), nil
 		}
 	}
 	return nil, "auto", "", nil

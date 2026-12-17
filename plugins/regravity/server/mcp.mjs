@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { detectProxyEnv, getNetworkEnvSummary, runNetworkCheck, runSingleProbe, runSpeedStage } from './netcheck.mjs';
+import { detectProxyEnv, getNetworkEnvSummary, runNetworkCheck, runSingleProbe, runSpeedStage, sanitizeReportForModel } from './netcheck.mjs';
 
 let DatabaseSync = null;
 try {
@@ -2087,13 +2087,39 @@ function formatBytesShort(bytes) {
   return `${Math.round(n)} B`;
 }
 
+function redactSessionForModel(s) {
+  return {
+    ...s,
+    title: redactSecrets(s.title),
+    workspace: redactSecrets(s.workspace),
+    snippet: s.snippet ? redactSecrets(s.snippet) : '',
+  };
+}
+
+function redactBookmarkForModel(b) {
+  return {
+    ...b,
+    sessionTitle: b.sessionTitle ? redactSecrets(b.sessionTitle) : '',
+    workspace: b.workspace ? redactSecrets(b.workspace) : '',
+    note: b.note ? redactSecrets(b.note) : '',
+    excerpt: b.excerpt ? redactSecrets(b.excerpt) : '',
+  };
+}
+
 async function handleToolCall(name, args = {}) {
   switch (name) {
     case 'open_regravity': {
       const tab = ['sessions', 'usage', 'network', 'features'].includes(args.tab) ? args.tab : 'sessions';
       const range = ['today', '7d', '30d', 'month', 'all'].includes(args.range) ? args.range : '30d';
       const query = String(args.query || '');
-      const initialSessions = tab === 'sessions' ? listSessions({ query, limit: 150 }) : null;
+      const rawInitial = tab === 'sessions' ? listSessions({ query, limit: 150 }) : null;
+      const initialSessions = rawInitial
+        ? {
+            ...rawInitial,
+            sessions: rawInitial.sessions.map(redactSessionForModel),
+            workspaces: Array.isArray(rawInitial.workspaces) ? rawInitial.workspaces.map(redactSecrets) : rawInitial.workspaces,
+          }
+        : null;
       const settings = getSettingsPayload();
       return toolResult(
         initialSessions
@@ -2105,12 +2131,7 @@ async function handleToolCall(name, args = {}) {
     case 'search_sessions': {
       const limit = Math.max(1, Math.min(50, Number(args.limit) || 15));
       const res = listSessions({ query: args.query || '', workspace: args.workspace || '', limit });
-      const safeSessions = res.sessions.map(s => ({
-        ...s,
-        title: redactSecrets(s.title),
-        workspace: redactSecrets(s.workspace),
-        snippet: s.snippet ? redactSecrets(s.snippet) : '',
-      }));
+      const safeSessions = res.sessions.map(redactSessionForModel);
       const lines = safeSessions.map(s => {
         const metaParts = [s.workspace || 'no workspace'];
         if (s.messageCount > 0) metaParts.push(`${s.messageCount} msgs`);
@@ -2126,14 +2147,15 @@ async function handleToolCall(name, args = {}) {
       const matched = loadBookmarks()
         .filter(b => !q || `${b.note}\n${b.excerpt}\n${b.sessionTitle}\n${b.workspace}`.toLowerCase().includes(q))
         .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
-        .slice(0, limit);
+        .slice(0, limit)
+        .map(redactBookmarkForModel);
       const lines = matched.map(b =>
-        `- **${redactSecrets(b.sessionTitle || b.sessionId.slice(0, 8))}** (\`${b.sessionId}\` · id:\`${b.id}\`${b.pinnedToMemory || b.role === 'note' ? ' · memory' : ''}${b.workspace ? ` · ${b.workspace}` : ''})${b.note ? `\n  - Note: ${redactSecrets(b.note)}` : ''}${b.excerpt ? `\n  - Excerpt: ${truncateText(redactSecrets(b.excerpt).replace(/\s+/g, ' '), 180)}` : ''}`,
+        `- **${b.sessionTitle || b.sessionId.slice(0, 8)}** (\`${b.sessionId}\` · id:\`${b.id}\`${b.pinnedToMemory || b.role === 'note' ? ' · memory' : ''}${b.workspace ? ` · ${b.workspace}` : ''})${b.note ? `\n  - Note: ${b.note}` : ''}${b.excerpt ? `\n  - Excerpt: ${truncateText(b.excerpt.replace(/\s+/g, ' '), 180)}` : ''}`,
       );
       return toolResult(lines.length ? lines.join('\n') : 'No matching bookmarks found.', { bookmarks: matched });
     }
     case 'list_session_pins': {
-      const pins = listSessionPins(args.sessionId, Boolean(args.memoryOnly));
+      const pins = listSessionPins(args.sessionId, Boolean(args.memoryOnly)).map(redactBookmarkForModel);
       const lines = pins.map(p => {
         const meta = [
           `id:\`${p.id}\``,
@@ -2141,8 +2163,8 @@ async function handleToolCall(name, args = {}) {
           p.turnOrdinal ? `#${p.turnOrdinal}` : '',
           p.pinnedToMemory || p.role === 'note' ? 'memory' : 'bookmark',
         ].filter(Boolean).join(' · ');
-        const note = redactSecrets(p.note || '').replace(/\s+/g, ' ').trim();
-        const ex = truncateText(redactSecrets(p.excerpt || '').replace(/\s+/g, ' ').trim(), 220);
+        const note = (p.note || '').replace(/\s+/g, ' ').trim();
+        const ex = truncateText((p.excerpt || '').replace(/\s+/g, ' ').trim(), 220);
         const body = note && ex ? `**${note}**: ${ex}` : (note || ex);
         return `- (${meta}) ${body}`;
       });
@@ -2180,7 +2202,7 @@ async function handleToolCall(name, args = {}) {
     }
     case 'run_network_check': {
       const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '' });
-      return toolResult(report.redactedReport, report);
+      return toolResult(report.redactedReport, sanitizeReportForModel(report));
     }
     case 'app_list_sessions': {
       const res = listSessions(args);
