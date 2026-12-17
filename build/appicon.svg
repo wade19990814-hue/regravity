@@ -92,27 +92,29 @@
     </filter>
   </defs>
 
-  <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#rg-bg)"/>
-  <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#rg-ambient)"/>
-  <rect x="29.5" y="29.5" width="453" height="453" rx="110.5" fill="none" stroke="url(#rg-rim)" stroke-width="3.5"/>
+  <g transform="translate(256 256) scale(1.07) translate(-256 -256)">
+    <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#rg-bg)"/>
+    <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#rg-ambient)"/>
+    <rect x="29.5" y="29.5" width="453" height="453" rx="110.5" fill="none" stroke="url(#rg-rim)" stroke-width="3.5"/>
 
-  <g clip-path="url(#rg-back-half)">
-    <path d="M 58 276 A 198 54 0 1 0 454 276 A 198 54 0 1 0 58 276 Z M 74 270 A 182 40 0 1 0 438 270 A 182 40 0 1 0 74 270 Z" fill="url(#rg-ring-back)" fill-rule="evenodd"/>
-  </g>
-
-  <g mask="url(#rg-arch-mask)">
-    <g filter="url(#rg-arch-glow)">
-      <path d="M 256 108 C 295 108, 315 142, 334 206 C 349 262, 360 324, 405 370 C 414 379, 411 391, 398 392 C 386 393, 373 384, 358 365 C 325 325, 305 261, 256 261 C 207 261, 187 325, 154 365 C 139 384, 126 393, 114 392 C 101 391, 98 379, 107 370 C 152 324, 163 262, 178 206 C 197 142, 217 108, 256 108 Z" transform="translate(256, 244) scale(0.80) translate(-256, -250)" fill="url(#rg-arch-fill)"/>
+    <g clip-path="url(#rg-back-half)">
+      <path d="M 58 276 A 198 54 0 1 0 454 276 A 198 54 0 1 0 58 276 Z M 74 270 A 182 40 0 1 0 438 270 A 182 40 0 1 0 74 270 Z" fill="url(#rg-ring-back)" fill-rule="evenodd"/>
     </g>
-  </g>
 
-  <g mask="url(#rg-front-mask)">
-    <g filter="url(#rg-ring-glow)">
-      <path d="M 58 276 A 198 54 0 1 0 454 276 A 198 54 0 1 0 58 276 Z M 74 270 A 182 40 0 1 0 438 270 A 182 40 0 1 0 74 270 Z" fill="url(#rg-ring-front)" fill-rule="evenodd"/>
+    <g mask="url(#rg-arch-mask)">
+      <g filter="url(#rg-arch-glow)">
+        <path d="M 256 108 C 295 108, 315 142, 334 206 C 349 262, 360 324, 405 370 C 414 379, 411 391, 398 392 C 386 393, 373 384, 358 365 C 325 325, 305 261, 256 261 C 207 261, 187 325, 154 365 C 139 384, 126 393, 114 392 C 101 391, 98 379, 107 370 C 152 324, 163 262, 178 206 C 197 142, 217 108, 256 108 Z" transform="translate(256, 244) scale(0.80) translate(-256, -250)" fill="url(#rg-arch-fill)"/>
+      </g>
     </g>
-    <path d="M 70 276 A 186 44 0 1 0 442 276 A 186 44 0 1 0 70 276 Z M 74 270.2 A 182 40 0 1 0 438 270.2 A 182 40 0 1 0 74 270.2 Z" fill="url(#rg-spec)" fill-rule="evenodd"/>
-  </g>
 
-  <circle cx="446" cy="276" r="17" fill="url(#rg-flare)"/>
-  <path d="M 446 261 C 449.3 272.7, 449.3 272.7, 461 276 C 449.3 279.3, 449.3 279.3, 446 291 C 442.7 279.3, 442.7 279.3, 431 276 C 442.7 272.7, 442.7 272.7, 446 261 Z" fill="#FFFFFF"/>
+    <g mask="url(#rg-front-mask)">
+      <g filter="url(#rg-ring-glow)">
+        <path d="M 58 276 A 198 54 0 1 0 454 276 A 198 54 0 1 0 58 276 Z M 74 270 A 182 40 0 1 0 438 270 A 182 40 0 1 0 74 270 Z" fill="url(#rg-ring-front)" fill-rule="evenodd"/>
+      </g>
+      <path d="M 70 276 A 186 44 0 1 0 442 276 A 186 44 0 1 0 70 276 Z M 74 270.2 A 182 40 0 1 0 438 270.2 A 182 40 0 1 0 74 270.2 Z" fill="url(#rg-spec)" fill-rule="evenodd"/>
+    </g>
+
+    <circle cx="446" cy="276" r="17" fill="url(#rg-flare)"/>
+    <path d="M 446 261 C 449.3 272.7, 449.3 272.7, 461 276 C 449.3 279.3, 449.3 279.3, 446 291 C 442.7 279.3, 442.7 279.3, 431 276 C 442.7 272.7, 442.7 272.7, 446 261 Z" fill="#FFFFFF"/>
+  </g>
 </svg>
