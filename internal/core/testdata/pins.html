@@ -136,7 +136,9 @@
         <div data-testid="user-message-content">Please refactor OAuth token refresh with a single-flight lock.</div>
       </div>
       <div data-testid="user-message-actions" data-no-scroll-jump="true">
-        <button type="button" aria-label="Copy">Copy</button>
+        <span>22m ago</span>
+        <button type="button" data-test-role="copy" aria-label="Copy">Copy</button>
+        <button type="button" data-test-role="rewind" aria-label="Rewind">Rewind</button>
       </div>
     </div>
 
@@ -174,6 +176,13 @@
       const footerLastChildIsRightGroup = document.querySelector('.agy-composer-footer').lastElementChild.classList.contains('composer-right');
       check('user pin button mounted', Boolean(userPinBtn), true);
       check('agent pin button mounted', Boolean(agentPinBtn), true);
+      const userActionsBar = document.querySelector('[data-testid="user-message-actions"]');
+      const userActionOrder = Array.from(userActionsBar.children)
+        .map(el => el.classList.contains('rg-pin-msg-btn') ? 'PIN' : (el.dataset.testRole || el.tagName))
+        .join(',');
+      check('user pin button sits before native buttons (preserving Rewind as rightmost)',
+        userActionOrder,
+        'SPAN,PIN,copy,rewind');
       check('fallback pin trigger mounts inside left composer group', Boolean(footerTrigger), true);
       check('right send group is never polluted by pin button', rightGroupHasPin, false);
       check('composer footer keeps right send group as rightmost child', footerLastChildIsRightGroup, true);

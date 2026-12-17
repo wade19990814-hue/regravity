@@ -1403,7 +1403,13 @@
                 e.stopPropagation();
                 void handlePinClick(msgEl, role, Number(btn.dataset.rgTurnOrdinal) || turnOrdinal);
             });
-            hostBar.appendChild(btn);
+            // Preserve native muscle-memory anchors (e.g., Rewind stays rightmost on user messages):
+            // insert before the first native action button rather than appending at the end.
+            const firstNativeBtn = Array.from(hostBar.children).find(
+                el => el.tagName === 'BUTTON' && !el.classList.contains('rg-pin-msg-btn') && !el.classList.contains('rg-pin-chip')
+            );
+            if (firstNativeBtn) hostBar.insertBefore(btn, firstNativeBtn);
+            else hostBar.appendChild(btn);
         }
         const hasSel = Boolean(selectedTextInside(msgEl));
         const tip = hasSel ? labels.pinSelection : (whole ? labels.unpin : labels.pin);
