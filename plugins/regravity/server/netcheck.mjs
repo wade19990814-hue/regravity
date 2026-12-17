@@ -331,6 +331,7 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
           path: target.pathname + target.search,
           method,
           headers: { ...reqHeaders, Host: target.host },
+          maxHeaderSize: 65536,
           createConnection: () => tlsSock,
         }, handleResponse);
         activeReq = req;
@@ -356,6 +357,7 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
           path: target.href,
           method,
           headers: { ...reqHeaders, Host: target.host },
+          maxHeaderSize: 65536,
         }
       : {
           host: target.hostname,
@@ -363,6 +365,7 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
           path: target.pathname + target.search,
           method,
           headers: reqHeaders,
+          maxHeaderSize: 65536,
           ...(family ? { family } : {}),
         };
     const req = mod.request(reqOpts, handleResponse);
@@ -958,14 +961,22 @@ export function formatRedactedReport(report) {
 // On-demand Cloudflare Speed Test (Latency / Jitter / Download / Upload)
 // ---------------------------------------------------------------------------
 
-function calcLatencyStats(samples) {
+export function calcLatencyStats(samples) {
   if (!samples.length) return { latencyMs: 0, jitterMs: 0 };
   const sorted = [...samples].sort((a, b) => a - b);
-  const latencyMs = Math.round(sorted[Math.floor(sorted.length / 2)]);
+  let latencyMs = Math.round(sorted[Math.floor(sorted.length / 2)]);
   if (samples.length < 2) return { latencyMs, jitterMs: 0 };
+  // Filter extreme reconnect spikes (> max(500ms, 4x median)) when at least 2 steady samples remain.
+  const cutoff = Math.max(500, latencyMs * 4);
+  const filtered = samples.filter((s) => s <= cutoff);
+  const active = filtered.length >= 2 && filtered.length < samples.length ? filtered : samples;
+  if (active !== samples) {
+    const fsorted = [...active].sort((a, b) => a - b);
+    latencyMs = Math.round(fsorted[Math.floor(fsorted.length / 2)]);
+  }
   let diffSum = 0;
-  for (let i = 1; i < samples.length; i++) diffSum += Math.abs(samples[i] - samples[i - 1]);
-  return { latencyMs, jitterMs: Math.round(diffSum / (samples.length - 1)) };
+  for (let i = 1; i < active.length; i++) diffSum += Math.abs(active[i] - active[i - 1]);
+  return { latencyMs, jitterMs: Math.round(diffSum / (active.length - 1)) };
 }
 
 function calcMbps(bytes, elapsedMs) {
@@ -1017,14 +1028,48 @@ function createKeepAliveHttpsAgent(proxyUrl) {
   return agent;
 }
 
+let sharedSpeedPool = { key: '', agent: null, timer: null };
+
+function resetSharedSpeedAgent() {
+  if (sharedSpeedPool.timer) {
+    clearTimeout(sharedSpeedPool.timer);
+    sharedSpeedPool.timer = null;
+  }
+  if (sharedSpeedPool.agent) {
+    try { sharedSpeedPool.agent.destroy(); } catch {}
+    sharedSpeedPool.agent = null;
+  }
+  sharedSpeedPool.key = '';
+}
+
+function getSharedSpeedAgent(proxyUrl) {
+  const key = proxyUrl ? proxyUrl.href : 'direct';
+  if (sharedSpeedPool.agent && sharedSpeedPool.key === key) {
+    if (sharedSpeedPool.timer) clearTimeout(sharedSpeedPool.timer);
+    sharedSpeedPool.timer = setTimeout(resetSharedSpeedAgent, 45000);
+    sharedSpeedPool.timer.unref?.();
+    return sharedSpeedPool.agent;
+  }
+  resetSharedSpeedAgent();
+  const agent = createKeepAliveHttpsAgent(proxyUrl);
+  const timer = setTimeout(resetSharedSpeedAgent, 45000);
+  timer.unref?.();
+  sharedSpeedPool = { key, agent, timer };
+  return agent;
+}
+
 function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET', bodyBuf = null } = {}) {
   return new Promise((resolve) => {
     const startMs = Date.now();
+    let transferStartMs = 0;
     let settled = false;
     const finish = (res) => {
       if (settled) return;
       settled = true;
-      resolve({ ...res, elapsedMs: Math.max(1, Date.now() - startMs) });
+      const now = Date.now();
+      const elapsedMs = Math.max(1, now - startMs);
+      const transferMs = transferStartMs > 0 ? Math.max(1, now - transferStartMs) : elapsedMs;
+      resolve({ ...res, elapsedMs, transferMs });
     };
     let target;
     try { target = new URL(targetUrl); } catch (err) { return finish({ ok: false, statusCode: 0, bytesRead: 0, error: err.message }); }
@@ -1050,8 +1095,10 @@ function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET'
       path: target.pathname + target.search,
       method,
       headers: reqHeaders,
+      maxHeaderSize: 65536,
       agent,
     }, (res) => {
+      if (!bodyBuf && !transferStartMs) transferStartMs = Date.now();
       let bytesRead = 0;
       res.on('data', (chunk) => { bytesRead += chunk.length; });
       res.on('end', () => {
@@ -1063,6 +1110,15 @@ function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET'
         finish({ ok: false, statusCode: res.statusCode || 0, bytesRead, error: shortErr(err.message) });
       });
     });
+    if (bodyBuf) {
+      req.on('socket', (sock) => {
+        if (sock.connecting) {
+          sock.once('secureConnect', () => { if (!transferStartMs) transferStartMs = Date.now(); });
+        } else if (!transferStartMs) {
+          transferStartMs = Date.now();
+        }
+      });
+    }
     req.on('error', (err) => {
       clearTimeout(timer);
       finish({ ok: false, statusCode: 0, bytesRead: 0, error: shortErr(err.message) });
@@ -1077,24 +1133,34 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
   const { proxyUrl, proxyMode, proxyUsed } = resolveProxy(customProxy, env);
 
   if (stage === 'latency') {
-    // Reuse a persistent keep-alive TLS connection so RTT reflects real session latency, not cold handshakes.
-    const agent = createKeepAliveHttpsAgent(proxyUrl);
+    // Reuse a persistent keep-alive TLS connection across latency -> download -> upload
+    // so subsequent stages don't pay another cold TCP+TLS handshake over slow TUN nodes.
+    const agent = getSharedSpeedAgent(proxyUrl);
     const samples = [];
     let lastErr = '';
-    try {
-      for (let i = 0; i < 6; i++) {
-        const r = await transferWithAgent('https://speed.cloudflare.com/__down?bytes=0', { agent, timeoutMs: 7000 });
-        if (r.ok && r.statusCode >= 200 && r.statusCode < 400) {
-          // Sample 0 warms up TCP+TLS; keep it only as fallback if subsequent samples fail.
-          samples.push(r.elapsedMs);
-        } else {
-          lastErr = r.error || `HTTP ${r.statusCode}`;
-        }
+    let consecutiveFails = 0;
+    const stageStart = Date.now();
+    const stageBudgetMs = 10000;
+    for (let i = 0; i < 6; i++) {
+      const elapsed = Date.now() - stageStart;
+      if (i > 0 && elapsed >= stageBudgetMs) break;
+      const remaining = Math.max(2000, stageBudgetMs - elapsed);
+      // Keep per-ping timeout short (3.5s) so a blackholed cold SYN/TLS over TUN
+      // fails fast and reconnects in ~150ms instead of hanging for 10s.
+      const perReqTimeout = Math.min(3500, remaining);
+      const r = await transferWithAgent('https://speed.cloudflare.com/__down?bytes=0', { agent, timeoutMs: perReqTimeout });
+      if (r.ok && r.statusCode >= 200 && r.statusCode < 400) {
+        samples.push(r.elapsedMs);
+        consecutiveFails = 0;
+      } else {
+        lastErr = r.error || `HTTP ${r.statusCode}`;
+        consecutiveFails += 1;
+        if (consecutiveFails >= 2 && samples.length === 0) break;
       }
-    } finally {
-      agent.destroy();
     }
-    const warmSamples = samples.length > 2 ? samples.slice(1) : samples;
+    if (samples.length === 0) resetSharedSpeedAgent();
+    // Sample 0 warms up TCP+TLS; drop it whenever we have at least 2 samples.
+    const warmSamples = samples.length >= 2 ? samples.slice(1) : samples;
     const stats = calcLatencyStats(warmSamples);
     return {
       stage: 'latency',
@@ -1107,56 +1173,71 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
   }
 
   if (stage === 'download') {
-    const agent = createKeepAliveHttpsAgent(proxyUrl);
+    let agent = getSharedSpeedAgent(proxyUrl);
     const started = Date.now();
-    const budgetMs = 8000;
+    const budgetMs = 10000;
     let totalBytes = 0;
+    let totalTransferMs = 0;
     let chunkUrl = 'https://speed.cloudflare.com/__down?bytes=1048576';
     let lastErr = '';
-    try {
-      for (let c = 0; c < 6; c++) {
-        if (c > 0 && Date.now() - started >= budgetMs) break;
-        let r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 10000 });
-        if (r.ok && (r.statusCode === 403 || r.statusCode === 429) && chunkUrl.includes('1048576')) {
-          chunkUrl = 'https://speed.cloudflare.com/__down?bytes=524288';
-          r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 10000 });
-        }
-        if (!r.ok || r.statusCode !== 200) {
-          lastErr = r.error || `HTTP ${r.statusCode}`;
-          if (totalBytes > 0) break;
-          return { stage: 'download', downloadMbps: 0, downloadBytes: 0, error: lastErr };
-        }
-        totalBytes += r.bytesRead;
+    for (let c = 0; c < 6; c++) {
+      if (c > 0 && Date.now() - started >= budgetMs) break;
+      let r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000 });
+      if (!r.ok && totalBytes === 0 && c === 0 && Date.now() - started < budgetMs) {
+        // Retry once on a fresh socket if the cached keep-alive socket went stale or timed out.
+        resetSharedSpeedAgent();
+        agent = getSharedSpeedAgent(proxyUrl);
+        r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000 });
       }
-    } finally {
-      agent.destroy();
+      if (r.ok && (r.statusCode === 403 || r.statusCode === 429) && chunkUrl.includes('1048576')) {
+        chunkUrl = 'https://speed.cloudflare.com/__down?bytes=524288';
+        r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000 });
+      }
+      if (!r.ok || r.statusCode !== 200) {
+        lastErr = r.error || `HTTP ${r.statusCode}`;
+        if (totalBytes > 0) break;
+        resetSharedSpeedAgent();
+        return { stage: 'download', downloadMbps: 0, downloadBytes: 0, error: lastErr };
+      }
+      totalBytes += r.bytesRead;
+      totalTransferMs += r.transferMs;
     }
-    const elapsedMs = Math.max(1, Date.now() - started);
+    const elapsedMs = Math.max(1, totalTransferMs || (Date.now() - started));
     return {
       stage: 'download',
       downloadBytes: totalBytes,
       downloadMbps: calcMbps(totalBytes, elapsedMs),
-      durationMs: elapsedMs,
+      durationMs: Date.now() - started,
       error: totalBytes > 0 ? '' : (lastErr || 'Download failed'),
     };
   }
 
   if (stage === 'upload') {
-    const agent = createKeepAliveHttpsAgent(proxyUrl);
+    let agent = getSharedSpeedAgent(proxyUrl);
     const payload = Buffer.alloc(2 * 1024 * 1024);
     const started = Date.now();
     let r;
     try {
       r = await transferWithAgent('https://speed.cloudflare.com/__up', {
         agent,
-        timeoutMs: 14000,
+        timeoutMs: 16000,
         method: 'POST',
         bodyBuf: payload,
       });
+      if (!r.ok && Date.now() - started < 12000) {
+        resetSharedSpeedAgent();
+        agent = getSharedSpeedAgent(proxyUrl);
+        r = await transferWithAgent('https://speed.cloudflare.com/__up', {
+          agent,
+          timeoutMs: 16000,
+          method: 'POST',
+          bodyBuf: payload,
+        });
+      }
     } finally {
-      agent.destroy();
+      resetSharedSpeedAgent();
     }
-    const elapsedMs = Math.max(1, Date.now() - started);
+    const elapsedMs = Math.max(1, r?.transferMs || (Date.now() - started));
     if (!r.ok || r.statusCode < 200 || r.statusCode >= 300) {
       return { stage: 'upload', uploadMbps: 0, uploadBytes: 0, error: r.error || `Upload failed (HTTP ${r.statusCode})` };
     }
@@ -1164,7 +1245,7 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
       stage: 'upload',
       uploadBytes: payload.length,
       uploadMbps: calcMbps(payload.length, elapsedMs),
-      durationMs: elapsedMs,
+      durationMs: Date.now() - started,
       error: '',
     };
   }

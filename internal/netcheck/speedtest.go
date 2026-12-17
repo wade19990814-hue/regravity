@@ -12,10 +12,14 @@ import (
 )
 
 const (
-	defaultDownloadChunkBytes = 1 * 1024 * 1024 // 1 MB per request (avoids Cloudflare large-chunk 403)
-	defaultDownloadChunks     = 8               // up to 8 MB total
-	defaultDownloadBudget     = 12 * time.Second
-	defaultSpeedUploadBytes   = 4 * 1024 * 1024 // 4 MB
+	defaultLatencyPerReqTimeout = 3500 * time.Millisecond
+	defaultLatencyBudget        = 10 * time.Second
+	defaultDownloadChunkBytes   = 1 * 1024 * 1024 // 1 MB per request (avoids Cloudflare large-chunk 403)
+	defaultDownloadChunks       = 6               // up to 6 MB total (parity with standalone plugin)
+	defaultDownloadBudget       = 10 * time.Second
+	defaultDownloadPerReq       = 12 * time.Second
+	defaultSpeedUploadBytes     = 2 * 1024 * 1024 // 2 MB (fast & accurate across weak and fast links)
+	defaultUploadPerReq         = 16 * time.Second
 )
 
 type speedEndpoints struct {
@@ -61,14 +65,20 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 		ProxyUsed: proxyUsed,
 	}
 
-	// Stage 1: Latency & jitter (6 samples on a reused keep-alive connection;
-	// sample 0 warms up TCP+TLS so steady-state RTT and jitter are not inflated by cold handshake)
-	emit(SpeedTestProgress{Stage: "latency", Percent: 5})
-	pingClient := newSpeedHTTPClient(proxyURL, 8*time.Second)
-	if tr, ok := pingClient.Transport.(*http.Transport); ok {
+	// Reuse a single keep-alive HTTP transport across latency -> download -> upload
+	// so download/upload do not pay another cold TCP+TLS handshake over slow TUN nodes.
+	speedClient := newSpeedHTTPClient(proxyURL, 0)
+	if tr, ok := speedClient.Transport.(*http.Transport); ok {
 		defer tr.CloseIdleConnections()
 	}
+
+	// Stage 1: Latency & jitter (6 samples on a reused keep-alive connection;
+	// keep per-ping timeout short so a blackholed cold SYN/TLS over TUN fails fast and reconnects).
+	emit(SpeedTestProgress{Stage: "latency", Percent: 5})
 	var samples []int64
+	var lastPingErr error
+	consecutiveFails := 0
+	latStart := time.Now()
 	for i := 0; i < 6; i++ {
 		if err := ctx.Err(); err != nil {
 			result.Canceled = true
@@ -76,25 +86,49 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 			emit(SpeedTestProgress{Stage: "canceled", Percent: 0})
 			return result, nil
 		}
+		if i > 0 && time.Since(latStart) >= defaultLatencyBudget {
+			break
+		}
+		remaining := defaultLatencyBudget - time.Since(latStart)
+		if remaining < 2*time.Second {
+			remaining = 2 * time.Second
+		}
+		perReq := min(defaultLatencyPerReqTimeout, remaining)
 		t0 := time.Now()
-		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, ep.PingURL, nil)
+		reqCtx, cancel := context.WithTimeout(ctx, perReq)
+		req, _ := http.NewRequestWithContext(reqCtx, http.MethodGet, ep.PingURL, nil)
 		req.Header.Set("User-Agent", browserUA)
-		resp, err := pingClient.Do(req)
+		resp, err := speedClient.Do(req)
 		if err == nil {
 			_, _ = io.Copy(io.Discard, resp.Body)
 			resp.Body.Close()
 			if resp.StatusCode >= http.StatusOK && resp.StatusCode < http.StatusBadRequest {
 				samples = append(samples, time.Since(t0).Milliseconds())
+				consecutiveFails = 0
+			} else {
+				lastPingErr = fmt.Errorf("HTTP %d", resp.StatusCode)
+				consecutiveFails++
 			}
+		} else {
+			lastPingErr = err
+			consecutiveFails++
 		}
+		cancel()
 		emit(SpeedTestProgress{Stage: "latency", Percent: 5 + (i+1)*2})
+		if consecutiveFails >= 2 && len(samples) == 0 {
+			break
+		}
 	}
 	if len(samples) > 0 {
 		warm := samples
-		if len(warm) > 2 {
+		if len(warm) >= 2 {
 			warm = warm[1:]
 		}
 		result.LatencyMs, result.JitterMs = calcLatencyStats(warm)
+	} else if lastPingErr != nil {
+		if tr, ok := speedClient.Transport.(*http.Transport); ok {
+			tr.CloseIdleConnections()
+		}
 	}
 
 	// Stage 2: Download throughput (chunked requests with time budget)
@@ -113,14 +147,13 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 		budget = defaultDownloadBudget
 	}
 	expectedTotal := ep.DownloadChunkBytes * int64(chunks)
-	dlClient := newSpeedHTTPClient(proxyURL, 20*time.Second)
-	if tr, ok := dlClient.Transport.(*http.Transport); ok {
-		defer tr.CloseIdleConnections()
-	}
+	dlClient := &http.Client{Transport: speedClient.Transport, Timeout: defaultDownloadPerReq}
 	buf := make([]byte, 32*1024)
 	var dlRead int64
+	var dlTransferDur time.Duration
 	dlStart := time.Now()
 	lastEmit := time.Now()
+	chunkURL := ep.DownloadURL
 
 	for c := 0; c < chunks; c++ {
 		if c > 0 && time.Since(dlStart) >= budget {
@@ -129,30 +162,33 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 		if err := ctx.Err(); err != nil {
 			result.Canceled = true
 			result.DownloadBytes = dlRead
-			result.DownloadMbps = calcMbps(dlRead, time.Since(dlStart))
+			result.DownloadMbps = calcMbps(dlRead, dlTransferDur)
 			result.DurationMs = time.Since(started).Milliseconds()
 			emit(SpeedTestProgress{Stage: "canceled", Percent: 0})
 			return result, nil
 		}
 
-		dlReq, reqErr := http.NewRequestWithContext(ctx, http.MethodGet, ep.DownloadURL, nil)
+		dlReq, reqErr := http.NewRequestWithContext(ctx, http.MethodGet, chunkURL, nil)
 		if reqErr != nil {
 			result.Error = reqErr.Error()
 			return result, nil
 		}
 		dlReq.Header.Set("User-Agent", browserUA)
 		dlResp, doErr := dlClient.Do(dlReq)
-		if doErr != nil && isTransientReset(doErr) && ctx.Err() == nil {
-			retryReq, _ := http.NewRequestWithContext(ctx, http.MethodGet, ep.DownloadURL, nil)
+		if doErr != nil && ctx.Err() == nil && (isTransientReset(doErr) || (dlRead == 0 && c == 0 && time.Since(dlStart) < budget)) {
+			if tr, ok := speedClient.Transport.(*http.Transport); ok {
+				tr.CloseIdleConnections()
+			}
+			retryReq, _ := http.NewRequestWithContext(ctx, http.MethodGet, chunkURL, nil)
 			retryReq.Header.Set("User-Agent", browserUA)
 			dlResp, doErr = dlClient.Do(retryReq)
 		}
 		if doErr == nil && (dlResp.StatusCode == http.StatusForbidden || dlResp.StatusCode == http.StatusTooManyRequests) &&
-			ep.DownloadURL == defaultSpeedEndpoints.DownloadURL {
+			chunkURL == defaultSpeedEndpoints.DownloadURL {
 			_, _ = io.Copy(io.Discard, dlResp.Body)
 			dlResp.Body.Close()
-			fallbackURL := "https://speed.cloudflare.com/__down?bytes=524288"
-			fbReq, _ := http.NewRequestWithContext(ctx, http.MethodGet, fallbackURL, nil)
+			chunkURL = "https://speed.cloudflare.com/__down?bytes=524288"
+			fbReq, _ := http.NewRequestWithContext(ctx, http.MethodGet, chunkURL, nil)
 			fbReq.Header.Set("User-Agent", browserUA)
 			dlResp, doErr = dlClient.Do(fbReq)
 		}
@@ -160,7 +196,7 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 			if errors.Is(doErr, context.Canceled) || ctx.Err() != nil {
 				result.Canceled = true
 				result.DownloadBytes = dlRead
-				result.DownloadMbps = calcMbps(dlRead, time.Since(dlStart))
+				result.DownloadMbps = calcMbps(dlRead, dlTransferDur)
 				result.DurationMs = time.Since(started).Milliseconds()
 				emit(SpeedTestProgress{Stage: "canceled", Percent: 0})
 				return result, nil
@@ -186,12 +222,14 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 			return result, nil
 		}
 
+		// Measure pure transfer time after headers arrive so cold handshakes / retries never distort throughput.
+		chunkStart := time.Now()
 		for {
 			n, rerr := dlResp.Body.Read(buf)
 			if n > 0 {
 				dlRead += int64(n)
 				if time.Since(lastEmit) >= 180*time.Millisecond {
-					mbps := calcMbps(dlRead, time.Since(dlStart))
+					mbps := calcMbps(dlRead, dlTransferDur+time.Since(chunkStart))
 					pct := 18
 					if expectedTotal > 0 {
 						pct = 18 + int(math.Min(1, float64(dlRead)/float64(expectedTotal))*44)
@@ -207,14 +245,16 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 				}
 			}
 			if rerr == io.EOF {
+				dlTransferDur += time.Since(chunkStart)
 				break
 			}
 			if rerr != nil {
+				dlTransferDur += time.Since(chunkStart)
 				dlResp.Body.Close()
 				if errors.Is(rerr, context.Canceled) || ctx.Err() != nil {
 					result.Canceled = true
 					result.DownloadBytes = dlRead
-					result.DownloadMbps = calcMbps(dlRead, time.Since(dlStart))
+					result.DownloadMbps = calcMbps(dlRead, dlTransferDur)
 					result.DurationMs = time.Since(started).Milliseconds()
 					emit(SpeedTestProgress{Stage: "canceled", Percent: 0})
 					return result, nil
@@ -233,9 +273,12 @@ func runSpeedTestWithEndpoints(ctx context.Context, customProxy string, ep speed
 
 downloadDone:
 	result.DownloadBytes = dlRead
-	result.DownloadMbps = calcMbps(dlRead, time.Since(dlStart))
+	if dlTransferDur <= 0 && dlRead > 0 {
+		dlTransferDur = time.Since(dlStart)
+	}
+	result.DownloadMbps = calcMbps(dlRead, dlTransferDur)
 
-	// Stage 3: Upload throughput
+	// Stage 3: Upload throughput (measure from first body read after TLS handshake to response completion)
 	emit(SpeedTestProgress{
 		Stage:        "upload",
 		Percent:      65,
@@ -244,11 +287,15 @@ downloadDone:
 		JitterMs:     result.JitterMs,
 	})
 	ulStart := time.Now()
-	ulReader := &zeroProgressReader{
-		total:    ep.UploadBytes,
-		lastEmit: time.Now(),
-		onRead: func(sent int64) {
-			mbps := calcMbps(sent, time.Since(ulStart))
+	ulClient := &http.Client{Transport: speedClient.Transport, Timeout: defaultUploadPerReq}
+	makeUploadReq := func() (*http.Request, *zeroProgressReader, error) {
+		reader := &zeroProgressReader{
+			total:    ep.UploadBytes,
+			lastEmit: time.Now(),
+		}
+		reader.onRead = func(sent int64) {
+			elapsed := time.Since(reader.startedAt)
+			mbps := calcMbps(sent, elapsed)
 			pct := 65
 			if ep.UploadBytes > 0 {
 				pct = 65 + int(math.Min(1, float64(sent)/float64(ep.UploadBytes))*32)
@@ -261,27 +308,41 @@ downloadDone:
 				LatencyMs:    result.LatencyMs,
 				JitterMs:     result.JitterMs,
 			})
-		},
+		}
+		req, reqErr := http.NewRequestWithContext(ctx, http.MethodPost, ep.UploadURL, reader)
+		if reqErr != nil {
+			return nil, nil, reqErr
+		}
+		req.ContentLength = ep.UploadBytes
+		req.Header.Set("Content-Type", "application/octet-stream")
+		req.Header.Set("User-Agent", browserUA)
+		return req, reader, nil
 	}
-	ulReq, err := http.NewRequestWithContext(ctx, http.MethodPost, ep.UploadURL, ulReader)
+
+	ulReq, ulReader, err := makeUploadReq()
 	if err != nil {
 		result.Error = err.Error()
 		return result, nil
 	}
-	ulReq.ContentLength = ep.UploadBytes
-	ulReq.Header.Set("Content-Type", "application/octet-stream")
-	ulReq.Header.Set("User-Agent", browserUA)
-
-	ulClient := newSpeedHTTPClient(proxyURL, 25*time.Second)
-	if tr, ok := ulClient.Transport.(*http.Transport); ok {
-		defer tr.CloseIdleConnections()
-	}
 	ulResp, err := ulClient.Do(ulReq)
+	if err != nil && ctx.Err() == nil && time.Since(ulStart) < 12*time.Second {
+		if tr, ok := speedClient.Transport.(*http.Transport); ok {
+			tr.CloseIdleConnections()
+		}
+		if retryReq, retryReader, rErr := makeUploadReq(); rErr == nil {
+			ulReader = retryReader
+			ulResp, err = ulClient.Do(retryReq)
+		}
+	}
 	if err != nil {
 		if errors.Is(err, context.Canceled) || ctx.Err() != nil {
 			result.Canceled = true
 			result.UploadBytes = ulReader.sent
-			result.UploadMbps = calcMbps(ulReader.sent, time.Since(ulStart))
+			ulDur := time.Since(ulStart)
+			if !ulReader.startedAt.IsZero() {
+				ulDur = time.Since(ulReader.startedAt)
+			}
+			result.UploadMbps = calcMbps(ulReader.sent, ulDur)
 			result.DurationMs = time.Since(started).Milliseconds()
 			emit(SpeedTestProgress{Stage: "canceled", Percent: 0})
 			return result, nil
@@ -300,8 +361,12 @@ downloadDone:
 		return result, nil
 	}
 
+	ulDur := time.Since(ulStart)
+	if !ulReader.startedAt.IsZero() {
+		ulDur = time.Since(ulReader.startedAt)
+	}
 	result.UploadBytes = ulReader.sent
-	result.UploadMbps = calcMbps(ulReader.sent, time.Since(ulStart))
+	result.UploadMbps = calcMbps(ulReader.sent, ulDur)
 	result.DurationMs = time.Since(started).Milliseconds()
 
 	emit(SpeedTestProgress{
@@ -316,13 +381,17 @@ downloadDone:
 }
 
 type zeroProgressReader struct {
-	total    int64
-	sent     int64
-	lastEmit time.Time
-	onRead   func(sent int64)
+	total     int64
+	sent      int64
+	startedAt time.Time
+	lastEmit  time.Time
+	onRead    func(sent int64)
 }
 
 func (r *zeroProgressReader) Read(p []byte) (int, error) {
+	if r.startedAt.IsZero() {
+		r.startedAt = time.Now()
+	}
 	rem := r.total - r.sent
 	if rem <= 0 {
 		return 0, io.EOF
@@ -349,8 +418,11 @@ func newSpeedHTTPClient(proxyURL *url.URL, timeout time.Duration) *http.Client {
 }
 
 func calcMbps(bytes int64, d time.Duration) float64 {
-	if bytes <= 0 || d <= 0 {
+	if bytes <= 0 {
 		return 0
+	}
+	if d < time.Millisecond {
+		d = time.Millisecond
 	}
 	mbps := (float64(bytes) * 8.0) / d.Seconds() / 1_000_000.0
 	return math.Round(mbps*100) / 100

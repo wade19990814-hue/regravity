@@ -69,3 +69,15 @@ func TestSpeedTestIgnoresErrorPingStatusCodes(t *testing.T) {
 		t.Fatalf("expected HTTP 502 ping samples to be ignored, got latency=%d jitter=%d", result.LatencyMs, result.JitterMs)
 	}
 }
+
+func TestCalcLatencyStatsFiltersReconnectSpike(t *testing.T) {
+	med, jit := calcLatencyStats([]int64{60, 62, 58, 950, 61})
+	if med != 61 || jit > 5 {
+		t.Fatalf("expected reconnect spike 950ms filtered out, got median=%d jitter=%d", med, jit)
+	}
+	// Two samples still compute without dropping everything.
+	med2, jit2 := calcLatencyStats([]int64{60, 66})
+	if med2 != 66 || jit2 != 6 {
+		t.Fatalf("calcLatencyStats([60,66]) = (%d,%d), want (66,6)", med2, jit2)
+	}
+}

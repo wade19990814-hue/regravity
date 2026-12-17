@@ -1493,11 +1493,26 @@ func calcLatencyStats(samples []int64) (medianMs, jitterMs int64) {
 	if len(samples) < 2 {
 		return medianMs, 0
 	}
-	var diffSum float64
-	for i := 1; i < len(samples); i++ {
-		diffSum += math.Abs(float64(samples[i] - samples[i-1]))
+	// Filter extreme reconnect spikes (> max(500ms, 4x median)) when at least 2 steady samples remain.
+	cutoff := max(int64(500), medianMs*4)
+	filtered := make([]int64, 0, len(samples))
+	for _, s := range samples {
+		if s <= cutoff {
+			filtered = append(filtered, s)
+		}
 	}
-	jitterMs = int64(math.Round(diffSum / float64(len(samples)-1)))
+	active := samples
+	if len(filtered) >= 2 && len(filtered) < len(samples) {
+		active = filtered
+		fsorted := slices.Clone(active)
+		slices.Sort(fsorted)
+		medianMs = fsorted[len(fsorted)/2]
+	}
+	var diffSum float64
+	for i := 1; i < len(active); i++ {
+		diffSum += math.Abs(float64(active[i] - active[i-1]))
+	}
+	jitterMs = int64(math.Round(diffSum / float64(len(active)-1)))
 	return medianMs, jitterMs
 }
 

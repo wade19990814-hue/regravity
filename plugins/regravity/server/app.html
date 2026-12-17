@@ -1693,7 +1693,7 @@
     }
   });
 
-  function sendRequest(method, params) {
+  function sendRequest(method, params, timeoutMs = 20000) {
     const id = nextRpcId++;
     return new Promise((resolve, reject) => {
       pendingRpc.set(id, { resolve, reject });
@@ -1703,7 +1703,7 @@
           pendingRpc.delete(id);
           reject(new Error(`Timed out waiting for ${method}`));
         }
-      }, 20000);
+      }, timeoutMs);
     });
   }
 
@@ -1711,8 +1711,8 @@
     window.parent.postMessage({ jsonrpc: '2.0', method, params }, '*');
   }
 
-  async function callServerTool(name, args = {}) {
-    const res = await sendRequest('tools/call', { name, arguments: args });
+  async function callServerTool(name, args = {}, timeoutMs = 20000) {
+    const res = await sendRequest('tools/call', { name, arguments: args }, timeoutMs);
     if (res?.isError) {
       const msg = res.content?.map(c => c.text).filter(Boolean).join('\n') || 'Tool error';
       throw new Error(msg);
@@ -4290,6 +4290,19 @@
     svcCard.classList.remove('hidden');
   }
 
+  function localizeSpeedError(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const zh = state.lang === 'zh';
+    if (/^Timed out waiting for /i.test(s)) return zh ? '请求超时，请稍后重试' : 'Request timed out';
+    if (/^Timeout$/i.test(s)) return zh ? '连接超时' : 'Timed out';
+    if (/^DNS lookup failed$/i.test(s)) return zh ? '无法解析测速节点' : 'DNS lookup failed';
+    if (/^Connection refused$/i.test(s)) return zh ? '连接被拒绝' : 'Connection refused';
+    if (/^Connection reset$/i.test(s)) return zh ? '连接被重置' : 'Connection reset';
+    if (/^TLS/i.test(s)) return zh ? 'TLS 握手失败' : s;
+    return s;
+  }
+
   function renderSpeedTest() {
     const strip = el('speedStrip');
     if (!strip) return;
@@ -4299,8 +4312,9 @@
     el('speedFill').style.width = `${Math.max(0, Math.min(100, state.speedPercent || 0))}%`;
     el('speedStageText').textContent = state.speedStageText || '';
     const msg = el('speedMsg');
-    msg.textContent = state.speedError || '';
-    msg.classList.toggle('hidden', !state.speedError);
+    const localizedErr = localizeSpeedError(state.speedError);
+    msg.textContent = localizedErr;
+    msg.classList.toggle('hidden', !localizedErr);
 
     const d = state.speedData || {};
     const cells = [
@@ -4328,7 +4342,7 @@
     renderSpeedTest();
 
     try {
-      const lat = await callServerTool('app_run_speed_stage', { stage: 'latency', customProxy });
+      const lat = await callServerTool('app_run_speed_stage', { stage: 'latency', customProxy }, 45000);
       if (seq !== state.speedSeq) return;
       state.speedData.latencyMs = lat?.latencyMs || 0;
       state.speedData.jitterMs = lat?.jitterMs || 0;
@@ -4341,7 +4355,7 @@
       state.speedStageText = tr('speedStageDownload');
       renderSpeedTest();
 
-      const dl = await callServerTool('app_run_speed_stage', { stage: 'download', customProxy });
+      const dl = await callServerTool('app_run_speed_stage', { stage: 'download', customProxy }, 45000);
       if (seq !== state.speedSeq) return;
       state.speedData.downloadMbps = dl?.downloadMbps || 0;
       if (dl?.error && !dl.downloadMbps) {
@@ -4353,7 +4367,7 @@
       state.speedStageText = tr('speedStageUpload');
       renderSpeedTest();
 
-      const ul = await callServerTool('app_run_speed_stage', { stage: 'upload', customProxy });
+      const ul = await callServerTool('app_run_speed_stage', { stage: 'upload', customProxy }, 45000);
       if (seq !== state.speedSeq) return;
       state.speedData.uploadMbps = ul?.uploadMbps || 0;
       if (ul?.error && !ul.uploadMbps) {
@@ -4383,7 +4397,7 @@
       state.netReport = await callServerTool('app_run_network_check', {
         mode: state.netMode,
         customProxy: state.netProxyMode === 'custom' ? state.netCustomProxy : '',
-      });
+      }, 45000);
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
