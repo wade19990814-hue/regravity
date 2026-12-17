@@ -523,10 +523,14 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 		if len(retired) > 0 {
 			sort.Strings(retired)
 			if s.recycleFiles != nil {
-				_ = s.recycleFiles(retired)
+				if err := s.recycleFiles(retired); err != nil {
+					return nil, fmt.Errorf("remove retired managed plugin files: %w", err)
+				}
 			} else {
 				for _, p := range retired {
-					_ = os.Remove(p)
+					if err := os.Remove(p); err != nil {
+						return nil, fmt.Errorf("remove retired managed plugin file %s: %w", p, err)
+					}
 				}
 			}
 		}
