@@ -111,7 +111,7 @@ scanCssLiterals(
   'plugins/regravity/server/app.html <style>',
   pluginCss,
   [[lightPluginBlock.start, lightPluginBlock.end], [darkPluginBlock.start, darkPluginBlock.end]],
-  false
+  true
 );
 
 const setupLight = parseTokens(lightSetupBlock.body);
@@ -156,9 +156,15 @@ const sharedThemeTokens = [
 ];
 
 const sharedScaleTokens = [
+  '--on-accent',
   '--tooltip-bg',
   '--tooltip-ink',
   '--tooltip-muted',
+  '--chart-primary',
+  '--chart-cache',
+  '--chart-input',
+  '--chart-thinking',
+  '--chart-output',
   '--card-radius',
   '--control-radius',
   '--r-xs',
