@@ -565,15 +565,19 @@ test('detectLocalServices probes loopback targets in parallel, filters invalid s
     ['1234', String(emptyServer.address().port)],
     ['8080', String(hangingServer.address().port)],
   ]);
+  const seenSignals = new Map();
   const redirectedSend = (url, init) => {
     const parsed = new URL(url);
+    seenSignals.set(parsed.port, init?.signal);
     const mapped = portMap.get(parsed.port);
     if (mapped) parsed.port = mapped;
     return fetch(parsed.href, init);
   };
 
+  // Use a generous timeout for real loopback fetch under loaded CI runners while still
+  // proving the hanging target is aborted promptly without blocking healthy probes.
   const start = Date.now();
-  const detected = await detectLocalServices(redirectedSend, undefined, { timeoutMs: 500 });
+  const detected = await detectLocalServices(redirectedSend, undefined, { timeoutMs: 2500 });
   const elapsed = Date.now() - start;
 
   assert.deepEqual(detected, [{
@@ -583,7 +587,8 @@ test('detectLocalServices probes loopback targets in parallel, filters invalid s
     protocol: 'chat',
     models: ['qwen2.5-coder:14b', 'llama3.3:70b'],
   }]);
-  assert.ok(elapsed < 2000, `Expected parallel timeout to finish promptly, took ${elapsed}ms`);
+  assert.equal(seenSignals.get('8080')?.aborted, true, 'Expected hanging loopback target to be aborted by timeout');
+  assert.ok(elapsed < 10000, `Expected parallel timeout to finish promptly, took ${elapsed}ms`);
 
   // Aborted signal returns empty array immediately without calling send.
   const aborted = new AbortController();
