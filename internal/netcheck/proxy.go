@@ -287,32 +287,7 @@ func newHTTPClient(proxyURL *url.URL, dialNetwork string, timeout time.Duration,
 		TLSClientConfig: &tls.Config{
 			MinVersion: tls.VersionTLS12,
 		},
-		DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-			if proxyURL == nil {
-				host, _, splitErr := net.SplitHostPort(addr)
-				if dialNetwork != "" {
-					if splitErr != nil || !isOppositeLiteralIP(host, dialNetwork) {
-						network = dialNetwork
-					}
-				} else if splitErr == nil && !isOppositeLiteralIP(host, "tcp4") && !isLoopbackHost(host) {
-					// Prefer IPv4 first on direct/TUN connections so Windows GetAddrInfoW does not
-					// stall ~11s waiting on dead site-local IPv6 DNS (fec0:0:0:ffff::1) for AAAA records.
-					conn, err := dialer.DialContext(ctx, "tcp4", addr)
-					if err == nil {
-						return conn, nil
-					}
-					if ctx.Err() != nil {
-						return nil, err
-					}
-					var dnsErr *net.DNSError
-					if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
-						return dialer.DialContext(ctx, "tcp6", addr)
-					}
-					return nil, err
-				}
-			}
-			return dialer.DialContext(ctx, network, addr)
-		},
+		DialContext: newDialContextFunc(proxyURL, dialNetwork, dialer.DialContext),
 	}
 	if proxyURL != nil {
 		tr.Proxy = func(req *http.Request) (*url.URL, error) {
@@ -334,6 +309,46 @@ func newHTTPClient(proxyURL *url.URL, dialNetwork string, timeout time.Duration,
 		}
 	}
 	return client
+}
+
+const ipv6FallbackTimeout = 2500 * time.Millisecond
+
+type contextDialFunc func(ctx context.Context, network, addr string) (net.Conn, error)
+
+func newDialContextFunc(proxyURL *url.URL, dialNetwork string, dialFn contextDialFunc) contextDialFunc {
+	return func(ctx context.Context, network, addr string) (net.Conn, error) {
+		if proxyURL == nil {
+			host, _, splitErr := net.SplitHostPort(addr)
+			if dialNetwork != "" {
+				if splitErr != nil || !isOppositeLiteralIP(host, dialNetwork) {
+					network = dialNetwork
+				}
+			} else if splitErr == nil && net.ParseIP(host) == nil && !isLoopbackHost(host) {
+				// Prefer IPv4 first on direct/TUN connections so Windows GetAddrInfoW does not
+				// stall ~11s waiting on dead site-local IPv6 DNS (fec0:0:0:ffff::1) for AAAA records.
+				conn, err := dialFn(ctx, "tcp4", addr)
+				if err == nil {
+					return conn, nil
+				}
+				if ctx.Err() != nil {
+					return nil, err
+				}
+				var dnsErr *net.DNSError
+				if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
+					return dialFn(ctx, "tcp6", addr)
+				}
+				// IPv4 A record existed or IPv4 connection failed: give IPv6 a bounded fallback
+				// budget so dual-stack hosts recover without stalling IPv4-only hosts.
+				fbCtx, cancel := context.WithTimeout(ctx, ipv6FallbackTimeout)
+				defer cancel()
+				if v6Conn, v6Err := dialFn(fbCtx, "tcp6", addr); v6Err == nil {
+					return v6Conn, nil
+				}
+				return nil, err
+			}
+		}
+		return dialFn(ctx, network, addr)
+	}
 }
 
 func isLoopbackHost(host string) bool {

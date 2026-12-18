@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -310,5 +311,150 @@ func TestPluginReadOnlyContract(t *testing.T) {
 	}
 	if len(afterRemove) != 2 {
 		t.Fatalf("expected Go to see 2 bookmarks after plugin remove_pin, got %d", len(afterRemove))
+	}
+}
+
+func TestPluginNotesConcurrentLockAndCorruptionGuard(t *testing.T) {
+	nodePath, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not available on PATH")
+	}
+
+	repoRoot := filepath.Clean(filepath.Join("..", ".."))
+	mcpScript := filepath.Join(repoRoot, "plugins", "regravity", "server", "mcp.mjs")
+
+	tmpDir := t.TempDir()
+	agDir := filepath.Join(tmpDir, "antigravity")
+	pluginDataDir := filepath.Join(tmpDir, "plugin-data")
+	bookmarksPath := filepath.Join(tmpDir, "session-bookmarks.json")
+	notesPath := filepath.Join(tmpDir, "notes.json")
+	usageCachePath := filepath.Join(tmpDir, "usage-cache.json")
+	if err := os.MkdirAll(agDir, 0o755); err != nil {
+		t.Fatalf("mkdir agDir: %v", err)
+	}
+	if err := os.MkdirAll(pluginDataDir, 0o755); err != nil {
+		t.Fatalf("mkdir pluginDataDir: %v", err)
+	}
+	if err := os.WriteFile(bookmarksPath, []byte(`{"version":1,"bookmarks":[]}`), 0o600); err != nil {
+		t.Fatalf("write bookmarks: %v", err)
+	}
+
+	cmd := exec.Command(nodePath, mcpScript, "--antigravity-dir", agDir, "--data-dir", pluginDataDir)
+	cmd.Env = append(os.Environ(),
+		"REGRAVITY_BOOKMARKS_PATH="+bookmarksPath,
+		"REGRAVITY_USAGE_CACHE_PATH="+usageCachePath,
+	)
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatalf("stdin pipe: %v", err)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatalf("stdout pipe: %v", err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatalf("start mcp.mjs: %v", err)
+	}
+	defer func() {
+		_ = stdin.Close()
+		_ = cmd.Wait()
+	}()
+
+	scanner := bufio.NewScanner(stdout)
+	scanner.Buffer(make([]byte, 64*1024), 4*1024*1024)
+	var rpcMu sync.Mutex
+	nextID := 1
+	callRPC := func(method string, params any) mcpRPCResponse {
+		rpcMu.Lock()
+		defer rpcMu.Unlock()
+		id := nextID
+		nextID++
+		req := map[string]any{"jsonrpc": "2.0", "id": id, "method": method, "params": params}
+		line, err := json.Marshal(req)
+		if err != nil {
+			t.Fatalf("marshal rpc: %v", err)
+		}
+		if _, err := stdin.Write(append(line, '\n')); err != nil {
+			t.Fatalf("write rpc: %v", err)
+		}
+		for scanner.Scan() {
+			var resp mcpRPCResponse
+			if err := json.Unmarshal(scanner.Bytes(), &resp); err != nil {
+				continue
+			}
+			if resp.ID == id {
+				return resp
+			}
+		}
+		t.Fatalf("EOF waiting for MCP response %d (%s)", id, method)
+		return mcpRPCResponse{}
+	}
+
+	initResp := callRPC("initialize", map[string]any{
+		"protocolVersion": "2024-11-05",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]any{"name": "notes-lock-test", "version": "1.0.0"},
+	})
+	if initResp.Error != nil {
+		t.Fatalf("initialize error: %+v", initResp.Error)
+	}
+
+	goSessSvc := sessions.NewService(agDir, bookmarksPath)
+
+	// 1. Concurrent Go SaveNote + MCP save_note writers must never lose updates.
+	const perWriter = 8
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < perWriter; i++ {
+			if _, err := goSessSvc.SaveNote(sessions.SaveNoteRequest{
+				Title:   fmt.Sprintf("Go Note %d", i),
+				Content: fmt.Sprintf("Go body %d", i),
+			}); err != nil {
+				t.Errorf("Go SaveNote %d: %v", i, err)
+			}
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < perWriter; i++ {
+			resp := callRPC("tools/call", map[string]any{
+				"name": "save_note",
+				"arguments": map[string]any{
+					"title":   fmt.Sprintf("MCP Note %d", i),
+					"content": fmt.Sprintf("MCP body %d", i),
+				},
+			})
+			if resp.Error != nil || resp.Result.IsError {
+				t.Errorf("MCP save_note %d failed: err=%+v isErr=%v content=%+v", i, resp.Error, resp.Result.IsError, resp.Result.Content)
+			}
+		}
+	}()
+	wg.Wait()
+
+	all, err := goSessSvc.ListNotes("")
+	if err != nil {
+		t.Fatalf("Go ListNotes after concurrent saves: %v", err)
+	}
+	if len(all) != perWriter*2 {
+		t.Fatalf("expected %d notes after concurrent Go + MCP writes, got %d", perWriter*2, len(all))
+	}
+
+	// 2. Corrupt notes.json must cause MCP save_note to fail loudly instead of wiping existing data.
+	corrupt := []byte("{corrupted-json")
+	if err := os.WriteFile(notesPath, corrupt, 0o600); err != nil {
+		t.Fatalf("write corrupt notes.json: %v", err)
+	}
+	corruptResp := callRPC("tools/call", map[string]any{
+		"name":      "save_note",
+		"arguments": map[string]any{"title": "Should fail", "content": "Do not clobber"},
+	})
+	if !corruptResp.Result.IsError {
+		t.Fatalf("expected MCP save_note to error on corrupted notes.json, got %+v", corruptResp)
+	}
+	afterRaw, err := os.ReadFile(notesPath)
+	if err != nil || string(afterRaw) != string(corrupt) {
+		t.Fatalf("corrupted notes.json was unexpectedly overwritten: %q (err=%v)", string(afterRaw), err)
 	}
 }

@@ -88,12 +88,29 @@ function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
+const SLEEP_BUF = new Int32Array(new SharedArrayBuffer(4));
+
+function sleepSync(ms) {
+  if (ms > 0) Atomics.wait(SLEEP_BUF, 0, 0, ms);
+}
+
 function writeJsonAtomic(filePath, obj) {
   ensureDir(path.dirname(filePath));
   const tmp = `${filePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
   try {
     fs.writeFileSync(tmp, JSON.stringify(obj, null, 2) + '\n', { mode: 0o600 });
-    fs.renameSync(tmp, filePath);
+    let lastErr;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        fs.renameSync(tmp, filePath);
+        return;
+      } catch (err) {
+        lastErr = err;
+        if (err?.code !== 'EPERM' && err?.code !== 'EBUSY' && err?.code !== 'EACCES') throw err;
+        sleepSync((attempt + 1) * 15);
+      }
+    }
+    throw lastErr;
   } catch (err) {
     try { fs.unlinkSync(tmp); } catch {}
     throw err;
@@ -775,13 +792,68 @@ function resolveNotesPath() {
   return path.join(path.dirname(resolveBookmarksPath()), 'notes.json');
 }
 
-function loadNotes() {
+function withNotesFileLock(notesPath, fn, { waitMs = 3000, staleMs = 10000, pollMs = 15 } = {}) {
+  ensureDir(path.dirname(notesPath));
+  const lockPath = `${notesPath}.lock`;
+  const token = `${process.pid}-${crypto.randomBytes(8).toString('hex')}`;
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    let fd;
+    try {
+      fd = fs.openSync(lockPath, 'wx', 0o600);
+    } catch (err) {
+      if (err?.code !== 'EEXIST') throw err;
+      try {
+        const st = fs.statSync(lockPath);
+        if (Date.now() - st.mtimeMs > staleMs) {
+          try { fs.unlinkSync(lockPath); } catch {}
+          continue;
+        }
+      } catch {}
+      if (Date.now() >= deadline) {
+        throw new Error('Notes file is locked by another process');
+      }
+      sleepSync(pollMs);
+      continue;
+    }
+    try {
+      fs.writeSync(fd, token);
+    } finally {
+      try { fs.closeSync(fd); } catch {}
+    }
+    try {
+      return fn();
+    } finally {
+      try {
+        if (fs.readFileSync(lockPath, 'utf8').trim() === token) {
+          fs.unlinkSync(lockPath);
+        }
+      } catch {}
+    }
+  }
+}
+
+function loadNotes({ strict = false } = {}) {
   const filePath = resolveNotesPath();
-  if (!fs.existsSync(filePath)) return [];
+  let raw;
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    return Array.isArray(parsed?.notes) ? parsed.notes : [];
-  } catch {
+    raw = fs.readFileSync(filePath, 'utf8');
+  } catch (err) {
+    if (err?.code === 'ENOENT') return [];
+    if (strict) throw err;
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed?.notes)) {
+      if (strict && parsed && parsed.notes !== undefined) {
+        throw new Error('Invalid notes.json format');
+      }
+      return [];
+    }
+    return parsed.notes;
+  } catch (err) {
+    if (strict) throw err;
     return [];
   }
 }
@@ -810,56 +882,60 @@ function saveLocalNote(req) {
   const sessionTitle = truncateRunes(redactSecrets(String(req.sessionTitle || '').trim()), 160);
   const workspace = truncateRunes(redactSecrets(String(req.workspace || '').trim()), 260);
   const sourcePinId = String(req.sourcePinId || '').trim().slice(0, 64);
-
-  const list = loadNotes();
-  const nowMs = Date.now();
   const reqId = String(req.id || '').trim();
-  let idx = -1;
-  for (let i = 0; i < list.length; i++) {
-    const cur = list[i];
-    if (!cur || typeof cur !== 'object') continue;
-    if (reqId && cur.id === reqId) { idx = i; break; }
-    if (!reqId && sourcePinId && cur.sourcePinId === sourcePinId) { idx = i; break; }
-  }
-  let saved;
-  if (idx >= 0) {
-    const prev = list[idx];
-    saved = {
-      ...prev,
-      title,
-      content: contentRaw,
-      sessionId: sessionId || prev.sessionId || '',
-      sessionTitle: sessionTitle || prev.sessionTitle || '',
-      workspace: workspace || prev.workspace || '',
-      sourcePinId: sourcePinId || prev.sourcePinId || '',
-      updatedAtMs: nowMs,
-    };
-    list[idx] = saved;
-  } else {
-    saved = {
-      id: crypto.randomBytes(8).toString('hex'),
-      title,
-      content: contentRaw,
-      ...(sessionId ? { sessionId } : {}),
-      ...(sessionTitle ? { sessionTitle } : {}),
-      ...(workspace ? { workspace } : {}),
-      ...(sourcePinId ? { sourcePinId } : {}),
-      createdAtMs: nowMs,
-      updatedAtMs: nowMs,
-    };
-    list.push(saved);
-  }
-  saveNotesList(list);
-  return saved;
+
+  return withNotesFileLock(resolveNotesPath(), () => {
+    const list = loadNotes({ strict: true });
+    const nowMs = Date.now();
+    let idx = -1;
+    for (let i = 0; i < list.length; i++) {
+      const cur = list[i];
+      if (!cur || typeof cur !== 'object') continue;
+      if (reqId && cur.id === reqId) { idx = i; break; }
+      if (!reqId && sourcePinId && cur.sourcePinId === sourcePinId) { idx = i; break; }
+    }
+    let saved;
+    if (idx >= 0) {
+      const prev = list[idx];
+      saved = {
+        ...prev,
+        title,
+        content: contentRaw,
+        sessionId: sessionId || prev.sessionId || '',
+        sessionTitle: sessionTitle || prev.sessionTitle || '',
+        workspace: workspace || prev.workspace || '',
+        sourcePinId: sourcePinId || prev.sourcePinId || '',
+        updatedAtMs: nowMs,
+      };
+      list[idx] = saved;
+    } else {
+      saved = {
+        id: crypto.randomBytes(8).toString('hex'),
+        title,
+        content: contentRaw,
+        ...(sessionId ? { sessionId } : {}),
+        ...(sessionTitle ? { sessionTitle } : {}),
+        ...(workspace ? { workspace } : {}),
+        ...(sourcePinId ? { sourcePinId } : {}),
+        createdAtMs: nowMs,
+        updatedAtMs: nowMs,
+      };
+      list.push(saved);
+    }
+    saveNotesList(list);
+    return saved;
+  });
 }
 
 function deleteLocalNote(id) {
   const target = String(id || '').trim();
   if (!target) throw new Error('id is required');
-  const list = loadNotes();
-  const next = list.filter(n => n && n.id !== target);
-  saveNotesList(next);
-  return { deleted: target, remaining: next.length };
+  return withNotesFileLock(resolveNotesPath(), () => {
+    const list = loadNotes({ strict: true });
+    const next = list.filter(n => n && n.id !== target);
+    saveNotesList(next);
+    return { deleted: target, remaining: next.length };
+  });
 }
 
 function redactNoteForModel(n) {

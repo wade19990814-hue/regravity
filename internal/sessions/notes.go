@@ -3,6 +3,7 @@ package sessions
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -12,7 +13,12 @@ import (
 	"regravity/internal/agdata"
 )
 
-const noteSchemaVersion = 1
+const (
+	noteSchemaVersion = 1
+	notesLockWait     = 3 * time.Second
+	notesLockStaleTTL = 10 * time.Second
+	notesLockPoll     = 15 * time.Millisecond
+)
 
 // Note stores a standalone local note linked to an optional Antigravity session and workspace.
 type Note struct {
@@ -90,6 +96,42 @@ func (s *Service) loadNotesStrictLocked() ([]Note, error) {
 	s.notesModTime = info.ModTime()
 	s.notesSize = info.Size()
 	return s.notes, nil
+}
+
+func withNotesFileLock(notesPath string, waitTimeout, staleTTL time.Duration, fn func() error) error {
+	if notesPath == "" {
+		return errors.New("notes storage path not configured")
+	}
+	if err := os.MkdirAll(filepath.Dir(notesPath), 0o700); err != nil {
+		return err
+	}
+	lockPath := notesPath + ".lock"
+	token := fmt.Sprintf("%d-%s", os.Getpid(), newBookmarkID())
+	deadline := time.Now().Add(waitTimeout)
+	for {
+		f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err == nil {
+			_, _ = f.WriteString(token)
+			_ = f.Close()
+			defer func() {
+				if raw, readErr := os.ReadFile(lockPath); readErr == nil && strings.TrimSpace(string(raw)) == token {
+					_ = os.Remove(lockPath)
+				}
+			}()
+			return fn()
+		}
+		if !os.IsExist(err) {
+			return err
+		}
+		if info, statErr := os.Stat(lockPath); statErr == nil && time.Since(info.ModTime()) > staleTTL {
+			_ = os.Remove(lockPath)
+			continue
+		}
+		if time.Now().After(deadline) {
+			return errors.New("notes file is locked by another process")
+		}
+		time.Sleep(notesLockPoll)
+	}
 }
 
 func (s *Service) saveNotesLocked(next []Note) error {
@@ -191,61 +233,64 @@ func (s *Service) SaveNote(req SaveNoteRequest) (*Note, error) {
 		}
 	}
 
-	cur, err := s.loadNotesStrictLocked()
-	if err != nil {
-		return nil, err
-	}
-	next := make([]Note, len(cur))
-	copy(next, cur)
-
-	nowMs := s.now().UnixMilli()
-	idx := -1
-	for i, existing := range next {
-		if req.ID != "" && existing.ID == req.ID {
-			idx = i
-			break
-		}
-		if req.ID == "" && sourcePinID != "" && existing.SourcePinID == sourcePinID {
-			idx = i
-			break
-		}
-	}
-
 	var saved Note
-	if idx >= 0 {
-		saved = next[idx]
-		saved.Title = title
-		saved.Content = content
-		if sessionID != "" {
-			saved.SessionID = sessionID
+	if err := withNotesFileLock(s.notesPath, notesLockWait, notesLockStaleTTL, func() error {
+		s.notesLoaded = false
+		cur, err := s.loadNotesStrictLocked()
+		if err != nil {
+			return err
 		}
-		if sessionTitle != "" {
-			saved.SessionTitle = sessionTitle
-		}
-		if workspace != "" {
-			saved.Workspace = workspace
-		}
-		if sourcePinID != "" {
-			saved.SourcePinID = sourcePinID
-		}
-		saved.UpdatedAtMs = nowMs
-		next[idx] = saved
-	} else {
-		saved = Note{
-			ID:           newBookmarkID(),
-			Title:        title,
-			Content:      content,
-			SessionID:    sessionID,
-			SessionTitle: sessionTitle,
-			Workspace:    workspace,
-			SourcePinID:  sourcePinID,
-			CreatedAtMs:  nowMs,
-			UpdatedAtMs:  nowMs,
-		}
-		next = append(next, saved)
-	}
+		next := make([]Note, len(cur))
+		copy(next, cur)
 
-	if err := s.saveNotesLocked(next); err != nil {
+		nowMs := s.now().UnixMilli()
+		idx := -1
+		for i, existing := range next {
+			if req.ID != "" && existing.ID == req.ID {
+				idx = i
+				break
+			}
+			if req.ID == "" && sourcePinID != "" && existing.SourcePinID == sourcePinID {
+				idx = i
+				break
+			}
+		}
+
+		if idx >= 0 {
+			saved = next[idx]
+			saved.Title = title
+			saved.Content = content
+			if sessionID != "" {
+				saved.SessionID = sessionID
+			}
+			if sessionTitle != "" {
+				saved.SessionTitle = sessionTitle
+			}
+			if workspace != "" {
+				saved.Workspace = workspace
+			}
+			if sourcePinID != "" {
+				saved.SourcePinID = sourcePinID
+			}
+			saved.UpdatedAtMs = nowMs
+			next[idx] = saved
+		} else {
+			saved = Note{
+				ID:           newBookmarkID(),
+				Title:        title,
+				Content:      content,
+				SessionID:    sessionID,
+				SessionTitle: sessionTitle,
+				Workspace:    workspace,
+				SourcePinID:  sourcePinID,
+				CreatedAtMs:  nowMs,
+				UpdatedAtMs:  nowMs,
+			}
+			next = append(next, saved)
+		}
+
+		return s.saveNotesLocked(next)
+	}); err != nil {
 		return nil, err
 	}
 	return &saved, nil
@@ -259,18 +304,21 @@ func (s *Service) DeleteNote(id string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cur, err := s.loadNotesStrictLocked()
-	if err != nil {
-		return err
-	}
-	next := make([]Note, 0, len(cur))
-	for _, n := range cur {
-		if n.ID == target {
-			continue
+	return withNotesFileLock(s.notesPath, notesLockWait, notesLockStaleTTL, func() error {
+		s.notesLoaded = false
+		cur, err := s.loadNotesStrictLocked()
+		if err != nil {
+			return err
 		}
-		next = append(next, n)
-	}
-	return s.saveNotesLocked(next)
+		next := make([]Note, 0, len(cur))
+		for _, n := range cur {
+			if n.ID == target {
+				continue
+			}
+			next = append(next, n)
+		}
+		return s.saveNotesLocked(next)
+	})
 }
 
 // ConvertBookmarkToNote converts a saved pin/bookmark into a persistent local note,

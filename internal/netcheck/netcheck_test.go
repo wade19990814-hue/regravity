@@ -2,8 +2,10 @@ package netcheck
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -390,4 +392,124 @@ func TestBuildCustomProbeURL(t *testing.T) {
 			t.Fatalf("buildCustomProbeURL(%q) = %q, want %q", tc.in, got, tc.want)
 		}
 	}
+}
+
+func TestDialContextIPv4PreferenceAndIPv6Fallback(t *testing.T) {
+	t.Run("prefers tcp4 without dialing tcp6 when tcp4 succeeds", func(t *testing.T) {
+		var nets []string
+		c1, c2 := net.Pipe()
+		defer c1.Close()
+		defer c2.Close()
+		dial := newDialContextFunc(nil, "", func(_ context.Context, network, _ string) (net.Conn, error) {
+			nets = append(nets, network)
+			return c1, nil
+		})
+		conn, err := dial(context.Background(), "tcp", "example.com:443")
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if conn != c1 {
+			t.Fatalf("expected conn c1")
+		}
+		if len(nets) != 1 || nets[0] != "tcp4" {
+			t.Fatalf("dialed networks = %v, want [tcp4]", nets)
+		}
+	})
+
+	t.Run("falls back to tcp6 with bounded deadline when tcp4 connection fails", func(t *testing.T) {
+		var nets []string
+		var v6HasDeadline bool
+		c1, c2 := net.Pipe()
+		defer c1.Close()
+		defer c2.Close()
+		dial := newDialContextFunc(nil, "", func(ctx context.Context, network, _ string) (net.Conn, error) {
+			nets = append(nets, network)
+			if network == "tcp4" {
+				return nil, errors.New("connectex: connection refused")
+			}
+			_, v6HasDeadline = ctx.Deadline()
+			return c1, nil
+		})
+		conn, err := dial(context.Background(), "tcp", "dualstack.example:443")
+		if err != nil {
+			t.Fatalf("expected tcp6 fallback to succeed, got %v", err)
+		}
+		if conn != c1 {
+			t.Fatalf("expected tcp6 conn")
+		}
+		if !v6HasDeadline {
+			t.Fatalf("expected bounded deadline on non-DNS tcp6 fallback")
+		}
+		if len(nets) != 2 || nets[0] != "tcp4" || nets[1] != "tcp6" {
+			t.Fatalf("dialed networks = %v, want [tcp4 tcp6]", nets)
+		}
+	})
+
+	t.Run("preserves original tcp4 error when tcp6 fallback also fails", func(t *testing.T) {
+		v4Err := errors.New("tcp4: connection refused")
+		v6Err := errors.New("tcp6: no such host")
+		dial := newDialContextFunc(nil, "", func(_ context.Context, network, _ string) (net.Conn, error) {
+			if network == "tcp4" {
+				return nil, v4Err
+			}
+			return nil, v6Err
+		})
+		_, err := dial(context.Background(), "tcp", "broken.example:443")
+		if !errors.Is(err, v4Err) {
+			t.Fatalf("got err = %v, want original tcp4 error %v", err, v4Err)
+		}
+	})
+
+	t.Run("falls back to tcp6 on DNS IsNotFound", func(t *testing.T) {
+		var nets []string
+		c1, c2 := net.Pipe()
+		defer c1.Close()
+		defer c2.Close()
+		dial := newDialContextFunc(nil, "", func(_ context.Context, network, _ string) (net.Conn, error) {
+			nets = append(nets, network)
+			if network == "tcp4" {
+				return nil, &net.DNSError{Err: "no such host", Name: "v6only.example", IsNotFound: true}
+			}
+			return c1, nil
+		})
+		conn, err := dial(context.Background(), "tcp", "v6only.example:443")
+		if err != nil || conn != c1 {
+			t.Fatalf("got (%v, %v), want tcp6 conn", conn, err)
+		}
+		if len(nets) != 2 || nets[0] != "tcp4" || nets[1] != "tcp6" {
+			t.Fatalf("dialed networks = %v, want [tcp4 tcp6]", nets)
+		}
+	})
+
+	t.Run("does not fall back when caller context is canceled", func(t *testing.T) {
+		var nets []string
+		ctx, cancel := context.WithCancel(context.Background())
+		v4Err := errors.New("aborted")
+		dial := newDialContextFunc(nil, "", func(_ context.Context, network, _ string) (net.Conn, error) {
+			nets = append(nets, network)
+			cancel()
+			return nil, v4Err
+		})
+		_, err := dial(ctx, "tcp", "example.com:443")
+		if !errors.Is(err, v4Err) {
+			t.Fatalf("got err = %v, want %v", err, v4Err)
+		}
+		if len(nets) != 1 || nets[0] != "tcp4" {
+			t.Fatalf("dialed networks = %v, want [tcp4]", nets)
+		}
+	})
+
+	t.Run("skips ipv4 preference for literal IPs and loopback", func(t *testing.T) {
+		var nets []string
+		dial := newDialContextFunc(nil, "", func(_ context.Context, network, _ string) (net.Conn, error) {
+			nets = append(nets, network)
+			return nil, errors.New("refused")
+		})
+		_, _ = dial(context.Background(), "tcp", "203.0.113.10:443")
+		_, _ = dial(context.Background(), "tcp", "[2001:db8::1]:443")
+		_, _ = dial(context.Background(), "tcp", "localhost:443")
+		if len(nets) != 3 || nets[0] != "tcp" || nets[1] != "tcp" || nets[2] != "tcp" {
+			t.Fatalf("dialed networks = %v, want [tcp tcp tcp]", nets)
+		}
+	})
 }

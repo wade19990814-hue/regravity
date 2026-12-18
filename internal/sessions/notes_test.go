@@ -1,8 +1,11 @@
 package sessions
 
 import (
+	"os"
 	"path/filepath"
+	"sync"
 	"testing"
+	"time"
 )
 
 func TestNotesCRUDAndConvertBookmark(t *testing.T) {
@@ -111,5 +114,100 @@ func TestNotesCRUDAndConvertBookmark(t *testing.T) {
 	// Unknown bookmark ID must error.
 	if _, err := svc2.ConvertBookmarkToNote("does-not-exist"); err == nil {
 		t.Fatalf("expected error for unknown bookmark ID")
+	}
+}
+
+func TestNotesFileLockSerializationAndStaleRecovery(t *testing.T) {
+	dataDir, bmPath := seedTestSessionsDir(t)
+	svcA := NewService(dataDir, bmPath)
+	svcB := NewService(dataDir, bmPath)
+	notesPath := filepath.Join(filepath.Dir(bmPath), "notes.json")
+
+	// Simulate writer A holding the lock (e.g. between read and write) while writer B tries to save.
+	locked := make(chan struct{})
+	release := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		if err := withNotesFileLock(notesPath, notesLockWait, notesLockStaleTTL, func() error {
+			close(locked)
+			<-release
+			svcA.mu.Lock()
+			defer svcA.mu.Unlock()
+			svcA.notesLoaded = false
+			cur, err := svcA.loadNotesStrictLocked()
+			if err != nil {
+				return err
+			}
+			cur = append(cur, Note{
+				ID:          "writer-a",
+				Title:       "From A",
+				Content:     "First note",
+				CreatedAtMs: 1000,
+				UpdatedAtMs: 1000,
+			})
+			return svcA.saveNotesLocked(cur)
+		}); err != nil {
+			t.Errorf("writer A lock error: %v", err)
+		}
+	}()
+
+	<-locked
+	bDone := make(chan error, 1)
+	go func() {
+		_, err := svcB.SaveNote(SaveNoteRequest{
+			Title:   "From B",
+			Content: "Second note",
+		})
+		bDone <- err
+	}()
+
+	select {
+	case err := <-bDone:
+		t.Fatalf("writer B completed before writer A released lock (err=%v)", err)
+	case <-time.After(80 * time.Millisecond):
+	}
+
+	close(release)
+	if err := <-bDone; err != nil {
+		t.Fatalf("writer B SaveNote failed: %v", err)
+	}
+	wg.Wait()
+
+	all, err := svcA.ListNotes("")
+	if err != nil {
+		t.Fatalf("ListNotes: %v", err)
+	}
+	if len(all) != 2 {
+		t.Fatalf("expected both notes to survive serialized writes, got %d (%+v)", len(all), all)
+	}
+
+	// Stale lock recovery: an abandoned lock file older than staleTTL must be reclaimed.
+	lockPath := notesPath + ".lock"
+	if err := os.WriteFile(lockPath, []byte("stale-token"), 0o600); err != nil {
+		t.Fatalf("write stale lock: %v", err)
+	}
+	staleAt := time.Now().Add(-30 * time.Second)
+	if err := os.Chtimes(lockPath, staleAt, staleAt); err != nil {
+		t.Fatalf("chtimes stale lock: %v", err)
+	}
+	if _, err := svcB.SaveNote(SaveNoteRequest{Title: "After stale", Content: "Recovered"}); err != nil {
+		t.Fatalf("expected stale lock recovery, got %v", err)
+	}
+
+	// Fresh lock held past waitTimeout must fail without deleting the holder's lock.
+	if err := os.WriteFile(lockPath, []byte("active-holder"), 0o600); err != nil {
+		t.Fatalf("write active lock: %v", err)
+	}
+	defer os.Remove(lockPath)
+	if err := withNotesFileLock(notesPath, 60*time.Millisecond, 10*time.Second, func() error {
+		return nil
+	}); err == nil {
+		t.Fatalf("expected lock busy error when active lock held past waitTimeout")
+	}
+	raw, err := os.ReadFile(lockPath)
+	if err != nil || string(raw) != "active-holder" {
+		t.Fatalf("active lock was unexpectedly modified or removed: raw=%q err=%v", string(raw), err)
 	}
 }
