@@ -20,21 +20,31 @@ const legacyDirs = [
 const eocdSignature = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
 const executorPattern = /new Set\(([A-Za-z_$][\w$]*)\s*===\s*"orchestrator"\?[^)]+\.executors\)[\s\S]{0,200}?([A-Za-z_$][\w$]*\.has\(([A-Za-z_$][\w$]*)\.modelId\.replace\([A-Za-z_$][\w$]*,""\)\))/g;
 const spdxCommentPattern = /(?<=^|[;}\n])\/\*\n[^*'"`]{0,1200}SPDX-License-Identifier:[^*'"`]{0,200}\n\*\//g;
+const licenseBannerPattern = /(?<=^|[;}\n])\/\*\n\n(?:(?!\*\/)[^`]){0,2400}(?:Permission is hereby granted, free of charge|Redistribution and use in source and binary forms)(?:(?!\*\/)[^`]){0,2400}\n\*\//g;
 
 function compressToFit(source, maxSize) {
-  let payload = Buffer.from(source);
-  for (const memLevel of [6, 7, 5, 8, 9]) {
-    const candidate = zlib.deflateRawSync(payload, { level: 9, memLevel });
-    if (candidate.length <= maxSize) return { payload, compressed: candidate };
-  }
-  const trimmed = source.replace(spdxCommentPattern, '');
-  if (trimmed.length < source.length) {
-    payload = Buffer.from(trimmed);
-    for (const memLevel of [7, 6, 8, 5, 9]) {
+  const tryCompress = (text, levels) => {
+    const payload = Buffer.from(text);
+    for (const memLevel of levels) {
       const candidate = zlib.deflateRawSync(payload, { level: 9, memLevel });
       if (candidate.length <= maxSize) return { payload, compressed: candidate };
     }
+    return null;
+  };
+  let fit = tryCompress(source, [6, 7]);
+  if (fit) return fit;
+  const withoutSpdx = source.replace(spdxCommentPattern, '');
+  if (withoutSpdx.length < source.length) {
+    fit = tryCompress(withoutSpdx, [6, 7]);
+    if (fit) return fit;
   }
+  const withoutLicenses = withoutSpdx.replace(licenseBannerPattern, '');
+  if (withoutLicenses.length < withoutSpdx.length) {
+    fit = tryCompress(withoutLicenses, [6, 7, 8, 5, 9]);
+    if (fit) return fit;
+  }
+  fit = tryCompress(source, [5, 8, 9]);
+  if (fit) return fit;
   throw providerError('runtime_start', {detail:'Orchestrator: ZIP entry size'});
 }
 

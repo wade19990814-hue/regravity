@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Sürümleri"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Antigravity App 2.41.3 ile test edildi">
+    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 ile test edildi">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT Lisansı"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 ## Hesaplar ve modeller
 
 > [!IMPORTANT]
-> İstemciyi yamalayan özellikler (çeviriler, sohbet denetimleri, hesap geçişi ve harici modeller) doğrulanmış bir Windows sürümünü hedefler — şu anda **Antigravity 2.41.3**. Bunlara güveniyorsanız Antigravity'yi güncellemeden önce uyumlu bir Regravity sürümünü bekleyin. Salt okunur görünümler ve eklenti istemci güncellemeleri boyunca çalışmaya devam eder.
+> İstemciyi yamalayan özellikler (çeviriler, sohbet denetimleri, hesap geçişi ve harici modeller) doğrulanmış bir Windows sürümünü hedefler — şu anda **Antigravity 2.42.0**. Bunlara güveniyorsanız Antigravity'yi güncellemeden önce uyumlu bir Regravity sürümünü bekleyin. Salt okunur görünümler ve eklenti istemci güncellemeleri boyunca çalışmaya devam eder.
 
 - **Google hesapları**: Antigravity içinde oturum açın, ardından **Google hesapları** altında **Geçerli hesabı kaydet** düğmesine tıklayın. Kotaları yan yana görmek için başka hesaplar ekleyin ve yerel projeleri ve geçmişi koruyarak **Değiştir ve yeniden başlat** ile geçiş yapın.
 - **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** altında ChatGPT oturumu açın, yerel model geçitlerini tarayın veya OpenAI ve Anthropic uyumlu uç noktalar ekleyin. Modelleri listeden seçin, bağlantıları test edin, desteklenen ChatGPT modellerinde **Fast mode**'u açıp kapatın ve isteğe bağlı olarak Orchestrator yürütmesine izin verin.

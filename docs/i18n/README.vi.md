@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Các bản phát hành trên GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="Đã kiểm tra với Antigravity App 2.41.3">
+    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Đã kiểm tra với Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Giấy phép MIT"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@ Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụ
 ## Tài khoản và mô hình
 
 > [!IMPORTANT]
-> Các tính năng chỉnh sửa ứng dụng (dịch giao diện, tiện ích khung chat, chuyển tài khoản và mô hình ngoài) nhắm tới bản dựng Windows đã xác minh — hiện là **Antigravity 2.41.3**. Nếu bạn phụ thuộc vào chúng, hãy đợi bản phát hành Regravity tương thích trước khi cập nhật Antigravity. Các công cụ chỉ đọc và plugin vẫn hoạt động bình thường qua các bản cập nhật ứng dụng.
+> Các tính năng chỉnh sửa ứng dụng (dịch giao diện, tiện ích khung chat, chuyển tài khoản và mô hình ngoài) nhắm tới bản dựng Windows đã xác minh — hiện là **Antigravity 2.42.0**. Nếu bạn phụ thuộc vào chúng, hãy đợi bản phát hành Regravity tương thích trước khi cập nhật Antigravity. Các công cụ chỉ đọc và plugin vẫn hoạt động bình thường qua các bản cập nhật ứng dụng.
 
 - **Tài khoản Google**: Đăng nhập trong Antigravity, sau đó nhấn **Lưu tài khoản hiện tại** trong **Tài khoản Google**. Thêm tài khoản khác để xem hạn mức song song và chuyển đổi bằng **Chuyển và khởi động lại** mà vẫn giữ nguyên dự án và lịch sử cục bộ.
 - **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT, quét các cổng mô hình nội bộ hoặc thêm điểm cuối tương thích OpenAI và Anthropic. Chọn mô hình trực tiếp trong danh sách, kiểm tra kết nối, bật/tắt **Fast mode** trên các mô hình ChatGPT được hỗ trợ và tùy chọn cho phép chạy trong Orchestrator.

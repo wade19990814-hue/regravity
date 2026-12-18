@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="الإصدارات على GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.41.3_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity App 2.41.3">
+    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="ترخيص MIT"></a>
   </p>
   <p>
@@ -69,7 +69,7 @@
 ## الحسابات والنماذج
 
 > [!IMPORTANT]
-> تستهدف الميزات التي تعدّل العميل (الترجمة وعناصر المحادثة وتبديل الحسابات والنماذج الخارجية) إصدارًا مُتحقّقًا منه على Windows — وهو حاليًا **Antigravity 2.41.3**. إذا كنت تعتمد عليها، فانتظر إصدارًا متوافقًا من Regravity قبل تحديث Antigravity. وتواصل أدوات القراءة فقط والإضافة العمل عبر تحديثات العميل.
+> تستهدف الميزات التي تعدّل العميل (الترجمة وعناصر المحادثة وتبديل الحسابات والنماذج الخارجية) إصدارًا مُتحقّقًا منه على Windows — وهو حاليًا **Antigravity 2.42.0**. إذا كنت تعتمد عليها، فانتظر إصدارًا متوافقًا من Regravity قبل تحديث Antigravity. وتواصل أدوات القراءة فقط والإضافة العمل عبر تحديثات العميل.
 
 - **حسابات Google**: سجّل الدخول داخل Antigravity، ثم انقر على **حفظ الحساب الحالي** في قسم **حسابات Google**. أضف حسابات أخرى لمقارنة الحصص جنبًا إلى جنب، وبدّل بينها عبر **تبديل وإعادة التشغيل** مع الحفاظ على المشاريع المحلية والسجل دون تغيير.
 - **خدمات ChatGPT والخدمات المخصصة**: من **المزوّدون والنماذج** سجّل الدخول إلى ChatGPT، أو ابحث عن بوابات النماذج المحلية، أو أضف نقاط نهاية متوافقة مع OpenAI وAnthropic. اختر النماذج مباشرةً، واختبر الاتصالات، وفعّل **Fast mode** في نماذج ChatGPT المدعومة، واسمح بالتنفيذ عبر Orchestrator اختياريًا.
