@@ -39,6 +39,9 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
      (less window switching, less lost context, fewer quota walls, or higher-value
      localization) and which surfaces it touches (`exe`, injected patch, plugin,
      19 locales, 19 guides). Touching 3+ surfaces requires explicit justification.
+     New data/persistence/query features must have a **single implementation**
+     (prefer the Node backend in `plugins/regravity/server/mcp.mjs` with other
+     surfaces calling it; never write parallel Go + Node logic).
    - **Exact trigger, placement, and core user flow**: for new UI or noticeable
      visual changes, offer 2–3 lightweight prototype directions (static HTML or
      interactive walkthrough via `generative_ui`) so aesthetic alignment happens

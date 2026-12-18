@@ -998,6 +998,42 @@ func TestRehydrateHookLivePinsDeltaSync(t *testing.T) {
 			if r7 := invoke(); len(r7) != 0 {
 				t.Fatalf("%s expected {} on next turn after one-shot consumed, got %v", spec.name, r7)
 			}
+
+			// 6. One-shot consume waits for sibling .lock and preserves concurrent bookmark additions.
+			bmOnce2 := `{"version":1,"bookmarks":[{"id":"once-2","sessionId":"` + sid + `","stepIndex":1,"role":"assistant","injectMode":"once","pinnedToMemory":false,"note":"Lock check","excerpt":"Wait for lock before resetting"}]}`
+			if err := os.WriteFile(bmPath, []byte(bmOnce2), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			lockPath := bmPath + ".lock"
+			if err := os.WriteFile(lockPath, []byte("test-holder"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			releaseDone := make(chan error, 1)
+			go func() {
+				time.Sleep(120 * time.Millisecond)
+				bmConcurrent := `{"version":1,"bookmarks":[{"id":"once-2","sessionId":"` + sid + `","stepIndex":1,"role":"assistant","injectMode":"once","pinnedToMemory":false,"note":"Lock check","excerpt":"Wait for lock before resetting"},{"id":"ext-keep","sessionId":"` + sid + `","stepIndex":-1,"role":"note","injectMode":"off","pinnedToMemory":false,"note":"Concurrent","excerpt":"Must survive once reset"}]}`
+				if err := os.WriteFile(bmPath, []byte(bmConcurrent), 0o600); err != nil {
+					releaseDone <- err
+					_ = os.Remove(lockPath)
+					return
+				}
+				releaseDone <- os.Remove(lockPath)
+			}()
+			r8 := invoke()
+			if err := <-releaseDone; err != nil {
+				t.Fatalf("%s concurrent lock writer failed: %v", spec.name, err)
+			}
+			steps8, _ := r8["injectSteps"].([]any)
+			if len(steps8) != 1 {
+				t.Fatalf("%s expected one-shot injection under lock contention, got %v", spec.name, r8)
+			}
+			rawFinal, err := os.ReadFile(bmPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(rawFinal), `"id": "ext-keep"`) || !strings.Contains(string(rawFinal), `"injectMode": "off"`) {
+				t.Fatalf("%s expected concurrent bookmark preserved and once-2 reset to off, got:\n%s", spec.name, string(rawFinal))
+			}
 		})
 	}
 	if !ranAny {

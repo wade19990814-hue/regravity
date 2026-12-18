@@ -179,122 +179,126 @@ func (s *Service) SaveBookmark(req SaveBookmarkRequest) (*Bookmark, error) {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cur, err := s.loadBookmarksStrictLocked()
-	if err != nil {
-		return nil, err
-	}
-	next := make([]Bookmark, len(cur))
-	copy(next, cur)
-
-	nowMs := s.now().UnixMilli()
-	idx := -1
-	for i, existing := range next {
-		if req.ID != "" && existing.ID == req.ID {
-			idx = i
-			break
-		}
-		if req.ID != "" || !strings.EqualFold(existing.SessionID, sessionID) {
-			continue
-		}
-		if role == "note" {
-			// Sticky notes match only by explicit ID so multiple constraints can coexist.
-			continue
-		}
-		if req.IsSelection {
-			if existing.IsSelection && existing.StepIndex == req.StepIndex && existing.AnchorHash != "" && existing.AnchorHash == strings.TrimSpace(req.AnchorHash) {
-				idx = i
-				break
-			}
-			continue
-		}
-		if existing.Role == "note" || existing.IsSelection {
-			continue
-		}
-		if role == "session" {
-			if existing.Role == "session" || (existing.Role == "" && existing.StepIndex < 0) {
-				idx = i
-				break
-			}
-			continue
-		}
-		if req.StepIndex >= 0 && existing.StepIndex == req.StepIndex {
-			idx = i
-			break
-		}
-		if req.StepIndex < 0 && existing.StepIndex < 0 && existing.Role == role && req.AnchorHash != "" && existing.AnchorHash == strings.TrimSpace(req.AnchorHash) {
-			idx = i
-			break
-		}
-	}
 
 	var saved Bookmark
-	if idx >= 0 {
-		saved = next[idx]
-		if title := strings.TrimSpace(req.SessionTitle); title != "" {
-			saved.SessionTitle = title
+	if err := withFileLock(s.bookmarksPath, "bookmarks", fileLockWait, fileLockStaleTTL, func() error {
+		s.bookmarksLoaded = false
+		cur, err := s.loadBookmarksStrictLocked()
+		if err != nil {
+			return err
 		}
-		if ws := strings.TrimSpace(req.Workspace); ws != "" {
-			saved.Workspace = ws
-		}
-		if excerpt != "" {
-			saved.Excerpt = excerpt
-		}
-		if req.TurnOrdinal > 0 {
-			saved.TurnOrdinal = req.TurnOrdinal
-		}
-		if hash := strings.TrimSpace(req.AnchorHash); hash != "" {
-			saved.AnchorHash = hash
-		}
-		if mode := normalizeInjectMode(req.InjectMode); mode != "" {
-			saved.InjectMode = mode
-			saved.PinnedToMemory = mode == "always"
-		} else if req.PinnedToMemory != nil {
-			saved.PinnedToMemory = *req.PinnedToMemory
-			if *req.PinnedToMemory {
-				saved.InjectMode = "always"
-			} else {
-				saved.InjectMode = "off"
+		next := make([]Bookmark, len(cur))
+		copy(next, cur)
+
+		nowMs := s.now().UnixMilli()
+		idx := -1
+		for i, existing := range next {
+			if req.ID != "" && existing.ID == req.ID {
+				idx = i
+				break
+			}
+			if req.ID != "" || !strings.EqualFold(existing.SessionID, sessionID) {
+				continue
+			}
+			if role == "note" {
+				// Sticky notes match only by explicit ID so multiple constraints can coexist.
+				continue
+			}
+			if req.IsSelection {
+				if existing.IsSelection && existing.StepIndex == req.StepIndex && existing.AnchorHash != "" && existing.AnchorHash == strings.TrimSpace(req.AnchorHash) {
+					idx = i
+					break
+				}
+				continue
+			}
+			if existing.Role == "note" || existing.IsSelection {
+				continue
+			}
+			if role == "session" {
+				if existing.Role == "session" || (existing.Role == "" && existing.StepIndex < 0) {
+					idx = i
+					break
+				}
+				continue
+			}
+			if req.StepIndex >= 0 && existing.StepIndex == req.StepIndex {
+				idx = i
+				break
+			}
+			if req.StepIndex < 0 && existing.StepIndex < 0 && existing.Role == role && req.AnchorHash != "" && existing.AnchorHash == strings.TrimSpace(req.AnchorHash) {
+				idx = i
+				break
 			}
 		}
-		saved.Note = note
-		saved.UpdatedAtMs = nowMs
-		next[idx] = saved
-	} else {
-		injectMode := normalizeInjectMode(req.InjectMode)
-		pinnedMem := false
-		if injectMode != "" {
-			pinnedMem = injectMode == "always"
-		} else if req.PinnedToMemory != nil {
-			pinnedMem = *req.PinnedToMemory
-			if pinnedMem {
-				injectMode = "always"
+
+		if idx >= 0 {
+			saved = next[idx]
+			if title := strings.TrimSpace(req.SessionTitle); title != "" {
+				saved.SessionTitle = title
+			}
+			if ws := strings.TrimSpace(req.Workspace); ws != "" {
+				saved.Workspace = ws
+			}
+			if excerpt != "" {
+				saved.Excerpt = excerpt
+			}
+			if req.TurnOrdinal > 0 {
+				saved.TurnOrdinal = req.TurnOrdinal
+			}
+			if hash := strings.TrimSpace(req.AnchorHash); hash != "" {
+				saved.AnchorHash = hash
+			}
+			if mode := normalizeInjectMode(req.InjectMode); mode != "" {
+				saved.InjectMode = mode
+				saved.PinnedToMemory = mode == "always"
+			} else if req.PinnedToMemory != nil {
+				saved.PinnedToMemory = *req.PinnedToMemory
+				if *req.PinnedToMemory {
+					saved.InjectMode = "always"
+				} else {
+					saved.InjectMode = "off"
+				}
+			}
+			saved.Note = note
+			saved.UpdatedAtMs = nowMs
+			next[idx] = saved
+		} else {
+			injectMode := normalizeInjectMode(req.InjectMode)
+			pinnedMem := false
+			if injectMode != "" {
+				pinnedMem = injectMode == "always"
+			} else if req.PinnedToMemory != nil {
+				pinnedMem = *req.PinnedToMemory
+				if pinnedMem {
+					injectMode = "always"
+				} else {
+					injectMode = "off"
+				}
 			} else {
 				injectMode = "off"
 			}
-		} else {
-			injectMode = "off"
+			saved = Bookmark{
+				ID:             newBookmarkID(),
+				SessionID:      sessionID,
+				SessionTitle:   strings.TrimSpace(req.SessionTitle),
+				Workspace:      strings.TrimSpace(req.Workspace),
+				StepIndex:      req.StepIndex,
+				TurnOrdinal:    req.TurnOrdinal,
+				AnchorHash:     strings.TrimSpace(req.AnchorHash),
+				IsSelection:    req.IsSelection,
+				PinnedToMemory: pinnedMem,
+				InjectMode:     injectMode,
+				Role:           role,
+				Excerpt:        excerpt,
+				Note:           note,
+				CreatedAtMs:    nowMs,
+				UpdatedAtMs:    nowMs,
+			}
+			next = append(next, saved)
 		}
-		saved = Bookmark{
-			ID:             newBookmarkID(),
-			SessionID:      sessionID,
-			SessionTitle:   strings.TrimSpace(req.SessionTitle),
-			Workspace:      strings.TrimSpace(req.Workspace),
-			StepIndex:      req.StepIndex,
-			TurnOrdinal:    req.TurnOrdinal,
-			AnchorHash:     strings.TrimSpace(req.AnchorHash),
-			IsSelection:    req.IsSelection,
-			PinnedToMemory: pinnedMem,
-			InjectMode:     injectMode,
-			Role:           role,
-			Excerpt:        excerpt,
-			Note:           note,
-			CreatedAtMs:    nowMs,
-			UpdatedAtMs:    nowMs,
-		}
-		next = append(next, saved)
-	}
 
-	if err := s.saveBookmarksLocked(next); err != nil {
+		return s.saveBookmarksLocked(next)
+	}); err != nil {
 		return nil, err
 	}
 	return &saved, nil
@@ -308,22 +312,25 @@ func (s *Service) DeleteBookmark(id string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cur, err := s.loadBookmarksStrictLocked()
-	if err != nil {
-		return err
-	}
-
-	next := make([]Bookmark, 0, len(cur))
-	removed := false
-	for _, b := range cur {
-		if b.ID == id {
-			removed = true
-			continue
+	return withFileLock(s.bookmarksPath, "bookmarks", fileLockWait, fileLockStaleTTL, func() error {
+		s.bookmarksLoaded = false
+		cur, err := s.loadBookmarksStrictLocked()
+		if err != nil {
+			return err
 		}
-		next = append(next, b)
-	}
-	if !removed {
-		return nil
-	}
-	return s.saveBookmarksLocked(next)
+
+		next := make([]Bookmark, 0, len(cur))
+		removed := false
+		for _, b := range cur {
+			if b.ID == id {
+				removed = true
+				continue
+			}
+			next = append(next, b)
+		}
+		if !removed {
+			return nil
+		}
+		return s.saveBookmarksLocked(next)
+	})
 }

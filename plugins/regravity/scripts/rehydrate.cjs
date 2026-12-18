@@ -441,45 +441,99 @@ function loadPinnedInjectionGroups(conversationId, candidatesArg) {
     };
 }
 
+const SLEEP_BUF = typeof SharedArrayBuffer === 'function' ? new Int32Array(new SharedArrayBuffer(4)) : null;
+
+function sleepSync(ms) {
+    if (ms <= 0) return;
+    if (SLEEP_BUF && typeof Atomics?.wait === 'function') {
+        Atomics.wait(SLEEP_BUF, 0, 0, ms);
+    }
+}
+
+function withFileLockSync(filePath, fn, { waitMs = 2000, staleMs = 10000, pollMs = 15 } = {}) {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    const lockPath = `${filePath}.lock`;
+    const token = `${process.pid}-${crypto.randomBytes(8).toString('hex')}`;
+    const deadline = Date.now() + waitMs;
+    for (;;) {
+        let fd;
+        try {
+            fd = fs.openSync(lockPath, 'wx', 0o600);
+        } catch (err) {
+            if (err?.code !== 'EEXIST') throw err;
+            try {
+                const st = fs.statSync(lockPath);
+                if (Date.now() - st.mtimeMs > staleMs) {
+                    try { fs.unlinkSync(lockPath); } catch {}
+                    continue;
+                }
+            } catch {}
+            if (Date.now() >= deadline) {
+                throw new Error('Bookmarks file is locked by another process');
+            }
+            sleepSync(pollMs);
+            continue;
+        }
+        try {
+            fs.writeSync(fd, token);
+        } finally {
+            try { fs.closeSync(fd); } catch {}
+        }
+        try {
+            return fn();
+        } finally {
+            try {
+                if (fs.readFileSync(lockPath, 'utf8').trim() === token) {
+                    fs.unlinkSync(lockPath);
+                }
+            } catch {}
+        }
+    }
+}
+
 function consumeOnceBookmarks(onceHits, conversationId) {
     if (!Array.isArray(onceHits) || !onceHits.length) return;
     const targetId = String(conversationId || '').toLowerCase();
     for (const hit of onceHits) {
         if (!hit?.filePath || !isRegularNonSymlinkFile(hit.filePath)) continue;
         try {
-            const parsed = JSON.parse(fs.readFileSync(hit.filePath, 'utf8'));
-            if (!parsed || !Array.isArray(parsed.bookmarks)) continue;
-            let changed = false;
-            const nowMs = Date.now();
-            for (const item of parsed.bookmarks) {
-                if (!item || typeof item !== 'object') continue;
-                if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
-                if (resolveInjectMode(item) !== 'once') continue;
-                if (hit.ids.size && item.id && !hit.ids.has(String(item.id))) continue;
-                item.injectMode = 'off';
-                item.pinnedToMemory = false;
-                item.updatedAtMs = nowMs;
-                changed = true;
-            }
-            if (!changed) continue;
-            const tmp = `${hit.filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-            try {
-                fs.writeFileSync(tmp, JSON.stringify(parsed, null, 2) + '\n', { mode: 0o600 });
-                let lastErr = null;
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    try {
-                        fs.renameSync(tmp, hit.filePath);
-                        lastErr = null;
-                        break;
-                    } catch (err) {
-                        lastErr = err;
-                        if (err?.code !== 'EPERM' && err?.code !== 'EBUSY') break;
-                    }
+            withFileLockSync(hit.filePath, () => {
+                if (!isRegularNonSymlinkFile(hit.filePath)) return;
+                const parsed = JSON.parse(fs.readFileSync(hit.filePath, 'utf8'));
+                if (!parsed || !Array.isArray(parsed.bookmarks)) return;
+                let changed = false;
+                const nowMs = Date.now();
+                for (const item of parsed.bookmarks) {
+                    if (!item || typeof item !== 'object') continue;
+                    if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
+                    if (resolveInjectMode(item) !== 'once') continue;
+                    if (hit.ids.size && item.id && !hit.ids.has(String(item.id))) continue;
+                    item.injectMode = 'off';
+                    item.pinnedToMemory = false;
+                    item.updatedAtMs = nowMs;
+                    changed = true;
                 }
-                if (lastErr) throw lastErr;
-            } catch {
-                try { fs.unlinkSync(tmp); } catch { /* ignore */ }
-            }
+                if (!changed) return;
+                const tmp = `${hit.filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+                try {
+                    fs.writeFileSync(tmp, JSON.stringify(parsed, null, 2) + '\n', { mode: 0o600 });
+                    let lastErr = null;
+                    for (let attempt = 0; attempt < 3; attempt++) {
+                        try {
+                            fs.renameSync(tmp, hit.filePath);
+                            lastErr = null;
+                            break;
+                        } catch (err) {
+                            lastErr = err;
+                            if (err?.code !== 'EPERM' && err?.code !== 'EBUSY') break;
+                            sleepSync((attempt + 1) * 15);
+                        }
+                    }
+                    if (lastErr) throw lastErr;
+                } catch {
+                    try { fs.unlinkSync(tmp); } catch { /* ignore */ }
+                }
+            });
         } catch {
             // Best-effort reset; never fail the hook.
         }

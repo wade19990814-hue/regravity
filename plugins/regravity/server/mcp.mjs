@@ -793,9 +793,9 @@ function resolveNotesPath() {
   return path.join(path.dirname(resolveBookmarksPath()), 'notes.json');
 }
 
-function withNotesFileLock(notesPath, fn, { waitMs = 3000, staleMs = 10000, pollMs = 15 } = {}) {
-  ensureDir(path.dirname(notesPath));
-  const lockPath = `${notesPath}.lock`;
+function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, pollMs = 15, busyMessage = 'File is locked by another process' } = {}) {
+  ensureDir(path.dirname(targetPath));
+  const lockPath = `${targetPath}.lock`;
   const token = `${process.pid}-${crypto.randomBytes(8).toString('hex')}`;
   const deadline = Date.now() + waitMs;
   for (;;) {
@@ -812,7 +812,7 @@ function withNotesFileLock(notesPath, fn, { waitMs = 3000, staleMs = 10000, poll
         }
       } catch {}
       if (Date.now() >= deadline) {
-        throw new Error('Notes file is locked by another process');
+        throw new Error(busyMessage);
       }
       sleepSync(pollMs);
       continue;
@@ -832,6 +832,10 @@ function withNotesFileLock(notesPath, fn, { waitMs = 3000, staleMs = 10000, poll
       } catch {}
     }
   }
+}
+
+function withNotesFileLock(notesPath, fn, opts = {}) {
+  return withFileLock(notesPath, fn, { busyMessage: 'Notes file is locked by another process', ...opts });
 }
 
 function loadNotes({ strict = false } = {}) {
@@ -996,8 +1000,6 @@ function listSessionPins(sessionId, memoryOnly = false) {
 function saveBookmark(req) {
   const sessionId = String(req?.sessionId || '').trim();
   if (!SESSION_ID_RE.test(sessionId)) throw new Error('Invalid session ID');
-  const list = loadBookmarksStrict();
-  const nowMs = Date.now();
   const stepIndex = Number.isInteger(req.stepIndex) ? req.stepIndex : -1;
   const turnOrdinal = Number.isInteger(req.turnOrdinal) && req.turnOrdinal > 0 ? req.turnOrdinal : 0;
   const isSelection = req.isSelection === true;
@@ -1013,81 +1015,90 @@ function saveBookmark(req) {
     : (excerpt ? fnv1aHex(excerpt) : '');
   const targetSid = sessionId.toLowerCase();
 
-  let idx = -1;
-  for (let i = 0; i < list.length; i++) {
-    const cur = list[i];
-    if (!cur || typeof cur !== 'object') continue;
-    if (reqId && cur.id === reqId) { idx = i; break; }
-    if (reqId || String(cur.sessionId || '').toLowerCase() !== targetSid) continue;
-    if (role === 'note') {
-      if (cur.role === 'note' && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
-      continue;
+  return withFileLock(resolveBookmarksPath(), () => {
+    const list = loadBookmarksStrict();
+    const nowMs = Date.now();
+    let idx = -1;
+    for (let i = 0; i < list.length; i++) {
+      const cur = list[i];
+      if (!cur || typeof cur !== 'object') continue;
+      if (reqId && cur.id === reqId) { idx = i; break; }
+      if (reqId || String(cur.sessionId || '').toLowerCase() !== targetSid) continue;
+      if (role === 'note') {
+        if (cur.role === 'note' && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
+        continue;
+      }
+      if (isSelection) {
+        if (cur.isSelection && cur.stepIndex === stepIndex && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
+        continue;
+      }
+      if (cur.role === 'note' || cur.isSelection) continue;
+      if (role === 'session') {
+        if (cur.role === 'session' || (!cur.role && cur.stepIndex < 0)) { idx = i; break; }
+        continue;
+      }
+      if (stepIndex >= 0 && cur.stepIndex === stepIndex) { idx = i; break; }
+      if (stepIndex < 0 && cur.stepIndex < 0 && cur.role === role && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
     }
-    if (isSelection) {
-      if (cur.isSelection && cur.stepIndex === stepIndex && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
-      continue;
-    }
-    if (cur.role === 'note' || cur.isSelection) continue;
-    if (role === 'session') {
-      if (cur.role === 'session' || (!cur.role && cur.stepIndex < 0)) { idx = i; break; }
-      continue;
-    }
-    if (stepIndex >= 0 && cur.stepIndex === stepIndex) { idx = i; break; }
-    if (stepIndex < 0 && cur.stepIndex < 0 && cur.role === role && anchorHash && cur.anchorHash === anchorHash) { idx = i; break; }
-  }
 
-  const normMode = (raw) => (raw === 'off' || raw === 'once' || raw === 'always') ? raw : '';
-  const reqMode = normMode(req.injectMode);
-  let saved;
-  if (idx >= 0) {
-    const prev = list[idx];
-    const prevMode = normMode(prev.injectMode) || (prev.pinnedToMemory ? 'always' : 'off');
-    const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : prevMode);
-    saved = {
-      ...prev,
-      sessionTitle: String(req.sessionTitle || '').trim() || prev.sessionTitle || '',
-      workspace: String(req.workspace || '').trim() || prev.workspace || '',
-      stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
-      ...(turnOrdinal || prev.turnOrdinal ? { turnOrdinal: turnOrdinal || prev.turnOrdinal } : {}),
-      ...(anchorHash || prev.anchorHash ? { anchorHash: anchorHash || prev.anchorHash } : {}),
-      injectMode: nextMode,
-      pinnedToMemory: nextMode === 'always',
-      excerpt: excerpt || prev.excerpt || '',
-      note: typeof req.note === 'string' ? note : (prev.note || ''),
-      updatedAtMs: nowMs,
-    };
-    list[idx] = saved;
-  } else {
-    const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : 'off');
-    saved = {
-      id: crypto.randomBytes(8).toString('hex'),
-      sessionId,
-      sessionTitle: String(req.sessionTitle || '').trim(),
-      workspace: String(req.workspace || '').trim(),
-      stepIndex,
-      ...(turnOrdinal ? { turnOrdinal } : {}),
-      ...(anchorHash ? { anchorHash } : {}),
-      ...(isSelection ? { isSelection: true } : {}),
-      injectMode: nextMode,
-      pinnedToMemory: nextMode === 'always',
-      role,
-      excerpt,
-      note,
-      createdAtMs: nowMs,
-      updatedAtMs: nowMs,
-    };
-    list.push(saved);
-  }
-  saveBookmarksList(list);
-  return saved;
+    const normMode = (raw) => (raw === 'off' || raw === 'once' || raw === 'always') ? raw : '';
+    const reqMode = normMode(req.injectMode);
+    let saved;
+    if (idx >= 0) {
+      const prev = list[idx];
+      const prevMode = normMode(prev.injectMode) || (prev.pinnedToMemory ? 'always' : 'off');
+      const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : prevMode);
+      saved = {
+        ...prev,
+        sessionTitle: String(req.sessionTitle || '').trim() || prev.sessionTitle || '',
+        workspace: String(req.workspace || '').trim() || prev.workspace || '',
+        stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
+        ...(turnOrdinal || prev.turnOrdinal ? { turnOrdinal: turnOrdinal || prev.turnOrdinal } : {}),
+        ...(anchorHash || prev.anchorHash ? { anchorHash: anchorHash || prev.anchorHash } : {}),
+        injectMode: nextMode,
+        pinnedToMemory: nextMode === 'always',
+        excerpt: excerpt || prev.excerpt || '',
+        note: typeof req.note === 'string' ? note : (prev.note || ''),
+        updatedAtMs: nowMs,
+      };
+      list[idx] = saved;
+    } else {
+      const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : 'off');
+      saved = {
+        id: crypto.randomBytes(8).toString('hex'),
+        sessionId,
+        sessionTitle: String(req.sessionTitle || '').trim(),
+        workspace: String(req.workspace || '').trim(),
+        stepIndex,
+        ...(turnOrdinal ? { turnOrdinal } : {}),
+        ...(anchorHash ? { anchorHash } : {}),
+        ...(isSelection ? { isSelection: true } : {}),
+        injectMode: nextMode,
+        pinnedToMemory: nextMode === 'always',
+        role,
+        excerpt,
+        note,
+        createdAtMs: nowMs,
+        updatedAtMs: nowMs,
+      };
+      list.push(saved);
+    }
+    saveBookmarksList(list);
+    return saved;
+  }, { busyMessage: 'Bookmarks file is locked by another process' });
 }
 
 function deleteBookmark(id) {
   const target = String(id || '').trim();
   if (!target) throw new Error('Bookmark ID is required');
-  const list = loadBookmarksStrict().filter(b => b.id !== target);
-  saveBookmarksList(list);
-  return { deleted: target };
+  return withFileLock(resolveBookmarksPath(), () => {
+    const list = loadBookmarksStrict();
+    const next = list.filter(b => b.id !== target);
+    if (next.length !== list.length) {
+      saveBookmarksList(next);
+    }
+    return { deleted: target };
+  }, { busyMessage: 'Bookmarks file is locked by another process' });
 }
 
 function fastSessionSizeAndMtime(id, trPath, hasAnnotation = true) {

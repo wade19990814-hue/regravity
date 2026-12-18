@@ -246,6 +246,34 @@ async function main() {
     await new Promise(r => setTimeout(r, 380));
     const afterCount = sentEvents.filter(e => e.channel === 'regravity:pins-changed').length;
     assert.ok(afterCount > beforeCount, 'expected external bookmark file write to broadcast regravity:pins-changed');
+
+    // 7. Concurrent lock contention: pins-save waits for sibling .lock and preserves external updates.
+    const lockPath = `${bmPath}.lock`;
+    fs.writeFileSync(lockPath, 'external-writer', { flag: 'wx', mode: 0o600 });
+    const concurrentSave = handlers.get('regravity:pins-save')(trustedEvent, {
+      sessionId: sid,
+      role: 'note',
+      stepIndex: -1,
+      excerpt: 'Saved after lock release',
+      note: 'Lock test',
+    });
+    await new Promise(r => setTimeout(r, 90));
+    const midDoc = JSON.parse(fs.readFileSync(bmPath, 'utf8'));
+    midDoc.bookmarks.push({
+      id: 'ext-during-lock',
+      sessionId: sid,
+      stepIndex: -1,
+      role: 'note',
+      excerpt: 'Added while lock held',
+      note: 'Concurrent',
+      createdAtMs: Date.now(),
+      updatedAtMs: Date.now(),
+    });
+    fs.writeFileSync(bmPath, JSON.stringify(midDoc, null, 2) + '\n');
+    fs.unlinkSync(lockPath);
+    const afterLockRes = await concurrentSave;
+    assert.ok(afterLockRes && afterLockRes.sessionPins.some(p => p.id === 'ext-during-lock'), 'expected external write during lock to survive');
+    assert.ok(afterLockRes.sessionPins.some(p => p.excerpt === 'Saved after lock release'), 'expected queued pins-save to persist');
   } finally {
     server.close();
   }

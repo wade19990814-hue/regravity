@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -628,5 +629,107 @@ func TestBookmarkSaveRefusesToOverwriteCorruptStore(t *testing.T) {
 	}
 	if err := svc.DeleteBookmark("nonexistent"); err == nil {
 		t.Fatal("expected DeleteBookmark to fail when existing bookmark store is corrupt")
+	}
+}
+
+func TestBookmarksFileLockSerializationAndStaleRecovery(t *testing.T) {
+	dataDir, bmPath := seedTestSessionsDir(t)
+	svcA := NewService(dataDir, bmPath)
+	svcB := NewService(dataDir, bmPath)
+
+	locked := make(chan struct{})
+	release := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		if err := withFileLock(bmPath, "bookmarks", fileLockWait, fileLockStaleTTL, func() error {
+			close(locked)
+			<-release
+			svcA.mu.Lock()
+			defer svcA.mu.Unlock()
+			svcA.bookmarksLoaded = false
+			cur, err := svcA.loadBookmarksStrictLocked()
+			if err != nil {
+				return err
+			}
+			cur = append(cur, Bookmark{
+				ID:          "writer-a",
+				SessionID:   "aaaaaaaa-1111-2222-3333-444444444444",
+				StepIndex:   -1,
+				Role:        "note",
+				Excerpt:     "From A",
+				CreatedAtMs: 1000,
+				UpdatedAtMs: 1000,
+			})
+			return svcA.saveBookmarksLocked(cur)
+		}); err != nil {
+			t.Errorf("writer A lock error: %v", err)
+		}
+	}()
+
+	<-locked
+	bDone := make(chan error, 1)
+	go func() {
+		_, err := svcB.SaveBookmark(SaveBookmarkRequest{
+			SessionID: "aaaaaaaa-1111-2222-3333-444444444444",
+			StepIndex: -1,
+			Role:      "note",
+			Excerpt:   "From B",
+		})
+		bDone <- err
+	}()
+
+	select {
+	case err := <-bDone:
+		t.Fatalf("writer B completed before writer A released lock (err=%v)", err)
+	case <-time.After(80 * time.Millisecond):
+	}
+
+	close(release)
+	if err := <-bDone; err != nil {
+		t.Fatalf("writer B SaveBookmark failed: %v", err)
+	}
+	wg.Wait()
+
+	all, err := svcA.ListBookmarks("")
+	if err != nil {
+		t.Fatalf("ListBookmarks: %v", err)
+	}
+	if len(all) != 2 {
+		t.Fatalf("expected both bookmarks to survive serialized writes, got %d (%+v)", len(all), all)
+	}
+
+	// Stale lock recovery: abandoned lock older than staleTTL must be reclaimed.
+	lockPath := bmPath + ".lock"
+	if err := os.WriteFile(lockPath, []byte("stale-token"), 0o600); err != nil {
+		t.Fatalf("write stale lock: %v", err)
+	}
+	staleAt := time.Now().Add(-30 * time.Second)
+	if err := os.Chtimes(lockPath, staleAt, staleAt); err != nil {
+		t.Fatalf("chtimes stale lock: %v", err)
+	}
+	if _, err := svcB.SaveBookmark(SaveBookmarkRequest{
+		SessionID: "aaaaaaaa-1111-2222-3333-444444444444",
+		StepIndex: -1,
+		Role:      "note",
+		Excerpt:   "After stale",
+	}); err != nil {
+		t.Fatalf("expected stale lock recovery, got %v", err)
+	}
+
+	// Fresh lock held past waitTimeout must fail without deleting holder's lock.
+	if err := os.WriteFile(lockPath, []byte("active-holder"), 0o600); err != nil {
+		t.Fatalf("write active lock: %v", err)
+	}
+	defer os.Remove(lockPath)
+	if err := withFileLock(bmPath, "bookmarks", 60*time.Millisecond, 10*time.Second, func() error {
+		return nil
+	}); err == nil {
+		t.Fatalf("expected lock busy error when active lock held past waitTimeout")
+	}
+	raw, err := os.ReadFile(lockPath)
+	if err != nil || string(raw) != "active-holder" {
+		t.Fatalf("active lock was unexpectedly modified or removed: raw=%q err=%v", string(raw), err)
 	}
 }

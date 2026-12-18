@@ -130,7 +130,7 @@ func TestNotesFileLockSerializationAndStaleRecovery(t *testing.T) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		if err := withNotesFileLock(notesPath, notesLockWait, notesLockStaleTTL, func() error {
+		if err := withNotesFileLock(notesPath, fileLockWait, fileLockStaleTTL, func() error {
 			close(locked)
 			<-release
 			svcA.mu.Lock()

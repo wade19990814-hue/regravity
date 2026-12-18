@@ -24,7 +24,7 @@
     if (typeof isLocalHubTopFrame !== 'function' || !ipcMain) return;
 
     const { randomBytes } = require('node:crypto');
-    const { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, unlinkSync, lstatSync, statSync, watch } = require('node:fs');
+    const { existsSync, mkdirSync, openSync, writeSync, closeSync, readFileSync, writeFileSync, renameSync, unlinkSync, lstatSync, statSync, watch } = require('node:fs');
     const { homedir } = require('node:os');
     const { basename, dirname, join } = require('node:path');
 
@@ -72,6 +72,47 @@
             return `${Math.floor(st.mtimeMs)}:${st.size}`;
         } catch {
             return '';
+        }
+    }
+
+    async function withFileLock(filePath, fn, { waitMs = 3000, staleMs = 10000, pollMs = 15 } = {}) {
+        mkdirSync(dirname(filePath), { recursive: true });
+        const lockPath = `${filePath}.lock`;
+        const token = `${process.pid}-${randomBytes(8).toString('hex')}`;
+        const deadline = Date.now() + waitMs;
+        for (;;) {
+            let fd;
+            try {
+                fd = openSync(lockPath, 'wx', 0o600);
+            } catch (err) {
+                if (err?.code !== 'EEXIST') throw err;
+                try {
+                    const st = statSync(lockPath);
+                    if (Date.now() - st.mtimeMs > staleMs) {
+                        try { unlinkSync(lockPath); } catch {}
+                        continue;
+                    }
+                } catch {}
+                if (Date.now() >= deadline) {
+                    throw new Error('Bookmarks file is locked by another process');
+                }
+                await new Promise(resolve => setTimeout(resolve, pollMs));
+                continue;
+            }
+            try {
+                writeSync(fd, token);
+            } finally {
+                try { closeSync(fd); } catch {}
+            }
+            try {
+                return await fn();
+            } finally {
+                try {
+                    if (readFileSync(lockPath, 'utf8').trim() === token) {
+                        unlinkSync(lockPath);
+                    }
+                } catch {}
+            }
         }
     }
 
@@ -394,7 +435,7 @@
         return buildPayload(readBookmarks(), sessionId);
     });
 
-    ipcMain.handle('regravity:pins-save', (event, req) => {
+    ipcMain.handle('regravity:pins-save', async (event, req) => {
         if (!isLocalHubTopFrame(event)) return null;
         if (!req || typeof req !== 'object') return null;
         const sessionId = validId(req.sessionId);
@@ -414,102 +455,111 @@
         const reqId = typeof req.id === 'string' ? req.id.trim() : '';
         if (!reqId && !excerpt && !note) return null;
 
-        const list = readBookmarksStrict();
-        const nowMs = Date.now();
-        let idx = -1;
-        for (let i = 0; i < list.length; i++) {
-            const cur = list[i];
-            if (!cur || typeof cur !== 'object') continue;
-            if (reqId && cur.id === reqId) {
-                idx = i;
-                break;
-            }
-            if (reqId || String(cur.sessionId || '').toLowerCase() !== sessionId) continue;
-            if (role === 'note') continue;
-            if (isSelection) {
-                if (cur.isSelection && cur.stepIndex === stepIndex && anchorHash && cur.anchorHash === anchorHash) {
+        const result = await withFileLock(bookmarksFilePath(), () => {
+            const list = readBookmarksStrict();
+            const nowMs = Date.now();
+            let idx = -1;
+            for (let i = 0; i < list.length; i++) {
+                const cur = list[i];
+                if (!cur || typeof cur !== 'object') continue;
+                if (reqId && cur.id === reqId) {
                     idx = i;
                     break;
                 }
-                continue;
-            }
-            if (cur.role === 'note' || cur.isSelection) continue;
-            if (role === 'session') {
-                if (cur.role === 'session' || (!cur.role && cur.stepIndex < 0)) {
+                if (reqId || String(cur.sessionId || '').toLowerCase() !== sessionId) continue;
+                if (role === 'note') continue;
+                if (isSelection) {
+                    if (cur.isSelection && cur.stepIndex === stepIndex && anchorHash && cur.anchorHash === anchorHash) {
+                        idx = i;
+                        break;
+                    }
+                    continue;
+                }
+                if (cur.role === 'note' || cur.isSelection) continue;
+                if (role === 'session') {
+                    if (cur.role === 'session' || (!cur.role && cur.stepIndex < 0)) {
+                        idx = i;
+                        break;
+                    }
+                    continue;
+                }
+                if (stepIndex >= 0 && cur.stepIndex === stepIndex) {
                     idx = i;
                     break;
                 }
-                continue;
+                if (stepIndex < 0 && cur.stepIndex < 0 && cur.role === role && anchorHash && cur.anchorHash === anchorHash) {
+                    idx = i;
+                    break;
+                }
             }
-            if (stepIndex >= 0 && cur.stepIndex === stepIndex) {
-                idx = i;
-                break;
-            }
-            if (stepIndex < 0 && cur.stepIndex < 0 && cur.role === role && anchorHash && cur.anchorHash === anchorHash) {
-                idx = i;
-                break;
-            }
-        }
 
-        const normalizeInjectMode = (raw) => (raw === 'off' || raw === 'once' || raw === 'always') ? raw : '';
-        const reqMode = normalizeInjectMode(req.injectMode);
-        let saved;
-        if (idx >= 0) {
-            const prev = list[idx];
-            const prevMode = normalizeInjectMode(prev.injectMode) || (prev.pinnedToMemory ? 'always' : 'off');
-            const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : prevMode);
-            saved = {
-                ...prev,
-                sessionTitle: sessionTitle || prev.sessionTitle || '',
-                workspace: workspace || prev.workspace || '',
-                stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
-                turnOrdinal: turnOrdinal || prev.turnOrdinal || 0,
-                anchorHash: anchorHash || prev.anchorHash || '',
-                injectMode: nextMode,
-                pinnedToMemory: nextMode === 'always',
-                excerpt: excerpt || prev.excerpt || '',
-                note: typeof req.note === 'string' ? note : (prev.note || ''),
-                updatedAtMs: nowMs,
-            };
-            list[idx] = saved;
-        } else {
-            const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : 'off');
-            saved = {
-                id: randomBytes(8).toString('hex'),
-                sessionId,
-                sessionTitle,
-                workspace,
-                stepIndex,
-                ...(turnOrdinal ? { turnOrdinal } : {}),
-                ...(anchorHash ? { anchorHash } : {}),
-                ...(isSelection ? { isSelection: true } : {}),
-                injectMode: nextMode,
-                pinnedToMemory: nextMode === 'always',
-                role,
-                excerpt,
-                note,
-                createdAtMs: nowMs,
-                updatedAtMs: nowMs,
-            };
-            list.push(saved);
-        }
+            const normalizeInjectMode = (raw) => (raw === 'off' || raw === 'once' || raw === 'always') ? raw : '';
+            const reqMode = normalizeInjectMode(req.injectMode);
+            let saved;
+            if (idx >= 0) {
+                const prev = list[idx];
+                const prevMode = normalizeInjectMode(prev.injectMode) || (prev.pinnedToMemory ? 'always' : 'off');
+                const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : prevMode);
+                saved = {
+                    ...prev,
+                    sessionTitle: sessionTitle || prev.sessionTitle || '',
+                    workspace: workspace || prev.workspace || '',
+                    stepIndex: stepIndex >= 0 ? stepIndex : prev.stepIndex,
+                    turnOrdinal: turnOrdinal || prev.turnOrdinal || 0,
+                    anchorHash: anchorHash || prev.anchorHash || '',
+                    injectMode: nextMode,
+                    pinnedToMemory: nextMode === 'always',
+                    excerpt: excerpt || prev.excerpt || '',
+                    note: typeof req.note === 'string' ? note : (prev.note || ''),
+                    updatedAtMs: nowMs,
+                };
+                list[idx] = saved;
+            } else {
+                const nextMode = reqMode || (typeof req.pinnedToMemory === 'boolean' ? (req.pinnedToMemory ? 'always' : 'off') : 'off');
+                saved = {
+                    id: randomBytes(8).toString('hex'),
+                    sessionId,
+                    sessionTitle,
+                    workspace,
+                    stepIndex,
+                    ...(turnOrdinal ? { turnOrdinal } : {}),
+                    ...(anchorHash ? { anchorHash } : {}),
+                    ...(isSelection ? { isSelection: true } : {}),
+                    injectMode: nextMode,
+                    pinnedToMemory: nextMode === 'always',
+                    role,
+                    excerpt,
+                    note,
+                    createdAtMs: nowMs,
+                    updatedAtMs: nowMs,
+                };
+                list.push(saved);
+            }
 
-        writeBookmarks(list);
+            writeBookmarks(list);
+            return { saved, ...buildPayload(list, sessionId) };
+        });
         broadcastChanged(sessionId);
-        return { saved, ...buildPayload(list, sessionId) };
+        return result;
     });
 
-    ipcMain.handle('regravity:pins-delete', (event, id, sessionId) => {
+    ipcMain.handle('regravity:pins-delete', async (event, id, sessionId) => {
         if (!isLocalHubTopFrame(event)) return null;
         const target = String(id || '').trim();
         if (!target) return null;
-        const list = readBookmarksStrict();
-        const next = list.filter(b => b && b.id !== target);
-        if (next.length !== list.length) {
-            writeBookmarks(next);
+        const { changed, payload } = await withFileLock(bookmarksFilePath(), () => {
+            const list = readBookmarksStrict();
+            const next = list.filter(b => b && b.id !== target);
+            const modified = next.length !== list.length;
+            if (modified) {
+                writeBookmarks(next);
+            }
+            return { changed: modified, payload: buildPayload(next, sessionId) };
+        });
+        if (changed) {
             broadcastChanged(sessionId);
         }
-        return buildPayload(next, sessionId);
+        return payload;
     });
 
     ipcMain.handle('regravity:pins-copy', (event, text) => {

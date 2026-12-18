@@ -3,7 +3,6 @@ package sessions
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -13,12 +12,7 @@ import (
 	"regravity/internal/agdata"
 )
 
-const (
-	noteSchemaVersion = 1
-	notesLockWait     = 3 * time.Second
-	notesLockStaleTTL = 10 * time.Second
-	notesLockPoll     = 15 * time.Millisecond
-)
+const noteSchemaVersion = 1
 
 // Note stores a standalone local note linked to an optional Antigravity session and workspace.
 type Note struct {
@@ -99,39 +93,7 @@ func (s *Service) loadNotesStrictLocked() ([]Note, error) {
 }
 
 func withNotesFileLock(notesPath string, waitTimeout, staleTTL time.Duration, fn func() error) error {
-	if notesPath == "" {
-		return errors.New("notes storage path not configured")
-	}
-	if err := os.MkdirAll(filepath.Dir(notesPath), 0o700); err != nil {
-		return err
-	}
-	lockPath := notesPath + ".lock"
-	token := fmt.Sprintf("%d-%s", os.Getpid(), newBookmarkID())
-	deadline := time.Now().Add(waitTimeout)
-	for {
-		f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
-		if err == nil {
-			_, _ = f.WriteString(token)
-			_ = f.Close()
-			defer func() {
-				if raw, readErr := os.ReadFile(lockPath); readErr == nil && strings.TrimSpace(string(raw)) == token {
-					_ = os.Remove(lockPath)
-				}
-			}()
-			return fn()
-		}
-		if !os.IsExist(err) {
-			return err
-		}
-		if info, statErr := os.Stat(lockPath); statErr == nil && time.Since(info.ModTime()) > staleTTL {
-			_ = os.Remove(lockPath)
-			continue
-		}
-		if time.Now().After(deadline) {
-			return errors.New("notes file is locked by another process")
-		}
-		time.Sleep(notesLockPoll)
-	}
+	return withFileLock(notesPath, "notes", waitTimeout, staleTTL, fn)
 }
 
 func (s *Service) saveNotesLocked(next []Note) error {
@@ -234,7 +196,7 @@ func (s *Service) SaveNote(req SaveNoteRequest) (*Note, error) {
 	}
 
 	var saved Note
-	if err := withNotesFileLock(s.notesPath, notesLockWait, notesLockStaleTTL, func() error {
+	if err := withFileLock(s.notesPath, "notes", fileLockWait, fileLockStaleTTL, func() error {
 		s.notesLoaded = false
 		cur, err := s.loadNotesStrictLocked()
 		if err != nil {
@@ -304,7 +266,7 @@ func (s *Service) DeleteNote(id string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return withNotesFileLock(s.notesPath, notesLockWait, notesLockStaleTTL, func() error {
+	return withFileLock(s.notesPath, "notes", fileLockWait, fileLockStaleTTL, func() error {
 		s.notesLoaded = false
 		cur, err := s.loadNotesStrictLocked()
 		if err != nil {
