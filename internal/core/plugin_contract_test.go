@@ -917,14 +917,22 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 		var dash struct {
 			SQLiteAvailable bool `json:"sqliteAvailable"`
 			Summary         struct {
-				Total         uint64 `json:"total"`
-				Turns         int    `json:"turns"`
-				Conversations int    `json:"conversations"`
+				Total            uint64  `json:"total"`
+				Turns            int     `json:"turns"`
+				Conversations    int     `json:"conversations"`
+				EstimatedCostUSD float64 `json:"estimatedCostUsd"`
 			} `json:"summary"`
+			Models []struct {
+				Model            string  `json:"model"`
+				Total            uint64  `json:"total"`
+				Turns            int     `json:"turns"`
+				EstimatedCostUSD float64 `json:"estimatedCostUsd"`
+			} `json:"models"`
 			Conversations []struct {
-				ID    string `json:"id"`
-				Turns int    `json:"turns"`
-				Total uint64 `json:"total"`
+				ID               string  `json:"id"`
+				Turns            int     `json:"turns"`
+				Total            uint64  `json:"total"`
+				EstimatedCostUSD float64 `json:"estimatedCostUsd"`
 			} `json:"conversations"`
 			Meta struct {
 				ScannedCount int `json:"scannedCount"`
@@ -939,8 +947,18 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 		}
 		if dash.Summary.Turns != goUsage.Summary.Turns ||
 			dash.Summary.Total != goUsage.Summary.Total ||
-			dash.Summary.Conversations != goUsage.Summary.Conversations {
+			dash.Summary.Conversations != goUsage.Summary.Conversations ||
+			dash.Summary.EstimatedCostUSD != goUsage.Summary.EstimatedCostUSD {
 			t.Fatalf("%s: summary mismatch go=%+v mcp=%+v", label, goUsage.Summary, dash.Summary)
+		}
+		if len(dash.Models) != len(goUsage.Models) {
+			t.Fatalf("%s: models length mismatch go=%d mcp=%d", label, len(goUsage.Models), len(dash.Models))
+		}
+		for i := range goUsage.Models {
+			gm, mm := goUsage.Models[i], dash.Models[i]
+			if gm.Model != mm.Model || gm.Total != mm.Total || gm.Turns != mm.Turns || gm.EstimatedCostUSD != mm.EstimatedCostUSD {
+				t.Fatalf("%s: model[%d] mismatch go=%+v mcp=%+v", label, i, gm, mm)
+			}
 		}
 		byID := make(map[string]struct {
 			Turns int
@@ -967,7 +985,7 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 	checkDash("fresh", true)
 	checkDash("cached", false)
 
-	// get_usage_summary must also report the deduplicated totals.
+	// get_usage_summary must also report the deduplicated totals and cost estimate.
 	sumResp := callRPC("tools/call", map[string]any{
 		"name":      "get_usage_summary",
 		"arguments": map[string]any{"range": "7d"},
@@ -977,9 +995,10 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 	}
 	var sumPayload struct {
 		Summary struct {
-			Total         uint64 `json:"total"`
-			Turns         int    `json:"turns"`
-			Conversations int    `json:"conversations"`
+			Total            uint64  `json:"total"`
+			Turns            int     `json:"turns"`
+			Conversations    int     `json:"conversations"`
+			EstimatedCostUSD float64 `json:"estimatedCostUsd"`
 		} `json:"summary"`
 	}
 	if err := json.Unmarshal(sumResp.Result.StructuredContent, &sumPayload); err != nil {
@@ -987,8 +1006,43 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 	}
 	if sumPayload.Summary.Turns != goUsage.Summary.Turns ||
 		sumPayload.Summary.Total != goUsage.Summary.Total ||
-		sumPayload.Summary.Conversations != goUsage.Summary.Conversations {
-		t.Fatalf("get_usage_summary mismatch: go=(turns=%d,total=%d,convs=%d) mcp=%+v",
-			goUsage.Summary.Turns, goUsage.Summary.Total, goUsage.Summary.Conversations, sumPayload.Summary)
+		sumPayload.Summary.Conversations != goUsage.Summary.Conversations ||
+		sumPayload.Summary.EstimatedCostUSD != goUsage.Summary.EstimatedCostUSD {
+		t.Fatalf("get_usage_summary mismatch: go=(turns=%d,total=%d,convs=%d,cost=%.2f) mcp=%+v",
+			goUsage.Summary.Turns, goUsage.Summary.Total, goUsage.Summary.Conversations, goUsage.Summary.EstimatedCostUSD, sumPayload.Summary)
+	}
+
+	// app_get_conversation_turns must match Go's GetConversationTurns on conv-fork.
+	goTurns, err := usage.NewService(agDir, filepath.Join(tmpDir, "go-usage-cache.json")).GetConversationTurns("conv-fork", 12)
+	if err != nil {
+		t.Fatalf("Go GetConversationTurns: %v", err)
+	}
+	turnsResp := callRPC("tools/call", map[string]any{
+		"name":      "app_get_conversation_turns",
+		"arguments": map[string]any{"sessionId": "conv-fork"},
+	})
+	if turnsResp.Error != nil || turnsResp.Result.IsError {
+		t.Fatalf("app_get_conversation_turns failed: err=%+v isErr=%v content=%+v", turnsResp.Error, turnsResp.Result.IsError, turnsResp.Result.Content)
+	}
+	var turnsPayload struct {
+		Turns []struct {
+			Model     string `json:"model"`
+			Input     uint64 `json:"input"`
+			Output    uint64 `json:"output"`
+			CacheRead uint64 `json:"cacheRead"`
+			Total     uint64 `json:"total"`
+		} `json:"turns"`
+	}
+	if err := json.Unmarshal(turnsResp.Result.StructuredContent, &turnsPayload); err != nil {
+		t.Fatalf("unmarshal app_get_conversation_turns: %v", err)
+	}
+	if len(turnsPayload.Turns) != len(goTurns) {
+		t.Fatalf("conversation turns length mismatch: go=%d mcp=%d", len(goTurns), len(turnsPayload.Turns))
+	}
+	for i := range goTurns {
+		gt, mt := goTurns[i], turnsPayload.Turns[i]
+		if gt.Model != mt.Model || gt.Input != mt.Input || gt.Output != mt.Output || gt.CacheRead != mt.CacheRead || gt.Total != mt.Total {
+			t.Fatalf("turn[%d] mismatch: go=%+v mcp=%+v", i, gt, mt)
+		}
 	}
 }

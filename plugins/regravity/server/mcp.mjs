@@ -1805,63 +1805,6 @@ function loadUsageDiskCache() {
   return {};
 }
 
-function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
-  const validRanges = new Set(['today', '7d', '30d', 'month', 'all']);
-  const range = validRanges.has(rangeKey) ? rangeKey : '30d';
-  const startMs = Date.now();
-  const metas = readConversationSummaries();
-  const entries = loadUsageDiskCache();
-  const convDir = path.join(AG_DIR, 'conversations');
-
-  let scannedCount = 0, cachedCount = 0, dirty = false;
-  const present = new Set();
-
-  if (fs.existsSync(convDir)) {
-    for (const ent of fs.readdirSync(convDir, { withFileTypes: true })) {
-      if (!ent.isFile() || !ent.name.endsWith('.db')) continue;
-      const id = ent.name.slice(0, -3);
-      if (!CONV_ID_RE.test(id)) continue;
-      present.add(id);
-      const dbPath = path.join(convDir, ent.name);
-      const walPath = dbPath + '-wal';
-      let dbSt, walSt = null;
-      try { dbSt = fs.statSync(dbPath); } catch { continue; }
-      try { walSt = fs.statSync(walPath); } catch {}
-      const fp = {
-        dbSize: dbSt.size,
-        dbMtimeMs: Math.floor(dbSt.mtimeMs),
-        walSize: walSt ? walSt.size : 0,
-        walMtimeMs: walSt ? Math.floor(walSt.mtimeMs) : 0,
-      };
-      const prev = entries[id];
-      if (!forceRefresh && prev?.fp &&
-          prev.fp.dbSize === fp.dbSize && prev.fp.dbMtimeMs === fp.dbMtimeMs &&
-          prev.fp.walSize === fp.walSize && prev.fp.walMtimeMs === fp.walMtimeMs) {
-        cachedCount++;
-        continue;
-      }
-      entries[id] = scanConversationDb(dbPath, fp, metas.get(id)?.lastActiveMs || 0);
-      scannedCount++;
-      dirty = true;
-    }
-  }
-
-  for (const id of Object.keys(entries)) {
-    if (!present.has(id)) { delete entries[id]; dirty = true; }
-  }
-  if (dirty) {
-    try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 2, entries }); } catch {}
-  }
-
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let trendStartDate = null;
-  if (range === 'today') trendStartDate = new Date(today.getTime());
-  else if (range === '7d') trendStartDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
-  else if (range === '30d') trendStartDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
-  else if (range === 'month') trendStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
-  const startDay = trendStartDate ? formatLocalDay(trendStartDate.getTime()) : '';
-
 // Approximate public API pricing ($ per 1M tokens) for equivalent cost estimation.
 function modelPricePer1M(modelName) {
   const m = String(modelName || '').toLowerCase();
@@ -1932,6 +1875,63 @@ function analyzeCacheAlerts(conversations, startDay = '') {
   }
   return alerts;
 }
+
+function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
+  const validRanges = new Set(['today', '7d', '30d', 'month', 'all']);
+  const range = validRanges.has(rangeKey) ? rangeKey : '30d';
+  const startMs = Date.now();
+  const metas = readConversationSummaries();
+  const entries = loadUsageDiskCache();
+  const convDir = path.join(AG_DIR, 'conversations');
+
+  let scannedCount = 0, cachedCount = 0, dirty = false;
+  const present = new Set();
+
+  if (fs.existsSync(convDir)) {
+    for (const ent of fs.readdirSync(convDir, { withFileTypes: true })) {
+      if (!ent.isFile() || !ent.name.endsWith('.db')) continue;
+      const id = ent.name.slice(0, -3);
+      if (!CONV_ID_RE.test(id)) continue;
+      present.add(id);
+      const dbPath = path.join(convDir, ent.name);
+      const walPath = dbPath + '-wal';
+      let dbSt, walSt = null;
+      try { dbSt = fs.statSync(dbPath); } catch { continue; }
+      try { walSt = fs.statSync(walPath); } catch {}
+      const fp = {
+        dbSize: dbSt.size,
+        dbMtimeMs: Math.floor(dbSt.mtimeMs),
+        walSize: walSt ? walSt.size : 0,
+        walMtimeMs: walSt ? Math.floor(walSt.mtimeMs) : 0,
+      };
+      const prev = entries[id];
+      if (!forceRefresh && prev?.fp &&
+          prev.fp.dbSize === fp.dbSize && prev.fp.dbMtimeMs === fp.dbMtimeMs &&
+          prev.fp.walSize === fp.walSize && prev.fp.walMtimeMs === fp.walMtimeMs) {
+        cachedCount++;
+        continue;
+      }
+      entries[id] = scanConversationDb(dbPath, fp, metas.get(id)?.lastActiveMs || 0);
+      scannedCount++;
+      dirty = true;
+    }
+  }
+
+  for (const id of Object.keys(entries)) {
+    if (!present.has(id)) { delete entries[id]; dirty = true; }
+  }
+  if (dirty) {
+    try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 2, entries }); } catch {}
+  }
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let trendStartDate = null;
+  if (range === 'today') trendStartDate = new Date(today.getTime());
+  else if (range === '7d') trendStartDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
+  else if (range === '30d') trendStartDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
+  else if (range === 'month') trendStartDate = new Date(today.getFullYear(), today.getMonth(), 1);
+  const startDay = trendStartDate ? formatLocalDay(trendStartDate.getTime()) : '';
 
   const summary = { ...emptyTotals(), conversations: 0, estimatedCostUsd: 0 };
   const activityByDay = new Map();

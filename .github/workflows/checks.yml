@@ -32,3 +32,25 @@ jobs:
       - name: Run Go, provider, and browser checks
         shell: pwsh
         run: .\scripts\check.ps1 -Browser
+
+  plugin-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check plugin scripts and cross-platform MCP contracts
+        run: |
+          node --check plugins/regravity/server/mcp.mjs
+          node --check plugins/regravity/server/netcheck.mjs
+          node --check plugins/regravity/server/shared-ui.js
+          node --check plugins/regravity/scripts/rehydrate.cjs
+          node --check plugins/regravity/scripts/safety_guard.cjs
+          go test ./internal/core -run '^(TestStandaloneRegravityPluginBundle|TestPluginReadOnlyContract|TestPluginNotesConcurrentLockAndCorruptionGuard|TestPluginBookmarksConcurrentLockAndCorruptionGuard|TestPluginUsageForkDedupParity)$' -v
