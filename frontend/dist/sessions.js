@@ -1803,6 +1803,22 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     list.replaceChildren(frag);
   }
 
+  async function syncNotesPluginBanner() {
+    const banner = el('notesPluginBanner');
+    if (!banner) return;
+    const app = backend();
+    if (!app?.GetCompanionPlugin) {
+      banner.classList.add('hidden');
+      return;
+    }
+    try {
+      const st = await app.GetCompanionPlugin();
+      banner.classList.toggle('hidden', !st?.available || Boolean(st?.installed));
+    } catch {
+      banner.classList.add('hidden');
+    }
+  }
+
   async function loadNotes() {
     const app = backend();
     if (!app?.ListNotes) return;
@@ -1867,6 +1883,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       loadBookmarks();
     } else if (subView === 'notes') {
       loadNotes();
+      syncNotesPluginBanner();
     }
   }
 
@@ -2218,6 +2235,21 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     if (isMasked()) return;
     creatingNote = !creatingNote;
     renderNotes();
+  });
+  el('notesInstallPluginBtn')?.addEventListener('click', async () => {
+    const btn = el('notesInstallPluginBtn');
+    const app = backend();
+    if (!app?.InstallCompanionPlugin || !btn) return;
+    btn.disabled = true;
+    try {
+      await app.InstallCompanionPlugin();
+      await syncNotesPluginBanner();
+      setStatus(label('已安装 Regravity Skill 与 MCP 插件，请在 Antigravity 插件页启用', 'Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins'));
+    } catch (err) {
+      setStatus(errorText(err), true);
+    } finally {
+      btn.disabled = false;
+    }
   });
   el('notesSearch')?.addEventListener('input', e => {
     noteQuery = e.target.value || '';

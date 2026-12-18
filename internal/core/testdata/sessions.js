@@ -148,6 +148,7 @@ const sessionDetails = {
 
 let savedBookmarks = [];
 let savedNotes = [];
+let companionPluginInstalled = false;
 let exportedCalls = [];
 let recycledCalls = [];
 let saveBookmarkGate = null;
@@ -185,6 +186,11 @@ window.go = {
         HasCleanBackup: true,
       }),
       GetAccountModelsState: async () => ({ enabled: false }),
+      GetCompanionPlugin: async () => ({ available: true, installed: companionPluginInstalled }),
+      InstallCompanionPlugin: async () => {
+        companionPluginInstalled = true;
+        return { available: true, installed: true, autoUpdate: true };
+      },
       GetUsageDashboard: async () => ({
         range: '30d',
         summary: { input: 1000, thinking: 500, output: 300, cacheRead: 200, cacheWrite: 0, cache: 200, total: 2000, estimatedCostUsd: 0.42, turns: 4, conversations: 2 },
@@ -831,6 +837,12 @@ verify(async () => {
   byId('sessionsTabNotes').click();
   await settle(60);
   check('Notes tab reveals Notes view', byId('sessionsNotesView').classList.contains('hidden'), false);
+  check('Notes view shows Skill & MCP install banner when companion plugin is not installed',
+    byId('notesPluginBanner').classList.contains('hidden'), false);
+  byId('notesInstallPluginBtn').click();
+  await settle(60);
+  check('installing Skill & MCP hides Notes plugin banner',
+    companionPluginInstalled && byId('notesPluginBanner').classList.contains('hidden'), true);
   check('converted note card renders project and session pills',
     byId('sessionsNotesList').querySelectorAll('.note-card').length === 1 &&
     byId('sessionsNotesList').querySelectorAll('.note-card-pill').length >= 2, true);

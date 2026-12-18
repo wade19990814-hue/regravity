@@ -125,10 +125,8 @@
 
 ## 独立插件
 
-面向 **Windows、macOS 和 Linux**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**），[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 将 **会话管理**、**会话用量**、**网络检测**、**功能增强** 与配套 Skill / MCP 工具（读写 **会话图钉** 与 **本地笔记**）直接嵌入 Antigravity，无需修改客户端。
-
-- **Windows 用户使用 `regravity.exe`**：在 **功能增强 → Regravity 配套插件** 中打开开关即可。
-- **独立安装 / macOS / Linux**：复制下方提示词发送到任意 Antigravity 对话即可自动安装或更新：
+- **Windows 搭配 `regravity.exe`**：它是核心的 **Skill + MCP 对话桥接层**，让 Antigravity 能在聊天里按渐进式披露检索和读写你的 **对话图钉**（含未设为注入的图钉）与 **本地笔记**。在 **功能增强 → Regravity 配套插件（Skill + MCP）**（或 **会话管理 → 笔记** 页顶部引导）一键安装即可，默认随 Regravity 同步更新未改动文件。
+- **macOS / Linux / 免补丁独立使用**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**）：[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 可作为完整免补丁版独立运行（侧栏 4 标签页 + 后台守护钩子 + Skill/MCP）。复制下方提示词发送到任意 Antigravity 对话即可自动安装或更新：
 
 ```text
 请帮我安装（或更新）Regravity 插件：先检查本机 Node.js 版本（建议 22.5+），然后从 https://github.com/wadewu-ml/regravity 仅拉取 plugins/regravity 目录，安装到本机 Antigravity 全局插件目录（macOS/Linux 为 ~/.gemini/config/plugins/regravity，Windows 为 %USERPROFILE%\.gemini\config\plugins\regravity），清理临时文件且不要手动修改 ~/.gemini/config/config.json。完成后确认插件与 regravity_studio 服务已就绪，并给我 [Regravity](customization://regravity) 管理链接。

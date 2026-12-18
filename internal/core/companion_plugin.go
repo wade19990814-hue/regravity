@@ -371,8 +371,9 @@ func (s *Service) InstallCompanionPlugin() (*CompanionPluginStatus, error) {
 		return nil, err
 	}
 	manifest := &companionManifest{
-		Version: Version,
-		Files:   make(map[string]string, len(bundled)),
+		Version:    Version,
+		AutoUpdate: true,
+		Files:      make(map[string]string, len(bundled)),
 	}
 	relNames := make([]string, 0, len(bundled))
 	for rel := range bundled {

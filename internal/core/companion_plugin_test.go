@@ -212,8 +212,11 @@ func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
 	if err != nil {
 		t.Fatalf("InstallCompanionPlugin: %v", err)
 	}
-	if st1.AutoUpdate {
-		t.Fatalf("expected AutoUpdate to default off, got %+v", st1)
+	if !st1.AutoUpdate {
+		t.Fatalf("expected AutoUpdate to default on for fresh install, got %+v", st1)
+	}
+	if stOff0, err := svc.SetCompanionPluginAutoUpdate(false); err != nil || stOff0.AutoUpdate {
+		t.Fatalf("SetCompanionPluginAutoUpdate(false): st=%+v err=%v", stOff0, err)
 	}
 
 	// 1. Clean install (no local edits): AutoUpdate OFF leaves v2 pending;

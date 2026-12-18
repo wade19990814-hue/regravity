@@ -395,7 +395,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title-line"><span class="feature-title" data-en="Regravity companion plugin (Skill + MCP)">Regravity 配套插件（Skill + MCP）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Installs the pin-sync MCP, companion Skill, and 4-tab sidebar into ~/.gemini/config/plugins/regravity. Local edits trigger a confirmation before overwriting, and overwritten or removed files are backed up to the Recycle Bin.">将图钉读写 MCP、配套 Skill 与 4 标签侧栏安装到 ~/.gemini/config/plugins/regravity。覆盖本地修改前会先弹窗确认，被覆盖或移除的文件都会先移至回收站备份。</span></span></span>
-                    <span class="feature-desc" data-en="Let the active chat model read and write conversation pins and Regravity tools. Enable it in Antigravity’s Plugins page after installing.">让当前对话模型直接读写会话图钉并调用 Regravity 工具，安装后需在 Antigravity 插件页启用。</span>
+                    <span class="feature-desc" data-en="Core Skill & MCP bridge so Antigravity can search and save your conversation pins and local notes directly in chat (auto-syncs unmodified files on Regravity updates).">核心 Skill 与 MCP 桥接插件，让 Antigravity 在对话中按需检索与读写你的图钉和本地笔记（安装后默认随 Regravity 同步更新未改动文件）。</span>
                   </span>
                   <span class="setting-detail" id="companionPluginDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="companionPlugin"
@@ -923,6 +923,10 @@
                 <input type="search" id="notesSearch" class="sessions-search-input" placeholder="搜索笔记标题、内容、会话或项目…" />
               </div>
               <button type="button" class="btn-sm btn-primary" id="notesCreateBtn" data-en="New note">新建笔记</button>
+            </div>
+            <div class="notes-plugin-banner hidden" id="notesPluginBanner">
+              <span class="notes-plugin-banner-text" data-en="Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.">安装 Regravity Skill 与 MCP 插件后，即可在 Antigravity 对话中直接按需检索和读取这些笔记。</span>
+              <button type="button" class="btn-xs btn-outline" id="notesInstallPluginBtn" data-en="Install Skill & MCP">安装 Skill 与 MCP</button>
             </div>
             <div class="note-editor-host hidden" id="notesEditorHost"></div>
             <div class="sessions-notes-list" id="sessionsNotesList"></div>

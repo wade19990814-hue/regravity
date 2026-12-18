@@ -1161,3 +1161,19 @@
   line-height: 1.55;
   word-break: break-word;
 }
+.notes-plugin-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  color: var(--secondary);
+}
+.notes-plugin-banner-text {
+  min-width: 0;
+  line-height: 1.45;
+}

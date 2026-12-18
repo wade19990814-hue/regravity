@@ -125,10 +125,8 @@ These tools work without patching Antigravity — inside `regravity.exe` or dire
 
 ## Antigravity plugin
 
-For **Windows, macOS, and Linux** (**Antigravity 2.39+** and **Node.js 22.5+**), [`plugins/regravity`](./plugins/regravity/README.md) puts **Sessions**, **Usage**, **Network check**, **Features**, and chat-accessible Skill/MCP tools (for **conversation pins** and **local notes**) directly inside Antigravity without modifying the client.
-
-- **On Windows with `regravity.exe`**: Switch on **Regravity companion plugin** under **Features**.
-- **Standalone / macOS / Linux**: Paste this prompt into any Antigravity chat to install or update automatically:
+- **On Windows with `regravity.exe`**: This is the core **Skill + MCP bridge** that lets Antigravity progressively search and read/write your **conversation pins** (including non-injected pins) and **local notes** directly in chat. Turn on **Regravity companion plugin (Skill + MCP)** under **Features** (or click **Install Skill & MCP** inside **Sessions → Notes**); unmodified plugin files auto-sync with Regravity updates by default.
+- **On macOS / Linux / zero-patch setups** (**Antigravity 2.39+** and **Node.js 22.5+**): [`plugins/regravity`](./plugins/regravity/README.md) works standalone as the full zero-patch edition (4-tab sidebar + background hooks + Skill/MCP). Paste this prompt into any Antigravity chat to install or update automatically:
 
 ```text
 Install (or update) the Regravity plugin for me: verify Node.js 22.5+ is installed, fetch only the plugins/regravity directory from https://github.com/wadewu-ml/regravity into my global Antigravity plugins folder (~/.gemini/config/plugins/regravity on macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity on Windows), clean up any temporary files, and do not hand-edit ~/.gemini/config/config.json. Confirm the plugin and regravity_studio MCP server are ready, then give me the [Regravity](customization://regravity) link.
