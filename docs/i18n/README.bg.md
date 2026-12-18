@@ -40,10 +40,10 @@ Regravity се предлага в две форми, които работят 
 > Ако при затваряне Antigravity се свива в системната област (tray), първо излезте оттам. **Принудително затваряне и нов опит** може да прекъсне активни сесии и да доведе до загуба на незапазени промени.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Прозорецът за настройки на Regravity с Antigravity v2.41.3, странична навигация и избран опростен китайски"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Прозорецът за настройки на Regravity с Antigravity v2.42.0, странична навигация и избран опростен китайски"></a>
 </p>
 
-<p align="center"><sub>Настройки за Antigravity 2.41.3</sub></p>
+<p align="center"><sub>Настройки за Antigravity 2.42.0</sub></p>
 
 ## Контроли в чата
 

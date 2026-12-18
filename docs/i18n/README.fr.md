@@ -40,10 +40,10 @@ Regravity existe sous deux formes qui fonctionnent séparément ou côte à côt
 > Si Antigravity se réduit dans la zone de notification à la fermeture, quittez-le d’abord depuis l’icône de la barre. **Forcer à quitter et réessayer** peut interrompre des sessions actives et faire perdre des modifications non enregistrées.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.41.3, la navigation latérale et le chinois simplifié sélectionné"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Fenêtre de configuration de Regravity affichant Antigravity v2.42.0, la navigation latérale et le chinois simplifié sélectionné"></a>
 </p>
 
-<p align="center"><sub>Configuration sur Antigravity 2.41.3</sub></p>
+<p align="center"><sub>Configuration sur Antigravity 2.42.0</sub></p>
 
 ## Commandes du chat
 

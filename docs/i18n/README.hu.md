@@ -40,10 +40,10 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 > Ha bezáráskor az Antigravity a rendszertálcára kerül, előbb ott lépjen ki belőle. A **Kényszerített kilépés és újrapróbálás** megszakíthatja az aktív munkameneteket, és a nem mentett módosítások elveszéséhez vezethet.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.41.3 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.42.0 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
 </p>
 
-<p align="center"><sub>Beállítás Antigravity 2.41.3 verzión</sub></p>
+<p align="center"><sub>Beállítás Antigravity 2.42.0 verzión</sub></p>
 
 ## Csevegésvezérlők
 

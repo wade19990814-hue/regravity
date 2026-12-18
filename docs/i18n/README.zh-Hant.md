@@ -40,10 +40,10 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 > 若關閉視窗後 Antigravity 仍留在系統匣，請先從系統匣徹底結束。**強制退出並重試** 可能中斷進行中的工作階段並遺失未儲存的變更。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 設定視窗，顯示 Antigravity v2.41.3、左側導覽列以及已選取簡體中文"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 設定視窗，顯示 Antigravity v2.42.0、左側導覽列以及已選取簡體中文"></a>
 </p>
 
-<p align="center"><sub>設定視窗（Antigravity 2.41.3）</sub></p>
+<p align="center"><sub>設定視窗（Antigravity 2.42.0）</sub></p>
 
 ## 對話增強
 

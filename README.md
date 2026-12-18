@@ -37,10 +37,10 @@ Choose either form — or use both together without conflict:
 3. **Quit Antigravity & apply.** Exit Antigravity completely (including the system tray), then click **Apply changes**. Reopen Antigravity and close Regravity.
 
 <p align="center">
-  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.41.3, sidebar navigation, and Simplified Chinese selected"></a>
+  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.42.0, sidebar navigation, and Simplified Chinese selected"></a>
 </p>
 
-<p align="center"><sub>Setup window on Antigravity 2.41.3</sub></p>
+<p align="center"><sub>Setup window on Antigravity 2.42.0</sub></p>
 
 ## Chat controls
 

@@ -40,10 +40,10 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 > Antigravity kapatıldığında sistem tepsisine küçülüyorsa önce tepsiden çıkın. **Çıkmaya zorla ve yeniden dene** etkin oturumları kesintiye uğratabilir ve kaydedilmemiş düzenlemeleri kaybetmenize yol açabilir.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.41.3, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.41.3 kurulumu</sub></p>
+<p align="center"><sub>Antigravity 2.42.0 kurulumu</sub></p>
 
 ## Sohbet denetimleri
 

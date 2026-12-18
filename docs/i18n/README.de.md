@@ -40,10 +40,10 @@ Regravity gibt es in zwei Formen, die einzeln oder zusammen funktionieren:
 > Falls Antigravity beim Schließen in den Infobereich minimiert wird, beenden Sie es dort zuerst. **Beenden erzwingen und erneut versuchen** kann laufende Sitzungen unterbrechen und ungespeicherte Änderungen verwerfen.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity-Einstellungsfenster mit Antigravity v2.41.3, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity-Einstellungsfenster mit Antigravity v2.42.0, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch"></a>
 </p>
 
-<p align="center"><sub>Einrichtung unter Antigravity 2.41.3</sub></p>
+<p align="center"><sub>Einrichtung unter Antigravity 2.42.0</sub></p>
 
 ## Chat-Funktionen
 

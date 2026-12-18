@@ -40,10 +40,10 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 > Jeśli po zamknięciu okna Antigravity minimalizuje się do zasobnika systemowego, najpierw zamknij je stamtąd. **Wymuś zakończenie i spróbuj ponownie** może przerwać aktywne sesje i spowodować utratę niezapisanych zmian.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno ustawień Regravity z Antigravity v2.41.3, paskiem nawigacji i wybranym językiem chińskim uproszczonym"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno ustawień Regravity z Antigravity v2.42.0, paskiem nawigacji i wybranym językiem chińskim uproszczonym"></a>
 </p>
 
-<p align="center"><sub>Konfiguracja na Antigravity 2.41.3</sub></p>
+<p align="center"><sub>Konfiguracja na Antigravity 2.42.0</sub></p>
 
 ## Sterowanie czatem
 

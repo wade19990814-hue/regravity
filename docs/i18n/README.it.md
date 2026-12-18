@@ -40,10 +40,10 @@ Regravity è disponibile in due forme che funzionano da sole o affiancate:
 > Se Antigravity si riduce nell’area di notifica alla chiusura, chiudilo prima da lì. **Forza l'uscita e riprova** può interrompere le sessioni attive e farti perdere modifiche non salvate.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Finestra di configurazione di Regravity con Antigravity v2.41.3, barra laterale di navigazione e cinese semplificato selezionato"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Finestra di configurazione di Regravity con Antigravity v2.42.0, barra laterale di navigazione e cinese semplificato selezionato"></a>
 </p>
 
-<p align="center"><sub>Configurazione su Antigravity 2.41.3</sub></p>
+<p align="center"><sub>Configurazione su Antigravity 2.42.0</sub></p>
 
 ## Controlli della chat
 

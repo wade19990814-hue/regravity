@@ -40,10 +40,10 @@ Regravity tersedia dalam dua bentuk yang dapat digunakan secara terpisah maupun 
 > Jika Antigravity mengecil ke baki sistem (system tray) saat ditutup, keluar dari baki sistem terlebih dahulu. **Paksa keluar dan coba lagi** dapat memutus sesi aktif dan menghilangkan perubahan yang belum disimpan.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.41.3, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.42.0, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
 </p>
 
-<p align="center"><sub>Pengaturan pada Antigravity 2.41.3</sub></p>
+<p align="center"><sub>Pengaturan pada Antigravity 2.42.0</sub></p>
 
 ## Kontrol obrolan
 

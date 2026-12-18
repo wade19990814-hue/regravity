@@ -40,10 +40,10 @@
 > إذا كان Antigravity يتصغّر إلى علبة النظام عند إغلاقه، فأخرجه منها أولًا. قد يؤدي **فرض الإنهاء ثم إعادة المحاولة** إلى قطع الجلسات النشطة وفقدان التعديلات غير المحفوظة.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="نافذة إعداد Regravity تعرض Antigravity v2.41.3 والتنقل الجانبي واختيار الصينية المبسطة"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="نافذة إعداد Regravity تعرض Antigravity v2.42.0 والتنقل الجانبي واختيار الصينية المبسطة"></a>
 </p>
 
-<p align="center"><sub>نافذة الإعداد على Antigravity 2.41.3</sub></p>
+<p align="center"><sub>نافذة الإعداد على Antigravity 2.42.0</sub></p>
 
 ## عناصر التحكم في المحادثة
 

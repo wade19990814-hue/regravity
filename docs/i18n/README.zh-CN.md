@@ -37,10 +37,10 @@
 3. **退出 Antigravity 并应用。** 彻底退出 Antigravity（包含系统托盘），点击 **应用更改**。重新打开客户端后即可关闭 Regravity。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.41.3、左侧导航栏以及已选简体中文"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.42.0、左侧导航栏以及已选简体中文"></a>
 </p>
 
-<p align="center"><sub>设置窗口（Antigravity 2.41.3）</sub></p>
+<p align="center"><sub>设置窗口（Antigravity 2.42.0）</sub></p>
 
 ## 对话内增强
 

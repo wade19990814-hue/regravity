@@ -40,10 +40,10 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 > 창을 닫았을 때 Antigravity가 시스템 트레이로 최소화된다면 트레이에서 먼저 종료하세요. **강제 종료 후 다시 시도**는 진행 중인 세션을 중단하고 저장하지 않은 편집 내용을 잃을 수 있습니다.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.41.3, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.41.3 설정 창</sub></p>
+<p align="center"><sub>Antigravity 2.42.0 설정 창</sub></p>
 
 ## 채팅 기능
 
