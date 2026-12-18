@@ -805,7 +805,7 @@ function resolveNotesPath() {
   return path.join(path.dirname(resolveBookmarksPath()), 'notes.json');
 }
 
-function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, pollMs = 15, busyMessage = 'File is locked by another process' } = {}) {
+async function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, pollMs = 15, busyMessage = 'File is locked by another process' } = {}) {
   ensureDir(path.dirname(targetPath));
   const lockPath = `${targetPath}.lock`;
   const token = `${process.pid}-${crypto.randomBytes(8).toString('hex')}`;
@@ -816,17 +816,27 @@ function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, pollMs =
       fd = fs.openSync(lockPath, 'wx', 0o600);
     } catch (err) {
       if (err?.code !== 'EEXIST') throw err;
+      let retryNow = false;
       try {
         const st = fs.statSync(lockPath);
         if (Date.now() - st.mtimeMs > staleMs) {
-          try { fs.unlinkSync(lockPath); } catch {}
-          continue;
+          const stalePath = `${lockPath}.stale.${token}`;
+          try {
+            fs.renameSync(lockPath, stalePath);
+            retryNow = true;
+            try { fs.unlinkSync(stalePath); } catch {}
+          } catch (renameErr) {
+            if (renameErr?.code === 'ENOENT') retryNow = true;
+          }
         }
-      } catch {}
+      } catch (statErr) {
+        if (statErr?.code === 'ENOENT') retryNow = true;
+      }
+      if (retryNow) continue;
       if (Date.now() >= deadline) {
         throw new Error(busyMessage);
       }
-      sleepSync(pollMs);
+      await new Promise(resolve => setTimeout(resolve, pollMs));
       continue;
     }
     try {
@@ -834,8 +844,12 @@ function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, pollMs =
     } finally {
       try { fs.closeSync(fd); } catch {}
     }
+    let result;
     try {
-      return fn();
+      result = fn();
+      if (result && typeof result.then === 'function') {
+        result = await result;
+      }
     } finally {
       try {
         if (fs.readFileSync(lockPath, 'utf8').trim() === token) {
@@ -843,6 +857,7 @@ function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, pollMs =
         }
       } catch {}
     }
+    return result;
   }
 }
 
@@ -889,7 +904,7 @@ function deriveNoteTitle(title, content) {
   return t || 'Untitled note';
 }
 
-function saveLocalNote(req) {
+async function saveLocalNote(req) {
   const titleRaw = redactSecrets(String(req.title || '').trim());
   const contentRaw = truncateRunes(redactSecrets(String(req.content || '').trim()), 16000);
   if (!titleRaw && !contentRaw) throw new Error('Note title or content is required');
@@ -944,7 +959,7 @@ function saveLocalNote(req) {
   });
 }
 
-function deleteLocalNote(id) {
+async function deleteLocalNote(id) {
   const target = String(id || '').trim();
   if (!target) throw new Error('id is required');
   return withNotesFileLock(resolveNotesPath(), () => {
@@ -1009,7 +1024,7 @@ function listSessionPins(sessionId, memoryOnly = false) {
   return sortSessionPins(filtered);
 }
 
-function saveBookmark(req) {
+async function saveBookmark(req) {
   const sessionId = String(req?.sessionId || '').trim();
   if (!SESSION_ID_RE.test(sessionId)) throw new Error('Invalid session ID');
   const stepIndex = Number.isInteger(req.stepIndex) ? req.stepIndex : -1;
@@ -1100,7 +1115,7 @@ function saveBookmark(req) {
   }, { busyMessage: 'Bookmarks file is locked by another process' });
 }
 
-function deleteBookmark(id) {
+async function deleteBookmark(id) {
   const target = String(id || '').trim();
   if (!target) throw new Error('Bookmark ID is required');
   return withFileLock(resolveBookmarksPath(), () => {
@@ -1621,10 +1636,14 @@ function formatLocalDay(ms) {
   return `${y}-${m}-${day}`;
 }
 
+function isMissingSqliteTableError(err) {
+  return /no such table/i.test(String(err?.message || err));
+}
+
 function scanConversationDb(dbPath, fp, fallbackMs) {
   const result = { fp, createdAtMs: 0, lastActiveMs: fallbackMs || fp.dbMtimeMs, buckets: [], exactTurns: [] };
   const db = openReadOnlySqlite(dbPath);
-  if (!db) return result;
+  if (!db) return { ok: false, entry: result };
   try {
     let createdAtMs = 0;
     try {
@@ -1633,7 +1652,9 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
         createdAtMs = parseStepMetadataProto(r0.metadata).timestampMs;
         result.createdAtMs = createdAtMs;
       }
-    } catch {}
+    } catch (err) {
+      if (!isMissingSqliteTableError(err)) return { ok: false, entry: result };
+    }
 
     const steps = new Map();
     try {
@@ -1642,7 +1663,9 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
         const p = parseStepMetadataProto(r.metadata);
         steps.set(r.idx, { tsMs: p.timestampMs, usage: p.usage, fallbackEnum: p.fallbackModelEnum, consumed: false });
       }
-    } catch {}
+    } catch (err) {
+      if (!isMissingSqliteTableError(err)) return { ok: false, entry: result };
+    }
 
     const buckets = new Map();
     const seenLocalMsg = new Set();
@@ -1698,7 +1721,9 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
           }
         }
       }
-    } catch {}
+    } catch (err) {
+      if (!isMissingSqliteTableError(err)) return { ok: false, entry: result };
+    }
 
     const stepIndices = Array.from(steps.keys()).sort((a, b) => a - b);
     for (const idx of stepIndices) {
@@ -1711,7 +1736,7 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
   } finally {
     try { db.close(); } catch {}
   }
-  return result;
+  return { ok: true, entry: result };
 }
 
 function getConversationTurns(sessionId, limit = 12) {
@@ -1887,7 +1912,7 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
   let scannedCount = 0, cachedCount = 0, dirty = false;
   const present = new Set();
 
-  if (fs.existsSync(convDir)) {
+  if (DatabaseSync && fs.existsSync(convDir)) {
     for (const ent of fs.readdirSync(convDir, { withFileTypes: true })) {
       if (!ent.isFile() || !ent.name.endsWith('.db')) continue;
       const id = ent.name.slice(0, -3);
@@ -1911,17 +1936,21 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
         cachedCount++;
         continue;
       }
-      entries[id] = scanConversationDb(dbPath, fp, metas.get(id)?.lastActiveMs || 0);
+      const scanned = scanConversationDb(dbPath, fp, metas.get(id)?.lastActiveMs || 0);
+      if (!scanned.ok) continue;
+      entries[id] = scanned.entry;
       scannedCount++;
       dirty = true;
     }
   }
 
-  for (const id of Object.keys(entries)) {
-    if (!present.has(id)) { delete entries[id]; dirty = true; }
-  }
-  if (dirty) {
-    try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 2, entries }); } catch {}
+  if (DatabaseSync) {
+    for (const id of Object.keys(entries)) {
+      if (!present.has(id)) { delete entries[id]; dirty = true; }
+    }
+    if (dirty) {
+      try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 2, entries }); } catch {}
+    }
   }
 
   const now = new Date();
@@ -2641,7 +2670,7 @@ async function handleToolCall(name, args = {}) {
         ? String(args.injectMode).trim().toLowerCase()
         : '';
       const hasLegacyBool = typeof args.pinnedToMemory === 'boolean';
-      const saved = saveBookmark({
+      const saved = await saveBookmark({
         ...args,
         role,
         injectMode: reqInjectMode || (hasLegacyBool ? (args.pinnedToMemory ? 'always' : 'off') : 'always'),
@@ -2651,7 +2680,7 @@ async function handleToolCall(name, args = {}) {
       return toolResult(`Saved pin \`${saved.id}\` (inject:${saved.injectMode}) to session \`${saved.sessionId}\`: ${truncateText(label, 180)}`, { pin: saved });
     }
     case 'remove_pin': {
-      const res = deleteBookmark(args.id);
+      const res = await deleteBookmark(args.id);
       return toolResult(`Removed pin \`${res.deleted}\`.`, res);
     }
     case 'search_notes': {
@@ -2737,11 +2766,11 @@ async function handleToolCall(name, args = {}) {
       return toolResult(text, { note: safe });
     }
     case 'save_note': {
-      const saved = saveLocalNote(args);
+      const saved = await saveLocalNote(args);
       return toolResult(`Saved note \`${saved.id}\`: **${saved.title}**`, { note: saved });
     }
     case 'delete_note': {
-      const res = deleteLocalNote(args.id);
+      const res = await deleteLocalNote(args.id);
       return toolResult(`Deleted note \`${res.deleted}\`.`, res);
     }
     case 'get_session_handoff': {
@@ -2800,11 +2829,11 @@ async function handleToolCall(name, args = {}) {
       return toolResult(`${all.length} bookmarks`, { bookmarks: all });
     }
     case 'app_save_bookmark': {
-      const saved = saveBookmark(args);
+      const saved = await saveBookmark(args);
       return toolResult('Saved bookmark', { bookmark: saved });
     }
     case 'app_delete_bookmark': {
-      const res = deleteBookmark(args.id);
+      const res = await deleteBookmark(args.id);
       return toolResult('Deleted bookmark', res);
     }
     case 'app_list_notes': {
@@ -2816,11 +2845,11 @@ async function handleToolCall(name, args = {}) {
       return toolResult(`${all.length} notes`, { notes: all });
     }
     case 'app_save_note': {
-      const saved = saveLocalNote(args);
+      const saved = await saveLocalNote(args);
       return toolResult('Saved note', { note: saved });
     }
     case 'app_delete_note': {
-      const res = deleteLocalNote(args.id);
+      const res = await deleteLocalNote(args.id);
       return toolResult('Deleted note', res);
     }
     case 'app_get_usage_dashboard': {

@@ -1045,4 +1045,31 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 			t.Fatalf("turn[%d] mismatch: go=%+v mcp=%+v", i, gt, mt)
 		}
 	}
+
+	// Unreadable/corrupt SQLite DBs must NOT be cached as empty 0-token entries.
+	corruptDB := filepath.Join(convDir, "conv-corrupt.db")
+	if err := os.WriteFile(corruptDB, []byte("not-a-valid-sqlite-database"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	checkDash("with-corrupt-db", false)
+	cacheRaw, err := os.ReadFile(filepath.Join(pluginDataDir, "usage-cache-v1.json"))
+	if err != nil {
+		t.Fatalf("read MCP usage cache: %v", err)
+	}
+	var cacheDoc struct {
+		Version int                       `json:"version"`
+		Entries map[string]map[string]any `json:"entries"`
+	}
+	if err := json.Unmarshal(cacheRaw, &cacheDoc); err != nil {
+		t.Fatalf("unmarshal MCP usage cache: %v", err)
+	}
+	if cacheDoc.Version != 2 {
+		t.Fatalf("expected cache version 2, got %d", cacheDoc.Version)
+	}
+	if _, poisoned := cacheDoc.Entries["conv-corrupt"]; poisoned {
+		t.Fatalf("corrupt SQLite DB poisoned MCP usage cache: %+v", cacheDoc.Entries["conv-corrupt"])
+	}
+	if _, ok := cacheDoc.Entries["conv-parent"]; !ok {
+		t.Fatalf("expected valid conv-parent entry to remain cached")
+	}
 }

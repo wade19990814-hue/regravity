@@ -42,7 +42,14 @@ func withFileLock(targetPath, label string, waitTimeout, staleTTL time.Duration,
 			return err
 		}
 		if info, statErr := os.Stat(lockPath); statErr == nil && time.Since(info.ModTime()) > staleTTL {
-			_ = os.Remove(lockPath)
+			stalePath := lockPath + ".stale." + token
+			if renameErr := os.Rename(lockPath, stalePath); renameErr == nil {
+				_ = os.Remove(stalePath)
+				continue
+			} else if os.IsNotExist(renameErr) {
+				continue
+			}
+		} else if os.IsNotExist(statErr) {
 			continue
 		}
 		if time.Now().After(deadline) {

@@ -86,13 +86,23 @@
                 fd = openSync(lockPath, 'wx', 0o600);
             } catch (err) {
                 if (err?.code !== 'EEXIST') throw err;
+                let retryNow = false;
                 try {
                     const st = statSync(lockPath);
                     if (Date.now() - st.mtimeMs > staleMs) {
-                        try { unlinkSync(lockPath); } catch {}
-                        continue;
+                        const stalePath = `${lockPath}.stale.${token}`;
+                        try {
+                            renameSync(lockPath, stalePath);
+                            retryNow = true;
+                            try { unlinkSync(stalePath); } catch {}
+                        } catch (renameErr) {
+                            if (renameErr?.code === 'ENOENT') retryNow = true;
+                        }
                     }
-                } catch {}
+                } catch (statErr) {
+                    if (statErr?.code === 'ENOENT') retryNow = true;
+                }
+                if (retryNow) continue;
                 if (Date.now() >= deadline) {
                     throw new Error('Bookmarks file is locked by another process');
                 }

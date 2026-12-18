@@ -32,7 +32,7 @@ func FastPreload(locale string) string {
 const Marker = "/* regravity:accounts-and-models */"
 
 // HostModuleFiles lists the Antigravity archive modules patched by the provider runtime.
-// Google account switching is temporarily disabled, so dist/utils.js is untouched.
+// Google account switching is handled natively on the Go side, so dist/utils.js is untouched.
 var HostModuleFiles = []string{"dist/lsDefaults.js", "dist/languageServer.js"}
 
 const languageServerEndpointSetup = "\n    const models = lsDefaults_1.regravityModels;\n    const endpoint = await models.endpoint(lsDefaults_1.LS_CLOUD_CODE_ENDPOINT, wsl);"

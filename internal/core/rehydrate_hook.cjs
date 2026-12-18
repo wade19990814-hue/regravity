@@ -233,13 +233,24 @@ function readTailUtf8(filePath, offset, totalSize) {
 function writeStateFile(statePath, data) {
     if (fs.existsSync(statePath) && !isRegularNonSymlinkFile(statePath)) return;
     const body = JSON.stringify(data) + '\n';
-    const tmpPath = statePath + '.tmp.' + process.pid;
+    const tmpPath = statePath + '.tmp.' + process.pid + '.' + crypto.randomBytes(4).toString('hex');
     try {
         fs.writeFileSync(tmpPath, body, 'utf8');
-        fs.renameSync(tmpPath, statePath);
+        let lastErr = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+                fs.renameSync(tmpPath, statePath);
+                lastErr = null;
+                break;
+            } catch (err) {
+                lastErr = err;
+                if (err?.code !== 'EPERM' && err?.code !== 'EBUSY') break;
+                sleepSync((attempt + 1) * 15);
+            }
+        }
+        if (lastErr) throw lastErr;
     } catch {
         try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
-        try { fs.writeFileSync(statePath, body, 'utf8'); } catch { /* ignore */ }
     }
 }
 
@@ -461,13 +472,23 @@ function withFileLockSync(filePath, fn, { waitMs = 2000, staleMs = 10000, pollMs
             fd = fs.openSync(lockPath, 'wx', 0o600);
         } catch (err) {
             if (err?.code !== 'EEXIST') throw err;
+            let retryNow = false;
             try {
                 const st = fs.statSync(lockPath);
                 if (Date.now() - st.mtimeMs > staleMs) {
-                    try { fs.unlinkSync(lockPath); } catch {}
-                    continue;
+                    const stalePath = `${lockPath}.stale.${token}`;
+                    try {
+                        fs.renameSync(lockPath, stalePath);
+                        retryNow = true;
+                        try { fs.unlinkSync(stalePath); } catch {}
+                    } catch (renameErr) {
+                        if (renameErr?.code === 'ENOENT') retryNow = true;
+                    }
                 }
-            } catch {}
+            } catch (statErr) {
+                if (statErr?.code === 'ENOENT') retryNow = true;
+            }
+            if (retryNow) continue;
             if (Date.now() >= deadline) {
                 throw new Error('Bookmarks file is locked by another process');
             }
