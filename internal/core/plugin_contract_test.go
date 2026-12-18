@@ -312,6 +312,130 @@ func TestPluginReadOnlyContract(t *testing.T) {
 	if len(afterRemove) != 2 {
 		t.Fatalf("expected Go to see 2 bookmarks after plugin remove_pin, got %d", len(afterRemove))
 	}
+
+	// 7. Verify 3-state injectMode (off/once/always) in save_pin, list_session_pins(memoryOnly), and app_get_session_detail.
+	onceResp := callRPC("tools/call", map[string]any{
+		"name": "save_pin",
+		"arguments": map[string]any{
+			"sessionId":  sessionID,
+			"excerpt":    "Remind once on next turn",
+			"note":       "Once rule",
+			"injectMode": "once",
+		},
+	})
+	var oncePin struct {
+		Pin sessions.Bookmark `json:"pin"`
+	}
+	if err := json.Unmarshal(onceResp.Result.StructuredContent, &oncePin); err != nil {
+		t.Fatalf("unmarshal once save_pin: %v", err)
+	}
+	if oncePin.Pin.InjectMode != "once" || oncePin.Pin.PinnedToMemory {
+		t.Fatalf("expected injectMode=once and pinnedToMemory=false, got %+v", oncePin.Pin)
+	}
+
+	offResp := callRPC("tools/call", map[string]any{
+		"name": "save_pin",
+		"arguments": map[string]any{
+			"sessionId":  sessionID,
+			"excerpt":    "Bookmark-only note should not be returned by memoryOnly",
+			"note":       "Off rule",
+			"role":       "note",
+			"injectMode": "off",
+		},
+	})
+	var offPin struct {
+		Pin sessions.Bookmark `json:"pin"`
+	}
+	if err := json.Unmarshal(offResp.Result.StructuredContent, &offPin); err != nil {
+		t.Fatalf("unmarshal off save_pin: %v", err)
+	}
+	if offPin.Pin.InjectMode != "off" || offPin.Pin.PinnedToMemory {
+		t.Fatalf("expected injectMode=off and pinnedToMemory=false, got %+v", offPin.Pin)
+	}
+
+	memOnlyResp := callRPC("tools/call", map[string]any{
+		"name":      "list_session_pins",
+		"arguments": map[string]any{"sessionId": sessionID, "memoryOnly": true},
+	})
+	var memPins struct {
+		Pins []struct {
+			ID         string `json:"id"`
+			InjectMode string `json:"injectMode"`
+		} `json:"pins"`
+	}
+	if err := json.Unmarshal(memOnlyResp.Result.StructuredContent, &memPins); err != nil {
+		t.Fatalf("unmarshal memoryOnly list_session_pins: %v", err)
+	}
+	seenIDs := map[string]string{}
+	for _, p := range memPins.Pins {
+		seenIDs[p.ID] = p.InjectMode
+	}
+	if seenIDs["bm-pin-1"] != "always" || seenIDs[oncePin.Pin.ID] != "once" {
+		t.Fatalf("expected memoryOnly pins to include always + once, got %+v", seenIDs)
+	}
+	if _, leakedOff := seenIDs[offPin.Pin.ID]; leakedOff {
+		t.Fatalf("expected memoryOnly pins to exclude injectMode=off note pin, got %+v", seenIDs)
+	}
+
+	detailResp := callRPC("tools/call", map[string]any{
+		"name":      "app_get_session_detail",
+		"arguments": map[string]any{"sessionId": sessionID},
+	})
+	var detailData struct {
+		PinnedItems []struct {
+			ID         string `json:"id"`
+			InjectMode string `json:"injectMode"`
+		} `json:"pinnedItems"`
+	}
+	if err := json.Unmarshal(detailResp.Result.StructuredContent, &detailData); err != nil {
+		t.Fatalf("unmarshal app_get_session_detail: %v", err)
+	}
+	if len(detailData.PinnedItems) != 2 {
+		t.Fatalf("expected 2 standalone pinnedItems in app_get_session_detail, got %+v", detailData.PinnedItems)
+	}
+
+	// 8. Verify app-only local Notes CRUD tools used by the plugin UI Notes sub-view.
+	saveNoteResp := callRPC("tools/call", map[string]any{
+		"name": "app_save_note",
+		"arguments": map[string]any{
+			"title":   "Plugin UI Note",
+			"content": "Sync Notes view into standalone plugin.",
+		},
+	})
+	var savedNote struct {
+		Note struct {
+			ID    string `json:"id"`
+			Title string `json:"title"`
+		} `json:"note"`
+	}
+	if err := json.Unmarshal(saveNoteResp.Result.StructuredContent, &savedNote); err != nil {
+		t.Fatalf("unmarshal app_save_note: %v", err)
+	}
+	if savedNote.Note.ID == "" || savedNote.Note.Title != "Plugin UI Note" {
+		t.Fatalf("unexpected app_save_note result: %+v", savedNote.Note)
+	}
+	listNotesResp := callRPC("tools/call", map[string]any{
+		"name":      "app_list_notes",
+		"arguments": map[string]any{"query": "standalone plugin"},
+	})
+	var listedNotes struct {
+		Notes []struct {
+			ID string `json:"id"`
+		} `json:"notes"`
+	}
+	if err := json.Unmarshal(listNotesResp.Result.StructuredContent, &listedNotes); err != nil {
+		t.Fatalf("unmarshal app_list_notes: %v", err)
+	}
+	if len(listedNotes.Notes) != 1 || listedNotes.Notes[0].ID != savedNote.Note.ID {
+		t.Fatalf("expected app_list_notes to return saved note, got %+v", listedNotes.Notes)
+	}
+	delNoteResp := callRPC("tools/call", map[string]any{
+		"name":      "app_delete_note",
+		"arguments": map[string]any{"id": savedNote.Note.ID},
+	})
+	if delNoteResp.Result.IsError {
+		t.Fatalf("app_delete_note failed: %+v", delNoteResp)
+	}
 }
 
 func TestPluginNotesConcurrentLockAndCorruptionGuard(t *testing.T) {

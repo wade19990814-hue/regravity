@@ -669,7 +669,9 @@
   min-height: 28px;
 }
 .session-code-lang {
-  font: 11.5px/1.2 ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: var(--fs-xs);
+  line-height: 1.2;
   color: var(--secondary);
   text-transform: lowercase;
   user-select: none;
@@ -696,7 +698,9 @@
   margin: 0;
   padding: 11px 14px;
   overflow-x: auto;
-  font: 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: var(--fs-base);
+  line-height: 1.6;
   color: var(--ink);
 }
 .md-quote {
@@ -823,7 +827,9 @@
   font-weight: 500;
 }
 .session-tool-chip {
-  font: 12px/1.35 ui-monospace, Consolas, monospace;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
   background: var(--fill);
   color: var(--secondary);
   padding: 2px 7px;

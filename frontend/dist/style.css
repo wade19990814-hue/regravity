@@ -1608,7 +1608,9 @@ dialog.modal-box#updateModal {
   max-height: 32vh;
   padding: 10px;
   white-space: pre-wrap;
-  font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
 }
 .update-notes {
   max-height: 46vh;

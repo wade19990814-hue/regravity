@@ -21,17 +21,14 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
   shared live across Antigravity's left turn-navigator rail (blue dots &
   collapsed blue chapter bars), the Regravity desktop Sessions view, and this
   plugin.
-- Whenever the user pins/updates/removes a memory-locked item (`pinnedToMemory`
-  or `role: "note"`), the `PreInvocation` hook automatically syncs the delta to
-  the active conversation on the next turn (and restores all active pins at
-  highest priority after `/compact`).
+- Each pin carries a 3-state `injectMode`: `"off"` (bookmark only), `"once"` (inject on the next turn, then auto-reset to `"off"`), or `"always"` (inject on every turn and restore at highest priority after `/compact`). Whenever a pin with `injectMode` `"once"` or `"always"` is added/updated/removed, the `PreInvocation` hook syncs the delta to the active conversation on the next turn.
 - Calling `save_pin` or `remove_pin` immediately updates Antigravity's left rail
   and pin drawer in real time. Never store secrets, API keys, or tokens in pins.
 
 ## Available MCP Tools
 
 - **`list_session_pins`**: List all pins/rules for a `sessionId` (including non-injected pins when `memoryOnly: false`), returning a compact index with date, `injectMode` (`off`/`once`/`always`), role, `#turn`, and short preview; pass `includeFull: true` only when full excerpts are needed.
-- **`save_pin`**: Save or update a pin/constraint (`sessionId`, `excerpt`, optional `note`, `role: "note" | "assistant" | "user"`, `pinnedToMemory`, `turnOrdinal`, `stepIndex`, `id`).
+- **`save_pin`**: Save or update a pin/constraint (`sessionId`, `excerpt`, optional `note`, `role: "note" | "assistant" | "user"`, `injectMode: "off" | "once" | "always"`, `turnOrdinal`, `stepIndex`, `id`).
 - **`remove_pin`**: Delete an obsolete or superseded pin by `id`.
 - **`search_bookmarks`**: Progressive-disclosure index search over pins across this session, this project, or all of Antigravity. Supports `query`, `sessionId`, `workspace`, `dateFrom` / `dateTo` (`YYYY-MM-DD`), and `currentSessionId` / `currentWorkspace` (to label `[this-session]` / `[this-project]` / `[other]`). Returns compact previews by default; pass `includeFull: true` only for narrowed follow-up reads.
 - **`search_notes`**: Progressive-disclosure index search over standalone local Regravity notes by `query`, `workspace`, `sessionId`, and `dateFrom` / `dateTo` (`YYYY-MM-DD`). Returns compact metadata + short preview only; never dumps full note bodies in bulk.
@@ -55,8 +52,9 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
    - Use the current conversation ID (from `Conversation ID` in context or
      `$ANTIGRAVITY_CONVERSATION_ID`).
    - To pin agreed decisions or rules: call `save_pin` with `role: "note"`,
-     concise `note` + `excerpt`, and `pinnedToMemory: true` (add `turnOrdinal`
-     when anchoring to a specific turn so its blue dot lights up on the rail).
+     concise `note` + `excerpt`, and `injectMode: "always"` (or `"once"` for a
+     one-turn reminder, `"off"` for bookmark-only; add `turnOrdinal` when
+     anchoring to a specific turn so its blue dot lights up on the rail).
    - To review or prune outdated pins: call `list_session_pins` first, then
      update with `save_pin` (`id`) or delete with `remove_pin`.
 

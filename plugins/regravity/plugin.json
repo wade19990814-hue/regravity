@@ -14,7 +14,7 @@
   },
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Search my previous sessions and build a redacted handoff summary",
+    "Search my previous sessions, bookmarks, or local notes and build a redacted handoff summary",
     "Summarize my Antigravity token usage and cache hit rate over the last 30 days",
     "Run an AI network connectivity check and diagnose exit region or proxy issues"
   ]

@@ -65,6 +65,13 @@ function scanCssLiterals(label, cssText, rootRanges, checkHex) {
     if (fsMatch) {
       errors.push(`${label}:${i + 1}: literal font-size ${fsMatch[1]} outside :root (use var(--fs-*))`);
     }
+    const fontShortMatch = stripped.match(/(?:^|[;{\s])font\s*:\s*([^;}\n]+)/);
+    if (fontShortMatch) {
+      const pxMatch = fontShortMatch[1].match(/\b([0-9.]+px)\b/);
+      if (pxMatch) {
+        errors.push(`${label}:${i + 1}: literal font size ${pxMatch[1]} in font shorthand outside :root (use font-size: var(--fs-*))`);
+      }
+    }
     const brMatch = stripped.match(/border-radius\s*:\s*([^;}\n]+)/);
     if (brMatch) {
       const pxMatch = brMatch[1].match(/\b([0-9.]+px)\b/);

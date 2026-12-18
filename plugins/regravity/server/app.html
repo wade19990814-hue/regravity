@@ -271,7 +271,7 @@
   .netcheck-verdict-dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-halo); }
   .netcheck-verdict-dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-halo); }
   .netcheck-verdict-dot.blocked { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-halo); }
-  .netcheck-verdict-dot.busy { background: var(--accent); box-shadow: 0 0 0 3px rgb(49 94 219 / 18%); }
+  .netcheck-verdict-dot.busy { background: var(--accent); box-shadow: 0 0 0 3px var(--info-halo); }
   .netcheck-verdict-text { font-size: var(--fs-md); font-weight: 600; color: var(--ink); line-height: 1.45; }
   .netcheck-meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
   .netcheck-meta-items { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -288,7 +288,7 @@
   .netcheck-proxy-input {
     height: 30px; min-width: 210px; flex: 1 1 210px; max-width: 340px; padding: 0 10px;
     border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface);
-    color: var(--ink); font: 12.5px var(--mono);
+    color: var(--ink); font-family: var(--mono); font-size: var(--fs-sm);
   }
   .netcheck-proxy-input:focus { outline: none; border-color: var(--accent); }
   .netcheck-warnings {
@@ -320,7 +320,7 @@
   .netcheck-row-detail { font-size: var(--fs-sm); color: var(--secondary); white-space: nowrap; }
   .netcheck-row-detail.warn { color: var(--warn); font-weight: 500; }
   .netcheck-row-detail.blocked, .netcheck-row-detail.error { color: var(--danger); font-weight: 500; }
-  .netcheck-row-latency { font: 12px var(--mono); color: var(--secondary); font-variant-numeric: tabular-nums; }
+  .netcheck-row-latency { font-family: var(--mono); font-size: var(--fs-sm); color: var(--secondary); font-variant-numeric: tabular-nums; }
   .netcheck-row-retest {
     border: 0; background: transparent; color: var(--secondary); font-size: var(--fs-base); line-height: 1;
     padding: 3px 5px; border-radius: var(--r-xs); opacity: 0; transition: opacity .12s, background-color .12s, color .12s;
@@ -465,7 +465,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 19px; height: 19px; padding: 0 5px; border-radius: var(--r-xs);
     border: 1px solid var(--line); background: var(--canvas);
-    color: var(--tertiary); font: 11px/1 var(--mono); pointer-events: none;
+    color: var(--tertiary); font-family: var(--mono); font-size: var(--fs-xs); line-height: 1; pointer-events: none;
     transition: opacity .12s ease;
   }
   .search-wrap:focus-within .search-kbd,
@@ -787,7 +787,7 @@
   }
   .tools-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: var(--fs-xs); color: var(--secondary); }
   .tool-chip {
-    font: 11.5px/1.35 var(--mono); background: var(--fill); color: var(--secondary);
+    font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.35; background: var(--fill); color: var(--secondary);
     padding: 2px 7px; border-radius: var(--r-xs);
   }
 
@@ -827,14 +827,14 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding: 4px 11px; background: var(--fill); border-bottom: 1px solid var(--line-subtle); min-height: 27px;
   }
-  .md-code-lang { font: 11px/1.2 var(--mono); color: var(--secondary); text-transform: lowercase; user-select: none; }
+  .md-code-lang { font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.2; color: var(--secondary); text-transform: lowercase; user-select: none; }
   .md-code-copy {
     border: 0; border-radius: var(--r-xs); padding: 2px 7px; background: transparent;
     color: var(--secondary); font-size: var(--fs-xs); transition: background-color .14s, color .14s;
   }
   .md-code-copy:hover { background: var(--surface); color: var(--ink); }
   .md-code-copy.is-copied { color: var(--ok); background: var(--ok-soft); }
-  .md-code-pre { margin: 0; padding: 10px 13px; overflow-x: auto; font: 12.5px/1.58 var(--mono); color: var(--ink); }
+  .md-code-pre { margin: 0; padding: 10px 13px; overflow-x: auto; font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.58; color: var(--ink); }
   .md-quote {
     margin: 0; padding: 7px 13px; border-inline-start: 3px solid var(--accent-border);
     background: color-mix(in srgb, var(--fill) 55%, transparent);
@@ -883,6 +883,60 @@
     padding: 7px 12px; border-inline-start: 3px solid var(--line);
     color: var(--secondary); font-size: var(--fs-base); line-height: 1.58;
   }
+
+  /* 3-state injectMode capsule pills & session pinned strip */
+  .msg-head-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .inject-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    height: 24px; padding: 0 9px; border-radius: var(--r-pill);
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--secondary); font-size: var(--fs-xs); font-weight: 550;
+    cursor: pointer; white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .inject-pill:hover:not(:disabled) { border-color: var(--switch-track); color: var(--ink); }
+  .inject-pill.is-once {
+    background: var(--warn-soft); border-color: var(--warn-halo); color: var(--warn); font-weight: 600;
+  }
+  .inject-pill.is-always {
+    background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-ink); font-weight: 600;
+  }
+  .inject-pill:disabled { opacity: .5; cursor: not-allowed; }
+  .session-pinned-strip {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 16px; border-bottom: 1px solid var(--line-subtle);
+    background: color-mix(in srgb, var(--canvas) 55%, var(--surface));
+  }
+  .session-pinned-strip-head {
+    font-size: var(--fs-xs); font-weight: 600; color: var(--secondary);
+  }
+  .session-pinned-strip-list { display: flex; flex-direction: column; gap: 5px; }
+  .session-pinned-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; border-radius: var(--r-sm);
+    background: var(--surface); border: 1px solid var(--line-subtle);
+  }
+  .session-pinned-item-text {
+    font-size: var(--fs-sm); color: var(--ink); min-width: 0; flex: 1 1 auto;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .session-pinned-item-actions { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+
+  /* Local Notes view */
+  .notes-compose {
+    padding: 14px 18px; display: flex; flex-direction: column; gap: 8px;
+    width: 100%; max-width: 920px; margin-inline: auto;
+  }
+  .note-textarea {
+    width: 100%; min-height: 92px; padding: 8px 10px; resize: vertical;
+    border: 1px solid var(--line); border-radius: var(--r-sm);
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: var(--fs-base); line-height: 1.55;
+  }
+  .note-textarea:focus { border-color: var(--accent); outline: none; }
+  .notes-compose-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .note-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .note-card-body { font-size: var(--fs-base); color: var(--ink); line-height: 1.62; }
 
   /* ===== Usage View (Calm Antigravity Parity) ===== */
   .usage-scroll {
@@ -1204,6 +1258,10 @@
               <span id="subBookmarksLabel"></span>
               <span class="seg-badge" id="bookmarkBadge"></span>
             </button>
+            <button type="button" class="seg-btn" id="subNotes" role="tab" aria-selected="false">
+              <span id="subNotesLabel"></span>
+              <span class="seg-badge" id="notesBadge"></span>
+            </button>
           </div>
           <span class="summary-pill" id="sessionsSummaryPill"></span>
           <button type="button" class="filter-reset-btn hidden" id="btnResetSessionFilters">
@@ -1311,6 +1369,7 @@
               </div>
 
               <div class="detail-bm-bar hidden" id="sessionBookmarkBar"></div>
+              <div class="session-pinned-strip hidden" id="sessionPinnedStrip"></div>
               <div class="session-messages" id="sessionMessages"></div>
             </div>
           </div>
@@ -1332,6 +1391,32 @@
           </div>
         </div>
         <div class="bookmarks-list" id="bookmarksList"></div>
+      </div>
+
+      <!-- Sub-view C: Local notes -->
+      <div id="sessionsNotesView" class="bookmarks-view hidden">
+        <div class="sessions-toolbar">
+          <div class="search-wrap" id="noteSearchWrap">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5"/><line x1="13.2" y1="13.2" x2="17" y2="17"/>
+            </svg>
+            <input type="search" class="input-search" id="noteSearchInput" autocomplete="off">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button type="button" class="search-clear" id="btnClearNoteSearch" aria-label="Clear">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="14.5" y2="14.5"/><line x1="14.5" y1="5.5" x2="5.5" y2="14.5"/></svg>
+            </button>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnNewNote"></button>
+        </div>
+        <div class="card notes-compose hidden" id="noteCreateForm">
+          <input type="text" class="note-input" id="noteCreateTitle" autocomplete="off">
+          <textarea class="note-textarea" id="noteCreateContent"></textarea>
+          <div class="notes-compose-actions">
+            <button type="button" class="btn btn-xs btn-ghost" id="btnCancelNewNote"></button>
+            <button type="button" class="btn btn-xs btn-primary" id="btnSaveNewNote"></button>
+          </div>
+        </div>
+        <div class="bookmarks-list" id="notesList"></div>
       </div>
     </div>
   </section>
@@ -1761,7 +1846,7 @@
       memoryAidOnToast: 'Post-compact memory aid enabled (takes effect immediately).',
       memoryAidOffToast: 'Post-compact memory aid paused (takes effect immediately).',
       memoryAidOffGlobalToast: 'Plugin memory aid paused (note: Regravity desktop global hook is still enabled).',
-      memoryAidGlobalNotice: 'Note: The Regravity desktop global hook (~/.gemini/config/hooks.json) is also enabled on this machine. Turning off the plugin switch pauses only this plugin hook.',
+      memoryAidGlobalNotice: 'Note: The Regravity desktop global hook is also enabled on this machine. Turning off this switch pauses only this plugin hook.',
       // Network check i18n
       netcheckTitle: 'Network check', netcheckSubtitle: 'Diagnose exit region, AI service reachability, and node throughput.',
       netModeMinimal: 'AI only', netModeFull: 'Full check',
@@ -1793,9 +1878,20 @@
       workspacesTitle: 'By workspace', wsCol: 'Workspace', convsCol: 'Sessions',
       hideDetails: 'Hide details', detailsHidden: 'Details hidden',
       refresh: 'Refresh', backToList: '← Back',
-      allSessions: 'All sessions', bookmarks: 'Bookmarks',
+      allSessions: 'All sessions', bookmarks: 'Bookmarks', notes: 'Notes',
       searchSessions: 'Search titles, conversations, or code…',
       searchBookmarks: 'Search saved excerpts, notes, or sessions…',
+      searchNotes: 'Search local notes by title, content, or project…',
+      newNote: 'New note', noteTitlePlaceholder: 'Note title (optional, auto-derived from first line)…',
+      noteContentPlaceholder: 'Write Markdown notes, decisions, or reusable takeaways…',
+      saveNote: 'Save note', deleteNote: 'Delete',
+      noNotes: 'No local notes yet. Create one here or ask Antigravity in chat to save conclusions as local notes.',
+      pinnedItemsHead: 'Pinned items ($1)',
+      injectOff: 'Bookmark only', injectOnce: 'Next turn 1×', injectAlways: 'Always inject',
+      injectTipOff: 'Bookmark only (not injected). Click to inject on the next turn.',
+      injectTipOnce: 'Injected on the next turn, then auto-resets. Click to pin always.',
+      injectTipAlways: 'Always injected and kept after /compact. Click to switch to bookmark only.',
+      unitNotes: 'notes',
       allWorkspaces: 'All workspaces', allStatuses: 'All', activeOnly: 'Active', archivedOnly: 'Archived',
       sortRecent: 'Most recent', sortWorkspace: 'Group by project', sortOldest: 'Oldest first', sortSize: 'Largest size',
       showSubagents: 'Subagents', ungrouped: 'No workspace',
@@ -1864,7 +1960,7 @@
       memoryAidOnToast: '压缩防遗忘已开启（无需重启，立即生效）。',
       memoryAidOffToast: '压缩防遗忘已关闭（无需重启，立即生效）。',
       memoryAidOffGlobalToast: '插件压缩防遗忘已关闭（提示：桌面端全局 Hook 仍处于开启状态）。',
-      memoryAidGlobalNotice: '提示：本机同时启用了 Regravity 桌面端全局 Hook（~/.gemini/config/hooks.json）。关闭此处开关仅暂停插件内置钩子，桌面端全局 Hook 仍会继续生效。',
+      memoryAidGlobalNotice: '提示：本机同时启用了 Regravity 桌面端全局钩子。关闭此处开关仅暂停插件内置钩子，桌面端全局钩子仍会继续生效。',
       // Network check i18n
       netcheckTitle: '网络检测', netcheckSubtitle: '诊断出口地区、AI 服务连通性与当前节点带宽速度。',
       netModeMinimal: '仅测 AI', netModeFull: '完整检测',
@@ -1896,9 +1992,20 @@
       workspacesTitle: '按工作区统计', wsCol: '工作区', convsCol: '会话数',
       hideDetails: '隐私打码', detailsHidden: '已打码',
       refresh: '刷新', backToList: '← 返回列表',
-      allSessions: '全部会话', bookmarks: '我的收藏',
+      allSessions: '全部会话', bookmarks: '我的收藏', notes: '本地笔记',
       searchSessions: '搜索标题、对话内容或代码…',
       searchBookmarks: '搜索收藏内容、备注或会话…',
+      searchNotes: '搜索本地笔记标题、正文或项目…',
+      newNote: '新建笔记', noteTitlePlaceholder: '笔记标题（留空则自动取首行）…',
+      noteContentPlaceholder: '支持 Markdown，记录结论、架构约束或可复用经验…',
+      saveNote: '保存笔记', deleteNote: '删除',
+      noNotes: '还没有本地笔记。可在此新建，或在对话中让 Antigravity 将结论保存为本地笔记。',
+      pinnedItemsHead: '本会话图钉（$1）',
+      injectOff: '仅收藏', injectOnce: '下轮注入 1×', injectAlways: '常驻注入',
+      injectTipOff: '仅收藏（不注入上下文）。点击切换为下轮注入 1×。',
+      injectTipOnce: '下轮注入一次后自动重置。点击切换为常驻注入。',
+      injectTipAlways: '每轮注入且压缩防遗忘保留。点击切换为仅收藏。',
+      unitNotes: '条笔记',
       allWorkspaces: '全部工作区', allStatuses: '全部', activeOnly: '未归档', archivedOnly: '已归档',
       sortRecent: '最近活跃', sortWorkspace: '按项目分组', sortOldest: '最早时间', sortSize: '占用空间',
       showSubagents: '子代理', ungrouped: '未关联工作区',
@@ -1980,15 +2087,19 @@
     speedData: null,
     sessionsData: null,
     bookmarks: [],
+    notes: [],
     selectedId: '',
     detail: null,
     loadingDetail: false,
     editingSessionNote: false,
     editingStep: null,
     editingBookmarkId: null,
+    editingNoteId: null,
+    creatingNote: false,
     pendingJumpStep: null,
     query: '',
     bmQuery: '',
+    noteQuery: '',
     workspace: '',
     archiveFilter: 'all',
     sortBy: 'recent',
@@ -2007,6 +2118,7 @@
     turnCache: new Map(),
     listReqSeq: 0,
     bmReqSeq: 0,
+    notesReqSeq: 0,
     detailReqSeq: 0,
     usageReqSeq: 0,
     hitNodes: [],
@@ -2867,8 +2979,15 @@
 
     el('subAll').textContent = tr('allSessions');
     el('subBookmarksLabel').textContent = tr('bookmarks');
+    el('subNotesLabel').textContent = tr('notes');
     el('searchInput').placeholder = tr('searchSessions');
     el('bmSearchInput').placeholder = tr('searchBookmarks');
+    el('noteSearchInput').placeholder = tr('searchNotes');
+    el('btnNewNote').textContent = tr('newNote');
+    el('noteCreateTitle').placeholder = tr('noteTitlePlaceholder');
+    el('noteCreateContent').placeholder = tr('noteContentPlaceholder');
+    el('btnCancelNewNote').textContent = tr('cancel');
+    el('btnSaveNewNote').textContent = tr('saveNote');
     el('lblShowSubagents').textContent = tr('showSubagents');
     el('detailEmptyTitle').textContent = tr('emptyTitle');
     el('detailEmptyDesc').textContent = tr('emptyDesc');
@@ -2963,6 +3082,7 @@
   function syncFilterVisuals() {
     el('searchWrap')?.classList.toggle('has-value', Boolean(state.query));
     el('bmSearchWrap')?.classList.toggle('has-value', Boolean(state.bmQuery));
+    el('noteSearchWrap')?.classList.toggle('has-value', Boolean(state.noteQuery));
     el('usageConvSearchWrap')?.classList.toggle('has-value', Boolean(state.usageConvQuery));
     el('wsSelectWrap')?.classList.toggle('is-active', Boolean(state.workspace));
     el('sortSelectWrap')?.classList.toggle('is-active', state.sortBy !== 'recent');
@@ -3154,6 +3274,39 @@
       bmBar.replaceChildren();
     }
 
+    const pinnedStrip = el('sessionPinnedStrip');
+    const pinnedExtras = (!state.privacy && Array.isArray(d.pinnedItems)) ? d.pinnedItems : [];
+    if (pinnedExtras.length) {
+      pinnedStrip.classList.remove('hidden');
+      const listEl = mk('div', 'session-pinned-strip-list');
+      for (const pin of pinnedExtras) {
+        const text = pin.note ? `${pin.note}: ${pin.excerpt || ''}` : (pin.excerpt || '');
+        const acts = mk('div', 'session-pinned-item-actions');
+        acts.append(makeInjectPill(pin, async nextMode => {
+          await callServerTool('app_save_bookmark', { ...pin, injectMode: nextMode });
+          await Promise.all([loadSessionDetail(d.id), loadBookmarks()]);
+        }));
+        const rmPinBtn = mk('button', 'btn btn-xs btn-danger-ghost', tr('remove'));
+        rmPinBtn.type = 'button';
+        rmPinBtn.addEventListener('click', async () => {
+          await callServerTool('app_delete_bookmark', { id: pin.id });
+          await Promise.all([loadSessionDetail(d.id), loadBookmarks(), loadSessions()]);
+        });
+        acts.append(rmPinBtn);
+        listEl.append(mk('div', 'session-pinned-item', null,
+          mk('span', 'session-pinned-item-text', text),
+          acts,
+        ));
+      }
+      pinnedStrip.replaceChildren(
+        mk('div', 'session-pinned-strip-head', tr('pinnedItemsHead', pinnedExtras.length)),
+        listEl,
+      );
+    } else {
+      pinnedStrip.classList.add('hidden');
+      pinnedStrip.replaceChildren();
+    }
+
     const stream = el('sessionMessages');
     if (state.privacy) {
       stream.replaceChildren(mk('div', 'empty-row', tr('maskedBody')));
@@ -3207,6 +3360,18 @@
       if (m.model) rw.append(mk('span', 'model-badge', m.model));
       if (m.timestampMs) rw.append(mk('span', 'msg-time', formatShortTime(m.timestampMs)));
 
+      const headActs = mk('div', 'msg-head-actions');
+      if (m.bookmarked && m.bookmarkId) {
+        headActs.append(makeInjectPill(m, async nextMode => {
+          await callServerTool('app_save_bookmark', {
+            id: m.bookmarkId,
+            sessionId: d.id, sessionTitle: d.title, workspace: d.workspace,
+            stepIndex: m.stepIndex, role: m.role, excerpt: (m.content || '').slice(0, 600),
+            note: m.note || '', injectMode: nextMode,
+          });
+          await Promise.all([loadSessionDetail(d.id), loadBookmarks()]);
+        }));
+      }
       const mBmBtn = mk('button', 'msg-bm-btn' + (m.bookmarked ? ' is-saved' : ''));
       mBmBtn.type = 'button';
       mBmBtn.append(starSvg(Boolean(m.bookmarked)), document.createTextNode(m.bookmarked ? tr('bookmarked') : tr('bookmark')));
@@ -3217,7 +3382,8 @@
           stream.querySelector(`article[data-step-index="${m.stepIndex}"] .note-input`)?.focus();
         }
       });
-      head.append(rw, mBmBtn);
+      headActs.append(mBmBtn);
+      head.append(rw, headActs);
       card.append(head);
 
       if (hasThinking(m)) {
@@ -3314,6 +3480,38 @@
     updateHitNav(true);
   }
 
+  function resolveInjectMode(item) {
+    const raw = String(item?.injectMode || '').trim().toLowerCase();
+    if (raw === 'off' || raw === 'once' || raw === 'always') return raw;
+    return item?.pinnedToMemory === true ? 'always' : 'off';
+  }
+
+  function nextInjectMode(mode) {
+    return mode === 'off' ? 'once' : mode === 'once' ? 'always' : 'off';
+  }
+
+  function makeInjectPill(item, onToggle) {
+    const mode = resolveInjectMode(item);
+    const labelMap = { off: tr('injectOff'), once: tr('injectOnce'), always: tr('injectAlways') };
+    const tipMap = { off: tr('injectTipOff'), once: tr('injectTipOnce'), always: tr('injectTipAlways') };
+    const btn = mk('button', 'inject-pill' + (mode === 'once' ? ' is-once' : mode === 'always' ? ' is-always' : ''), labelMap[mode]);
+    btn.type = 'button';
+    btn.title = tipMap[mode];
+    btn.disabled = state.privacy;
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      btn.disabled = true;
+      try {
+        await onToggle(nextInjectMode(mode));
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = state.privacy;
+      }
+    });
+    return btn;
+  }
+
   function renderBookmarksView() {
     const list = el('bookmarksList');
     const items = state.bookmarks || [];
@@ -3327,15 +3525,25 @@
       const head = mk('div', 'bookmark-head');
       const titleNode = mk('div', 'bookmark-title');
       appendHighlighted(titleNode, maskTitle(b.sessionId, b.sessionTitle || b.sessionId.slice(0, 8)), state.privacy ? '' : state.bmQuery);
+      const isSessionBm = b.role === 'session' || (!b.role && b.stepIndex < 0);
       const left = mk('div', '', null,
         titleNode,
         mk('div', 'bookmark-sub', [
           b.workspace ? maskWs(b.workspace) : '',
-          b.stepIndex < 0 ? tr('session') : (b.role === 'user' ? tr('userRole') : tr('assistantRole')),
+          isSessionBm ? tr('session') : (b.role === 'user' ? tr('userRole') : tr('assistantRole')),
           formatShortTime(b.updatedAtMs || b.createdAtMs),
         ].filter(Boolean).join(' · ')),
       );
       const actions = mk('div', 'bookmark-actions');
+      if (!isSessionBm) {
+        actions.append(makeInjectPill(b, async nextMode => {
+          await callServerTool('app_save_bookmark', { ...b, injectMode: nextMode });
+          await loadBookmarks();
+          if (state.selectedId && state.selectedId.toLowerCase() === String(b.sessionId || '').toLowerCase()) {
+            await loadSessionDetail(state.selectedId);
+          }
+        }));
+      }
       const openBtn = mk('button', 'btn btn-xs', tr('openSession'));
       openBtn.type = 'button';
       openBtn.addEventListener('click', () => {
@@ -3366,7 +3574,7 @@
         appendHighlighted(noteBanner, b.note, state.bmQuery);
         card.append(noteBanner);
       }
-      if (b.excerpt && !state.privacy && b.stepIndex >= 0) {
+      if (b.excerpt && !state.privacy && (b.stepIndex >= 0 || b.role === 'note' || b.isSelection)) {
         const ex = mk('div', 'bookmark-excerpt');
         renderRichContent(ex, b.excerpt, state.bmQuery);
         card.append(ex);
@@ -3424,6 +3632,130 @@
       renderBookmarksView();
     } catch (err) {
       if (seq === state.bmReqSeq) setStatus(err.message, '', 'error');
+    }
+  }
+
+  function renderNotesView() {
+    const list = el('notesList');
+    const createForm = el('noteCreateForm');
+    if (createForm) createForm.classList.toggle('hidden', !state.creatingNote || state.privacy);
+    el('btnNewNote').disabled = state.privacy;
+    const items = state.notes || [];
+    if (!items.length) {
+      list.replaceChildren(mk('div', 'empty-row', tr('noNotes')));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const n of items) {
+      const card = mk('article', 'card bookmark-card');
+      const head = mk('div', 'bookmark-head');
+      const titleNode = mk('div', 'bookmark-title');
+      appendHighlighted(titleNode, state.privacy ? tr('detailsHidden') : (n.title || 'Untitled note'), state.privacy ? '' : state.noteQuery);
+      const subParts = [
+        n.workspace ? maskWs(n.workspace) : '',
+        n.sessionTitle ? maskTitle(n.sessionId || n.id, n.sessionTitle) : '',
+        formatShortTime(n.updatedAtMs || n.createdAtMs),
+      ].filter(Boolean);
+      const left = mk('div', '', null,
+        titleNode,
+        mk('div', 'bookmark-sub', subParts.join(' · ')),
+      );
+      const actions = mk('div', 'bookmark-actions');
+      if (n.sessionId) {
+        const openBtn = mk('button', 'btn btn-xs', tr('openSession'));
+        openBtn.type = 'button';
+        openBtn.addEventListener('click', () => {
+          switchSubTab('all');
+          openSession(n.sessionId);
+        });
+        actions.append(openBtn);
+      }
+      const copyBtn = mk('button', 'btn btn-xs btn-ghost', tr('copy'));
+      copyBtn.type = 'button';
+      copyBtn.disabled = state.privacy;
+      copyBtn.addEventListener('click', async () => {
+        const text = [n.title ? `# ${n.title}` : '', n.content || ''].filter(Boolean).join('\n\n');
+        if (await copyText(text)) flashButton(copyBtn, tr('copied'));
+        else showToast(tr('copyFailed'), 'error');
+      });
+      const editBtn = mk('button', 'btn btn-xs btn-ghost', tr('editNote'));
+      editBtn.type = 'button';
+      editBtn.disabled = state.privacy;
+      editBtn.addEventListener('click', () => {
+        state.editingNoteId = state.editingNoteId === n.id ? null : n.id;
+        renderNotesView();
+      });
+      const rmBtn = mk('button', 'btn btn-xs btn-danger-ghost', tr('deleteNote'));
+      rmBtn.type = 'button';
+      rmBtn.disabled = state.privacy;
+      rmBtn.addEventListener('click', async () => {
+        try {
+          await callServerTool('app_delete_note', { id: n.id });
+          if (state.editingNoteId === n.id) state.editingNoteId = null;
+          await loadNotes();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+      actions.append(copyBtn, editBtn, rmBtn);
+      head.append(left, actions);
+      card.append(head);
+
+      if (state.editingNoteId === n.id && !state.privacy) {
+        const tInput = mk('input', 'note-input');
+        tInput.type = 'text';
+        tInput.value = n.title || '';
+        tInput.placeholder = tr('noteTitlePlaceholder');
+        const cInput = mk('textarea', 'note-textarea');
+        cInput.value = n.content || '';
+        cInput.placeholder = tr('noteContentPlaceholder');
+        const saveBtn = mk('button', 'btn btn-xs btn-primary', tr('saveNote'));
+        saveBtn.type = 'button';
+        saveBtn.addEventListener('click', async () => {
+          saveBtn.disabled = true;
+          try {
+            await callServerTool('app_save_note', {
+              id: n.id,
+              title: tInput.value,
+              content: cInput.value,
+              workspace: n.workspace || '',
+              sessionId: n.sessionId || '',
+              sessionTitle: n.sessionTitle || '',
+            });
+            state.editingNoteId = null;
+            await loadNotes();
+          } catch (err) {
+            showToast(err.message, 'error');
+          } finally {
+            saveBtn.disabled = false;
+          }
+        });
+        const cancelBtn = mk('button', 'btn btn-xs btn-ghost', tr('cancel'));
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', () => { state.editingNoteId = null; renderNotesView(); });
+        card.append(tInput, cInput, mk('div', 'notes-compose-actions', null, cancelBtn, saveBtn));
+      } else if (n.content && !state.privacy) {
+        const body = mk('div', 'note-card-body');
+        renderRichContent(body, n.content, state.noteQuery);
+        card.append(body);
+      } else if (state.privacy) {
+        card.append(mk('div', 'bookmark-sub', tr('maskedBody')));
+      }
+      frag.append(card);
+    }
+    list.replaceChildren(frag);
+  }
+
+  async function loadNotes() {
+    const seq = ++state.notesReqSeq;
+    try {
+      const res = await callServerTool('app_list_notes', { query: state.noteQuery });
+      if (seq !== state.notesReqSeq) return;
+      state.notes = res?.notes || [];
+      el('notesBadge').textContent = state.notes.length > 0 ? String(state.notes.length) : '';
+      renderNotesView();
+    } catch (err) {
+      if (seq === state.notesReqSeq) setStatus(err.message, '', 'error');
     }
   }
 
@@ -4448,6 +4780,7 @@
       renderSessionsList();
       renderSessionDetail();
       if (state.subTab === 'bookmarks') renderBookmarksView();
+      if (state.subTab === 'notes') renderNotesView();
     } else if (state.tab === 'usage') {
       renderUsageAll();
     } else if (state.tab === 'network') {
@@ -4493,10 +4826,13 @@
     state.subTab = sub;
     el('subAll').setAttribute('aria-selected', String(sub === 'all'));
     el('subBookmarks').setAttribute('aria-selected', String(sub === 'bookmarks'));
+    el('subNotes').setAttribute('aria-selected', String(sub === 'notes'));
     el('sessionsAllView').classList.toggle('hidden', sub !== 'all');
     el('sessionsBookmarksView').classList.toggle('hidden', sub !== 'bookmarks');
+    el('sessionsNotesView').classList.toggle('hidden', sub !== 'notes');
     syncFilterVisuals();
     if (sub === 'bookmarks') loadBookmarks();
+    else if (sub === 'notes') loadNotes();
   }
 
   el('tabSessions').addEventListener('click', () => switchTab('sessions'));
@@ -4505,6 +4841,7 @@
   el('tabFeatures').addEventListener('click', () => switchTab('features'));
   el('subAll').addEventListener('click', () => switchSubTab('all'));
   el('subBookmarks').addEventListener('click', () => switchSubTab('bookmarks'));
+  el('subNotes').addEventListener('click', () => switchSubTab('notes'));
 
   async function saveSettingPatch(patch, toastOnSave) {
     if (state.savingSettings) return;
@@ -4614,6 +4951,7 @@
       });
     }
     else if (state.subTab === 'bookmarks') loadBookmarks();
+    else if (state.subTab === 'notes') loadNotes();
     else { loadSessions(); if (state.selectedId) loadSessionDetail(state.selectedId); }
   });
 
@@ -4653,6 +4991,54 @@
     }
   });
   el('btnClearBmSearch').addEventListener('click', () => { setBmQuery('', true); el('bmSearchInput').focus(); });
+
+  let noteTimer = null;
+  function setNoteQuery(val, immediate = false) {
+    state.noteQuery = val;
+    if (el('noteSearchInput').value !== val) el('noteSearchInput').value = val;
+    syncFilterVisuals();
+    clearTimeout(noteTimer);
+    if (immediate) loadNotes();
+    else noteTimer = setTimeout(() => loadNotes(), 180);
+  }
+  el('noteSearchInput').addEventListener('input', e => setNoteQuery(e.target.value, false));
+  el('noteSearchInput').addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (state.noteQuery) { e.preventDefault(); setNoteQuery('', true); }
+      else e.target.blur();
+    }
+  });
+  el('btnClearNoteSearch').addEventListener('click', () => { setNoteQuery('', true); el('noteSearchInput').focus(); });
+  el('btnNewNote').addEventListener('click', () => {
+    if (state.privacy) return;
+    state.creatingNote = !state.creatingNote;
+    renderNotesView();
+    if (state.creatingNote) el('noteCreateTitle')?.focus();
+  });
+  el('btnCancelNewNote').addEventListener('click', () => {
+    state.creatingNote = false;
+    el('noteCreateTitle').value = '';
+    el('noteCreateContent').value = '';
+    renderNotesView();
+  });
+  el('btnSaveNewNote').addEventListener('click', async () => {
+    const title = el('noteCreateTitle').value;
+    const content = el('noteCreateContent').value;
+    if (!title.trim() && !content.trim()) { el('noteCreateContent').focus(); return; }
+    const btn = el('btnSaveNewNote');
+    btn.disabled = true;
+    try {
+      await callServerTool('app_save_note', { title, content });
+      state.creatingNote = false;
+      el('noteCreateTitle').value = '';
+      el('noteCreateContent').value = '';
+      await loadNotes();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   for (const btn of el('archiveGroup').querySelectorAll('button[data-archive]')) {
     btn.addEventListener('click', () => {
@@ -4791,7 +5177,9 @@
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
     const target = state.tab === 'usage'
       ? el('usageConvSearch')
-      : (state.tab === 'sessions' ? (state.subTab === 'bookmarks' ? el('bmSearchInput') : el('searchInput')) : null);
+      : (state.tab === 'sessions'
+        ? (state.subTab === 'bookmarks' ? el('bmSearchInput') : state.subTab === 'notes' ? el('noteSearchInput') : el('searchInput'))
+        : null);
     if (target) { e.preventDefault(); target.focus(); target.select(); }
   });
 

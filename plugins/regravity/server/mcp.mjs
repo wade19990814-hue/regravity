@@ -993,7 +993,7 @@ function listSessionPins(sessionId, memoryOnly = false) {
     b && typeof b === 'object'
     && String(b.sessionId || '').trim().toLowerCase() === target
     && b.role !== 'session'
-    && (!memoryOnly || b.pinnedToMemory === true || b.role === 'note'));
+    && (!memoryOnly || resolveInjectModeValue(b) !== 'off'));
   return sortSessionPins(filtered);
 }
 
@@ -1290,19 +1290,28 @@ function getSessionDetail(sessionId) {
   const targetSid = id.toLowerCase();
   const bookmarks = loadBookmarks().filter(b => b && String(b.sessionId || '').trim().toLowerCase() === targetSid);
   const byStep = new Map();
+  const pinnedItems = [];
   let sessionBm = null;
   for (const b of bookmarks) {
+    const injectMode = resolveInjectModeValue(b);
+    const enriched = { ...b, injectMode, pinnedToMemory: injectMode === 'always' };
     if (b.role === 'session' || (!b.role && b.stepIndex < 0)) {
-      sessionBm = b;
+      sessionBm = enriched;
       continue;
     }
-    if (!b.isSelection && b.role !== 'note' && b.stepIndex >= 0) {
-      byStep.set(b.stepIndex, b);
+    if (b.isSelection || b.role === 'note') {
+      pinnedItems.push(enriched);
+      continue;
+    }
+    if (b.stepIndex >= 0) {
+      byStep.set(b.stepIndex, enriched);
     }
   }
   const messages = parsed.messages.map(m => {
     const bm = byStep.get(m.stepIndex);
-    return bm ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note } : m;
+    return bm
+      ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note, injectMode: bm.injectMode, pinnedToMemory: bm.pinnedToMemory }
+      : m;
   });
   return {
     id,
@@ -1317,6 +1326,7 @@ function getSessionDetail(sessionId) {
     sessionBookmarked: Boolean(sessionBm),
     sessionBookmarkId: sessionBm?.id || '',
     sessionNote: sessionBm?.note || '',
+    pinnedItems: sortSessionPins(pinnedItems),
     messages,
   };
 }
@@ -2108,7 +2118,8 @@ const TOOLS = [
         excerpt: { type: 'string', description: 'Concise constraint, decision, or message excerpt (max 600 chars, secrets auto-redacted).' },
         note: { type: 'string', description: 'Optional short label/title for the pin (e.g. "Auth lock rule").' },
         role: { type: 'string', enum: ['note', 'assistant', 'user'], description: 'Use "note" for a standalone sticky rule (default), or "user"/"assistant" when anchoring to a specific turn.' },
-        pinnedToMemory: { type: 'boolean', description: 'Keep locked for live sync and /compact recovery (default true).' },
+        injectMode: { type: 'string', enum: ['off', 'once', 'always'], description: 'Context injection mode: "off" (bookmark only), "once" (inject on next turn then auto-reset to off), or "always" (inject every turn and survive /compact; default when pinning constraints via save_pin).' },
+        pinnedToMemory: { type: 'boolean', description: 'Legacy alias for injectMode ("always" when true, "off" when false). Prefer injectMode.' },
         turnOrdinal: { type: 'integer', description: 'Optional 1-based conversation turn number to light up on the left turn-navigator rail.' },
         stepIndex: { type: 'integer', description: 'Optional step index if anchoring to a specific transcript step.' },
         id: { type: 'string', description: 'Optional existing pin ID to update in place.' },
@@ -2257,12 +2268,30 @@ const TOOLS = [
   {
     name: 'app_save_bookmark',
     description: 'App-only: save or update bookmark.',
-    inputSchema: { type: 'object', required: ['sessionId'], properties: { id: { type: 'string' }, sessionId: { type: 'string' }, sessionTitle: { type: 'string' }, workspace: { type: 'string' }, stepIndex: { type: 'integer' }, role: { type: 'string' }, excerpt: { type: 'string' }, note: { type: 'string' } } },
+    inputSchema: { type: 'object', required: ['sessionId'], properties: { id: { type: 'string' }, sessionId: { type: 'string' }, sessionTitle: { type: 'string' }, workspace: { type: 'string' }, stepIndex: { type: 'integer' }, role: { type: 'string' }, excerpt: { type: 'string' }, note: { type: 'string' }, injectMode: { type: 'string', enum: ['off', 'once', 'always'] }, pinnedToMemory: { type: 'boolean' } } },
     _meta: { ui: { visibility: ['app'] } },
   },
   {
     name: 'app_delete_bookmark',
     description: 'App-only: delete bookmark.',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_list_notes',
+    description: 'App-only: list local notes.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_save_note',
+    description: 'App-only: create or update local note.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' }, title: { type: 'string' }, content: { type: 'string' }, workspace: { type: 'string' }, sessionId: { type: 'string' }, sessionTitle: { type: 'string' }, sourcePinId: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_delete_note',
+    description: 'App-only: delete local note.',
     inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
     _meta: { ui: { visibility: ['app'] } },
   },
@@ -2557,14 +2586,18 @@ async function handleToolCall(name, args = {}) {
       const excerpt = String(args.excerpt || '').trim();
       if (!excerpt) throw new Error('excerpt is required');
       const role = ['note', 'assistant', 'user'].includes(args.role) ? args.role : 'note';
+      const reqInjectMode = ['off', 'once', 'always'].includes(String(args.injectMode || '').trim().toLowerCase())
+        ? String(args.injectMode).trim().toLowerCase()
+        : '';
+      const hasLegacyBool = typeof args.pinnedToMemory === 'boolean';
       const saved = saveBookmark({
         ...args,
         role,
-        pinnedToMemory: typeof args.pinnedToMemory === 'boolean' ? args.pinnedToMemory : true,
+        injectMode: reqInjectMode || (hasLegacyBool ? (args.pinnedToMemory ? 'always' : 'off') : 'always'),
         stepIndex: Number.isInteger(args.stepIndex) ? args.stepIndex : -1,
       });
       const label = saved.note ? `**${saved.note}**: ${saved.excerpt}` : saved.excerpt;
-      return toolResult(`Saved pin \`${saved.id}\` to session \`${saved.sessionId}\`: ${truncateText(label, 180)}`, { pin: saved });
+      return toolResult(`Saved pin \`${saved.id}\` (inject:${saved.injectMode}) to session \`${saved.sessionId}\`: ${truncateText(label, 180)}`, { pin: saved });
     }
     case 'remove_pin': {
       const res = deleteBookmark(args.id);
@@ -2708,7 +2741,11 @@ async function handleToolCall(name, args = {}) {
       const q = String(args.query || '').trim().toLowerCase();
       const all = loadBookmarks()
         .filter(b => !q || `${b.note}\n${b.excerpt}\n${b.sessionTitle}\n${b.workspace}`.toLowerCase().includes(q))
-        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
+        .map(b => {
+          const injectMode = resolveInjectModeValue(b);
+          return { ...b, injectMode, pinnedToMemory: injectMode === 'always' };
+        });
       return toolResult(`${all.length} bookmarks`, { bookmarks: all });
     }
     case 'app_save_bookmark': {
@@ -2718,6 +2755,22 @@ async function handleToolCall(name, args = {}) {
     case 'app_delete_bookmark': {
       const res = deleteBookmark(args.id);
       return toolResult('Deleted bookmark', res);
+    }
+    case 'app_list_notes': {
+      const q = String(args.query || '').trim().toLowerCase();
+      const all = loadNotes()
+        .filter(n => n && typeof n === 'object')
+        .filter(n => !q || `${n.title || ''}\n${n.content || ''}\n${n.sessionTitle || ''}\n${n.workspace || ''}`.toLowerCase().includes(q))
+        .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
+      return toolResult(`${all.length} notes`, { notes: all });
+    }
+    case 'app_save_note': {
+      const saved = saveLocalNote(args);
+      return toolResult('Saved note', { note: saved });
+    }
+    case 'app_delete_note': {
+      const res = deleteLocalNote(args.id);
+      return toolResult('Deleted note', res);
     }
     case 'app_get_usage_dashboard': {
       const dash = queryUsageDashboard(args.range || '30d', Boolean(args.forceRefresh));

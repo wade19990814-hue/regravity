@@ -38,9 +38,9 @@ Open **Regravity** from Antigravity's left sidebar, or open it beside a conversa
 
 | Tab | What you can do |
 | --- | --- |
-| **Sessions** | Search local conversations, filter by workspace/archive/subagent, add bookmarks and notes, attach a handoff summary directly to chat, or export Markdown. |
-| **Usage** | Check token totals, cache hit rate, estimated API cost, daily activity, model/workspace breakdowns, and cache drop alerts. |
-| **Network** | Check AI service reachability, inspect proxy/TUN routing and IPv4/IPv6 exit regions, run an on-demand speed test, and copy a redacted report. |
+| **Sessions** | Search local conversations, filter by workspace/archive/subagent, manage bookmarks, 3-state pin injection (`off` / `once` / `always`), and local notes, attach a handoff summary directly to chat, or export Markdown. |
+| **Session usage** | Check token totals, cache hit rate, estimated API cost, daily activity, model/workspace breakdowns, and cache drop alerts. |
+| **Network check** | Check AI service reachability, inspect proxy/TUN routing and IPv4/IPv6 exit regions, run an on-demand speed test, and copy a redacted report. |
 | **Features** | Toggle background lifecycle hooks live without restarting, inspect storage status, or clear the usage cache. |
 
 Use **Hide details** in the top bar before taking screenshots to mask titles, workspaces, proxy addresses, and IP addresses.
@@ -73,7 +73,7 @@ You can use either one alone, or run both together on Windows without conflict.
 | --- | --- | --- |
 | **Platforms** | Windows, macOS, Linux (Antigravity 2.39+) | Windows x64 (verified client build) |
 | **Client patching** | None — survives updates automatically | Patches client UI/runtime (one-click recovery after updates) |
-| **Sessions, Usage, Network Check** | Inside Antigravity sidebar & side pane + chat tools | Standalone window (read-only, no patch needed) |
+| **Sessions, Session usage, Network check** | Inside Antigravity sidebar & side pane + chat tools | Standalone window (read-only, no patch needed) |
 | **Memory aid & safety guardrails** | Built-in toggles (auto-deduplicates with desktop app) | Global hook toggles (no patch needed) |
 | **18 UI translations, quota ring, effort slider, floating HUD, message pins** | — | Supported |
 | **Google account switching, ChatGPT / custom models & model routing** | — | Supported |
