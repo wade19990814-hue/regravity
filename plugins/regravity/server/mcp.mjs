@@ -58,9 +58,10 @@ function resolveBookmarksPath() {
     return path.resolve(process.env.REGRAVITY_BOOKMARKS_PATH.trim());
   }
   // When running outside isolated test harnesses (--antigravity-dir), share Regravity desktop's
-  // session-bookmarks.json if the desktop Regravity data folder exists so model-created pins
-  // light up Antigravity's left turn-navigator rail and desktop Sessions view in real time.
-  if (!cliArgs.agDir && !cliArgs.dataDir) {
+  // session-bookmarks.json (and sibling notes.json) if the desktop Regravity data folder exists
+  // so in-chat pins, desktop Sessions/Notes, and MCP tools stay in real-time sync.
+  // Note: Antigravity always passes --data-dir=${PLUGIN_DATA} in production via mcp_config.json.
+  if (!cliArgs.agDir) {
     let desktopDir = '';
     if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
       desktopDir = path.join(process.env.LOCALAPPDATA, 'Regravity');
@@ -2053,26 +2054,34 @@ const TOOLS = [
   },
   {
     name: 'search_bookmarks',
-    title: 'Search saved bookmarks & notes',
-    description: 'Search the user\'s saved Regravity bookmarks, notes, and highlighted excerpts across local Antigravity conversations.',
+    title: 'Search saved pins & bookmarks (index first)',
+    description: 'Progressive-disclosure index search over Regravity pins/bookmarks across this session, this project, or all of Antigravity. Filter by sessionId, workspace (project), dateFrom/dateTo (YYYY-MM-DD), and keyword query. Returns compact 1-line previews by default; set includeFull=true only for narrowed follow-up reads.',
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Optional keyword to match in bookmark notes, excerpts, session titles, or workspaces.' },
-        limit: { type: 'integer', description: 'Maximum results (default 20, max 50).' },
+        query: { type: 'string', description: 'Optional keyword to match in pin labels, excerpts, session titles, or projects.' },
+        sessionId: { type: 'string', description: 'Optional conversation UUID to restrict results to one session.' },
+        workspace: { type: 'string', description: 'Optional project/workspace name filter.' },
+        dateFrom: { type: 'string', description: 'Optional inclusive start date (YYYY-MM-DD, local time).' },
+        dateTo: { type: 'string', description: 'Optional inclusive end date (YYYY-MM-DD, local time).' },
+        currentSessionId: { type: 'string', description: 'Optional active conversation UUID used to tag results as [this-session] / [this-project] / [other].' },
+        currentWorkspace: { type: 'string', description: 'Optional active project/workspace name used to tag [this-project] results.' },
+        includeFull: { type: 'boolean', description: 'Default false (compact index with <=100-char preview). Set true only when fetching full excerpt(s) for a small narrowed set.' },
+        limit: { type: 'integer', description: 'Maximum results (default 15, max 50).' },
       },
     },
   },
   {
     name: 'list_session_pins',
     title: 'List pins for a conversation',
-    description: 'List all Regravity message pins, excerpts, and sticky rules saved for a specific Antigravity conversation ID (such as the active conversation).',
+    description: 'List all Regravity message pins, excerpts, and custom pins saved for a specific Antigravity conversation ID (including pins not set to auto-inject). Returns compact index lines with date and injectMode (off/once/always); pass includeFull=true only if full excerpts are needed.',
     inputSchema: {
       type: 'object',
       required: ['sessionId'],
       properties: {
         sessionId: { type: 'string', description: 'Conversation UUID (use the current conversation ID or a target session ID).' },
-        memoryOnly: { type: 'boolean', description: 'If true, return only constraints/bookmarks locked for live sync and post-compact recovery.' },
+        memoryOnly: { type: 'boolean', description: 'If true, return only pins locked for live sync / post-compact recovery (default false = all pins including non-injected).' },
+        includeFull: { type: 'boolean', description: 'Default false (compact <=120-char preview per pin). Set true to include full redacted excerpts.' },
       },
     },
   },
@@ -2111,15 +2120,31 @@ const TOOLS = [
   },
   {
     name: 'search_notes',
-    title: 'Search local Regravity notes',
-    description: 'List or search standalone local Regravity notes by keyword, project/workspace, or source sessionId. Returns secret-redacted notes with timestamp, project, session title, and session ID.',
+    title: 'Search local Regravity notes (index first)',
+    description: 'Progressive-disclosure index search over standalone local Regravity notes by keyword, project/workspace, source sessionId, or date range (dateFrom/dateTo). Returns compact metadata + short preview only; call get_note(id) to read a specific note in full.',
     inputSchema: {
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Optional substring to match in title, content, session title, session ID, or workspace.' },
-        workspace: { type: 'string', description: 'Optional workspace/project filter.' },
+        workspace: { type: 'string', description: 'Optional project/workspace filter.' },
         sessionId: { type: 'string', description: 'Optional source conversation UUID filter.' },
-        limit: { type: 'integer', description: 'Maximum results (default 20, max 50).' },
+        dateFrom: { type: 'string', description: 'Optional inclusive start date (YYYY-MM-DD, local time).' },
+        dateTo: { type: 'string', description: 'Optional inclusive end date (YYYY-MM-DD, local time).' },
+        currentSessionId: { type: 'string', description: 'Optional active conversation UUID used to tag [this-session] / [this-project] / [other].' },
+        currentWorkspace: { type: 'string', description: 'Optional active project/workspace used to tag [this-project] results.' },
+        limit: { type: 'integer', description: 'Maximum results (default 15, max 50).' },
+      },
+    },
+  },
+  {
+    name: 'get_note',
+    title: 'Read a single local Regravity note in full',
+    description: 'Fetch the full secret-redacted Markdown body and metadata for one local Regravity note by ID (obtained from search_notes).',
+    inputSchema: {
+      type: 'object',
+      required: ['id'],
+      properties: {
+        id: { type: 'string', description: 'Note ID returned by search_notes.' },
       },
     },
   },
@@ -2332,6 +2357,50 @@ function redactBookmarkForModel(b) {
   };
 }
 
+function parseDateBoundMs(raw, endOfDay = false) {
+  const s = String(raw || '').trim();
+  if (!s) return null;
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (ymd) {
+    const d = new Date(
+      Number(ymd[1]),
+      Number(ymd[2]) - 1,
+      Number(ymd[3]),
+      endOfDay ? 23 : 0,
+      endOfDay ? 59 : 0,
+      endOfDay ? 59 : 0,
+      endOfDay ? 999 : 0,
+    );
+    return Number.isNaN(d.getTime()) ? null : d.getTime();
+  }
+  const parsed = Date.parse(s);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+function formatOptionalDateTime(ms) {
+  const n = Number(ms || 0);
+  if (!n) return '';
+  return formatLocalDateTime(n);
+}
+
+function resolveInjectModeValue(bm) {
+  if (!bm || typeof bm !== 'object') return 'off';
+  const raw = String(bm.injectMode || '').trim().toLowerCase();
+  if (raw === 'always' || raw === 'once' || raw === 'off') return raw;
+  return bm.pinnedToMemory === true ? 'always' : 'off';
+}
+
+function classifyScope(item, curSid, curWs) {
+  if (!curSid && !curWs) return '';
+  const itemSid = String(item?.sessionId || '').trim().toLowerCase();
+  if (curSid && itemSid && itemSid === curSid) return 'this-session';
+  const itemWs = String(item?.workspace || '').trim().toLowerCase();
+  if (curWs && itemWs && (itemWs === curWs || itemWs.includes(curWs) || curWs.includes(itemWs))) {
+    return 'this-project';
+  }
+  return 'other';
+}
+
 async function handleToolCall(name, args = {}) {
   switch (name) {
     case 'open_regravity': {
@@ -2369,32 +2438,109 @@ async function handleToolCall(name, args = {}) {
     }
     case 'search_bookmarks': {
       const q = String(args.query || '').trim().toLowerCase();
-      const limit = Math.max(1, Math.min(50, Number(args.limit) || 20));
-      const matched = loadBookmarks()
-        .filter(b => !q || `${b.note}\n${b.excerpt}\n${b.sessionTitle}\n${b.workspace}`.toLowerCase().includes(q))
-        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
-        .slice(0, limit)
-        .map(redactBookmarkForModel);
-      const lines = matched.map(b =>
-        `- **${b.sessionTitle || b.sessionId.slice(0, 8)}** (\`${b.sessionId}\` · id:\`${b.id}\`${b.pinnedToMemory || b.role === 'note' ? ' · memory' : ''}${b.workspace ? ` · ${b.workspace}` : ''})${b.note ? `\n  - Note: ${b.note}` : ''}${b.excerpt ? `\n  - Excerpt: ${truncateText(b.excerpt.replace(/\s+/g, ' '), 180)}` : ''}`,
-      );
-      return toolResult(lines.length ? lines.join('\n') : 'No matching bookmarks found.', { bookmarks: matched });
+      const filterSid = String(args.sessionId || '').trim().toLowerCase();
+      const filterWs = String(args.workspace || '').trim().toLowerCase();
+      const fromMs = parseDateBoundMs(args.dateFrom, false);
+      const toMs = parseDateBoundMs(args.dateTo, true);
+      const curSid = String(args.currentSessionId || filterSid || '').trim().toLowerCase();
+      const curWs = String(args.currentWorkspace || filterWs || '').trim().toLowerCase();
+      const includeFull = Boolean(args.includeFull);
+      const limit = Math.max(1, Math.min(50, Number(args.limit) || 15));
+
+      const allMatched = loadBookmarks()
+        .filter(b => {
+          if (!b || typeof b !== 'object') return false;
+          if (filterSid && String(b.sessionId || '').trim().toLowerCase() !== filterSid) return false;
+          if (filterWs && !String(b.workspace || '').toLowerCase().includes(filterWs)) return false;
+          const ts = Number(b.updatedAtMs || b.createdAtMs || 0);
+          if (fromMs !== null && (!ts || ts < fromMs)) return false;
+          if (toMs !== null && (!ts || ts > toMs)) return false;
+          if (q) {
+            const hay = `${b.note || ''}\n${b.excerpt || ''}\n${b.sessionTitle || ''}\n${b.sessionId || ''}\n${b.workspace || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
+
+      const totalMatched = allMatched.length;
+      const sliced = allMatched.slice(0, limit).map(b => {
+        const safe = redactBookmarkForModel(b);
+        const scope = classifyScope(safe, curSid, curWs);
+        const injectMode = resolveInjectModeValue(safe);
+        const date = formatOptionalDateTime(safe.updatedAtMs || safe.createdAtMs);
+        const preview = truncateText(String(safe.excerpt || '').replace(/\s+/g, ' ').trim(), 100);
+        if (includeFull) {
+          return { ...safe, scope, injectMode, date, preview };
+        }
+        return {
+          id: safe.id,
+          scope,
+          date,
+          injectMode,
+          role: safe.role,
+          sessionId: safe.sessionId,
+          sessionTitle: safe.sessionTitle,
+          workspace: safe.workspace,
+          note: safe.note,
+          preview,
+          updatedAtMs: safe.updatedAtMs,
+          createdAtMs: safe.createdAtMs,
+        };
+      });
+
+      const lines = sliced.map(b => {
+        const meta = [
+          b.scope ? `[${b.scope}]` : '',
+          b.date,
+          `id:\`${b.id}\``,
+          `inject:${b.injectMode}`,
+          b.workspace ? `project:${b.workspace}` : '',
+          `session:${b.sessionTitle || b.sessionId.slice(0, 8)} (\`${b.sessionId}\`)`,
+        ].filter(Boolean).join(' · ');
+        const body = includeFull
+          ? [b.note ? `Label: ${b.note}` : '', b.excerpt || ''].filter(Boolean).join(' — ')
+          : [b.note ? `**${b.note}**` : '', b.preview || ''].filter(Boolean).join(': ');
+        return `- ${meta}\n  ${body}`;
+      });
+      const header = totalMatched > sliced.length
+        ? `Showing ${sliced.length} of ${totalMatched} matching pins (compact index; narrow by sessionId/workspace/dateFrom/dateTo or set includeFull=true for full text):\n`
+        : '';
+      return toolResult(lines.length ? header + lines.join('\n') : 'No matching bookmarks found.', {
+        totalMatched,
+        includeFull,
+        bookmarks: sliced,
+      });
     }
     case 'list_session_pins': {
-      const pins = listSessionPins(args.sessionId, Boolean(args.memoryOnly)).map(redactBookmarkForModel);
+      const includeFull = Boolean(args.includeFull);
+      const pins = listSessionPins(args.sessionId, Boolean(args.memoryOnly)).map(p => {
+        const safe = redactBookmarkForModel(p);
+        const injectMode = resolveInjectModeValue(safe);
+        const date = formatOptionalDateTime(safe.updatedAtMs || safe.createdAtMs);
+        const preview = truncateText(String(safe.excerpt || '').replace(/\s+/g, ' ').trim(), 120);
+        return { ...safe, scope: 'this-session', injectMode, date, preview };
+      });
       const lines = pins.map(p => {
         const meta = [
+          '[this-session]',
+          p.date,
           `id:\`${p.id}\``,
           p.role || 'note',
           p.turnOrdinal ? `#${p.turnOrdinal}` : '',
-          p.pinnedToMemory || p.role === 'note' ? 'memory' : 'bookmark',
+          `inject:${p.injectMode}`,
         ].filter(Boolean).join(' · ');
         const note = (p.note || '').replace(/\s+/g, ' ').trim();
-        const ex = truncateText((p.excerpt || '').replace(/\s+/g, ' ').trim(), 220);
-        const body = note && ex ? `**${note}**: ${ex}` : (note || ex);
+        const text = includeFull ? String(p.excerpt || '').replace(/\s+/g, ' ').trim() : p.preview;
+        const body = note && text ? `**${note}**: ${text}` : (note || text);
         return `- (${meta}) ${body}`;
       });
-      return toolResult(lines.length ? lines.join('\n') : 'No pins saved for this session.', { sessionId: args.sessionId, pins });
+      return toolResult(lines.length ? lines.join('\n') : 'No pins saved for this session.', {
+        sessionId: args.sessionId,
+        total: pins.length,
+        includeFull,
+        pins,
+      });
     }
     case 'save_pin': {
       const excerpt = String(args.excerpt || '').trim();
@@ -2417,33 +2563,83 @@ async function handleToolCall(name, args = {}) {
       const q = String(args.query || '').trim().toLowerCase();
       const ws = String(args.workspace || '').trim().toLowerCase();
       const sid = String(args.sessionId || '').trim().toLowerCase();
-      const limit = Math.max(1, Math.min(50, Number(args.limit) || 20));
-      const matched = loadNotes()
+      const fromMs = parseDateBoundMs(args.dateFrom, false);
+      const toMs = parseDateBoundMs(args.dateTo, true);
+      const curSid = String(args.currentSessionId || sid || '').trim().toLowerCase();
+      const curWs = String(args.currentWorkspace || ws || '').trim().toLowerCase();
+      const limit = Math.max(1, Math.min(50, Number(args.limit) || 15));
+
+      const allMatched = loadNotes()
         .filter(n => {
           if (!n || typeof n !== 'object') return false;
           if (ws && !String(n.workspace || '').toLowerCase().includes(ws)) return false;
           if (sid && String(n.sessionId || '').toLowerCase() !== sid) return false;
+          const ts = Number(n.updatedAtMs || n.createdAtMs || 0);
+          if (fromMs !== null && (!ts || ts < fromMs)) return false;
+          if (toMs !== null && (!ts || ts > toMs)) return false;
           if (q) {
             const hay = `${n.title || ''}\n${n.content || ''}\n${n.sessionTitle || ''}\n${n.sessionId || ''}\n${n.workspace || ''}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
         })
-        .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0))
-        .slice(0, limit)
-        .map(redactNoteForModel);
-      const lines = matched.map(n => {
-        const dt = (n.updatedAtMs || n.createdAtMs) ? new Date(n.updatedAtMs || n.createdAtMs).toISOString().slice(0, 16).replace('T', ' ') : '';
+        .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
+
+      const totalMatched = allMatched.length;
+      const summaries = allMatched.slice(0, limit).map(n => {
+        const safe = redactNoteForModel(n);
+        const scope = classifyScope(safe, curSid, curWs);
+        const date = formatOptionalDateTime(safe.updatedAtMs || safe.createdAtMs);
+        const preview = truncateText(String(safe.content || '').replace(/\s+/g, ' ').trim(), 100);
+        return {
+          id: safe.id,
+          scope,
+          date,
+          title: safe.title,
+          preview,
+          workspace: safe.workspace || '',
+          sessionId: safe.sessionId || '',
+          sessionTitle: safe.sessionTitle || '',
+          sourcePinId: safe.sourcePinId || '',
+          createdAtMs: safe.createdAtMs,
+          updatedAtMs: safe.updatedAtMs,
+        };
+      });
+
+      const lines = summaries.map(n => {
         const meta = [
+          n.scope ? `[${n.scope}]` : '',
           `id:\`${n.id}\``,
-          dt,
+          n.date,
           n.workspace ? `project:${n.workspace}` : '',
           n.sessionTitle ? `session:${n.sessionTitle}` : '',
-          n.sessionId ? `\`${n.sessionId}\`` : '',
         ].filter(Boolean).join(' · ');
-        return `- **${n.title || 'Untitled'}** (${meta})\n  ${truncateText(String(n.content || '').replace(/\s+/g, ' '), 320)}`;
+        return `- **${n.title || 'Untitled'}** (${meta})${n.preview ? `\n  ${n.preview}` : ''}`;
       });
-      return toolResult(lines.length ? lines.join('\n') : 'No matching notes found.', { notes: matched });
+      const footer = lines.length
+        ? `\n\n_(Showing ${summaries.length} of ${totalMatched} notes as compact index. Call \`get_note(id)\` to read full content.)_`
+        : '';
+      return toolResult(lines.length ? lines.join('\n') + footer : 'No matching notes found.', {
+        totalMatched,
+        notes: summaries,
+      });
+    }
+    case 'get_note': {
+      const id = String(args.id || '').trim();
+      if (!id) throw new Error('id is required');
+      const found = loadNotes().find(n => n && n.id === id);
+      if (!found) throw new Error(`Note not found: ${id}`);
+      const safe = redactNoteForModel(found);
+      const dt = formatOptionalDateTime(safe.updatedAtMs || safe.createdAtMs);
+      const meta = [
+        `id:\`${safe.id}\``,
+        dt,
+        safe.workspace ? `project:${safe.workspace}` : '',
+        safe.sessionTitle ? `session:${safe.sessionTitle}` : '',
+        safe.sessionId ? `\`${safe.sessionId}\`` : '',
+      ].filter(Boolean).join(' · ');
+      const text = `# ${safe.title || 'Untitled'}\n_${meta}_\n\n${safe.content || ''}`;
+      return toolResult(text, { note: safe });
     }
     case 'save_note': {
       const saved = saveLocalNote(args);

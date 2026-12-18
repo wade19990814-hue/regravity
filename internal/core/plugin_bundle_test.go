@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -473,5 +474,123 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	}
 	if enabledRes := runPluginScript("./scripts/rehydrate.cjs", map[string]any{"transcriptPath": toggleTr}); len(enabledRes["injectSteps"].([]any)) != 1 {
 		t.Fatalf("expected injection once memoryAidEnabled=true again, got %v", enabledRes)
+	}
+}
+
+func TestPluginMCPSharesDesktopBookmarksAndNotesWithDataDir(t *testing.T) {
+	nodeBin, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not installed")
+	}
+	repoRoot := filepath.Join("..", "..")
+	mcpPath := filepath.Join(repoRoot, "plugins", "regravity", "server", "mcp.mjs")
+
+	fakeLocalAppData := t.TempDir()
+	desktopDir := filepath.Join(fakeLocalAppData, "Regravity")
+	if err := os.MkdirAll(desktopDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sid := "3cc715c3-75a6-4535-9c98-be40dff8feb5"
+	otherSidSameProj := "4dd826d4-75a6-4535-9c98-be40dff8feb5"
+	otherSidOtherProj := "5ee937e5-75a6-4535-9c98-be40dff8feb5"
+	dayRecent := time.Date(2026, 12, 18, 8, 15, 0, 0, time.Local).UnixMilli()
+	dayOlder := time.Date(2026, 12, 10, 14, 0, 0, 0, time.Local).UnixMilli()
+	longBody := strings.Repeat("Detailed architecture rationale paragraph. ", 10)
+	bmJSON := fmt.Sprintf(`{"version":1,"bookmarks":[
+{"id":"pin-1","sessionId":%q,"sessionTitle":"Math Test","workspace":"regravity","stepIndex":1,"turnOrdinal":1,"isSelection":true,"injectMode":"off","pinnedToMemory":false,"role":"assistant","excerpt":"123 + 321 = 444 %s","note":"Math pin","createdAtMs":%d,"updatedAtMs":%d},
+{"id":"pin-2","sessionId":%q,"sessionTitle":"Same Project Chat","workspace":"regravity","stepIndex":2,"role":"user","injectMode":"once","pinnedToMemory":false,"excerpt":"Project-scoped rule","note":"Proj pin","createdAtMs":%d,"updatedAtMs":%d},
+{"id":"pin-3","sessionId":%q,"sessionTitle":"Other Project Chat","workspace":"other-app","stepIndex":1,"role":"assistant","injectMode":"off","pinnedToMemory":false,"excerpt":"Cross-project item","note":"Other pin","createdAtMs":%d,"updatedAtMs":%d}
+]}`+"\n", sid, longBody, dayRecent, dayRecent, otherSidSameProj, dayRecent, dayRecent, otherSidOtherProj, dayOlder, dayOlder)
+	if err := os.WriteFile(filepath.Join(desktopDir, "session-bookmarks.json"), []byte(bmJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	notesJSON := fmt.Sprintf(`{"version":1,"notes":[
+{"id":"note-1","title":"Shared note","content":"Visible across desktop and MCP. %s","sessionId":%q,"sessionTitle":"Math Test","workspace":"regravity","createdAtMs":%d,"updatedAtMs":%d},
+{"id":"note-2","title":"Old note","content":"Older note content","sessionId":%q,"sessionTitle":"Other Project Chat","workspace":"other-app","createdAtMs":%d,"updatedAtMs":%d}
+]}`+"\n", longBody, sid, dayRecent, dayRecent, otherSidOtherProj, dayOlder, dayOlder)
+	if err := os.WriteFile(filepath.Join(desktopDir, "notes.json"), []byte(notesJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// Production mcp_config.json always passes --data-dir=${PLUGIN_DATA} without --antigravity-dir.
+	pluginDataDir := t.TempDir()
+	reqs := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_session_pins","arguments":{"sessionId":"` + sid + `"}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"currentSessionId":"` + sid + `","currentWorkspace":"regravity"}}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"workspace":"regravity","dateFrom":"2026-12-18","dateTo":"2026-12-18","includeFull":true}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search_notes","arguments":{"dateFrom":"2026-12-18","currentSessionId":"` + sid + `","currentWorkspace":"regravity"}}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_note","arguments":{"id":"note-1"}}}`,
+	}, "\n") + "\n"
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, nodeBin, mcpPath, "--data-dir="+pluginDataDir)
+	hideWindow(cmd)
+	env := make([]string, 0, len(os.Environ())+2)
+	for _, kv := range os.Environ() {
+		upper := strings.ToUpper(kv)
+		if strings.HasPrefix(upper, "LOCALAPPDATA=") || strings.HasPrefix(upper, "REGRAVITY_BOOKMARKS_PATH=") {
+			continue
+		}
+		env = append(env, kv)
+	}
+	env = append(env, "LOCALAPPDATA="+fakeLocalAppData)
+	cmd.Env = env
+	cmd.Stdin = strings.NewReader(reqs)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("mcp.mjs with --data-dir failed: %v\n%s", err, out)
+	}
+
+	responses := make(map[int]map[string]any)
+	for _, ln := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		var m map[string]any
+		if json.Unmarshal([]byte(ln), &m) == nil {
+			if id, ok := m["id"].(float64); ok {
+				responses[int(id)] = m
+			}
+		}
+	}
+	pinsSC := responses[1]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	pins := pinsSC["pins"].([]any)
+	if len(pins) != 1 || pins[0].(map[string]any)["injectMode"] != "off" {
+		t.Fatalf("expected list_session_pins to return non-injected desktop pin, got: %s", out)
+	}
+
+	// Compact index search distinguishes [this-session], [this-project], [other] and omits full excerpt by default.
+	bmIndex := responses[2]["result"].(map[string]any)["structuredContent"].(map[string]any)["bookmarks"].([]any)
+	if len(bmIndex) != 3 {
+		t.Fatalf("expected 3 bookmarks in global index, got %d: %s", len(bmIndex), out)
+	}
+	scopes := map[string]string{}
+	for _, raw := range bmIndex {
+		item := raw.(map[string]any)
+		scopes[item["id"].(string)] = item["scope"].(string)
+		if _, hasFull := item["excerpt"]; hasFull {
+			t.Fatalf("expected compact index to omit full excerpt by default, got: %+v", item)
+		}
+	}
+	if scopes["pin-1"] != "this-session" || scopes["pin-2"] != "this-project" || scopes["pin-3"] != "other" {
+		t.Fatalf("unexpected scope classification: %+v", scopes)
+	}
+
+	// Date + workspace filter + includeFull=true returns only matching day & project with full excerpt.
+	bmFull := responses[3]["result"].(map[string]any)["structuredContent"].(map[string]any)["bookmarks"].([]any)
+	if len(bmFull) != 2 || !strings.Contains(bmFull[0].(map[string]any)["excerpt"].(string), "Detailed architecture rationale") {
+		t.Fatalf("expected 2 full bookmarks for 2026-12-18 in regravity, got: %+v", bmFull)
+	}
+
+	// search_notes filters by date and returns compact index without full content; get_note returns full body.
+	notesSC := responses[4]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	notes := notesSC["notes"].([]any)
+	if len(notes) != 1 || notes[0].(map[string]any)["title"] != "Shared note" || notes[0].(map[string]any)["scope"] != "this-session" {
+		t.Fatalf("expected 1 date-filtered note summary, got: %+v", notes)
+	}
+	if _, hasContent := notes[0].(map[string]any)["content"]; hasContent {
+		t.Fatalf("expected search_notes compact index to omit full content, got: %+v", notes[0])
+	}
+	fullNote := responses[5]["result"].(map[string]any)["structuredContent"].(map[string]any)["note"].(map[string]any)
+	if !strings.Contains(fullNote["content"].(string), "Detailed architecture rationale") {
+		t.Fatalf("expected get_note to return full body, got: %+v", fullNote)
 	}
 }

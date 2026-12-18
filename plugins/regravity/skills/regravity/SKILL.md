@@ -30,20 +30,14 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
 
 ## Available MCP Tools
 
-- **`list_session_pins`**: List all pins/rules for a `sessionId` (optionally
-  `memoryOnly: true`), returning pin `id`, role, `#turn`, note, and excerpt.
-- **`save_pin`**: Save or update a pin/constraint (`sessionId`, `excerpt`,
-  optional `note`, `role: "note" | "assistant" | "user"`, `pinnedToMemory`,
-  `turnOrdinal`, `stepIndex`, `id`).
+- **`list_session_pins`**: List all pins/rules for a `sessionId` (including non-injected pins when `memoryOnly: false`), returning a compact index with date, `injectMode` (`off`/`once`/`always`), role, `#turn`, and short preview; pass `includeFull: true` only when full excerpts are needed.
+- **`save_pin`**: Save or update a pin/constraint (`sessionId`, `excerpt`, optional `note`, `role: "note" | "assistant" | "user"`, `pinnedToMemory`, `turnOrdinal`, `stepIndex`, `id`).
 - **`remove_pin`**: Delete an obsolete or superseded pin by `id`.
-- **`search_notes`**: List or search standalone local Regravity notes by keyword,
-  project/workspace, or source `sessionId` (returns title, content, timestamp,
-  project, session title, and session ID).
-- **`save_note`**: Create or update a persistent local Regravity note (`content`,
-  optional `title`, `workspace`, `sessionId`, `sessionTitle`, `id`).
+- **`search_bookmarks`**: Progressive-disclosure index search over pins across this session, this project, or all of Antigravity. Supports `query`, `sessionId`, `workspace`, `dateFrom` / `dateTo` (`YYYY-MM-DD`), and `currentSessionId` / `currentWorkspace` (to label `[this-session]` / `[this-project]` / `[other]`). Returns compact previews by default; pass `includeFull: true` only for narrowed follow-up reads.
+- **`search_notes`**: Progressive-disclosure index search over standalone local Regravity notes by `query`, `workspace`, `sessionId`, and `dateFrom` / `dateTo` (`YYYY-MM-DD`). Returns compact metadata + short preview only; never dumps full note bodies in bulk.
+- **`get_note`**: Fetch the full redacted Markdown body and metadata for a single local note by `id` (from `search_notes`).
+- **`save_note`**: Create or update a persistent local Regravity note (`content`, optional `title`, `workspace`, `sessionId`, `sessionTitle`, `id`).
 - **`delete_note`**: Delete a saved local Regravity note by `id`.
-- **`search_bookmarks`**: Search high-signal user-curated pins and notes across
-  all past local conversations.
 - **`search_sessions`**: Find prior local conversations by keyword or workspace.
 - **`get_session_handoff`**: Build a secret-redacted Markdown handoff snapshot
   (pinned constraints, chronological user requests, active plan steps, modified
@@ -80,12 +74,12 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
      `CreateConversation` with the same `projectId`/`environmentId`, clear
      `title`, `tags: ["handoff"]`, and the handoff as initial `prompt`).
 
-4. **High-signal cross-session recall & distillation**:
-   - When investigating a recurring bug, architecture constraint, or prior design,
-     call `search_bookmarks` **before** scanning raw transcripts; follow up with
-     `get_session_handoff` on matching session IDs when deeper context is needed.
-   - When wrapping up a complex task, offer to distill `list_session_pins` items
-     into `AGENTS.md`, a design note, or project documentation.
+4. **Progressive-disclosure recall (narrow first, read full on demand)**:
+   - Never dump all pins or notes across Antigravity in one shot. Start with the narrowest scope that fits the user's question:
+     1. **Current conversation**: call `list_session_pins(sessionId)` (even if pins are not set to auto-inject).
+     2. **Current project**: call `search_bookmarks` / `search_notes` with `workspace`, `currentSessionId`, `currentWorkspace`, and optional `dateFrom` / `dateTo` + `query`.
+     3. **All of Antigravity**: omit `sessionId` / `workspace`, keep `currentSessionId` / `currentWorkspace` so results clearly distinguish `[this-session]`, `[this-project]`, and `[other]`.
+   - From the compact index, read full content **only** for the specific matching item(s) via `get_note(id)`, `search_bookmarks({ ..., includeFull: true, limit: 5 })`, or `get_session_handoff(sessionId)`.
 
 5. **Usage & connectivity self-diagnosis**:
    - When diagnosing high token burn, cache misses, slow responses, or proxy
