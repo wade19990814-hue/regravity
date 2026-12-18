@@ -2,6 +2,8 @@ package core
 
 import (
 	"bufio"
+	"database/sql"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -10,6 +12,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	_ "modernc.org/sqlite"
 
 	"regravity/internal/sessions"
 	"regravity/internal/usage"
@@ -729,5 +733,262 @@ func TestPluginBookmarksConcurrentLockAndCorruptionGuard(t *testing.T) {
 	afterRaw, err := os.ReadFile(bookmarksPath)
 	if err != nil || string(afterRaw) != string(corrupt) {
 		t.Fatalf("corrupted session-bookmarks.json was unexpectedly overwritten: %q (err=%v)", string(afterRaw), err)
+	}
+}
+
+// TestPluginUsageForkDedupParity verifies that MCP get_usage_summary and
+// app_get_usage_dashboard match Go's usage scanner when forked conversation DBs
+// copy earlier turns carrying the same protobuf field-7 message IDs.
+func TestPluginUsageForkDedupParity(t *testing.T) {
+	nodePath, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not available on PATH")
+	}
+
+	encodeVarintField := func(fieldNum uint64, val uint64) []byte {
+		var buf [binary.MaxVarintLen64 * 2]byte
+		n := binary.PutUvarint(buf[:], fieldNum<<3)
+		n += binary.PutUvarint(buf[n:], val)
+		return buf[:n]
+	}
+	encodeBytesField := func(fieldNum uint64, data []byte) []byte {
+		var buf [binary.MaxVarintLen64 * 2]byte
+		n := binary.PutUvarint(buf[:], (fieldNum<<3)|2)
+		n += binary.PutUvarint(buf[n:], uint64(len(data)))
+		out := make([]byte, n+len(data))
+		copy(out, buf[:n])
+		copy(out[n:], data)
+		return out
+	}
+	makeTS := func(ts time.Time) []byte {
+		var b []byte
+		b = append(b, encodeVarintField(1, uint64(ts.Unix()))...)
+		b = append(b, encodeVarintField(2, uint64(ts.Nanosecond()))...)
+		return b
+	}
+	makeUsage := func(modelEnum, in, outTok, cacheRead uint64, msgID string) []byte {
+		var b []byte
+		b = append(b, encodeVarintField(1, modelEnum)...)
+		b = append(b, encodeVarintField(2, in)...)
+		b = append(b, encodeVarintField(3, outTok)...)
+		b = append(b, encodeVarintField(5, cacheRead)...)
+		if msgID != "" {
+			b = append(b, encodeBytesField(7, []byte(msgID))...)
+		}
+		return b
+	}
+
+	tmpDir := t.TempDir()
+	agDir := filepath.Join(tmpDir, "antigravity")
+	convDir := filepath.Join(agDir, "conversations")
+	pluginDataDir := filepath.Join(tmpDir, "plugin-data")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(pluginDataDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	now := time.Now().Truncate(time.Second)
+	tParent := now.Add(-2 * time.Hour)
+	tFork := now.Add(-1 * time.Hour)
+
+	type turnSpec struct {
+		ts    time.Time
+		msgID string
+		in    uint64
+	}
+	writeConv := func(id string, createdAt time.Time, turns []turnSpec) {
+		t.Helper()
+		db, err := sql.Open("sqlite", filepath.Join(convDir, id+".db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		if _, err := db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+			CREATE TABLE gen_metadata (id INTEGER PRIMARY KEY, data BLOB);`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(`INSERT INTO steps VALUES (0, 1, ?)`, encodeBytesField(1, makeTS(createdAt))); err != nil {
+			t.Fatal(err)
+		}
+		for i, tr := range turns {
+			u := makeUsage(1437, tr.in, 200, 1000, tr.msgID)
+			stepMeta := append(encodeBytesField(1, makeTS(tr.ts)), encodeBytesField(9, u)...)
+			if _, err := db.Exec(`INSERT INTO steps VALUES (?, 15, ?)`, i+1, stepMeta); err != nil {
+				t.Fatal(err)
+			}
+			inner := append(encodeVarintField(3, 1437), encodeBytesField(4, u)...)
+			gm := append(encodeBytesField(1, inner), encodeVarintField(2, uint64(i+1))...)
+			if _, err := db.Exec(`INSERT INTO gen_metadata VALUES (?, ?)`, i+1, gm); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	writeConv("conv-parent", tParent, []turnSpec{
+		{tParent.Add(time.Minute), "msg-shared-1", 1000},
+		{tParent.Add(2 * time.Minute), "msg-shared-2", 1000},
+	})
+	writeConv("conv-fork", tFork, []turnSpec{
+		{tParent.Add(time.Minute), "msg-shared-1", 1000},
+		{tParent.Add(2 * time.Minute), "msg-shared-2", 1000},
+		{tFork.Add(time.Minute), "msg-fork-new", 3000},
+	})
+
+	goUsage, err := usage.NewService(agDir, filepath.Join(tmpDir, "go-usage-cache.json")).Query("7d", true)
+	if err != nil {
+		t.Fatalf("Go usage.Query: %v", err)
+	}
+	if goUsage.Summary.Turns != 3 || goUsage.Summary.Total != 8600 {
+		t.Fatalf("unexpected Go fixture baseline: turns=%d total=%d", goUsage.Summary.Turns, goUsage.Summary.Total)
+	}
+
+	repoRoot := filepath.Clean(filepath.Join("..", ".."))
+	mcpScript := filepath.Join(repoRoot, "plugins", "regravity", "server", "mcp.mjs")
+	cmd := exec.Command(nodePath, mcpScript, "--antigravity-dir", agDir, "--data-dir", pluginDataDir)
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd.Stderr = os.Stderr
+	if err := cmd.Start(); err != nil {
+		t.Fatalf("start mcp.mjs: %v", err)
+	}
+	defer func() {
+		_ = stdin.Close()
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+	}()
+
+	scanner := bufio.NewScanner(stdout)
+	scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
+	nextID := 1
+	callRPC := func(method string, params any) mcpRPCResponse {
+		t.Helper()
+		id := nextID
+		nextID++
+		payload, err := json.Marshal(map[string]any{
+			"jsonrpc": "2.0",
+			"id":      id,
+			"method":  method,
+			"params":  params,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fmt.Fprintf(stdin, "%s\n", payload); err != nil {
+			t.Fatal(err)
+		}
+		for scanner.Scan() {
+			var resp mcpRPCResponse
+			if err := json.Unmarshal(scanner.Bytes(), &resp); err != nil {
+				continue
+			}
+			if resp.ID == id {
+				return resp
+			}
+		}
+		t.Fatalf("EOF waiting for MCP response %d (%s)", id, method)
+		return mcpRPCResponse{}
+	}
+
+	if initResp := callRPC("initialize", map[string]any{
+		"protocolVersion": "2024-11-05",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]any{"name": "fork-dedup-test", "version": "1.0.0"},
+	}); initResp.Error != nil {
+		t.Fatalf("initialize error: %+v", initResp.Error)
+	}
+
+	checkDash := func(label string, forceRefresh bool) {
+		t.Helper()
+		resp := callRPC("tools/call", map[string]any{
+			"name":      "app_get_usage_dashboard",
+			"arguments": map[string]any{"range": "7d", "forceRefresh": forceRefresh},
+		})
+		if resp.Error != nil || resp.Result.IsError {
+			t.Fatalf("%s: app_get_usage_dashboard failed: err=%+v isErr=%v content=%+v", label, resp.Error, resp.Result.IsError, resp.Result.Content)
+		}
+		var dash struct {
+			SQLiteAvailable bool `json:"sqliteAvailable"`
+			Summary         struct {
+				Total         uint64 `json:"total"`
+				Turns         int    `json:"turns"`
+				Conversations int    `json:"conversations"`
+			} `json:"summary"`
+			Conversations []struct {
+				ID    string `json:"id"`
+				Turns int    `json:"turns"`
+				Total uint64 `json:"total"`
+			} `json:"conversations"`
+			Meta struct {
+				ScannedCount int `json:"scannedCount"`
+				CachedCount  int `json:"cachedCount"`
+			} `json:"meta"`
+		}
+		if err := json.Unmarshal(resp.Result.StructuredContent, &dash); err != nil {
+			t.Fatalf("%s: unmarshal dashboard: %v", label, err)
+		}
+		if !dash.SQLiteAvailable {
+			t.Skip("Node.js build lacks node:sqlite (DatabaseSync)")
+		}
+		if dash.Summary.Turns != goUsage.Summary.Turns ||
+			dash.Summary.Total != goUsage.Summary.Total ||
+			dash.Summary.Conversations != goUsage.Summary.Conversations {
+			t.Fatalf("%s: summary mismatch go=%+v mcp=%+v", label, goUsage.Summary, dash.Summary)
+		}
+		byID := make(map[string]struct {
+			Turns int
+			Total uint64
+		})
+		for _, c := range dash.Conversations {
+			byID[c.ID] = struct {
+				Turns int
+				Total uint64
+			}{Turns: c.Turns, Total: c.Total}
+		}
+		if byID["conv-parent"].Turns != 2 || byID["conv-parent"].Total != 4400 {
+			t.Fatalf("%s: conv-parent should retain shared turns, got %+v", label, byID["conv-parent"])
+		}
+		if byID["conv-fork"].Turns != 1 || byID["conv-fork"].Total != 4200 {
+			t.Fatalf("%s: conv-fork should only count fork-only turn, got %+v", label, byID["conv-fork"])
+		}
+		if !forceRefresh && (dash.Meta.CachedCount != 2 || dash.Meta.ScannedCount != 0) {
+			t.Fatalf("%s: expected 2 cached / 0 scanned, got %+v", label, dash.Meta)
+		}
+	}
+
+	// Fresh scan and cached reload must both match Go.
+	checkDash("fresh", true)
+	checkDash("cached", false)
+
+	// get_usage_summary must also report the deduplicated totals.
+	sumResp := callRPC("tools/call", map[string]any{
+		"name":      "get_usage_summary",
+		"arguments": map[string]any{"range": "7d"},
+	})
+	if sumResp.Error != nil || sumResp.Result.IsError {
+		t.Fatalf("get_usage_summary failed: err=%+v isErr=%v content=%+v", sumResp.Error, sumResp.Result.IsError, sumResp.Result.Content)
+	}
+	var sumPayload struct {
+		Summary struct {
+			Total         uint64 `json:"total"`
+			Turns         int    `json:"turns"`
+			Conversations int    `json:"conversations"`
+		} `json:"summary"`
+	}
+	if err := json.Unmarshal(sumResp.Result.StructuredContent, &sumPayload); err != nil {
+		t.Fatalf("unmarshal get_usage_summary: %v", err)
+	}
+	if sumPayload.Summary.Turns != goUsage.Summary.Turns ||
+		sumPayload.Summary.Total != goUsage.Summary.Total ||
+		sumPayload.Summary.Conversations != goUsage.Summary.Conversations {
+		t.Fatalf("get_usage_summary mismatch: go=(turns=%d,total=%d,convs=%d) mcp=%+v",
+			goUsage.Summary.Turns, goUsage.Summary.Total, goUsage.Summary.Conversations, sumPayload.Summary)
 	}
 }

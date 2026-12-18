@@ -311,11 +311,23 @@ function parseProtoTimestampMs(buf) {
   return secs * 1000 + Math.floor(nanos / 1_000_000);
 }
 
+function hashMessageID(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  return crypto.createHash('sha256').update(trimmed, 'utf8').digest('hex').slice(0, 24);
+}
+
 function parseUsageProto(buf) {
   if (!buf || !buf.length) return null;
-  let modelEnum = 0, input = 0, rawCombined = 0, hasRawCombined = false;
+  let modelEnum = 0, messageIdHash = '', input = 0, rawCombined = 0, hasRawCombined = false;
   let cacheWrite = 0, cacheRead = 0, thinking = 0, responseOut = 0, hasResponseOut = false, saw = false;
-  visitProtoFields(buf, (f, w, v) => {
+  visitProtoFields(buf, (f, w, v, b) => {
+    if (f === 7 && w === 2) {
+      saw = true;
+      const h = hashMessageID(Buffer.from(b).toString('utf8'));
+      if (h) messageIdHash = h;
+      return;
+    }
     if (w !== 0) return;
     const n = safeTokenNum(v);
     if (f === 1) { saw = true; modelEnum = n; }
@@ -332,7 +344,7 @@ function parseUsageProto(buf) {
   if (hasResponseOut) output = responseOut;
   else if (hasRawCombined && rawCombined > thinking) output = rawCombined - thinking;
   const total = input + output + thinking + cacheRead + cacheWrite;
-  return { modelEnum, input, thinking, output, cacheRead, cacheWrite, total, hasUsageData: total > 0 };
+  return { modelEnum, messageIdHash, input, thinking, output, cacheRead, cacheWrite, total, hasUsageData: total > 0 };
 }
 
 function parseStepMetadataProto(buf) {
@@ -1610,14 +1622,17 @@ function formatLocalDay(ms) {
 }
 
 function scanConversationDb(dbPath, fp, fallbackMs) {
-  const result = { fp, lastActiveMs: fallbackMs || fp.dbMtimeMs, buckets: [] };
+  const result = { fp, createdAtMs: 0, lastActiveMs: fallbackMs || fp.dbMtimeMs, buckets: [], exactTurns: [] };
   const db = openReadOnlySqlite(dbPath);
   if (!db) return result;
   try {
     let createdAtMs = 0;
     try {
       const r0 = db.prepare('SELECT metadata FROM steps WHERE idx = 0').get();
-      if (r0?.metadata) createdAtMs = parseStepMetadataProto(r0.metadata).timestampMs;
+      if (r0?.metadata) {
+        createdAtMs = parseStepMetadataProto(r0.metadata).timestampMs;
+        result.createdAtMs = createdAtMs;
+      }
     } catch {}
 
     const steps = new Map();
@@ -1630,19 +1645,30 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
     } catch {}
 
     const buckets = new Map();
+    const seenLocalMsg = new Set();
     const recordTurn = (tsMs, model, u) => {
       if (!u || !u.hasUsageData) return;
+      if (u.messageIdHash) {
+        if (seenLocalMsg.has(u.messageIdHash)) return;
+        seenLocalMsg.add(u.messageIdHash);
+      }
       const effTs = tsMs > 0 ? tsMs : (createdAtMs || fallbackMs || fp.dbMtimeMs);
+      if (result.createdAtMs === 0 || (effTs > 0 && effTs < result.createdAtMs)) result.createdAtMs = effTs;
       if (effTs > result.lastActiveMs) result.lastActiveMs = effTs;
       const day = formatLocalDay(effTs);
-      const key = `${day}\0${model}`;
-      let agg = buckets.get(key);
-      if (!agg) { agg = { day, model, ...emptyTotals() }; buckets.set(key, agg); }
-      addTotals(agg, {
+      const totals = {
         input: u.input, thinking: u.thinking, output: u.output,
         cacheRead: u.cacheRead, cacheWrite: u.cacheWrite, cache: u.cacheRead + u.cacheWrite,
         total: u.total, turns: 1,
-      });
+      };
+      if (u.messageIdHash) {
+        result.exactTurns.push({ day, model, msgId: u.messageIdHash, ...totals });
+        return;
+      }
+      const key = `${day}\0${model}`;
+      let agg = buckets.get(key);
+      if (!agg) { agg = { day, model, ...emptyTotals() }; buckets.set(key, agg); }
+      addTotals(agg, totals);
     };
 
     try {
@@ -1674,12 +1700,14 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
       }
     } catch {}
 
-    for (const st of steps.values()) {
-      if (st.consumed || !st.usage?.hasUsageData) continue;
+    const stepIndices = Array.from(steps.keys()).sort((a, b) => a - b);
+    for (const idx of stepIndices) {
+      const st = steps.get(idx);
+      if (!st || st.consumed || !st.usage?.hasUsageData) continue;
       recordTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), st.usage);
     }
 
-    result.buckets = Array.from(buckets.values());
+    result.buckets = Array.from(buckets.values()).sort((a, b) => (a.day !== b.day ? a.day.localeCompare(b.day) : a.model.localeCompare(b.model)));
   } finally {
     try { db.close(); } catch {}
   }
@@ -1772,7 +1800,7 @@ function getConversationTurns(sessionId, limit = 12) {
 function loadUsageDiskCache() {
   try {
     const parsed = JSON.parse(fs.readFileSync(USAGE_CACHE_PATH, 'utf8'));
-    if (parsed?.version === 1 && parsed.entries && typeof parsed.entries === 'object') return parsed.entries;
+    if (parsed?.version === 2 && parsed.entries && typeof parsed.entries === 'object') return parsed.entries;
   } catch {}
   return {};
 }
@@ -1822,7 +1850,7 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
     if (!present.has(id)) { delete entries[id]; dirty = true; }
   }
   if (dirty) {
-    try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 1, entries }); } catch {}
+    try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 2, entries }); } catch {}
   }
 
   const now = new Date();
@@ -1913,17 +1941,30 @@ function analyzeCacheAlerts(conversations, startDay = '') {
   const conversations = [];
   let earliestTrendDay = '';
 
-  for (const [id, entry] of Object.entries(entries)) {
+  // Process conversations in deterministic chronological order so an original
+  // conversation retains ownership of shared message_ids over any later fork.
+  const orderedIDs = Object.keys(entries).sort((a, b) => {
+    const ea = entries[a];
+    const eb = entries[b];
+    const ta = (ea?.createdAtMs || ea?.lastActiveMs || 0);
+    const tb = (eb?.createdAtMs || eb?.lastActiveMs || 0);
+    if (ta !== tb) return ta - tb;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+
+  const seenMsgIDs = new Set();
+  for (const id of orderedIDs) {
+    const entry = entries[id];
     const convTotals = emptyTotals();
     const convModels = new Map();
     let convCostUsd = 0;
-    for (const b of entry.buckets || []) {
+    const fold = (b) => {
       let act = activityByDay.get(b.day);
       if (!act) { act = { date: b.day, total: 0, turns: 0 }; activityByDay.set(b.day, act); }
       act.total += b.total || 0;
       act.turns += b.turns || 0;
 
-      if (startDay && b.day < startDay) continue;
+      if (startDay && b.day < startDay) return;
       if (!earliestTrendDay || b.day < earliestTrendDay) earliestTrendDay = b.day;
       const bucketCost = estimateCostUsd(b.model, b);
       convCostUsd += bucketCost;
@@ -1939,6 +1980,16 @@ function analyzeCacheAlerts(conversations, startDay = '') {
       if (!cm) { cm = { model: b.model, ...emptyTotals(), estimatedCostUsd: 0 }; convModels.set(b.model, cm); }
       addTotals(cm, b);
       cm.estimatedCostUsd += bucketCost;
+    };
+    for (const b of entry.buckets || []) {
+      fold(b);
+    }
+    for (const t of entry.exactTurns || []) {
+      if (t?.msgId) {
+        if (seenMsgIDs.has(t.msgId)) continue;
+        seenMsgIDs.add(t.msgId);
+      }
+      fold(t);
     }
     if (convTotals.turns === 0) continue;
     summary.conversations++;
