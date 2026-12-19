@@ -7,7 +7,7 @@ This document is the canonical reference for product scope, UX/UI decisions, vis
 **One-line positioning**
 > Make Google Antigravity **better to use and under your control**: less window switching, less lost context, fewer quota walls — and always one-click reversible.
 
-Every new feature or significant enhancement must directly serve at least one of those pillars.
+Every new feature or significant enhancement must directly serve at least one of those pillars and pass an **official overlap check** against `https://antigravity.google/docs/` and current built-in Antigravity capabilities—avoid building or patching what Antigravity already ships natively unless there is a clear, durable quality gap.
 
 ### Feature Tiers
 - **Core** (highest quality bar; adapted first on Antigravity updates):

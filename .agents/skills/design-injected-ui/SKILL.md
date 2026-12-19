@@ -35,6 +35,12 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
 1. Before writing production code or invoking `/swarm` on a new feature or
    non-trivial UI change, run a self-check against `docs/design-principles.md`
    and present a concise plan covering:
+   - **Official overlap check**: verify `https://antigravity.google/docs/`,
+     recent Antigravity releases, and built-in skills (`~/.gemini/antigravity/builtin/skills/`)
+     to confirm Antigravity does not already ship an equivalent native
+     capability. If official coverage exists (e.g., Themes, Remote Control),
+     either skip it, narrow scope to a concrete unmet gap, or build on the
+     official extension surface instead of patching `app.asar`.
    - **Product fit & maintenance surface**: which positioning pillar it serves
      (less window switching, less lost context, fewer quota walls, or higher-value
      localization) and which surfaces it touches (`exe`, injected patch, plugin,
