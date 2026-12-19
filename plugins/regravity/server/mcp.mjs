@@ -17,6 +17,7 @@ import {
   isExternalSessionId,
   listExternalSessions,
 } from './external-sessions.mjs';
+import { movePathsToTrash } from './trash.mjs';
 
 let DatabaseSync = null;
 try {
@@ -28,7 +29,16 @@ try {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://regravity/app.html';
 const APP_HTML_PATH = path.join(__dirname, 'app.html');
-const SERVER_INFO = { name: 'regravity', version: '1.0.0' };
+function readPluginVersion() {
+  try {
+    const pj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'plugin.json'), 'utf8'));
+    const v = String(pj?.version || '').trim();
+    if (v) return v;
+  } catch {}
+  return '1.0.0';
+}
+
+const SERVER_INFO = { name: 'regravity', version: readPluginVersion() };
 const PROTOCOL_VERSION = '2025-03-26';
 
 // Parse CLI flags (--data-dir, --antigravity-dir, --hooks-path, --export-dir, --codex-dir, --claude-dir).
@@ -731,7 +741,48 @@ const DEFAULT_SETTINGS = {
   guardSensitiveFiles: false,
   externalSessionsEnabled: false,
   externalSources: { ...DEFAULT_EXTERNAL_SOURCES },
+  customServices: [],
 };
+
+function normalizeCustomServices(raw, { strict = false } = {}) {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) {
+    if (strict) throw new Error('customServices must be an array of { name, url } objects');
+    return [];
+  }
+  const seen = new Set();
+  const out = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') {
+      if (strict) throw new Error('Each custom service must be an object with a url field');
+      continue;
+    }
+    const rawUrl = String(item.url || '').trim();
+    if (!rawUrl) {
+      if (strict) throw new Error('Custom service URL is required');
+      continue;
+    }
+    let parsed;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      if (strict) throw new Error(`Invalid custom service URL: ${rawUrl}`);
+      continue;
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      if (strict) throw new Error(`Unsupported custom service URL scheme "${parsed.protocol}" (use http:// or https://)`);
+      continue;
+    }
+    const normalizedUrl = parsed.href;
+    const dedupKey = normalizedUrl.replace(/\/+$/, '').toLowerCase();
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+    const name = truncateRunes(String(item.name || '').trim() || parsed.hostname, 64);
+    out.push({ name, url: normalizedUrl });
+    if (out.length >= 20) break;
+  }
+  return out;
+}
 
 function normalizeExternalSources(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -752,9 +803,10 @@ function loadSettings() {
       guardSensitiveFiles: Boolean(parsed?.guardSensitiveFiles),
       externalSessionsEnabled: Boolean(parsed?.externalSessionsEnabled),
       externalSources: normalizeExternalSources(parsed?.externalSources),
+      customServices: normalizeCustomServices(parsed?.customServices, { strict: false }),
     };
   } catch {
-    return { ...DEFAULT_SETTINGS, externalSources: { ...DEFAULT_EXTERNAL_SOURCES } };
+    return { ...DEFAULT_SETTINGS, externalSources: { ...DEFAULT_EXTERNAL_SOURCES }, customServices: [] };
   }
 }
 
@@ -826,15 +878,25 @@ function saveSettings(patch) {
   const nextSources = patch?.externalSources && typeof patch.externalSources === 'object'
     ? normalizeExternalSources({ ...cur.externalSources, ...patch.externalSources })
     : cur.externalSources;
+  const nextCustomServices = Object.prototype.hasOwnProperty.call(patch || {}, 'customServices')
+    ? normalizeCustomServices(patch.customServices, { strict: true })
+    : cur.customServices;
   const next = {
     memoryAidEnabled: typeof patch?.memoryAidEnabled === 'boolean' ? patch.memoryAidEnabled : cur.memoryAidEnabled,
     guardDangerousCommands: typeof patch?.guardDangerousCommands === 'boolean' ? patch.guardDangerousCommands : cur.guardDangerousCommands,
     guardSensitiveFiles: typeof patch?.guardSensitiveFiles === 'boolean' ? patch.guardSensitiveFiles : cur.guardSensitiveFiles,
     externalSessionsEnabled: typeof patch?.externalSessionsEnabled === 'boolean' ? patch.externalSessionsEnabled : cur.externalSessionsEnabled,
     externalSources: nextSources,
+    customServices: nextCustomServices,
   };
   writeJsonAtomic(SETTINGS_PATH, { version: 1, ...next });
-  syncHooksJsonEnabled(next);
+  if (
+    typeof patch?.memoryAidEnabled === 'boolean' ||
+    typeof patch?.guardDangerousCommands === 'boolean' ||
+    typeof patch?.guardSensitiveFiles === 'boolean'
+  ) {
+    syncHooksJsonEnabled(next);
+  }
   return {
     ...next,
     globalHookActive: isGlobalMemoryAidHookActive(),
@@ -1224,6 +1286,218 @@ async function deleteBookmark(id) {
   }, { busyMessage: 'Bookmarks file is locked by another process' });
 }
 
+async function convertBookmarkToNote({ id, title, workspace } = {}) {
+  const target = String(id || '').trim();
+  if (!target) throw new Error('bookmark id is required');
+  const found = loadBookmarks().find(b => b && b.id === target);
+  if (!found) throw new Error('bookmark not found');
+  const nextTitle = String(title || '').trim() || String(found.note || '').trim();
+  const content = String(found.excerpt || '').trim() || nextTitle;
+  const nextWorkspace = String(workspace || '').trim() || String(found.workspace || '').trim();
+  return saveLocalNote({
+    title: nextTitle,
+    content,
+    sessionId: found.sessionId || '',
+    sessionTitle: found.sessionTitle || '',
+    workspace: nextWorkspace,
+    sourcePinId: found.id,
+  });
+}
+
+const transcriptSummaryCache = new Map();
+
+function countOccurrences(haystack, needle) {
+  if (!haystack || !needle) return 0;
+  let count = 0;
+  let pos = 0;
+  while ((pos = haystack.indexOf(needle, pos)) !== -1) {
+    count++;
+    pos += needle.length;
+  }
+  return count;
+}
+
+function readTranscriptSummaryFast(filePath) {
+  let st;
+  try {
+    st = fs.statSync(filePath);
+  } catch {
+    return null;
+  }
+  const fullCached = transcriptCache.get(filePath);
+  if (fullCached && fullCached.size === st.size && fullCached.mtimeMs === st.mtimeMs) {
+    return {
+      messageCount: fullCached.data.messages.length,
+      firstUserText: fullCached.data.firstUserText,
+      lastActivityMs: fullCached.data.lastActivityMs,
+    };
+  }
+  const cached = transcriptSummaryCache.get(filePath);
+  if (cached && cached.size === st.size && cached.mtimeMs === st.mtimeMs) {
+    return cached.data;
+  }
+  let raw;
+  try {
+    raw = fs.readFileSync(filePath, 'utf8');
+  } catch {
+    return null;
+  }
+  const counted = new Map();
+  let autoIdx = 0;
+  let firstUserText = '';
+  let lastActivityMs = 0;
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line || (!line.includes('"USER_INPUT"') && !line.includes('"PLANNER_RESPONSE"'))) continue;
+    let e;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (!e || (e.type !== 'USER_INPUT' && e.type !== 'PLANNER_RESPONSE')) continue;
+    const idx = Number.isInteger(e.step_index) ? e.step_index : autoIdx++;
+    const ts = e.created_at ? Date.parse(e.created_at) : 0;
+    const tsMs = Number.isFinite(ts) ? ts : 0;
+    if (tsMs > lastActivityMs) lastActivityMs = tsMs;
+    if (e.type === 'USER_INPUT') {
+      const content = cleanUserContent(e.content);
+      if (content) {
+        if (!firstUserText) firstUserText = content;
+        counted.set(idx, true);
+      } else {
+        counted.set(idx, false);
+      }
+    } else {
+      const hasContent = Boolean(String(e.content || '').trim());
+      const hasThinking = Boolean(String(e.thinking || '').trim());
+      const hasTools = Array.isArray(e.tool_calls) && e.tool_calls.some(c => Boolean(String(c?.name || '').trim()));
+      counted.set(idx, hasContent || hasThinking || hasTools);
+    }
+  }
+  let messageCount = 0;
+  for (const keep of counted.values()) {
+    if (keep) messageCount++;
+  }
+  const data = { messageCount, firstUserText, lastActivityMs };
+  transcriptSummaryCache.set(filePath, { size: st.size, mtimeMs: st.mtimeMs, data });
+  if (transcriptSummaryCache.size > 400) {
+    transcriptSummaryCache.delete(transcriptSummaryCache.keys().next().value);
+  }
+  return data;
+}
+
+function sessionArtifactCandidates(id) {
+  return [
+    path.join(AG_DIR, 'brain', id),
+    path.join(AG_DIR, 'conversations', `${id}.db`),
+    path.join(AG_DIR, 'conversations', `${id}.db-wal`),
+    path.join(AG_DIR, 'conversations', `${id}.db-shm`),
+    path.join(AG_DIR, 'annotations', `${id}.pbtxt`),
+    path.join(AG_DIR, 'presence', `${id}.lock`),
+  ];
+}
+
+function isStrictlyContained(baseDir, candidatePath) {
+  const absBase = path.resolve(baseDir);
+  const absCandidate = path.resolve(candidatePath);
+  const rel = path.relative(absBase, absCandidate);
+  return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+function dirSizeSafe(targetPath) {
+  let total = 0;
+  try {
+    const st = fs.lstatSync(targetPath);
+    if (!st.isDirectory()) return st.size;
+    for (const ent of fs.readdirSync(targetPath, { withFileTypes: true })) {
+      const child = path.join(targetPath, ent.name);
+      if (ent.isSymbolicLink()) continue;
+      if (ent.isDirectory()) total += dirSizeSafe(child);
+      else total += fs.lstatSync(child).size;
+    }
+  } catch {}
+  return total;
+}
+
+async function recycleSessions(sessionIds) {
+  if (!Array.isArray(sessionIds) || sessionIds.length === 0) {
+    throw new Error('sessionIds must be a non-empty array');
+  }
+  const recycled = [];
+  const failed = [];
+  const seen = new Set();
+  let freedBytes = 0;
+  const absAgDir = path.resolve(AG_DIR);
+  let realAgDir = absAgDir;
+  try {
+    realAgDir = fs.realpathSync(absAgDir);
+  } catch {}
+
+  for (const rawId of sessionIds) {
+    const id = String(rawId || '').trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    if (isExternalSessionId(id) || !SESSION_ID_RE.test(id)) {
+      failed.push({ id, error: 'Invalid Antigravity session ID' });
+      continue;
+    }
+    const existing = [];
+    let contained = true;
+    for (const cand of sessionArtifactCandidates(id)) {
+      try {
+        fs.lstatSync(cand);
+      } catch (err) {
+        if (err?.code === 'ENOENT') continue;
+        contained = false;
+        break;
+      }
+      if (!isStrictlyContained(absAgDir, cand)) {
+        contained = false;
+        break;
+      }
+      try {
+        const parentReal = fs.realpathSync(path.dirname(cand));
+        if (parentReal !== realAgDir && !isStrictlyContained(realAgDir, parentReal)) {
+          contained = false;
+          break;
+        }
+      } catch {
+        contained = false;
+        break;
+      }
+      existing.push(path.resolve(cand));
+    }
+    if (!contained) {
+      failed.push({ id, error: 'unsafe session path' });
+      continue;
+    }
+    if (existing.length === 0) {
+      recycled.push(id);
+      continue;
+    }
+    let sizeBefore = 0;
+    for (const p of existing) sizeBefore += dirSizeSafe(p);
+    try {
+      await movePathsToTrash(existing);
+    } catch (err) {
+      failed.push({ id, error: String(err?.message || err) });
+      continue;
+    }
+    for (const key of transcriptCache.keys()) {
+      if (key.includes(`${path.sep}${id}${path.sep}`)) transcriptCache.delete(key);
+    }
+    for (const key of transcriptSummaryCache.keys()) {
+      if (key.includes(`${path.sep}${id}${path.sep}`)) transcriptSummaryCache.delete(key);
+    }
+    annotationCache.delete(path.join(AG_DIR, 'annotations', `${id}.pbtxt`));
+    recycled.push(id);
+    freedBytes += sizeBefore;
+  }
+
+  return {
+    ok: failed.length === 0,
+    recycled,
+    failed,
+    freedBytes,
+  };
+}
+
 function fastSessionSizeAndMtime(id, trPath, hasAnnotation = true) {
   let sizeBytes = 0, latestMs = 0;
   const cands = [
@@ -1326,21 +1600,23 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
     const trPath = transcriptPathFor(id, false);
     const { sizeBytes, latestMs } = fastSessionSizeAndMtime(id, trPath, hasAnn);
     let parsed = null;
-    let firstUserText = '';
-    if (!meta.title && trPath && !q) {
-      firstUserText = readFirstUserPromptFast(trPath);
-    }
+    let summary = null;
     if (q && trPath) {
       try { parsed = parseTranscript(trPath); } catch {}
+    } else if (trPath) {
+      summary = readTranscriptSummaryFast(trPath);
     }
-    const title = meta.title || fallbackTitle(parsed?.firstUserText || firstUserText, id);
-    const lastActiveMs = Math.max(meta.lastActiveMs || 0, parsed?.lastActivityMs || 0, latestMs || 0);
+    const title = meta.title || fallbackTitle(parsed?.firstUserText || summary?.firstUserText || '', id);
+    const lastActiveMs = Math.max(meta.lastActiveMs || 0, parsed?.lastActivityMs || 0, summary?.lastActivityMs || 0, latestMs || 0);
+    const messageCount = parsed ? parsed.messages.length : (summary?.messageCount || 0);
     let snippet = '';
+    let matchCount = 0;
     if (q) {
       const titleHit = title.toLowerCase().includes(q) || meta.workspace.toLowerCase().includes(q);
-      const bodyHit = parsed?.searchText?.includes(q);
-      if (!titleHit && !bodyHit) continue;
-      if (bodyHit && parsed) {
+      const cnt = parsed?.searchText ? countOccurrences(parsed.searchText, q) : 0;
+      if (!titleHit && cnt === 0) continue;
+      matchCount = cnt > 0 ? cnt : (titleHit ? 1 : 0);
+      if (cnt > 0 && parsed) {
         const hitMsg = parsed.messages.find(m => m.content.toLowerCase().includes(q));
         if (hitMsg) {
           const pos = hitMsg.content.toLowerCase().indexOf(q);
@@ -1357,7 +1633,7 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
       workspace: meta.workspace,
       lastActiveMs,
       sizeBytes,
-      messageCount: parsed ? parsed.messages.length : 0,
+      messageCount,
       hasTranscript: Boolean(trPath),
       archived,
       isSubagent: meta.isSubagent,
@@ -1365,11 +1641,13 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
       bookmarkCount: bmCountBySession.get(id) || 0,
       sessionBookmarked: sessionBookmarkedSet.has(id),
       snippet,
+      matchCount,
     });
   }
 
   sessions.sort((a, b) => {
     if (sortBy === 'size') return (b.sizeBytes - a.sizeBytes) || (b.lastActiveMs - a.lastActiveMs);
+    if (sortBy === 'messages') return (b.messageCount - a.messageCount) || (b.lastActiveMs - a.lastActiveMs) || a.id.localeCompare(b.id);
     if (sortBy === 'oldest') {
       const ta = a.lastActiveMs || Number.MAX_SAFE_INTEGER;
       const tb = b.lastActiveMs || Number.MAX_SAFE_INTEGER;
@@ -2623,7 +2901,13 @@ const TOOLS = [
   {
     name: 'app_list_sessions',
     description: 'App-only: list local sessions.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string' }, workspace: { type: 'string' }, archiveFilter: { type: 'string' }, sortBy: { type: 'string' }, includeSubagents: { type: 'boolean' } } },
+    inputSchema: { type: 'object', properties: { query: { type: 'string' }, workspace: { type: 'string' }, archiveFilter: { type: 'string' }, sortBy: { type: 'string', enum: ['recent', 'oldest', 'size', 'messages', 'workspace'] }, includeSubagents: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_recycle_sessions',
+    description: 'App-only: move specified Antigravity session artifacts to the OS Trash / Recycle Bin.',
+    inputSchema: { type: 'object', required: ['sessionIds'], properties: { sessionIds: { type: 'array', items: { type: 'string' } } } },
     _meta: { ui: { visibility: ['app'] } },
   },
   {
@@ -2665,7 +2949,14 @@ const TOOLS = [
   {
     name: 'app_list_bookmarks',
     description: 'App-only: list bookmarks.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string' },
+        injectMode: { type: 'string', enum: ['all', 'active', 'off', 'once', 'always'] },
+        memoryOnly: { type: 'boolean' },
+      },
+    },
     _meta: { ui: { visibility: ['app'] } },
   },
   {
@@ -2681,9 +2972,15 @@ const TOOLS = [
     _meta: { ui: { visibility: ['app'] } },
   },
   {
+    name: 'app_convert_bookmark_to_note',
+    description: 'App-only: convert a saved bookmark/pin into a persistent local note.',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: { type: 'string' }, title: { type: 'string' }, workspace: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
     name: 'app_list_notes',
     description: 'App-only: list local notes.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+    inputSchema: { type: 'object', properties: { query: { type: 'string' }, workspace: { type: 'string' }, sessionId: { type: 'string' } } },
     _meta: { ui: { visibility: ['app'] } },
   },
   {
@@ -2758,9 +3055,43 @@ const TOOLS = [
     _meta: { ui: { visibility: ['app'] } },
   },
   {
+    name: 'app_get_custom_services',
+    description: 'App-only: list plugin-scoped custom network probe endpoints.',
+    inputSchema: { type: 'object', properties: {} },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_save_custom_services',
+    description: 'App-only: save plugin-scoped custom network probe endpoints.',
+    inputSchema: {
+      type: 'object',
+      required: ['customServices'],
+      properties: {
+        customServices: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['url'],
+            properties: {
+              name: { type: 'string' },
+              url: { type: 'string' },
+            },
+          },
+        },
+      },
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
     name: 'app_run_speed_stage',
     description: 'App-only: run a single stage (latency, download, upload) of the on-demand speed test.',
-    inputSchema: { type: 'object', required: ['stage'], properties: { stage: { type: 'string', enum: ['latency', 'download', 'upload'] }, customProxy: { type: 'string' } } },
+    inputSchema: { type: 'object', required: ['stage'], properties: { stage: { type: 'string', enum: ['latency', 'download', 'upload'] }, customProxy: { type: 'string' }, runId: { type: 'string' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_cancel_speed_stage',
+    description: 'App-only: abort an active speed test stage transfer immediately.',
+    inputSchema: { type: 'object', properties: { runId: { type: 'string' } } },
     _meta: { ui: { visibility: ['app'] } },
   },
   {
@@ -2852,6 +3183,21 @@ function classifyScope(item, curSid, curWs) {
     return 'this-project';
   }
   return 'other';
+}
+
+const activeSpeedControllers = new Map();
+
+function formatNoteResourceMarkdown(note) {
+  const safe = redactNoteForModel(note);
+  const dt = formatOptionalDateTime(safe.updatedAtMs || safe.createdAtMs);
+  const meta = [
+    `id:\`${safe.id}\``,
+    dt,
+    safe.workspace ? `project:${safe.workspace}` : '',
+    safe.sessionTitle ? `session:${safe.sessionTitle}` : '',
+    safe.sessionId ? `\`${safe.sessionId}\`` : '',
+  ].filter(Boolean).join(' · ');
+  return `# ${safe.title || 'Untitled'}\n_${meta}_\n\n${safe.content || ''}\n`;
 }
 
 async function handleToolCall(name, args = {}) {
@@ -3178,12 +3524,17 @@ async function handleToolCall(name, args = {}) {
       return toolResult(text, { range: dash.range, summary: s, models: dash.models.slice(0, 10), workspaces: dash.workspaces.slice(0, 10), cacheAlerts: dash.cacheAlerts });
     }
     case 'run_network_check': {
-      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '' });
+      const customServices = loadSettings().customServices;
+      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '', customServices });
       return toolResult(report.redactedReport, sanitizeReportForModel(report));
     }
     case 'app_list_sessions': {
       const res = listSessions(args);
       return toolResult(`${res.totalCount} sessions`, res);
+    }
+    case 'app_recycle_sessions': {
+      const res = await recycleSessions(args.sessionIds);
+      return toolResult(`Recycled ${res.recycled.length} session(s)`, res);
     }
     case 'app_list_external_sessions': {
       const res = listAppExternalSessions(args);
@@ -3214,13 +3565,23 @@ async function handleToolCall(name, args = {}) {
     }
     case 'app_list_bookmarks': {
       const q = String(args.query || '').trim().toLowerCase();
+      const rawMode = String(args.injectMode || '').trim().toLowerCase();
+      const modeFilter = ['all', 'active', 'off', 'once', 'always'].includes(rawMode) ? rawMode : 'all';
+      const memoryOnly = args.memoryOnly === true;
       const all = loadBookmarks()
-        .filter(b => !q || `${b.note}\n${b.excerpt}\n${b.sessionTitle}\n${b.workspace}`.toLowerCase().includes(q))
-        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0))
+        .filter(b => b && typeof b === 'object')
+        .filter(b => !q || `${b.note || ''}\n${b.excerpt || ''}\n${b.sessionTitle || ''}\n${b.workspace || ''}`.toLowerCase().includes(q))
         .map(b => {
           const injectMode = resolveInjectModeValue(b);
           return { ...b, injectMode, pinnedToMemory: injectMode === 'always' };
-        });
+        })
+        .filter(b => {
+          if (memoryOnly && b.injectMode === 'off') return false;
+          if (modeFilter === 'active') return b.injectMode !== 'off';
+          if (modeFilter === 'off' || modeFilter === 'once' || modeFilter === 'always') return b.injectMode === modeFilter;
+          return true;
+        })
+        .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
       return toolResult(`${all.length} bookmarks`, { bookmarks: all });
     }
     case 'app_save_bookmark': {
@@ -3231,10 +3592,18 @@ async function handleToolCall(name, args = {}) {
       const res = await deleteBookmark(args.id);
       return toolResult('Deleted bookmark', res);
     }
+    case 'app_convert_bookmark_to_note': {
+      const saved = await convertBookmarkToNote(args);
+      return toolResult('Converted bookmark to note', { note: saved });
+    }
     case 'app_list_notes': {
       const q = String(args.query || '').trim().toLowerCase();
+      const ws = String(args.workspace || '').trim().toLowerCase();
+      const sid = String(args.sessionId || '').trim().toLowerCase();
       const all = loadNotes()
         .filter(n => n && typeof n === 'object')
+        .filter(n => !ws || String(n.workspace || '').trim().toLowerCase() === ws)
+        .filter(n => !sid || String(n.sessionId || '').trim().toLowerCase() === sid)
         .filter(n => !q || `${n.title || ''}\n${n.content || ''}\n${n.sessionTitle || ''}\n${n.workspace || ''}`.toLowerCase().includes(q))
         .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0));
       return toolResult(`${all.length} notes`, { notes: all });
@@ -3268,16 +3637,66 @@ async function handleToolCall(name, args = {}) {
       return toolResult(`Proxy: ${res.proxyMode}`, res);
     }
     case 'app_run_network_check': {
-      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '' });
+      const customServices = loadSettings().customServices;
+      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '', customServices });
       return toolResult(`Network check: ${report.verdict}`, report);
+    }
+    case 'app_get_custom_services': {
+      const customServices = loadSettings().customServices;
+      return toolResult(`${customServices.length} custom service(s)`, { customServices });
+    }
+    case 'app_save_custom_services': {
+      const saved = saveSettings({ customServices: args.customServices });
+      return toolResult(`Saved ${saved.customServices.length} custom service(s)`, { customServices: saved.customServices });
     }
     case 'app_retest_network_service': {
       const probe = await runSingleProbe(args.probeId, args.customProxy || '');
       return toolResult(`${probe.name}: ${probe.status}`, { probe });
     }
     case 'app_run_speed_stage': {
-      const res = await runSpeedStage({ stage: args.stage, customProxy: args.customProxy || '' });
-      return toolResult(`Speed ${res.stage}`, res);
+      const runId = String(args.runId || 'default').trim() || 'default';
+      const prev = activeSpeedControllers.get(runId);
+      if (prev) prev.abort();
+      const controller = new AbortController();
+      activeSpeedControllers.set(runId, controller);
+      try {
+        const res = await runSpeedStage({
+          stage: args.stage,
+          customProxy: args.customProxy || '',
+          signal: controller.signal,
+        });
+        if (res?.aborted || controller.signal.aborted) {
+          return toolResult(`Speed ${args.stage} cancelled`, { ...res, stage: args.stage, aborted: true, error: res?.error || 'Cancelled', runId });
+        }
+        return toolResult(`Speed ${res.stage}`, { ...res, runId });
+      } catch (err) {
+        if (err?.name === 'AbortError' || controller.signal.aborted) {
+          return toolResult(`Speed ${args.stage} cancelled`, { stage: args.stage, aborted: true, error: 'Cancelled', runId });
+        }
+        throw err;
+      } finally {
+        if (activeSpeedControllers.get(runId) === controller) {
+          activeSpeedControllers.delete(runId);
+        }
+      }
+    }
+    case 'app_cancel_speed_stage': {
+      const runId = String(args.runId || '').trim();
+      if (runId) {
+        const ctrl = activeSpeedControllers.get(runId);
+        if (ctrl) {
+          activeSpeedControllers.delete(runId);
+          ctrl.abort();
+          return toolResult(`Cancelled speed stage ${runId}`, { ok: true, cancelled: true, runId });
+        }
+        return toolResult(`No active speed stage ${runId}`, { ok: true, cancelled: false, runId });
+      }
+      const count = activeSpeedControllers.size;
+      for (const ctrl of activeSpeedControllers.values()) {
+        try { ctrl.abort(); } catch {}
+      }
+      activeSpeedControllers.clear();
+      return toolResult(`Cancelled ${count} speed stage(s)`, { ok: true, cancelled: count > 0, cancelledCount: count });
     }
     case 'app_get_diagnostics': {
       const diag = getDiagnosticsPayload();
@@ -3331,49 +3750,111 @@ async function handleMessage(msg) {
     }
     if (method === 'resources/list') {
       if (hasId) {
+        const resources = [
+          {
+            uri: APP_URI,
+            name: 'Regravity Studio',
+            mimeType: 'text/html;profile=mcp-app',
+            _meta: { ui: { prefersBorder: false } },
+          },
+        ];
+        try {
+          const recentSessions = listSessions({ limit: 25 }).sessions || [];
+          for (const s of recentSessions) {
+            resources.push({
+              uri: `regravity://session/${encodeURIComponent(s.id)}`,
+              name: redactSecrets(s.title || s.id.slice(0, 8)),
+              description: [s.workspace, s.messageCount ? `${s.messageCount} msgs` : ''].filter(Boolean).join(' · ') || 'Session handoff summary',
+              mimeType: 'text/markdown',
+            });
+          }
+        } catch {}
+        try {
+          const recentNotes = loadNotes()
+            .filter(n => n && typeof n === 'object' && n.id)
+            .sort((a, b) => (b.updatedAtMs || b.createdAtMs || 0) - (a.updatedAtMs || a.createdAtMs || 0))
+            .slice(0, 25);
+          for (const n of recentNotes) {
+            resources.push({
+              uri: `regravity://note/${encodeURIComponent(n.id)}`,
+              name: redactSecrets(n.title || 'Untitled note'),
+              description: n.workspace ? `Note · ${redactSecrets(n.workspace)}` : 'Local note',
+              mimeType: 'text/markdown',
+            });
+          }
+        } catch {}
         send({
           jsonrpc: '2.0',
           id,
-          result: {
-            resources: [
-              {
-                uri: APP_URI,
-                name: 'Regravity Studio',
-                mimeType: 'text/html;profile=mcp-app',
-                _meta: { ui: { prefersBorder: false } },
-              },
-            ],
-          },
+          result: { resources },
         });
       }
       return;
     }
     if (method === 'resources/read') {
       if (!hasId) return;
-      if (params?.uri !== APP_URI) {
-        send({ jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown resource URI: ${params?.uri}` } });
+      const uri = String(params?.uri || '');
+      if (uri === APP_URI) {
+        let html = fs.readFileSync(APP_HTML_PATH, 'utf8');
+        const sharedUiPath = path.join(__dirname, 'shared-ui.js');
+        if (html.includes('<!-- REGRAVITY_SHARED_UI -->') && fs.existsSync(sharedUiPath)) {
+          const sharedUi = fs.readFileSync(sharedUiPath, 'utf8');
+          html = html.replace('<!-- REGRAVITY_SHARED_UI -->', `<script>\n${sharedUi}\n</script>`);
+        }
+        html = html.replaceAll('__REGRAVITY_PLUGIN_VERSION__', SERVER_INFO.version);
+        send({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            contents: [
+              {
+                uri: APP_URI,
+                mimeType: 'text/html;profile=mcp-app',
+                text: html,
+                _meta: { ui: { prefersBorder: false } },
+              },
+            ],
+          },
+        });
         return;
       }
-      let html = fs.readFileSync(APP_HTML_PATH, 'utf8');
-      const sharedUiPath = path.join(__dirname, 'shared-ui.js');
-      if (html.includes('<!-- REGRAVITY_SHARED_UI -->') && fs.existsSync(sharedUiPath)) {
-        const sharedUi = fs.readFileSync(sharedUiPath, 'utf8');
-        html = html.replace('<!-- REGRAVITY_SHARED_UI -->', `<script>\n${sharedUi}\n</script>`);
-      }
-      send({
-        jsonrpc: '2.0',
-        id,
-        result: {
-          contents: [
-            {
-              uri: APP_URI,
-              mimeType: 'text/html;profile=mcp-app',
-              text: html,
-              _meta: { ui: { prefersBorder: false } },
+      if (uri.startsWith('regravity://session/')) {
+        const rawId = uri.slice('regravity://session/'.length);
+        let sessionId = '';
+        try { sessionId = decodeURIComponent(rawId); } catch { sessionId = rawId; }
+        try {
+          const md = renderSessionHandoff(sessionId);
+          send({
+            jsonrpc: '2.0',
+            id,
+            result: {
+              contents: [{ uri, mimeType: 'text/markdown', text: md }],
             },
-          ],
-        },
-      });
+          });
+        } catch (err) {
+          send({ jsonrpc: '2.0', id, error: { code: -32002, message: String(err?.message || err) } });
+        }
+        return;
+      }
+      if (uri.startsWith('regravity://note/')) {
+        const rawId = uri.slice('regravity://note/'.length);
+        let noteId = '';
+        try { noteId = decodeURIComponent(rawId); } catch { noteId = rawId; }
+        const found = loadNotes().find(n => n && n.id === noteId);
+        if (!found) {
+          send({ jsonrpc: '2.0', id, error: { code: -32002, message: `Note not found: ${noteId}` } });
+          return;
+        }
+        send({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            contents: [{ uri, mimeType: 'text/markdown', text: formatNoteResourceMarkdown(found) }],
+          },
+        });
+        return;
+      }
+      send({ jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown resource URI: ${uri}` } });
       return;
     }
     if (method === 'tools/call') {

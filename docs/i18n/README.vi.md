@@ -3,7 +3,8 @@
   <p><em>Antigravity cất cánh; Regravity đưa mọi thứ trở lại ngôn ngữ và quyền kiểm soát của bạn.</em></p>
   <p>Công cụ gọn nhẹ cho <strong>Google Antigravity</strong>: bổ sung 18 ngôn ngữ giao diện, tiện ích khung chat, chuyển tài khoản và mô hình ngoài trên Windows, hoặc dùng plugin đa nền tảng ngay trong Antigravity để quản lý phiên, xem mức dùng, kiểm tra mạng và bật rào chắn an toàn.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
+    <a href="#plugin-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Các bản phát hành trên GitHub"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Đã kiểm tra với Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Giấy phép MIT"></a>
@@ -27,8 +28,8 @@
 ## Bắt đầu nhanh
 
 Regravity có hai dạng hoạt động độc lập hoặc song song với nhau:
-- **`regravity.exe` (Windows x64)** — cửa sổ thiết lập chạy trực tiếp để dịch giao diện, thêm tiện ích khung chat, chuyển tài khoản Google, kết nối mô hình ngoài và xem phiên/mạng. Áp dụng xong có thể đóng lại.
 - **[Plugin Antigravity](#plugin-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — chạy trực tiếp bên trong Antigravity mà không chỉnh sửa ứng dụng, nên vẫn tiếp tục hoạt động qua các bản cập nhật.
+- **`regravity.exe` (Windows x64)** — cửa sổ thiết lập chạy trực tiếp để dịch giao diện, thêm tiện ích khung chat, chuyển tài khoản Google, kết nối mô hình ngoài và xem phiên/mạng. Áp dụng xong có thể đóng lại.
 
 [Tải regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) và chạy trực tiếp (hỗ trợ 19 ngôn ngữ thiết lập ở menu góc dưới bên trái):
 

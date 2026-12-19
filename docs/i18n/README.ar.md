@@ -3,7 +3,8 @@
   <p><em>تُحلّق Antigravity بعيدًا، ويعيدها Regravity إلى لغتك وتحت سيطرتك.</em></p>
   <p>أداة خفيفة لـ <strong>Google Antigravity</strong>: أضف 18 لغة للواجهة وعناصر تحكم في المحادثة وتبديل الحسابات والنماذج الخارجية على Windows، أو استخدم الإضافة عبر الأنظمة داخل Antigravity لإدارة الجلسات والاستخدام وفحص الشبكة وحواجز الأمان.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
+    <a href="#إضافة-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="الإصدارات على GitHub"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="ترخيص MIT"></a>
@@ -27,8 +28,8 @@
 ## البدء السريع
 
 يتوفّر Regravity بصيغتين تعملان بشكل مستقل أو معًا:
-- **`regravity.exe` (لنظام Windows x64)** — نافذة إعداد محمولة لترجمة الواجهة، وعناصر التحكم في المحادثة، وتبديل حسابات Google، والنماذج الخارجية، وأدوات الجلسات والشبكة المدمجة. يمكنك إغلاقها بعد تطبيق إعداداتك.
 - **[إضافة Antigravity](#إضافة-antigravity) (لأنظمة Windows / macOS / Linux، إصدار Antigravity 2.39+)** — تعمل مباشرةً داخل Antigravity دون تعديل العميل، فتواصل العمل تلقائيًا عبر التحديثات.
+- **`regravity.exe` (لنظام Windows x64)** — نافذة إعداد محمولة لترجمة الواجهة، وعناصر التحكم في المحادثة، وتبديل حسابات Google، والنماذج الخارجية، وأدوات الجلسات والشبكة المدمجة. يمكنك إغلاقها بعد تطبيق إعداداتك.
 
 [نزّل regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) وشغّله مباشرةً (تتوفر 19 لغة لنافذة الإعداد من القائمة أسفل اليسار):
 

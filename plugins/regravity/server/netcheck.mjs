@@ -2,6 +2,7 @@
 // Mirrors internal/netcheck probes, proxy resolution, region checks, and redacted reporting.
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -147,6 +148,52 @@ function readMacSystemProxy() {
   }
 }
 
+function stripGsettingsValue(raw) {
+  return String(raw || '').trim().replace(/^'+|'+$/g, '').trim();
+}
+
+function parseGsettingsPort(raw) {
+  const m = /(\d+)\s*$/.exec(String(raw || '').trim());
+  const port = m ? Number(m[1]) : 0;
+  return Number.isInteger(port) && port > 0 && port <= 65535 ? port : 0;
+}
+
+function formatProxyHost(raw) {
+  const h = stripGsettingsValue(raw);
+  if (!h) return '';
+  if (h.includes(':') && !h.startsWith('[')) return `[${h}]`;
+  return h;
+}
+
+export function parseGsettingsProxy(getValue) {
+  try {
+    const mode = stripGsettingsValue(getValue('org.gnome.system.proxy', 'mode')).toLowerCase();
+    if (mode !== 'manual') return '';
+    for (const [schema, scheme] of [
+      ['org.gnome.system.proxy.https', 'http'],
+      ['org.gnome.system.proxy.http', 'http'],
+      ['org.gnome.system.proxy.socks', 'socks5'],
+    ]) {
+      const host = formatProxyHost(getValue(schema, 'host'));
+      const port = parseGsettingsPort(getValue(schema, 'port'));
+      if (host && port > 0) return `${scheme}://${host}:${port}`;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+function readLinuxSystemProxy() {
+  if (process.platform !== 'linux') return '';
+  const getValue = (schema, key) => execFileSync(
+    'gsettings',
+    ['get', schema, key],
+    { encoding: 'utf8', timeout: 1500, stdio: ['ignore', 'pipe', 'ignore'] },
+  );
+  return parseGsettingsProxy(getValue);
+}
+
 const RAW_EFFECTIVE_PROXY = Symbol('rawEffectiveProxy');
 
 function redactProxyString(raw) {
@@ -194,7 +241,13 @@ export function detectProxyEnv() {
   const envHttps = process.env.HTTPS_PROXY || process.env.https_proxy || '';
   const envAll = process.env.ALL_PROXY || process.env.all_proxy || '';
   const envProxy = envHttps || envHttp || envAll;
-  const sysProxy = process.platform === 'win32' ? readWindowsSystemProxy() : readMacSystemProxy();
+  const sysProxy = process.platform === 'win32'
+    ? readWindowsSystemProxy()
+    : process.platform === 'darwin'
+      ? readMacSystemProxy()
+      : process.platform === 'linux'
+        ? readLinuxSystemProxy()
+        : '';
   const tunAdapters = detectTunAdapters();
   const tunActive = tunAdapters.length > 0;
   if (envProxy) {
@@ -259,14 +312,70 @@ function redactProxyUrl(u) {
   return `${u.protocol}//${u.hostname}${u.port ? ':' + u.port : ''}`;
 }
 
-function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, headers = {}, method = 'GET', family = 0 } = {}) {
+function createTimingState() {
+  return {
+    t0: performance.now(),
+    dnsStart: null,
+    tcpStart: null,
+    tlsStart: null,
+    reqStart: null,
+    dnsMs: null,
+    tcpMs: null,
+    tlsMs: null,
+    ttfbMs: null,
+    snapshot() {
+      return {
+        dnsMs: this.dnsMs,
+        tcpMs: this.tcpMs,
+        tlsMs: this.tlsMs,
+        ttfbMs: this.ttfbMs,
+      };
+    },
+  };
+}
+
+function msSince(start) {
+  if (start === null || start === undefined) return null;
+  return Math.max(0, Math.round(performance.now() - start));
+}
+
+function attachSocketTiming(sock, timing, { expectTls = false } = {}) {
+  if (!sock || !sock.connecting) return;
+  timing.dnsStart = performance.now();
+  sock.once('lookup', () => {
+    if (timing.dnsMs === null) {
+      timing.dnsMs = msSince(timing.dnsStart ?? timing.t0);
+    }
+    if (timing.tcpStart === null) {
+      timing.tcpStart = performance.now();
+    }
+  });
+  sock.once('connect', () => {
+    if (timing.tcpMs === null) {
+      timing.tcpMs = msSince(timing.tcpStart ?? timing.dnsStart ?? timing.t0);
+    }
+    if (expectTls && timing.tlsStart === null) {
+      timing.tlsStart = performance.now();
+    }
+  });
+  if (expectTls) {
+    sock.once('secureConnect', () => {
+      if (timing.tlsMs === null) {
+        timing.tlsMs = msSince(timing.tlsStart ?? timing.tcpStart ?? timing.t0);
+      }
+    });
+  }
+}
+
+export function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, headers = {}, method = 'GET', family = 0 } = {}) {
   return new Promise((resolve) => {
     const startMs = Date.now();
+    const timing = createTimingState();
     let settled = false;
     const finish = (res) => {
       if (settled) return;
       settled = true;
-      resolve({ ...res, latencyMs: Date.now() - startMs });
+      resolve({ ...res, latencyMs: Date.now() - startMs, timing: res.timing || timing.snapshot() });
     };
 
     let target;
@@ -303,6 +412,9 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
 
     const handleResponse = (res) => {
       activeRes = res;
+      if (timing.ttfbMs === null) {
+        timing.ttfbMs = msSince(timing.reqStart ?? timing.t0);
+      }
       const chunks = [];
       let total = 0;
       const succeed = () => {
@@ -354,6 +466,9 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
         headers: connectHeaders,
       });
       activeConnectReq = connectReq;
+      connectReq.on('socket', (sock) => {
+        attachSocketTiming(sock, timing, { expectTls: proxyUrl.protocol === 'https:' });
+      });
       connectReq.on('connect', (res, socket) => {
         if (settled) {
           socket.destroy();
@@ -364,8 +479,14 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
           clearTimeout(timer);
           return finish({ ok: false, statusCode: res.statusCode || 0, body: '', headers: {}, error: `Proxy CONNECT ${res.statusCode}` });
         }
+        const targetTlsStart = performance.now();
         const tlsSock = tls.connect({ socket, servername: target.hostname });
         activeTlsSock = tlsSock;
+        tlsSock.once('secureConnect', () => {
+          if (timing.tlsMs === null) {
+            timing.tlsMs = msSince(targetTlsStart);
+          }
+        });
         tlsSock.on('error', (err) => {
           clearTimeout(timer);
           finish({ ok: false, statusCode: 0, body: '', headers: {}, error: err.message });
@@ -380,6 +501,9 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
           createConnection: () => tlsSock,
         }, handleResponse);
         activeReq = req;
+        req.once('finish', () => {
+          if (timing.reqStart === null) timing.reqStart = performance.now();
+        });
         req.on('error', (err) => {
           clearTimeout(timer);
           finish({ ok: false, statusCode: 0, body: '', headers: {}, error: err.message });
@@ -421,8 +545,15 @@ function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, h
           maxHeaderSize: 65536,
           ...(family ? { family } : {}),
         };
+    const expectTls = useHttpForwardProxy ? proxyUrl.protocol === 'https:' : target.protocol === 'https:';
     const req = mod.request(reqOpts, handleResponse);
     activeReq = req;
+    req.on('socket', (sock) => {
+      attachSocketTiming(sock, timing, { expectTls });
+    });
+    req.once('finish', () => {
+      if (timing.reqStart === null) timing.reqStart = performance.now();
+    });
     req.on('error', (err) => {
       clearTimeout(timer);
       finish({ ok: false, statusCode: 0, body: '', headers: {}, error: err.message });
@@ -459,11 +590,13 @@ const PROBE_DEFS = {
       const samples = [];
       let firstStatus = 0;
       let firstErr = '';
+      let firstTiming = null;
       try {
         for (let i = 0; i < 3; i++) {
           const r = await transferWithAgent(this.targetUrl, { agent, timeoutMs: 5000 });
+          if (!firstTiming && r.timing) firstTiming = r.timing;
           if (!r.ok) {
-            if (i === 0) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_proxy_unreachable', latencyMs: r.elapsedMs };
+            if (i === 0) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_proxy_unreachable', latencyMs: r.elapsedMs, timing: r.timing };
             break;
           }
           if (i === 0) firstStatus = r.statusCode;
@@ -473,7 +606,7 @@ const PROBE_DEFS = {
         agent.destroy();
       }
       if (!samples.length) {
-        return { status: 'blocked', statusCode: firstStatus, detail: firstErr || `HTTP ${firstStatus}`, hintKey: 'hint_proxy_unreachable' };
+        return { status: 'blocked', statusCode: firstStatus, detail: firstErr || `HTTP ${firstStatus}`, hintKey: 'hint_proxy_unreachable', timing: firstTiming };
       }
       const warm = samples.length > 2 ? samples.slice(1) : samples;
       const { latencyMs, jitterMs } = calcLatencyStats(warm);
@@ -485,6 +618,7 @@ const PROBE_DEFS = {
         hintKey: highLat ? 'hint_high_latency' : '',
         latencyMs,
         jitterMs,
+        timing: firstTiming,
       };
     },
   },
@@ -492,67 +626,67 @@ const PROBE_DEFS = {
     name: 'Google OAuth', category: 'core', targetUrl: 'https://oauth2.googleapis.com/tokeninfo',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_google_auth', latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_google_auth', latencyMs: r.latencyMs, timing: r.timing };
       if (r.statusCode === 200 || r.statusCode === 400 || r.statusCode === 401 || r.statusCode === 405) {
-        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_google_auth', latencyMs: r.latencyMs };
+      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_google_auth', latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   antigravity_api: {
     name: 'Antigravity / Gemini API', category: 'core', targetUrl: 'https://generativelanguage.googleapis.com/v1beta/models',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_antigravity_api', latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_antigravity_api', latencyMs: r.latencyMs, timing: r.timing };
       const lower = String(r.body || '').toLowerCase();
       if (r.statusCode === 451 || lower.includes('user location is not supported') || lower.includes('location is not supported')) {
-        return { status: 'blocked', statusCode: r.statusCode, detail: 'Location not supported', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Location not supported', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (r.statusCode === 200 || r.statusCode === 400 || r.statusCode === 401 ||
           (r.statusCode === 403 && (lower.includes('api key') || lower.includes('unregistered callers') || lower.includes('permission_denied') || lower.includes('googleapis.com')))) {
-        return { status: 'ok', statusCode: r.statusCode, detail: 'API reachable', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, detail: 'API reachable', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_antigravity_api', latencyMs: r.latencyMs };
+      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_antigravity_api', latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   github_api: {
     name: 'GitHub API', category: 'core', targetUrl: 'https://api.github.com/zen',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_github_api', latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_github_api', latencyMs: r.latencyMs, timing: r.timing };
       if (r.statusCode === 200) {
-        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (r.statusCode === 403) {
-        return { status: 'warn', statusCode: 403, detail: 'Rate limited (HTTP 403)', hintKey: 'hint_github_ratelimit', latencyMs: r.latencyMs };
+        return { status: 'warn', statusCode: 403, detail: 'Rate limited (HTTP 403)', hintKey: 'hint_github_ratelimit', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: 'error', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_github_api', latencyMs: r.latencyMs };
+      return { status: 'error', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_github_api', latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   gemini: {
     name: 'Gemini', category: 'ai', targetUrl: 'https://gemini.google.com',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       const body = String(r.body || '');
       const m = RE_GEMINI_REGION.exec(body);
       const region = m ? (ISO3_TO_ISO2[m[1]] || m[1]) : '';
       const hasOkFlag = body.includes('45631641,null,true') || body.includes('45617354,null,true');
       if (r.statusCode === 200 && hasOkFlag) {
         if (isRegionBlocked(region)) {
-          return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region restricted', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+          return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region restricted', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
         }
-        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Supported', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Supported', latencyMs: r.latencyMs, timing: r.timing };
       }
       const lower = body.toLowerCase();
       if (lower.includes('not available in your country') || lower.includes('unsupported') || isRegionBlocked(region)) {
-        return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region not supported', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, region, detail: 'Region not supported', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       }
       if ((r.statusCode >= 200 && r.statusCode < 400) && (lower.includes('gemini') || lower.includes('bard') || region)) {
-        if (region) return { status: 'ok', statusCode: r.statusCode, region, detail: 'Reachable', latencyMs: r.latencyMs };
-        return { status: 'warn', statusCode: r.statusCode, region, detail: 'Page loaded (region unverified)', hintKey: 'hint_gemini_unverified', latencyMs: r.latencyMs };
+        if (region) return { status: 'ok', statusCode: r.statusCode, region, detail: 'Reachable', latencyMs: r.latencyMs, timing: r.timing };
+        return { status: 'warn', statusCode: r.statusCode, region, detail: 'Page loaded (region unverified)', hintKey: 'hint_gemini_unverified', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   chatgpt: {
@@ -564,17 +698,18 @@ const PROBE_DEFS = {
       ]);
       const region = parseTraceLoc(trace.body);
       const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
-      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_openai_blocked', latencyMs };
+      const timing = api.ok ? api.timing : trace.timing;
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_openai_blocked', latencyMs, timing };
       if (isRegionBlocked(region) || /unsupported_country_region_territory/i.test(api.body)) {
-        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs, timing };
       }
       if (api.statusCode === 401 || api.statusCode === 200) {
-        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs };
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs, timing };
       }
       if (api.statusCode === 403) {
-        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_openai_blocked', latencyMs };
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_openai_blocked', latencyMs, timing };
       }
-      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, hintKey: 'hint_openai_blocked', latencyMs };
+      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, hintKey: 'hint_openai_blocked', latencyMs, timing };
     },
   },
   claude: {
@@ -586,17 +721,18 @@ const PROBE_DEFS = {
       ]);
       const region = parseTraceLoc(trace.body);
       const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
-      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs };
+      const timing = api.ok ? api.timing : trace.timing;
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs, timing };
       if (api.statusCode === 451 || /not available in your region/i.test(api.body) || isRegionBlocked(region)) {
-        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs, timing };
       }
       if (api.statusCode === 401 || api.statusCode === 200) {
-        return { status: 'ok', statusCode: api.statusCode, region, detail: 'Reachable', latencyMs };
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'Reachable', latencyMs, timing };
       }
       if (api.statusCode === 403) {
-        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs };
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs, timing };
       }
-      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs };
+      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs, timing };
     },
   },
   grok: {
@@ -608,17 +744,18 @@ const PROBE_DEFS = {
       ]);
       const region = parseTraceLoc(trace.body);
       const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
-      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs };
+      const timing = api.ok ? api.timing : trace.timing;
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs, timing };
       if (api.statusCode === 451 || isRegionBlocked(region)) {
-        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs, timing };
       }
       if (api.statusCode === 401 || api.statusCode === 200) {
-        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs };
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs, timing };
       }
       if (api.statusCode === 403) {
-        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs };
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs, timing };
       }
-      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs };
+      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, hintKey: 'hint_region_blocked', latencyMs, timing };
     },
   },
   meta_ai: {
@@ -633,27 +770,27 @@ const PROBE_DEFS = {
           'Sec-Fetch-Dest': 'document',
         },
       });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       const text = String(r.body || '');
       if (r.statusCode === 451 || text.includes('GeoBlockedErrorRoot')) {
-        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (r.statusCode === 429 || text.includes('AbraRateLimitedErrorRoot')) {
-        return { status: 'warn', statusCode: r.statusCode, detail: `Rate limited (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
+        return { status: 'warn', statusCode: r.statusCode, detail: `Rate limited (HTTP ${r.statusCode})`, latencyMs: r.latencyMs, timing: r.timing };
       }
       if (text.includes('__rd_verify_') && text.includes('executeChallenge')) {
-        return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / risk challenge', latencyMs: r.latencyMs };
+        return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / risk challenge', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (r.statusCode === 200 && (text.includes('AbraHomeRoot') || text.includes('KadabraRootContainer') || text.toLowerCase().includes('meta ai'))) {
-        return { status: 'ok', statusCode: r.statusCode, detail: 'Available', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Available', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (r.statusCode >= 300 && r.statusCode < 400) {
-        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, detail: 'Reachable', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (r.statusCode === 403) {
-        return { status: 'blocked', statusCode: 403, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: 403, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      return { status: 'warn', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   perplexity: {
@@ -665,17 +802,18 @@ const PROBE_DEFS = {
       ]);
       const region = parseTraceLoc(trace.body);
       const latencyMs = api.ok ? api.latencyMs : trace.latencyMs;
-      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs };
+      const timing = api.ok ? api.timing : trace.timing;
+      if (!trace.ok && !api.ok) return { status: 'error', detail: shortErr(api.error || trace.error), hintKey: 'hint_region_blocked', latencyMs, timing };
       if (api.statusCode === 451 || isRegionBlocked(region)) {
-        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs };
+        return { status: 'blocked', statusCode: api.statusCode || trace.statusCode, region, detail: 'Region unsupported', hintKey: 'hint_region_blocked', latencyMs, timing };
       }
       if (api.statusCode === 401 || api.statusCode === 405 || api.statusCode === 200) {
-        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs };
+        return { status: 'ok', statusCode: api.statusCode, region, detail: 'API & Web reachable', latencyMs, timing };
       }
       if (api.statusCode === 403) {
-        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs };
+        return { status: 'blocked', statusCode: 403, region, detail: 'Blocked (HTTP 403)', hintKey: 'hint_region_blocked', latencyMs, timing };
       }
-      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs };
+      return { status: 'warn', statusCode: api.statusCode || trace.statusCode, region, detail: `HTTP ${api.statusCode || trace.statusCode}`, latencyMs, timing };
     },
   },
   youtube: {
@@ -685,7 +823,7 @@ const PROBE_DEFS = {
         probeHttp(this.targetUrl, { proxyUrl, headers: { Cookie: 'CONSENT=YES+cb.20230531-04-p0.en+FX+908' } }),
         probeHttp('https://redirector.googlevideo.com/report_mapping', { proxyUrl, timeoutMs: 4500 }),
       ]);
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs, timing: r.timing };
       const body = String(r.body || '');
       const m = RE_YT_COUNTRY.exec(body);
       const region = m ? m[1] : '';
@@ -697,15 +835,15 @@ const PROBE_DEFS = {
       }
       const withCdn = d => (cdnCode ? `${d} · CDN ${cdnCode}` : d);
       if (r.statusCode !== 200 && !(r.statusCode >= 300 && r.statusCode < 400)) {
-        return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs, timing: r.timing };
       }
       if (body.includes('Premium is not available in your country')) {
-        return { status: 'warn', statusCode: r.statusCode, region, detail: withCdn('Premium unavailable'), latencyMs: r.latencyMs };
+        return { status: 'warn', statusCode: r.statusCode, region, detail: withCdn('Premium unavailable'), latencyMs: r.latencyMs, timing: r.timing };
       }
       if (body.includes('YouTube Premium') || region) {
-        return { status: 'ok', statusCode: r.statusCode, region, detail: withCdn('Premium available'), latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, region, detail: withCdn('Premium available'), latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: 'ok', statusCode: r.statusCode, region, detail: withCdn('Available'), latencyMs: r.latencyMs };
+      return { status: 'ok', statusCode: r.statusCode, region, detail: withCdn('Available'), latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   netflix: {
@@ -716,85 +854,85 @@ const PROBE_DEFS = {
         return (RE_NETFLIX_REQ_CTRY.exec(s) || RE_NETFLIX_CTRY.exec(s) || [])[1] || '';
       };
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs, timing: r.timing };
       let region = parseRegion(r.body);
       if (!region) {
         const locM = /\/([a-z]{2})(?:-[a-z]+)?\/title\//i.exec(String(r.headers?.location || ''));
         if (locM) region = locM[1].toUpperCase();
       }
       if (r.statusCode === 200) {
-        return { status: 'ok', statusCode: 200, region, detail: 'Full unlock', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: 200, region, detail: 'Full unlock', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (r.statusCode === 403) {
-        return { status: 'blocked', statusCode: 403, region, detail: 'IP banned (HTTP 403)', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: 403, region, detail: 'IP banned (HTTP 403)', latencyMs: r.latencyMs, timing: r.timing };
       }
       const orig = await probeHttp('https://www.netflix.com/title/80018499', { proxyUrl });
       if (orig.ok && (orig.statusCode === 200 || (orig.statusCode >= 300 && orig.statusCode < 400 && !/unsupported|notavailable/i.test(String(orig.headers?.location || ''))))) {
         if (!region) region = parseRegion(orig.body);
         if (r.statusCode === 404) {
-          return { status: 'warn', statusCode: 404, region, detail: 'Originals only', latencyMs: r.latencyMs };
+          return { status: 'warn', statusCode: 404, region, detail: 'Originals only', latencyMs: r.latencyMs, timing: r.timing };
         }
-        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Full unlock', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Full unlock', latencyMs: r.latencyMs, timing: r.timing };
       }
-      if (r.statusCode === 404) return { status: 'warn', statusCode: 404, region, detail: 'Originals only', latencyMs: r.latencyMs };
-      return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      if (r.statusCode === 404) return { status: 'warn', statusCode: 404, region, detail: 'Originals only', latencyMs: r.latencyMs, timing: r.timing };
+      return { status: 'blocked', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   disney: {
     name: 'Disney+', category: 'streaming', targetUrl: 'https://www.disneyplus.com',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs, timing: r.timing };
       const loc = String(r.headers?.location || '').toLowerCase();
       const lower = String(r.body || '').toLowerCase();
       if (r.statusCode === 403 || loc.includes('unavailable') || lower.includes('not available in your region')) {
-        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', latencyMs: r.latencyMs, timing: r.timing };
       }
-      if (r.statusCode >= 200 && r.statusCode < 400) return { status: 'ok', statusCode: r.statusCode, detail: 'Available', latencyMs: r.latencyMs };
-      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      if (r.statusCode >= 200 && r.statusCode < 400) return { status: 'ok', statusCode: r.statusCode, detail: 'Available', latencyMs: r.latencyMs, timing: r.timing };
+      return { status: 'blocked', statusCode: r.statusCode, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   spotify: {
     name: 'Spotify', category: 'streaming', targetUrl: 'https://open.spotify.com',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs, timing: r.timing };
       const lower = String(r.body || '').toLowerCase();
       if (r.statusCode === 403 || lower.includes('not available in your country')) {
-        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Region unavailable', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: r.statusCode >= 200 && r.statusCode < 400 ? 'Available' : `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: r.statusCode >= 200 && r.statusCode < 400 ? 'Available' : `HTTP ${r.statusCode}`, latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   tiktok: {
     name: 'TikTok', category: 'streaming', targetUrl: 'https://www.tiktok.com',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs, timing: r.timing };
       if (r.statusCode === 403 || r.statusCode === 451) {
-        return { status: 'blocked', statusCode: r.statusCode, detail: `Blocked (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, detail: `Blocked (HTTP ${r.statusCode})`, latencyMs: r.latencyMs, timing: r.timing };
       }
       const m = RE_TIKTOK_REGION.exec(String(r.body || ''));
       const region = m ? m[1] : '';
       if (r.statusCode >= 200 && r.statusCode < 400) {
-        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Available', latencyMs: r.latencyMs };
+        return { status: 'ok', statusCode: r.statusCode, region, detail: 'Available', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: 'warn', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      return { status: 'warn', statusCode: r.statusCode, region, detail: `HTTP ${r.statusCode}`, latencyMs: r.latencyMs, timing: r.timing };
     },
   },
   google_search: {
     name: 'Google Search', category: 'streaming', targetUrl: 'https://www.google.com/search?q=regravity&hl=en',
     async run(proxyUrl) {
       const r = await probeHttp(this.targetUrl, { proxyUrl });
-      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs };
+      if (!r.ok) return { status: 'error', detail: shortErr(r.error), latencyMs: r.latencyMs, timing: r.timing };
       const loc = String(r.headers?.location || '').toLowerCase();
       if (r.statusCode === 429 || loc.includes('/sorry/')) {
-        return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / risk challenge', hintKey: 'hint_google_captcha', latencyMs: r.latencyMs };
+        return { status: 'warn', statusCode: r.statusCode, detail: 'CAPTCHA / risk challenge', hintKey: 'hint_google_captcha', latencyMs: r.latencyMs, timing: r.timing };
       }
       if (loc.includes('google.cn')) {
-        return { status: 'blocked', statusCode: r.statusCode, detail: 'Redirected to CN', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs };
+        return { status: 'blocked', statusCode: r.statusCode, detail: 'Redirected to CN', hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       }
-      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: r.statusCode >= 200 && r.statusCode < 400 ? 'Clean (no CAPTCHA)' : `HTTP ${r.statusCode}`, latencyMs: r.latencyMs };
+      return { status: r.statusCode >= 200 && r.statusCode < 400 ? 'ok' : 'warn', statusCode: r.statusCode, detail: r.statusCode >= 200 && r.statusCode < 400 ? 'Clean (no CAPTCHA)' : `HTTP ${r.statusCode}`, latencyMs: r.latencyMs, timing: r.timing };
     },
   },
 };
@@ -817,20 +955,68 @@ export function buildCustomProbeUrl(baseUrl) {
   }
 }
 
-async function probeCustomService(proxyUrl, svc) {
-  const probeUrl = buildCustomProbeUrl(svc?.baseUrl);
+function normalizeCustomServiceUrl(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    u.hash = '';
+    u.pathname = u.pathname.replace(/\/+$/, '') || '/';
+    return `${u.protocol}//${u.host.toLowerCase()}${u.pathname === '/' ? '' : u.pathname}${u.search}`;
+  } catch {
+    return '';
+  }
+}
+
+function customServiceHashId(normalizedUrl) {
+  return `svc-${createHash('sha256').update(normalizedUrl).digest('hex').slice(0, 8)}`;
+}
+
+export function mergeCustomServices(extraServices = [], discoveredServices = []) {
+  const seen = new Set();
+  const out = [];
+  const addEntry = (svc) => {
+    if (!svc || typeof svc !== 'object') return;
+    const explicitUrl = String(svc.url || '').trim();
+    const baseUrl = String(svc.baseUrl || '').trim();
+    const probeUrl = explicitUrl
+      ? normalizeCustomServiceUrl(explicitUrl)
+      : normalizeCustomServiceUrl(buildCustomProbeUrl(baseUrl));
+    if (!probeUrl) return;
+    const dedupKey = probeUrl.toLowerCase();
+    if (seen.has(dedupKey)) return;
+    seen.add(dedupKey);
+    const id = String(svc.id || '').trim() || customServiceHashId(dedupKey);
+    const name = String(svc.name || '').trim() || 'Custom service';
+    out.push({ id, name, url: probeUrl, ...(baseUrl && !explicitUrl ? { baseUrl } : {}) });
+  };
+  if (Array.isArray(discoveredServices)) {
+    for (const svc of discoveredServices) addEntry(svc);
+  }
+  if (Array.isArray(extraServices)) {
+    for (const svc of extraServices) addEntry(svc);
+  }
+  return out;
+}
+
+export async function probeCustomService(proxyUrl, svc) {
+  const explicitUrl = String(svc?.url || '').trim();
+  const probeUrl = explicitUrl
+    ? normalizeCustomServiceUrl(explicitUrl)
+    : buildCustomProbeUrl(svc?.baseUrl);
   const safeTargetUrl = redactTargetUrl(probeUrl);
   if (!probeUrl) {
-    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: '', status: 'error', detail: 'Missing Base URL' };
+    return { id: `custom:${svc?.id || 'unknown'}`, name: svc?.name || 'Custom service', category: 'custom', targetUrl: '', status: 'error', detail: 'Missing Base URL', timing: { dnsMs: null, tcpMs: null, tlsMs: null, ttfbMs: null } };
   }
   const r = await probeHttp(probeUrl, { proxyUrl });
   if (!r.ok) {
-    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'error', detail: shortErr(r.error), hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
+    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'error', detail: shortErr(r.error), hintKey: 'hint_custom_service', latencyMs: r.latencyMs, timing: r.timing };
   }
   if (r.statusCode < 500) {
-    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'ok', statusCode: r.statusCode, detail: `Reachable (HTTP ${r.statusCode})`, latencyMs: r.latencyMs };
+    return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'ok', statusCode: r.statusCode, detail: `Reachable (HTTP ${r.statusCode})`, latencyMs: r.latencyMs, timing: r.timing };
   }
-  return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'warn', statusCode: r.statusCode, detail: `Server error (HTTP ${r.statusCode})`, hintKey: 'hint_custom_service', latencyMs: r.latencyMs };
+  return { id: `custom:${svc.id}`, name: svc.name, category: 'custom', targetUrl: safeTargetUrl, status: 'warn', statusCode: r.statusCode, detail: `Server error (HTTP ${r.statusCode})`, hintKey: 'hint_custom_service', latencyMs: r.latencyMs, timing: r.timing };
 }
 
 async function probeExitIP(echoUrl, { proxyUrl = null, echoTimeoutMs = 6000, geoTimeoutMs = 5000, family = 0, expectV6 = false } = {}) {
@@ -930,13 +1116,13 @@ export async function runSingleProbe(probeId, customProxy = '') {
   return { id: probeId, name: def.name, category: def.category, targetUrl: def.targetUrl, ...res };
 }
 
-export async function runNetworkCheck({ mode = 'minimal', customProxy = '' } = {}) {
+export async function runNetworkCheck({ mode = 'minimal', customProxy = '', customServices: extraCustomServices = [] } = {}) {
   const started = Date.now();
   const effMode = mode === 'full' ? 'full' : 'minimal';
   const env = detectProxyEnv();
   const { proxyUrl, proxyMode, proxyUsed } = resolveProxy(customProxy, env);
   const ids = effMode === 'full' ? [...MINIMAL_IDS, ...FULL_EXTRA_IDS] : MINIMAL_IDS;
-  const customServices = discoverEnabledCustomServices();
+  const customServices = mergeCustomServices(extraCustomServices, discoverEnabledCustomServices());
   const tasks = [
     ...ids.map(id => ({ kind: 'builtin', id })),
     ...customServices.map(svc => ({ kind: 'custom', svc })),
@@ -1146,19 +1332,35 @@ function getSharedSpeedAgent(proxyUrl) {
   return agent;
 }
 
-function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET', bodyBuf = null } = {}) {
+function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET', bodyBuf = null, signal = null } = {}) {
   return new Promise((resolve) => {
     const startMs = Date.now();
+    const timing = createTimingState();
     let transferStartMs = 0;
     let settled = false;
+    let req = null;
+    let activeRes = null;
+    let timer = null;
+    let onAbort = null;
     const finish = (res) => {
       if (settled) return;
       settled = true;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (signal && onAbort) {
+        signal.removeEventListener('abort', onAbort);
+        onAbort = null;
+      }
       const now = Date.now();
       const elapsedMs = Math.max(1, now - startMs);
       const transferMs = transferStartMs > 0 ? Math.max(1, now - transferStartMs) : elapsedMs;
-      resolve({ ...res, elapsedMs, transferMs });
+      resolve({ ...res, elapsedMs, transferMs, timing: res.timing || timing.snapshot() });
     };
+    if (signal?.aborted) {
+      return finish({ ok: false, aborted: true, statusCode: 0, bytesRead: 0, error: 'Aborted' });
+    }
     let target;
     try { target = new URL(targetUrl); } catch (err) { return finish({ ok: false, statusCode: 0, bytesRead: 0, error: err.message }); }
 
@@ -1172,12 +1374,21 @@ function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET'
       reqHeaders['Content-Type'] = 'application/octet-stream';
       reqHeaders['Content-Length'] = String(bodyBuf.length);
     }
-    const timer = setTimeout(() => {
-      try { req.destroy(); } catch {}
+    timer = setTimeout(() => {
+      try { activeRes?.destroy(); } catch {}
+      try { req?.destroy(); } catch {}
       finish({ ok: false, statusCode: 0, bytesRead: 0, error: 'Timeout' });
     }, timeoutMs);
+    onAbort = () => {
+      try { activeRes?.destroy(); } catch {}
+      try { req?.destroy(); } catch {}
+      finish({ ok: false, aborted: true, statusCode: 0, bytesRead: 0, error: 'Aborted' });
+    };
+    if (signal) {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
 
-    const req = https.request({
+    req = https.request({
       hostname: target.hostname,
       port: Number(target.port) || 443,
       path: target.pathname + target.search,
@@ -1186,29 +1397,43 @@ function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET'
       maxHeaderSize: 65536,
       agent,
     }, (res) => {
+      activeRes = res;
+      if (timing.ttfbMs === null) {
+        timing.ttfbMs = msSince(timing.reqStart ?? timing.t0);
+      }
       if (!bodyBuf && !transferStartMs) transferStartMs = Date.now();
       let bytesRead = 0;
       res.on('data', (chunk) => { bytesRead += chunk.length; });
       res.on('end', () => {
-        clearTimeout(timer);
+        if (signal?.aborted) {
+          return finish({ ok: false, aborted: true, statusCode: res.statusCode || 0, bytesRead, error: 'Aborted' });
+        }
         finish({ ok: true, statusCode: res.statusCode || 0, bytesRead, error: '' });
       });
       res.on('error', (err) => {
-        clearTimeout(timer);
+        if (signal?.aborted) {
+          return finish({ ok: false, aborted: true, statusCode: res.statusCode || 0, bytesRead, error: 'Aborted' });
+        }
         finish({ ok: false, statusCode: res.statusCode || 0, bytesRead, error: shortErr(err.message) });
       });
     });
-    if (bodyBuf) {
-      req.on('socket', (sock) => {
+    req.on('socket', (sock) => {
+      attachSocketTiming(sock, timing, { expectTls: true });
+      if (bodyBuf) {
         if (sock.connecting) {
           sock.once('secureConnect', () => { if (!transferStartMs) transferStartMs = Date.now(); });
         } else if (!transferStartMs) {
           transferStartMs = Date.now();
         }
-      });
-    }
+      }
+    });
+    req.once('finish', () => {
+      if (timing.reqStart === null) timing.reqStart = performance.now();
+    });
     req.on('error', (err) => {
-      clearTimeout(timer);
+      if (signal?.aborted) {
+        return finish({ ok: false, aborted: true, statusCode: 0, bytesRead: 0, error: 'Aborted' });
+      }
       finish({ ok: false, statusCode: 0, bytesRead: 0, error: shortErr(err.message) });
     });
     if (bodyBuf) req.write(bodyBuf);
@@ -1216,11 +1441,25 @@ function transferWithAgent(targetUrl, { agent, timeoutMs = 15000, method = 'GET'
   });
 }
 
-export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}) {
+export async function runSpeedStage(stageOrOptions = {}, maybeOptions = {}) {
+  const isObjectArg = stageOrOptions !== null && typeof stageOrOptions === 'object';
+  const stage = isObjectArg ? (stageOrOptions.stage || 'latency') : (stageOrOptions || 'latency');
+  const opts = isObjectArg ? stageOrOptions : (maybeOptions && typeof maybeOptions === 'object' ? maybeOptions : {});
+  const customProxy = opts.customProxy || '';
+  const signal = opts.signal || null;
+
+  if (stage !== 'latency' && stage !== 'download' && stage !== 'upload') {
+    throw new Error(`Unknown speed test stage: ${stage}`);
+  }
+
   const env = detectProxyEnv();
   const { proxyUrl, proxyMode, proxyUsed } = resolveProxy(customProxy, env);
 
   if (stage === 'latency') {
+    if (signal?.aborted) {
+      resetSharedSpeedAgent();
+      return { stage: 'latency', proxyMode, proxyUsed, latencyMs: 0, jitterMs: 0, aborted: true, error: '' };
+    }
     // Reuse a persistent keep-alive TLS connection across latency -> download -> upload
     // so subsequent stages don't pay another cold TCP+TLS handshake over slow TUN nodes.
     let agent = getSharedSpeedAgent(proxyUrl);
@@ -1230,13 +1469,21 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
     const stageStart = Date.now();
     const stageBudgetMs = 12000;
     for (let attempt = 0; attempt < 8 && samples.length < 6; attempt++) {
+      if (signal?.aborted) {
+        resetSharedSpeedAgent();
+        return { stage: 'latency', proxyMode, proxyUsed, latencyMs: 0, jitterMs: 0, aborted: true, error: '' };
+      }
       const elapsed = Date.now() - stageStart;
       if (attempt > 0 && elapsed >= stageBudgetMs) break;
       const remaining = Math.max(2000, stageBudgetMs - elapsed);
       // Keep per-ping timeout short (2.5s) so a blackholed cold TLS handshake over TUN
       // fails fast and retries on a fresh socket instead of hanging.
       const perReqTimeout = Math.min(2500, remaining);
-      const r = await transferWithAgent('https://speed.cloudflare.com/__down?bytes=0', { agent, timeoutMs: perReqTimeout });
+      const r = await transferWithAgent('https://speed.cloudflare.com/__down?bytes=0', { agent, timeoutMs: perReqTimeout, signal });
+      if (r.aborted || signal?.aborted) {
+        resetSharedSpeedAgent();
+        return { stage: 'latency', proxyMode, proxyUsed, latencyMs: 0, jitterMs: 0, aborted: true, error: '' };
+      }
       if (r.ok && r.statusCode >= 200 && r.statusCode < 400) {
         samples.push(r.elapsedMs);
         consecutiveFails = 0;
@@ -1263,25 +1510,45 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
   }
 
   if (stage === 'download') {
-    let agent = getSharedSpeedAgent(proxyUrl);
     const started = Date.now();
+    if (signal?.aborted) {
+      resetSharedSpeedAgent();
+      return { stage: 'download', downloadBytes: 0, downloadMbps: 0, durationMs: Date.now() - started, aborted: true, error: '' };
+    }
+    let agent = getSharedSpeedAgent(proxyUrl);
     const budgetMs = 10000;
     let totalBytes = 0;
     let totalTransferMs = 0;
     let chunkUrl = 'https://speed.cloudflare.com/__down?bytes=1048576';
     let lastErr = '';
     for (let c = 0; c < 6; c++) {
+      if (signal?.aborted) {
+        resetSharedSpeedAgent();
+        return { stage: 'download', downloadBytes: 0, downloadMbps: 0, durationMs: Date.now() - started, aborted: true, error: '' };
+      }
       if (c > 0 && Date.now() - started >= budgetMs) break;
-      let r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000 });
+      let r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000, signal });
+      if (r.aborted || signal?.aborted) {
+        resetSharedSpeedAgent();
+        return { stage: 'download', downloadBytes: 0, downloadMbps: 0, durationMs: Date.now() - started, aborted: true, error: '' };
+      }
       if (!r.ok && totalBytes === 0 && c === 0 && Date.now() - started < budgetMs) {
         // Retry once on a fresh socket if the cached keep-alive socket went stale or timed out.
         resetSharedSpeedAgent();
         agent = getSharedSpeedAgent(proxyUrl);
-        r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000 });
+        r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000, signal });
+        if (r.aborted || signal?.aborted) {
+          resetSharedSpeedAgent();
+          return { stage: 'download', downloadBytes: 0, downloadMbps: 0, durationMs: Date.now() - started, aborted: true, error: '' };
+        }
       }
       if (r.ok && (r.statusCode === 403 || r.statusCode === 429) && chunkUrl.includes('1048576')) {
         chunkUrl = 'https://speed.cloudflare.com/__down?bytes=524288';
-        r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000 });
+        r = await transferWithAgent(chunkUrl, { agent, timeoutMs: 12000, signal });
+        if (r.aborted || signal?.aborted) {
+          resetSharedSpeedAgent();
+          return { stage: 'download', downloadBytes: 0, downloadMbps: 0, durationMs: Date.now() - started, aborted: true, error: '' };
+        }
       }
       if (!r.ok || r.statusCode !== 200) {
         lastErr = r.error || `HTTP ${r.statusCode}`;
@@ -1302,43 +1569,51 @@ export async function runSpeedStage({ stage = 'latency', customProxy = '' } = {}
     };
   }
 
-  if (stage === 'upload') {
-    let agent = getSharedSpeedAgent(proxyUrl);
-    const payload = Buffer.alloc(2 * 1024 * 1024);
-    const started = Date.now();
-    let r;
-    try {
+  const started = Date.now();
+  if (signal?.aborted) {
+    resetSharedSpeedAgent();
+    return { stage: 'upload', uploadMbps: 0, uploadBytes: 0, durationMs: Date.now() - started, aborted: true, error: '' };
+  }
+  let agent = getSharedSpeedAgent(proxyUrl);
+  const payload = Buffer.alloc(2 * 1024 * 1024);
+  let r;
+  try {
+    r = await transferWithAgent('https://speed.cloudflare.com/__up', {
+      agent,
+      timeoutMs: 16000,
+      method: 'POST',
+      bodyBuf: payload,
+      signal,
+    });
+    if (r.aborted || signal?.aborted) {
+      return { stage: 'upload', uploadMbps: 0, uploadBytes: 0, durationMs: Date.now() - started, aborted: true, error: '' };
+    }
+    if (!r.ok && Date.now() - started < 12000) {
+      resetSharedSpeedAgent();
+      agent = getSharedSpeedAgent(proxyUrl);
       r = await transferWithAgent('https://speed.cloudflare.com/__up', {
         agent,
         timeoutMs: 16000,
         method: 'POST',
         bodyBuf: payload,
+        signal,
       });
-      if (!r.ok && Date.now() - started < 12000) {
-        resetSharedSpeedAgent();
-        agent = getSharedSpeedAgent(proxyUrl);
-        r = await transferWithAgent('https://speed.cloudflare.com/__up', {
-          agent,
-          timeoutMs: 16000,
-          method: 'POST',
-          bodyBuf: payload,
-        });
+      if (r.aborted || signal?.aborted) {
+        return { stage: 'upload', uploadMbps: 0, uploadBytes: 0, durationMs: Date.now() - started, aborted: true, error: '' };
       }
-    } finally {
-      resetSharedSpeedAgent();
     }
-    const elapsedMs = Math.max(1, r?.transferMs || (Date.now() - started));
-    if (!r.ok || r.statusCode < 200 || r.statusCode >= 300) {
-      return { stage: 'upload', uploadMbps: 0, uploadBytes: 0, error: r.error || `Upload failed (HTTP ${r.statusCode})` };
-    }
-    return {
-      stage: 'upload',
-      uploadBytes: payload.length,
-      uploadMbps: calcMbps(payload.length, elapsedMs),
-      durationMs: Date.now() - started,
-      error: '',
-    };
+  } finally {
+    resetSharedSpeedAgent();
   }
-
-  throw new Error(`Unknown speed test stage: ${stage}`);
+  const elapsedMs = Math.max(1, r?.transferMs || (Date.now() - started));
+  if (!r.ok || r.statusCode < 200 || r.statusCode >= 300) {
+    return { stage: 'upload', uploadMbps: 0, uploadBytes: 0, error: r.error || `Upload failed (HTTP ${r.statusCode})` };
+  }
+  return {
+    stage: 'upload',
+    uploadBytes: payload.length,
+    uploadMbps: calcMbps(payload.length, elapsedMs),
+    durationMs: Date.now() - started,
+    error: '',
+  };
 }

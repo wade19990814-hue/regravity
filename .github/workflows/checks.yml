@@ -48,9 +48,51 @@ jobs:
           package-manager-cache: false
       - name: Check plugin scripts and cross-platform MCP contracts
         run: |
+          set -euo pipefail
           node --check plugins/regravity/server/mcp.mjs
+          node --check plugins/regravity/server/external-sessions.mjs
           node --check plugins/regravity/server/netcheck.mjs
+          if [ -f plugins/regravity/server/trash.mjs ]; then
+            node --check plugins/regravity/server/trash.mjs
+          fi
           node --check plugins/regravity/server/shared-ui.js
           node --check plugins/regravity/scripts/rehydrate.cjs
           node --check plugins/regravity/scripts/safety_guard.cjs
-          go test ./internal/core -run '^(TestStandaloneRegravityPluginBundle|TestPluginReadOnlyContract|TestPluginNotesConcurrentLockAndCorruptionGuard|TestPluginBookmarksConcurrentLockAndCorruptionGuard|TestPluginUsageForkDedupParity)$' -v
+          shopt -s nullglob
+          tests=(plugins/regravity/server/*.test.mjs)
+          if [ ${#tests[@]} -gt 0 ]; then
+            node --test "${tests[@]}"
+          fi
+          go test ./internal/core -run 'TestPlugin|TestStandaloneRegravityPluginBundle' -v
+
+  plugin-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check plugin scripts and cross-platform MCP contracts
+        run: |
+          set -euo pipefail
+          node --check plugins/regravity/server/mcp.mjs
+          node --check plugins/regravity/server/external-sessions.mjs
+          node --check plugins/regravity/server/netcheck.mjs
+          if [ -f plugins/regravity/server/trash.mjs ]; then
+            node --check plugins/regravity/server/trash.mjs
+          fi
+          node --check plugins/regravity/server/shared-ui.js
+          node --check plugins/regravity/scripts/rehydrate.cjs
+          node --check plugins/regravity/scripts/safety_guard.cjs
+          shopt -s nullglob
+          tests=(plugins/regravity/server/*.test.mjs)
+          if [ ${#tests[@]} -gt 0 ]; then
+            node --test "${tests[@]}"
+          fi
+          go test ./internal/core -run 'TestPlugin|TestStandaloneRegravityPluginBundle' -v

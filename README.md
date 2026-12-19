@@ -3,7 +3,8 @@
   <p><em>Antigravity takes off; Regravity brings it back to your language and control.</em></p>
   <p>A lightweight companion for <strong>Google Antigravity</strong>: 18 UI languages, chat controls &amp; message pins, multi-account switching, external models &amp; routing, local sessions &amp; notes, usage analytics, and network diagnostics — on Windows or via the cross-platform zero-patch plugin.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
+    <a href="#antigravity-plugin"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.42.0">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT License"></a>
@@ -27,8 +28,8 @@
 ## Quick start
 
 Choose either form — or use both together without conflict:
-- **`regravity.exe` (Windows x64)** — portable setup window for UI translations, chat overlays, Google account switching, external models &amp; routing, and built-in sessions/notes/network tools. Close it once settings are applied.
-- **[Antigravity Plugin](#antigravity-plugin) (Windows / macOS / Linux, Antigravity 2.39+)** — zero-patch plugin inside Antigravity for sessions, notes, usage, network checks, and safety hooks; keeps working across client updates.
+- **[Antigravity Plugin](#antigravity-plugin) (Windows / macOS / Linux, Antigravity 2.39+)** — **zero-patch** standalone plugin inside Antigravity (never modifies `app.asar`) for sessions, external session handoff (Codex/Claude Code/Cursor/OpenCode), bookmarks &amp; notes, usage analytics, network checks, and background hooks; keeps working across client updates.
+- **`regravity.exe` (Windows x64)** — optional portable desktop enhancer for UI translations, chat overlays, Google account switching, external models &amp; routing, plus built-in sessions/notes/network tools. Close it once settings are applied.
 
 [Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly:
 
@@ -126,7 +127,7 @@ These tools work without patching Antigravity — inside `regravity.exe` or dire
 ## Antigravity plugin
 
 - **On Windows with `regravity.exe`**: This is the core **Skill + MCP bridge** that lets Antigravity progressively search and read/write your **conversation pins** (including non-injected pins) and **local notes** directly in chat. Turn on **Regravity companion plugin (Skill + MCP)** under **Features** (or click **Install Skill & MCP** inside **Sessions → Notes**); unmodified plugin files auto-sync with Regravity updates by default.
-- **On macOS / Linux / zero-patch setups** (**Antigravity 2.39+** and **Node.js 22.5+**): [`plugins/regravity`](./plugins/regravity/README.md) works standalone as the full zero-patch edition (4-tab sidebar + background hooks + Skill/MCP). Paste this prompt into any Antigravity chat to install or update automatically:
+- **On macOS / Linux / zero-patch setups** (**Antigravity 2.39+** and **Node.js 22.5+**): [`plugins/regravity`](./plugins/regravity/README.md) works standalone as the full zero-patch edition (5-tab sidebar + background hooks + Skill/MCP). Download `regravity-plugin-v<version>.zip` from [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) and extract it into your Antigravity plugins folder, or paste this prompt into any Antigravity chat to install or update automatically:
 
 ```text
 Install (or update) the Regravity plugin for me: verify Node.js 22.5+ is installed, fetch only the plugins/regravity directory from https://github.com/wadewu-ml/regravity into my global Antigravity plugins folder (~/.gemini/config/plugins/regravity on macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity on Windows), clean up any temporary files, and do not hand-edit ~/.gemini/config/config.json. Confirm the plugin and regravity_studio MCP server are ready, then give me the [Regravity](customization://regravity) link.

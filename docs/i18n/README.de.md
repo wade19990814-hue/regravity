@@ -3,7 +3,8 @@
   <p><em>Antigravity hebt ab; Regravity holt es zurück in deine Sprache und unter deine Kontrolle.</em></p>
   <p>Ein schlankes Werkzeug für <strong>Google Antigravity</strong>: ergänzt unter Windows 18 Oberflächensprachen, Chat-Funktionen, Kontowechsel und externe Modelle — oder läuft plattformübergreifend als Plugin direkt in Antigravity für Sitzungen, Verbrauch, Netzwerkprüfung und Sicherheitsleitplanken.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
+    <a href="#antigravity-plugin"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub-Versionen"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Getestet mit Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-Lizenz"></a>
@@ -27,8 +28,8 @@
 ## Schnellstart
 
 Regravity gibt es in zwei Formen, die einzeln oder zusammen funktionieren:
-- **`regravity.exe` (Windows x64)** — portables Einstellungsfenster für UI-Übersetzungen, Chat-Overlays, Google-Kontowechsel, externe Modelle sowie integrierte Sitzungs- und Netzwerkwerkzeuge. Nach dem Übernehmen kann es geschlossen werden.
 - **[Antigravity-Plugin](#antigravity-plugin) (Windows / macOS / Linux, Antigravity 2.39+)** — läuft direkt in Antigravity, ohne den Client zu patchen, und bleibt nach Updates erhalten.
+- **`regravity.exe` (Windows x64)** — portables Einstellungsfenster für UI-Übersetzungen, Chat-Overlays, Google-Kontowechsel, externe Modelle sowie integrierte Sitzungs- und Netzwerkwerkzeuge. Nach dem Übernehmen kann es geschlossen werden.
 
 [regravity.exe herunterladen](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) und direkt starten (19 Sprachen für das Einstellungsfenster stehen unten links bereit):
 

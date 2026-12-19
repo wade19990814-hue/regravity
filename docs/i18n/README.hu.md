@@ -3,7 +3,8 @@
   <p><em>Az Antigravity felszáll; a Regravity visszahozza a saját nyelvedre és az irányításod alá.</em></p>
   <p>Könnyűsúlyú eszköz a <strong>Google Antigravity</strong>-hez: adjon hozzá 18 felületi nyelvet, csevegésvezérlőket, fiókváltást és külső modelleket Windows rendszeren, vagy használja a platformfüggetlen bővítményt közvetlenül az Antigravityn belül munkamenetekhez, használathoz, hálózati ellenőrzéshez és biztonsági korlátokhoz.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
+    <a href="#antigravity-bővítmény"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Kiadások a GitHubon"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 verzióval tesztelve">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-licenc"></a>
@@ -27,8 +28,8 @@
 ## Gyors kezdés
 
 A Regravity két formában érhető el, amelyek külön-külön és egymás mellett is működnek:
-- **`regravity.exe` (Windows x64)** — hordozható beállítóablak a felületfordításokhoz, csevegési elemekhez, Google-fiókváltáshoz, külső modellekhez, valamint a beépített munkamenet- és hálózati eszközökhöz. A beállítások alkalmazása után bezárható.
 - **[Antigravity bővítmény](#antigravity-bővítmény) (Windows / macOS / Linux, Antigravity 2.39+)** — natívan fut az Antigravityn belül a kliens módosítása nélkül, így frissítések után is működik.
+- **`regravity.exe` (Windows x64)** — hordozható beállítóablak a felületfordításokhoz, csevegési elemekhez, Google-fiókváltáshoz, külső modellekhez, valamint a beépített munkamenet- és hálózati eszközökhöz. A beállítások alkalmazása után bezárható.
 
 [Töltse le a regravity.exe fájlt](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), és futtassa közvetlenül (a bal alsó menüben 19 beállítási nyelv érhető el):
 

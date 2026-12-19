@@ -30,4 +30,31 @@ for (const file of guides) {
         if (other !== file && !targets.has(path.resolve(root, other))) fail('missing language link to ' + other);
     }
 }
-console.log('Checked ' + guides.length + ' guides for Antigravity ' + version);
+
+// Validate standalone plugin READMEs, manifest version sync, and bundled LICENSE.
+const pluginGuides = ['plugins/regravity/README.md', 'plugins/regravity/README.zh-CN.md'];
+for (const file of pluginGuides) {
+    const source = read(file);
+    const fail = message => { throw Error(file + ': ' + message); };
+    const targets = new Set();
+    for (const [, link] of source.matchAll(/(?:href="|src="|\]\()([^"\s)]+)/g)) {
+        if (/^(?:https?:|customization:|#)/.test(link)) continue;
+        const target = path.resolve(root, path.dirname(file), link.split('#')[0]);
+        if (!fs.existsSync(target)) fail('missing ' + link);
+        targets.add(target);
+    }
+    for (const other of pluginGuides) {
+        if (other !== file && !targets.has(path.resolve(root, other))) fail('missing language link to ' + other);
+    }
+}
+const repoVersion = read('VERSION').trim();
+const pluginManifest = JSON.parse(read('plugins/regravity/plugin.json'));
+if (pluginManifest.version !== repoVersion) {
+    throw Error(`plugins/regravity/plugin.json version ${pluginManifest.version} does not match VERSION ${repoVersion}`);
+}
+const rootLicense = fs.readFileSync(path.join(root, 'LICENSE'));
+const pluginLicensePath = path.join(root, 'plugins/regravity/LICENSE');
+if (!fs.existsSync(pluginLicensePath) || !rootLicense.equals(fs.readFileSync(pluginLicensePath))) {
+    throw Error('plugins/regravity/LICENSE must exist and match root LICENSE byte-for-byte');
+}
+console.log(`Checked ${guides.length} guides for Antigravity ${version} and ${pluginGuides.length} plugin guides for v${repoVersion}`);

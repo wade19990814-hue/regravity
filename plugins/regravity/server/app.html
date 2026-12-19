@@ -23,17 +23,30 @@
     --accent-border: #acc0ff;
     --accent-ink: #244fc5;
     --ok: var(--color-text-success, #1f7a4c);
-    --ok-soft: #e6f4ec;
+    --ok-soft: var(--color-background-success, #e6f4ec);
     --ok-halo: rgb(31 122 76 / 18%);
     --warn: var(--color-text-warning, #a15c07);
-    --warn-soft: #fef3e2;
+    --warn-soft: var(--color-background-warning, #fef3e2);
     --warn-halo: rgb(161 92 7 / 20%);
     --danger: var(--color-text-danger, #c62828);
-    --danger-soft: #fdecec;
+    --danger-soft: var(--color-background-danger, #fdecec);
     --danger-halo: rgb(198 40 40 / 18%);
-    --info: #315edb;
-    --info-soft: #edf2ff;
+    --info: var(--color-text-info, #315edb);
+    --info-soft: var(--color-background-info, #edf2ff);
     --info-halo: rgb(49 94 219 / 20%);
+    --note: #4f46e5;
+    --note-soft: rgb(99 102 241 / 14%);
+    --border-info: var(--color-border-info, var(--accent-border));
+    --border-danger: var(--color-border-danger, var(--danger-halo));
+    --border-success: var(--color-border-success, var(--ok-halo));
+    --border-warning: var(--color-border-warning, var(--warn-halo));
+    --ring-primary: var(--color-ring-primary, var(--accent));
+    --ring-info: var(--color-ring-info, var(--info));
+    --ring-danger: var(--color-ring-danger, var(--danger));
+    --ring-success: var(--color-ring-success, var(--ok));
+    --ring-warning: var(--color-ring-warning, var(--warn));
+    --backdrop: rgb(15 23 42 / 28%);
+    --modal-shadow: 0 18px 56px rgb(15 23 42 / 18%);
     --tooltip-bg: #1b1d21;
     --tooltip-ink: #f3f5f8;
     --tooltip-muted: #d5dae2;
@@ -89,17 +102,21 @@
     --accent-border: rgb(47 129 247 / 48%);
     --accent-ink: #a7c2ff;
     --ok: var(--color-text-success, #34d399);
-    --ok-soft: rgb(52 211 153 / 14%);
+    --ok-soft: var(--color-background-success, rgb(52 211 153 / 14%));
     --ok-halo: rgb(52 211 153 / 22%);
     --warn: var(--color-text-warning, #fbbf24);
-    --warn-soft: rgb(251 191 36 / 14%);
+    --warn-soft: var(--color-background-warning, rgb(251 191 36 / 14%));
     --warn-halo: rgb(251 191 36 / 22%);
     --danger: var(--color-text-danger, #f87171);
-    --danger-soft: rgb(248 113 113 / 14%);
+    --danger-soft: var(--color-background-danger, rgb(248 113 113 / 14%));
     --danger-halo: rgb(248 113 113 / 22%);
-    --info: #60a5fa;
-    --info-soft: rgb(96 165 250 / 16%);
+    --info: var(--color-text-info, #60a5fa);
+    --info-soft: var(--color-background-info, rgb(96 165 250 / 16%));
     --info-halo: rgb(96 165 250 / 22%);
+    --note: #a5b4fc;
+    --note-soft: rgb(165 180 252 / 16%);
+    --backdrop: rgb(0 0 0 / 52%);
+    --modal-shadow: 0 20px 60px rgb(0 0 0 / 55%);
     --switch-track: #464e5e;
     --card-shadow: 0 1px 2px rgb(0 0 0 / 26%);
     --heatmap-0: #272d38;
@@ -121,7 +138,7 @@
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
   button:disabled, input:disabled, select:disabled { cursor: default; opacity: .5; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--ring-primary); outline-offset: 2px; }
   .hidden { display: none !important; }
 
   /* Sleek thin scrollbars matching Regravity */
@@ -282,8 +299,45 @@
   }
   .netcheck-meta-pill.is-strong { color: var(--ink); }
   .netcheck-proxy-drawer {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 10px 12px; border-radius: var(--r-md); background: var(--canvas); border: 1px solid var(--line-subtle);
+  }
+  .netcheck-proxy-row {
     display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-    padding: 8px 10px; border-radius: var(--r-md); background: var(--canvas); border: 1px solid var(--line-subtle);
+  }
+  .netcheck-custom-section {
+    display: flex; flex-direction: column; gap: 8px;
+    padding-top: 10px; border-top: 1px solid var(--line-subtle);
+  }
+  .netcheck-custom-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: var(--fs-sm); font-weight: 600; color: var(--secondary);
+  }
+  .netcheck-custom-list { display: flex; flex-direction: column; gap: 5px; }
+  .netcheck-custom-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 8px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line-subtle);
+    font-size: var(--fs-sm);
+  }
+  .netcheck-custom-row-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+  .netcheck-custom-row-name { font-weight: 550; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .netcheck-custom-row-url { font-family: var(--mono); color: var(--secondary); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .netcheck-custom-form { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .netcheck-custom-name {
+    height: 30px; width: 140px; flex: 0 1 140px; padding: 0 9px;
+    border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); font-size: var(--fs-sm);
+  }
+  .netcheck-custom-url {
+    height: 30px; min-width: 200px; flex: 1 1 200px; padding: 0 9px;
+    border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); font-family: var(--mono); font-size: var(--fs-sm);
+  }
+  .netcheck-custom-name:focus, .netcheck-custom-url:focus { outline: none; border-color: var(--ring-primary); }
+  .netcheck-custom-err { font-size: var(--fs-xs); color: var(--danger); }
+  .netcheck-timestamps {
+    font-size: var(--fs-xs); color: var(--tertiary); text-align: end;
+    font-variant-numeric: tabular-nums; padding-inline: 4px;
   }
   .netcheck-proxy-input {
     height: 30px; min-width: 210px; flex: 1 1 210px; max-width: 340px; padding: 0 10px;
@@ -781,14 +835,48 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
   .sessions-batch-bar {
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 8px 12px; border: 1px solid var(--border-info); border-radius: var(--r-md);
+    background: var(--info-soft); font-size: var(--fs-sm); flex: none;
   }
+  .sessions-batch-info { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sessions-batch-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .session-item-head {
-    display: flex; align-items: flex-start; gap: 8px;
+    display: flex; align-items: flex-start; gap: 8px; width: 100%;
+  }
+  .session-item-body {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto;
   }
   .session-item-check {
-    margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent);
+    margin-top: 3px; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer;
   }
+  .match-pill {
+    padding: 1px 6px; border-radius: var(--r-xs); background: var(--warn-soft); color: var(--warn);
+    font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .bookmark-tag-pill {
+    display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--r-pill);
+    font-size: var(--fs-xs); font-weight: 600; flex: none;
+    background: var(--warn-soft); color: var(--warn); vertical-align: middle;
+  }
+  .bookmark-tag-pill.is-note {
+    background: var(--note-soft); color: var(--note);
+  }
+  .bookmark-tag-pill.is-excerpt {
+    background: var(--warn-soft); color: var(--warn);
+  }
+  .notes-compose-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  dialog.modal-box {
+    width: min(440px, 90vw); max-height: 85vh; margin: auto; padding: 20px 22px;
+    border: 1px solid var(--line); border-radius: var(--r-lg);
+    color: var(--ink); background: var(--surface); box-shadow: var(--modal-shadow);
+  }
+  dialog.modal-box::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
+  .modal-box h3 { font-size: var(--fs-lg); font-weight: 650; color: var(--ink); }
+  .modal-desc { margin-top: 8px; color: var(--secondary); line-height: 1.58; font-size: var(--fs-base); }
+  .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
   .star-tag { color: var(--warn); font-weight: 600; }
   .session-item-snippet {
     font-size: var(--fs-xs); color: var(--secondary); line-height: 1.42;
@@ -1414,6 +1502,7 @@
             <span id="lblShowSubagents"></span>
             <span class="filter-pill-count" id="subagentCountBadge"></span>
           </label>
+          <button type="button" class="btn btn-xs" id="btnToggleCleanMode" aria-pressed="false"></button>
         </div>
       </div>
 
@@ -1450,6 +1539,15 @@
           </div>
         </div>
 
+        <div class="sessions-batch-bar hidden" id="sessionsBatchBar">
+          <span class="sessions-batch-info" id="sessionsBatchInfo"></span>
+          <div class="sessions-batch-actions">
+            <button type="button" class="btn btn-xs" id="btnSelectAllVisible"></button>
+            <button type="button" class="btn btn-xs btn-danger-ghost" id="btnRecycleSelected" disabled></button>
+            <button type="button" class="btn btn-xs btn-ghost" id="btnCancelCleanMode"></button>
+          </div>
+        </div>
+
         <div class="sessions-split" id="sessionsSplit">
           <div class="sessions-list-pane" id="sessionsList" role="listbox"></div>
           <div class="sessions-detail-pane" id="detailPane">
@@ -1476,6 +1574,7 @@
                 <div class="detail-actions">
                   <button type="button" class="btn btn-xs" id="btnBookmarkSession"></button>
                   <button type="button" class="btn btn-xs hidden" id="btnAttachHandoff"></button>
+                  <button type="button" class="btn btn-xs hidden" id="btnNewChatHandoff"></button>
                   <button type="button" class="btn btn-xs" id="btnCopyHandoff"></button>
                   <button type="button" class="btn btn-xs" id="btnCopyMd"></button>
                   <button type="button" class="btn btn-xs btn-primary" id="btnExportMd"></button>
@@ -1523,6 +1622,13 @@
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="14.5" y2="14.5"/><line x1="14.5" y1="5.5" x2="5.5" y2="14.5"/></svg>
             </button>
           </div>
+          <div class="segmented is-compact" id="bmInjectGroup" role="group">
+            <button type="button" class="seg-btn" data-bminject="all" aria-pressed="true"><span data-bminject-label="all"></span></button>
+            <button type="button" class="seg-btn" data-bminject="active" aria-pressed="false"><span data-bminject-label="active"></span></button>
+            <button type="button" class="seg-btn" data-bminject="off" aria-pressed="false"><span data-bminject-label="off"></span></button>
+            <button type="button" class="seg-btn" data-bminject="once" aria-pressed="false"><span data-bminject-label="once"></span></button>
+            <button type="button" class="seg-btn" data-bminject="always" aria-pressed="false"><span data-bminject-label="always"></span></button>
+          </div>
         </div>
         <div class="bookmarks-list" id="bookmarksList"></div>
       </div>
@@ -1540,14 +1646,26 @@
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="14.5" y2="14.5"/><line x1="14.5" y1="5.5" x2="5.5" y2="14.5"/></svg>
             </button>
           </div>
+          <div class="select-wrap hidden" id="noteWsWrap">
+            <svg class="select-lead" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.3l1.6 1.8h6.1A1.5 1.5 0 0 1 17 8.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5v-8z"/>
+            </svg>
+            <select class="select" id="noteWsSelect"></select>
+            <svg class="select-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 8 10 12 14 8"/>
+            </svg>
+          </div>
           <button type="button" class="btn btn-primary" id="btnNewNote"></button>
         </div>
         <div class="card notes-compose hidden" id="noteCreateForm">
           <input type="text" class="note-input" id="noteCreateTitle" autocomplete="off">
           <textarea class="note-textarea" id="noteCreateContent"></textarea>
-          <div class="notes-compose-actions">
-            <button type="button" class="btn btn-xs btn-ghost" id="btnCancelNewNote"></button>
-            <button type="button" class="btn btn-xs btn-primary" id="btnSaveNewNote"></button>
+          <div class="notes-compose-meta">
+            <input type="text" class="note-input" id="noteCreateWorkspace" autocomplete="off">
+            <div class="notes-compose-actions">
+              <button type="button" class="btn btn-xs btn-ghost" id="btnCancelNewNote"></button>
+              <button type="button" class="btn btn-xs btn-primary" id="btnSaveNewNote"></button>
+            </div>
           </div>
         </div>
         <div class="bookmarks-list" id="notesList"></div>
@@ -1633,6 +1751,7 @@
               </div>
               <div class="detail-actions">
                 <button type="button" class="btn btn-xs btn-primary hidden" id="btnImpAttachHandoff"></button>
+                <button type="button" class="btn btn-xs hidden" id="btnImpNewChatHandoff"></button>
                 <button type="button" class="btn btn-xs btn-primary" id="btnImpCopyHandoff"></button>
                 <button type="button" class="btn btn-xs hidden" id="btnImpCopyPath"></button>
                 <button type="button" class="btn btn-xs" id="btnImpExportMd"></button>
@@ -1827,11 +1946,25 @@
           </div>
 
           <div class="netcheck-proxy-drawer hidden" id="netProxyDrawer">
-            <div class="segmented is-compact" id="netProxyModeGroup" role="group">
-              <button type="button" class="seg-btn" data-proxymode="auto" aria-pressed="true"></button>
-              <button type="button" class="seg-btn" data-proxymode="custom" aria-pressed="false"></button>
+            <div class="netcheck-proxy-row">
+              <div class="segmented is-compact" id="netProxyModeGroup" role="group">
+                <button type="button" class="seg-btn" data-proxymode="auto" aria-pressed="true"></button>
+                <button type="button" class="seg-btn" data-proxymode="custom" aria-pressed="false"></button>
+              </div>
+              <input type="text" class="netcheck-proxy-input hidden" id="netProxyInput" placeholder="http://127.0.0.1:7890">
             </div>
-            <input type="text" class="netcheck-proxy-input hidden" id="netProxyInput" placeholder="http://127.0.0.1:7890">
+            <div class="netcheck-custom-section">
+              <div class="netcheck-custom-head">
+                <span id="netCustomTitle"></span>
+              </div>
+              <div class="netcheck-custom-list" id="netCustomList"></div>
+              <div class="netcheck-custom-form">
+                <input type="text" class="netcheck-custom-name" id="netCustomName" autocomplete="off">
+                <input type="url" class="netcheck-custom-url" id="netCustomUrl" autocomplete="off" placeholder="https://api.example.com/health">
+                <button type="button" class="btn btn-xs" id="btnNetCustomAdd"></button>
+              </div>
+              <div class="netcheck-custom-err hidden" id="netCustomError"></div>
+            </div>
           </div>
 
           <div class="netcheck-warnings hidden" id="netWarnings"></div>
@@ -1859,6 +1992,8 @@
           <div class="speed-msg hidden" id="speedMsg"></div>
           <div class="speed-strip" id="speedStrip"></div>
         </section>
+
+        <div class="netcheck-timestamps hidden" id="netTimestamps"></div>
       </div>
     </div>
   </section>
@@ -1984,6 +2119,15 @@
 
 <div class="usage-tooltip hidden" id="usageTooltip" role="tooltip"></div>
 
+<dialog class="modal-box" id="recycleConfirmModal" aria-labelledby="recycleModalTitle" aria-describedby="recycleModalDesc">
+  <h3 id="recycleModalTitle"></h3>
+  <p class="modal-desc" id="recycleModalDesc"></p>
+  <div class="modal-actions">
+    <button type="button" class="btn btn-ghost" id="btnRecycleCancel"></button>
+    <button type="button" class="btn btn-primary" id="btnRecycleConfirm"></button>
+  </div>
+</dialog>
+
 <!-- REGRAVITY_SHARED_UI -->
 <script>
 (() => {
@@ -2002,6 +2146,7 @@
   const handlers = {
     onToolInput: null,
     onToolResult: null,
+    onToolCancelled: null,
     onHostContextChanged: null,
   };
 
@@ -2033,6 +2178,10 @@
     }
     if (msg.method === 'ui/notifications/tool-result') {
       handlers.onToolResult?.(msg.params || {});
+      return;
+    }
+    if (msg.method === 'ui/notifications/tool-cancelled') {
+      handlers.onToolCancelled?.(msg.params || {});
       return;
     }
   });
@@ -2117,7 +2266,11 @@
       netVerdictOk: 'AI services are reachable with no region blocks detected.',
       netVerdictWarn: 'Reachable with partial warnings — inspect highlighted rows below.',
       netVerdictBlocked: 'Core AI service or exit region is restricted.',
-      netProxyToggle: 'Proxy settings', netProxyAuto: 'Auto (env / system)', netProxyCustom: 'Custom proxy',
+      netProxyToggle: 'Proxy & probes', netProxyAuto: 'Auto (env / system)', netProxyCustom: 'Custom proxy',
+      netCustomTitle: 'Custom probe endpoints', netCustomNamePlaceholder: 'Name (optional)', netCustomAdd: 'Add',
+      netCustomRemove: 'Remove', netCustomEmpty: 'No custom probe endpoints configured.',
+      netCustomInvalidUrl: 'Enter a valid http:// or https:// URL.', netCustomSaved: 'Custom probe endpoints saved.',
+      netLastCheck: 'Last check', netLastSpeed: 'Last speed test',
       netExitPill: 'IPv4', netIspLabel: 'ISP', netV6Unavailable: 'IPv6: unavailable', netProxyPill: 'Proxy', netDirect: 'Direct', netEnvProxy: 'Env proxy', netSystemProxy: 'System proxy',
       netWarnNoV4: 'IPv4 exit lookup failed — verify your proxy or network connection.',
       netWarnDualStack: 'IPv4 and IPv6 exit regions differ — align both stacks or disable IPv6 on your proxy to avoid Gemini/Antigravity region errors.',
@@ -2146,15 +2299,31 @@
       newNote: 'New note', noteTitlePlaceholder: 'Note title (optional, auto-derived from first line)…',
       noteContentPlaceholder: 'Write Markdown notes, decisions, or reusable takeaways…',
       saveNote: 'Save note', deleteNote: 'Delete',
+      noteWorkspacePlaceholder: 'Project / workspace (optional)',
+      noteMetaTime: 'Time', noteMetaWorkspace: 'Workspace', noteMetaSession: 'Session',
       noNotes: 'No local notes yet. Create one here or ask Antigravity in chat to save conclusions as local notes.',
       pinnedItemsHead: 'Pinned items ($1)',
       injectOff: 'Bookmark only', injectOnce: 'Next turn 1×', injectAlways: 'Always inject',
       injectTipOff: 'Bookmark only (not injected). Click to inject on the next turn.',
       injectTipOnce: 'Injected on the next turn, then auto-resets. Click to pin always.',
       injectTipAlways: 'Always injected and kept after /compact. Click to switch to bookmark only.',
+      bmFilterAll: 'All', bmFilterActive: 'Active', bmFilterOff: 'Off', bmFilterOnce: 'Once', bmFilterAlways: 'Always',
+      stickyRule: 'Sticky rule', excerptTag: 'Excerpt',
+      saveAsNote: 'Save as note', savedAsNote: 'Saved as local note.',
+      noFilteredBookmarks: 'No matching bookmarks.',
       unitNotes: 'notes',
       allWorkspaces: 'All workspaces', allStatuses: 'All', activeOnly: 'Active', archivedOnly: 'Archived',
-      sortRecent: 'Most recent', sortWorkspace: 'Group by project', sortOldest: 'Oldest first', sortSize: 'Largest size',
+      sortRecent: 'Most recent', sortWorkspace: 'Group by project', sortOldest: 'Oldest first', sortSize: 'Largest size', sortMessages: 'Most messages',
+      cleanMode: 'Clean', cleanHint: 'Select sessions to move safely to Trash.',
+      cleanSelected: '$1 selected ($2 to free)', selectAllVisible: 'Select all visible', clearSelection: 'Clear selection',
+      moveToTrash: 'Move to Trash',
+      recycleModalTitle: 'Move sessions to Trash?',
+      recycleModalDesc: 'Move $1 selected session(s) ($2) to your OS Trash / Recycle Bin? You can restore them from Trash later.',
+      recycleConfirm: 'Move to Trash',
+      recycleDone: 'Moved $1 session(s) to Trash ($2 freed).',
+      recyclePartial: 'Moved $1 to Trash; $2 failed.',
+      recycleFailed: 'Could not move sessions to Trash: $1',
+      unitMatches: '$1 matches',
       showSubagents: 'Subagents', ungrouped: 'No workspace',
       resetFilters: 'Reset', searching: 'Searching…',
       filteredSessions: '$1 / $2 sessions · $3',
@@ -2170,7 +2339,10 @@
       sessionNotePlaceholder: 'Add an optional note for this session…',
       msgNotePlaceholder: 'Add an optional note for quick search later…',
       saveBookmark: 'Save', cancel: 'Cancel', remove: 'Remove', editNote: 'Edit note',
-      attachHandoff: 'Attach to chat', copyHandoff: 'Copy handoff', copyMd: 'Copy Markdown', exportMd: 'Export .md',
+      attachHandoff: 'Attach to chat', newChatHandoff: 'New chat', startedNewChat: 'Started a new conversation with handoff.',
+      copyHandoff: 'Copy handoff', copyMd: 'Copy Markdown', exportMd: 'Export .md',
+      exportedMdOpenedPane: 'Saved to $1 and opened in side pane.',
+      operationCancelled: 'Operation cancelled.',
       srcAll: 'All', srcCodex: 'Codex', srcClaude: 'Claude Code', srcCursor: 'Cursor', srcOpencode: 'OpenCode',
       noExtVisible: 'No matching external sessions found.',
       impSearchPlaceholder: 'Search external sessions…',
@@ -2250,7 +2422,11 @@
       netVerdictOk: '核心 AI 服务全部连通，未检测到地区受限。',
       netVerdictWarn: '部分服务存在延迟或异常提醒，请查看下方标亮项。',
       netVerdictBlocked: '核心 AI 服务或当前出口地区受限，建议切换节点。',
-      netProxyToggle: '代理设置', netProxyAuto: '自动（系统 / 环境变量）', netProxyCustom: '指定本地代理',
+      netProxyToggle: '代理与自定义探针', netProxyAuto: '自动（系统 / 环境变量）', netProxyCustom: '指定本地代理',
+      netCustomTitle: '自定义探测地址', netCustomNamePlaceholder: '名称（可选）', netCustomAdd: '添加',
+      netCustomRemove: '移除', netCustomEmpty: '暂未配置自定义探测地址。',
+      netCustomInvalidUrl: '请输入有效的 http:// 或 https:// 地址。', netCustomSaved: '已保存自定义探测地址。',
+      netLastCheck: '上次检测', netLastSpeed: '上次测速',
       netExitPill: 'IPv4', netIspLabel: '运营商', netV6Unavailable: 'IPv6: 未连通', netProxyPill: '代理', netDirect: '直连', netEnvProxy: '环境变量代理', netSystemProxy: '系统代理',
       netWarnNoV4: 'IPv4 出口探测失败，请检查代理或网络连接。',
       netWarnDualStack: 'IPv4 与 IPv6 出口地区不一致，可能导致 Gemini / Antigravity 报地区不支持，建议统一出口或在代理中关闭 IPv6。',
@@ -2279,15 +2455,31 @@
       newNote: '新建笔记', noteTitlePlaceholder: '笔记标题（留空则自动取首行）…',
       noteContentPlaceholder: '支持 Markdown，记录结论、架构约束或可复用经验…',
       saveNote: '保存笔记', deleteNote: '删除',
+      noteWorkspacePlaceholder: '关联项目（可选）',
+      noteMetaTime: '时间', noteMetaWorkspace: '项目', noteMetaSession: '会话',
       noNotes: '还没有本地笔记。可在此新建，或在对话中让 Antigravity 将结论保存为本地笔记。',
       pinnedItemsHead: '本会话图钉（$1）',
       injectOff: '仅收藏', injectOnce: '下轮注入 1×', injectAlways: '常驻注入',
       injectTipOff: '仅收藏（不注入上下文）。点击切换为下轮注入 1×。',
       injectTipOnce: '下轮注入一次后自动重置。点击切换为常驻注入。',
       injectTipAlways: '每轮注入且压缩防遗忘保留。点击切换为仅收藏。',
+      bmFilterAll: '全部', bmFilterActive: '已开启注入', bmFilterOff: '仅收藏', bmFilterOnce: '下轮 1×', bmFilterAlways: '常驻注入',
+      stickyRule: '便签规则', excerptTag: '摘录',
+      saveAsNote: '转为笔记', savedAsNote: '已转为本地笔记。',
+      noFilteredBookmarks: '没有匹配的收藏。',
       unitNotes: '条笔记',
       allWorkspaces: '全部工作区', allStatuses: '全部', activeOnly: '未归档', archivedOnly: '已归档',
-      sortRecent: '最近活跃', sortWorkspace: '按项目分组', sortOldest: '最早时间', sortSize: '占用空间',
+      sortRecent: '最近活跃', sortWorkspace: '按项目分组', sortOldest: '最早时间', sortSize: '占用空间', sortMessages: '消息最多',
+      cleanMode: '批量清理', cleanHint: '勾选要清理的会话，将安全移入系统回收站。',
+      cleanSelected: '已选 $1 个会话（预计释放 $2）', selectAllVisible: '全选当前列表', clearSelection: '取消全选',
+      moveToTrash: '移入回收站',
+      recycleModalTitle: '移入回收站？',
+      recycleModalDesc: '将已选的 $1 个会话（约 $2）安全移入系统回收站？之后仍可在回收站中恢复。',
+      recycleConfirm: '移入回收站',
+      recycleDone: '已将 $1 个会话移入回收站（释放 $2）。',
+      recyclePartial: '已移入 $1 个，$2 个失败。',
+      recycleFailed: '移入回收站失败：$1',
+      unitMatches: '$1 处匹配',
       showSubagents: '子代理', ungrouped: '未关联工作区',
       resetFilters: '重置筛选', searching: '正在搜索…',
       filteredSessions: '匹配 $1 / $2 个会话 · $3',
@@ -2303,7 +2495,10 @@
       sessionNotePlaceholder: '为这个会话添加备注（可选）…',
       msgNotePlaceholder: '添加收藏备注（可选），方便以后搜索…',
       saveBookmark: '保存收藏', cancel: '取消', remove: '取消收藏', editNote: '编辑备注',
-      attachHandoff: '附加到当前对话', copyHandoff: '复制交接摘要', copyMd: '复制 Markdown', exportMd: '导出 .md',
+      attachHandoff: '附加到当前对话', newChatHandoff: '新建对话继续', startedNewChat: '已携带交接摘要新建对话。',
+      copyHandoff: '复制交接摘要', copyMd: '复制 Markdown', exportMd: '导出 .md',
+      exportedMdOpenedPane: '已导出到 $1，并在侧边栏打开。',
+      operationCancelled: '操作已取消。',
       srcAll: '全部', srcCodex: 'Codex', srcClaude: 'Claude Code', srcCursor: 'Cursor', srcOpencode: 'OpenCode',
       noExtVisible: '未发现匹配的外部会话。',
       impSearchPlaceholder: '搜索外部会话标题或内容…',
@@ -2378,15 +2573,28 @@
     netBusy: false,
     netEnv: null,
     netReport: null,
+    netCheckedAtMs: 0,
+    customServices: [],
+    customServicesLoaded: false,
+    savingCustomServices: false,
+    customServiceError: '',
     speedBusy: false,
     speedSeq: 0,
+    speedRunId: '',
+    speedAtMs: 0,
     speedPercent: 0,
     speedStageText: '',
     speedError: '',
     speedData: null,
     sessionsData: null,
+    cleanMode: false,
+    checkedSessionIds: new Set(),
+    recyclingSessions: false,
     bookmarks: [],
+    bmInjectFilter: 'all',
     notes: [],
+    noteWorkspace: '',
+    noteWorkspaces: [],
     selectedId: '',
     detail: null,
     loadingDetail: false,
@@ -2442,6 +2650,7 @@
   const maskedWsMap = new Map();
   const maskedSessMap = new Map();
   const el = id => document.getElementById(id);
+  const cssToken = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const mk = (tag, cls, text, ...kids) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -3152,9 +3361,57 @@
   // -------------------------------------------------------------------------
   function updateCapabilityButtons() {
     const canAttach = Boolean(hostCapabilities?.updateModelContext);
+    const canNewChat = Boolean(hostCapabilities?.message);
     el('btnAttachHandoff').classList.toggle('hidden', !canAttach);
+    el('btnNewChatHandoff')?.classList.toggle('hidden', !canNewChat);
     el('btnImpAttachHandoff')?.classList.toggle('hidden', !canAttach);
-    el('btnImpCopyHandoff')?.classList.toggle('btn-primary', !canAttach);
+    el('btnImpNewChatHandoff')?.classList.toggle('hidden', !canNewChat);
+    el('btnImpCopyHandoff')?.classList.toggle('btn-primary', !canAttach && !canNewChat);
+  }
+
+  function pathToFileUri(filePath) {
+    const raw = String(filePath || '').trim();
+    if (!raw) return '';
+    if (/^file:\/\//i.test(raw)) return raw;
+    const norm = raw.replace(/\\/g, '/');
+    const prefixed = /^[A-Za-z]:\//.test(norm) ? '/' + norm : (norm.startsWith('/') ? norm : '/' + norm);
+    return 'file://' + encodeURI(prefixed).replace(/#/g, '%23').replace(/\?/g, '%3F');
+  }
+
+  async function openExportedFileInAuxPane(savedPath) {
+    if (!connected || !savedPath) return false;
+    const uri = pathToFileUri(savedPath);
+    if (!uri) return false;
+    try {
+      const res = await sendRequest('com.google.antigravity/toggle-aux-pane', {
+        tabType: 'fileView',
+        uri,
+      }, 6000);
+      return Boolean(res && !res.isError);
+    } catch {
+      return false;
+    }
+  }
+
+  async function startNewChatWithHandoff(sessionDetail, btn) {
+    if (!sessionDetail || !hostCapabilities?.message) return;
+    if (btn) btn.disabled = true;
+    try {
+      const res = await callServerTool('app_get_session_handoff', { sessionId: sessionDetail.id });
+      const text = String(res?.markdown || '').trim();
+      if (!text) return;
+      await sendRequest('ui/message', {
+        role: 'user',
+        content: [{ type: 'text', text }],
+        _meta: { 'com.google.antigravity/message': { target: 'new' } },
+      });
+      if (btn) flashButton(btn, tr('copied'));
+      showToast(tr('startedNewChat'), 'ok');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function applyHostContext(ctx) {
@@ -3345,6 +3602,9 @@
       b.textContent = b.dataset.proxymode === 'custom' ? tr('netProxyCustom') : tr('netProxyAuto');
       b.setAttribute('aria-pressed', String(b.dataset.proxymode === state.netProxyMode));
     }
+    el('netCustomTitle').textContent = tr('netCustomTitle');
+    el('netCustomName').placeholder = tr('netCustomNamePlaceholder');
+    el('btnNetCustomAdd').textContent = tr('netCustomAdd');
     el('speedTitle').textContent = tr('speedTitle');
     el('speedSubtitle').textContent = tr('speedSubtitle');
     el('btnSpeedStart').textContent = tr('speedStart');
@@ -3365,13 +3625,31 @@
     el('btnNewNote').textContent = tr('newNote');
     el('noteCreateTitle').placeholder = tr('noteTitlePlaceholder');
     el('noteCreateContent').placeholder = tr('noteContentPlaceholder');
+    el('noteCreateWorkspace').placeholder = tr('noteWorkspacePlaceholder');
     el('btnCancelNewNote').textContent = tr('cancel');
     el('btnSaveNewNote').textContent = tr('saveNote');
+    const bmInjMap = {
+      all: tr('bmFilterAll'),
+      active: tr('bmFilterActive'),
+      off: tr('bmFilterOff'),
+      once: tr('bmFilterOnce'),
+      always: tr('bmFilterAlways'),
+    };
+    for (const sp of el('bmInjectGroup').querySelectorAll('[data-bminject-label]')) {
+      sp.textContent = bmInjMap[sp.dataset.bminjectLabel] || sp.dataset.bminjectLabel;
+    }
     el('lblShowSubagents').textContent = tr('showSubagents');
+    el('btnToggleCleanMode').textContent = tr('cleanMode');
+    el('btnRecycleSelected').textContent = tr('moveToTrash');
+    el('btnCancelCleanMode').textContent = tr('cancel');
+    el('recycleModalTitle').textContent = tr('recycleModalTitle');
+    el('btnRecycleCancel').textContent = tr('cancel');
+    el('btnRecycleConfirm').textContent = tr('recycleConfirm');
     el('detailEmptyTitle').textContent = tr('emptyTitle');
     el('detailEmptyDesc').textContent = tr('emptyDesc');
     el('btnBackList').textContent = tr('backToList');
     el('btnAttachHandoff').textContent = tr('attachHandoff');
+    el('btnNewChatHandoff').textContent = tr('newChatHandoff');
     el('btnCopyHandoff').textContent = tr('copyHandoff');
     el('btnCopyMd').textContent = tr('copyMd');
     el('btnExportMd').textContent = tr('exportMd');
@@ -3393,6 +3671,7 @@
     el('btnImpBackList').textContent = tr('backToList');
     el('btnImpAttachHandoff').textContent = tr('impAttachCtx');
     el('btnImpAttachHandoff').title = tr('impAttachCtxTip');
+    el('btnImpNewChatHandoff').textContent = tr('newChatHandoff');
     el('btnImpCopyHandoff').textContent = tr('impCopyCtx');
     el('btnImpCopyHandoff').title = tr('impCopyCtxTip');
     el('btnImpCopyPath').textContent = tr('impCopyPath');
@@ -3419,6 +3698,7 @@
       new Option(tr('sortWorkspace'), 'workspace'),
       new Option(tr('sortOldest'), 'oldest'),
       new Option(tr('sortSize'), 'size'),
+      new Option(tr('sortMessages'), 'messages'),
     );
     el('sortSelect').value = curSort;
     syncFilterVisuals();
@@ -3501,6 +3781,9 @@
     for (const btn of el('archiveGroup').querySelectorAll('button[data-archive]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.archive === state.archiveFilter));
     }
+    for (const btn of el('bmInjectGroup').querySelectorAll('button[data-bminject]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.bminject === state.bmInjectFilter));
+    }
     for (const btn of el('impSourceGroup').querySelectorAll('button[data-impsrc]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.impsrc === state.impSource));
     }
@@ -3527,6 +3810,38 @@
     syncFilterVisuals();
   }
 
+  function renderCleanBar() {
+    const toggleBtn = el('btnToggleCleanMode');
+    if (toggleBtn) {
+      toggleBtn.disabled = state.privacy || state.recyclingSessions;
+      toggleBtn.classList.toggle('is-active', state.cleanMode && !state.privacy);
+      toggleBtn.setAttribute('aria-pressed', String(state.cleanMode && !state.privacy));
+    }
+    const bar = el('sessionsBatchBar');
+    if (!bar) return;
+    const show = state.cleanMode && !state.privacy;
+    bar.classList.toggle('hidden', !show);
+    if (!show) return;
+
+    const items = state.sessionsData?.sessions || [];
+    const sizeById = new Map(items.map(s => [s.id, s.sizeBytes || 0]));
+    let selectedCount = 0;
+    let selectedBytes = 0;
+    for (const id of state.checkedSessionIds) {
+      selectedCount++;
+      if (sizeById.has(id)) selectedBytes += sizeById.get(id);
+    }
+    el('sessionsBatchInfo').textContent = selectedCount > 0
+      ? tr('cleanSelected', selectedCount, formatBytes(selectedBytes))
+      : tr('cleanHint');
+    const allSelected = items.length > 0 && items.every(s => state.checkedSessionIds.has(s.id));
+    const selAllBtn = el('btnSelectAllVisible');
+    selAllBtn.textContent = allSelected ? tr('clearSelection') : tr('selectAllVisible');
+    selAllBtn.disabled = items.length === 0 || state.recyclingSessions;
+    const recBtn = el('btnRecycleSelected');
+    recBtn.disabled = selectedCount === 0 || state.recyclingSessions;
+  }
+
   function renderSessionsList() {
     const data = state.sessionsData;
     const summaryPill = el('sessionsSummaryPill');
@@ -3545,6 +3860,7 @@
       if (subBadge) subBadge.textContent = data.subagentCount > 0 ? String(data.subagentCount) : '';
     }
     syncFilterVisuals();
+    renderCleanBar();
 
     const host = el('sessionsList');
     const items = data?.sessions || [];
@@ -3563,6 +3879,7 @@
       }
     }
     let lastGroup = null;
+    const showChecks = state.cleanMode && !state.privacy;
 
     for (const s of items) {
       if (groupByWs) {
@@ -3577,32 +3894,58 @@
         }
       }
 
-      const row = mk('button', 'session-item' + (s.id === state.selectedId ? ' is-selected' : '') + (s.archived ? ' is-archived' : ''));
-      row.type = 'button';
+      const row = mk('div', 'session-item' + (s.id === state.selectedId ? ' is-selected' : '') + (s.archived ? ' is-archived' : ''));
+      row.tabIndex = 0;
       row.setAttribute('role', 'option');
       row.setAttribute('aria-selected', String(s.id === state.selectedId));
 
+      const body = mk('div', 'session-item-body');
       const titleEl = mk('div', 'session-item-title');
       appendHighlighted(titleEl, maskTitle(s.id, s.title), state.privacy ? '' : state.query);
-      row.append(titleEl);
+      body.append(titleEl);
 
       const meta = mk('div', 'session-item-meta');
       if (s.workspace && !groupByWs) meta.append(mk('span', 'ws-pill', maskWs(s.workspace)));
       if (s.archived) meta.append(mk('span', 'archived-pill', tr('archived')));
       if (s.isSubagent) meta.append(mk('span', 'subagent-pill', !state.privacy && s.agentName ? `${tr('subagent')} · ${s.agentName}` : tr('subagent')));
+      if (!state.privacy && state.query.trim() && s.matchCount > 0) {
+        meta.append(mk('span', 'match-pill', tr('unitMatches', formatExact(s.matchCount))));
+      }
       const parts = [];
       if (s.lastActiveMs) parts.push(formatShortTime(s.lastActiveMs));
+      if (s.messageCount > 0) parts.push(`${formatExact(s.messageCount)} ${tr('unitMsgs')}`);
       if (s.sizeBytes) parts.push(formatBytes(s.sizeBytes));
       if (parts.length) meta.append(document.createTextNode(parts.join(' · ')));
       if (s.bookmarkCount > 0) meta.append(mk('span', 'star-tag', `★ ${s.bookmarkCount}`));
-      row.append(meta);
+      body.append(meta);
 
       if (s.snippet && !state.privacy) {
         const snip = mk('div', 'session-item-snippet');
         appendHighlighted(snip, s.snippet, state.query);
-        row.append(snip);
+        body.append(snip);
+      }
+
+      if (showChecks) {
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.className = 'session-item-check';
+        chk.checked = state.checkedSessionIds.has(s.id);
+        chk.setAttribute('aria-label', maskTitle(s.id, s.title));
+        chk.addEventListener('click', e => e.stopPropagation());
+        chk.addEventListener('change', () => {
+          if (chk.checked) state.checkedSessionIds.add(s.id);
+          else state.checkedSessionIds.delete(s.id);
+          renderCleanBar();
+        });
+        row.append(mk('div', 'session-item-head', null, chk, body));
+      } else {
+        row.append(body);
       }
       row.addEventListener('click', () => openSession(s.id));
+      row.addEventListener('keydown', e => {
+        if (e.target !== row) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSession(s.id); }
+      });
       frag.append(row);
     }
     host.replaceChildren(frag);
@@ -3927,8 +4270,10 @@
   function renderBookmarksView() {
     const list = el('bookmarksList');
     const items = state.bookmarks || [];
+    syncFilterVisuals();
     if (!items.length) {
-      list.replaceChildren(mk('div', 'empty-row', tr('noBookmarks')));
+      const hasFilter = Boolean(state.bmQuery.trim() || state.bmInjectFilter !== 'all');
+      list.replaceChildren(mk('div', 'empty-row', hasFilter ? tr('noFilteredBookmarks') : tr('noBookmarks')));
       return;
     }
     const frag = document.createDocumentFragment();
@@ -3937,12 +4282,21 @@
       const head = mk('div', 'bookmark-head');
       const titleNode = mk('div', 'bookmark-title');
       appendHighlighted(titleNode, maskTitle(b.sessionId, b.sessionTitle || b.sessionId.slice(0, 8)), state.privacy ? '' : state.bmQuery);
-      const isSessionBm = b.role === 'session' || (!b.role && b.stepIndex < 0);
+      const isNoteRule = b.role === 'note';
+      const isSessionBm = !isNoteRule && (b.role === 'session' || (!b.role && b.stepIndex < 0));
+      if (isNoteRule) {
+        titleNode.append(' ', mk('span', 'bookmark-tag-pill is-note', tr('stickyRule')));
+      } else if (b.isSelection) {
+        titleNode.append(' ', mk('span', 'bookmark-tag-pill is-excerpt', tr('excerptTag')));
+      }
+      const roleLabel = isNoteRule
+        ? tr('stickyRule')
+        : (isSessionBm ? tr('session') : (b.role === 'user' ? tr('userRole') : tr('assistantRole')));
       const left = mk('div', '', null,
         titleNode,
         mk('div', 'bookmark-sub', [
           b.workspace ? maskWs(b.workspace) : '',
-          isSessionBm ? tr('session') : (b.role === 'user' ? tr('userRole') : tr('assistantRole')),
+          roleLabel,
           formatShortTime(b.updatedAtMs || b.createdAtMs),
         ].filter(Boolean).join(' · ')),
       );
@@ -3956,6 +4310,21 @@
           }
         }));
       }
+      const toNoteBtn = mk('button', 'btn btn-xs btn-ghost', tr('saveAsNote'));
+      toNoteBtn.type = 'button';
+      toNoteBtn.disabled = state.privacy;
+      toNoteBtn.addEventListener('click', async () => {
+        toNoteBtn.disabled = true;
+        try {
+          await callServerTool('app_convert_bookmark_to_note', { id: b.id });
+          showToast(tr('savedAsNote'), 'ok');
+          await loadNotes();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          toNoteBtn.disabled = state.privacy;
+        }
+      });
       const openBtn = mk('button', 'btn btn-xs', tr('openSession'));
       openBtn.type = 'button';
       openBtn.addEventListener('click', () => {
@@ -3977,7 +4346,7 @@
         await callServerTool('app_delete_bookmark', { id: b.id });
         await Promise.all([loadBookmarks(), loadSessions()]);
       });
-      actions.append(openBtn, editBtn, rmBtn);
+      actions.append(toNoteBtn, openBtn, editBtn, rmBtn);
       head.append(left, actions);
       card.append(head);
 
@@ -4037,14 +4406,48 @@
   async function loadBookmarks() {
     const seq = ++state.bmReqSeq;
     try {
-      const res = await callServerTool('app_list_bookmarks', { query: state.bmQuery });
+      const res = await callServerTool('app_list_bookmarks', {
+        query: state.bmQuery,
+        injectMode: state.bmInjectFilter,
+      });
       if (seq !== state.bmReqSeq) return;
       state.bookmarks = res?.bookmarks || [];
-      el('bookmarkBadge').textContent = state.bookmarks.length > 0 ? String(state.bookmarks.length) : '';
+      if (!state.bmQuery.trim() && state.bmInjectFilter === 'all') {
+        el('bookmarkBadge').textContent = state.bookmarks.length > 0 ? String(state.bookmarks.length) : '';
+      }
       renderBookmarksView();
     } catch (err) {
       if (seq === state.bmReqSeq) setStatus(err.message, '', 'error');
     }
+  }
+
+  function formatNoteCopyMarkdown(n) {
+    const lines = [n.title ? `# ${n.title}` : '# Untitled note'];
+    const meta = [];
+    if (n.updatedAtMs || n.createdAtMs) meta.push(`- **${tr('noteMetaTime')}**: ${formatShortTime(n.updatedAtMs || n.createdAtMs)}`);
+    if (n.workspace) meta.push(`- **${tr('noteMetaWorkspace')}**: ${n.workspace}`);
+    if (n.sessionTitle || n.sessionId) {
+      meta.push(`- **${tr('noteMetaSession')}**: ${n.sessionTitle || ''}${n.sessionId ? ` (\`${n.sessionId}\`)` : ''}`.trim());
+    }
+    if (meta.length) lines.push('', ...meta);
+    if (n.content) lines.push('', n.content);
+    return lines.join('\n').trimEnd() + '\n';
+  }
+
+  function renderNoteWorkspaceSelect() {
+    const wrap = el('noteWsWrap');
+    const sel = el('noteWsSelect');
+    if (!wrap || !sel) return;
+    const list = state.noteWorkspaces || [];
+    const show = list.length > 1 || Boolean(state.noteWorkspace);
+    wrap.classList.toggle('hidden', !show);
+    wrap.classList.toggle('is-active', Boolean(state.noteWorkspace));
+    if (!show) return;
+    const cur = state.noteWorkspace;
+    sel.replaceChildren(new Option(tr('allWorkspaces'), ''));
+    for (const ws of list) sel.append(new Option(maskWs(ws), ws));
+    sel.value = list.includes(cur) ? cur : '';
+    state.noteWorkspace = sel.value;
   }
 
   function renderNotesView() {
@@ -4052,6 +4455,7 @@
     const createForm = el('noteCreateForm');
     if (createForm) createForm.classList.toggle('hidden', !state.creatingNote || state.privacy);
     el('btnNewNote').disabled = state.privacy;
+    renderNoteWorkspaceSelect();
     const items = state.notes || [];
     if (!items.length) {
       list.replaceChildren(mk('div', 'empty-row', tr('noNotes')));
@@ -4086,8 +4490,7 @@
       copyBtn.type = 'button';
       copyBtn.disabled = state.privacy;
       copyBtn.addEventListener('click', async () => {
-        const text = [n.title ? `# ${n.title}` : '', n.content || ''].filter(Boolean).join('\n\n');
-        if (await copyText(text)) flashButton(copyBtn, tr('copied'));
+        if (await copyText(formatNoteCopyMarkdown(n))) flashButton(copyBtn, tr('copied'));
         else showToast(tr('copyFailed'), 'error');
       });
       const editBtn = mk('button', 'btn btn-xs btn-ghost', tr('editNote'));
@@ -4121,6 +4524,10 @@
         const cInput = mk('textarea', 'note-textarea');
         cInput.value = n.content || '';
         cInput.placeholder = tr('noteContentPlaceholder');
+        const wInput = mk('input', 'note-input');
+        wInput.type = 'text';
+        wInput.value = n.workspace || '';
+        wInput.placeholder = tr('noteWorkspacePlaceholder');
         const saveBtn = mk('button', 'btn btn-xs btn-primary', tr('saveNote'));
         saveBtn.type = 'button';
         saveBtn.addEventListener('click', async () => {
@@ -4130,7 +4537,7 @@
               id: n.id,
               title: tInput.value,
               content: cInput.value,
-              workspace: n.workspace || '',
+              workspace: wInput.value.trim(),
               sessionId: n.sessionId || '',
               sessionTitle: n.sessionTitle || '',
             });
@@ -4145,7 +4552,11 @@
         const cancelBtn = mk('button', 'btn btn-xs btn-ghost', tr('cancel'));
         cancelBtn.type = 'button';
         cancelBtn.addEventListener('click', () => { state.editingNoteId = null; renderNotesView(); });
-        card.append(tInput, cInput, mk('div', 'notes-compose-actions', null, cancelBtn, saveBtn));
+        card.append(
+          tInput,
+          cInput,
+          mk('div', 'notes-compose-meta', null, wInput, mk('div', 'notes-compose-actions', null, cancelBtn, saveBtn)),
+        );
       } else if (n.content && !state.privacy) {
         const body = mk('div', 'note-card-body');
         renderRichContent(body, n.content, state.noteQuery);
@@ -4161,9 +4572,21 @@
   async function loadNotes() {
     const seq = ++state.notesReqSeq;
     try {
-      const res = await callServerTool('app_list_notes', { query: state.noteQuery });
+      const args = { query: state.noteQuery };
+      if (state.noteWorkspace) args.workspace = state.noteWorkspace;
+      const res = await callServerTool('app_list_notes', args);
       if (seq !== state.notesReqSeq) return;
       state.notes = res?.notes || [];
+      if (!state.noteWorkspace && !state.noteQuery.trim()) {
+        state.noteWorkspaces = [...new Set(state.notes.map(x => String(x.workspace || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      } else {
+        const merged = new Set(state.noteWorkspaces);
+        for (const x of state.notes) {
+          const ws = String(x.workspace || '').trim();
+          if (ws) merged.add(ws);
+        }
+        state.noteWorkspaces = [...merged].sort((a, b) => a.localeCompare(b));
+      }
       el('notesBadge').textContent = state.notes.length > 0 ? String(state.notes.length) : '';
       renderNotesView();
     } catch (err) {
@@ -4236,10 +4659,10 @@
     const hitPct = totalIn > 0 ? Math.round((s.cacheRead / totalIn) * 100) : null;
     const estCost = Number(s.estimatedCostUsd || 0);
     const kpis = [
-      { label: tr('input'), dot: '#3b82f6', val: formatCompact(s.input || 0), exact: formatExact(s.input || 0) },
-      { label: tr('thinkingTok'), dot: '#10b981', val: formatCompact(s.thinking || 0), exact: formatExact(s.thinking || 0) },
-      { label: tr('output'), dot: '#6366f1', val: formatCompact(s.output || 0), exact: formatExact(s.output || 0) },
-      { label: tr('cache'), dot: '#9cc4f7', val: formatCompact(s.cache || 0), exact: formatExact(s.cache || 0), sub: hitPct !== null ? tr('cacheHitPct', hitPct) : '' },
+      { label: tr('input'), dot: cssToken('--chart-input'), val: formatCompact(s.input || 0), exact: formatExact(s.input || 0) },
+      { label: tr('thinkingTok'), dot: cssToken('--chart-thinking'), val: formatCompact(s.thinking || 0), exact: formatExact(s.thinking || 0) },
+      { label: tr('output'), dot: cssToken('--chart-output'), val: formatCompact(s.output || 0), exact: formatExact(s.output || 0) },
+      { label: tr('cache'), dot: cssToken('--chart-cache'), val: formatCompact(s.cache || 0), exact: formatExact(s.cache || 0), sub: hitPct !== null ? tr('cacheHitPct', hitPct) : '' },
       { label: tr('total'), val: formatCompact(s.total || 0), exact: formatExact(s.total || 0), sub: estCost > 0 ? tr('estCostBadge', estCost >= 100 ? estCost.toFixed(0) : estCost.toFixed(2)) : '', subTip: tr('estCostTip') },
       { label: tr('turns'), val: formatExact(s.turns || 0), exact: formatExact(s.turns || 0), sub: s.conversations ? `${formatExact(s.conversations)} ${tr('unitSessions')}` : '' },
     ];
@@ -4363,11 +4786,12 @@
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const svg = createSvg(W, H, 'usage-chart-svg');
 
+    const chartPrimary = cssToken('--chart-primary');
     const defs = svgEl('defs', {});
     const grad = svgEl('linearGradient', { id: 'usageCumGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
     grad.append(
-      svgEl('stop', { offset: '0%', 'stop-color': '#1d7ff2', 'stop-opacity': '0.26' }),
-      svgEl('stop', { offset: '100%', 'stop-color': '#1d7ff2', 'stop-opacity': '0.02' }),
+      svgEl('stop', { offset: '0%', 'stop-color': chartPrimary, 'stop-opacity': '0.26' }),
+      svgEl('stop', { offset: '100%', 'stop-color': chartPrimary, 'stop-opacity': '0.02' }),
     );
     defs.append(grad); svg.append(defs);
     drawYAxis(svg, maxVal, padL, padT, plotW, plotH);
@@ -4380,7 +4804,7 @@
     const areaPath = linePath + ` L${(padL + plotW).toFixed(1)} ${(padT + plotH).toFixed(1)} L${padL.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
     svg.append(
       svgEl('path', { d: areaPath, fill: 'url(#usageCumGrad)' }),
-      svgEl('path', { d: linePath, fill: 'none', stroke: '#1d7ff2', 'stroke-width': '2', 'stroke-linejoin': 'round' }),
+      svgEl('path', { d: linePath, fill: 'none', stroke: chartPrimary, 'stroke-width': '2', 'stroke-linejoin': 'round' }),
     );
     const stride = Math.max(1, Math.floor(pts.length / 52));
     for (let i = 0; i < pts.length; i += stride) {
@@ -4388,7 +4812,7 @@
       const p = pts[idx], [cx, cy] = coords[idx];
       const bw = plotW / Math.ceil(pts.length / stride);
       const hit = svgEl('rect', { x: cx - bw / 2, y: padT, width: bw, height: plotH, fill: 'transparent', class: 'chart-hit' });
-      const dot = svgEl('circle', { cx, cy, r: 3.5, fill: '#1d7ff2', class: 'chart-hover-dot' });
+      const dot = svgEl('circle', { cx, cy, r: 3.5, fill: chartPrimary, class: 'chart-hover-dot' });
       dot.style.opacity = '0';
       hit.addEventListener('pointerenter', () => {
         dot.style.opacity = '1';
@@ -4897,6 +5321,101 @@
     r.redactedReport = lines.join('\n') + '\n';
   }
 
+  function formatTimeToSecond(ms) {
+    if (!ms) return '';
+    const d = new Date(ms);
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function formatProbeTiming(t) {
+    if (!t || typeof t !== 'object') return '';
+    const parts = [];
+    if (t.dnsMs > 0) parts.push(`DNS ${t.dnsMs}ms`);
+    if (t.tcpMs > 0) parts.push(`TCP ${t.tcpMs}ms`);
+    if (t.tlsMs > 0) parts.push(`TLS ${t.tlsMs}ms`);
+    if (t.ttfbMs > 0) parts.push(`TTFB ${t.ttfbMs}ms`);
+    return parts.join(' · ');
+  }
+
+  function renderNetTimestamps() {
+    const box = el('netTimestamps');
+    if (!box) return;
+    const parts = [];
+    if (state.netCheckedAtMs) parts.push(`${tr('netLastCheck')} ${formatTimeToSecond(state.netCheckedAtMs)}`);
+    if (state.speedAtMs) parts.push(`${tr('netLastSpeed')} ${formatTimeToSecond(state.speedAtMs)}`);
+    box.textContent = parts.join(' · ');
+    box.classList.toggle('hidden', parts.length === 0);
+  }
+
+  function renderCustomServices() {
+    const listEl = el('netCustomList');
+    const errEl = el('netCustomError');
+    const addBtn = el('btnNetCustomAdd');
+    if (!listEl) return;
+    if (errEl) {
+      errEl.textContent = state.customServiceError || '';
+      errEl.classList.toggle('hidden', !state.customServiceError);
+    }
+    if (addBtn) addBtn.disabled = state.savingCustomServices || state.privacy;
+    if (el('netCustomName')) el('netCustomName').disabled = state.savingCustomServices || state.privacy;
+    if (el('netCustomUrl')) el('netCustomUrl').disabled = state.savingCustomServices || state.privacy;
+
+    const items = state.customServices || [];
+    if (!items.length) {
+      listEl.replaceChildren(mk('div', 'diag-sub', tr('netCustomEmpty')));
+      return;
+    }
+    listEl.replaceChildren(...items.map((svc, idx) => {
+      const displayName = state.privacy ? tr('detailsHidden') : (svc.name || svc.url);
+      const displayUrl = state.privacy ? '[hidden]' : svc.url;
+      const rmBtn = mk('button', 'btn btn-xs btn-danger-ghost', tr('netCustomRemove'));
+      rmBtn.type = 'button';
+      rmBtn.disabled = state.savingCustomServices || state.privacy;
+      rmBtn.addEventListener('click', async () => {
+        const next = state.customServices.filter((_, i) => i !== idx);
+        await saveCustomServicesUi(next);
+      });
+      return mk('div', 'netcheck-custom-row', null,
+        mk('div', 'netcheck-custom-row-info', null,
+          mk('span', 'netcheck-custom-row-name', displayName),
+          svc.name ? mk('span', 'netcheck-custom-row-url', displayUrl) : document.createTextNode(''),
+        ),
+        rmBtn,
+      );
+    }));
+  }
+
+  async function loadCustomServices() {
+    try {
+      const res = await callServerTool('app_get_custom_services');
+      state.customServices = Array.isArray(res?.customServices) ? res.customServices : [];
+      state.customServicesLoaded = true;
+      state.customServiceError = '';
+      renderCustomServices();
+    } catch {}
+  }
+
+  async function saveCustomServicesUi(nextList) {
+    state.savingCustomServices = true;
+    state.customServiceError = '';
+    renderCustomServices();
+    try {
+      const res = await callServerTool('app_save_custom_services', { customServices: nextList });
+      state.customServices = Array.isArray(res?.customServices) ? res.customServices : nextList;
+      state.customServicesLoaded = true;
+      showToast(tr('netCustomSaved'), 'ok');
+      return true;
+    } catch (err) {
+      state.customServiceError = err.message;
+      showToast(err.message, 'error');
+      return false;
+    } finally {
+      state.savingCustomServices = false;
+      renderCustomServices();
+    }
+  }
+
   function renderNetworkCheck() {
     const dot = el('netVerdictDot');
     const txt = el('netVerdictText');
@@ -4913,6 +5432,8 @@
     el('netProxyDrawer').classList.toggle('hidden', !state.netProxyOpen);
     el('netProxyInput').classList.toggle('hidden', state.netProxyMode !== 'custom');
     el('netProxyInput').type = state.privacy ? 'password' : 'text';
+    renderCustomServices();
+    renderNetTimestamps();
 
     if (state.netBusy) {
       dot.className = 'netcheck-verdict-dot busy';
@@ -5004,7 +5525,11 @@
         if (showDetail) right.append(mk('span', 'netcheck-row-detail ' + (p.status !== 'ok' ? p.status : ''), localizeNetDetail(p.detail)));
         if (p.latencyMs > 0) {
           const latEl = mk('span', 'netcheck-row-latency', `${p.latencyMs} ms`);
-          if (p.jitterMs > 0) latEl.title = `${tr('speedJitter')}: ${p.jitterMs} ms`;
+          const tipParts = [];
+          const timingText = formatProbeTiming(p.timing);
+          if (timingText) tipParts.push(timingText);
+          if (p.jitterMs > 0) tipParts.push(`${tr('speedJitter')}: ${p.jitterMs} ms`);
+          if (tipParts.length) latEl.title = tipParts.join('\n');
           right.append(latEl);
         }
         const retest = mk('button', 'netcheck-row-retest', '↻');
@@ -5025,6 +5550,7 @@
               }
               const idx = state.netReport.probes.findIndex(x => x.id === p.id);
               if (idx >= 0) state.netReport.probes[idx] = res.probe;
+              state.netCheckedAtMs = Date.now();
               recomputeNetReport(state.netReport);
               renderNetworkCheck();
               updateFooterSummary();
@@ -5054,13 +5580,14 @@
   function localizeSpeedError(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
-    const zh = state.lang === 'zh';
+    const zh = isZh();
     if (/^Timed out waiting for /i.test(s)) return zh ? '请求超时，请稍后重试' : 'Request timed out';
     if (/^Timeout$/i.test(s)) return zh ? '连接超时' : 'Timed out';
     if (/^DNS lookup failed$/i.test(s)) return zh ? '无法解析测速节点' : 'DNS lookup failed';
     if (/^Connection refused$/i.test(s)) return zh ? '连接被拒绝' : 'Connection refused';
     if (/^Connection reset$/i.test(s)) return zh ? '连接被重置' : 'Connection reset';
     if (/^TLS/i.test(s)) return zh ? 'TLS 握手失败' : s;
+    if (/^Cancelled$/i.test(s)) return tr('speedCanceled');
     return s;
   }
 
@@ -5094,6 +5621,8 @@
   async function runSpeedTestUi() {
     if (state.speedBusy) return;
     const seq = ++state.speedSeq;
+    const runId = `speed-${Date.now()}-${seq}`;
+    state.speedRunId = runId;
     const customProxy = state.netProxyMode === 'custom' ? state.netCustomProxy : '';
     state.speedBusy = true;
     state.speedError = '';
@@ -5103,8 +5632,8 @@
     renderSpeedTest();
 
     try {
-      const lat = await callServerTool('app_run_speed_stage', { stage: 'latency', customProxy }, 45000);
-      if (seq !== state.speedSeq) return;
+      const lat = await callServerTool('app_run_speed_stage', { stage: 'latency', customProxy, runId }, 45000);
+      if (seq !== state.speedSeq || lat?.aborted) return;
       state.speedData.latencyMs = lat?.latencyMs || 0;
       state.speedData.jitterMs = lat?.jitterMs || 0;
       const latErr = (lat?.error && !lat.latencyMs) ? lat.error : '';
@@ -5113,8 +5642,8 @@
       state.speedStageText = tr('speedStageDownload');
       renderSpeedTest();
 
-      const dl = await callServerTool('app_run_speed_stage', { stage: 'download', customProxy }, 45000);
-      if (seq !== state.speedSeq) return;
+      const dl = await callServerTool('app_run_speed_stage', { stage: 'download', customProxy, runId }, 45000);
+      if (seq !== state.speedSeq || dl?.aborted) return;
       state.speedData.downloadMbps = dl?.downloadMbps || 0;
       if (dl?.error && !dl.downloadMbps) {
         state.speedError = dl.error;
@@ -5125,8 +5654,8 @@
       state.speedStageText = tr('speedStageUpload');
       renderSpeedTest();
 
-      const ul = await callServerTool('app_run_speed_stage', { stage: 'upload', customProxy }, 45000);
-      if (seq !== state.speedSeq) return;
+      const ul = await callServerTool('app_run_speed_stage', { stage: 'upload', customProxy, runId }, 45000);
+      if (seq !== state.speedSeq || ul?.aborted) return;
       state.speedData.uploadMbps = ul?.uploadMbps || 0;
       if (ul?.error && !ul.uploadMbps) {
         state.speedError = ul.error;
@@ -5135,12 +5664,15 @@
       if (latErr) state.speedError = latErr;
 
       state.speedPercent = 100;
+      state.speedAtMs = Date.now();
+      renderNetTimestamps();
       showToast(tr('speedDone'), 'ok');
     } catch (err) {
       if (seq === state.speedSeq) state.speedError = err.message;
     } finally {
       if (seq === state.speedSeq) {
         state.speedBusy = false;
+        state.speedRunId = '';
         renderSpeedTest();
       }
     }
@@ -5157,6 +5689,7 @@
         mode: state.netMode,
         customProxy: state.netProxyMode === 'custom' ? state.netCustomProxy : '',
       }, 45000);
+      state.netCheckedAtMs = state.netReport?.checkedAt || Date.now();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -5662,7 +6195,36 @@
   el('btnNetRun').addEventListener('click', () => runNetworkCheckUi());
   el('btnNetProxyToggle').addEventListener('click', () => {
     state.netProxyOpen = !state.netProxyOpen;
+    if (state.netProxyOpen && !state.customServicesLoaded) loadCustomServices();
     renderNetworkCheck();
+  });
+  el('btnNetCustomAdd').addEventListener('click', async () => {
+    const name = el('netCustomName').value.trim();
+    const rawUrl = el('netCustomUrl').value.trim();
+    let parsed;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      state.customServiceError = tr('netCustomInvalidUrl');
+      renderCustomServices();
+      el('netCustomUrl').focus();
+      return;
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      state.customServiceError = tr('netCustomInvalidUrl');
+      renderCustomServices();
+      el('netCustomUrl').focus();
+      return;
+    }
+    const next = [...state.customServices, { name, url: parsed.toString() }];
+    const ok = await saveCustomServicesUi(next);
+    if (ok) {
+      el('netCustomName').value = '';
+      el('netCustomUrl').value = '';
+    }
+  });
+  el('netCustomUrl').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); el('btnNetCustomAdd').click(); }
   });
   for (const b of el('netProxyModeGroup').querySelectorAll('button')) {
     b.addEventListener('click', () => {
@@ -5675,10 +6237,15 @@
   el('netProxyInput').addEventListener('input', e => { state.netCustomProxy = e.target.value.trim(); });
   el('btnSpeedStart').addEventListener('click', () => runSpeedTestUi());
   el('btnSpeedStop').addEventListener('click', () => {
+    const activeRunId = state.speedRunId;
+    state.speedRunId = '';
     state.speedSeq++;
     state.speedBusy = false;
     state.speedError = tr('speedCanceled');
     renderSpeedTest();
+    if (connected && activeRunId) {
+      callServerTool('app_cancel_speed_stage', { runId: activeRunId }, 5000).catch(() => {});
+    }
   });
   el('btnNetCopyReport').addEventListener('click', async () => {
     if (!state.netReport?.redactedReport) return;
@@ -5695,6 +6262,10 @@
 
   el('btnPrivacy').addEventListener('click', () => {
     state.privacy = !state.privacy;
+    if (state.privacy && state.cleanMode) {
+      state.cleanMode = false;
+      state.checkedSessionIds.clear();
+    }
     renderLabels();
     renderAllActive();
   });
@@ -5762,6 +6333,13 @@
     }
   });
   el('btnClearBmSearch').addEventListener('click', () => { setBmQuery('', true); el('bmSearchInput').focus(); });
+  for (const btn of el('bmInjectGroup').querySelectorAll('button[data-bminject]')) {
+    btn.addEventListener('click', () => {
+      state.bmInjectFilter = btn.dataset.bminject || 'all';
+      syncFilterVisuals();
+      loadBookmarks();
+    });
+  }
 
   let noteTimer = null;
   function setNoteQuery(val, immediate = false) {
@@ -5780,6 +6358,10 @@
     }
   });
   el('btnClearNoteSearch').addEventListener('click', () => { setNoteQuery('', true); el('noteSearchInput').focus(); });
+  el('noteWsSelect').addEventListener('change', e => {
+    state.noteWorkspace = e.target.value;
+    loadNotes();
+  });
   el('btnNewNote').addEventListener('click', () => {
     if (state.privacy) return;
     state.creatingNote = !state.creatingNote;
@@ -5790,24 +6372,99 @@
     state.creatingNote = false;
     el('noteCreateTitle').value = '';
     el('noteCreateContent').value = '';
+    el('noteCreateWorkspace').value = '';
     renderNotesView();
   });
   el('btnSaveNewNote').addEventListener('click', async () => {
     const title = el('noteCreateTitle').value;
     const content = el('noteCreateContent').value;
+    const workspace = el('noteCreateWorkspace').value.trim();
     if (!title.trim() && !content.trim()) { el('noteCreateContent').focus(); return; }
     const btn = el('btnSaveNewNote');
     btn.disabled = true;
     try {
-      await callServerTool('app_save_note', { title, content });
+      await callServerTool('app_save_note', { title, content, workspace });
       state.creatingNote = false;
       el('noteCreateTitle').value = '';
       el('noteCreateContent').value = '';
+      el('noteCreateWorkspace').value = '';
       await loadNotes();
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
       btn.disabled = false;
+    }
+  });
+
+  // Sessions batch Recycle Bin controls & explicit confirmation modal
+  el('btnToggleCleanMode').addEventListener('click', () => {
+    if (state.privacy) return;
+    state.cleanMode = !state.cleanMode;
+    if (!state.cleanMode) state.checkedSessionIds.clear();
+    renderSessionsList();
+  });
+  el('btnCancelCleanMode').addEventListener('click', () => {
+    state.cleanMode = false;
+    state.checkedSessionIds.clear();
+    renderSessionsList();
+  });
+  el('btnSelectAllVisible').addEventListener('click', () => {
+    const items = state.sessionsData?.sessions || [];
+    if (!items.length) return;
+    const allSelected = items.every(s => state.checkedSessionIds.has(s.id));
+    if (allSelected) {
+      for (const s of items) state.checkedSessionIds.delete(s.id);
+    } else {
+      for (const s of items) state.checkedSessionIds.add(s.id);
+    }
+    renderSessionsList();
+  });
+  const recycleModal = el('recycleConfirmModal');
+  el('btnRecycleSelected').addEventListener('click', () => {
+    if (!state.checkedSessionIds.size || state.privacy || state.recyclingSessions) return;
+    const items = state.sessionsData?.sessions || [];
+    const sizeById = new Map(items.map(s => [s.id, s.sizeBytes || 0]));
+    let totalBytes = 0;
+    for (const id of state.checkedSessionIds) totalBytes += sizeById.get(id) || 0;
+    el('recycleModalDesc').textContent = tr('recycleModalDesc', state.checkedSessionIds.size, formatBytes(totalBytes));
+    if (typeof recycleModal?.showModal === 'function') recycleModal.showModal();
+  });
+  el('btnRecycleCancel').addEventListener('click', () => recycleModal?.close());
+  recycleModal?.addEventListener('click', e => { if (e.target === recycleModal) recycleModal.close(); });
+  el('btnRecycleConfirm').addEventListener('click', async () => {
+    const sessionIds = Array.from(state.checkedSessionIds);
+    if (!sessionIds.length || state.recyclingSessions) return;
+    state.recyclingSessions = true;
+    el('btnRecycleConfirm').disabled = true;
+    try {
+      const res = await callServerTool('app_recycle_sessions', { sessionIds }, 45000);
+      recycleModal?.close();
+      const recycled = Array.isArray(res?.recycled) ? res.recycled : [];
+      const failed = Array.isArray(res?.failed) ? res.failed : [];
+      const freedBytes = Number(res?.freedBytes || 0);
+      const recycledSet = new Set(recycled);
+      for (const id of recycled) state.checkedSessionIds.delete(id);
+      if (state.selectedId && recycledSet.has(state.selectedId)) {
+        state.selectedId = '';
+        state.detail = null;
+      }
+      if (!failed.length) {
+        state.cleanMode = false;
+        showToast(tr('recycleDone', recycled.length, formatBytes(freedBytes)), 'ok');
+      } else if (recycled.length > 0) {
+        showToast(tr('recyclePartial', recycled.length, failed.length), 'error');
+      } else {
+        showToast(tr('recycleFailed', failed[0]?.error || 'unknown'), 'error');
+      }
+      await loadSessions();
+      renderSessionDetail();
+    } catch (err) {
+      recycleModal?.close();
+      showToast(tr('recycleFailed', err.message), 'error');
+    } finally {
+      state.recyclingSessions = false;
+      el('btnRecycleConfirm').disabled = false;
+      renderCleanBar();
     }
   });
 
@@ -5895,6 +6552,7 @@
       showToast(tr('attachedHandoff'));
     } catch (err) { showToast(err.message, 'error'); }
   });
+  el('btnImpNewChatHandoff').addEventListener('click', () => startNewChatWithHandoff(state.impDetail, el('btnImpNewChatHandoff')));
   el('btnImpExportMd').addEventListener('click', async () => {
     if (!state.impDetail) return;
     try {
@@ -5903,8 +6561,10 @@
         includeTools: state.impShowTools,
         includeThinking: state.impShowThinking,
       });
+      const loc = res?.folderName && res?.fileName ? `${res.folderName}/${res.fileName}` : (res?.fileName || 'Downloads');
+      const opened = await openExportedFileInAuxPane(res?.savedPath || res?.filePath || res?.path);
       flashButton(el('btnImpExportMd'), tr('exportedShort'));
-      showToast(tr('exportedMdTo', res?.folderName ? `${res.folderName}/${res.fileName}` : (res?.fileName || 'Downloads')));
+      showToast(opened ? tr('exportedMdOpenedPane', loc) : tr('exportedMdTo', loc));
     } catch (err) { showToast(err.message, 'error'); }
   });
   el('chkImpTools').addEventListener('change', e => { state.impShowTools = e.target.checked; renderExternalImportDetail(); });
@@ -5949,6 +6609,8 @@
     } catch (err) { showToast(err.message, 'error'); }
   });
 
+  el('btnNewChatHandoff').addEventListener('click', () => startNewChatWithHandoff(state.detail, el('btnNewChatHandoff')));
+
   el('btnCopyMd').addEventListener('click', async () => {
     if (!state.detail) return;
     try {
@@ -5972,8 +6634,9 @@
         includeThinking: state.showThinking,
       });
       const loc = res?.folderName && res?.fileName ? `${res.folderName}/${res.fileName}` : (res?.fileName || 'Markdown');
+      const opened = await openExportedFileInAuxPane(res?.savedPath || res?.filePath || res?.path);
       flashButton(el('btnExportMd'), tr('exportedShort'));
-      showToast(tr('exportedMdTo', loc));
+      showToast(opened ? tr('exportedMdOpenedPane', loc) : tr('exportedMdTo', loc));
     } catch (err) { showToast(err.message, 'error'); }
   });
 
@@ -6049,6 +6712,21 @@
   let fallbackBootTimer = null;
 
   handlers.onHostContextChanged = applyHostContext;
+  handlers.onToolCancelled = () => {
+    el('btnRefreshTop')?.classList.remove('is-spinning');
+    if (state.netBusy) {
+      state.netBusy = false;
+      renderNetworkCheck();
+    }
+    if (state.speedBusy) {
+      state.speedRunId = '';
+      state.speedSeq++;
+      state.speedBusy = false;
+      state.speedError = tr('speedCanceled');
+      renderSpeedTest();
+    }
+    showToast(tr('operationCancelled'), 'error');
+  };
   handlers.onToolInput = (params) => {
     const a = params?.arguments || {};
     if (typeof a.query === 'string' && a.query) { state.query = a.query; el('searchInput').value = a.query; }
@@ -6084,7 +6762,7 @@
   (async function boot() {
     try {
       const initRes = await sendRequest('ui/initialize', {
-        appInfo: { name: 'Regravity', version: '1.0.0' },
+        appInfo: { name: 'Regravity', version: '__REGRAVITY_PLUGIN_VERSION__' },
         appCapabilities: {},
         protocolVersion: '2026-01-26',
       });

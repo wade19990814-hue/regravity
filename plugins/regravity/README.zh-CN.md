@@ -1,6 +1,6 @@
 # Regravity 独立插件指南（Google Antigravity）
 
-[English](./README.md) · **简体中文** · [返回项目主文档](../../docs/i18n/README.zh-CN.md)
+[English](./README.md) · **简体中文** · [返回项目主文档](../../docs/i18n/README.zh-CN.md) · [MIT 许可证](./LICENSE)
 
 面向 **Google Antigravity 2.39+** 的跨平台免补丁插件，支持 **Windows、macOS 和 Linux**。不修改客户端文件，直接运行在 Antigravity 内部，客户端升级后可继续正常使用。
 
@@ -12,8 +12,22 @@
 - **Google Antigravity 2.39+**
 - **Node.js 22.5+**（`node` 在系统 `PATH` 中；Node 20+ 可使用会话、钩子与网络检测，不含 SQLite 用量统计）
 
-### 方式一：通过 `regravity.exe` 开启（Windows）
-打开 `regravity.exe`，进入 **功能增强 → 配套插件与 Skill** 打开开关即可。本地修改过的文件始终会被保留，也可以按需勾选随 Regravity 自动更新未改动文件。
+### 方式一：下载独立发行包（全平台）
+前往 [GitHub Releases](https://github.com/wadewu-ml/regravity/releases/latest) 下载 `regravity-plugin-v<version>.zip` 与 `SHA256SUMS.txt`，校验 SHA256 后解压到全局插件目录（压缩包内自带顶层 `regravity/` 目录，解压后 `plugin.json` 位于 `.../plugins/regravity/plugin.json`）：
+
+- **macOS / Linux**：
+  ```bash
+  mkdir -p ~/.gemini/config/plugins
+  unzip -o regravity-plugin-v<version>.zip -d ~/.gemini/config/plugins
+  ```
+- **Windows（PowerShell）**：
+  ```powershell
+  $dest = Join-Path $env:USERPROFILE '.gemini\config\plugins'
+  New-Item -ItemType Directory -Force -Path $dest | Out-Null
+  Expand-Archive -Path .\regravity-plugin-v<version>.zip -DestinationPath $dest -Force
+  ```
+
+无需重启客户端，在 Antigravity 的 **自定义（Customizations）→ 插件（Plugins）** 中确认 **Regravity** 已开启。
 
 ### 方式二：在 Antigravity 对话中一键安装 / 更新（全平台）
 复制下方提示词发送到任意 Antigravity 对话：
@@ -23,34 +37,51 @@
 ```
 
 ### 方式三：手动复制目录
-将仓库中的 `plugins/regravity` 文件夹复制到全局插件目录（无需重启客户端）：
+将仓库中的 `plugins/regravity` 文件夹复制到全局插件目录：
 - **Windows**：`%USERPROFILE%\.gemini\config\plugins\regravity`
 - **macOS / Linux**：`~/.gemini/config/plugins/regravity`
 
-随后在 Antigravity 的 **自定义（Customizations）→ 插件（Plugins）** 中确认 **Regravity** 已开启。
+### 方式四：通过 `regravity.exe` 开启（Windows）
+打开 `regravity.exe`，进入 **功能增强 → 配套插件与 Skill** 打开开关即可。本地修改过的文件始终会被保留，也可以按需勾选随 Regravity 自动更新未改动文件。
 
 ---
 
 ## 主要功能
 
-### 1. 可视化工作台（4 个标签页）
+### 1. 可视化工作台（5 个标签页）
 点击 Antigravity 左侧边栏的 **Regravity** 即可打开，或在聊天右侧辅助栏点 **`+`** 并排查看。
 
 | 标签页 | 功能说明 |
 | --- | --- |
-| **会话管理** | 全文检索本地会话，按工作区、归档状态或子代理筛选；管理收藏、3 态图钉注入（仅收藏 / 下轮 1× / 常驻）与本地笔记，将交接摘要直接附加到当前对话或导出 Markdown。 |
-| **会话用量** | 查看 token 总量、缓存命中率、参考 API 费用、每日趋势、按模型/工作区统计以及缓存健康提醒。 |
-| **网络检测** | 检测常用 AI 服务连通性、查看代理/TUN 与 IPv4/IPv6 出口地区、按需测速并复制脱敏报告。 |
-| **功能增强** | 即时开关后台守护钩子（无需重启客户端），查看存储状态或清理用量缓存。 |
+| **会话管理** | 全文检索本地会话，按工作区/归档/子代理筛选、按时间或消息数排序，支持批量移入系统回收站（二次确认），将交接摘要附加到当前对话或新开对话（宿主支持时），导出 Markdown；内含 **收藏与笔记**（3 态图钉注入 `off` / `once` / `always`、便签规则与摘录区分、一键转为笔记、工作区信息）。 |
+| **外部会话** | 按需开启后，只读浏览并交接本机 **Codex、Claude Code、Cursor、OpenCode** 会话（在 **功能增强 → 外部会话** 中启用）。 |
+| **会话用量** | 查看 token 总量、缓存命中率、参考 API 费用、每日热力图与趋势、按模型/工作区统计、单轮明细及缓存下降提醒。 |
+| **网络检测** | 检测常用 AI 服务连通性与分阶段耗时（`DNS` / `TCP` / `TLS` / `TTFB`），支持自定义检测地址、代理/TUN 识别（Windows/macOS/Linux）与 IPv4/IPv6 出口地区、可随时中止的按需测速（显示上次检测时间），以及复制脱敏报告。 |
+| **功能增强** | 即时开关后台守护钩子（无需重启客户端）、开关外部会话来源、查看运行环境与存储状态，或清理用量缓存。 |
 
 截图前可点击顶部 **隐私打码** 隐藏标题、工作区、代理地址与 IP。
 
 ### 2. 对话工具与配套 Skill
-插件自带 `regravity` Skill 与配套工具，可以直接在聊天中让当前模型调用：
+插件自带 `regravity` Skill 与 MCP 工具（`regravity_studio`），可直接在对话中让当前模型调用：
+
+- **图钉与收藏**：`list_session_pins`、`save_pin`、`remove_pin`、`search_bookmarks`
+- **本地笔记**：`search_notes`、`get_note`、`save_note`、`delete_note`
+- **会话与交接**：`search_sessions`（`antigravity` / `codex` / `claude-code` / `cursor` / `opencode`）、`get_session_handoff`、`get_session_messages`
+- **用量与网络**：`get_usage_summary`、`run_network_check`
+- **可视化面板**：`open_regravity`（`tab`：`sessions` | `import` | `usage` | `network` | `features`）
+
+面板内部还通过 `app_*` 工具提供批量移入回收站（`app_recycle_sessions`）、收藏转笔记（`app_convert_bookmark_to_note`）、自定义检测地址（`app_get_custom_services` / `app_save_custom_services`）以及服务端测速取消（`app_cancel_speed_stage`）。
+
+每条图钉支持 3 态 **`injectMode`**：
+- **`off`（仅收藏）**：仅保留为收藏，不自动注入。
+- **`once`（下轮 1×）**：仅在下一轮注入一次，随后自动恢复为 `off`。
+- **`always`（常驻）**：每轮持续注入，并在压缩防遗忘恢复时优先置顶。
+
+示例指令：
 - *「帮我搜一下之前做模型调度的会话，整理一份交接摘要接着做」*
-- *「把这条架构约束钉到当前会话里，后面压缩上下文也不要丢」*
-- *「看看当前会话有哪些已钉住的图钉」*
+- *「把这条架构约束钉到当前会话里，设为常驻（`injectMode: always`），压缩上下文也不要丢」*
 - *「帮我搜索本地笔记里关于认证设计的记录，或者把这条结论保存为本地笔记」*
+- *「把当前项目最近的 Codex 或 Claude Code 会话交接到 Antigravity」*
 - *「统计一下最近 7 天的 token 用量和缓存命中率」*
 - *「帮我跑一次 AI 网络连通性检测」*
 
@@ -59,7 +90,7 @@
 
 | 开关 | 默认状态 | 说明 |
 | --- | --- | --- |
-| **压缩防遗忘** | **默认开启** | 上下文压缩后的下一轮自动补充近期目标、未完成步骤、已钉约束、近期修改文件与报错。 |
+| **压缩防遗忘** | **默认开启** | 上下文压缩后的下一轮自动补充近期目标、未完成步骤、已钉约束（`injectMode`）、近期修改文件与报错。 |
 | **高危终端命令确认** | 默认关闭 | 执行破坏性终端命令前弹出二次确认。 |
 | **敏感文件访问保护** | 默认关闭 | 读写 `.env`、私钥或凭据文件前弹出二次确认。 |
 
@@ -73,7 +104,8 @@
 | --- | --- | --- |
 | **支持平台** | Windows / macOS / Linux（Antigravity 2.39+） | Windows x64（需匹配已验证客户端版本） |
 | **是否修改客户端** | 不修改，客户端升级后自动保留 | 界面与模型功能需要打补丁（升级后支持一键恢复设置） |
-| **会话管理 / 用量统计 / 网络检测** | 嵌入侧栏与辅助栏 + 对话工具 | 独立窗口内使用（同样免补丁） |
+| **会话管理 / 收藏与笔记 / 用量统计 / 网络检测** | 嵌入侧栏与辅助栏 + 对话工具 | 独立窗口内使用（同样免补丁） |
+| **外部会话（Codex / Claude Code / Cursor / OpenCode）** | 内置按需开启 + 对话工具 | — |
 | **压缩防遗忘 / 安全护栏** | 内置开关（与桌面端自动去重） | 全局钩子开关（同样免补丁） |
 | **18 种界面语言、额度圆环、思考滑块、悬浮条、消息图钉** | — | 支持 |
 | **Google 多账号、ChatGPT / 自定义模型与模型调度** | — | 支持 |
@@ -82,6 +114,6 @@
 
 ## 隐私与卸载
 
-- **会话数据全程只读**：绝不修改或删除 `~/.gemini/antigravity` 下的原始对话与本地数据库。
-- **自动脱敏**：交接摘要、压缩恢复内容、搜索片段与网络报告会自动抹除常见密钥与完整 IP。
+- **默认只读**：绝不修改 Antigravity 或外部工具的原始对话与本地数据库。仅在用户于会话管理页显式勾选并二次确认后，才会将所选会话文件移入系统回收站（绝不永久删除）。
+- **自动脱敏**：交接摘要、压缩恢复内容、搜索片段与网络报告会自动抹除常见密钥、自定义检测名称、代理凭据与完整 IP。
 - **停用或卸载**：在 Antigravity 的 **自定义 → 插件 → Regravity** 中随时关闭或卸载（Windows 上也可在 `regravity.exe` 中直接关闭）。

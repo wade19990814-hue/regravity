@@ -3,7 +3,8 @@
   <p><em>Antigravity wzbija się w górę; Regravity sprowadza je z powrotem do Twojego języka i pod Twoją kontrolę.</em></p>
   <p>Lekkie narzędzie dla <strong>Google Antigravity</strong>: dodaj 18 języków interfejsu, sterowanie czatem, przełączanie kont i zewnętrzne modele w systemie Windows albo użyj wieloplatformowej wtyczki wewnątrz Antigravity do sesji, zużycia, testu sieci i barier bezpieczeństwa.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Pobierz najnowszą wersję Regravity dla Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Pobierz najnowszą wersję Regravity dla Windows x64"></a>
+    <a href="#wtyczka-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Wydania na GitHubie"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Przetestowano z Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licencja MIT"></a>
@@ -27,8 +28,8 @@
 ## Szybki start
 
 Regravity działa w dwóch formach — niezależnie lub równolegle:
-- **`regravity.exe` (Windows x64)** — przenośne okno ustawień do tłumaczeń interfejsu, nakładek w czacie, przełączania kont Google, modeli zewnętrznych oraz wbudowanych narzędzi sesji i sieci. Po zastosowaniu ustawień można je zamknąć.
 - **[Wtyczka Antigravity](#wtyczka-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — działa natywnie wewnątrz Antigravity bez modyfikowania klienta, więc pozostaje aktywna po aktualizacjach.
+- **`regravity.exe` (Windows x64)** — przenośne okno ustawień do tłumaczeń interfejsu, nakładek w czacie, przełączania kont Google, modeli zewnętrznych oraz wbudowanych narzędzi sesji i sieci. Po zastosowaniu ustawień można je zamknąć.
 
 [Pobierz regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) i uruchom bezpośrednio (w lewym dolnym rogu dostępnych jest 19 języków okna ustawień):
 

@@ -3,7 +3,8 @@
   <p><em>Antigravity が飛び立つ先で、Regravity があなたの言語とコントロールを取り戻します。</em></p>
   <p><strong>Google Antigravity</strong> 向けの軽量拡張ツール：Windows で 18 言語の UI 翻訳、チャット拡張、アカウント切替、外部モデルを提供し、クロスプラットフォームのプラグインで Antigravity 内からセッション管理、使用量、ネットワーク診断、安全ガードレールを利用できます。</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
+    <a href="#antigravity-プラグイン"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub リリース一覧"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 動作確認済み">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT ライセンス"></a>
@@ -27,8 +28,8 @@
 ## クイックスタート
 
 Regravity には単独でも併用でも使える 2 つの形態があります。
-- **`regravity.exe`（Windows x64）** — UI 翻訳、チャット拡張、Google アカウント切替、外部モデル、セッション／ネットワーク診断をまとめて設定できるポータブルツール。適用後は閉じて構いません。
 - **[Antigravity プラグイン](#antigravity-プラグイン)（Windows / macOS / Linux、Antigravity 2.39+）** — クライアントを書き換えずに Antigravity 内で動作し、アップデート後もそのまま使い続けられます。
+- **`regravity.exe`（Windows x64）** — UI 翻訳、チャット拡張、Google アカウント切替、外部モデル、セッション／ネットワーク診断をまとめて設定できるポータブルツール。適用後は閉じて構いません。
 
 [regravity.exe をダウンロード](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) してそのまま起動します（左下メニューで設定画面の 19 言語を切り替えられます）：
 

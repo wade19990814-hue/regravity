@@ -22,6 +22,26 @@ try {
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Expected a stable release version in VERSION, got '$version'." }
     if (!$OutputDir) { $OutputDir = Join-Path $repo "build/generated/release-v$version" }
 
+    # Keep plugins/regravity/plugin.json version aligned with root VERSION.
+    $pluginManifestPath = (Resolve-Path -LiteralPath 'plugins/regravity/plugin.json').ProviderPath
+    $utf8NoBom = [Text.UTF8Encoding]::new($false, $true)
+    $pluginManifestRaw = [IO.File]::ReadAllText($pluginManifestPath, $utf8NoBom)
+    $pluginManifest = $pluginManifestRaw | ConvertFrom-Json
+    if ($pluginManifest.version -cne $version) {
+        $pluginManifestUpdated = [regex]::Replace(
+            $pluginManifestRaw,
+            '("version"\s*:\s*")[^"]*(")',
+            ('${1}' + $version + '${2}'),
+            1
+        )
+        $pluginManifestUpdated = $pluginManifestUpdated.Replace("`r`n", "`n")
+        if (($pluginManifestUpdated | ConvertFrom-Json).version -cne $version) {
+            throw "Failed to sync plugins/regravity/plugin.json version to $version."
+        }
+        [IO.File]::WriteAllText($pluginManifestPath, $pluginManifestUpdated, [Text.UTF8Encoding]::new($false))
+        Write-Host "Synced plugins/regravity/plugin.json version to $version"
+    }
+
     $bindings = 'frontend/wailsjs'
     $bindingsWereClean = !(git status --porcelain -- $bindings)
     if ($LASTEXITCODE -ne 0) { throw 'Could not read Wails binding status.' }
@@ -55,18 +75,50 @@ try {
 
     [void][IO.Directory]::CreateDirectory($OutputDir)
     $exePath = Join-Path $OutputDir 'regravity.exe'
+    $pluginZipName = "regravity-plugin-v$version.zip"
+    $pluginZipPath = Join-Path $OutputDir $pluginZipName
     $sumsPath = Join-Path $OutputDir 'SHA256SUMS.txt'
     $releaseNotesPath = Join-Path $OutputDir 'RELEASE_NOTES.md'
     $hash = (Get-FileHash -LiteralPath $builtExe -Algorithm SHA256).Hash.ToLowerInvariant()
-    $sumLine = "$hash  regravity.exe"
     Copy-Item -LiteralPath $builtExe -Destination $exePath
+
+    # Package clean standalone plugin archive with forward-slash entries under regravity/.
+    $pluginSource = (Resolve-Path -LiteralPath 'plugins/regravity').ProviderPath
+    if (Test-Path -LiteralPath $pluginZipPath) { Remove-Item -LiteralPath $pluginZipPath -Force }
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::Open($pluginZipPath, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        $pluginFiles = Get-ChildItem -LiteralPath $pluginSource -Recurse -File | Sort-Object FullName
+        foreach ($file in $pluginFiles) {
+            $rel = [IO.Path]::GetRelativePath($pluginSource, $file.FullName).Replace('\', '/')
+            $segments = $rel.Split('/')
+            $skip = $false
+            foreach ($seg in $segments) {
+                if ($seg.StartsWith('.') -or $seg -eq 'Thumbs.db' -or
+                    $seg -like '*.test.*' -or $seg -like '*.tmp' -or $seg -like '*.lock' -or $seg -like '*.bak*' -or $seg -like '*.log') {
+                    $skip = $true
+                    break
+                }
+            }
+            if ($skip) { continue }
+            $entryName = "regravity/$rel"
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entryName, [IO.Compression.CompressionLevel]::Optimal)
+        }
+    } finally {
+        $zip.Dispose()
+    }
+    $pluginZipHash = (Get-FileHash -LiteralPath $pluginZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sumsContent = "$hash  regravity.exe`n$pluginZipHash  $pluginZipName`n"
     [IO.File]::WriteAllBytes($releaseNotesPath, $notesBytes)
-    [IO.File]::WriteAllText($sumsPath, $sumLine + [char]10, [Text.UTF8Encoding]::new($false))
-    if ([IO.File]::ReadAllText($sumsPath) -cne ($sumLine + [char]10) -or (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash) {
+    [IO.File]::WriteAllText($sumsPath, $sumsContent, [Text.UTF8Encoding]::new($false))
+    if ([IO.File]::ReadAllText($sumsPath) -cne $sumsContent -or
+        (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash -or
+        (Get-FileHash -LiteralPath $pluginZipPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pluginZipHash) {
         throw 'Staged release checksum did not verify.'
     }
     Write-Host "Prepared Regravity v$version in $OutputDir"
-    Write-Host $sumLine
+    Write-Host $sumsContent.TrimEnd()
 } finally {
     Pop-Location
 }

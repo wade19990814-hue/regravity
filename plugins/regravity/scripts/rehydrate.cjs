@@ -355,7 +355,7 @@ function bookmarkFileCandidates() {
     if (process.env.REGRAVITY_BOOKMARKS_PATH) {
         candidates.push(process.env.REGRAVITY_BOOKMARKS_PATH);
     }
-    if (process.env.LOCALAPPDATA) {
+    if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
         candidates.push(path.join(process.env.LOCALAPPDATA, 'Regravity', 'session-bookmarks.json'));
     } else if (process.platform === 'darwin') {
         candidates.push(path.join(os.homedir(), 'Library', 'Caches', 'Regravity', 'session-bookmarks.json'));

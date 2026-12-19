@@ -3,7 +3,8 @@
   <p><em>Antigravity vzlétá; Regravity ho vrací do vašeho jazyka a pod vaši kontrolu.</em></p>
   <p>Lehký nástroj pro <strong>Google Antigravity</strong>: přidejte ve Windows 18 jazyků rozhraní, ovládání chatu, přepínání účtů a externí modely, nebo používejte multiplatformní plugin přímo v Antigravity pro relace, využití, test sítě a bezpečnostní pojistky.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
+    <a href="#plugin-pro-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Vydání na GitHubu"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Ověřeno s Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licence MIT"></a>
@@ -27,8 +28,8 @@
 ## Rychlý start
 
 Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
-- **`regravity.exe` (Windows x64)** — přenosné okno nastavení pro překlady rozhraní, prvky v chatu, přepínání účtů Google, externí modely a vestavěné nástroje pro relace a síť. Po použití nastavení jej můžete zavřít.
 - **[Plugin pro Antigravity](#plugin-pro-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — běží nativně uvnitř Antigravity bez úprav klienta, takže funguje dál i po aktualizacích.
+- **`regravity.exe` (Windows x64)** — přenosné okno nastavení pro překlady rozhraní, prvky v chatu, přepínání účtů Google, externí modely a vestavěné nástroje pro relace a síť. Po použití nastavení jej můžete zavřít.
 
 [Stáhněte regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) a rovnou jej spusťte (v levém dolním rohu je k dispozici 19 jazyků okna nastavení):
 

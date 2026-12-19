@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -1071,5 +1072,259 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 	}
 	if _, ok := cacheDoc.Entries["conv-parent"]; !ok {
 		t.Fatalf("expected valid conv-parent entry to remain cached")
+	}
+}
+
+func TestPluginMCPParityAndResources(t *testing.T) {
+	nodeBin, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not installed")
+	}
+
+	repoRoot := filepath.Clean(filepath.Join("..", ".."))
+	pluginDir := filepath.Join(repoRoot, "plugins", "regravity")
+	mcpScript := filepath.Join(pluginDir, "server", "mcp.mjs")
+
+	var pj struct {
+		Version string `json:"version"`
+	}
+	pjRaw, err := os.ReadFile(filepath.Join(pluginDir, "plugin.json"))
+	if err != nil {
+		t.Fatalf("read plugin.json: %v", err)
+	}
+	if err := json.Unmarshal(pjRaw, &pj); err != nil || pj.Version == "" {
+		t.Fatalf("invalid plugin.json version: err=%v pj=%+v", err, pj)
+	}
+
+	tmpDir := t.TempDir()
+	agDir := filepath.Join(tmpDir, "antigravity")
+	dataDir := filepath.Join(tmpDir, "plugin-data")
+	bmPath := filepath.Join(tmpDir, "session-bookmarks.json")
+
+	sShort := "aaaa1111-2222-3333-4444-555555555555"
+	sLong := "bbbb1111-2222-3333-4444-555555555555"
+	sMissing := "cccc1111-2222-3333-4444-555555555555"
+
+	writeTr := func(sid, body string) {
+		dir := filepath.Join(agDir, "brain", sid, ".system_generated", "logs")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "transcript.jsonl"), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeTr(sShort, `{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-19T12:00:00Z","content":"<USER_REQUEST>short needle</USER_REQUEST>"}`+"\n")
+	writeTr(sLong,
+		`{"step_index":0,"type":"USER_INPUT","created_at":"2026-12-19T10:00:00Z","content":"<USER_REQUEST>needle one and needle two Bearer sk-secretvalue1234567890</USER_REQUEST>"}`+"\n"+
+			`{"step_index":1,"type":"PLANNER_RESPONSE","created_at":"2026-12-19T10:01:00Z","content":"third needle reply"}`+"\n"+
+			`{"step_index":2,"type":"USER_INPUT","created_at":"2026-12-19T10:02:00Z","content":"<USER_REQUEST>follow up</USER_REQUEST>"}`+"\n",
+	)
+
+	bmJSON := fmt.Sprintf(`{"version":1,"bookmarks":[
+{"id":"bm-off","sessionId":%q,"sessionTitle":"Long","workspace":"alpha","stepIndex":0,"role":"user","injectMode":"off","pinnedToMemory":false,"note":"Off note","excerpt":"Off excerpt Bearer sk-bmsecret1234567890","createdAtMs":100,"updatedAtMs":100},
+{"id":"bm-once","sessionId":%q,"sessionTitle":"Long","workspace":"alpha","stepIndex":1,"role":"assistant","injectMode":"once","pinnedToMemory":false,"note":"Once note","excerpt":"Once excerpt","createdAtMs":200,"updatedAtMs":200},
+{"id":"bm-always","sessionId":%q,"sessionTitle":"Short","workspace":"beta","stepIndex":0,"role":"note","injectMode":"always","pinnedToMemory":true,"note":"Always note","excerpt":"Always excerpt","createdAtMs":300,"updatedAtMs":300}
+]}`+"\n", sLong, sLong, sShort)
+	if err := os.WriteFile(bmPath, []byte(bmJSON), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	hooksPath := filepath.Join(dataDir, "hooks.json")
+	cmd := exec.Command(nodeBin, mcpScript, "--antigravity-dir", agDir, "--data-dir", dataDir, "--hooks-path", hooksPath)
+	cmd.Env = append(os.Environ(), "REGRAVITY_BOOKMARKS_PATH="+bmPath)
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd.Stderr = os.Stderr
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = stdin.Close()
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+	}()
+
+	reader := bufio.NewReader(stdout)
+	nextID := 1
+	sendRaw := func(method string, params any) map[string]any {
+		t.Helper()
+		id := nextID
+		nextID++
+		line, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": id, "method": method, "params": params})
+		if _, err := stdin.Write(append(line, '\n')); err != nil {
+			t.Fatalf("write %s: %v", method, err)
+		}
+		respLine, err := reader.ReadBytes('\n')
+		if err != nil {
+			t.Fatalf("read %s: %v", method, err)
+		}
+		var out map[string]any
+		if err := json.Unmarshal(respLine, &out); err != nil {
+			t.Fatalf("unmarshal %s: %v (%s)", method, err, respLine)
+		}
+		return out
+	}
+
+	// 1. Version sync with plugin.json.
+	initResp := sendRaw("initialize", map[string]any{
+		"protocolVersion": "2025-03-26",
+		"capabilities":    map[string]any{},
+		"clientInfo":      map[string]any{"name": "parity-test", "version": "1"},
+	})
+	serverVersion := initResp["result"].(map[string]any)["serverInfo"].(map[string]any)["version"].(string)
+	if serverVersion != pj.Version {
+		t.Fatalf("serverInfo.version=%q != plugin.json version=%q", serverVersion, pj.Version)
+	}
+
+	// 2. Sessions: fast messageCount without query, sortBy=messages, matchCount with query.
+	noQuery := sendRaw("tools/call", map[string]any{
+		"name":      "app_list_sessions",
+		"arguments": map[string]any{"sortBy": "messages"},
+	})
+	sessionsNoQ := noQuery["result"].(map[string]any)["structuredContent"].(map[string]any)["sessions"].([]any)
+	if len(sessionsNoQ) != 2 {
+		t.Fatalf("expected 2 sessions, got %d", len(sessionsNoQ))
+	}
+	first := sessionsNoQ[0].(map[string]any)
+	second := sessionsNoQ[1].(map[string]any)
+	if first["id"] != sLong || first["messageCount"].(float64) != 3 || second["messageCount"].(float64) != 1 {
+		t.Fatalf("expected sortBy=messages with fast counts (3 then 1), got %+v / %+v", first, second)
+	}
+	withQuery := sendRaw("tools/call", map[string]any{
+		"name":      "app_list_sessions",
+		"arguments": map[string]any{"query": "needle", "sortBy": "messages"},
+	})
+	sessionsQ := withQuery["result"].(map[string]any)["structuredContent"].(map[string]any)["sessions"].([]any)
+	if len(sessionsQ) != 2 || sessionsQ[0].(map[string]any)["matchCount"].(float64) != 3 || sessionsQ[1].(map[string]any)["matchCount"].(float64) != 1 {
+		t.Fatalf("expected matchCount 3 and 1, got %+v", sessionsQ)
+	}
+
+	// 3. app_recycle_sessions validates IDs and handles missing-artifact UUIDs cleanly.
+	recResp := sendRaw("tools/call", map[string]any{
+		"name":      "app_recycle_sessions",
+		"arguments": map[string]any{"sessionIds": []string{"../escape", sMissing}},
+	})
+	recSC := recResp["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if recSC["ok"] != false || len(recSC["recycled"].([]any)) != 1 || len(recSC["failed"].([]any)) != 1 {
+		t.Fatalf("unexpected app_recycle_sessions result: %+v", recSC)
+	}
+
+	// 4. app_list_bookmarks injectMode & memoryOnly filters.
+	checkBmFilter := func(args map[string]any, want int) {
+		t.Helper()
+		r := sendRaw("tools/call", map[string]any{"name": "app_list_bookmarks", "arguments": args})
+		got := len(r["result"].(map[string]any)["structuredContent"].(map[string]any)["bookmarks"].([]any))
+		if got != want {
+			t.Fatalf("app_list_bookmarks(%+v): got %d, want %d", args, got, want)
+		}
+	}
+	checkBmFilter(map[string]any{"injectMode": "all"}, 3)
+	checkBmFilter(map[string]any{"injectMode": "active"}, 2)
+	checkBmFilter(map[string]any{"injectMode": "off"}, 1)
+	checkBmFilter(map[string]any{"injectMode": "once"}, 1)
+	checkBmFilter(map[string]any{"injectMode": "always"}, 1)
+	checkBmFilter(map[string]any{"memoryOnly": true}, 2)
+
+	// 5. app_convert_bookmark_to_note + app_list_notes workspace & sessionId filters.
+	convResp := sendRaw("tools/call", map[string]any{
+		"name":      "app_convert_bookmark_to_note",
+		"arguments": map[string]any{"id": "bm-off", "title": "Converted rule"},
+	})
+	convNote := convResp["result"].(map[string]any)["structuredContent"].(map[string]any)["note"].(map[string]any)
+	noteID := convNote["id"].(string)
+	if convNote["title"] != "Converted rule" || convNote["sourcePinId"] != "bm-off" || convNote["workspace"] != "alpha" {
+		t.Fatalf("unexpected converted note: %+v", convNote)
+	}
+	_ = sendRaw("tools/call", map[string]any{
+		"name":      "app_save_note",
+		"arguments": map[string]any{"title": "Beta note", "content": "Other workspace body", "workspace": "beta", "sessionId": sShort},
+	})
+	notesAlpha := sendRaw("tools/call", map[string]any{
+		"name":      "app_list_notes",
+		"arguments": map[string]any{"workspace": "alpha"},
+	})["result"].(map[string]any)["structuredContent"].(map[string]any)["notes"].([]any)
+	if len(notesAlpha) != 1 || notesAlpha[0].(map[string]any)["id"] != noteID {
+		t.Fatalf("expected 1 alpha note, got %+v", notesAlpha)
+	}
+	notesSid := sendRaw("tools/call", map[string]any{
+		"name":      "app_list_notes",
+		"arguments": map[string]any{"sessionId": sShort},
+	})["result"].(map[string]any)["structuredContent"].(map[string]any)["notes"].([]any)
+	if len(notesSid) != 1 || notesSid[0].(map[string]any)["title"] != "Beta note" {
+		t.Fatalf("expected 1 note for sShort, got %+v", notesSid)
+	}
+
+	// 6. Custom network probes persist across settings updates and reject non-http(s) URLs.
+	badCS := sendRaw("tools/call", map[string]any{
+		"name":      "app_save_custom_services",
+		"arguments": map[string]any{"customServices": []map[string]string{{"name": "bad", "url": "ftp://example.com"}}},
+	})
+	if badCS["result"].(map[string]any)["isError"] != true {
+		t.Fatalf("expected ftp:// custom service to be rejected, got %+v", badCS)
+	}
+	savedCS := sendRaw("tools/call", map[string]any{
+		"name": "app_save_custom_services",
+		"arguments": map[string]any{"customServices": []map[string]string{
+			{"name": "API A", "url": "https://api.example.com/health"},
+			{"name": "API Dup", "url": "https://api.example.com/health/"},
+		}},
+	})["result"].(map[string]any)["structuredContent"].(map[string]any)["customServices"].([]any)
+	if len(savedCS) != 1 {
+		t.Fatalf("expected deduplicated custom services (len=1), got %+v", savedCS)
+	}
+	_ = sendRaw("tools/call", map[string]any{
+		"name":      "app_set_settings",
+		"arguments": map[string]any{"guardSensitiveFiles": true},
+	})
+	gotCS := sendRaw("tools/call", map[string]any{
+		"name":      "app_get_custom_services",
+		"arguments": map[string]any{},
+	})["result"].(map[string]any)["structuredContent"].(map[string]any)["customServices"].([]any)
+	if len(gotCS) != 1 {
+		t.Fatalf("expected customServices to persist across app_set_settings, got %+v", gotCS)
+	}
+
+	// 7. app_cancel_speed_stage returns cleanly when idle.
+	cancelIdle := sendRaw("tools/call", map[string]any{
+		"name":      "app_cancel_speed_stage",
+		"arguments": map[string]any{"runId": "run-idle"},
+	})["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if cancelIdle["ok"] != true || cancelIdle["cancelled"] != false {
+		t.Fatalf("unexpected app_cancel_speed_stage idle payload: %+v", cancelIdle)
+	}
+
+	// 8. resources/list and resources/read serve regravity://session/<id> and regravity://note/<id> with redaction.
+	listRes := sendRaw("resources/list", map[string]any{})["result"].(map[string]any)["resources"].([]any)
+	uris := map[string]bool{}
+	for _, item := range listRes {
+		uris[item.(map[string]any)["uri"].(string)] = true
+	}
+	sessURI := "regravity://session/" + sLong
+	noteURI := "regravity://note/" + noteID
+	if !uris["ui://regravity/app.html"] || !uris[sessURI] || !uris[noteURI] {
+		t.Fatalf("resources/list missing expected URIs: %+v", uris)
+	}
+	appHTML := sendRaw("resources/read", map[string]any{"uri": "ui://regravity/app.html"})["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)["text"].(string)
+	if strings.Contains(appHTML, "__REGRAVITY_PLUGIN_VERSION__") || !strings.Contains(appHTML, "version: '"+pj.Version+"'") {
+		t.Fatalf("ui://regravity/app.html did not inject plugin version %q", pj.Version)
+	}
+	sessDoc := sendRaw("resources/read", map[string]any{"uri": sessURI})["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(sessDoc, "Bearer [REDACTED]") || strings.Contains(sessDoc, "sk-secretvalue1234567890") {
+		t.Fatalf("session resource markdown missing redaction:\n%s", sessDoc)
+	}
+	noteDoc := sendRaw("resources/read", map[string]any{"uri": noteURI})["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(noteDoc, "Converted rule") || strings.Contains(noteDoc, "sk-bmsecret1234567890") {
+		t.Fatalf("note resource markdown unexpected:\n%s", noteDoc)
+	}
+	missingNote := sendRaw("resources/read", map[string]any{"uri": "regravity://note/nonexistent"})
+	if missingNote["error"] == nil || int(missingNote["error"].(map[string]any)["code"].(float64)) != -32002 {
+		t.Fatalf("expected -32002 for missing note resource, got %+v", missingNote)
 	}
 }

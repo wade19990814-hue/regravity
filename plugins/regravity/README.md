@@ -1,6 +1,6 @@
 # Regravity Plugin for Google Antigravity
 
-**English** · [简体中文](./README.zh-CN.md) · [Main Project README](../../README.md)
+**English** · [简体中文](./README.zh-CN.md) · [Main Project README](../../README.md) · [MIT License](./LICENSE)
 
 A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Windows, macOS, and Linux**. It runs natively inside Antigravity without modifying the client and keeps working across Antigravity updates.
 
@@ -12,8 +12,22 @@ A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Window
 - **Google Antigravity 2.39+**
 - **Node.js 22.5+** (`node` on `PATH`; older Node 20+ supports sessions, hooks, and network checks without SQLite usage analytics)
 
-### Option 1: Install from `regravity.exe` (Windows)
-Open **Features → Companion plugin & Skill** in `regravity.exe` and switch it on. Your local edits are always preserved, and auto-updating unmodified files is optional.
+### Option 1: Standalone Release Archive (All Platforms)
+Download `regravity-plugin-v<version>.zip` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/wadewu-ml/regravity/releases/latest), verify the checksum, and extract into your global Antigravity plugins folder (the archive contains a top-level `regravity/` directory so `plugin.json` lands at `.../plugins/regravity/plugin.json`):
+
+- **macOS / Linux**:
+  ```bash
+  mkdir -p ~/.gemini/config/plugins
+  unzip -o regravity-plugin-v<version>.zip -d ~/.gemini/config/plugins
+  ```
+- **Windows (PowerShell)**:
+  ```powershell
+  $dest = Join-Path $env:USERPROFILE '.gemini\config\plugins'
+  New-Item -ItemType Directory -Force -Path $dest | Out-Null
+  Expand-Archive -Path .\regravity-plugin-v<version>.zip -DestinationPath $dest -Force
+  ```
+
+No restart is needed. Confirm **Regravity** is enabled under **Customizations → Plugins**.
 
 ### Option 2: Install via Antigravity Chat (All Platforms)
 Paste the prompt below into any Antigravity chat:
@@ -23,34 +37,51 @@ Install (or update) the Regravity plugin for me: verify Node.js 22.5+ is install
 ```
 
 ### Option 3: Manual Copy
-Copy `plugins/regravity` into your global Antigravity plugins folder (no restart needed):
+Copy `plugins/regravity` into your global Antigravity plugins folder:
 - **Windows**: `%USERPROFILE%\.gemini\config\plugins\regravity`
 - **macOS / Linux**: `~/.gemini/config/plugins/regravity`
 
-Then confirm **Regravity** is enabled under **Customizations → Plugins**.
+### Option 4: Companion Toggle in `regravity.exe` (Windows)
+Open **Features → Companion plugin & Skill** in `regravity.exe` and switch it on. Your local edits are always preserved, and auto-updating unmodified files is optional.
 
 ---
 
 ## What's Included
 
-### 1. Visual Panel (4 Tabs)
+### 1. Visual Panel (5 Tabs)
 Open **Regravity** from Antigravity's left sidebar, or open it beside a conversation via the right-hand side pane **`+`** menu.
 
 | Tab | What you can do |
 | --- | --- |
-| **Sessions** | Search local conversations, filter by workspace/archive/subagent, manage bookmarks, 3-state pin injection (`off` / `once` / `always`), and local notes, attach a handoff summary directly to chat, or export Markdown. |
-| **Session usage** | Check token totals, cache hit rate, estimated API cost, daily activity, model/workspace breakdowns, and cache drop alerts. |
-| **Network check** | Check AI service reachability, inspect proxy/TUN routing and IPv4/IPv6 exit regions, run an on-demand speed test, and copy a redacted report. |
-| **Features** | Toggle background lifecycle hooks live without restarting, inspect storage status, or clear the usage cache. |
+| **Sessions** | Search local conversations, filter by workspace/archive/subagent, sort by recency or message count, batch move selected sessions to OS Trash (with explicit confirmation), attach a handoff summary to chat or start a new chat with handoff (when supported by the host), export Markdown, and manage **Bookmarks & Notes** (3-state pin `injectMode`: `off` / `once` / `always`, sticky rules vs. excerpts, **Save as note**, and workspace metadata). |
+| **External** | Opt-in read-only browsing and handoff for local **Codex**, **Claude Code**, **Cursor**, and **OpenCode** sessions (enable in **Features → External sessions**). |
+| **Usage** | Check token totals, cache hit rate, estimated API cost, daily heatmap/trend, model and workspace breakdowns, conversation turn inspection, and cache drop alerts. |
+| **Network** | Check AI service reachability with per-probe stage timing (`DNS` / `TCP` / `TLS` / `TTFB`), configure custom probe endpoints, inspect proxy/TUN routing (Windows/macOS/Linux) and IPv4/IPv6 exit regions, run a cancellable on-demand speed test with timestamps, and copy a redacted report. |
+| **Features** | Toggle background lifecycle hooks live without restarting, opt into external session sources, inspect runtime/storage status, or clear the usage cache. |
 
 Use **Hide details** in the top bar before taking screenshots to mask titles, workspaces, proxy addresses, and IP addresses.
 
 ### 2. Chat Tools & Skill
-The plugin includes the `regravity` skill and tools so you can ask the active model directly in chat:
+The plugin ships the `regravity` skill and MCP tools (`regravity_studio`) so the active model can assist directly in chat:
+
+- **Pins & Bookmarks**: `list_session_pins`, `save_pin`, `remove_pin`, `search_bookmarks`
+- **Local Notes**: `search_notes`, `get_note`, `save_note`, `delete_note`
+- **Sessions & Handoff**: `search_sessions` (`antigravity` / `codex` / `claude-code` / `cursor` / `opencode`), `get_session_handoff`, `get_session_messages`
+- **Usage & Network**: `get_usage_summary`, `run_network_check`
+- **Panel**: `open_regravity` (`tab`: `sessions` | `import` | `usage` | `network` | `features`)
+
+Inside the panel UI, internal `app_*` tools also handle batch OS Trash (`app_recycle_sessions`), bookmark-to-note conversion (`app_convert_bookmark_to_note`), custom probe endpoints (`app_get_custom_services` / `app_save_custom_services`), and server-side speed test cancellation (`app_cancel_speed_stage`).
+
+Each pin uses a 3-state **`injectMode`**:
+- **`off`** — Bookmark only (not injected automatically).
+- **`once`** — Injected on the next turn, then automatically reset to `off`.
+- **`always`** — Injected on every turn and restored first after context compaction.
+
+Example prompts:
 - *"Find my previous session on model routing and generate a handoff summary."*
-- *"Pin this architectural constraint to the current conversation so it survives compaction."*
-- *"List my pinned items for this session."*
+- *"Pin this architectural constraint to the current conversation with `injectMode: always`."*
 - *"Search my saved local notes for auth design, or save this conclusion as a local note."*
+- *"Continue my latest Codex or Claude Code session for this workspace in Antigravity."*
 - *"Summarize my token usage and cache hit rate over the last 7 days."*
 - *"Run an AI network connectivity check."*
 
@@ -59,7 +90,7 @@ Manage these switches in the **Features** tab (changes take effect immediately):
 
 | Hook | Default | Behavior |
 | --- | --- | --- |
-| **Post-compact memory aid** | **ON** | Restores recent goals, active steps, pinned rules, modified files, and recent errors after context compaction. |
+| **Post-compact memory aid** | **ON** | Restores recent goals, active steps, pinned rules (`injectMode`), modified files, and recent errors after context compaction. |
 | **Confirm destructive shell commands** | OFF | Asks for confirmation before destructive terminal commands. |
 | **Protect sensitive files** | OFF | Asks for confirmation before reading or editing `.env` files, private keys, or credentials. |
 
@@ -73,7 +104,8 @@ You can use either one alone, or run both together on Windows without conflict.
 | --- | --- | --- |
 | **Platforms** | Windows, macOS, Linux (Antigravity 2.39+) | Windows x64 (verified client build) |
 | **Client patching** | None — survives updates automatically | Patches client UI/runtime (one-click recovery after updates) |
-| **Sessions, Session usage, Network check** | Inside Antigravity sidebar & side pane + chat tools | Standalone window (read-only, no patch needed) |
+| **Sessions, Bookmarks & Notes, Usage, Network check** | Inside Antigravity sidebar & side pane + chat tools | Standalone window (read-only, no patch needed) |
+| **External Sessions (Codex, Claude Code, Cursor, OpenCode)** | Built-in opt-in tab + chat tools | — |
 | **Memory aid & safety guardrails** | Built-in toggles (auto-deduplicates with desktop app) | Global hook toggles (no patch needed) |
 | **18 UI translations, quota ring, effort slider, floating HUD, message pins** | — | Supported |
 | **Google account switching, ChatGPT / custom models & model routing** | — | Supported |
@@ -82,6 +114,6 @@ You can use either one alone, or run both together on Windows without conflict.
 
 ## Privacy & Uninstall
 
-- **Read-only on Antigravity history**: Conversation transcripts and local databases are never modified or deleted.
-- **Automatic redaction**: Handoff summaries, compaction recaps, search snippets, and network reports scrub common secrets and full IP addresses.
+- **Read-only by default**: Antigravity and external session transcripts/databases are opened read-only and never modified. Only explicit, user-confirmed batch cleanup in the Sessions tab moves selected session files to the OS Trash (never permanent deletion).
+- **Automatic redaction**: Handoff summaries, compaction recaps, search snippets, and network reports scrub common secrets, custom probe names, proxy credentials, and full IP addresses.
 - **Uninstall**: Disable or remove **Regravity** from **Customizations → Plugins** inside Antigravity (or switch it off in `regravity.exe` on Windows).

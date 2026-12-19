@@ -3,7 +3,8 @@
   <p><em>反重力起飛，Regravity 讓它落地——回歸你的語言與掌控。</em></p>
   <p>面向 <strong>Google Antigravity</strong> 的輕量增強工具：在 Windows 上提供 18 種介面語言、對話控制項、多帳號切換與外部模型調度；另附跨平台免補丁外掛，可直接在用戶端內使用工作階段管理、用量統計、網路檢測與安全護欄。</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
+    <a href="#獨立外掛"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 版本記錄"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 授權條款"></a>
@@ -27,8 +28,8 @@
 ## 快速上手
 
 Regravity 提供兩種形態，可單獨使用，也可以同時使用：
-- **`regravity.exe`（Windows x64）**：免安裝桌面設定工具，負責用戶端介面語言、對話內控制項、多帳號切換、外部模型與調度，並內建工作階段與網路工具。套用完成後即可關閉。
 - **[獨立外掛](#獨立外掛)（Windows / macOS / Linux，Antigravity 2.39+）**：免修改用戶端，直接運作在 Antigravity 內部，用戶端升級後無需重新設定。
+- **`regravity.exe`（Windows x64）**：免安裝桌面設定工具，負責用戶端介面語言、對話內控制項、多帳號切換、外部模型與調度，並內建工作階段與網路工具。套用完成後即可關閉。
 
 [下載 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 並直接執行（左下角可切換 19 種設定視窗語言）：
 

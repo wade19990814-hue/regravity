@@ -3,7 +3,8 @@
   <p><em>反重力起飞，Regravity 让它落地——回归你的语言与掌控。</em></p>
   <p>面向 <strong>Google Antigravity</strong> 的轻量增强工具：提供 18 种界面语言、对话内控件与消息图钉、多账号切换、外部模型与调度、本地会话与笔记、用量统计及网络检测；另附跨平台免补丁插件。</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
+    <a href="#独立插件"><img src="https://img.shields.io/badge/Plugin-免补丁_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="跨平台免补丁 Antigravity 插件"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 发布记录"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="已验证适配 Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 许可证"></a>
@@ -27,8 +28,8 @@
 ## 快速上手
 
 两种形态可单独使用，也可以同时使用、互不冲突：
-- **`regravity.exe`（Windows x64）**：单文件桌面工具，提供 18 种界面语言、对话内控件、多账号切换、外部模型调度，以及内置的会话、笔记与网络工具。应用后即可关闭。
-- **[Antigravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：免修改客户端，直接在 Antigravity 内使用会话、笔记、用量、网络检测与安全护栏，客户端升级后自动保留。
+- **[Antigravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：**免补丁**独立插件（不修改 `app.asar`），直接在 Antigravity 内使用本地会话、外部会话交接（Codex/Claude Code/Cursor/OpenCode）、收藏与笔记、用量统计、网络检测与后台守护钩子，客户端升级后自动保留。
+- **`regravity.exe`（Windows x64）**：可选单文件桌面增强工具，提供 18 种界面语言、对话内控件、多账号切换、外部模型调度，以及内置的会话、笔记与网络工具。应用后即可关闭。
 
 [下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行：
 
@@ -126,7 +127,7 @@
 ## 独立插件
 
 - **Windows 搭配 `regravity.exe`**：它是核心的 **Skill + MCP 对话桥接层**，让 Antigravity 能在聊天里按渐进式披露检索和读写你的 **对话图钉**（含未设为注入的图钉）与 **本地笔记**。在 **功能增强 → Regravity 配套插件（Skill + MCP）**（或 **会话管理 → 笔记** 页顶部引导）一键安装即可，默认随 Regravity 同步更新未改动文件。
-- **macOS / Linux / 免补丁独立使用**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**）：[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 可作为完整免补丁版独立运行（侧栏 4 标签页 + 后台守护钩子 + Skill/MCP）。复制下方提示词发送到任意 Antigravity 对话即可自动安装或更新：
+- **macOS / Linux / 免补丁独立使用**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**）：[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 可作为完整免补丁版独立运行（侧栏 5 标签页 + 后台守护钩子 + Skill/MCP）。可直接从 [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) 下载 `regravity-plugin-v<version>.zip` 解压到插件目录，或复制下方提示词发送到任意 Antigravity 对话自动安装/更新：
 
 ```text
 请帮我安装（或更新）Regravity 插件：先检查本机 Node.js 版本（建议 22.5+），然后从 https://github.com/wadewu-ml/regravity 仅拉取 plugins/regravity 目录，安装到本机 Antigravity 全局插件目录（macOS/Linux 为 ~/.gemini/config/plugins/regravity，Windows 为 %USERPROFILE%\.gemini\config\plugins\regravity），清理临时文件且不要手动修改 ~/.gemini/config/config.json。完成后确认插件与 regravity_studio 服务已就绪，并给我 [Regravity](customization://regravity) 管理链接。

@@ -1,7 +1,7 @@
 {
   "name": "regravity",
   "displayName": "Regravity",
-  "version": "1.0.0",
+  "version": "5.14.0",
   "description": "Post-compact memory aid, local sessions & bookmark memory, token usage analytics, network check, and safety guardrails inside Antigravity.",
   "author": {
     "name": "Regravity",

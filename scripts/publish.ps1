@@ -12,16 +12,23 @@ Push-Location -LiteralPath $repo
 try {
     $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
     $tag = "v$version"
+    $pluginManifest = Get-Content -LiteralPath 'plugins/regravity/plugin.json' -Raw | ConvertFrom-Json
+    if ($pluginManifest.version -cne $version) {
+        throw "plugins/regravity/plugin.json version '$($pluginManifest.version)' does not match VERSION '$version'. Run scripts/release.ps1 first."
+    }
+    $pluginZipName = "regravity-plugin-$tag.zip"
     if (!$StageDir) { $StageDir = Join-Path $repo "build/generated/release-$tag" }
     $files = [ordered]@{}
-    foreach ($name in 'regravity.exe', 'SHA256SUMS.txt', 'RELEASE_NOTES.md') {
+    foreach ($name in 'regravity.exe', $pluginZipName, 'SHA256SUMS.txt', 'RELEASE_NOTES.md') {
         $path = Join-Path $StageDir $name
         if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing staged file $path. Run scripts/release.ps1 first." }
         $files[$name] = (Resolve-Path -LiteralPath $path).ProviderPath
     }
 
     $exeHash = (Get-FileHash -LiteralPath $files['regravity.exe'] -Algorithm SHA256).Hash.ToLowerInvariant()
-    if ([IO.File]::ReadAllText($files['SHA256SUMS.txt']) -cne "$exeHash  regravity.exe`n") { throw 'SHA256SUMS.txt does not match the staged executable.' }
+    $pluginZipHash = (Get-FileHash -LiteralPath $files[$pluginZipName] -Algorithm SHA256).Hash.ToLowerInvariant()
+    $expectedSums = "$exeHash  regravity.exe`n$pluginZipHash  $pluginZipName`n"
+    if ([IO.File]::ReadAllText($files['SHA256SUMS.txt']) -cne $expectedSums) { throw 'SHA256SUMS.txt does not match the staged artifacts.' }
     $stdout = [IO.Path]::GetTempFileName()
     try {
         $process = Start-Process -FilePath $files['regravity.exe'] -ArgumentList '--version' -WindowStyle Hidden -RedirectStandardOutput $stdout -Wait -PassThru

@@ -123,6 +123,19 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if !bytes.Equal(pluginSharedUI, desktopSharedUI) {
 		t.Fatal("plugins/regravity/server/shared-ui.js drifted from frontend/dist/shared-ui.js")
 	}
+	trashBytes, err := os.ReadFile(filepath.Join(pluginDir, "server", "trash.mjs"))
+	if err != nil {
+		t.Fatalf("read plugin server/trash.mjs: %v", err)
+	}
+	trashText := string(trashBytes)
+	if !strings.Contains(trashText, "Shell.Application") || !strings.Contains(trashText, "osascript") || !strings.Contains(trashText, "gio") {
+		t.Fatal("plugins/regravity/server/trash.mjs missing cross-platform OS Trash backends")
+	}
+	for _, forbidden := range []string{"unlinkSync", "rmSync", "Remove-Item"} {
+		if strings.Contains(trashText, forbidden) {
+			t.Fatalf("plugins/regravity/server/trash.mjs must not permanently delete files (found %q)", forbidden)
+		}
+	}
 
 	// 3. Validate mcp_config.json uses portable ${PLUGIN_ROOT} and ${PLUGIN_DATA}.
 	mcpRaw, err := os.ReadFile(filepath.Join(pluginDir, "mcp_config.json"))

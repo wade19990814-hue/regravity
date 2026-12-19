@@ -3,7 +3,8 @@
   <p><em>Antigravity havalanır; Regravity onu yeniden kendi dilinize ve kontrolünüze getirir.</em></p>
   <p><strong>Google Antigravity</strong> için hafif bir araç: Windows üzerinde 18 arayüz dili, sohbet denetimleri, hesap geçişi ve harici modeller ekleyin; ya da oturumlar, kullanım, ağ kontrolleri ve güvenlik korkulukları için çok platformlu eklentiyi doğrudan Antigravity içinde kullanın.</p>
   <p>
-    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Latest_(Windows_x64)-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
+    <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
+    <a href="#antigravity-eklentisi"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Sürümleri"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 ile test edildi">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT Lisansı"></a>
@@ -27,8 +28,8 @@
 ## Hızlı başlangıç
 
 Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
-- **`regravity.exe` (Windows x64)** — arayüz çevirileri, sohbet denetimleri, Google hesap geçişi, harici modeller ve yerleşik oturum/ağ araçları için taşınabilir kurulum penceresi. Ayarlarınız uygulandıktan sonra kapatabilirsiniz.
 - **[Antigravity eklentisi](#antigravity-eklentisi) (Windows / macOS / Linux, Antigravity 2.39+)** — istemciyi yamalamadan doğrudan Antigravity içinde çalışır, bu yüzden güncellemelerden sonra da sorunsuz devam eder.
+- **`regravity.exe` (Windows x64)** — arayüz çevirileri, sohbet denetimleri, Google hesap geçişi, harici modeller ve yerleşik oturum/ağ araçları için taşınabilir kurulum penceresi. Ayarlarınız uygulandıktan sonra kapatabilirsiniz.
 
 [regravity.exe dosyasını indirin](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) ve doğrudan çalıştırın (sol alt menüde 19 kurulum dili mevcuttur):
 
