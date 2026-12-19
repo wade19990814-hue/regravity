@@ -618,6 +618,113 @@
     font-size: var(--fs-xs); font-weight: 650; color: var(--secondary);
   }
   .session-group-header:first-child { margin-top: 0; }
+  .session-group-left {
+    display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+  }
+  .session-group-left input {
+    accent-color: var(--accent); cursor: pointer;
+  }
+  .session-group-left label {
+    cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .imp-folder {
+    display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px;
+  }
+  .imp-folder:last-child { margin-bottom: 0; }
+  .imp-folder-head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 8px; border-radius: var(--r-sm);
+    color: var(--secondary); font-size: var(--fs-base); font-weight: 500;
+    user-select: none;
+  }
+  .imp-folder-head:hover { background: var(--fill); color: var(--ink); }
+  .imp-folder-chk {
+    margin: 0; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer;
+    opacity: 0.45; transition: opacity var(--dur-fast) ease;
+  }
+  .imp-folder-head:hover .imp-folder-chk,
+  .imp-folder-chk:checked,
+  .imp-folder-chk:indeterminate { opacity: 1; }
+  .imp-folder-toggle {
+    display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0;
+    background: none; border: none; padding: 0; margin: 0;
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .imp-folder-icon {
+    width: 15px; height: 15px; flex: 0 0 auto; opacity: 0.78;
+  }
+  .imp-folder-name {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .imp-folder-count {
+    margin-left: auto; flex: 0 0 auto;
+    font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .imp-folder-items {
+    display: flex; flex-direction: column; gap: 1px; padding-left: 16px;
+  }
+  .imp-row {
+    display: flex; align-items: center; gap: 7px; width: 100%;
+    padding: 6px 9px; border-radius: var(--r-md);
+    border: 1px solid transparent; background: transparent;
+    color: var(--ink); font-size: var(--fs-base); font-weight: 450;
+    text-align: left; cursor: pointer;
+    transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  }
+  .imp-row:hover { background: var(--fill); }
+  .imp-row.is-selected {
+    background: var(--fill); border-color: var(--line-strong); font-weight: 550;
+  }
+  .imp-row-chk {
+    margin: 0; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer;
+    opacity: 0.35; transition: opacity var(--dur-fast) ease;
+  }
+  .imp-row:hover .imp-row-chk,
+  .imp-row.is-selected .imp-row-chk,
+  .imp-row-chk:checked { opacity: 1; }
+  .imp-row-title {
+    flex: 1 1 auto; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .imp-row-tag {
+    flex: 0 0 auto; font-size: var(--fs-xs); font-weight: 550;
+    padding: 0 5px; border-radius: var(--r-xs);
+    background: var(--info-soft); color: var(--info);
+  }
+  .imp-row-tag.is-backed {
+    background: var(--ok-soft); color: var(--ok);
+  }
+  .imp-row-time {
+    flex: 0 0 auto; font-size: var(--fs-xs); color: var(--secondary);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .imp-show-more {
+    align-self: flex-start; margin: 2px 0 4px 28px;
+    padding: 4px 8px; border: none; border-radius: var(--r-sm);
+    background: transparent; color: var(--secondary);
+    font-size: var(--fs-sm); cursor: pointer;
+    transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+  .imp-show-more:hover { background: var(--fill); color: var(--ink); }
+  .ext-sources-tray {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 0 14px 12px 54px;
+  }
+  .ext-source-opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: var(--r-pill);
+    border: 1px solid var(--line); background: var(--canvas);
+    font-size: var(--fs-sm); color: var(--ink); cursor: pointer;
+    transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+  }
+  .ext-source-opt:hover { border-color: var(--line-strong); }
+  .ext-source-opt input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .ext-source-detected {
+    font-size: var(--fs-xs); color: var(--ok); font-weight: 550;
+  }
+  .detail-meta {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  }
   .session-group-count {
     font-size: var(--fs-xs); font-weight: 550; background: var(--fill); color: var(--secondary);
     padding: 0 6px; border-radius: var(--r-pill);
@@ -661,6 +768,26 @@
   .subagent-pill {
     padding: 1px 6px; border-radius: var(--r-xs); background: var(--accent-soft); color: var(--accent-ink);
     font-size: var(--fs-xs); font-weight: 550; white-space: nowrap;
+  }
+  .source-pill {
+    padding: 1px 6px; border-radius: var(--r-xs); background: var(--info-soft); color: var(--info);
+    font-size: var(--fs-xs); font-weight: 550; white-space: nowrap;
+  }
+  .backup-pill {
+    padding: 1px 6px; border-radius: var(--r-xs); background: var(--ok-soft); color: var(--ok);
+    font-size: var(--fs-xs); font-weight: 550; white-space: nowrap;
+  }
+  .sessions-source-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .sessions-batch-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .session-item-head {
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .session-item-check {
+    margin-top: 2px; flex: 0 0 auto; accent-color: var(--accent);
   }
   .star-tag { color: var(--warn); font-weight: 600; }
   .session-item-snippet {
@@ -1205,6 +1332,13 @@
         </svg>
         <span id="tabSessionsLabel"></span>
       </button>
+      <button type="button" class="seg-btn hidden" id="tabImport" role="tab" aria-selected="false">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5v8.5M6.8 8.8L10 12l3.2-3.2"/>
+          <path d="M4 13.5v1.5A1.5 1.5 0 0 0 5.5 16.5h9a1.5 1.5 0 0 0 1.5-1.5v-1.5"/>
+        </svg>
+        <span id="tabImportLabel"></span>
+      </button>
       <button type="button" class="seg-btn" id="tabUsage" role="tab" aria-selected="false">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 15.5V10.5M8 15.5V6.5M12 15.5V9M16 15.5V4.5"/>
@@ -1417,6 +1551,108 @@
           </div>
         </div>
         <div class="bookmarks-list" id="notesList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- View 1.5: External Import (Codex / Claude Code) -->
+  <section class="view" id="viewImport">
+    <div class="sessions-shell">
+      <div class="sessions-subhead">
+        <div class="sessions-subhead-left">
+          <div class="segmented is-compact" id="impSourceGroup" role="group">
+            <button type="button" class="seg-btn" data-impsrc="all" aria-pressed="true"><span data-impsrc-label="all"></span><span class="seg-count" id="impAllCountBadge"></span></button>
+            <button type="button" class="seg-btn" data-impsrc="codex" aria-pressed="false"><span data-impsrc-label="codex"></span><span class="seg-count" id="impCodexCountBadge"></span></button>
+            <button type="button" class="seg-btn" data-impsrc="claude-code" aria-pressed="false"><span data-impsrc-label="claude-code"></span><span class="seg-count" id="impClaudeCountBadge"></span></button>
+            <button type="button" class="seg-btn" data-impsrc="cursor" aria-pressed="false"><span data-impsrc-label="cursor"></span><span class="seg-count" id="impCursorCountBadge"></span></button>
+            <button type="button" class="seg-btn" data-impsrc="opencode" aria-pressed="false"><span data-impsrc-label="opencode"></span><span class="seg-count" id="impOpencodeCountBadge"></span></button>
+          </div>
+          <span class="summary-pill" id="impSummaryPill"></span>
+        </div>
+        <div class="sessions-subhead-right">
+          <label class="filter-pill hidden" id="impCodexArchWrap">
+            <input type="checkbox" id="chkImpCodexArchived">
+            <span id="lblImpCodexArchived"></span>
+            <span class="filter-pill-count" id="impCodexArchCountBadge"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="sessions-toolbar">
+        <div class="search-wrap" id="impSearchWrap">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5"/><line x1="13.2" y1="13.2" x2="17" y2="17"/>
+          </svg>
+          <input type="search" class="input-search" id="impSearchInput" autocomplete="off">
+          <button type="button" class="search-clear" id="btnImpClearSearch" aria-label="Clear">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="14.5" y2="14.5"/><line x1="14.5" y1="5.5" x2="5.5" y2="14.5"/></svg>
+          </button>
+        </div>
+        <div class="select-wrap" id="impWsWrap">
+          <svg class="select-lead" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.3l1.6 1.8h6.1A1.5 1.5 0 0 1 17 8.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5v-8z"/>
+          </svg>
+          <select class="select" id="impWsSelect"></select>
+          <svg class="select-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 8 10 12 14 8"/>
+          </svg>
+        </div>
+        <div class="select-wrap" id="impSortWrap">
+          <svg class="select-lead" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 4.5v11M6.5 15.5L4 13M6.5 15.5L9 13M13.5 15.5v-11M13.5 4.5L11 7M13.5 4.5L16 7"/>
+          </svg>
+          <select class="select" id="impSortSelect"></select>
+          <svg class="select-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 8 10 12 14 8"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="sessions-split" id="impSplit">
+        <div class="sessions-list-pane" id="impList" role="listbox"></div>
+        <div class="sessions-detail-pane" id="impDetailPane">
+          <div class="empty-state" id="impDetailEmpty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4v11M8 11l4 4 4-4"/>
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+              </svg>
+            </div>
+            <div class="empty-title" id="impEmptyTitle"></div>
+            <div class="empty-desc" id="impEmptyDesc"></div>
+          </div>
+
+          <div id="impDetailContent" class="hidden" style="display:flex;flex-direction:column;height:100%;min-height:0">
+            <div class="detail-head">
+              <div class="detail-head-copy">
+                <div class="detail-title-row">
+                  <button type="button" class="btn btn-xs btn-ghost detail-back-btn" id="btnImpBackList"></button>
+                  <h2 class="detail-title" id="impDetailTitle"></h2>
+                </div>
+                <div class="detail-meta" id="impDetailMeta"></div>
+              </div>
+              <div class="detail-actions">
+                <button type="button" class="btn btn-xs btn-primary hidden" id="btnImpAttachHandoff"></button>
+                <button type="button" class="btn btn-xs btn-primary" id="btnImpCopyHandoff"></button>
+                <button type="button" class="btn btn-xs hidden" id="btnImpCopyPath"></button>
+                <button type="button" class="btn btn-xs" id="btnImpExportMd"></button>
+              </div>
+            </div>
+
+            <div class="detail-view-bar">
+              <label class="filter-pill is-compact">
+                <input type="checkbox" id="chkImpTools" checked>
+                <span id="lblImpShowTools"></span>
+              </label>
+              <label class="filter-pill is-compact">
+                <input type="checkbox" id="chkImpThinking">
+                <span id="lblImpShowThinking"></span>
+              </label>
+            </div>
+
+            <div class="session-messages" id="impMessages"></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1658,6 +1894,28 @@
               </label>
               <div class="feature-notice hidden" id="memoryAidGlobalNotice"></div>
             </div>
+
+            <div class="setting-item" id="rowExternalSessions">
+              <label class="feature-setting" for="chkExternalSessions">
+                <span class="feature-symbol" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 3.5v8.5M6.8 8.8L10 12l3.2-3.2"/>
+                    <path d="M4 13.5v1.5A1.5 1.5 0 0 0 5.5 16.5h9a1.5 1.5 0 0 0 1.5-1.5v-1.5"/>
+                  </svg>
+                </span>
+                <span class="feature-copy">
+                  <span class="feature-title" id="extSessionsTitle"></span>
+                  <span class="feature-desc" id="extSessionsDesc"></span>
+                </span>
+                <input class="setting-switch" type="checkbox" role="switch" id="chkExternalSessions">
+              </label>
+              <div class="ext-sources-tray hidden" id="extSourcesTray">
+                <label class="ext-source-opt"><input type="checkbox" id="chkExtCodex" checked><span>Codex</span><span class="ext-source-detected hidden" id="detExtCodex"></span></label>
+                <label class="ext-source-opt"><input type="checkbox" id="chkExtClaude" checked><span>Claude Code</span><span class="ext-source-detected hidden" id="detExtClaude"></span></label>
+                <label class="ext-source-opt"><input type="checkbox" id="chkExtCursor" checked><span>Cursor</span><span class="ext-source-detected hidden" id="detExtCursor"></span></label>
+                <label class="ext-source-opt"><input type="checkbox" id="chkExtOpencode" checked><span>OpenCode</span><span class="ext-source-detected hidden" id="detExtOpencode"></span></label>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1823,7 +2081,7 @@
 
   const I18N = {
     en: {
-      sessions: 'Sessions', usage: 'Usage', network: 'Network', features: 'Features',
+      sessions: 'Sessions', importTab: 'External', usage: 'Usage', network: 'Network', features: 'Features',
       featuresTitle: 'Features',
       featuresSubtitle: 'Changes take effect immediately without restarting Antigravity.',
       featuresGroupTitle: 'Conversation assistance',
@@ -1831,6 +2089,9 @@
       featuresTimingTag: 'Instant',
       memoryAidTitle: 'Post-compact memory aid',
       memoryAidDesc: 'Recap Git state, active plan steps, recent errors, and user corrections after compaction.',
+      extSessionsTitle: 'External sessions',
+      extSessionsDesc: 'Read-only access to local Codex, Claude Code, Cursor, and OpenCode sessions so you can browse and continue them in Antigravity.',
+      extDetected: 'Detected',
       guardCmdTitle: 'Confirm destructive shell commands',
       guardCmdDesc: 'Require confirmation before rm -rf, git push --force, git reset --hard, DROP TABLE, or curl | sh.',
       guardFilesTitle: 'Protect sensitive files',
@@ -1910,6 +2171,22 @@
       msgNotePlaceholder: 'Add an optional note for quick search later…',
       saveBookmark: 'Save', cancel: 'Cancel', remove: 'Remove', editNote: 'Edit note',
       attachHandoff: 'Attach to chat', copyHandoff: 'Copy handoff', copyMd: 'Copy Markdown', exportMd: 'Export .md',
+      srcAll: 'All', srcCodex: 'Codex', srcClaude: 'Claude Code', srcCursor: 'Cursor', srcOpencode: 'OpenCode',
+      noExtVisible: 'No matching external sessions found.',
+      impSearchPlaceholder: 'Search external sessions…',
+      impShowMore: 'Show $1 more',
+      impCodexArchived: 'Codex archived',
+      impCopyPath: 'Copy path',
+      impCopiedPath: 'Project path copied to clipboard.',
+      impAttachCtx: 'Continue here',
+      impCopyCtx: 'Copy to continue',
+      impCopiedCtxToast: 'Copied — paste into a new Antigravity chat in the target project to continue.',
+      impAttachCtxTip: 'Attach this session\'s key progress (goal, modified files, errors, recent turns, secrets redacted) to your next message in this chat so Antigravity can pick up right where it left off.',
+      impCopyCtxTip: 'Copy this session\'s key progress (secrets redacted) to clipboard — paste into a new Antigravity chat in the target project to continue.',
+      impCopyPathTip: 'Copy this project\'s local folder path so you can quickly add it via + in Antigravity\'s sidebar.',
+      impExportMdTip: 'Export the full conversation transcript as a Markdown (.md) file.',
+      impEmptyTitle: 'External sessions (Codex & Claude Code)',
+      impEmptyDesc: 'Browse local Codex and Claude Code conversations read-only. Click any session to read history, attach or copy a handoff summary, or ask Antigravity directly in your project chat to continue from it.',
       copy: 'Copy', copied: 'Copied', exportedShort: 'Saved',
       showTools: 'Show tools', showThinking: 'Show thinking',
       thinking: 'Thinking', toolsLabel: 'Tools', ranToolSteps: 'Ran $1 tool step(s)',
@@ -1937,7 +2214,7 @@
       workspace: 'Workspace', session: 'Session',
     },
     zh: {
-      sessions: '会话管理', usage: '会话用量', network: '网络检测', features: '功能增强',
+      sessions: '会话管理', importTab: '外部会话', usage: '会话用量', network: '网络检测', features: '功能增强',
       featuresTitle: '功能增强',
       featuresSubtitle: '所有开关即时生效，无需重启 Antigravity。',
       featuresGroupTitle: '对话辅助',
@@ -1945,6 +2222,9 @@
       featuresTimingTag: '即时生效',
       memoryAidTitle: '压缩防遗忘',
       memoryAidDesc: '上下文压缩后自动补充 Git 状态、未完成步骤、近期报错与用户要求，减少遗忘。',
+      extSessionsTitle: '外部会话',
+      extSessionsDesc: '只读扫描本机 Codex、Claude Code、Cursor、OpenCode 历史对话，方便查阅并在 Antigravity 中继续工作。',
+      extDetected: '已检测到',
       guardCmdTitle: '高危终端命令确认',
       guardCmdDesc: '执行 rm -rf、git push --force、git reset --hard、DROP TABLE、curl | sh 前强制确认。',
       guardFilesTitle: '敏感文件访问保护',
@@ -2024,6 +2304,22 @@
       msgNotePlaceholder: '添加收藏备注（可选），方便以后搜索…',
       saveBookmark: '保存收藏', cancel: '取消', remove: '取消收藏', editNote: '编辑备注',
       attachHandoff: '附加到当前对话', copyHandoff: '复制交接摘要', copyMd: '复制 Markdown', exportMd: '导出 .md',
+      srcAll: '全部', srcCodex: 'Codex', srcClaude: 'Claude Code', srcCursor: 'Cursor', srcOpencode: 'OpenCode',
+      noExtVisible: '未发现匹配的外部会话。',
+      impSearchPlaceholder: '搜索外部会话标题或内容…',
+      impShowMore: '再显示 $1 项',
+      impCodexArchived: '含 Codex 归档',
+      impCopyPath: '复制路径',
+      impCopiedPath: '已复制项目路径到剪贴板。',
+      impAttachCtx: '在此对话继续',
+      impCopyCtx: '复制以继续',
+      impCopiedCtxToast: '已复制，粘贴到目标项目的新对话发送即可继续。',
+      impAttachCtxTip: '将这条外部会话的关键进度（目标、改动文件、报错与最近几轮对话，已自动脱敏）附到当前对话，让 Antigravity 接着继续工作。',
+      impCopyCtxTip: '复制这条外部会话的关键进度（已自动脱敏），粘贴到目标项目的 Antigravity 新对话中发送即可继续。',
+      impCopyPathTip: '复制该项目本地目录路径，方便在 Antigravity 左侧点「+」快速添加项目。',
+      impExportMdTip: '将完整对话记录导出为 Markdown (.md) 文件。',
+      impEmptyTitle: '浏览外部会话（Codex / Claude Code）',
+      impEmptyDesc: '只读浏览本机 Codex 与 Claude Code 的项目和历史对话。点开即可阅读全文、一键附加或复制交接摘要；也可以直接在目标项目的 Antigravity 对话里说一句“接着 Codex 里某条对话继续”。',
       copy: '复制', copied: '已复制', exportedShort: '已导出',
       showTools: '显示工具', showThinking: '显示思考',
       thinking: '思考过程', toolsLabel: '调用工具', ranToolSteps: '执行了 $1 步工具调用',
@@ -2069,6 +2365,9 @@
     memoryAidEnabled: true,
     guardDangerousCommands: false,
     guardSensitiveFiles: false,
+    externalSessionsEnabled: false,
+    externalSources: { codex: true, claudeCode: true, cursor: true, opencode: true },
+    detectedExternalTools: { codex: false, claudeCode: false, cursor: false, opencode: false },
     globalHookActive: false,
     savingSettings: false,
     diagnostics: null,
@@ -2102,6 +2401,21 @@
     noteQuery: '',
     workspace: '',
     archiveFilter: 'all',
+    impSource: 'all',
+    impQuery: '',
+    impWorkspace: '',
+    impSort: 'workspace',
+    impIncludeCodexArchived: false,
+    impData: null,
+    impExpandedGroups: new Set(),
+    impCollapsedGroups: new Set(),
+    impActiveId: '',
+    impDetail: null,
+    impLoadingDetail: false,
+    impShowTools: true,
+    impShowThinking: false,
+    impReqSeq: 0,
+    impDetailReqSeq: 0,
     sortBy: 'recent',
     showSubagents: false,
     showTools: true,
@@ -2258,8 +2572,19 @@
 
   function updateFooterSummary() {
     if (state.tab === 'features') {
-      const enabledCount = [state.memoryAidEnabled, state.guardDangerousCommands, state.guardSensitiveFiles].filter(Boolean).length;
-      setStatus(`${tr('featuresTitle')} · ${enabledCount} / 3 ${tr('memoryAidOn')}`, tr('featuresTimingTag'));
+      const enabledCount = [state.memoryAidEnabled, state.externalSessionsEnabled, state.guardDangerousCommands, state.guardSensitiveFiles].filter(Boolean).length;
+      setStatus(`${tr('featuresTitle')} · ${enabledCount} / 4 ${tr('memoryAidOn')}`, tr('featuresTimingTag'));
+      return;
+    }
+    if (state.tab === 'import') {
+      const d = state.impData;
+      const enabledNames = [];
+      if (state.externalSources?.codex) enabledNames.push('Codex');
+      if (state.externalSources?.claudeCode) enabledNames.push('Claude Code');
+      if (state.externalSources?.cursor) enabledNames.push('Cursor');
+      if (state.externalSources?.opencode) enabledNames.push('OpenCode');
+      const left = d ? `${formatExact(d.totalCount || 0)} ${tr('unitSessions')}` : tr('importTab');
+      setStatus(left, enabledNames.join(' · '));
       return;
     }
     if (state.tab === 'network') {
@@ -2826,7 +3151,10 @@
   // Labels & Capability Sync
   // -------------------------------------------------------------------------
   function updateCapabilityButtons() {
-    el('btnAttachHandoff').classList.toggle('hidden', !Boolean(hostCapabilities?.updateModelContext));
+    const canAttach = Boolean(hostCapabilities?.updateModelContext);
+    el('btnAttachHandoff').classList.toggle('hidden', !canAttach);
+    el('btnImpAttachHandoff')?.classList.toggle('hidden', !canAttach);
+    el('btnImpCopyHandoff')?.classList.toggle('btn-primary', !canAttach);
   }
 
   function applyHostContext(ctx) {
@@ -2850,12 +3178,39 @@
     updateCapabilityButtons();
   }
 
+  function isExternalSessionsVisible() {
+    if (!state.externalSessionsEnabled) return false;
+    const s = state.externalSources || {};
+    return Boolean(s.codex || s.claudeCode || s.cursor || s.opencode);
+  }
+
+  function syncExternalTabVisibility() {
+    const show = isExternalSessionsVisible();
+    el('tabImport')?.classList.toggle('hidden', !show);
+    if (!show && state.tab === 'import') {
+      switchTab('sessions');
+    }
+  }
+
   function applySettings(s) {
     if (!s || typeof s !== 'object') return;
     if (s.memoryAidEnabled !== undefined) state.memoryAidEnabled = s.memoryAidEnabled !== false;
     if (s.guardDangerousCommands !== undefined) state.guardDangerousCommands = Boolean(s.guardDangerousCommands);
     if (s.guardSensitiveFiles !== undefined) state.guardSensitiveFiles = Boolean(s.guardSensitiveFiles);
+    if (s.externalSessionsEnabled !== undefined) state.externalSessionsEnabled = Boolean(s.externalSessionsEnabled);
+    if (s.externalSources && typeof s.externalSources === 'object') {
+      state.externalSources = {
+        codex: s.externalSources.codex !== false,
+        claudeCode: s.externalSources.claudeCode !== false,
+        cursor: s.externalSources.cursor !== false,
+        opencode: s.externalSources.opencode !== false,
+      };
+    }
+    if (s.detectedExternalTools && typeof s.detectedExternalTools === 'object') {
+      state.detectedExternalTools = s.detectedExternalTools;
+    }
     if (s.globalHookActive !== undefined) state.globalHookActive = Boolean(s.globalHookActive);
+    syncExternalTabVisibility();
   }
 
   function renderFeatureSwitches() {
@@ -2866,8 +3221,29 @@
       if (row) row.classList.toggle('is-enabled', Boolean(val));
     };
     bindSwitch('chkMemoryAid', 'rowMemoryAid', state.memoryAidEnabled);
+    bindSwitch('chkExternalSessions', 'rowExternalSessions', state.externalSessionsEnabled);
     bindSwitch('chkGuardCmd', 'rowGuardCmd', state.guardDangerousCommands);
     bindSwitch('chkGuardFiles', 'rowGuardFiles', state.guardSensitiveFiles);
+
+    const tray = el('extSourcesTray');
+    if (tray) tray.classList.toggle('hidden', !state.externalSessionsEnabled);
+    const srcs = state.externalSources || {};
+    const det = state.detectedExternalTools || {};
+    const pairs = [
+      ['chkExtCodex', 'detExtCodex', srcs.codex, det.codex],
+      ['chkExtClaude', 'detExtClaude', srcs.claudeCode, det.claudeCode],
+      ['chkExtCursor', 'detExtCursor', srcs.cursor, det.cursor],
+      ['chkExtOpencode', 'detExtOpencode', srcs.opencode, det.opencode],
+    ];
+    for (const [chkId, detId, on, found] of pairs) {
+      const c = el(chkId);
+      if (c) { c.checked = Boolean(on); c.disabled = state.savingSettings; }
+      const d = el(detId);
+      if (d) {
+        d.textContent = found ? tr('extDetected') : '';
+        d.classList.toggle('hidden', !found);
+      }
+    }
 
     const notice = el('memoryAidGlobalNotice');
     if (notice) {
@@ -2931,6 +3307,7 @@
 
   function renderLabels() {
     el('tabSessionsLabel').textContent = tr('sessions');
+    el('tabImportLabel').textContent = tr('importTab');
     el('tabUsageLabel').textContent = tr('usage');
     el('tabNetworkLabel').textContent = tr('network');
     el('tabFeaturesLabel').textContent = tr('features');
@@ -2942,6 +3319,8 @@
     el('safetyGroupTitle').textContent = tr('safetyGroupTitle');
     el('memoryAidTitle').textContent = tr('memoryAidTitle');
     el('memoryAidDesc').textContent = tr('memoryAidDesc');
+    el('extSessionsTitle').textContent = tr('extSessionsTitle');
+    el('extSessionsDesc').textContent = tr('extSessionsDesc');
     el('guardCmdTitle').textContent = tr('guardCmdTitle');
     el('guardCmdDesc').textContent = tr('guardCmdDesc');
     el('guardFilesTitle').textContent = tr('guardFilesTitle');
@@ -3004,6 +3383,33 @@
     for (const sp of el('archiveGroup').querySelectorAll('[data-arch-label]')) {
       sp.textContent = archMap[sp.dataset.archLabel] || sp.dataset.archLabel;
     }
+    const impSrcMap = { all: tr('srcAll'), codex: tr('srcCodex'), 'claude-code': tr('srcClaude'), cursor: tr('srcCursor'), opencode: tr('srcOpencode') };
+    for (const sp of el('impSourceGroup').querySelectorAll('[data-impsrc-label]')) {
+      sp.textContent = impSrcMap[sp.dataset.impsrcLabel] || sp.dataset.impsrcLabel;
+    }
+    el('impSearchInput').placeholder = tr('impSearchPlaceholder');
+    el('impEmptyTitle').textContent = tr('impEmptyTitle');
+    el('impEmptyDesc').textContent = tr('impEmptyDesc');
+    el('btnImpBackList').textContent = tr('backToList');
+    el('btnImpAttachHandoff').textContent = tr('impAttachCtx');
+    el('btnImpAttachHandoff').title = tr('impAttachCtxTip');
+    el('btnImpCopyHandoff').textContent = tr('impCopyCtx');
+    el('btnImpCopyHandoff').title = tr('impCopyCtxTip');
+    el('btnImpCopyPath').textContent = tr('impCopyPath');
+    el('btnImpCopyPath').title = tr('impCopyPathTip');
+    el('btnImpExportMd').textContent = tr('exportMd');
+    el('btnImpExportMd').title = tr('impExportMdTip');
+    el('lblImpShowTools').textContent = tr('showTools');
+    el('lblImpShowThinking').textContent = tr('showThinking');
+    el('lblImpCodexArchived').textContent = tr('impCodexArchived');
+    const curImpSort = el('impSortSelect').value || state.impSort;
+    el('impSortSelect').replaceChildren(
+      new Option(tr('sortWorkspace'), 'workspace'),
+      new Option(tr('sortRecent'), 'recent'),
+      new Option(tr('sortOldest'), 'oldest'),
+      new Option(tr('sortSize'), 'size'),
+    );
+    el('impSortSelect').value = curImpSort;
     el('btnResetSessionFiltersLabel').textContent = tr('resetFilters');
     el('btnResetUsageFiltersLabel').textContent = tr('resetFilters');
 
@@ -3083,14 +3489,20 @@
     el('searchWrap')?.classList.toggle('has-value', Boolean(state.query));
     el('bmSearchWrap')?.classList.toggle('has-value', Boolean(state.bmQuery));
     el('noteSearchWrap')?.classList.toggle('has-value', Boolean(state.noteQuery));
+    el('impSearchWrap')?.classList.toggle('has-value', Boolean(state.impQuery));
     el('usageConvSearchWrap')?.classList.toggle('has-value', Boolean(state.usageConvQuery));
     el('wsSelectWrap')?.classList.toggle('is-active', Boolean(state.workspace));
     el('sortSelectWrap')?.classList.toggle('is-active', state.sortBy !== 'recent');
+    el('impWsWrap')?.classList.toggle('is-active', Boolean(state.impWorkspace));
+    el('impSortWrap')?.classList.toggle('is-active', state.impSort !== 'workspace');
     el('usageConvWsWrap')?.classList.toggle('is-active', Boolean(state.usageConvWorkspace));
     el('usageConvModelWrap')?.classList.toggle('is-active', Boolean(state.usageConvModel));
     el('usageConvSortWrap')?.classList.toggle('is-active', state.usageConvSort !== 'recent');
     for (const btn of el('archiveGroup').querySelectorAll('button[data-archive]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.archive === state.archiveFilter));
+    }
+    for (const btn of el('impSourceGroup').querySelectorAll('button[data-impsrc]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.impsrc === state.impSource));
     }
     const isAllSub = state.subTab === 'all';
     el('sessionsQuickFilters')?.classList.toggle('hidden', !isAllSub);
@@ -4781,6 +5193,10 @@
       renderSessionDetail();
       if (state.subTab === 'bookmarks') renderBookmarksView();
       if (state.subTab === 'notes') renderNotesView();
+    } else if (state.tab === 'import') {
+      renderImportWorkspaceSelect();
+      renderExternalImportList();
+      renderExternalImportDetail();
     } else if (state.tab === 'usage') {
       renderUsageAll();
     } else if (state.tab === 'network') {
@@ -4793,18 +5209,353 @@
     updateFooterSummary();
   }
 
+  // -------------------------------------------------------------------------
+  // Dedicated External Import View (Codex / Claude Code)
+  // -------------------------------------------------------------------------
+  function formatExtSourceName(src) {
+    if (src === 'codex') return tr('srcCodex');
+    if (src === 'claude-code') return tr('srcClaude');
+    if (src === 'cursor') return tr('srcCursor');
+    if (src === 'opencode') return tr('srcOpencode');
+    return src || '';
+  }
+
+  function formatExtSourceShort(src) {
+    if (src === 'codex') return 'Codex';
+    if (src === 'claude-code') return 'CC';
+    if (src === 'cursor') return 'Cursor';
+    if (src === 'opencode') return 'OC';
+    return '';
+  }
+
+  function syncImportHeaderCounts() {
+    const counts = state.impData?.sourceCounts || {};
+    const srcs = state.externalSources || {};
+    el('impAllCountBadge').textContent = counts.all > 0 ? String(counts.all) : '';
+    el('impCodexCountBadge').textContent = counts.codex > 0 ? String(counts.codex) : '';
+    el('impClaudeCountBadge').textContent = counts['claude-code'] > 0 ? String(counts['claude-code']) : '';
+    el('impCursorCountBadge').textContent = counts.cursor > 0 ? String(counts.cursor) : '';
+    el('impOpencodeCountBadge').textContent = counts.opencode > 0 ? String(counts.opencode) : '';
+    const visMap = { codex: srcs.codex, 'claude-code': srcs.claudeCode, cursor: srcs.cursor, opencode: srcs.opencode };
+    for (const btn of el('impSourceGroup').querySelectorAll('button[data-impsrc]')) {
+      const k = btn.dataset.impsrc;
+      if (k === 'all') continue;
+      btn.classList.toggle('hidden', !visMap[k]);
+    }
+    const archWrap = el('impCodexArchWrap');
+    if (archWrap) {
+      archWrap.classList.toggle('hidden', !srcs.codex || !(counts.codexArchived > 0) || (state.impSource !== 'all' && state.impSource !== 'codex'));
+      el('impCodexArchCountBadge').textContent = counts.codexArchived > 0 ? String(counts.codexArchived) : '';
+    }
+  }
+
+  function renderImportWorkspaceSelect() {
+    const sel = el('impWsSelect');
+    const list = state.impData?.workspaces || [];
+    const counts = state.impData?.workspaceCounts || {};
+    const cur = state.impWorkspace;
+    sel.replaceChildren(new Option(tr('allWorkspaces'), ''));
+    for (const ws of list) {
+      const cnt = counts[ws];
+      sel.append(new Option(cnt ? `${maskWs(ws)} (${cnt})` : maskWs(ws), ws));
+    }
+    sel.value = list.includes(cur) ? cur : '';
+    state.impWorkspace = sel.value;
+    syncFilterVisuals();
+  }
+
+  function formatRelativeCompact(ms) {
+    if (!ms) return '';
+    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (diffSec < 60) return '<1m';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h`;
+    const diffDay = Math.floor(diffHr / 24);
+    if (diffDay < 30) return `${diffDay}d`;
+    const d = new Date(ms);
+    return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function makeFolderSvg() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'imp-folder-icon');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.6');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M3 6.2A1.7 1.7 0 0 1 4.7 4.5h3.2l1.6 1.8h5.8A1.7 1.7 0 0 1 17 8v6.3a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 14.3V6.2z');
+    svg.append(p);
+    return svg;
+  }
+
+  function makeImpRow(s, showSourceBadge) {
+    const row = mk('button', 'imp-row' + (s.id === state.impActiveId ? ' is-selected' : ''));
+    row.type = 'button';
+    row.setAttribute('role', 'option');
+    row.setAttribute('aria-selected', String(s.id === state.impActiveId));
+    row.title = maskTitle(s.id, s.title);
+
+    const titleEl = mk('span', 'imp-row-title');
+    appendHighlighted(titleEl, maskTitle(s.id, s.title), state.privacy ? '' : state.impQuery);
+    row.append(titleEl);
+
+    if (showSourceBadge) {
+      row.append(mk('span', 'imp-row-tag', formatExtSourceShort(s.source)));
+    }
+    if (s.lastActiveMs) {
+      row.append(mk('span', 'imp-row-time', formatRelativeCompact(s.lastActiveMs)));
+    }
+    row.addEventListener('click', () => {
+      state.impActiveId = s.id;
+      renderExternalImportList();
+      loadExternalImportDetail(s.id);
+    });
+    return row;
+  }
+
+  function renderExternalImportList() {
+    const data = state.impData;
+    const pill = el('impSummaryPill');
+    if (data && pill) {
+      const sizePart = data.totalSizeBytes > 0 ? ` · ${formatBytes(data.totalSizeBytes)}` : '';
+      pill.textContent = `${formatExact(data.totalCount || 0)} ${tr('unitSessions')}${sizePart}`;
+    }
+    syncFilterVisuals();
+    syncImportHeaderCounts();
+
+    const host = el('impList');
+    const items = data?.sessions || [];
+    if (!items.length) {
+      host.replaceChildren(mk('div', 'empty-row', tr('noExtVisible')));
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    const activeSourceTypes = [data?.sourceCounts?.codex, data?.sourceCounts?.['claude-code'], data?.sourceCounts?.cursor, data?.sourceCounts?.opencode].filter(c => (c || 0) > 0).length;
+    const showSourceBadge = state.impSource === 'all' && activeSourceTypes > 1;
+    const groupByWs = state.impSort === 'workspace';
+    const DEFAULT_PER_GROUP = 6;
+
+    if (groupByWs) {
+      const groups = [];
+      const groupMap = new Map();
+      for (const s of items) {
+        const key = s.workspace || '';
+        if (!groupMap.has(key)) {
+          const arr = [];
+          groupMap.set(key, arr);
+          groups.push([key, arr]);
+        }
+        groupMap.get(key).push(s);
+      }
+
+      const searching = Boolean(state.impQuery.trim());
+      for (const [gKey, groupList] of groups) {
+        const folder = mk('div', 'imp-folder');
+        const collapsed = !searching && state.impCollapsedGroups.has(gKey);
+        const toggleBtn = mk('button', 'imp-folder-toggle', null,
+          makeFolderSvg(),
+          mk('span', 'imp-folder-name', gKey ? maskWs(gKey) : tr('ungrouped')),
+        );
+        toggleBtn.type = 'button';
+        toggleBtn.addEventListener('click', () => {
+          if (state.impCollapsedGroups.has(gKey)) state.impCollapsedGroups.delete(gKey);
+          else state.impCollapsedGroups.add(gKey);
+          renderExternalImportList();
+        });
+
+        folder.append(mk('div', 'imp-folder-head', null,
+          toggleBtn,
+          mk('span', 'imp-folder-count', String(groupList.length)),
+        ));
+
+        if (!collapsed) {
+          const expanded = searching || state.impExpandedGroups.has(gKey) || groupList.length <= DEFAULT_PER_GROUP;
+          const shown = expanded ? groupList : groupList.slice(0, DEFAULT_PER_GROUP);
+          const itemsBox = mk('div', 'imp-folder-items');
+          for (const s of shown) itemsBox.append(makeImpRow(s, showSourceBadge));
+          folder.append(itemsBox);
+
+          if (!expanded) {
+            const rem = groupList.length - shown.length;
+            const moreBtn = mk('button', 'imp-show-more', tr('impShowMore', rem));
+            moreBtn.type = 'button';
+            moreBtn.addEventListener('click', () => {
+              state.impExpandedGroups.add(gKey);
+              renderExternalImportList();
+            });
+            folder.append(moreBtn);
+          }
+        }
+        frag.append(folder);
+      }
+    } else {
+      for (const s of items) frag.append(makeImpRow(s, showSourceBadge));
+    }
+    host.replaceChildren(frag);
+  }
+
+  function renderExternalImportDetail() {
+    const split = el('impSplit');
+    const emptyEl = el('impDetailEmpty');
+    const contentEl = el('impDetailContent');
+    split.classList.toggle('has-selection', Boolean(state.impActiveId));
+
+    if (!state.impActiveId) {
+      emptyEl.classList.remove('hidden');
+      el('impEmptyTitle').textContent = tr('impEmptyTitle');
+      el('impEmptyDesc').textContent = tr('impEmptyDesc');
+      contentEl.classList.add('hidden');
+      return;
+    }
+    if (state.impLoadingDetail && (!state.impDetail || state.impDetail.id !== state.impActiveId)) {
+      emptyEl.classList.remove('hidden');
+      el('impEmptyTitle').textContent = tr('loadingSession');
+      el('impEmptyDesc').textContent = '';
+      contentEl.classList.add('hidden');
+      return;
+    }
+    const d = state.impDetail;
+    if (!d) {
+      emptyEl.classList.remove('hidden');
+      contentEl.classList.add('hidden');
+      return;
+    }
+
+    emptyEl.classList.add('hidden');
+    contentEl.classList.remove('hidden');
+    el('impDetailTitle').textContent = maskTitle(d.id, d.title);
+
+    const metaEl = el('impDetailMeta');
+    metaEl.replaceChildren();
+    metaEl.append(mk('span', 'source-pill', formatExtSourceName(d.source)));
+    const parts = [];
+    if (d.workspace) parts.push(maskWs(d.workspace));
+    if (d.gitBranch && !state.privacy) parts.push(d.gitBranch);
+    if (d.lastActiveMs) parts.push(formatFullTime(d.lastActiveMs));
+    if (d.sizeBytes) parts.push(formatBytes(d.sizeBytes));
+    parts.push(`${formatExact(d.messageCount || 0)} ${tr('unitMsgs')}`);
+    metaEl.append(document.createTextNode(parts.join(' · ')));
+
+    const copyPathBtn = el('btnImpCopyPath');
+    if (copyPathBtn) {
+      copyPathBtn.classList.toggle('hidden', !d.workspacePath || state.privacy);
+      copyPathBtn.title = d.workspacePath ? `${tr('impCopyPathTip')}\n${d.workspacePath}` : tr('impCopyPathTip');
+    }
+
+    const stream = el('impMessages');
+    if (state.privacy) {
+      stream.replaceChildren(mk('div', 'empty-row', tr('maskedBody')));
+      return;
+    }
+    const msgs = d.messages || [];
+    if (!msgs.length) {
+      stream.replaceChildren(mk('div', 'empty-row', tr('noMessages')));
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const m of msgs) {
+      const hasThink = state.impShowThinking && Boolean(m.thinking);
+      const hasTools = state.impShowTools && Boolean(m.toolNames?.length);
+      if (!m.content && !hasThink && !hasTools) continue;
+      const card = mk('article', 'session-msg is-' + m.role);
+      const rw = mk('div', 'session-msg-role-wrap', null,
+        mk('span', 'role-badge is-' + m.role, m.role === 'user' ? tr('userRole') : tr('assistantRole')),
+      );
+      if (m.model) rw.append(mk('span', 'model-badge', m.model));
+      if (m.timestampMs) rw.append(mk('span', 'msg-time', formatShortTime(m.timestampMs)));
+      card.append(mk('div', 'session-msg-head', null, rw));
+
+      if (hasThink) {
+        const th = mk('details', 'session-thinking');
+        th.append(mk('summary', 'session-thinking-summary', tr('thinking')));
+        const thBody = mk('div', 'session-thinking-body');
+        renderRichContent(thBody, m.thinking, state.impQuery);
+        th.append(thBody);
+        card.append(th);
+      }
+      if (m.content) {
+        const body = mk('div', 'session-msg-body');
+        renderRichContent(body, m.content, state.impQuery);
+        card.append(body);
+      }
+      if (hasTools) {
+        const trow = mk('div', 'tools-row', null, mk('span', '', tr('toolsLabel')));
+        for (const tn of m.toolNames) trow.append(mk('code', 'tool-chip', tn));
+        card.append(trow);
+      }
+      frag.append(card);
+    }
+    stream.replaceChildren(frag);
+  }
+
+  async function loadExternalImportSessions() {
+    const seq = ++state.impReqSeq;
+    el('btnRefreshTop').classList.add('is-spinning');
+    try {
+      const res = await callServerTool('app_list_external_sessions', {
+        query: state.impQuery,
+        workspace: state.impWorkspace,
+        source: state.impSource,
+        sortBy: state.impSort,
+        includeCodexArchived: state.impIncludeCodexArchived,
+      });
+      if (seq !== state.impReqSeq) return;
+      state.impData = res;
+      renderImportWorkspaceSelect();
+      renderExternalImportList();
+      if (state.impDetail && state.impActiveId) renderExternalImportDetail();
+      updateFooterSummary();
+    } catch (err) {
+      if (seq === state.impReqSeq) setStatus(err.message, '', 'error');
+    } finally {
+      if (seq === state.impReqSeq) el('btnRefreshTop').classList.remove('is-spinning');
+    }
+  }
+
+  async function loadExternalImportDetail(id) {
+    const seq = ++state.impDetailReqSeq;
+    state.impLoadingDetail = true;
+    renderExternalImportDetail();
+    try {
+      const detail = await callServerTool('app_get_session_detail', { sessionId: id });
+      if (seq === state.impDetailReqSeq && state.impActiveId === id) {
+        state.impDetail = detail;
+        state.impLoadingDetail = false;
+        renderExternalImportDetail();
+      }
+    } catch (err) {
+      if (seq === state.impDetailReqSeq && state.impActiveId === id) {
+        state.impLoadingDetail = false;
+        renderExternalImportDetail();
+        setStatus(err.message, '', 'error');
+      }
+    }
+  }
+
   function switchTab(tab) {
     state.tab = tab;
     el('tabSessions').setAttribute('aria-selected', String(tab === 'sessions'));
+    el('tabImport').setAttribute('aria-selected', String(tab === 'import'));
     el('tabUsage').setAttribute('aria-selected', String(tab === 'usage'));
     el('tabNetwork').setAttribute('aria-selected', String(tab === 'network'));
     el('tabFeatures').setAttribute('aria-selected', String(tab === 'features'));
     el('viewSessions').classList.toggle('is-active', tab === 'sessions');
+    el('viewImport').classList.toggle('is-active', tab === 'import');
     el('viewUsage').classList.toggle('is-active', tab === 'usage');
     el('viewNetwork').classList.toggle('is-active', tab === 'network');
     el('viewFeatures').classList.toggle('is-active', tab === 'features');
     hideTooltip();
-    if (tab === 'usage') {
+    if (tab === 'import') {
+      if (!state.impData) loadExternalImportSessions();
+      else { renderExternalImportList(); renderExternalImportDetail(); updateFooterSummary(); }
+    } else if (tab === 'usage') {
       if (!state.usage) loadUsage(false);
       else renderUsageAll();
     } else if (tab === 'network') {
@@ -4836,6 +5587,7 @@
   }
 
   el('tabSessions').addEventListener('click', () => switchTab('sessions'));
+  el('tabImport').addEventListener('click', () => switchTab('import'));
   el('tabUsage').addEventListener('click', () => switchTab('usage'));
   el('tabNetwork').addEventListener('click', () => switchTab('network'));
   el('tabFeatures').addEventListener('click', () => switchTab('features'));
@@ -4849,6 +5601,8 @@
       memoryAidEnabled: state.memoryAidEnabled,
       guardDangerousCommands: state.guardDangerousCommands,
       guardSensitiveFiles: state.guardSensitiveFiles,
+      externalSessionsEnabled: state.externalSessionsEnabled,
+      externalSources: { ...state.externalSources },
     };
     state.savingSettings = true;
     applySettings(patch);
@@ -4873,6 +5627,22 @@
   });
   el('chkGuardCmd').addEventListener('change', e => saveSettingPatch({ guardDangerousCommands: Boolean(e.target.checked) }));
   el('chkGuardFiles').addEventListener('change', e => saveSettingPatch({ guardSensitiveFiles: Boolean(e.target.checked) }));
+  el('chkExternalSessions').addEventListener('change', async e => {
+    await saveSettingPatch({ externalSessionsEnabled: Boolean(e.target.checked) });
+    state.impData = null;
+  });
+  const bindExtSourceToggle = (id, key) => {
+    el(id).addEventListener('change', async e => {
+      const nextSources = { ...state.externalSources, [key]: Boolean(e.target.checked) };
+      await saveSettingPatch({ externalSources: nextSources });
+      state.impData = null;
+      state.impSource = 'all';
+    });
+  };
+  bindExtSourceToggle('chkExtCodex', 'codex');
+  bindExtSourceToggle('chkExtClaude', 'claudeCode');
+  bindExtSourceToggle('chkExtCursor', 'cursor');
+  bindExtSourceToggle('chkExtOpencode', 'opencode');
   el('btnClearUsageCache').addEventListener('click', async () => {
     try {
       state.diagnostics = await callServerTool('app_clear_usage_cache');
@@ -4937,7 +5707,8 @@
   });
 
   el('btnRefreshTop').addEventListener('click', () => {
-    if (state.tab === 'usage') { state.turnCache.clear(); loadUsage(true); }
+    if (state.tab === 'import') { loadExternalImportSessions(); if (state.impActiveId) loadExternalImportDetail(state.impActiveId); }
+    else if (state.tab === 'usage') { state.turnCache.clear(); loadUsage(true); }
     else if (state.tab === 'network') { runNetworkCheckUi(); }
     else if (state.tab === 'features') {
       el('btnRefreshTop').classList.add('is-spinning');
@@ -5063,6 +5834,82 @@
     syncFilterVisuals();
     loadSessions();
   });
+
+  // External Sessions tab listeners
+  for (const btn of el('impSourceGroup').querySelectorAll('button[data-impsrc]')) {
+    btn.addEventListener('click', () => {
+      state.impSource = btn.dataset.impsrc;
+      syncFilterVisuals();
+      loadExternalImportSessions();
+    });
+  }
+  let impSearchTimer = null;
+  function setImpQuery(val, immediate = false) {
+    state.impQuery = val;
+    if (el('impSearchInput').value !== val) el('impSearchInput').value = val;
+    syncFilterVisuals();
+    clearTimeout(impSearchTimer);
+    if (immediate) loadExternalImportSessions();
+    else impSearchTimer = setTimeout(() => loadExternalImportSessions(), 200);
+  }
+  el('impSearchInput').addEventListener('input', e => setImpQuery(e.target.value, false));
+  el('impSearchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); setImpQuery(e.target.value, true); }
+    else if (e.key === 'Escape') {
+      if (state.impQuery) { e.preventDefault(); setImpQuery('', true); }
+      else e.target.blur();
+    }
+  });
+  el('btnImpClearSearch').addEventListener('click', () => { setImpQuery('', true); el('impSearchInput').focus(); });
+  el('impWsSelect').addEventListener('change', e => { state.impWorkspace = e.target.value; syncFilterVisuals(); loadExternalImportSessions(); });
+  el('impSortSelect').addEventListener('change', e => { state.impSort = e.target.value; syncFilterVisuals(); loadExternalImportSessions(); });
+  el('chkImpCodexArchived').addEventListener('change', e => { state.impIncludeCodexArchived = e.target.checked; loadExternalImportSessions(); });
+  el('btnImpCopyPath').addEventListener('click', async () => {
+    if (!state.impDetail?.workspacePath) return;
+    const ok = await copyText(state.impDetail.workspacePath);
+    if (ok) { flashButton(el('btnImpCopyPath'), tr('copied')); showToast(tr('impCopiedPath')); }
+    else showToast(tr('copyFailed'), 'error');
+  });
+  el('btnImpCopyHandoff').addEventListener('click', async () => {
+    if (!state.impDetail) return;
+    try {
+      const res = await callServerTool('app_get_session_handoff', { sessionId: state.impDetail.id });
+      const ok = await copyText(res?.markdown || '');
+      if (ok) { flashButton(el('btnImpCopyHandoff'), tr('copied')); showToast(tr('impCopiedCtxToast')); }
+      else showToast(tr('copyFailed'), 'error');
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+  el('btnImpAttachHandoff').addEventListener('click', async () => {
+    if (!state.impDetail) return;
+    try {
+      const res = await callServerTool('app_get_session_handoff', { sessionId: state.impDetail.id });
+      const pillTitle = `Handoff: ${(state.impDetail.title || state.impDetail.id.slice(0, 8)).slice(0, 48)}`;
+      await sendRequest('ui/update-model-context', {
+        content: [{
+          type: 'text',
+          text: res?.markdown || '',
+          _meta: { 'com.google.antigravity/ui': { label: pillTitle } },
+        }],
+      });
+      flashButton(el('btnImpAttachHandoff'), tr('copied'));
+      showToast(tr('attachedHandoff'));
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+  el('btnImpExportMd').addEventListener('click', async () => {
+    if (!state.impDetail) return;
+    try {
+      const res = await callServerTool('app_export_session_markdown', {
+        sessionId: state.impDetail.id,
+        includeTools: state.impShowTools,
+        includeThinking: state.impShowThinking,
+      });
+      flashButton(el('btnImpExportMd'), tr('exportedShort'));
+      showToast(tr('exportedMdTo', res?.folderName ? `${res.folderName}/${res.fileName}` : (res?.fileName || 'Downloads')));
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+  el('chkImpTools').addEventListener('change', e => { state.impShowTools = e.target.checked; renderExternalImportDetail(); });
+  el('chkImpThinking').addEventListener('change', e => { state.impShowThinking = e.target.checked; renderExternalImportDetail(); });
+  el('btnImpBackList').addEventListener('click', () => { state.impActiveId = ''; renderExternalImportList(); renderExternalImportDetail(); });
   el('btnHitPrev').addEventListener('click', () => focusHit(state.hitIdx - 1));
   el('btnHitNext').addEventListener('click', () => focusHit(state.hitIdx + 1));
   el('chkTools').addEventListener('change', e => { state.showTools = e.target.checked; renderSessionDetail(); });
@@ -5209,7 +6056,7 @@
       state.range = a.range;
       for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
     }
-    if (['sessions', 'usage', 'network', 'features'].includes(a.tab)) state.tab = a.tab;
+    if (['sessions', 'import', 'usage', 'network', 'features'].includes(a.tab)) state.tab = a.tab;
   };
   handlers.onToolResult = (params) => {
     const sc = params?.structuredContent;
@@ -5230,7 +6077,8 @@
       state.range = sc.range;
       for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
     }
-    switchTab(['sessions', 'usage', 'network', 'features'].includes(sc.tab) ? sc.tab : state.tab);
+    const wantTab = ['sessions', 'import', 'usage', 'network', 'features'].includes(sc.tab) ? sc.tab : state.tab;
+    switchTab(wantTab === 'import' && !isExternalSessionsVisible() ? 'sessions' : wantTab);
   };
 
   (async function boot() {

@@ -594,3 +594,139 @@ func TestPluginMCPSharesDesktopBookmarksAndNotesWithDataDir(t *testing.T) {
 		t.Fatalf("expected get_note to return full body, got: %+v", fullNote)
 	}
 }
+
+func TestPluginExternalSessionsCodexAndClaude(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not installed")
+	}
+
+	tmpDir := t.TempDir()
+	agDir := filepath.Join(tmpDir, "ag")
+	dataDir := filepath.Join(tmpDir, "data")
+	codexDir := filepath.Join(tmpDir, "codex-sessions", "2026", "12", "18")
+	claudeDir := filepath.Join(tmpDir, "claude-projects", "D--work-alpha")
+	projDir := filepath.Join(tmpDir, "alpha-repo")
+	for _, d := range []string{agDir, dataDir, codexDir, claudeDir, projDir} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatalf("mkdir %s: %v", d, err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(projDir, "AGENTS.md"), []byte("# rules\n"), 0o644); err != nil {
+		t.Fatalf("write AGENTS.md: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(projDir, "CLAUDE.md"), []byte("# claude rules\n"), 0o644); err != nil {
+		t.Fatalf("write CLAUDE.md: %v", err)
+	}
+
+	codexID := "01a2856d-db59-7910-8b72-d06c3eb7c9cf"
+	codexJSONL := strings.Join([]string{
+		fmt.Sprintf(`{"timestamp":"2026-12-18T10:00:00Z","type":"session_meta","payload":{"session_id":%q,"cwd":%q,"model_provider":"openai"}}`, codexID, projDir),
+		`{"timestamp":"2026-12-18T10:00:01Z","type":"response_item","payload":{"type":"message","role":"developer","content":[{"type":"input_text","text":"System instructions should be skipped"}]}}`,
+		`{"timestamp":"2026-12-18T10:00:02Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>\n<cwd>/tmp</cwd>\n</environment_context>\nRefactor auth token refresh with Bearer sk-secret-token-1234567890123456"}]}}`,
+		`{"timestamp":"2026-12-18T10:00:03Z","type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: internal/auth/refresh.go\n*** End Patch"}}`,
+		`{"timestamp":"2026-12-18T10:00:04Z","type":"response_item","payload":{"type":"function_call_output","output":"Exit code: 1\nFAIL TestRefreshToken"}}`,
+		`{"timestamp":"2026-12-18T10:00:05Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Updated refresh.go and identified the failing test in TestRefreshToken."}]}}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(codexDir, "rollout-2026-12-18-"+codexID+".jsonl"), []byte(codexJSONL), 0o644); err != nil {
+		t.Fatalf("write codex jsonl: %v", err)
+	}
+
+	claudeID := "ea24e7d6-c014-4de1-a661-a8e5ba671045"
+	claudeJSONL := strings.Join([]string{
+		fmt.Sprintf(`{"type":"user","sessionId":%q,"cwd":%q,"gitBranch":"feat/sync","timestamp":"2026-12-18T11:00:00Z","message":{"role":"user","content":"Implement incremental sync worker for alpha-repo"}}`, claudeID, projDir),
+		fmt.Sprintf(`{"type":"assistant","sessionId":%q,"cwd":%q,"timestamp":"2026-12-18T11:00:05Z","message":{"id":"msg_1","role":"assistant","model":"claude-sonnet-4-6","content":[{"type":"thinking","thinking":"Check worker state"},{"type":"tool_use","id":"tu_1","name":"Edit","input":{"file_path":"src/sync/worker.ts"}},{"type":"tool_use","id":"tu_2","name":"TodoWrite","input":{"todos":[{"content":"Add retry backoff","status":"in_progress"},{"content":"Add integration tests","status":"pending"}]}},{"type":"text","text":"Implemented worker.ts; next step is retry backoff."}]}}`, claudeID, projDir),
+		fmt.Sprintf(`{"type":"user","sessionId":%q,"cwd":%q,"timestamp":"2026-12-18T11:00:06Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"tu_1","is_error":true,"content":"EACCES: permission denied"}]}}`, claudeID, projDir),
+		fmt.Sprintf(`{"type":"user","isSidechain":true,"sessionId":%q,"cwd":%q,"timestamp":"2026-12-18T11:00:07Z","message":{"role":"user","content":"Sidechain noise should be ignored"}}`, claudeID, projDir),
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(claudeDir, claudeID+".jsonl"), []byte(claudeJSONL), 0o644); err != nil {
+		t.Fatalf("write claude jsonl: %v", err)
+	}
+
+	mcpPath := filepath.Join("..", "..", "plugins", "regravity", "server", "mcp.mjs")
+	runRPC := func(requests []string) map[int]map[string]any {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, "node", mcpPath,
+			"--antigravity-dir", agDir,
+			"--data-dir", dataDir,
+			"--codex-dir", filepath.Join(tmpDir, "codex-sessions"),
+			"--claude-dir", filepath.Join(tmpDir, "claude-projects"),
+		)
+		cmd.Stdin = strings.NewReader(strings.Join(requests, "\n") + "\n")
+		outBytes, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("mcp.mjs failed: %v\n%s", err, string(outBytes))
+		}
+		responses := map[int]map[string]any{}
+		for _, line := range strings.Split(strings.TrimSpace(string(outBytes)), "\n") {
+			if !strings.HasPrefix(line, "{") {
+				continue
+			}
+			var resp map[string]any
+			if err := json.Unmarshal([]byte(line), &resp); err == nil {
+				if idVal, ok := resp["id"].(float64); ok {
+					responses[int(idVal)] = resp
+				}
+			}
+		}
+		return responses
+	}
+
+	// Verify default-OFF behavior, then opt-in via app_set_settings, per-source toggle, discovery, handoff, and message recall.
+	resp := runRPC([]string{
+		`{"jsonrpc":"2.0","id":100,"method":"tools/call","params":{"name":"app_list_external_sessions","arguments":{"source":"all"}}}`,
+		`{"jsonrpc":"2.0","id":101,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"externalSessionsEnabled":true,"externalSources":{"codex":true,"claudeCode":true,"cursor":false,"opencode":false}}}}`,
+		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_sessions","arguments":{"source":"codex"}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_sessions","arguments":{"source":"claude-code"}}}`,
+		fmt.Sprintf(`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_session_handoff","arguments":{"sessionId":"codex:%s"}}}`, codexID),
+		fmt.Sprintf(`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_session_handoff","arguments":{"sessionId":"claude:%s"}}}`, claudeID),
+		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"app_list_external_sessions","arguments":{"source":"all"}}}`,
+		fmt.Sprintf(`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"app_get_session_detail","arguments":{"sessionId":"codex:%s"}}}`, codexID),
+		fmt.Sprintf(`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"get_session_messages","arguments":{"sessionId":"codex:%s","offset":0,"limit":5}}}`, codexID),
+		`{"jsonrpc":"2.0","id":102,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"externalSources":{"codex":false,"claudeCode":true}}}}`,
+		`{"jsonrpc":"2.0","id":103,"method":"tools/call","params":{"name":"app_list_external_sessions","arguments":{"source":"all"}}}`,
+	})
+
+	defaultOffSC := resp[100]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if defaultOffSC["totalCount"].(float64) != 0 {
+		t.Fatalf("expected external sessions to be disabled by default, got totalCount=%v", defaultOffSC["totalCount"])
+	}
+	onlyClaudeSC := resp[103]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	onlyClaudeCounts := onlyClaudeSC["sourceCounts"].(map[string]any)
+	if onlyClaudeCounts["codex"].(float64) != 0 || onlyClaudeCounts["claude-code"].(float64) != 1 {
+		t.Fatalf("expected per-source toggle to disable codex while keeping claude-code, got: %+v", onlyClaudeCounts)
+	}
+
+	msgSliceText := resp[7]["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(msgSliceText, "Refactor auth token refresh") || strings.Contains(msgSliceText, "sk-secret-token") {
+		t.Fatalf("unexpected get_session_messages output:\n%s", msgSliceText)
+	}
+
+	appListSC := resp[5]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	srcCounts := appListSC["sourceCounts"].(map[string]any)
+	if srcCounts["codex"].(float64) != 1 || srcCounts["claude-code"].(float64) != 1 {
+		t.Fatalf("expected app_list_external_sessions sourceCounts codex=1 claude-code=1, got: %+v", srcCounts)
+	}
+	appDetailSC := resp[6]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if appDetailSC["source"] != "codex" || len(appDetailSC["messages"].([]any)) < 2 {
+		t.Fatalf("unexpected app_get_session_detail for codex: %+v", appDetailSC)
+	}
+
+	codexSearchText := resp[1]["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(codexSearchText, "[Codex]") || !strings.Contains(codexSearchText, "codex:"+codexID) || strings.Contains(codexSearchText, "sk-secret-token") {
+		t.Fatalf("unexpected codex search_sessions output:\n%s", codexSearchText)
+	}
+	claudeSearchText := resp[2]["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(claudeSearchText, "[Claude Code]") || !strings.Contains(claudeSearchText, "claude:"+claudeID) {
+		t.Fatalf("unexpected claude search_sessions output:\n%s", claudeSearchText)
+	}
+
+	codexHandoffText := resp[3]["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(codexHandoffText, "internal/auth/refresh.go") || !strings.Contains(codexHandoffText, "TestRefreshToken") || strings.Contains(codexHandoffText, "sk-secret-token") || !strings.Contains(codexHandoffText, "AGENTS.md") {
+		t.Fatalf("unexpected codex get_session_handoff output:\n%s", codexHandoffText)
+	}
+	claudeHandoffText := resp[4]["result"].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(claudeHandoffText, "src/sync/worker.ts") || !strings.Contains(claudeHandoffText, "Add retry backoff") || !strings.Contains(claudeHandoffText, "feat/sync") || !strings.Contains(claudeHandoffText, "EACCES") || strings.Contains(claudeHandoffText, "Sidechain noise") {
+		t.Fatalf("unexpected claude get_session_handoff output:\n%s", claudeHandoffText)
+	}
+}

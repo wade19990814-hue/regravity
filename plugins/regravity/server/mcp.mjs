@@ -11,6 +11,12 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { detectProxyEnv, getNetworkEnvSummary, runNetworkCheck, runSingleProbe, runSpeedStage, sanitizeReportForModel } from './netcheck.mjs';
+import {
+  formatSourceLabel,
+  getExternalSessionDetail,
+  isExternalSessionId,
+  listExternalSessions,
+} from './external-sessions.mjs';
 
 let DatabaseSync = null;
 try {
@@ -25,7 +31,7 @@ const APP_HTML_PATH = path.join(__dirname, 'app.html');
 const SERVER_INFO = { name: 'regravity', version: '1.0.0' };
 const PROTOCOL_VERSION = '2025-03-26';
 
-// Parse CLI flags (--data-dir, --antigravity-dir, --hooks-path, --export-dir).
+// Parse CLI flags (--data-dir, --antigravity-dir, --hooks-path, --export-dir, --codex-dir, --claude-dir).
 function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
@@ -38,6 +44,14 @@ function parseArgs(argv) {
     else if (a === '--hooks-path' && argv[i + 1]) out.hooksPath = argv[++i];
     else if (a.startsWith('--export-dir=')) out.exportDir = a.slice('--export-dir='.length);
     else if (a === '--export-dir' && argv[i + 1]) out.exportDir = argv[++i];
+    else if (a.startsWith('--codex-dir=')) out.codexDir = a.slice('--codex-dir='.length);
+    else if (a === '--codex-dir' && argv[i + 1]) out.codexDir = argv[++i];
+    else if (a.startsWith('--claude-dir=')) out.claudeDir = a.slice('--claude-dir='.length);
+    else if (a === '--claude-dir' && argv[i + 1]) out.claudeDir = argv[++i];
+    else if (a.startsWith('--cursor-db=')) out.cursorDb = a.slice('--cursor-db='.length);
+    else if (a === '--cursor-db' && argv[i + 1]) out.cursorDb = argv[++i];
+    else if (a.startsWith('--opencode-db=')) out.opencodeDb = a.slice('--opencode-db='.length);
+    else if (a === '--opencode-db' && argv[i + 1]) out.opencodeDb = argv[++i];
   }
   return out;
 }
@@ -81,6 +95,60 @@ function resolveBookmarksPath() {
 
 const USAGE_CACHE_PATH = path.join(PLUGIN_DATA_DIR, 'usage-cache-v1.json');
 const SETTINGS_PATH = path.join(PLUGIN_DATA_DIR, 'settings.json');
+
+function defaultCursorDbPath() {
+  if (process.platform === 'win32') {
+    return process.env.APPDATA ? path.join(process.env.APPDATA, 'Cursor', 'User', 'globalStorage', 'state.vscdb') : '';
+  }
+  if (process.platform === 'darwin') {
+    return path.join(os.homedir(), 'Library', 'Application Support', 'Cursor', 'User', 'globalStorage', 'state.vscdb');
+  }
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'Cursor', 'User', 'globalStorage', 'state.vscdb');
+}
+
+function defaultOpenCodeDbPath() {
+  return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'opencode', 'opencode.db');
+}
+
+function rawExternalSessionPaths() {
+  const isolated = Boolean(cliArgs.agDir);
+  const codexRaw = cliArgs.codexDir || process.env.REGRAVITY_CODEX_DIR || (isolated ? '' : path.join(os.homedir(), '.codex', 'sessions'));
+  const claudeRaw = cliArgs.claudeDir || process.env.REGRAVITY_CLAUDE_DIR || (isolated ? '' : path.join(os.homedir(), '.claude', 'projects'));
+  const cursorRaw = cliArgs.cursorDb || process.env.REGRAVITY_CURSOR_DB || (isolated ? '' : defaultCursorDbPath());
+  const opencodeRaw = cliArgs.opencodeDb || process.env.REGRAVITY_OPENCODE_DB || (isolated ? '' : defaultOpenCodeDbPath());
+  return {
+    codexDir: codexRaw ? path.resolve(codexRaw) : '',
+    claudeDir: claudeRaw ? path.resolve(claudeRaw) : '',
+    cursorDb: cursorRaw ? path.resolve(cursorRaw) : '',
+    opencodeDb: opencodeRaw ? path.resolve(opencodeRaw) : '',
+  };
+}
+
+function resolveExternalSessionConfig() {
+  const settings = loadSettings();
+  if (!settings.externalSessionsEnabled) {
+    return { codexDir: '', claudeDir: '', cursorDb: '', opencodeDb: '' };
+  }
+  const raw = rawExternalSessionPaths();
+  const srcs = settings.externalSources || DEFAULT_EXTERNAL_SOURCES;
+  return {
+    codexDir: srcs.codex ? raw.codexDir : '',
+    claudeDir: srcs.claudeCode ? raw.claudeDir : '',
+    cursorDb: srcs.cursor ? raw.cursorDb : '',
+    opencodeDb: srcs.opencode ? raw.opencodeDb : '',
+  };
+}
+
+function detectInstalledExternalTools() {
+  const raw = rawExternalSessionPaths();
+  const codexRoot = raw.codexDir ? path.dirname(raw.codexDir) : '';
+  return {
+    codex: Boolean((raw.codexDir && fs.existsSync(raw.codexDir)) || (codexRoot && fs.existsSync(path.join(codexRoot, 'state_5.sqlite')))),
+    claudeCode: Boolean(raw.claudeDir && fs.existsSync(raw.claudeDir)),
+    cursor: Boolean(raw.cursorDb && fs.existsSync(raw.cursorDb)),
+    opencode: Boolean(raw.opencodeDb && fs.existsSync(raw.opencodeDb)),
+  };
+}
 
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;
 const CONV_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
@@ -650,11 +718,30 @@ function parseTranscript(filePath) {
   return data;
 }
 
+const DEFAULT_EXTERNAL_SOURCES = {
+  codex: true,
+  claudeCode: true,
+  cursor: true,
+  opencode: true,
+};
+
 const DEFAULT_SETTINGS = {
   memoryAidEnabled: true,
   guardDangerousCommands: false,
   guardSensitiveFiles: false,
+  externalSessionsEnabled: false,
+  externalSources: { ...DEFAULT_EXTERNAL_SOURCES },
 };
+
+function normalizeExternalSources(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    codex: typeof src.codex === 'boolean' ? src.codex : DEFAULT_EXTERNAL_SOURCES.codex,
+    claudeCode: typeof src.claudeCode === 'boolean' ? src.claudeCode : DEFAULT_EXTERNAL_SOURCES.claudeCode,
+    cursor: typeof src.cursor === 'boolean' ? src.cursor : DEFAULT_EXTERNAL_SOURCES.cursor,
+    opencode: typeof src.opencode === 'boolean' ? src.opencode : DEFAULT_EXTERNAL_SOURCES.opencode,
+  };
+}
 
 function loadSettings() {
   try {
@@ -663,9 +750,11 @@ function loadSettings() {
       memoryAidEnabled: parsed?.memoryAidEnabled !== false,
       guardDangerousCommands: Boolean(parsed?.guardDangerousCommands),
       guardSensitiveFiles: Boolean(parsed?.guardSensitiveFiles),
+      externalSessionsEnabled: Boolean(parsed?.externalSessionsEnabled),
+      externalSources: normalizeExternalSources(parsed?.externalSources),
     };
   } catch {
-    return { ...DEFAULT_SETTINGS };
+    return { ...DEFAULT_SETTINGS, externalSources: { ...DEFAULT_EXTERNAL_SOURCES } };
   }
 }
 
@@ -700,6 +789,7 @@ function getSettingsPayload() {
   return {
     ...loadSettings(),
     globalHookActive: isGlobalMemoryAidHookActive(),
+    detectedExternalTools: detectInstalledExternalTools(),
   };
 }
 
@@ -733,16 +823,22 @@ function syncHooksJsonEnabled(settings) {
 
 function saveSettings(patch) {
   const cur = loadSettings();
+  const nextSources = patch?.externalSources && typeof patch.externalSources === 'object'
+    ? normalizeExternalSources({ ...cur.externalSources, ...patch.externalSources })
+    : cur.externalSources;
   const next = {
     memoryAidEnabled: typeof patch?.memoryAidEnabled === 'boolean' ? patch.memoryAidEnabled : cur.memoryAidEnabled,
     guardDangerousCommands: typeof patch?.guardDangerousCommands === 'boolean' ? patch.guardDangerousCommands : cur.guardDangerousCommands,
     guardSensitiveFiles: typeof patch?.guardSensitiveFiles === 'boolean' ? patch.guardSensitiveFiles : cur.guardSensitiveFiles,
+    externalSessionsEnabled: typeof patch?.externalSessionsEnabled === 'boolean' ? patch.externalSessionsEnabled : cur.externalSessionsEnabled,
+    externalSources: nextSources,
   };
   writeJsonAtomic(SETTINGS_PATH, { version: 1, ...next });
   syncHooksJsonEnabled(next);
   return {
     ...next,
     globalHookActive: isGlobalMemoryAidHookActive(),
+    detectedExternalTools: detectInstalledExternalTools(),
   };
 }
 
@@ -1306,8 +1402,129 @@ function listSessions({ query = '', workspace = '', archiveFilter = 'all', sortB
   };
 }
 
+function listAppExternalSessions({ query = '', workspace = '', sortBy = 'workspace', source = 'all', includeCodexArchived = false, limit = 1000 } = {}) {
+  const normSource = ['all', 'codex', 'claude-code', 'cursor', 'opencode'].includes(source) ? source : 'all';
+  const extCfg = resolveExternalSessionConfig();
+  const hasExtDirs = Boolean(extCfg.codexDir || extCfg.claudeDir || extCfg.cursorDb || extCfg.opencodeDb);
+  const allExtHeaders = hasExtDirs
+    ? listExternalSessions({ ...extCfg, source: 'all', limit: 1000 })
+    : [];
+  const sourceCounts = {
+    all: 0,
+    codex: 0,
+    'claude-code': 0,
+    cursor: 0,
+    opencode: 0,
+    codexArchived: 0,
+  };
+  const wsCounts = new Map();
+  for (const s of allExtHeaders) {
+    if (s.codexArchived) sourceCounts.codexArchived++;
+    const visible = includeCodexArchived || !s.codexArchived;
+    if (!visible) continue;
+    sourceCounts.all++;
+    if (s.source === 'codex') sourceCounts.codex++;
+    else if (s.source === 'claude-code') sourceCounts['claude-code']++;
+    else if (s.source === 'cursor') sourceCounts.cursor++;
+    else if (s.source === 'opencode') sourceCounts.opencode++;
+
+    if (normSource !== 'all' && s.source !== normSource) continue;
+    if (s.workspace) wsCounts.set(s.workspace, (wsCounts.get(s.workspace) || 0) + 1);
+  }
+
+  let sessions = allExtHeaders.length > 0
+    ? listExternalSessions({
+        ...extCfg,
+        source: normSource,
+        query,
+        workspace,
+        limit: Math.max(1, Math.min(1000, Number(limit) || 1000)),
+      })
+    : [];
+  if (!includeCodexArchived) {
+    sessions = sessions.filter(s => !s.codexArchived);
+  }
+
+  const wsLatestMs = new Map();
+  for (const s of sessions) {
+    const key = s.workspace || '';
+    const prev = wsLatestMs.get(key) || 0;
+    if ((s.lastActiveMs || 0) > prev) wsLatestMs.set(key, s.lastActiveMs || 0);
+  }
+
+  sessions.sort((a, b) => {
+    if (sortBy === 'size') return (b.sizeBytes - a.sizeBytes) || (b.lastActiveMs - a.lastActiveMs);
+    if (sortBy === 'oldest') {
+      const ta = a.lastActiveMs || Number.MAX_SAFE_INTEGER;
+      const tb = b.lastActiveMs || Number.MAX_SAFE_INTEGER;
+      return (ta - tb) || (b.sizeBytes - a.sizeBytes);
+    }
+    if (sortBy === 'workspace') {
+      const wa = a.workspace || '';
+      const wb = b.workspace || '';
+      if (wa !== wb) {
+        if (!wa) return 1;
+        if (!wb) return -1;
+        const latestDiff = (wsLatestMs.get(wb) || 0) - (wsLatestMs.get(wa) || 0);
+        if (latestDiff !== 0) return latestDiff;
+        return wa.toLowerCase().localeCompare(wb.toLowerCase());
+      }
+      return (b.lastActiveMs - a.lastActiveMs) || (b.sizeBytes - a.sizeBytes);
+    }
+    return (b.lastActiveMs - a.lastActiveMs) || (b.sizeBytes - a.sizeBytes);
+  });
+
+  const totalSizeBytes = sessions.reduce((sum, s) => sum + (Number(s.sizeBytes) || 0), 0);
+  const workspaces = Array.from(wsCounts.keys()).sort((a, b) => (wsCounts.get(b) - wsCounts.get(a)) || a.localeCompare(b));
+  return {
+    source: normSource,
+    sourceCounts,
+    totalCount: sessions.length,
+    totalSizeBytes,
+    workspaces,
+    workspaceCounts: Object.fromEntries(wsCounts.entries()),
+    sessions,
+  };
+}
+
 function getSessionDetail(sessionId) {
   const id = String(sessionId || '').trim();
+  if (isExternalSessionId(id)) {
+    const detail = getExternalSessionDetail(resolveExternalSessionConfig(), id);
+    const targetSid = id.toLowerCase();
+    const bookmarks = loadBookmarks().filter(b => b && String(b.sessionId || '').trim().toLowerCase() === targetSid);
+    const byStep = new Map();
+    const pinnedItems = [];
+    let sessionBm = null;
+    for (const b of bookmarks) {
+      const injectMode = resolveInjectModeValue(b);
+      const enriched = { ...b, injectMode, pinnedToMemory: injectMode === 'always' };
+      if (b.role === 'session' || (!b.role && b.stepIndex < 0)) {
+        sessionBm = enriched;
+      } else if (b.isSelection || b.role === 'note') {
+        pinnedItems.push(enriched);
+      } else if (b.stepIndex >= 0) {
+        byStep.set(b.stepIndex, enriched);
+      }
+    }
+    const messages = (detail.messages || []).map(m => {
+      const bm = byStep.get(m.stepIndex);
+      return bm
+        ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note, injectMode: bm.injectMode, pinnedToMemory: bm.pinnedToMemory }
+        : m;
+    });
+    return {
+      ...detail,
+      archived: false,
+      isSubagent: false,
+      agentName: '',
+      sessionBookmarked: Boolean(sessionBm),
+      sessionBookmarkId: sessionBm?.id || '',
+      sessionNote: sessionBm?.note || '',
+      pinnedItems: sortSessionPins(pinnedItems),
+      messages,
+    };
+  }
   if (!SESSION_ID_RE.test(id)) throw new Error('Invalid session ID');
   const metas = readConversationSummaries();
   const meta = metas.get(id) || { title: '', workspace: '', lastActiveMs: 0, isSubagent: false, agentName: '' };
@@ -1488,7 +1705,87 @@ function unwrapArg(v) {
   return v;
 }
 
+function renderExternalSessionHandoff(sessionId) {
+  const cfg = resolveExternalSessionConfig();
+  const detail = getExternalSessionDetail(cfg, sessionId);
+  if (!detail.messages.length) throw new Error('No messages found in this external session.');
+
+  const readable = [];
+  for (const m of detail.messages) {
+    const raw = redactSecrets(String(m.content || '')).trim();
+    if (!raw) continue;
+    if (m.role === 'user' && /^\/compact$/i.test(raw)) continue;
+    readable.push({
+      role: m.role,
+      content: raw,
+      compact: raw.replace(/\s+/g, ' ').trim(),
+      timestampMs: m.timestampMs || 0,
+    });
+  }
+  if (!readable.length) throw new Error('No readable messages found in this external session.');
+
+  // Keep the trailing 2-3 turns (up to 6 messages) within a ~3600-char budget,
+  // prioritizing the latest assistant response so conclusions/next steps aren't cut off.
+  const TAIL_MAX_MSGS = 6;
+  const TAIL_CHAR_BUDGET = 3600;
+  const tailStartMin = Math.max(0, readable.length - TAIL_MAX_MSGS);
+  const recentTurns = [];
+  let usedChars = 0;
+  for (let i = readable.length - 1; i >= tailStartMin; i--) {
+    const item = readable[i];
+    const isLatest = i === readable.length - 1;
+    const perMsgCap = isLatest ? 2000 : (item.role === 'user' ? 600 : 1000);
+    const body = truncateText(item.content, perMsgCap);
+    if (!isLatest && usedChars + body.length > TAIL_CHAR_BUDGET) break;
+    recentTurns.unshift({ role: item.role, body });
+    usedChars += body.length;
+  }
+  const earlierCutoff = readable.length - recentTurns.length;
+  const earlierPrompts = [];
+  for (let i = 0; i < earlierCutoff; i++) {
+    if (readable[i].role === 'user' && readable[i].compact) {
+      earlierPrompts.push(readable[i].compact);
+    }
+  }
+
+  const sourceLabel = formatSourceLabel(detail.source);
+  const out = [
+    `# Continuation Context: ${redactSecrets(detail.title)}`,
+    '',
+    `You are taking over a prior ${sourceLabel} session in Antigravity.`,
+    'Before editing files, verify the current workspace/Git state (files may have changed since the snapshot). Unless the user gave an explicit immediate command alongside this context, briefly confirm your understanding of the current status and next step first.',
+    '',
+    `- **Source tool**: ${sourceLabel}`,
+  ];
+  if (detail.workspace) out.push(`- **Workspace**: ${redactSecrets(detail.workspace)}`);
+  if (detail.workspacePath) out.push(`- **Workspace path**: \`${redactSecrets(detail.workspacePath)}\``);
+  if (detail.gitBranch) out.push(`- **Git branch**: \`${redactSecrets(detail.gitBranch)}\``);
+  out.push(`- **Source session**: \`${detail.id}\` (${readable.length} messages; call Regravity \`get_session_messages\` with this ID if earlier details are needed)`);
+
+  const promptLines = selectPromptLines(earlierPrompts);
+  if (promptLines.length) out.push('', '## Earlier Goal & User Requests', ...promptLines);
+  if (detail.activeSteps?.length) out.push('', '## Active Plan & Steps', ...detail.activeSteps.map(s => redactSecrets(s)));
+  if (detail.editedFiles?.length) out.push('', '## Recently Modified Files', ...detail.editedFiles.slice(-15).map(p => `- ${redactSecrets(p)}`));
+  if (detail.errors?.length) out.push('', '## Recent Errors', ...detail.errors.slice(-4).map(e => `- ${redactSecrets(e)}`));
+  if (recentTurns.length) {
+    out.push('', '## Recent Conversation');
+    for (const t of recentTurns) {
+      out.push(`**${t.role === 'user' ? 'User' : 'Assistant'}**: ${t.body}`, '');
+    }
+  }
+  if (detail.detectedProjectConfigs?.length) {
+    out.push(
+      '## Detected Project Configs',
+      `Found ${detail.detectedProjectConfigs.map(c => `\`${c}\``).join(', ')} in this workspace. Run \`/migrate-agent-settings\` if you also want to import rules/MCP/skills into Antigravity.`,
+    );
+  }
+  return out.join('\n').trimEnd() + '\n';
+}
+
 function renderSessionHandoff(sessionId) {
+  if (isExternalSessionId(sessionId)) {
+    return renderExternalSessionHandoff(sessionId);
+  }
   const detail = getSessionDetail(sessionId);
   if (!detail.messages.length) throw new Error('No messages found in this session.');
 
@@ -2113,7 +2410,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        tab: { type: 'string', enum: ['sessions', 'usage', 'network', 'features'], description: 'Initial view tab (defaults to sessions).' },
+        tab: { type: 'string', enum: ['sessions', 'import', 'usage', 'network', 'features'], description: 'Initial view tab (defaults to sessions).' },
         range: { type: 'string', enum: ['today', '7d', '30d', 'month', 'all'], description: 'Initial usage range (defaults to 30d).' },
         query: { type: 'string', description: 'Optional initial search query.' },
       },
@@ -2131,12 +2428,17 @@ const TOOLS = [
   {
     name: 'search_sessions',
     title: 'Search local sessions',
-    description: 'Search local Antigravity conversation history read-only by keyword or workspace.',
+    description: 'Search local Antigravity (and opted-in external Codex, Claude Code, Cursor, OpenCode) conversation history read-only by keyword, workspace, or source.',
     inputSchema: {
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Substring to match in session title, workspace, or transcript.' },
-        workspace: { type: 'string', description: 'Optional workspace name filter.' },
+        workspace: { type: 'string', description: 'Optional workspace name or path filter.' },
+        source: {
+          type: 'string',
+          enum: ['all', 'antigravity', 'codex', 'claude-code', 'cursor', 'opencode'],
+          description: 'Filter by source tool (default "all" searches Antigravity plus any enabled external sources).',
+        },
         limit: { type: 'integer', description: 'Maximum results (default 15, max 50).' },
       },
     },
@@ -2144,12 +2446,27 @@ const TOOLS = [
   {
     name: 'get_session_handoff',
     title: 'Generate session handoff summary',
-    description: 'Generate a concise, secret-redacted Markdown handoff summary (chronological user requests, active steps, modified files, recent errors, bookmarks) for any local Antigravity session ID.',
+    description: 'Generate a concise, secret-redacted Markdown handoff summary (chronological user requests, active steps, modified files, recent errors, recent turns, bookmarks) for any Antigravity UUID or external session ID (codex:<id>, claude:<id>).',
     inputSchema: {
       type: 'object',
       required: ['sessionId'],
       properties: {
-        sessionId: { type: 'string', description: 'Conversation UUID.' },
+        sessionId: { type: 'string', description: 'Antigravity conversation UUID, or external ID such as codex:<id> or claude:<id>.' },
+      },
+    },
+  },
+  {
+    name: 'get_session_messages',
+    title: 'Read specific messages from a local session',
+    description: 'Read a secret-redacted slice of messages (by offset/limit or keyword query) from any local Antigravity, Codex (codex:<id>), or Claude Code (claude:<id>) session when a handoff summary does not have enough detail.',
+    inputSchema: {
+      type: 'object',
+      required: ['sessionId'],
+      properties: {
+        sessionId: { type: 'string', description: 'Antigravity UUID, codex:<id>, or claude:<id>.' },
+        query: { type: 'string', description: 'Optional keyword to filter matching messages.' },
+        offset: { type: 'integer', description: '0-based message index to start from (default 0; negative values count from the end, e.g. -6 for last 6 messages).' },
+        limit: { type: 'integer', description: 'Maximum messages to return (default 8, max 20).' },
       },
     },
   },
@@ -2310,6 +2627,12 @@ const TOOLS = [
     _meta: { ui: { visibility: ['app'] } },
   },
   {
+    name: 'app_list_external_sessions',
+    description: 'App-only: list local Codex and Claude Code external sessions read-only.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' }, workspace: { type: 'string' }, source: { type: 'string' }, sortBy: { type: 'string' }, includeCodexArchived: { type: 'boolean' } } },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
     name: 'app_get_session_detail',
     description: 'App-only: read session detail.',
     inputSchema: { type: 'object', required: ['sessionId'], properties: { sessionId: { type: 'string' } } },
@@ -2402,6 +2725,16 @@ const TOOLS = [
         memoryAidEnabled: { type: 'boolean' },
         guardDangerousCommands: { type: 'boolean' },
         guardSensitiveFiles: { type: 'boolean' },
+        externalSessionsEnabled: { type: 'boolean' },
+        externalSources: {
+          type: 'object',
+          properties: {
+            codex: { type: 'boolean' },
+            claudeCode: { type: 'boolean' },
+            cursor: { type: 'boolean' },
+            opencode: { type: 'boolean' },
+          },
+        },
       },
     },
     _meta: { ui: { visibility: ['app'] } },
@@ -2524,7 +2857,7 @@ function classifyScope(item, curSid, curWs) {
 async function handleToolCall(name, args = {}) {
   switch (name) {
     case 'open_regravity': {
-      const tab = ['sessions', 'usage', 'network', 'features'].includes(args.tab) ? args.tab : 'sessions';
+      const tab = ['sessions', 'import', 'usage', 'network', 'features'].includes(args.tab) ? args.tab : 'sessions';
       const range = ['today', '7d', '30d', 'month', 'all'].includes(args.range) ? args.range : '30d';
       const query = String(args.query || '');
       const rawInitial = tab === 'sessions' ? listSessions({ query, limit: 150 }) : null;
@@ -2545,16 +2878,47 @@ async function handleToolCall(name, args = {}) {
     }
     case 'search_sessions': {
       const limit = Math.max(1, Math.min(50, Number(args.limit) || 15));
-      const res = listSessions({ query: args.query || '', workspace: args.workspace || '', limit });
-      const safeSessions = res.sessions.map(redactSessionForModel);
-      const lines = safeSessions.map(s => {
-        const metaParts = [s.workspace || 'no workspace'];
+      const source = ['all', 'antigravity', 'codex', 'claude-code', 'cursor', 'opencode'].includes(args.source) ? args.source : 'all';
+      const wantAg = source === 'all' || source === 'antigravity';
+      const wantExt = source !== 'antigravity';
+
+      let agRes = { totalCount: 0, sessions: [] };
+      if (wantAg) {
+        agRes = listSessions({ query: args.query || '', workspace: args.workspace || '', limit });
+      }
+      const agSessions = agRes.sessions.map(s => ({ ...redactSessionForModel(s), source: 'antigravity' }));
+
+      let extSessions = [];
+      if (wantExt) {
+        const extCfg = resolveExternalSessionConfig();
+        extSessions = listExternalSessions({
+          ...extCfg,
+          source: source === 'all' ? 'all' : source,
+          query: args.query || '',
+          workspace: args.workspace || '',
+          limit,
+        }).map(redactSessionForModel);
+      }
+
+      const merged = [...agSessions, ...extSessions]
+        .sort((a, b) => (b.lastActiveMs - a.lastActiveMs) || (b.sizeBytes - a.sizeBytes))
+        .slice(0, limit);
+
+      const lines = merged.map(s => {
+        const metaParts = [];
+        if (s.source && s.source !== 'antigravity') {
+          metaParts.push(`[${formatSourceLabel(s.source)}]`);
+        }
+        metaParts.push(s.workspace || 'no workspace');
         if (s.messageCount > 0) metaParts.push(`${s.messageCount} msgs`);
         else if (s.sizeBytes > 0) metaParts.push(formatBytesShort(s.sizeBytes));
         if (s.lastActiveMs > 0) metaParts.push(new Date(s.lastActiveMs).toISOString().slice(0, 10));
         return `- ${s.title} (\`${s.id}\`) · ${metaParts.join(' · ')}${s.snippet ? ` — ${s.snippet}` : ''}`;
       });
-      return toolResult(lines.length ? lines.join('\n') : 'No matching sessions found.', { ...res, sessions: safeSessions });
+      return toolResult(
+        lines.length ? lines.join('\n') : 'No matching sessions found.',
+        { ...agRes, totalCount: agRes.totalCount + extSessions.length, source, sessions: merged },
+      );
     }
     case 'search_bookmarks': {
       const q = String(args.query || '').trim().toLowerCase();
@@ -2777,6 +3141,33 @@ async function handleToolCall(name, args = {}) {
       const md = renderSessionHandoff(args.sessionId);
       return toolResult(md, { sessionId: args.sessionId, markdown: md });
     }
+    case 'get_session_messages': {
+      const detail = getSessionDetail(args.sessionId);
+      const q = String(args.query || '').trim().toLowerCase();
+      const allMsgs = (detail.messages || [])
+        .map((m, idx) => ({
+          index: idx,
+          role: m.role,
+          content: redactSecrets(String(m.content || '')).trim(),
+          timestampMs: Number(m.timestampMs || 0),
+          toolNames: Array.isArray(m.toolNames) ? m.toolNames : [],
+        }))
+        .filter(m => m.content && (!q || m.content.toLowerCase().includes(q)));
+      const total = allMsgs.length;
+      const limit = Math.max(1, Math.min(20, Number(args.limit) || 8));
+      let start = Number(args.offset) || 0;
+      if (start < 0) start = Math.max(0, total + start);
+      const slice = allMsgs.slice(start, start + limit).map(m => ({
+        ...m,
+        content: truncateText(m.content, 1800),
+      }));
+      const lines = slice.map(m => `### #${m.index + 1} ${m.role === 'user' ? 'User' : 'Assistant'}\n${m.content}`);
+      const header = `Session \`${detail.id}\` (${redactSecrets(detail.title)}) — showing ${slice.length} of ${total} matching messages (offset ${start}).`;
+      return toolResult(
+        slice.length ? `${header}\n\n${lines.join('\n\n')}` : `${header}\n\nNo matching messages.`,
+        { sessionId: detail.id, total, offset: start, messages: slice },
+      );
+    }
     case 'get_usage_summary': {
       const dash = queryUsageDashboard(args.range || '30d', false);
       const s = dash.summary;
@@ -2793,6 +3184,10 @@ async function handleToolCall(name, args = {}) {
     case 'app_list_sessions': {
       const res = listSessions(args);
       return toolResult(`${res.totalCount} sessions`, res);
+    }
+    case 'app_list_external_sessions': {
+      const res = listAppExternalSessions(args);
+      return toolResult(`${res.totalCount} external sessions`, res);
     }
     case 'app_get_session_detail': {
       const detail = getSessionDetail(args.sessionId);
