@@ -1690,7 +1690,7 @@ function listAppExternalSessions({ query = '', workspace = '', sortBy = 'workspa
   const extCfg = resolveExternalSessionConfig();
   const hasExtDirs = Boolean(extCfg.codexDir || extCfg.claudeDir || extCfg.cursorDb || extCfg.opencodeDb);
   const allExtHeaders = hasExtDirs
-    ? listExternalSessions({ ...extCfg, source: 'all', limit: 1000 })
+    ? listExternalSessions({ ...extCfg, source: 'all', limit: Infinity })
     : [];
   const sourceCounts = {
     all: 0,
@@ -1727,7 +1727,7 @@ function listAppExternalSessions({ query = '', workspace = '', sortBy = 'workspa
       source: normSource,
       query: qTrim,
       workspace,
-      limit: cap,
+      limit: Infinity,
     });
   } else {
     sessions = allExtHeaders.filter((s) => {
@@ -1738,7 +1738,7 @@ function listAppExternalSessions({ query = '', workspace = '', sortBy = 'workspa
         if (wsName !== wsFilter && !wsName.includes(wsFilter) && !wsPath.includes(wsFilter)) return false;
       }
       return true;
-    }).slice(0, cap);
+    });
   }
   if (!includeCodexArchived) {
     sessions = sessions.filter(s => !s.codexArchived);
@@ -1782,7 +1782,7 @@ function listAppExternalSessions({ query = '', workspace = '', sortBy = 'workspa
     totalSizeBytes,
     workspaces,
     workspaceCounts: Object.fromEntries(wsCounts.entries()),
-    sessions,
+    sessions: sessions.slice(0, cap),
   };
 }
 

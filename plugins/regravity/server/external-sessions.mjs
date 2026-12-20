@@ -904,24 +904,31 @@ export function parseClaudeSessionFile(filePath) {
       // Merge consecutive assistant chunks sharing the same API message id
       const prev = messages[messages.length - 1];
       if (prev && prev.role === 'assistant' && obj.message.id && prev._msgId === obj.message.id) {
-        if (joinedText) {
-          const merged = prev.content ? `${prev.content}\n\n${joinedText}` : joinedText;
-          prev.content = merged.length > MAX_MESSAGE_CHARS ? merged.slice(0, MAX_MESSAGE_CHARS) + '\n…(truncated)' : merged;
+        if (joinedText && !prev._contentTruncated) {
+          const merged = prev.content ? (prev.content + '\n\n' + joinedText) : joinedText;
+          if (merged.length > MAX_MESSAGE_CHARS) {
+            prev.content = merged.slice(0, MAX_MESSAGE_CHARS) + '\n…(truncated)';
+            prev._contentTruncated = true;
+          } else {
+            prev.content = merged;
+          }
         }
-        if (joinedThink) {
-          const mergedThink = prev.thinking ? `${prev.thinking}\n\n${joinedThink}` : joinedThink;
+        if (joinedThink && (prev.thinking || '').length < 4000) {
+          const mergedThink = prev.thinking ? (prev.thinking + '\n\n' + joinedThink) : joinedThink;
           prev.thinking = mergedThink.slice(0, 4000);
         }
         if (toolNames.length) prev.toolNames = Array.from(new Set([...(prev.toolNames || []), ...toolNames]));
         if (ts > prev.timestampMs) prev.timestampMs = ts;
       } else {
+        const truncated = joinedText.length > MAX_MESSAGE_CHARS;
         const msg = {
           stepIndex: messages.length,
           role: 'assistant',
-          content: joinedText.length > MAX_MESSAGE_CHARS ? joinedText.slice(0, MAX_MESSAGE_CHARS) + '\n…(truncated)' : joinedText,
+          content: truncated ? joinedText.slice(0, MAX_MESSAGE_CHARS) + '\n…(truncated)' : joinedText,
           timestampMs: ts,
         };
         if (obj.message.id) msg._msgId = obj.message.id;
+        if (truncated) msg._contentTruncated = true;
         if (obj.message.model) msg.model = String(obj.message.model);
         if (joinedThink) msg.thinking = joinedThink.slice(0, 4000);
         if (toolNames.length) msg.toolNames = Array.from(new Set(toolNames));
@@ -930,7 +937,7 @@ export function parseClaudeSessionFile(filePath) {
     }
   }
 
-  for (const m of messages) delete m._msgId;
+  for (const m of messages) { delete m._msgId; delete m._contentTruncated; }
   const firstUser = messages.find(m => m.role === 'user' && m.content)?.content || header.firstUserText;
   return {
     id: header.id,
@@ -1534,6 +1541,7 @@ export function listExternalSessions({
   }
 
   out.sort((a, b) => (b.lastActiveMs - a.lastActiveMs) || (b.sizeBytes - a.sizeBytes));
+  if (limit === Infinity) return out;
   const cap = Math.max(1, Math.min(1000, Number(limit) || 500));
   return out.slice(0, cap);
 }
