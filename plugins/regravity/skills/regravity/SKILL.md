@@ -2,12 +2,12 @@
 name: regravity
 description: >-
   Manage live Regravity conversation pins/bookmarks and local Notes, search
-  prior Antigravity/Codex/Claude Code sessions, generate clean handoffs to
-  continue in Antigravity, inspect token usage, or run AI network checks.
-  Activate whenever the user asks to pin/unpin/review constraints or decisions,
-  read/search/save Regravity notes, carry conclusions across chats or
-  side-questions, continue Codex or Claude Code sessions in Antigravity, recall
-  past bookmarks, or diagnose usage/network issues.
+  prior Antigravity/Codex/Claude Code/Cursor/OpenCode sessions, generate clean
+  handoffs to continue in Antigravity, inspect token usage, or run AI network
+  checks. Activate whenever the user asks to pin/unpin/review constraints or
+  decisions, read/search/save Regravity notes, carry conclusions across chats or
+  side-questions, continue Codex, Claude Code, Cursor, or OpenCode sessions in
+  Antigravity, recall past bookmarks, or diagnose usage/network issues.
 ---
 
 # Regravity Toolkit & Live Pin Memory
@@ -48,8 +48,8 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
   cost, and top models/workspaces for a time range (`today | 7d | 30d | month | all`).
 - **`run_network_check`**: Check AI service reachability, exit region, and
   latency (`mode: "minimal" | "full"`); returns a redacted report.
-- **`open_regravity`**: Open the interactive 4-tab Regravity UI in the side pane
-  (`tab: "sessions" | "usage" | "network" | "features"`).
+- **`open_regravity`**: Open the interactive 5-tab Regravity UI in the side pane
+  (`tab: "sessions" | "import" | "usage" | "network" | "features"`).
 
 ## Core Workflows (Antigravity × Regravity)
 
@@ -68,9 +68,9 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
      to the main conversation's `sessionId` via `save_pin` so the main thread
      inherits the result without importing exploration noise.
 
-3. **Clean handoff into a fresh conversation (Antigravity, Codex, or Claude Code)**:
+3. **Clean handoff into a fresh conversation (Antigravity, Codex, Claude Code, Cursor, or OpenCode)**:
    - For an Antigravity chat: call `list_session_pins` (and `save_pin` for any unpinned critical decisions) first, then call `get_session_handoff(sessionId)`.
-   - For a Codex or Claude Code session: find it via `search_sessions({ source: "codex" | "claude-code", workspace, query })`, then call `get_session_handoff(sessionId)` to pull the structured, secret-redacted context directly into the current chat (or into a fresh chat via `ConversationService/CreateConversation` when the user wants a separate thread in the matching project). If earlier verbatim details are needed later, call `get_session_messages({ sessionId, query, offset, limit })`.
+   - For an external session (Codex, Claude Code, Cursor, or OpenCode): find it via `search_sessions({ source: "codex" | "claude-code" | "cursor" | "opencode", workspace, query })`, then call `get_session_handoff(sessionId)` to pull the structured, secret-redacted context directly into the current chat (or into a fresh chat via `ConversationService/CreateConversation` when the user wants a separate thread in the matching project). If earlier verbatim details are needed later, call `get_session_messages({ sessionId, query, offset, limit })`.
    - If the handoff reports detected project configs (`CLAUDE.md`, `AGENTS.md`, `.mcp.json`, etc.), offer `/migrate-agent-settings` to bring over rules/MCP/skills as well.
 
 4. **Progressive-disclosure recall (narrow first, read full on demand)**:

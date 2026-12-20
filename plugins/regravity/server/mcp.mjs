@@ -1440,10 +1440,15 @@ async function recycleSessions(sessionIds) {
     const existing = [];
     let contained = true;
     for (const cand of sessionArtifactCandidates(id)) {
+      let st;
       try {
-        fs.lstatSync(cand);
+        st = fs.lstatSync(cand);
       } catch (err) {
         if (err?.code === 'ENOENT') continue;
+        contained = false;
+        break;
+      }
+      if (st.isSymbolicLink()) {
         contained = false;
         break;
       }
@@ -1710,15 +1715,31 @@ function listAppExternalSessions({ query = '', workspace = '', sortBy = 'workspa
     if (s.workspace) wsCounts.set(s.workspace, (wsCounts.get(s.workspace) || 0) + 1);
   }
 
-  let sessions = allExtHeaders.length > 0
-    ? listExternalSessions({
-        ...extCfg,
-        source: normSource,
-        query,
-        workspace,
-        limit: Math.max(1, Math.min(1000, Number(limit) || 1000)),
-      })
-    : [];
+  const cap = Math.max(1, Math.min(1000, Number(limit) || 1000));
+  const qTrim = String(query || '').trim();
+  const wsFilter = String(workspace || '').trim().toLowerCase();
+  let sessions;
+  if (allExtHeaders.length === 0) {
+    sessions = [];
+  } else if (qTrim) {
+    sessions = listExternalSessions({
+      ...extCfg,
+      source: normSource,
+      query: qTrim,
+      workspace,
+      limit: cap,
+    });
+  } else {
+    sessions = allExtHeaders.filter((s) => {
+      if (normSource !== 'all' && s.source !== normSource) return false;
+      if (wsFilter) {
+        const wsName = String(s.workspace || '').toLowerCase();
+        const wsPath = String(s.workspacePath || '').toLowerCase();
+        if (wsName !== wsFilter && !wsName.includes(wsFilter) && !wsPath.includes(wsFilter)) return false;
+      }
+      return true;
+    }).slice(0, cap);
+  }
   if (!includeCodexArchived) {
     sessions = sessions.filter(s => !s.codexArchived);
   }
@@ -1860,8 +1881,7 @@ function formatLocalDateTime(ms, includeSeconds = false) {
   return includeSeconds ? `${base}:${pad(d.getSeconds())}` : base;
 }
 
-function renderSessionMarkdown(sessionId, includeTools = true, includeThinking = false) {
-  const detail = getSessionDetail(sessionId);
+function renderSessionMarkdownFromDetail(detail, includeTools = true, includeThinking = false) {
   if (!detail.messages.length) throw new Error('No messages found in this session.');
   const lines = [`# ${detail.title}`, ''];
   if (detail.workspace) lines.push(`- **Workspace**: ${detail.workspace}`);
@@ -1903,9 +1923,13 @@ function resolveExportDir() {
   return fallback;
 }
 
+function renderSessionMarkdown(sessionId, includeTools = true, includeThinking = false) {
+  return renderSessionMarkdownFromDetail(getSessionDetail(sessionId), includeTools, includeThinking);
+}
+
 function exportSessionMarkdown(sessionId, { includeTools = true, includeThinking = false } = {}) {
   const detail = getSessionDetail(sessionId);
-  const markdown = renderSessionMarkdown(sessionId, includeTools, includeThinking);
+  const markdown = renderSessionMarkdownFromDetail(detail, includeTools, includeThinking);
   const targetDir = resolveExportDir();
   const baseName = String(detail.title || detail.id)
     .replace(/[<>:"/\\|?*\x00-\x1f]+/g, '-')
@@ -2724,24 +2748,24 @@ const TOOLS = [
   {
     name: 'get_session_handoff',
     title: 'Generate session handoff summary',
-    description: 'Generate a concise, secret-redacted Markdown handoff summary (chronological user requests, active steps, modified files, recent errors, recent turns, bookmarks) for any Antigravity UUID or external session ID (codex:<id>, claude:<id>).',
+    description: 'Generate a concise, secret-redacted Markdown handoff summary (chronological user requests, active steps, modified files, recent errors, recent turns, bookmarks) for any Antigravity UUID or external session ID (codex:<id>, claude:<id>, cursor:<id>, opencode:<id>).',
     inputSchema: {
       type: 'object',
       required: ['sessionId'],
       properties: {
-        sessionId: { type: 'string', description: 'Antigravity conversation UUID, or external ID such as codex:<id> or claude:<id>.' },
+        sessionId: { type: 'string', description: 'Antigravity conversation UUID, or external ID such as codex:<id>, claude:<id>, cursor:<id>, or opencode:<id>.' },
       },
     },
   },
   {
     name: 'get_session_messages',
     title: 'Read specific messages from a local session',
-    description: 'Read a secret-redacted slice of messages (by offset/limit or keyword query) from any local Antigravity, Codex (codex:<id>), or Claude Code (claude:<id>) session when a handoff summary does not have enough detail.',
+    description: 'Read a secret-redacted slice of messages (by offset/limit or keyword query) from any local Antigravity, Codex (codex:<id>), Claude Code (claude:<id>), Cursor (cursor:<id>), or OpenCode (opencode:<id>) session when a handoff summary does not have enough detail.',
     inputSchema: {
       type: 'object',
       required: ['sessionId'],
       properties: {
-        sessionId: { type: 'string', description: 'Antigravity UUID, codex:<id>, or claude:<id>.' },
+        sessionId: { type: 'string', description: 'Antigravity UUID, codex:<id>, claude:<id>, cursor:<id>, or opencode:<id>.' },
         query: { type: 'string', description: 'Optional keyword to filter matching messages.' },
         offset: { type: 'integer', description: '0-based message index to start from (default 0; negative values count from the end, e.g. -6 for last 6 messages).' },
         limit: { type: 'integer', description: 'Maximum messages to return (default 8, max 20).' },
@@ -2912,7 +2936,7 @@ const TOOLS = [
   },
   {
     name: 'app_list_external_sessions',
-    description: 'App-only: list local Codex and Claude Code external sessions read-only.',
+    description: 'App-only: list local Codex, Claude Code, Cursor, and OpenCode external sessions read-only.',
     inputSchema: { type: 'object', properties: { query: { type: 'string' }, workspace: { type: 'string' }, source: { type: 'string' }, sortBy: { type: 'string' }, includeCodexArchived: { type: 'boolean' } } },
     _meta: { ui: { visibility: ['app'] } },
   },
@@ -3650,7 +3674,7 @@ async function handleToolCall(name, args = {}) {
       return toolResult(`Saved ${saved.customServices.length} custom service(s)`, { customServices: saved.customServices });
     }
     case 'app_retest_network_service': {
-      const probe = await runSingleProbe(args.probeId, args.customProxy || '');
+      const probe = await runSingleProbe(args.probeId, args.customProxy || '', loadSettings().customServices);
       return toolResult(`${probe.name}: ${probe.status}`, { probe });
     }
     case 'app_run_speed_stage': {
@@ -3799,7 +3823,7 @@ async function handleMessage(msg) {
         const sharedUiPath = path.join(__dirname, 'shared-ui.js');
         if (html.includes('<!-- REGRAVITY_SHARED_UI -->') && fs.existsSync(sharedUiPath)) {
           const sharedUi = fs.readFileSync(sharedUiPath, 'utf8');
-          html = html.replace('<!-- REGRAVITY_SHARED_UI -->', `<script>\n${sharedUi}\n</script>`);
+          html = html.replace('<!-- REGRAVITY_SHARED_UI -->', () => `<script>\n${sharedUi}\n</script>`);
         }
         html = html.replaceAll('__REGRAVITY_PLUGIN_VERSION__', SERVER_INFO.version);
         send({

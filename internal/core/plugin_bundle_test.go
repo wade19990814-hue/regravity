@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -498,10 +499,14 @@ func TestPluginMCPSharesDesktopBookmarksAndNotesWithDataDir(t *testing.T) {
 	repoRoot := filepath.Join("..", "..")
 	mcpPath := filepath.Join(repoRoot, "plugins", "regravity", "server", "mcp.mjs")
 
+	pluginDataDir := t.TempDir()
 	fakeLocalAppData := t.TempDir()
-	desktopDir := filepath.Join(fakeLocalAppData, "Regravity")
-	if err := os.MkdirAll(desktopDir, 0o755); err != nil {
-		t.Fatal(err)
+	storeDir := pluginDataDir
+	if runtime.GOOS == "windows" {
+		storeDir = filepath.Join(fakeLocalAppData, "Regravity")
+		if err := os.MkdirAll(storeDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
 	}
 	sid := "3cc715c3-75a6-4535-9c98-be40dff8feb5"
 	otherSidSameProj := "4dd826d4-75a6-4535-9c98-be40dff8feb5"
@@ -514,19 +519,18 @@ func TestPluginMCPSharesDesktopBookmarksAndNotesWithDataDir(t *testing.T) {
 {"id":"pin-2","sessionId":%q,"sessionTitle":"Same Project Chat","workspace":"regravity","stepIndex":2,"role":"user","injectMode":"once","pinnedToMemory":false,"excerpt":"Project-scoped rule","note":"Proj pin","createdAtMs":%d,"updatedAtMs":%d},
 {"id":"pin-3","sessionId":%q,"sessionTitle":"Other Project Chat","workspace":"other-app","stepIndex":1,"role":"assistant","injectMode":"off","pinnedToMemory":false,"excerpt":"Cross-project item","note":"Other pin","createdAtMs":%d,"updatedAtMs":%d}
 ]}`+"\n", sid, longBody, dayRecent, dayRecent, otherSidSameProj, dayRecent, dayRecent, otherSidOtherProj, dayOlder, dayOlder)
-	if err := os.WriteFile(filepath.Join(desktopDir, "session-bookmarks.json"), []byte(bmJSON), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(storeDir, "session-bookmarks.json"), []byte(bmJSON), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	notesJSON := fmt.Sprintf(`{"version":1,"notes":[
 {"id":"note-1","title":"Shared note","content":"Visible across desktop and MCP. %s","sessionId":%q,"sessionTitle":"Math Test","workspace":"regravity","createdAtMs":%d,"updatedAtMs":%d},
 {"id":"note-2","title":"Old note","content":"Older note content","sessionId":%q,"sessionTitle":"Other Project Chat","workspace":"other-app","createdAtMs":%d,"updatedAtMs":%d}
 ]}`+"\n", longBody, sid, dayRecent, dayRecent, otherSidOtherProj, dayOlder, dayOlder)
-	if err := os.WriteFile(filepath.Join(desktopDir, "notes.json"), []byte(notesJSON), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(storeDir, "notes.json"), []byte(notesJSON), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
 	// Production mcp_config.json always passes --data-dir=${PLUGIN_DATA} without --antigravity-dir.
-	pluginDataDir := t.TempDir()
 	reqs := strings.Join([]string{
 		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_session_pins","arguments":{"sessionId":"` + sid + `"}}}`,
 		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"currentSessionId":"` + sid + `","currentWorkspace":"regravity"}}}`,

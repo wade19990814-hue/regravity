@@ -10,6 +10,7 @@ import {
   parseGsettingsProxy,
   probeCustomService,
   probeHttp,
+  runSingleProbe,
   runSpeedStage,
   sanitizeReportForModel,
 } from './netcheck.mjs';
@@ -202,7 +203,15 @@ test('probeHttp and probeCustomService return per-probe timing shape and keep ex
     assert.equal(svcProbe.status, 'ok');
     assert.equal(svcProbe.statusCode, 200);
     assertTimingShape(svcProbe.timing);
-    assert.deepEqual(seenPaths, ['/ping', '/health']);
+
+    const extra = [{ name: 'Plugin Local Health', url: `${base}/plugin-health` }];
+    const merged = mergeCustomServices(extra, []);
+    const single = await runSingleProbe(`custom:${merged[0].id}`, '', extra);
+    assert.equal(single.id, `custom:${merged[0].id}`);
+    assert.equal(single.status, 'ok');
+    assert.equal(single.statusCode, 200);
+    assertTimingShape(single.timing);
+    assert.deepEqual(seenPaths, ['/ping', '/health', '/plugin-health']);
 
     const bad = await probeHttp('not a valid url');
     assert.equal(bad.ok, false);

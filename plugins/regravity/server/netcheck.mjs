@@ -1101,12 +1101,12 @@ async function runPool(items, limit, fn) {
   return results;
 }
 
-export async function runSingleProbe(probeId, customProxy = '') {
+export async function runSingleProbe(probeId, customProxy = '', extraCustomServices = []) {
   const env = detectProxyEnv();
   const { proxyUrl } = resolveProxy(customProxy, env);
   if (String(probeId || '').startsWith('custom:')) {
     const id = String(probeId).slice('custom:'.length);
-    const svc = discoverEnabledCustomServices().find(s => s.id === id);
+    const svc = mergeCustomServices(extraCustomServices, discoverEnabledCustomServices()).find(s => s.id === id);
     if (!svc) throw new Error(`Custom service "${id}" not found`);
     return probeCustomService(proxyUrl, svc);
   }

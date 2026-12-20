@@ -1,5 +1,5 @@
-// Read-only adapters for external AI coding tool sessions (Codex CLI/App and
-// Claude Code). Never mutates source directories.
+// Read-only adapters for external AI coding tool sessions (Codex CLI/App,
+// Claude Code, Cursor, and OpenCode). Never mutates source directories.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,33 @@ const WRITE_TOOL_NAMES = new Set([
 ]);
 const PATH_ARG_KEYS = ['file_path', 'filepath', 'filePath', 'path', 'Path', 'TargetFile', 'target_file', 'AbsolutePath', 'notebook_path'];
 
+const MAX_HEADER_CACHE_ENTRIES = 500;
 const headerCache = new Map(); // filePath -> { size, mtimeMs, entry }
+
+function setHeaderCache(filePath, value) {
+  if (headerCache.has(filePath)) headerCache.delete(filePath);
+  else if (headerCache.size >= MAX_HEADER_CACHE_ENTRIES) {
+    const oldest = headerCache.keys().next().value;
+    if (oldest !== undefined) headerCache.delete(oldest);
+  }
+  headerCache.set(filePath, value);
+}
+
+function isSafeContainedJsonl(rootDir, candidatePath) {
+  if (!rootDir || !candidatePath) return null;
+  if (!candidatePath.toLowerCase().endsWith('.jsonl')) return null;
+  try {
+    const st = fs.lstatSync(candidatePath);
+    if (st.isSymbolicLink() || !st.isFile()) return null;
+    const realRoot = fs.realpathSync(rootDir);
+    const realCand = fs.realpathSync(candidatePath);
+    const rel = path.relative(realRoot, realCand);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
+    return st;
+  } catch {
+    return null;
+  }
+}
 
 export function parseExternalSessionId(id) {
   const m = EXTERNAL_ID_RE.exec(String(id || '').trim());
@@ -260,13 +286,11 @@ function readCodexThreadsFromSqlite(codexRoot, indexNames) {
       let sizeBytes = 0;
       let existingFile = '';
       if (rolloutPath) {
-        try {
-          const st = fs.statSync(rolloutPath);
-          if (st.isFile()) {
-            sizeBytes = st.size;
-            existingFile = rolloutPath;
-          }
-        } catch {}
+        const st = isSafeContainedJsonl(codexRoot, rolloutPath);
+        if (st) {
+          sizeBytes = st.size;
+          existingFile = rolloutPath;
+        }
       }
       const canonicalId = `codex:${origId}`;
       out.set(canonicalId, {
@@ -602,7 +626,7 @@ function scanCodexHeader(filePath, st) {
     lastActiveMs,
     sizeBytes: st.size,
   };
-  headerCache.set(filePath, { size: st.size, mtimeMs: st.mtimeMs, entry });
+  setHeaderCache(filePath, { size: st.size, mtimeMs: st.mtimeMs, entry });
   return entry;
 }
 
@@ -774,7 +798,7 @@ function scanClaudeHeader(filePath, st) {
     lastActiveMs,
     sizeBytes: st.size,
   };
-  headerCache.set(filePath, { size: st.size, mtimeMs: st.mtimeMs, entry });
+  setHeaderCache(filePath, { size: st.size, mtimeMs: st.mtimeMs, entry });
   return entry;
 }
 
@@ -880,8 +904,14 @@ export function parseClaudeSessionFile(filePath) {
       // Merge consecutive assistant chunks sharing the same API message id
       const prev = messages[messages.length - 1];
       if (prev && prev.role === 'assistant' && obj.message.id && prev._msgId === obj.message.id) {
-        if (joinedText) prev.content = prev.content ? `${prev.content}\n\n${joinedText}` : joinedText;
-        if (joinedThink) prev.thinking = prev.thinking ? `${prev.thinking}\n\n${joinedThink}` : joinedThink;
+        if (joinedText) {
+          const merged = prev.content ? `${prev.content}\n\n${joinedText}` : joinedText;
+          prev.content = merged.length > MAX_MESSAGE_CHARS ? merged.slice(0, MAX_MESSAGE_CHARS) + '\n…(truncated)' : merged;
+        }
+        if (joinedThink) {
+          const mergedThink = prev.thinking ? `${prev.thinking}\n\n${joinedThink}` : joinedThink;
+          prev.thinking = mergedThink.slice(0, 4000);
+        }
         if (toolNames.length) prev.toolNames = Array.from(new Set([...(prev.toolNames || []), ...toolNames]));
         if (ts > prev.timestampMs) prev.timestampMs = ts;
       } else {
@@ -1305,12 +1335,19 @@ function parseCursorSession(cursorDbPath, header) {
 
 function searchCodexSqliteBody(codexRoot, qLower) {
   const hits = new Map(); // originalId -> snippet
-  if (!DatabaseSync || !codexRoot || !qLower) return hits;
+  const indexedThreadIds = new Set();
+  if (!DatabaseSync || !codexRoot || !qLower) return { hasDb: false, indexedThreadIds, hits };
   const thPath = findHighestNumberedFile(codexRoot, 'thread_history_', '.sqlite');
-  if (!thPath) return hits;
+  if (!thPath) return { hasDb: false, indexedThreadIds, hits };
   let db;
+  let hasDb = false;
   try {
     db = new DatabaseSync(thPath, { open: true, readOnly: true });
+    for (const r of db.prepare('SELECT DISTINCT thread_id FROM thread_items').all()) {
+      const origId = sanitizeIdPart(r.thread_id);
+      if (origId) indexedThreadIds.add(origId);
+    }
+    hasDb = true;
     const rows = db.prepare(
       "SELECT thread_id, item_type, item_json FROM thread_items WHERE item_type IN ('userMessage','agentMessage') AND INSTR(LOWER(item_json), ?) > 0 LIMIT 400",
     ).all(qLower);
@@ -1334,11 +1371,11 @@ function searchCodexSqliteBody(codexRoot, qLower) {
       hits.set(origId, (start > 0 ? '…' : '') + (slice.length > 120 ? slice.slice(0, 119) + '…' : slice));
     }
   } catch {
-    return hits;
+    return { hasDb: false, indexedThreadIds: new Set(), hits };
   } finally {
     try { db?.close(); } catch {}
   }
-  return hits;
+  return { hasDb, indexedThreadIds, hits };
 }
 
 // ---------------------------------------------------------------------------
@@ -1425,9 +1462,9 @@ export function listExternalSessions({
   const q = String(query || '').trim().toLowerCase();
   const wsFilter = String(workspace || '').trim().toLowerCase();
   const codexRoot = codexDir ? resolveCodexRootDir(codexDir) : '';
-  const codexBodyHits = q && codexRoot && (normSource === 'all' || normSource === 'codex')
+  const codexSearch = q && codexRoot && (normSource === 'all' || normSource === 'codex')
     ? searchCodexSqliteBody(codexRoot, q)
-    : new Map();
+    : { hasDb: false, indexedThreadIds: new Set(), hits: new Map() };
   const out = [];
 
   for (const item of liveMap.values()) {
@@ -1445,13 +1482,13 @@ export function listExternalSessions({
         || String(item.workspacePath || '').toLowerCase().includes(q);
       let bodyHit = false;
       if (!titleHit) {
-        if (item.source === 'codex' && codexBodyHits.has(item.originalId)) {
+        if (item.source === 'codex' && codexSearch.hits.has(item.originalId)) {
           bodyHit = true;
-          snippet = codexBodyHits.get(item.originalId);
+          snippet = codexSearch.hits.get(item.originalId);
         } else {
           let detail = null;
           try {
-            if (item.source === 'codex' && item.filePath && !codexBodyHits.size) {
+            if (item.source === 'codex' && item.filePath && (!codexSearch.hasDb || !codexSearch.indexedThreadIds.has(item.originalId))) {
               detail = parseCodexSessionFile(item.filePath);
             } else if (item.source === 'claude-code' && item.filePath) {
               detail = parseClaudeSessionFile(item.filePath);
