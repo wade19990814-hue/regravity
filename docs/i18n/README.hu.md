@@ -125,10 +125,10 @@ Ezek az eszközök csak olvasási módban, az Antigravity módosítása nélkül
 
 ## Antigravity bővítmény
 
-**Windows, macOS és Linux** rendszeren (**Antigravity 2.39+** és **Node.js 22.5+**) a [`plugins/regravity`](../../plugins/regravity/README.md) közvetlenül az Antigravity oldalsávjába és mellékpaneljére hozza a **Munkamenetek**, a **Használat**, a **Hálózat teszt** és a **Funkciók** felületét, valamint a csevegésből elérhető eszközöket (beleértve a kitűzések olvasását és mentését) a kliens módosítása nélkül.
+**Windows, macOS és Linux** rendszeren (**Antigravity 2.39+** és **Node.js 22.5+**) a [`plugins/regravity`](../../plugins/regravity/README.md) közvetlenül az Antigravity oldalsávjába és mellékpaneljére hozza a **Munkamenetek és jegyzetek**, a **Külső munkamenetek** (Codex, Claude Code, Cursor, OpenCode), a **Használat**, a **Hálózat teszt** és a **Funkciók** felületét, valamint a csevegésből elérhető eszközöket (beleértve a kitűzések és jegyzetek olvasását és mentését) a kliens módosítása nélkül.
 
 - **Windows rendszeren a `regravity.exe` használatával**: A **Kiegészítő bővítmény és Skill** közvetlenül a **Funkciók** alatt is bekapcsolható (önkéntes; a helyi módosítások mindig megmaradnak, a nem módosított fájlok automatikus frissítése pedig opcionális).
-- **Önállóan / macOS / Linux**: Illessze be az alábbi utasítást bármelyik Antigravity-csevegésbe az automatikus telepítéshez vagy frissítéshez:
+- **Önállóan / macOS / Linux**: Töltse le a `regravity-plugin-v<version>.zip` fájlt a [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) oldalról és csomagolja ki az Antigravity bővítménymappájába, vagy illessze be az alábbi utasítást bármelyik Antigravity-csevegésbe az automatikus telepítéshez vagy frissítéshez:
 
 ```text
 Telepítsd (vagy frissítsd) a Regravity bővítményt: ellenőrizd a Node.js 22.5+ meglétét, töltsd le kizárólag a plugins/regravity mappát a https://github.com/wadewu-ml/regravity tárolóból a globális Antigravity bővítménymappámba (~/.gemini/config/plugins/regravity macOS/Linux alatt, %USERPROFILE%\.gemini\config\plugins\regravity Windows alatt), töröld az ideiglenes fájlokat, és ne szerkeszd kézzel a ~/.gemini/config/config.json fájlt. Erősítsd meg, hogy a bővítmény és a regravity_studio szerver készen áll, majd add meg a [Regravity](customization://regravity) hivatkozást.

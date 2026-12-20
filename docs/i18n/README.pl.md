@@ -125,10 +125,10 @@ Te narzędzia działają w trybie tylko do odczytu bezpośrednio w `regravity.ex
 
 ## Wtyczka Antigravity
 
-Dla systemów **Windows, macOS i Linux** (**Antigravity 2.39+** oraz **Node.js 22.5+**) wtyczka [`plugins/regravity`](../../plugins/regravity/README.md) wprowadza **Sesje**, **Zużycie**, **Test sieci**, **Funkcje** oraz narzędzia dostępne z poziomu czatu (w tym odczyt i zapis przypięć w rozmowie) bezpośrednio do paska bocznego i panelu pomocniczego Antigravity bez modyfikowania klienta.
+Dla systemów **Windows, macOS i Linux** (**Antigravity 2.39+** oraz **Node.js 22.5+**) wtyczka [`plugins/regravity`](../../plugins/regravity/README.md) wprowadza **Sesje i notatki**, **Sesje zewnętrzne** (Codex, Claude Code, Cursor, OpenCode), **Zużycie**, **Test sieci**, **Funkcje** oraz narzędzia dostępne z poziomu czatu (w tym odczyt i zapis przypięć i notatek) bezpośrednio do paska bocznego i panelu pomocniczego Antigravity bez modyfikowania klienta.
 
 - **W systemie Windows z `regravity.exe`**: Możesz włączyć **Wtyczkę towarzyszącą i Skill** bezpośrednio w sekcji **Funkcje** (opcjonalnie; lokalne zmiany są zawsze zachowywane, a automatyczna aktualizacja niezmodyfikowanych plików jest dobrowolna).
-- **Samodzielnie / macOS / Linux**: Wklej poniższe polecenie do dowolnego czatu Antigravity, aby zainstalować lub zaktualizować wtyczkę automatycznie:
+- **Samodzielnie / macOS / Linux**: Pobierz `regravity-plugin-v<version>.zip` z [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) i rozpakuj do folderu wtyczek Antigravity albo wklej poniższe polecenie do dowolnego czatu Antigravity, aby zainstalować lub zaktualizować wtyczkę automatycznie:
 
 ```text
 Zainstaluj (lub zaktualizuj) wtyczkę Regravity: sprawdź, czy zainstalowany jest Node.js 22.5+, pobierz wyłącznie katalog plugins/regravity z https://github.com/wadewu-ml/regravity do mojego globalnego folderu wtyczek Antigravity (~/.gemini/config/plugins/regravity w macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity w Windows), usuń pliki tymczasowe i nie edytuj ręcznie ~/.gemini/config/config.json. Potwierdź gotowość wtyczki oraz serwera regravity_studio i podaj link [Regravity](customization://regravity).

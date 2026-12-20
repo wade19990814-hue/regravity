@@ -125,10 +125,10 @@ Essas ferramentas são somente leitura e funcionam dentro do `regravity.exe` sem
 
 ## Plugin do Antigravity
 
-Para **Windows, macOS e Linux** (**Antigravity 2.39+** e **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) leva **Sessões**, **Uso**, **Teste de rede**, **Recursos** e ferramentas acessíveis no chat (incluindo ler e salvar itens fixados da conversa) direto para a barra lateral e o painel auxiliar do Antigravity sem modificar o cliente.
+Para **Windows, macOS e Linux** (**Antigravity 2.39+** e **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) leva **Sessões e notas**, **Sessões externas** (Codex, Claude Code, Cursor, OpenCode), **Uso**, **Teste de rede**, **Recursos** e ferramentas acessíveis no chat (incluindo ler e salvar itens fixados e notas) direto para a barra lateral e o painel auxiliar do Antigravity sem modificar o cliente.
 
 - **No Windows com `regravity.exe`**: Você pode ativar **Plugin complementar e Skill** diretamente em **Recursos** (opcional; suas edições locais são sempre preservadas, e a atualização automática de arquivos não modificados é opcional).
-- **Independente / macOS / Linux**: Cole o prompt abaixo em qualquer chat do Antigravity para instalar ou atualizar automaticamente:
+- **Independente / macOS / Linux**: Baixe `regravity-plugin-v<version>.zip` em [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) e extraia na pasta de plugins do Antigravity, ou cole o prompt abaixo em qualquer chat do Antigravity para instalar ou atualizar automaticamente:
 
 ```text
 Instale (ou atualize) o plugin Regravity para mim: verifique se o Node.js 22.5+ está instalado, baixe apenas o diretório plugins/regravity de https://github.com/wadewu-ml/regravity para minha pasta global de plugins do Antigravity (~/.gemini/config/plugins/regravity no macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity no Windows), limpe arquivos temporários e não edite manualmente ~/.gemini/config/config.json. Confirme que o plugin e o servidor regravity_studio estão prontos e me envie o link [Regravity](customization://regravity).

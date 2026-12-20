@@ -125,10 +125,10 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 
 ## 獨立外掛
 
-適用於 **Windows、macOS 與 Linux**（需 **Antigravity 2.39+** 與 **Node.js 22.5+**），[`plugins/regravity`](../../plugins/regravity/README.md) 將 **工作階段管理**、**對話用量**、**網路檢測**、**功能增強** 以及可供對話直接呼叫的工具（包含讀寫對話圖釘）直接整合至 Antigravity 側欄與輔助面板，無需修改用戶端。
+適用於 **Windows、macOS 與 Linux**（需 **Antigravity 2.39+** 與 **Node.js 22.5+**），[`plugins/regravity`](../../plugins/regravity/README.md) 將 **工作階段與筆記**、**外部工作階段**（Codex、Claude Code、Cursor、OpenCode）、**對話用量**、**網路檢測**、**功能增強** 以及可供對話直接呼叫的工具（包含讀寫對話圖釘與本地筆記）直接整合至 Antigravity 側欄與輔助面板，無需修改用戶端。
 
 - **Windows 使用者透過 `regravity.exe`**：可直接在 **功能增強 → 配套外掛與 Skill** 中按需開啟（預設不自動安裝，始終保留你本機修改過的檔案，並可選隨 Regravity 自動更新未改動檔案）。
-- **獨立安裝 / macOS / Linux**：複製下方提示詞傳送至任意 Antigravity 對話即可自動安裝或更新：
+- **獨立安裝 / macOS / Linux**：可從 [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) 下載 `regravity-plugin-v<version>.zip` 解壓縮至 Antigravity 外掛目錄，或複製下方提示詞傳送至任意 Antigravity 對話即可自動安裝或更新：
 
 ```text
 請幫我安裝（或更新）Regravity 外掛：先檢查本機 Node.js 版本（建議 22.5+），接著從 https://github.com/wadewu-ml/regravity 僅拉取 plugins/regravity 目錄，安裝至本機 Antigravity 全域外掛目錄（macOS/Linux 為 ~/.gemini/config/plugins/regravity，Windows 為 %USERPROFILE%\.gemini\config\plugins\regravity），清理暫存檔且不要手動修改 ~/.gemini/config/config.json。完成後確認外掛與 regravity_studio 服務已就緒，並提供 [Regravity](customization://regravity) 管理連結。

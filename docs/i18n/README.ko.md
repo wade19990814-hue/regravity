@@ -125,10 +125,10 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 
 ## Antigravity 플러그인
 
-**Windows, macOS, Linux**(**Antigravity 2.39+** 및 **Node.js 22.5+**)용 [`plugins/regravity`](../../plugins/regravity/README.md)는 클라이언트를 수정하지 않고 **세션 관리**, **세션 사용량**, **네트워크 진단**, **기능 확장** 및 채팅에서 호출할 수 있는 도구(대화 핀 읽기·저장 포함)를 Antigravity 사이드바와 보조 패널에 직접 추가합니다.
+**Windows, macOS, Linux**(**Antigravity 2.39+** 및 **Node.js 22.5+**)용 [`plugins/regravity`](../../plugins/regravity/README.md)는 클라이언트를 수정하지 않고 **세션 관리 및 노트**, **외부 세션**(Codex, Claude Code, Cursor, OpenCode), **세션 사용량**, **네트워크 진단**, **기능 확장** 및 채팅에서 호출할 수 있는 도구(대화 핀과 로컬 노트 읽기·저장 포함)를 Antigravity 사이드바와 보조 패널에 직접 추가합니다.
 
 - **Windows에서 `regravity.exe` 사용 시**: **기능 확장**에서 **컴패니언 플러그인 및 Skill**을 바로 켤 수 있습니다(선택 설치 방식이며 로컬 수정 파일은 항상 보존되고, 수정하지 않은 파일의 자동 업데이트도 선택 가능).
-- **단독 설치 / macOS / Linux**: 아래 프롬프트를 Antigravity 채팅에 붙여넣으면 자동으로 설치하거나 업데이트합니다.
+- **단독 설치 / macOS / Linux**: [GitHub Releases](https://github.com/wadewu-ml/regravity/releases)에서 `regravity-plugin-v<version>.zip`을 받아 Antigravity 플러그인 폴더에 압축을 풀거나, 아래 프롬프트를 Antigravity 채팅에 붙여넣으면 자동으로 설치하거나 업데이트합니다.
 
 ```text
 Regravity 플러그인을 설치(또는 업데이트)해 주세요: Node.js 22.5+ 설치 여부를 확인한 뒤 https://github.com/wadewu-ml/regravity 에서 plugins/regravity 디렉터리만 가져와 전역 Antigravity 플러그인 폴더(macOS/Linux는 ~/.gemini/config/plugins/regravity, Windows는 %USERPROFILE%\.gemini\config\plugins\regravity)에 설치하고 임시 파일은 정리해 주세요. ~/.gemini/config/config.json 은 직접 수정하지 말고, 플러그인과 regravity_studio 서버가 준비되었는지 확인한 뒤 [Regravity](customization://regravity) 관리 링크를 알려 주세요.

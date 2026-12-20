@@ -125,10 +125,10 @@
 
 ## إضافة Antigravity
 
-لأنظمة **Windows وmacOS وLinux** (**Antigravity 2.39+** و**Node.js 22.5+**)، تضيف [`plugins/regravity`](../../plugins/regravity/README.md) تبويبات **الجلسات** و**الاستخدام** و**فحص الشبكة** و**الميزات** وأدوات قابلة للاستدعاء من المحادثة (بما في ذلك قراءة وحفظ العناصر المثبتة) مباشرةً إلى الشريط الجانبي واللوحة الجانبية في Antigravity دون تعديل العميل.
+لأنظمة **Windows وmacOS وLinux** (**Antigravity 2.39+** و**Node.js 22.5+**)، تضيف [`plugins/regravity`](../../plugins/regravity/README.md) تبويبات **الجلسات والملاحظات** و**الجلسات الخارجية** (Codex وClaude Code وCursor وOpenCode) و**الاستخدام** و**فحص الشبكة** و**الميزات** وأدوات قابلة للاستدعاء من المحادثة (بما في ذلك قراءة وحفظ العناصر المثبتة والملاحظات) مباشرةً إلى الشريط الجانبي واللوحة الجانبية في Antigravity دون تعديل العميل.
 
 - **على Windows مع `regravity.exe`**: يمكنك تفعيل **الإضافة المرافقة والمهارة** مباشرةً من قسم **الميزات** (تفعيل اختياري؛ تُحفظ تعديلاتك المحلية دائمًا، والتحديث التلقائي للملفات غير المعدّلة اختياري).
-- **التثبيت المستقل / macOS / Linux**: الصق الأمر أدناه في أي محادثة داخل Antigravity للتثبيت أو التحديث تلقائيًا:
+- **التثبيت المستقل / macOS / Linux**: نزّل `regravity-plugin-v<version>.zip` من [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) وفك ضغطه في مجلد إضافات Antigravity، أو الصق الأمر أدناه في أي محادثة داخل Antigravity للتثبيت أو التحديث تلقائيًا:
 
 ```text
 ثبّت (أو حدّث) إضافة Regravity لي: تحقّق من تثبيت Node.js 22.5+، واجلب مجلد plugins/regravity فقط من https://github.com/wadewu-ml/regravity إلى مجلد الإضافات العام لـ Antigravity (~/.gemini/config/plugins/regravity على macOS/Linux، و%USERPROFILE%\.gemini\config\plugins\regravity على Windows)، ونظّف الملفات المؤقتة ولا تعدّل ~/.gemini/config/config.json يدويًا. تأكّد من جاهزية الإضافة وخادم regravity_studio ثم أعطني رابط [Regravity](customization://regravity).

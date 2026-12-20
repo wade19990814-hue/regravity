@@ -125,10 +125,10 @@ Tyto nástroje pracují jen pro čtení uvnitř `regravity.exe` bez úprav Antig
 
 ## Plugin pro Antigravity
 
-Pro **Windows, macOS a Linux** (**Antigravity 2.39+** a **Node.js 22.5+**) přináší [`plugins/regravity`](../../plugins/regravity/README.md) karty **Relace**, **Využití**, **Test sítě**, **Funkce** i nástroje dostupné přímo z chatu (včetně čtení a ukládání připnutých zpráv) do postranního panelu a bočního podokna Antigravity bez zásahu do klienta.
+Pro **Windows, macOS a Linux** (**Antigravity 2.39+** a **Node.js 22.5+**) přináší [`plugins/regravity`](../../plugins/regravity/README.md) karty **Relace a poznámky**, **Externí relace** (Codex, Claude Code, Cursor, OpenCode), **Využití**, **Test sítě**, **Funkce** i nástroje dostupné přímo z chatu (včetně čtení a ukládání připnutých zpráv a poznámek) do postranního panelu a bočního podokna Antigravity bez zásahu do klienta.
 
 - **Ve Windows s `regravity.exe`**: **Doprovodný plugin a Skill** můžete zapnout přímo v části **Funkce** (na vyžádání; místní úpravy zůstávají vždy zachovány a automatická aktualizace neupravených souborů je volitelná).
-- **Samostatně / macOS / Linux**: Vložte pokyn níže do libovolného chatu v Antigravity pro automatickou instalaci nebo aktualizaci:
+- **Samostatně / macOS / Linux**: Stáhněte `regravity-plugin-v<version>.zip` z [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) a rozbalte jej do složky pluginů Antigravity, nebo vložte pokyn níže do libovolného chatu v Antigravity pro automatickou instalaci nebo aktualizaci:
 
 ```text
 Nainstaluj (nebo aktualizuj) mi plugin Regravity: ověř přítomnost Node.js 22.5+, stáhni pouze adresář plugins/regravity z https://github.com/wadewu-ml/regravity do mé globální složky pluginů Antigravity (~/.gemini/config/plugins/regravity na macOS/Linuxu, %USERPROFILE%\.gemini\config\plugins\regravity na Windows), ukliď dočasné soubory a neupravuj ručně ~/.gemini/config/config.json. Potvrď připravenost pluginu i serveru regravity_studio a pošli mi odkaz [Regravity](customization://regravity).

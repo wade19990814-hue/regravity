@@ -125,10 +125,10 @@ Các công cụ này hoàn toàn chỉ đọc và hoạt động ngay trong `reg
 
 ## Plugin Antigravity
 
-Dành cho **Windows, macOS và Linux** (**Antigravity 2.39+** và **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) đưa **Quản lý phiên**, **Mức dùng**, **Kiểm tra mạng**, **Tính năng** cùng các công cụ gọi trực tiếp trong chat (bao gồm đọc và lưu mục ghim của hội thoại) vào ngay thanh bên và khung phụ của Antigravity mà không chỉnh sửa ứng dụng.
+Dành cho **Windows, macOS và Linux** (**Antigravity 2.39+** và **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) đưa **Quản lý phiên & Ghi chú**, **Phiên bên ngoài** (Codex, Claude Code, Cursor, OpenCode), **Mức dùng**, **Kiểm tra mạng**, **Tính năng** cùng các công cụ gọi trực tiếp trong chat (bao gồm đọc và lưu mục ghim, ghi chú) vào ngay thanh bên và khung phụ của Antigravity mà không chỉnh sửa ứng dụng.
 
 - **Trên Windows dùng `regravity.exe`**: Bạn có thể bật trực tiếp **Plugin đồng hành & Skill** trong mục **Tính năng** (tùy chọn bật thủ công; các chỉnh sửa cục bộ luôn được giữ lại, và tự động cập nhật các tệp chưa sửa là tùy chọn).
-- **Cài độc lập / macOS / Linux**: Dán câu lệnh bên dưới vào bất kỳ khung chat Antigravity nào để tự động cài đặt hoặc cập nhật:
+- **Cài độc lập / macOS / Linux**: Tải `regravity-plugin-v<version>.zip` từ [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) và giải nén vào thư mục plugin của Antigravity, hoặc dán câu lệnh bên dưới vào bất kỳ khung chat Antigravity nào để tự động cài đặt hoặc cập nhật:
 
 ```text
 Hãy cài đặt (hoặc cập nhật) plugin Regravity giúp tôi: kiểm tra máy đã có Node.js 22.5+, chỉ tải thư mục plugins/regravity từ https://github.com/wadewu-ml/regravity vào thư mục plugin toàn cục của Antigravity (~/.gemini/config/plugins/regravity trên macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity trên Windows), dọn tệp tạm và không sửa thủ công ~/.gemini/config/config.json. Xác nhận plugin cùng máy chủ regravity_studio đã sẵn sàng rồi gửi tôi liên kết [Regravity](customization://regravity).

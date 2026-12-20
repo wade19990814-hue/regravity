@@ -125,10 +125,10 @@ Regravity се предлага в две форми, които работят 
 
 ## Добавка за Antigravity
 
-За **Windows, macOS и Linux** (**Antigravity 2.39+** и **Node.js 22.5+**) [`plugins/regravity`](../../plugins/regravity/README.md) добавя **Сесии**, **Потребление**, **Проверка на мрежата**, **Функции** и инструменти, достъпни от чата (включително четене и запазване на закачените съобщения), директно в страничната лента и помощния панел на Antigravity без модифициране на клиента.
+За **Windows, macOS и Linux** (**Antigravity 2.39+** и **Node.js 22.5+**) [`plugins/regravity`](../../plugins/regravity/README.md) добавя **Сесии и бележки**, **Външни сесии** (Codex, Claude Code, Cursor, OpenCode), **Потребление**, **Проверка на мрежата**, **Функции** и инструменти, достъпни от чата (включително четене и запазване на закачените съобщения и бележки), директно в страничната лента и помощния панел на Antigravity без модифициране на клиента.
 
 - **Под Windows с `regravity.exe`**: Можете да включите **Придружаващ плъгин и Skill** директно във **Функции** (по избор; локалните редакции винаги се запазват, а автоматичното обновяване на непроменени файлове е опционално).
-- **Самостоятелно / macOS / Linux**: Поставете заявката по-долу в произволен чат на Antigravity, за да инсталирате или обновите добавката автоматично:
+- **Самостоятелно / macOS / Linux**: Изтеглете `regravity-plugin-v<version>.zip` от [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) и го разархивирайте в папката с добавки на Antigravity, или поставете заявката по-долу в произволен чат на Antigravity, за да инсталирате или обновите добавката автоматично:
 
 ```text
 Инсталирай (или обнови) добавката Regravity за мен: провери дали е наличен Node.js 22.5+, изтегли само директорията plugins/regravity от https://github.com/wadewu-ml/regravity в глобалната папка за добавки на Antigravity (~/.gemini/config/plugins/regravity за macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity за Windows), изчисти временните файлове и не редактирай ръчно ~/.gemini/config/config.json. Потвърди, че добавката и сървърът regravity_studio са готови, и ми дай връзката [Regravity](customization://regravity).

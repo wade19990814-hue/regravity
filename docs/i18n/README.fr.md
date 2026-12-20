@@ -125,10 +125,10 @@ Ces outils en lecture seule fonctionnent dans `regravity.exe` sans modifier Anti
 
 ## Plugin Antigravity
 
-Pour **Windows, macOS et Linux** (**Antigravity 2.39+** et **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) intègre **Sessions**, **Utilisation des sessions**, **Diagnostic réseau**, **Fonctions** et des outils appelables depuis le chat (notamment la lecture et l’enregistrement d’épingles) directement dans la barre latérale et le volet auxiliaire d’Antigravity, sans toucher au client.
+Pour **Windows, macOS et Linux** (**Antigravity 2.39+** et **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) intègre **Sessions et notes**, **Sessions externes** (Codex, Claude Code, Cursor, OpenCode), **Utilisation des sessions**, **Diagnostic réseau**, **Fonctions** et des outils appelables depuis le chat (notamment la lecture et l’enregistrement d’épingles et de notes) directement dans la barre latérale et le volet auxiliaire d’Antigravity, sans toucher au client.
 
 - **Sous Windows avec `regravity.exe`** : Vous pouvez activer **Plugin compagnon et Skill** directement dans **Fonctions** (sur activation volontaire ; vos modifications locales sont toujours préservées et la mise à jour automatique des fichiers non modifiés reste optionnelle).
-- **Autonome / macOS / Linux** : Collez l’invite ci-dessous dans n’importe quel chat Antigravity pour l’installer ou le mettre à jour automatiquement :
+- **Autonome / macOS / Linux** : Téléchargez `regravity-plugin-v<version>.zip` depuis [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) et extrayez-le dans votre dossier de plugins Antigravity, ou collez l’invite ci-dessous dans n’importe quel chat Antigravity pour l’installer ou le mettre à jour automatiquement :
 
 ```text
 Installe (ou mets à jour) le plugin Regravity : vérifie que Node.js 22.5+ est présent, récupère uniquement le dossier plugins/regravity depuis https://github.com/wadewu-ml/regravity vers mon dossier global de plugins Antigravity (~/.gemini/config/plugins/regravity sur macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity sur Windows), supprime les fichiers temporaires et ne modifie pas manuellement ~/.gemini/config/config.json. Confirme que le plugin et le serveur regravity_studio sont prêts, puis donne-moi le lien [Regravity](customization://regravity).

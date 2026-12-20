@@ -125,10 +125,10 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
 
 ## Antigravity プラグイン
 
-**Windows、macOS、Linux**（**Antigravity 2.39+** および **Node.js 22.5+**）向けに、[`plugins/regravity`](../../plugins/regravity/README.md) はクライアントを変更せずに **セッション管理**、**セッション使用量**、**ネットワーク診断**、**機能拡張**、およびチャットから呼び出せるツール（会話ピンの読み書きを含む）を Antigravity のサイドバーと補助ペインへ追加します。
+**Windows、macOS、Linux**（**Antigravity 2.39+** および **Node.js 22.5+**）向けに、[`plugins/regravity`](../../plugins/regravity/README.md) はクライアントを変更せずに **セッション管理・ノート**、**外部セッション**（Codex / Claude Code / Cursor / OpenCode）、**セッション使用量**、**ネットワーク診断**、**機能拡張**、およびチャットから呼び出せるツール（会話ピンやローカルノートの読み書きを含む）を Antigravity のサイドバーと補助ペインへ追加します。
 
 - **Windows で `regravity.exe` を使う場合**：**機能拡張** から **コンパニオンプラグイン & Skill** を直接オンにできます（オプトイン制でローカル編集は常に保護され、未変更ファイルの自動更新も任意で設定可能）。
-- **単体導入 / macOS / Linux**：以下のプロンプトを Antigravity のチャットに貼り付けて送信すると自動でインストールまたは更新できます：
+- **単体導入 / macOS / Linux**：[GitHub Releases](https://github.com/wadewu-ml/regravity/releases) から `regravity-plugin-v<version>.zip` をダウンロードして Antigravity のプラグインフォルダに展開するか、以下のプロンプトを Antigravity のチャットに貼り付けて送信すると自動でインストールまたは更新できます：
 
 ```text
 Regravity プラグインをインストール（または更新）してください：Node.js 22.5+ が入っているか確認したうえで、https://github.com/wadewu-ml/regravity から plugins/regravity ディレクトリのみを取得し、Antigravity のグローバルプラグインフォルダ（macOS/Linux は ~/.gemini/config/plugins/regravity、Windows は %USERPROFILE%\.gemini\config\plugins\regravity）に配置してください。一時ファイルは削除し、~/.gemini/config/config.json は手動編集しないでください。最後にプラグインと regravity_studio サーバーの認識を確認し、[Regravity](customization://regravity) のリンクを教えてください。

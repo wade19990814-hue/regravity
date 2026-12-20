@@ -125,10 +125,10 @@ Regravity доступен в двух форматах, которые рабо
 
 ## Плагин для Antigravity
 
-Для **Windows, macOS и Linux** (**Antigravity 2.39+** и **Node.js 22.5+**) [`plugins/regravity`](../../plugins/regravity/README.md) добавляет **Сессии**, **Расход**, **Проверку сети**, **Функции** и доступные в чате инструменты (включая чтение и сохранение закреплённых сообщений) прямо в боковую и дополнительную панели Antigravity без изменения клиента.
+Для **Windows, macOS и Linux** (**Antigravity 2.39+** и **Node.js 22.5+**) [`plugins/regravity`](../../plugins/regravity/README.md) добавляет **Сессии и заметки**, **Внешние сессии** (Codex, Claude Code, Cursor, OpenCode), **Расход**, **Проверку сети**, **Функции** и доступные в чате инструменты (включая чтение и сохранение закреплённых сообщений и заметок) прямо в боковую и дополнительную панели Antigravity без изменения клиента.
 
 - **В Windows с `regravity.exe`**: Включайте **Сопутствующий плагин и Skill** прямо в разделе **Функции** (только по вашему выбору; локальные правки всегда сохраняются, а автообновление неизменённых файлов включается отдельно).
-- **Автономно / macOS / Linux**: Вставьте запрос ниже в любой чат Antigravity для автоматической установки или обновления:
+- **Автономно / macOS / Linux**: Скачайте `regravity-plugin-v<version>.zip` со страницы [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) и распакуйте в папку плагинов Antigravity, либо вставьте запрос ниже в любой чат Antigravity для автоматической установки или обновления:
 
 ```text
 Установи (или обнови) плагин Regravity: проверь наличие Node.js 22.5+, загрузи только каталог plugins/regravity из https://github.com/wadewu-ml/regravity в глобальную папку плагинов Antigravity (~/.gemini/config/plugins/regravity на macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity на Windows), удали временные файлы и не редактируй вручную ~/.gemini/config/config.json. Убедись, что плагин и сервер regravity_studio готовы, и дай ссылку [Regravity](customization://regravity).

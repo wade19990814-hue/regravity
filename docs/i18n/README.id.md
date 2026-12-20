@@ -125,10 +125,10 @@ Alat baca-saja ini bekerja di dalam `regravity.exe` tanpa menambal Antigravity â
 
 ## Plugin Antigravity
 
-Untuk **Windows, macOS, dan Linux** (**Antigravity 2.39+** dan **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) menghadirkan **Sesi**, **Penggunaan**, **Cek jaringan**, **Fitur**, serta alat yang dapat diakses dari obrolan (termasuk membaca dan menyimpan sematan percakapan) langsung ke bilah sisi dan panel samping Antigravity tanpa mengubah klien.
+Untuk **Windows, macOS, dan Linux** (**Antigravity 2.39+** dan **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) menghadirkan **Sesi & Catatan**, **Sesi eksternal** (Codex, Claude Code, Cursor, OpenCode), **Penggunaan**, **Cek jaringan**, **Fitur**, serta alat yang dapat diakses dari obrolan (termasuk membaca dan menyimpan sematan percakapan dan catatan) langsung ke bilah sisi dan panel samping Antigravity tanpa mengubah klien.
 
 - **Di Windows dengan `regravity.exe`**: Anda juga dapat mengaktifkan **Plugin pendamping & Skill** langsung di bagian **Fitur** (bersifat opt-in; suntingan lokal selalu dipertahankan, dan pembaruan otomatis untuk berkas yang belum diubah bersifat opsional).
-- **Mandiri / macOS / Linux**: Tempel perintah di bawah ini ke obrolan Antigravity mana saja untuk memasang atau memperbaruinya secara otomatis:
+- **Mandiri / macOS / Linux**: Unduh `regravity-plugin-v<version>.zip` dari [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) lalu ekstrak ke folder plugin Antigravity Anda, atau tempel perintah di bawah ini ke obrolan Antigravity mana saja untuk memasang atau memperbaruinya secara otomatis:
 
 ```text
 Tolong pasang (atau perbarui) plugin Regravity: pastikan Node.js 22.5+ terpasang, ambil hanya direktori plugins/regravity dari https://github.com/wadewu-ml/regravity ke folder plugin global Antigravity saya (~/.gemini/config/plugins/regravity di macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity di Windows), bersihkan berkas sementara, dan jangan mengedit manual ~/.gemini/config/config.json. Pastikan plugin dan server regravity_studio siap, lalu berikan tautan [Regravity](customization://regravity).

@@ -125,10 +125,10 @@ Bu araçlar salt okunurdur ve Antigravity'yi yamalamadan `regravity.exe` içinde
 
 ## Antigravity eklentisi
 
-**Windows, macOS ve Linux** için (**Antigravity 2.39+** ve **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) istemciyi değiştirmeden **Oturumlar**, **Kullanım**, **Ağ testi**, **Özellikler** ve sohbet içinden erişilebilen araçları (sabitlenmiş sohbet mesajlarını okuma ve kaydetme dâhil) doğrudan Antigravity'nin kenar çubuğuna ve yan paneline getirir.
+**Windows, macOS ve Linux** için (**Antigravity 2.39+** ve **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) istemciyi değiştirmeden **Oturumlar ve notlar**, **Harici oturumlar** (Codex, Claude Code, Cursor, OpenCode), **Kullanım**, **Ağ testi**, **Özellikler** ve sohbet içinden erişilebilen araçları (sabitlenmiş sohbet mesajlarını ve notları okuma/kaydetme dâhil) doğrudan Antigravity'nin kenar çubuğuna ve yan paneline getirir.
 
 - **Windows'ta `regravity.exe` ile**: **Yardımcı eklenti ve Skill** seçeneğini doğrudan **Özellikler** altından açabilirsiniz (isteğe bağlıdır; yerel düzenlemeler her zaman korunur ve değiştirilmemiş dosyaların otomatik güncellenmesi isteğe bağlıdır).
-- **Bağımsız / macOS / Linux**: Otomatik olarak kurmak veya güncellemek için aşağıdaki istemi herhangi bir Antigravity sohbetine yapıştırın:
+- **Bağımsız / macOS / Linux**: [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) sayfasından `regravity-plugin-v<version>.zip` dosyasını indirip Antigravity eklenti klasörüne çıkarın veya otomatik olarak kurmak/güncellemek için aşağıdaki istemi herhangi bir Antigravity sohbetine yapıştırın:
 
 ```text
 Regravity eklentisini benim için kur (veya güncelle): Node.js 22.5+ kurulu olduğunu doğrula, https://github.com/wadewu-ml/regravity adresinden yalnızca plugins/regravity dizinini genel Antigravity eklenti klasörüme (macOS/Linux'ta ~/.gemini/config/plugins/regravity, Windows'ta %USERPROFILE%\.gemini\config\plugins\regravity) indir, geçici dosyaları temizle ve ~/.gemini/config/config.json dosyasını elle düzenleme. Eklentinin ve regravity_studio sunucusunun hazır olduğunu doğrulayıp bana [Regravity](customization://regravity) bağlantısını ver.

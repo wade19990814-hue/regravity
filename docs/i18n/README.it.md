@@ -125,10 +125,10 @@ Questi strumenti sono in sola lettura e funzionano dentro `regravity.exe` senza 
 
 ## Plugin per Antigravity
 
-Per **Windows, macOS e Linux** (**Antigravity 2.39+** e **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) porta **Sessioni**, **Uso**, **Verifica rete**, **Funzioni** e strumenti utilizzabili in chat (tra cui leggere e salvare i messaggi fissati) direttamente nella barra laterale e nel riquadro laterale di Antigravity senza modificare il client.
+Per **Windows, macOS e Linux** (**Antigravity 2.39+** e **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) porta **Sessioni e note**, **Sessioni esterne** (Codex, Claude Code, Cursor, OpenCode), **Uso**, **Verifica rete**, **Funzioni** e strumenti utilizzabili in chat (tra cui leggere e salvare i messaggi fissati e le note) direttamente nella barra laterale e nel riquadro laterale di Antigravity senza modificare il client.
 
 - **Su Windows con `regravity.exe`**: Puoi attivare **Plugin complementare e Skill** direttamente in **Funzioni** (attivazione facoltativa; le modifiche locali sono sempre preservate e l’aggiornamento automatico dei file non modificati è opzionale).
-- **Autonomo / macOS / Linux**: Incolla il prompt qui sotto in qualsiasi chat di Antigravity per installarlo o aggiornarlo automaticamente:
+- **Autonomo / macOS / Linux**: Scarica `regravity-plugin-v<version>.zip` da [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) ed estrailo nella cartella dei plugin di Antigravity, oppure incolla il prompt qui sotto in qualsiasi chat di Antigravity per installarlo o aggiornarlo automaticamente:
 
 ```text
 Installa (o aggiorna) il plugin Regravity per me: verifica che sia installato Node.js 22.5+, scarica solo la cartella plugins/regravity da https://github.com/wadewu-ml/regravity nella cartella globale dei plugin di Antigravity (~/.gemini/config/plugins/regravity su macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity su Windows), rimuovi i file temporanei e non modificare manualmente ~/.gemini/config/config.json. Conferma che il plugin e il server regravity_studio siano pronti e dammi il link [Regravity](customization://regravity).
