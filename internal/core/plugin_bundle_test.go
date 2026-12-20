@@ -519,7 +519,11 @@ func TestPluginMCPSharesDesktopBookmarksAndNotesWithDataDir(t *testing.T) {
 {"id":"pin-2","sessionId":%q,"sessionTitle":"Same Project Chat","workspace":"regravity","stepIndex":2,"role":"user","injectMode":"once","pinnedToMemory":false,"excerpt":"Project-scoped rule","note":"Proj pin","createdAtMs":%d,"updatedAtMs":%d},
 {"id":"pin-3","sessionId":%q,"sessionTitle":"Other Project Chat","workspace":"other-app","stepIndex":1,"role":"assistant","injectMode":"off","pinnedToMemory":false,"excerpt":"Cross-project item","note":"Other pin","createdAtMs":%d,"updatedAtMs":%d}
 ]}`+"\n", sid, longBody, dayRecent, dayRecent, otherSidSameProj, dayRecent, dayRecent, otherSidOtherProj, dayOlder, dayOlder)
-	if err := os.WriteFile(filepath.Join(storeDir, "session-bookmarks.json"), []byte(bmJSON), 0o600); err != nil {
+	bmFile := "bookmarks.json"
+	if runtime.GOOS == "windows" {
+		bmFile = "session-bookmarks.json"
+	}
+	if err := os.WriteFile(filepath.Join(storeDir, bmFile), []byte(bmJSON), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	notesJSON := fmt.Sprintf(`{"version":1,"notes":[
