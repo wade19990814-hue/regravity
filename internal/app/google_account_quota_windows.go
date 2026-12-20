@@ -331,6 +331,13 @@ func fetchSingleGoogleQuota(ctx context.Context, client *http.Client, appDir str
 	googleQuotaMu.Unlock()
 
 	if time.Until(tok.Expiry) < googleTokenRefreshLag {
+		if entry.account.Credentials.Unified {
+			// Unified Session tokens use a PKCE OAuth client that cannot be
+			// refreshed via the legacy client_secret endpoint; avoid marking the
+			// account as signed out while Antigravity still owns the session.
+			base.Error = "unified_quota_unavailable"
+			return base
+		}
 		refreshed, refreshErr := refreshGoogleAccessToken(ctx, client, appDir, idToken, tok.Refresh)
 		if refreshErr != nil {
 			if errors.Is(refreshErr, errGoogleRejected) {
@@ -349,7 +356,7 @@ func fetchSingleGoogleQuota(ctx context.Context, client *http.Client, appDir str
 	}
 
 	q, statusCode, errCode, err := queryCloudCodeQuota(ctx, client, tok.Access)
-	if statusCode == http.StatusUnauthorized && tok.Refresh != "" {
+	if statusCode == http.StatusUnauthorized && !entry.account.Credentials.Unified && tok.Refresh != "" {
 		// Retry once after forcing a token refresh.
 		if refreshed, rErr := refreshGoogleAccessToken(ctx, client, appDir, idToken, tok.Refresh); rErr == nil {
 			googleQuotaMu.Lock()
@@ -363,8 +370,12 @@ func fetchSingleGoogleQuota(ctx context.Context, client *http.Client, appDir str
 			base.Tier = q.Tier
 		}
 		if statusCode == http.StatusUnauthorized {
-			base.NeedsLogin = true
-			base.Error = "token_expired"
+			if entry.account.Credentials.Unified {
+				base.Error = "unified_quota_unavailable"
+			} else {
+				base.NeedsLogin = true
+				base.Error = "token_expired"
+			}
 		} else if statusCode == http.StatusForbidden {
 			base.Forbidden = true
 			base.Error = cmp.Or(errCode, "forbidden")

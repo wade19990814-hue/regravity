@@ -21,9 +21,12 @@ import (
 
 type googleCredentialStore interface {
 	read() (googleSnapshot, error)
-	writeSystem([]byte) error
-	deleteSystem() error
-	writeFallback([]byte) error
+	writeSystem(unified bool, blob []byte) error
+	deleteSystem(unified bool) error
+	writeFallback(unified bool, blob []byte) error
+	setUnified(unified bool) error
+	clearUserScope() ([]byte, error)
+	restoreUserScope([]byte) error
 }
 
 type googleSavedAccount struct {
@@ -35,6 +38,7 @@ type googleSavedAccount struct {
 type googleSwitchJournal struct {
 	AppDir, OldInstance           string
 	Previous, Target              googleSavedAccount
+	PreviousUserScope             []byte `json:"PreviousUserScope,omitempty"`
 	Applied, Adding, AwaitingExit bool
 	Restoring                     bool
 }
@@ -620,15 +624,39 @@ func (p googleAccountSwitch) finishAfterExit(ctx context.Context, journal google
 
 func (p googleAccountSwitch) apply(journal *googleSwitchJournal) error {
 	target := journal.Target.Credentials
-	if target.System == nil {
-		if err := p.store.deleteSystem(); err != nil {
+	previous := journal.Previous.Credentials
+	if journal.Adding || target.Unified || previous.Unified {
+		prevScope, err := p.store.clearUserScope()
+		if err != nil {
 			return err
 		}
-	} else if err := p.store.writeSystem(target.System); err != nil {
+		if len(prevScope) > 0 {
+			journal.PreviousUserScope = prevScope
+		}
+	}
+	if target.System == nil {
+		if err := p.store.deleteSystem(target.Unified); err != nil {
+			return err
+		}
+	} else if err := p.store.writeSystem(target.Unified, target.System); err != nil {
 		return err
 	}
-	if journal.Adding || target.Fallback != nil || journal.Previous.Credentials.Fallback != nil {
-		if err := p.store.writeFallback(target.Fallback); err != nil {
+	if journal.Adding || target.Unified != previous.Unified || target.Fallback != nil || previous.Fallback != nil {
+		if err := p.store.writeFallback(target.Unified, target.Fallback); err != nil {
+			return err
+		}
+	}
+	if journal.Adding || target.Unified != previous.Unified {
+		other := !target.Unified
+		if err := p.store.deleteSystem(other); err != nil {
+			return err
+		}
+		if err := p.store.writeFallback(other, nil); err != nil {
+			return err
+		}
+	}
+	if journal.Adding || target.Unified || previous.Unified {
+		if err := p.store.setUnified(target.Unified); err != nil {
 			return err
 		}
 	}
@@ -823,17 +851,36 @@ func (p googleAccountSwitch) rollback(journal googleSwitchJournal) error {
 		return err
 	}
 	previous := journal.Previous.Credentials
-	if !bytes.Equal(current.Fallback, previous.Fallback) {
-		if err := p.store.writeFallback(previous.Fallback); err != nil {
+	if current.Unified != previous.Unified || !bytes.Equal(current.Fallback, previous.Fallback) {
+		if err := p.store.writeFallback(previous.Unified, previous.Fallback); err != nil {
 			return err
 		}
 	}
-	if !bytes.Equal(current.System, previous.System) {
+	if current.Unified != previous.Unified || !bytes.Equal(current.System, previous.System) {
 		if previous.System == nil {
-			if err := p.store.deleteSystem(); err != nil {
+			if err := p.store.deleteSystem(previous.Unified); err != nil {
 				return err
 			}
-		} else if err := p.store.writeSystem(previous.System); err != nil {
+		} else if err := p.store.writeSystem(previous.Unified, previous.System); err != nil {
+			return err
+		}
+	}
+	if current.Unified != previous.Unified || journal.Target.Credentials.Unified != previous.Unified || journal.Adding {
+		other := !previous.Unified
+		if err := p.store.writeFallback(other, nil); err != nil {
+			return err
+		}
+		if err := p.store.deleteSystem(other); err != nil {
+			return err
+		}
+	}
+	if current.Unified != previous.Unified || previous.Unified || journal.Target.Credentials.Unified || journal.Adding {
+		if err := p.store.setUnified(previous.Unified); err != nil {
+			return err
+		}
+	}
+	if len(journal.PreviousUserScope) > 0 {
+		if err := p.store.restoreUserScope(journal.PreviousUserScope); err != nil {
 			return err
 		}
 	}

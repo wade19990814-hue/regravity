@@ -38,29 +38,46 @@ func (s *fakeGoogleStore) read() (googleSnapshot, error) {
 	}
 	return s.state, nil
 }
-func (s *fakeGoogleStore) writeSystem(blob []byte) error {
+func (s *fakeGoogleStore) writeSystem(unified bool, blob []byte) error {
 	s.writes++
-	s.state.System = blob
+	if unified == s.state.Unified {
+		s.state.System = blob
+	}
 	return nil
 }
-func (s *fakeGoogleStore) deleteSystem() error {
+func (s *fakeGoogleStore) deleteSystem(unified bool) error {
 	s.writes++
 	if s.deleteError != nil {
 		err := s.deleteError
 		s.deleteError = nil
 		return err
 	}
-	s.state.System = nil
+	if unified == s.state.Unified {
+		s.state.System = nil
+	}
 	return nil
 }
-func (s *fakeGoogleStore) writeFallback(blob []byte) error {
+func (s *fakeGoogleStore) writeFallback(unified bool, blob []byte) error {
 	s.writes++
 	if s.fallbackError != nil {
 		err := s.fallbackError
 		s.fallbackError = nil
 		return err
 	}
-	s.state.Fallback = blob
+	if unified == s.state.Unified {
+		s.state.Fallback = blob
+	}
+	return nil
+}
+func (s *fakeGoogleStore) setUnified(unified bool) error {
+	s.writes++
+	s.state.Unified = unified
+	return nil
+}
+func (s *fakeGoogleStore) clearUserScope() ([]byte, error) {
+	return nil, nil
+}
+func (s *fakeGoogleStore) restoreUserScope([]byte) error {
 	return nil
 }
 
@@ -750,34 +767,323 @@ func TestGoogleAccountSwitchWindowsStoreWithSyntheticCredential(t *testing.T) {
 	})
 	expiry := time.Now().Add(time.Hour)
 	a, b := fakeGoogleAccount("a", true, expiry), fakeGoogleAccount("b", true, expiry)
-	if err := store.writeSystem(a.Credentials.System); err != nil {
+	if err := store.writeSystem(false, a.Credentials.System); err != nil {
 		t.Fatal(err)
 	}
 	initial, err := store.read()
-	if err != nil || initial.Fallback != nil || !bytes.Equal(initial.System, a.Credentials.System) {
+	if err != nil || initial.Fallback != nil || initial.Unified || !bytes.Equal(initial.System, a.Credentials.System) {
 		t.Fatalf("initial synthetic credential could not be read: %v", err)
 	}
-	if err := store.writeFallback(a.Credentials.Fallback); err != nil {
+	if err := store.writeFallback(false, a.Credentials.Fallback); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.writeSystem(b.Credentials.System); err != nil {
+	if err := store.writeSystem(false, b.Credentials.System); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.writeFallback(b.Credentials.Fallback); err != nil {
+	if err := store.writeFallback(false, b.Credentials.Fallback); err != nil {
 		t.Fatal(err)
 	}
 	final, err := store.read()
 	if err != nil || !sameSnapshot(final, b.Credentials) {
 		t.Fatalf("synthetic credential and fallback did not switch together: %v", err)
 	}
-	if err := store.deleteSystem(); err != nil {
+	if err := store.deleteSystem(false); err != nil {
 		t.Fatal(err)
 	}
-	if err := store.writeFallback(nil); err != nil {
+	if err := store.writeFallback(false, nil); err != nil {
 		t.Fatal(err)
 	}
 	cleared, err := store.read()
 	if err != nil || cleared.System != nil || cleared.Fallback != nil {
 		t.Fatalf("synthetic stores were not cleared: err=%v state=%+v", err, cleared)
+	}
+}
+
+type fakeSlottedGoogleStore struct {
+	legacy        googleSnapshot
+	unified       googleSnapshot
+	unifiedFlag   bool
+	userScope     []byte
+	fallbackError error
+	writes        int
+}
+
+func (s *fakeSlottedGoogleStore) read() (googleSnapshot, error) {
+	if s.unifiedFlag {
+		return googleSnapshot{System: s.unified.System, Fallback: s.unified.Fallback, Unified: true}, nil
+	}
+	if s.legacy.System != nil || s.legacy.Fallback != nil {
+		return googleSnapshot{System: s.legacy.System, Fallback: s.legacy.Fallback, Unified: false}, nil
+	}
+	if s.unified.System != nil || s.unified.Fallback != nil {
+		return googleSnapshot{System: s.unified.System, Fallback: s.unified.Fallback, Unified: true}, nil
+	}
+	return googleSnapshot{}, nil
+}
+
+func (s *fakeSlottedGoogleStore) writeSystem(unified bool, blob []byte) error {
+	s.writes++
+	if unified {
+		s.unified.System = bytes.Clone(blob)
+	} else {
+		s.legacy.System = bytes.Clone(blob)
+	}
+	return nil
+}
+
+func (s *fakeSlottedGoogleStore) deleteSystem(unified bool) error {
+	s.writes++
+	if unified {
+		s.unified.System = nil
+	} else {
+		s.legacy.System = nil
+	}
+	return nil
+}
+
+func (s *fakeSlottedGoogleStore) writeFallback(unified bool, blob []byte) error {
+	s.writes++
+	if s.fallbackError != nil {
+		err := s.fallbackError
+		s.fallbackError = nil
+		return err
+	}
+	if unified {
+		s.unified.Fallback = bytes.Clone(blob)
+	} else {
+		s.legacy.Fallback = bytes.Clone(blob)
+	}
+	return nil
+}
+
+func (s *fakeSlottedGoogleStore) setUnified(unified bool) error {
+	s.writes++
+	s.unifiedFlag = unified
+	return nil
+}
+
+func (s *fakeSlottedGoogleStore) clearUserScope() ([]byte, error) {
+	if len(s.userScope) == 0 {
+		return nil, nil
+	}
+	prev := bytes.Clone(s.userScope)
+	s.userScope = nil
+	s.writes++
+	return prev, nil
+}
+
+func (s *fakeSlottedGoogleStore) restoreUserScope(data []byte) error {
+	if len(data) == 0 {
+		return nil
+	}
+	s.userScope = bytes.Clone(data)
+	s.writes++
+	return nil
+}
+
+func fakeUnifiedGoogleAccount(id string, withFallback bool, expiry time.Time) googleSavedAccount {
+	blob, err := json.Marshal(map[string]any{
+		"token":   googleNativeToken{Access: id + "-unified-access", Refresh: id + "-unified-refresh", Expiry: expiry},
+		"unified": true,
+	})
+	if err != nil {
+		panic(err)
+	}
+	state := googleSnapshot{System: blob, Unified: true}
+	if withFallback {
+		state.Fallback = blob
+	}
+	return googleSavedAccount{Email: id + "@example.test", Credentials: state}
+}
+
+func TestGoogleAccountUnifiedAndLegacyCrossSlotSwitchAndRollback(t *testing.T) {
+	expiry := time.Now().Add(time.Hour)
+	legacyAcct := fakeGoogleAccount("legacy", true, expiry)
+	unifiedAcct := fakeUnifiedGoogleAccount("unified", false, expiry)
+
+	store := &fakeSlottedGoogleStore{
+		legacy:      legacyAcct.Credentials,
+		unified:     unifiedAcct.Credentials,
+		unifiedFlag: true,
+		userScope:   []byte("unified-scope-pointer"),
+	}
+	running := true
+	generation := 1
+	accounts := []googleSavedAccount{legacyAcct, unifiedAcct}
+	identity := func(context.Context) (string, string, error) {
+		if !running {
+			return "", "", nil
+		}
+		snap, _ := store.read()
+		if snap.System == nil && snap.Fallback == nil {
+			return fmt.Sprintf("proc-%d", generation), "", errGoogleSignedOut
+		}
+		for _, acct := range accounts {
+			if sameSnapshot(snap, acct.Credentials) {
+				return fmt.Sprintf("proc-%d", generation), acct.Email, nil
+			}
+		}
+		return "", "", errors.New("unexpected credentials")
+	}
+	credEmail := func(_ context.Context, access string) (string, error) {
+		for _, acct := range accounts {
+			tok, err := acct.Credentials.token(acct.Email)
+			if err == nil && tok.Access == access {
+				return acct.Email, nil
+			}
+		}
+		return "", errGoogleRejected
+	}
+	p := googleAccountSwitch{
+		appDir: t.TempDir(), vault: t.TempDir(), store: store, credentialEmail: credEmail,
+		process: googleAccountProcess{
+			running:         func() (bool, error) { return running, nil },
+			stop:            func() error { running = false; return nil },
+			launch:          func() error { running = true; generation++; return nil },
+			identity:        identity,
+			currentIdentity: identity,
+		},
+	}
+
+	// Capture unified account even when leftover legacy credentials exist.
+	if err := p.run(t.Context(), "google-capture", ""); err != nil {
+		t.Fatalf("capturing unified account failed: %v", err)
+	}
+	var savedUnified googleSavedAccount
+	if err := readProtectedGoogle(p.accountPath(savedGoogleID(unifiedAcct.Email)), &savedUnified); err != nil {
+		t.Fatalf("saved unified account missing: %v", err)
+	}
+	if !savedUnified.Credentials.Unified || !sameSnapshot(savedUnified.Credentials, unifiedAcct.Credentials) {
+		t.Fatalf("saved unified snapshot mismatch: %+v", savedUnified.Credentials)
+	}
+
+	// Save legacy account into vault, then switch Unified -> Legacy.
+	if err := p.saveAccount(legacyAcct); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.run(t.Context(), "google-switch", savedGoogleID(legacyAcct.Email)); err != nil {
+		t.Fatalf("switching unified -> legacy failed: %v", err)
+	}
+	if store.unifiedFlag || store.unified.System != nil || store.unified.Fallback != nil || len(store.userScope) != 0 {
+		t.Fatalf("unified slot, flag, and userScope must be cleared after switching to legacy: flag=%v scope=%q unified=%+v", store.unifiedFlag, store.userScope, store.unified)
+	}
+	got, err := store.read()
+	if err != nil || !sameSnapshot(got, legacyAcct.Credentials) {
+		t.Fatalf("expected legacy credentials after switch, got err=%v snap=%+v", err, got)
+	}
+
+	// Inject a write failure during Legacy -> Unified switch and verify clean rollback (including userScope).
+	store.userScope = []byte("legacy-scope-pointer")
+	store.fallbackError = errors.New("injected unified fallback write failure")
+	if err := p.run(t.Context(), "google-switch", savedGoogleID(unifiedAcct.Email)); err == nil {
+		t.Fatalf("expected legacy -> unified switch to fail on injected error")
+	}
+	if store.unifiedFlag || store.unified.System != nil || store.unified.Fallback != nil || string(store.userScope) != "legacy-scope-pointer" {
+		t.Fatalf("rollback must clean partial unified slot and restore userScope: flag=%v scope=%q unified=%+v", store.unifiedFlag, store.userScope, store.unified)
+	}
+	got, err = store.read()
+	if err != nil || !sameSnapshot(got, legacyAcct.Credentials) {
+		t.Fatalf("rollback did not restore legacy credentials: err=%v snap=%+v", err, got)
+	}
+
+	// Now switch Legacy -> Unified cleanly.
+	if err := p.run(t.Context(), "google-switch", savedGoogleID(unifiedAcct.Email)); err != nil {
+		t.Fatalf("switching legacy -> unified failed: %v", err)
+	}
+	if !store.unifiedFlag || store.legacy.System != nil || store.legacy.Fallback != nil {
+		t.Fatalf("legacy slot must be cleared and flag set after switching to unified: flag=%v legacy=%+v", store.unifiedFlag, store.legacy)
+	}
+	got, err = store.read()
+	if err != nil || !sameSnapshot(got, unifiedAcct.Credentials) {
+		t.Fatalf("expected unified credentials after switch, got err=%v snap=%+v", err, got)
+	}
+
+	// Start add from Unified must clear both slots and remove the unified flag.
+	if err := p.run(t.Context(), "google-add", ""); err != nil {
+		t.Fatalf("starting add from unified failed: %v", err)
+	}
+	if store.unifiedFlag || store.unified.System != nil || store.unified.Fallback != nil || store.legacy.System != nil || store.legacy.Fallback != nil {
+		t.Fatalf("google-add must clear both slots and unified flag: flag=%v legacy=%+v unified=%+v", store.unifiedFlag, store.legacy, store.unified)
+	}
+}
+
+func TestGoogleAccountUnifiedWindowsStoreWithSyntheticCredential(t *testing.T) {
+	suffix := rand.Text()
+	legacyTarget := "Regravity:GoogleLegacyTest:" + suffix
+	unifiedTarget := "Regravity:GoogleUnifiedTest:" + suffix
+	dir := t.TempDir()
+	store := googleNativeStore{
+		target:          legacyTarget,
+		fallback:        filepath.Join(dir, "jetski-standalone-oauth-token"),
+		unifiedTarget:   unifiedTarget,
+		unifiedFallback: filepath.Join(dir, "jetski-standalone-oauth-token-unified"),
+		unifiedFlag:     filepath.Join(dir, "antigravity-unified-session"),
+		userScope:       filepath.Join(dir, "credential-user-scope"),
+	}
+	t.Cleanup(func() {
+		_ = deleteNativeGoogleCredential(legacyTarget)
+		_ = deleteNativeGoogleCredential(unifiedTarget)
+	})
+
+	expiry := time.Now().Add(time.Hour)
+	legacyAcct := fakeGoogleAccount("legacy", false, expiry)
+	unifiedAcct := fakeUnifiedGoogleAccount("unified", false, expiry)
+
+	// Empty store returns a specific "no native Google credentials found" error on token decode.
+	emptySnap, err := store.read()
+	if err != nil || emptySnap.System != nil || emptySnap.Fallback != nil || emptySnap.Unified {
+		t.Fatalf("expected empty snapshot, got err=%v snap=%+v", err, emptySnap)
+	}
+	if _, err := emptySnap.token(unifiedAcct.Email); err == nil || !strings.Contains(err.Error(), "no native Google credentials found") {
+		t.Fatalf("expected missing credentials diagnostic, got: %v", err)
+	}
+
+	// Unified credential present even without flag file is discovered when legacy is empty.
+	if err := store.writeSystem(true, unifiedAcct.Credentials.System); err != nil {
+		t.Fatal(err)
+	}
+	snap, err := store.read()
+	if err != nil || !sameSnapshot(snap, unifiedAcct.Credentials) {
+		t.Fatalf("expected unified fallback discovery without flag, got err=%v snap=%+v", err, snap)
+	}
+
+	// With both legacy and unified present, the unified flag selects the unified slot.
+	if err := store.writeSystem(false, legacyAcct.Credentials.System); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.setUnified(true); err != nil {
+		t.Fatal(err)
+	}
+	snap, err = store.read()
+	if err != nil || !sameSnapshot(snap, unifiedAcct.Credentials) {
+		t.Fatalf("unified flag must select unified slot over legacy: err=%v snap=%+v", err, snap)
+	}
+
+	// Removing the unified flag selects legacy again.
+	if err := store.setUnified(false); err != nil {
+		t.Fatal(err)
+	}
+	snap, err = store.read()
+	if err != nil || !sameSnapshot(snap, legacyAcct.Credentials) {
+		t.Fatalf("removing unified flag must select legacy slot: err=%v snap=%+v", err, snap)
+	}
+
+	// Clearing and restoring credential-user-scope preserves file contents.
+	if err := os.WriteFile(store.userScope, []byte("scope-v1"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	prevScope, err := store.clearUserScope()
+	if err != nil || string(prevScope) != "scope-v1" {
+		t.Fatalf("clearUserScope failed: err=%v prev=%q", err, prevScope)
+	}
+	if _, err := os.Stat(store.userScope); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("credential-user-scope should be removed after clear, err=%v", err)
+	}
+	if err := store.restoreUserScope(prevScope); err != nil {
+		t.Fatal(err)
+	}
+	restoredScope, err := os.ReadFile(store.userScope)
+	if err != nil || string(restoredScope) != "scope-v1" {
+		t.Fatalf("restoreUserScope did not restore file: err=%v got=%q", err, restoredScope)
 	}
 }

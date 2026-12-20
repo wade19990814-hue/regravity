@@ -254,3 +254,16 @@ func TestMergeGoogleQuotaResultDropsStaleOnTierDowngrade(t *testing.T) {
 		t.Fatalf("expected no_license classification, got %q", got)
 	}
 }
+
+func TestFetchSingleGoogleQuotaSkipsLegacyRefreshForExpiredUnifiedAccount(t *testing.T) {
+	expired := time.Now().Add(-10 * time.Minute)
+	acct := fakeUnifiedGoogleAccount("unified-quota", false, expired)
+	entry := savedGoogleEntry{id: savedGoogleID(acct.Email), account: acct}
+	got := fetchSingleGoogleQuota(t.Context(), &http.Client{Timeout: time.Second}, t.TempDir(), entry, googleSnapshot{})
+	if got.NeedsLogin {
+		t.Fatalf("expired unified account must not be flagged NeedsLogin: %+v", got)
+	}
+	if got.Error != "unified_quota_unavailable" {
+		t.Fatalf("expected unified_quota_unavailable error, got %+v", got)
+	}
+}

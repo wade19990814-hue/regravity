@@ -22,17 +22,19 @@ import (
 )
 
 const (
-	credentialLimit    = 2560
-	nativeGoogleTarget = "gemini:antigravity"
+	credentialLimit           = 2560
+	nativeGoogleTarget        = "gemini:antigravity"
+	nativeGoogleUnifiedTarget = "gemini:antigravity-unified"
 )
 
 type googleSnapshot struct {
 	System   []byte
 	Fallback []byte
+	Unified  bool `json:"Unified,omitempty"`
 }
 
 func sameSnapshot(a, b googleSnapshot) bool {
-	return bytes.Equal(a.System, b.System) && bytes.Equal(a.Fallback, b.Fallback)
+	return a.Unified == b.Unified && bytes.Equal(a.System, b.System) && bytes.Equal(a.Fallback, b.Fallback)
 }
 
 type googleNativeToken struct {
@@ -46,9 +48,18 @@ func defaultGoogleNativeStore() (googleNativeStore, error) {
 	if err != nil {
 		return googleNativeStore{}, err
 	}
+	geminiDir := filepath.Join(home, ".gemini")
+	var userScope string
+	if configDir, cerr := os.UserConfigDir(); cerr == nil && configDir != "" {
+		userScope = filepath.Join(configDir, "Antigravity", "credential-user-scope")
+	}
 	return googleNativeStore{
-		target:   nativeGoogleTarget,
-		fallback: filepath.Join(home, ".gemini", "jetski-standalone-oauth-token"),
+		target:          nativeGoogleTarget,
+		fallback:        filepath.Join(geminiDir, "jetski-standalone-oauth-token"),
+		unifiedTarget:   nativeGoogleUnifiedTarget,
+		unifiedFallback: filepath.Join(geminiDir, "jetski-standalone-oauth-token-unified"),
+		unifiedFlag:     filepath.Join(geminiDir, "antigravity-unified-session"),
+		userScope:       userScope,
 	}, nil
 }
 
@@ -74,6 +85,9 @@ func decodeGoogleJWTClaims(idToken string) (googleJWTClaims, error) {
 }
 
 func readGoogleTokenDetails(blob []byte, email string) (googleNativeToken, string, error) {
+	if len(blob) == 0 {
+		return googleNativeToken{}, "", errors.New("no native Google credentials found")
+	}
 	var value struct {
 		Token googleNativeToken `json:"token"`
 		ID    string            `json:"id_token"`
@@ -202,43 +216,173 @@ func (s googleSnapshot) validate(email string) error {
 	return err
 }
 
-type googleNativeStore struct{ target, fallback string }
+type googleNativeStore struct {
+	target          string
+	fallback        string
+	unifiedTarget   string
+	unifiedFallback string
+	unifiedFlag     string
+	userScope       string
+}
+
+func (s googleNativeStore) hasUnifiedSlot() bool {
+	return s.unifiedTarget != "" || s.unifiedFallback != "" || s.unifiedFlag != ""
+}
+
+func (s googleNativeStore) slotTarget(unified bool) string {
+	if unified {
+		return s.unifiedTarget
+	}
+	return s.target
+}
+
+func (s googleNativeStore) slotFallback(unified bool) string {
+	if unified {
+		return s.unifiedFallback
+	}
+	return s.fallback
+}
+
+func readGoogleSlot(target, fallback string) (system, fb []byte, err error) {
+	if target != "" {
+		system, err = readNativeGoogleCredential(target)
+		if err != nil && !errors.Is(err, windows.ERROR_NOT_FOUND) {
+			return nil, nil, fmt.Errorf("reading Windows credential: %w", err)
+		}
+	}
+	if fallback != "" {
+		fb, err = os.ReadFile(fallback)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, nil, fmt.Errorf("reading desktop fallback: %w", err)
+		}
+	}
+	return system, fb, nil
+}
 
 func (s googleNativeStore) read() (googleSnapshot, error) {
-	system, err := readNativeGoogleCredential(s.target)
-	if err != nil && !errors.Is(err, windows.ERROR_NOT_FOUND) {
-		return googleSnapshot{}, fmt.Errorf("reading Windows credential: %w", err)
+	flagPresent := false
+	if s.unifiedFlag != "" {
+		_, err := os.Stat(s.unifiedFlag)
+		if err == nil {
+			flagPresent = true
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return googleSnapshot{}, fmt.Errorf("checking unified session flag: %w", err)
+		}
 	}
-	fallback, err := os.ReadFile(s.fallback)
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return googleSnapshot{}, fmt.Errorf("reading desktop fallback: %w", err)
+	if flagPresent {
+		system, fallback, err := readGoogleSlot(s.unifiedTarget, s.unifiedFallback)
+		if err != nil {
+			return googleSnapshot{}, err
+		}
+		return googleSnapshot{System: system, Fallback: fallback, Unified: true}, nil
 	}
-	return googleSnapshot{System: system, Fallback: fallback}, nil
+	system, fallback, err := readGoogleSlot(s.target, s.fallback)
+	if err != nil {
+		return googleSnapshot{}, err
+	}
+	if system != nil || fallback != nil || !s.hasUnifiedSlot() {
+		return googleSnapshot{System: system, Fallback: fallback}, nil
+	}
+	// Fall back to the unified slot if legacy is empty and unified holds credentials
+	// (e.g., if the unified session flag file was removed or skipped).
+	uSystem, uFallback, err := readGoogleSlot(s.unifiedTarget, s.unifiedFallback)
+	if err != nil {
+		return googleSnapshot{}, err
+	}
+	if uSystem != nil || uFallback != nil {
+		return googleSnapshot{System: uSystem, Fallback: uFallback, Unified: true}, nil
+	}
+	return googleSnapshot{}, nil
 }
 
-func (s googleNativeStore) writeSystem(blob []byte) error {
+func (s googleNativeStore) writeSystem(unified bool, blob []byte) error {
+	target := s.slotTarget(unified)
+	if target == "" {
+		if blob == nil {
+			return nil
+		}
+		return errors.New("native credential target is not configured")
+	}
 	if blob == nil {
-		return s.deleteSystem()
+		return deleteNativeGoogleCredential(target)
 	}
-	return writeNativeGoogleCredential(s.target, blob)
+	return writeNativeGoogleCredential(target, blob)
 }
 
-func (s googleNativeStore) deleteSystem() error {
-	return deleteNativeGoogleCredential(s.target)
+func (s googleNativeStore) deleteSystem(unified bool) error {
+	target := s.slotTarget(unified)
+	if target == "" {
+		return nil
+	}
+	return deleteNativeGoogleCredential(target)
 }
 
-func (s googleNativeStore) writeFallback(blob []byte) error {
+func (s googleNativeStore) writeFallback(unified bool, blob []byte) error {
+	fallback := s.slotFallback(unified)
+	if fallback == "" {
+		if blob == nil {
+			return nil
+		}
+		return errors.New("desktop fallback path is not configured")
+	}
 	if blob == nil {
-		err := os.Remove(s.fallback)
+		err := os.Remove(fallback)
 		if errors.Is(err, os.ErrNotExist) {
 			return nil
 		}
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(s.fallback), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(fallback), 0o700); err != nil {
 		return err
 	}
-	return replacePrivateFile(s.fallback, blob)
+	return replacePrivateFile(fallback, blob)
+}
+
+func (s googleNativeStore) setUnified(unified bool) error {
+	if s.unifiedFlag == "" {
+		if unified {
+			return errors.New("unified session flag path is not configured")
+		}
+		return nil
+	}
+	if !unified {
+		err := os.Remove(s.unifiedFlag)
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(s.unifiedFlag), 0o700); err != nil {
+		return err
+	}
+	return replacePrivateFile(s.unifiedFlag, []byte("1\n"))
+}
+
+func (s googleNativeStore) clearUserScope() ([]byte, error) {
+	if s.userScope == "" {
+		return nil, nil
+	}
+	prev, err := os.ReadFile(s.userScope)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	if err := os.Remove(s.userScope); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	return prev, nil
+}
+
+func (s googleNativeStore) restoreUserScope(data []byte) error {
+	if s.userScope == "" || len(data) == 0 {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(s.userScope), 0o700); err != nil {
+		return err
+	}
+	return replacePrivateFile(s.userScope, data)
 }
 
 var (
@@ -279,7 +423,11 @@ func writeNativeGoogleCredential(targetName string, blob []byte) error {
 		return errors.New("unexpected Windows credential size")
 	}
 	target, _ := windows.UTF16PtrFromString(targetName)
-	username, _ := windows.UTF16PtrFromString("antigravity")
+	user := "antigravity"
+	if _, after, ok := strings.Cut(targetName, ":"); ok && after != "" {
+		user = after
+	}
+	username, _ := windows.UTF16PtrFromString(user)
 	cred := windowsCredential{kind: 1, target: target, username: username, size: uint32(len(blob)), blob: &blob[0], persist: 2}
 	ok, _, err := credWrite.Call(uintptr(unsafe.Pointer(&cred)), 0)
 	runtime.KeepAlive(cred)
