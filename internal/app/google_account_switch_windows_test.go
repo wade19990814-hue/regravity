@@ -74,9 +74,8 @@ func (s *fakeGoogleStore) setUnified(unified bool) error {
 	s.state.Unified = unified
 	return nil
 }
-func (s *fakeGoogleStore) clearUserScope() ([]byte, error) {
-	return nil, nil
-}
+func (s *fakeGoogleStore) readUserScope() ([]byte, error) { return nil, nil }
+func (s *fakeGoogleStore) clearUserScope() error          { return nil }
 func (s *fakeGoogleStore) restoreUserScope([]byte) error {
 	return nil
 }
@@ -800,12 +799,13 @@ func TestGoogleAccountSwitchWindowsStoreWithSyntheticCredential(t *testing.T) {
 }
 
 type fakeSlottedGoogleStore struct {
-	legacy        googleSnapshot
-	unified       googleSnapshot
-	unifiedFlag   bool
-	userScope     []byte
-	fallbackError error
-	writes        int
+	legacy          googleSnapshot
+	unified         googleSnapshot
+	unifiedFlag     bool
+	userScope       []byte
+	fallbackError   error
+	writes          int
+	afterScopeClear func()
 }
 
 func (s *fakeSlottedGoogleStore) read() (googleSnapshot, error) {
@@ -862,14 +862,20 @@ func (s *fakeSlottedGoogleStore) setUnified(unified bool) error {
 	return nil
 }
 
-func (s *fakeSlottedGoogleStore) clearUserScope() ([]byte, error) {
+func (s *fakeSlottedGoogleStore) readUserScope() ([]byte, error) {
+	return bytes.Clone(s.userScope), nil
+}
+
+func (s *fakeSlottedGoogleStore) clearUserScope() error {
 	if len(s.userScope) == 0 {
-		return nil, nil
+		return nil
 	}
-	prev := bytes.Clone(s.userScope)
 	s.userScope = nil
 	s.writes++
-	return prev, nil
+	if s.afterScopeClear != nil {
+		s.afterScopeClear()
+	}
+	return nil
 }
 
 func (s *fakeSlottedGoogleStore) restoreUserScope(data []byte) error {
@@ -894,6 +900,61 @@ func fakeUnifiedGoogleAccount(id string, withFallback bool, expiry time.Time) go
 		state.Fallback = blob
 	}
 	return googleSavedAccount{Email: id + "@example.test", Credentials: state}
+}
+
+func TestGoogleUserScopeSurvivesInterruptionBeforeSwitchCommit(t *testing.T) {
+	for _, adding := range []bool{false, true} {
+		t.Run(fmt.Sprintf("adding=%t", adding), func(t *testing.T) {
+			expiry := time.Now().Add(time.Hour)
+			old := fakeGoogleAccount("before", false, expiry)
+			journal := googleSwitchJournal{Previous: old, Adding: adding}
+			if !adding {
+				journal.Target = fakeUnifiedGoogleAccount("after", false, expiry)
+			}
+			want := []byte("scope-before-switch")
+			store := &fakeSlottedGoogleStore{legacy: old.Credentials, userScope: bytes.Clone(want)}
+			process := googleAccountProcess{
+				stop: func() error { return nil }, running: func() (bool, error) { return false, nil },
+				launch: func() error { return nil },
+			}
+			p := googleAccountSwitch{appDir: t.TempDir(), vault: t.TempDir(), store: store, process: process}
+			journal.AppDir = p.appDir
+
+			// Stop after the destructive operation, without running the normal in-process rollback.
+			stop := errors.New("simulated process exit")
+			store.afterScopeClear = func() { panic(stop) }
+			func() {
+				defer func() {
+					if got := recover(); got != stop {
+						t.Fatalf("did not interrupt at scope removal: %v", got)
+					}
+				}()
+				if err := p.replaceAndRestart(t.Context(), journal); err != nil {
+					t.Fatalf("switch failed before scope removal: %v", err)
+				}
+			}()
+			store.afterScopeClear = nil
+			if len(store.userScope) != 0 {
+				t.Fatal("test did not interrupt after scope removal")
+			}
+
+			// Start fresh: the running operation's journal is no longer available.
+			restarted := googleAccountSwitch{appDir: p.appDir, vault: p.vault, store: store, process: process}
+			var pending googleSwitchJournal
+			if err := readProtectedGoogle(restarted.journalPath(), &pending); err != nil {
+				t.Fatal(err)
+			}
+			if pending.Applied || pending.AwaitingExit {
+				t.Fatal("expected a switch interrupted before the applied checkpoint")
+			}
+			if err := restarted.rollback(pending); err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(store.userScope, want) {
+				t.Fatal("rollback from the saved journal did not restore the previous user scope")
+			}
+		})
+	}
 }
 
 func TestGoogleAccountUnifiedAndLegacyCrossSlotSwitchAndRollback(t *testing.T) {
@@ -1072,9 +1133,12 @@ func TestGoogleAccountUnifiedWindowsStoreWithSyntheticCredential(t *testing.T) {
 	if err := os.WriteFile(store.userScope, []byte("scope-v1"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	prevScope, err := store.clearUserScope()
+	prevScope, err := store.readUserScope()
 	if err != nil || string(prevScope) != "scope-v1" {
-		t.Fatalf("clearUserScope failed: err=%v prev=%q", err, prevScope)
+		t.Fatalf("readUserScope failed: err=%v prev=%q", err, prevScope)
+	}
+	if err := store.clearUserScope(); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := os.Stat(store.userScope); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("credential-user-scope should be removed after clear, err=%v", err)

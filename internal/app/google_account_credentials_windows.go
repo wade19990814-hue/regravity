@@ -358,21 +358,26 @@ func (s googleNativeStore) setUnified(unified bool) error {
 	return replacePrivateFile(s.unifiedFlag, []byte("1\n"))
 }
 
-func (s googleNativeStore) clearUserScope() ([]byte, error) {
+func (s googleNativeStore) readUserScope() ([]byte, error) {
 	if s.userScope == "" {
 		return nil, nil
 	}
-	prev, err := os.ReadFile(s.userScope)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil
-		}
-		return nil, err
+	data, err := os.ReadFile(s.userScope)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
 	}
-	if err := os.Remove(s.userScope); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return nil, err
+	return data, err
+}
+
+func (s googleNativeStore) clearUserScope() error {
+	if s.userScope == "" {
+		return nil
 	}
-	return prev, nil
+	err := os.Remove(s.userScope)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	return err
 }
 
 func (s googleNativeStore) restoreUserScope(data []byte) error {
