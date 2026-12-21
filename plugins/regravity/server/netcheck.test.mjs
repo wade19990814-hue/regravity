@@ -221,6 +221,22 @@ test('probeHttp and probeCustomService return per-probe timing shape and keep ex
   }
 });
 
+test('custom /models does not wait for the tail after the default response sample', async (t) => {
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { 'Content-Length': 1024 * 1024 });
+    res.write(Buffer.alloc(256 * 1024));
+    // Leave the rest pending; the probe should finish without waiting for EOF.
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+
+  const result = await probeCustomService(null, {
+    id: 'local', name: 'Local', baseUrl: `http://127.0.0.1:${server.address().port}`,
+  });
+  assert.equal(result.status, 'ok', result.detail);
+  assert.equal(result.statusCode, 200);
+});
+
 test('runSpeedStage handles pre-aborted signals for both call signatures and validates stage', async () => {
   const ac = new AbortController();
   ac.abort();

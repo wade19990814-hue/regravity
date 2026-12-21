@@ -12,7 +12,8 @@ import tls from 'node:tls';
 
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
 const PROBE_TIMEOUT_MS = 9000;
-const MAX_BODY_BYTES = 2 * 1024 * 1024;
+const MAX_BODY_BYTES = 256 * 1024;
+const GEMINI_MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_CONCURRENCY = 4;
 
 const RESTRICTED_COUNTRIES = new Set(['CN', 'HK', 'MO', 'RU', 'BY', 'IR', 'KP', 'SY', 'CU']);
@@ -367,7 +368,7 @@ function attachSocketTiming(sock, timing, { expectTls = false } = {}) {
   }
 }
 
-export function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, headers = {}, method = 'GET', family = 0 } = {}) {
+export function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOUT_MS, headers = {}, method = 'GET', family = 0, maxBodyBytes = MAX_BODY_BYTES } = {}) {
   return new Promise((resolve) => {
     const startMs = Date.now();
     const timing = createTimingState();
@@ -429,12 +430,12 @@ export function probeHttp(targetUrl, { proxyUrl = null, timeoutMs = PROBE_TIMEOU
       };
       res.on('data', (chunk) => {
         if (settled) return;
-        if (total < MAX_BODY_BYTES) {
-          const take = chunk.subarray(0, MAX_BODY_BYTES - total);
+        if (total < maxBodyBytes) {
+          const take = chunk.subarray(0, maxBodyBytes - total);
           chunks.push(take);
           total += take.length;
         }
-        if (total >= MAX_BODY_BYTES) {
+        if (total >= maxBodyBytes) {
           succeed();
           try { res.destroy(); } catch {}
         }
@@ -666,7 +667,7 @@ const PROBE_DEFS = {
   gemini: {
     name: 'Gemini', category: 'ai', targetUrl: 'https://gemini.google.com',
     async run(proxyUrl) {
-      const r = await probeHttp(this.targetUrl, { proxyUrl });
+      const r = await probeHttp(this.targetUrl, { proxyUrl, maxBodyBytes: GEMINI_MAX_BODY_BYTES });
       if (!r.ok) return { status: 'error', detail: shortErr(r.error), hintKey: 'hint_region_blocked', latencyMs: r.latencyMs, timing: r.timing };
       const body = String(r.body || '');
       const m = RE_GEMINI_REGION.exec(body);

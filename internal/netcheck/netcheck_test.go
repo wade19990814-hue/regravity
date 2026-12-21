@@ -238,6 +238,24 @@ func TestRunCheckMinimalAndFullWithMockServer(t *testing.T) {
 	}
 }
 
+func TestCustomProbeStopsAfterDefaultResponseSample(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", "1048576")
+		_, _ = w.Write(make([]byte, 512*1024))
+		w.(http.Flusher).Flush()
+		// The remaining bytes need not arrive for the service to be reachable.
+		<-r.Context().Done()
+	}))
+	defer srv.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	res := probeCustomService(ctx, nil, CustomServiceTarget{ID: "local", BaseURL: srv.URL})
+	if res.Status != StatusOK || res.StatusCode != http.StatusOK {
+		t.Fatalf("custom probe = %+v, want reachable (HTTP 200)", res)
+	}
+}
+
 func TestProbeGeminiLargeHTMLResponse(t *testing.T) {
 	// Google's gemini.google.com HTML exceeds 512 KB with the region marker near ~813 KB.
 	padding := strings.Repeat("x", 900*1024)
