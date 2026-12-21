@@ -19,10 +19,11 @@ import (
 )
 
 const (
-	browserUA    = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
-	maxBodyBytes = 2 * 1024 * 1024
-	probeTimeout = 9 * time.Second
-	maxConc      = 4
+	browserUA          = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+	maxBodyBytes       = 512 * 1024
+	geminiMaxBodyBytes = 2 * 1024 * 1024
+	probeTimeout       = 9 * time.Second
+	maxConc            = 4
 )
 
 // Restricted ISO-2 country codes for Google Gemini / Antigravity / OpenAI.
@@ -324,6 +325,10 @@ func runBuiltinProbe(ctx context.Context, id string, proxyURL *url.URL, ep probe
 
 // traceDo performs an HTTP request while recording DNS, TCP, TLS, TTFB, and Total timings.
 func traceDo(ctx context.Context, client *http.Client, req *http.Request) (*http.Response, []byte, StageTiming, error) {
+	return traceDoWithBodyLimit(ctx, client, req, maxBodyBytes)
+}
+
+func traceDoWithBodyLimit(ctx context.Context, client *http.Client, req *http.Request, limit int64) (*http.Response, []byte, StageTiming, error) {
 	var (
 		start     = time.Now()
 		dnsStart  time.Time
@@ -390,7 +395,7 @@ func traceDo(ctx context.Context, client *http.Client, req *http.Request) (*http
 	}
 	defer resp.Body.Close()
 
-	body, readErr := io.ReadAll(io.LimitReader(resp.Body, maxBodyBytes))
+	body, readErr := io.ReadAll(io.LimitReader(resp.Body, limit))
 	timing.TotalMs = time.Since(start).Milliseconds()
 	if timing.TTFBMs == 0 {
 		timing.TTFBMs = timing.TotalMs
@@ -681,7 +686,7 @@ func probeGemini(ctx context.Context, proxyURL *url.URL, target string) ProbeRes
 
 	client := newHTTPClient(proxyURL, "", probeTimeout, true)
 	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, target, nil)
-	resp, body, timing, err := traceDo(pctx, client, req)
+	resp, body, timing, err := traceDoWithBodyLimit(pctx, client, req, geminiMaxBodyBytes)
 	if err != nil {
 		res.Status = StatusError
 		res.Detail = compactNetError(err)
