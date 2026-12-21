@@ -25,7 +25,8 @@ type googleCredentialStore interface {
 	deleteSystem(unified bool) error
 	writeFallback(unified bool, blob []byte) error
 	setUnified(unified bool) error
-	clearUserScope() ([]byte, error)
+	readUserScope() ([]byte, error)
+	clearUserScope() error
 	restoreUserScope([]byte) error
 }
 
@@ -41,6 +42,10 @@ type googleSwitchJournal struct {
 	PreviousUserScope             []byte `json:"PreviousUserScope,omitempty"`
 	Applied, Adding, AwaitingExit bool
 	Restoring                     bool
+}
+
+func (j googleSwitchJournal) touchesUnifiedState() bool {
+	return j.Adding || j.Target.Credentials.Unified || j.Previous.Credentials.Unified
 }
 
 type googleAccountProcess struct {
@@ -602,6 +607,14 @@ func (p googleAccountSwitch) finishAfterExit(ctx context.Context, journal google
 			return errors.Join(err, p.process.launch())
 		}
 	}
+	if journal.touchesUnifiedState() {
+		// Capture this while the host is stopped, before apply removes the scope file.
+		scope, err := p.store.readUserScope()
+		if err != nil {
+			return errors.Join(fmt.Errorf("reading rollback user scope: %w", err), p.process.launch())
+		}
+		journal.PreviousUserScope = scope
+	}
 	journal.AwaitingExit = false
 	if err := saveProtectedGoogle(p.journalPath(), journal); err != nil {
 		return errors.Join(fmt.Errorf("saving rollback data: %w", err), p.process.launch())
@@ -625,13 +638,9 @@ func (p googleAccountSwitch) finishAfterExit(ctx context.Context, journal google
 func (p googleAccountSwitch) apply(journal *googleSwitchJournal) error {
 	target := journal.Target.Credentials
 	previous := journal.Previous.Credentials
-	if journal.Adding || target.Unified || previous.Unified {
-		prevScope, err := p.store.clearUserScope()
-		if err != nil {
+	if journal.touchesUnifiedState() {
+		if err := p.store.clearUserScope(); err != nil {
 			return err
-		}
-		if len(prevScope) > 0 {
-			journal.PreviousUserScope = prevScope
 		}
 	}
 	if target.System == nil {
@@ -655,7 +664,7 @@ func (p googleAccountSwitch) apply(journal *googleSwitchJournal) error {
 			return err
 		}
 	}
-	if journal.Adding || target.Unified || previous.Unified {
+	if journal.touchesUnifiedState() {
 		if err := p.store.setUnified(target.Unified); err != nil {
 			return err
 		}
