@@ -238,6 +238,21 @@ func TestRunCheckMinimalAndFullWithMockServer(t *testing.T) {
 	}
 }
 
+func TestProbeGeminiLargeHTMLResponse(t *testing.T) {
+	// Google's gemini.google.com HTML exceeds 512 KB with the region marker near ~813 KB.
+	padding := strings.Repeat("x", 900*1024)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("<html><title>Gemini</title>" + padding + `,2,1,200,"SGP"</html>`))
+	}))
+	defer srv.Close()
+
+	res := probeGemini(context.Background(), nil, srv.URL)
+	if res.Status != StatusOK || res.Region != "SG" {
+		t.Fatalf("large Gemini HTML probe = %+v, want status=ok region=SG", res)
+	}
+}
+
 func TestSpeedTestAndCancel(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
