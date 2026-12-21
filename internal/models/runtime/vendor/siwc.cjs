@@ -9,6 +9,7 @@ const { beginAuthFeedback } = require('../auth-feedback.cjs');
 const CHATGPT_AUTH_ISSUER = 'https://auth.openai.com';
 const OPENAI_API_BASE_URL = 'https://api.openai.com/v1';
 const subscriptionScope = 'chatgpt.tokens.use.direct';
+const CLOCK_SKEW_SECONDS = 60;
 const grantErrors = new Set('invalid_grant invalid_refresh_token token_expired refresh_token_expired refresh_token_invalidated refresh_token_reused'.split(' '));
 const subscriptionErrors = {
   subscription_sharing_usage_limit_exceeded: 'quota',
@@ -35,7 +36,7 @@ function chatGPTRequestError(body, status) {
   if (grantErrors.has(code)) return providerError('expired', {code});
   if (Object.hasOwn(subscriptionErrors, code)) return providerError(subscriptionErrors[code], {code, detail:code});
   const fallback = {401:'sign_in', 403:'auth_denied', 429:'rate_limit'};
-  const identifiers = [value?.code, value?.param, Array.isArray(value?.[0]?.loc) ? value[0].loc.join('.') : undefined]
+  const identifiers = [typeof value === 'string' ? code : value?.code, value?.param, Array.isArray(value?.[0]?.loc) ? value[0].loc.join('.') : undefined]
     .filter(item => typeof item === 'string' && /^[a-zA-Z0-9_.:[\]-]{1,100}$/.test(item));
   const diagnostics = [Number.isInteger(status) && status >= 100 && status <= 599 ? `HTTP ${status}` : '', ...identifiers].filter(Boolean);
   const key = fallback[status] || (status >= 500 ? 'unavailable' : 'request_failed');
@@ -129,21 +130,22 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
     if (claims.iss !== issuer || !aud.includes(clientId) || aud.some(a => typeof a !== 'string') ||
         ((aud.length > 1 || claims.azp !== undefined) && claims.azp !== clientId) ||
         typeof claims.sub !== 'string' || !claims.sub || !Number.isFinite(claims.iat) || !Number.isFinite(claims.exp) ||
-        claims.exp <= at / 1000 - 5 || claims.iat > at / 1000 + 5 ||
-        (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > at / 1000 + 5)) ||
+        claims.exp <= at / 1000 - CLOCK_SKEW_SECONDS || claims.iat > at / 1000 + CLOCK_SKEW_SECONDS ||
+        (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > at / 1000 + CLOCK_SKEW_SECONDS)) ||
         (nonce !== undefined && claims.nonce !== nonce)) throw invalid();
     return { subject: claims.sub, identity: Object.fromEntries(['name', 'email'].filter(k => typeof claims[k] === 'string').map(k => [k, claims[k]])) };
   }
-  function fields(data, priorScopes, refresh = false) {
+  function fields(data, priorScopes, refresh = false, priorRefreshToken) {
     const bad = () => providerError('incomplete_auth', {code:'invalid_token_response'});
     const scope = data?.scope ?? priorScopes?.join(' ');
     if (typeof scope !== 'string') throw bad();
     const scopes = scope.split(/\s+/).filter(Boolean);
     if (!data.access_token && !refresh && !scopes.includes(subscriptionScope) && !scopes.includes('offline_access')) return { scopes };
+    const refreshToken = refresh && data.refresh_token === undefined ? priorRefreshToken : data.refresh_token;
     if (typeof data.access_token !== 'string' || !data.access_token || !/^bearer$/i.test(data.token_type) ||
         !Number.isFinite(data.expires_in) || data.expires_in <= 0 || !Number.isFinite(now() + data.expires_in * 1000) ||
-        ((refresh || scopes.includes('offline_access')) && (typeof data.refresh_token !== 'string' || !data.refresh_token))) throw bad();
-    return { scopes, credentials: { accessToken: data.access_token, refreshToken: data.refresh_token,
+        ((refresh || scopes.includes('offline_access')) && (typeof refreshToken !== 'string' || !refreshToken))) throw bad();
+    return { scopes, credentials: { accessToken: data.access_token, refreshToken,
       expiresAt: now() + data.expires_in * 1000, earliestRefreshAt: data.earliest_refresh_at } };
   }
   async function tokens(params, signal) {
@@ -195,9 +197,10 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
         }
         resolve({ code, clientId });
       });
-      server.listen(redirectPort, '127.0.0.1');
-      await once(server, 'listening');
       server.on('error', () => reject(providerError('callback')));
+      server.listen(redirectPort, '127.0.0.1');
+      try { await once(server, 'listening'); }
+      catch { throw providerError('callback'); }
       current(id, signal);
       const redirect_uri = `http://127.0.0.1:${server.address().port}/auth/callback`;
       const url = new URL(config.authorization_endpoint);
@@ -224,6 +227,9 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
       return status;
     } catch (error) {
       finishPage?.(error.code === 'access_denied' || error.code === 'auth_denied' ? 'denied' : error.code === 'account_exists' ? 'duplicate' : 'failed');
+      if (error?.name === 'TimeoutError' && !options.signal?.aborted) {
+        throw providerError('login_retry', { code: 'login_timeout', detail: 'timeout' });
+      }
       throw error;
     } finally {
       server?.close();
@@ -244,7 +250,7 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
         const data = await tokens({ grant_type: 'refresh_token', client_id: saved.clientId, refresh_token: saved.credentials.refreshToken }, AbortSignal.timeout(60000));
         if (typeof data.refresh_token === 'string') task.revocationToken = data.refresh_token;
         current(id);
-        next = fields(data, saved.scopes, true);
+        next = fields(data, saved.scopes, true, saved.credentials.refreshToken);
         if (data.id_token !== undefined) {
           pending = { fields: next, token: data.id_token, receivedAt: now() };
           write({ ...saved, pendingRefresh: pending });
@@ -312,8 +318,8 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
         } catch { /* Retry once without exposing the credential. */ }
       }
     }
-    const warning = !remoteRevoked && (token || saved.credentials) ? '本机已退出；无法确认远端撤销，请在 ChatGPT 设置中断开连接。' : undefined;
-    return { ...getStatus(), remoteRevoked, warning };
+    const warningError = !remoteRevoked && (token || saved.credentials) ? providerError('remote_revoke_unconfirmed') : undefined;
+    return { ...getStatus(), remoteRevoked, warning: warningError?.message, warningDiagnostic: warningError?.diagnostic };
   }
   return { signIn, signOut, getStatus, getSubject: () => read().subject, getAccessToken };
 }

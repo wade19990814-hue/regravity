@@ -88,6 +88,7 @@ async function startBridge({
   resolveTarget,
   getRouting,
   getChatGPTAccounts,
+  resolveToolAccountId,
   cooldowns,
   onRoutingEvent,
   send,
@@ -343,7 +344,8 @@ async function startBridge({
             if (origConn) {
               const baseKey = origConn.authType === 'custom' ? 'custom:' + origConn.id : 'chatgpt:' + origConn.model;
               const baseLabel = origConn.displayName || origConn.model;
-              const acctId = origConn.authType === 'custom' ? undefined : eligibleChatGPTAccounts()[0]?.id;
+              const acctId = origConn.authType === 'custom' ? undefined
+                : (resolveToolAccountId?.(envelope.request?.contents) ?? eligibleChatGPTAccounts()[0]?.id);
               origKey = baseKey;
               origAccountId = acctId;
               origEffort = variant.effort;
@@ -405,7 +407,7 @@ async function startBridge({
             primaryTarget = primaryKey;
           } else {
             primaryKey = 'chatgpt:' + connection.model;
-            primaryAccountId = eligibleChatGPTAccounts()[0]?.id;
+            primaryAccountId = resolveToolAccountId?.(envelope.request?.contents) ?? eligibleChatGPTAccounts()[0]?.id;
             primaryTarget = primaryAccountId ? { key: primaryKey, accountId: primaryAccountId, label: primaryLabel } : primaryKey;
           }
         } else {

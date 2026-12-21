@@ -61,3 +61,105 @@ test('sign-out revokes a late rotation before reporting success', async t => {
   assert.equal((await logout).remoteRevoked, true);
   assert.deepEqual(revoked, ['new-refresh']);
 });
+
+test('siwc handles clock skew, non-rotating refresh tokens, callback error details, and localized revocation warnings', async t => {
+  const crypto = require('node:crypto');
+  const { createChatGPTAuth, chatGPTRequestError } = require('../runtime/vendor/siwc.cjs');
+  const { setAppLocale } = require('../runtime/diagnostics.cjs');
+  setAppLocale('en');
+  t.after(() => setAppLocale('en'));
+
+  const callbackErr = chatGPTRequestError({ error: 'temporarily_unavailable' });
+  assert.equal(callbackErr.code, 'siwc_request_failed');
+  assert.equal(callbackErr.diagnostic.detail, 'temporarily_unavailable');
+
+  const keys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = keys.publicKey.export({ format: 'jwk' });
+  const enc = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const issuer = 'https://skew.example.test';
+  const clientId = 'client-skew';
+  const makeIdToken = (iatOffsetSec, nonce) => {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const body = { iss: issuer, aud: clientId, sub: 'sub-skew', iat: nowSec + iatOffsetSec, exp: nowSec + 600, ...(nonce ? { nonce } : {}) };
+    const signed = enc({ alg: 'RS256' }) + '.' + enc(body);
+    return signed + '.' + crypto.sign('RSA-SHA256', Buffer.from(signed), keys.privateKey).toString('base64url');
+  };
+
+  let tokenMode = 'login';
+  let loginNonce, callbackPage;
+  const auth = createChatGPTAuth({
+    storageFile: path.join(temp(t), 'skew.json'), issuer,
+    encryption: { isAvailable: () => true, encrypt: s => Buffer.from(s), decrypt: b => b.toString() },
+    openBrowser: target => {
+      const params = new URL(target).searchParams;
+      loginNonce = params.get('nonce');
+      const cb = new URL(params.get('redirect_uri'));
+      cb.search = new URLSearchParams({ state: params.get('state'), client_id: clientId, code: 'ok' });
+      callbackPage = fetch(cb).then(r => r.text());
+    },
+    fetch: async url => {
+      if (url.endsWith('/openid-configuration')) {
+        return Response.json({ issuer, authorization_endpoint: issuer + '/auth', token_endpoint: issuer + '/token', jwks_uri: issuer + '/keys', revocation_endpoint: issuer + '/revoke' });
+      }
+      if (url.endsWith('/keys')) return Response.json({ keys: [jwk] });
+      if (url.endsWith('/revoke')) return new Response(null, { status: 503 });
+      assert.equal(url, issuer + '/token');
+      if (tokenMode === 'login') {
+        return Response.json({ id_token: makeIdToken(30, loginNonce), scope: 'openid offline_access chatgpt.tokens.use.direct',
+          access_token: 'access-1', refresh_token: 'refresh-1', expires_in: 30, token_type: 'Bearer' });
+      }
+      if (tokenMode === 'refresh-no-rotate') {
+        return Response.json({ id_token: makeIdToken(30), access_token: 'access-2', expires_in: 30, token_type: 'Bearer' });
+      }
+      if (tokenMode === 'refresh-empty') {
+        return Response.json({ access_token: 'access-3', refresh_token: '', expires_in: 30, token_type: 'Bearer' });
+      }
+      return Response.json({ id_token: makeIdToken(90), access_token: 'access-4', refresh_token: 'refresh-4', expires_in: 600, token_type: 'Bearer' });
+    },
+  });
+
+  // +30s clock skew is accepted (within 60s leeway).
+  await auth.signIn();
+  await callbackPage;
+  // Omitted refresh_token on refresh preserves the prior token (RFC 6749 §6).
+  tokenMode = 'refresh-no-rotate';
+  assert.equal(await auth.getAccessToken(), 'access-2');
+
+  // Empty string refresh_token is still rejected.
+  tokenMode = 'refresh-empty';
+  await assert.rejects(auth.getAccessToken(), { code: 'invalid_token_response' });
+  assert.equal(auth.getStatus().status, 'reauth_required');
+
+  // Re-login then verify >60s skew still fails.
+  tokenMode = 'login';
+  await auth.signIn();
+  await callbackPage;
+  tokenMode = 'refresh-bad-skew';
+  await assert.rejects(auth.getAccessToken(), { code: 'invalid_id_token' });
+
+  // Failed remote revocation returns a localized diagnostic warning instead of hardcoded Chinese.
+  tokenMode = 'login';
+  await auth.signIn();
+  await callbackPage;
+  const signOutResult = await auth.signOut();
+  assert.equal(signOutResult.remoteRevoked, false);
+  assert.equal(signOutResult.warningDiagnostic.key, 'remote_revoke_unconfirmed');
+  assert.match(signOutResult.warning, /remote revocation/i);
+});
+
+test('siwc-accounts byId returns the matching account instance and rejects unknown ids', async t => {
+  const directory = temp(t);
+  const accounts = createChatGPTAccounts({
+    directory,
+    createAuth: ({ storageFile }) => ({
+      getStatus: () => ({ status: 'connected', sharing: true }),
+      getSubject: () => path.basename(storageFile),
+      signIn: async ({ onConnected }) => { await onConnected(); },
+      getAccessToken: async () => 'tok',
+      signOut: async () => ({ remoteRevoked: true }),
+    }),
+  });
+  const rows = await accounts.add();
+  assert.equal(accounts.byId(rows[0].id).getSubject(), `chatgpt-siwc-${rows[0].id}.json`);
+  assert.throws(() => accounts.byId('missing-id'), { code: 'account_removed' });
+});

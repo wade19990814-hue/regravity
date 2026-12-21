@@ -76,8 +76,6 @@ function recordRoutingEvent(ev) {
     routingActivity.recent.length = MAX_ROUTING_RECENT;
   }
 }
-const chatAuthInstances = new Map();
-const accountFileFor = id => path.join(directory, id === 'default' ? 'chatgpt-account.json' : `chatgpt-siwc-${id}.json`);
 const subscriptionEnabled = () => !disabledProviders.has('chatgpt');
 const activeCustom = () => custom.filter(row => !disabledProviders.has(row.serviceId));
 const selectionKey = row => row.authType === 'custom' ? 'custom:' + row.id : row.model;
@@ -218,16 +216,12 @@ const ready = app.whenReady().then(async () => {
   accounts = createChatGPTAccounts({ directory,
     encryption: { isAvailable: () => safeStorage.isEncryptionAvailable(),
       encrypt: s => safeStorage.encryptString(s), decrypt: b => safeStorage.decryptString(b) },
-    createAuth: options => {
-      const instance = createChatGPTAuth({ ...options,
+    createAuth: options => createChatGPTAuth({ ...options,
       fetch: (url, options) => {
         const stage = new URL(url).pathname === '/.well-known/openid-configuration' ? 'openid-configuration'
           : options.method === 'POST' ? 'OAuth' : 'JWKS';
         return requestOpenAI(send, url, options, stage, record);
-      } });
-      chatAuthInstances.set(options.storageFile, instance);
-      return instance;
-    } });
+      } }) });
   try {
     if (fs.existsSync(modelsFile)) {
       const config = JSON.parse(fs.readFileSync(modelsFile, 'utf8'));
@@ -325,8 +319,10 @@ async function manage(action, value, signal) {
       try { rows = adding ? await accounts.add(options) : await accounts.signIn(current.id, { ...options, reconsent: true }); }
       finally { chatLogin = undefined; chatDelivery = ''; }
       const authorized = rows.find(row => adding ? !before.has(row.id) : row.id === current.id);
-      clearCatalogue();
-      if (subscriptionEnabled() && rows.some(row => row.active && row.sharing)) await refreshCatalogue();
+      if (authorized && authorized.id === rows.find(row => row.active)?.id) {
+        clearCatalogue();
+        if (subscriptionEnabled() && authorized.sharing) await refreshCatalogue();
+      }
       return { ...await view(), authorized };
     } else if (action === 'switch') {
       accounts.setActive(value);
@@ -350,7 +346,7 @@ async function manage(action, value, signal) {
       clearCatalogue();
       if (!result.accounts.length) saveModels([]);
       else if (subscriptionEnabled() && result.accounts.some(row => row.active && row.sharing)) await refreshCatalogue();
-      if (result.warning) throw new Error(result.warning);
+      if (result.warning) throw result.warningDiagnostic ? providerError(result.warningDiagnostic.key, result.warningDiagnostic) : new Error(result.warning);
     } else if (action === 'routing-save') {
       const input = JSON.parse(value);
       if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Invalid routing configuration');
@@ -572,10 +568,20 @@ function chatAccountAuth(accountId) {
   catch { return null; }
   const row = rows.find(item => item.id === accountId && item.status === 'connected' && item.sharing);
   if (!row) return null;
-  const instance = chatAuthInstances.get(accountFileFor(accountId));
-  if (!instance) return null;
-  try { return accounts.forSubject(instance.getSubject()); }
+  try { return accounts.byId(accountId); }
   catch { return null; }
+}
+function resolveToolAccountId(contents) {
+  try {
+    const subject = toolState.toolAccount(contents, safeStorage);
+    if (!subject || subject.startsWith('custom:')) return undefined;
+    for (const row of accounts.list()) {
+      try {
+        if (accounts.byId(row.id).getSubject() === subject) return row.id;
+      } catch { /* Ignore unreadable login records. */ }
+    }
+  } catch { /* Fall back to the active account when tool state cannot be inspected. */ }
+  return undefined;
 }
 function eligibleChatAccounts(skipAccountIds) {
   const skipped = skipAccountIds ? new Set(skipAccountIds) : null;
@@ -692,7 +698,7 @@ async function endpoint(official, wsl) {
   try {
     bridge ??= startBridge({ official, connections, languageProcess: () => require('./languageServer').getLsProcess(),
       slots: new SlotTable(path.join(directory, 'slots.json')), send, generate, generateForTarget, resolveTarget,
-      getRouting: () => routing, getChatGPTAccounts: () => accounts, cooldowns: routingCooldowns, onRoutingEvent: recordRoutingEvent, record,
+      getRouting: () => routing, getChatGPTAccounts: () => accounts, resolveToolAccountId, cooldowns: routingCooldowns, onRoutingEvent: recordRoutingEvent, record,
       onCatalogue(rows,error,catalogue) {
         runningModels = rows.map(selectionKey);
         catalogueError = error?.message || error;

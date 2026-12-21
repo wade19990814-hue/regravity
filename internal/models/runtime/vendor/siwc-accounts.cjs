@@ -106,7 +106,7 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
     if (index.active === id) index.active = index.ids[0] ?? null;
     writeIndex(index);
     discard(id);
-    return { accounts: list(), remoteRevoked: result.remoteRevoked, warning: result.warning };
+    return { accounts: list(), remoteRevoked: result.remoteRevoked, warning: result.warning, warningDiagnostic: result.warningDiagnostic };
   }
   async function getAccessToken(signal) {
     const { active } = readIndex();
@@ -122,7 +122,10 @@ function createChatGPTAccounts({ directory, encryption, createAuth = createChatG
     if (!match) throw providerError('tool_account');
     return auth(match);
   }
-  return { list, add, signIn, setActive, remove, current, forSubject, getAccessToken };
+  function byId(id) {
+    return requireAccount(readIndex(), id);
+  }
+  return { list, add, signIn, setActive, remove, current, byId, forSubject, getAccessToken };
 }
 
 module.exports = { createChatGPTAccounts };

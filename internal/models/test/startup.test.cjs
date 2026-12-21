@@ -21,7 +21,7 @@ function setup(t, {primary = true, controlError = false, consent = false, startB
   const ready = Promise.withResolvers();
   const electron = {
     net:{fetch},
-    safeStorage:{isEncryptionAvailable:() => true,decryptString:bytes => bytes.toString()},
+    safeStorage:{isEncryptionAvailable:() => true,encryptString:s => Buffer.from(s),decryptString:bytes => bytes.toString()},
     app:{whenReady:() => ready.promise, hasSingleInstanceLock:() => primary, on() {}, relaunch() {}, quit},
     ipcMain:{handle() {}}, BrowserWindow:{getAllWindows:() => []},
     clipboard:{writeText:url => copied.push(url)}, shell:{openExternal:async url => opened.push(url)},
@@ -536,4 +536,57 @@ test('the authorized Google shutdown requests a normal Electron quit', async t =
   await env.host.endpoint(official, true);
   assert.equal((await env.action('status', 'delivery')).googleGracefulQuit, false);
   await assert.rejects(env.action('google-quit', ''), {code:'google_unavailable'});
+});
+
+test('adding an inactive second ChatGPT account preserves the active account catalogue', async t => {
+  const crypto = require('node:crypto');
+  const keys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = keys.publicKey.export({ format: 'jwk' });
+  const enc = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const issuer = 'https://auth.openai.com';
+  let nonce, modelCalls = 0;
+  const env = setup(t, {
+    fetch: async url => {
+      if (url === 'https://api.openai.com/v1/models') {
+        modelCalls++;
+        return Response.json({ models: [{ visibility: 'list', slug: 'gpt-5.4', display_name: 'GPT-5.4' }] });
+      }
+      if (url.endsWith('/openid-configuration')) {
+        return Response.json({ issuer, authorization_endpoint: issuer + '/authorize', token_endpoint: issuer + '/token', jwks_uri: issuer + '/keys' });
+      }
+      if (url.endsWith('/keys')) return Response.json({ keys: [jwk] });
+      assert.equal(url, issuer + '/token');
+      const nowSec = Math.floor(Date.now() / 1000);
+      const signed = enc({ alg: 'RS256' }) + '.' + enc({ iss: issuer, aud: 'client-second', sub: 'second-subject', email: 'second@example.test', iat: nowSec, exp: nowSec + 600, nonce });
+      const id_token = signed + '.' + crypto.sign('RSA-SHA256', Buffer.from(signed), keys.privateKey).toString('base64url');
+      return Response.json({ id_token, scope: 'openid offline_access chatgpt.tokens.use.direct',
+        access_token: 'second-access', refresh_token: 'second-refresh', expires_in: 600, token_type: 'Bearer' });
+    },
+  });
+  const first = { status: 'connected', subject: 'first-subject', identity: { email: 'first@example.test' },
+    scopes: ['chatgpt.tokens.use.direct'], credentials: { accessToken: 'first-access', expiresAt: Date.now() + 3600000 } };
+  fs.writeFileSync(path.join(env.directory, 'chatgpt-account.json'), JSON.stringify({
+    version: 1, encrypted: Buffer.from(JSON.stringify(first)).toString('base64'),
+  }));
+  env.start();
+  await env.host.endpoint(official, false);
+  const before = await env.action('list');
+  assert.deepEqual(before.available, ['gpt-5.4']);
+  assert.equal(modelCalls, 1);
+
+  const adding = env.action('add', 'copy');
+  const deadline = Date.now() + 5000;
+  while (!env.copied.length && Date.now() < deadline) await new Promise(r => setTimeout(r, 10));
+  assert.equal(env.copied.length, 1);
+  const authUrl = new URL(env.copied[0]);
+  nonce = authUrl.searchParams.get('nonce');
+  const cb = new URL(authUrl.searchParams.get('redirect_uri'));
+  cb.search = new URLSearchParams({ state: authUrl.searchParams.get('state'), client_id: 'client-second', code: 'code-second' });
+  await fetch(cb).then(r => r.text());
+
+  const after = await adding;
+  assert.equal(after.accounts.length, 2);
+  assert.equal(after.accounts.find(a => a.active).id, 'default');
+  assert.deepEqual(after.available, ['gpt-5.4']);
+  assert.equal(modelCalls, 1);
 });

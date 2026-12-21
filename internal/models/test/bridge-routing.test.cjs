@@ -670,6 +670,128 @@ test('desktop.cjs + startBridge rotates across connected ChatGPT accounts on 429
   assert.deepEqual(seenTokens, ['Bearer token-acct-1']);
 });
 
+test('tool-result continuation after switching active account cools down the originating account and rotates to the new active account', async t => {
+  const acct1Id = randomUUID();
+  const acct2Id = randomUUID();
+  const seenTokens = [];
+  const seenInputs = [];
+  let bridgeInstance;
+
+  const fetchMock = async (url, init) => {
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    const auth = init.headers.authorization;
+    seenTokens.push(auth);
+    seenInputs.push(JSON.parse(init.body));
+    if (auth === 'Bearer token-acct-1') {
+      return new Response(JSON.stringify({
+        error: { code: 'subscription_sharing_usage_limit_exceeded', message: 'Quota exceeded' },
+      }), { status: 429, headers: { 'content-type': 'application/json' } });
+    }
+    const events = [
+      { type: 'response.output_text.delta', delta: 'Continued on active account 2!' },
+      { type: 'response.completed', response: { status: 'completed', output: [] } },
+    ];
+    return new Response(events.map(e => 'data: ' + JSON.stringify(e) + '\n\n').join(''), {
+      status: 200,
+      headers: { 'content-type': 'text/event-stream' },
+    });
+  };
+
+  const env = setupDesktop(t, {
+    fetch: fetchMock,
+    startBridge: async opts => {
+      bridgeInstance = await startBridge({ ...opts, authorize: async () => true });
+      t.after(() => bridgeInstance.close());
+      return bridgeInstance;
+    },
+  });
+
+  const writeAccount = (id, subject, email, accessToken) => {
+    const login = {
+      status: 'connected',
+      subject,
+      identity: { email },
+      scopes: ['chatgpt.tokens.use.direct'],
+      credentials: { accessToken, expiresAt: Date.now() + 3600000 },
+    };
+    const file = path.join(env.directory, `chatgpt-siwc-${id}.json`);
+    fs.writeFileSync(file, JSON.stringify({
+      version: 1,
+      encrypted: Buffer.from(JSON.stringify(login), 'utf8').toString('base64'),
+    }));
+  };
+
+  writeAccount(acct1Id, 'sub-acct-1', 'first@example.test', 'token-acct-1');
+  writeAccount(acct2Id, 'sub-acct-2', 'second@example.test', 'token-acct-2');
+  // Active account switched to acct2 while a tool call from acct1 is still awaiting its result.
+  fs.writeFileSync(path.join(env.directory, 'chatgpt-accounts.json'), JSON.stringify({
+    version: 1,
+    active: acct2Id,
+    ids: [acct1Id, acct2Id],
+  }));
+
+  const subRow = subscriptionModel({ slug: 'gpt-5.4', display_name: 'GPT-5.4' });
+  fs.writeFileSync(path.join(env.directory, 'model.json'), JSON.stringify({
+    models: [subRow],
+    executor: false,
+    customExecutor: false,
+    custom: [],
+    disabledProviders: [],
+    routing: {
+      fallbackEnabled: true,
+      rotateChatGPTAccounts: true,
+      fallbackChain: [],
+      smartRoutingEnabled: false,
+      researchRoute: '',
+      auxiliaryRoute: '',
+    },
+  }));
+
+  env.start();
+  const endpointUrl = await env.host.endpoint(OFFICIAL, false);
+  const encryption = { encryptString: s => Buffer.from(s, 'utf8'), decryptString: b => b.toString('utf8') };
+  const rawSignature = Buffer.from('agy-openai-reasoning-v1:' + JSON.stringify({
+    call: { type: 'function_call', call_id: 'call_1', name: 'read_file', arguments: '{"path":"a.txt"}' },
+    prefix: [{ type: 'reasoning', encrypted_content: 'enc_acct_1' }],
+  })).toString('base64');
+  const callPart = {
+    functionCall: { id: 'call_1', name: 'read_file', args: { path: 'a.txt' } },
+    thoughtSignature: rawSignature,
+  };
+  protect([callPart], JSON.stringify(['sub-acct-1', 'gpt-5.4']), encryption);
+
+  const res = await fetch(endpointUrl + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: groupId(subRow),
+      request: {
+        contents: [
+          { role: 'user', parts: [{ text: 'Read a.txt' }] },
+          { role: 'model', parts: [callPart] },
+          { role: 'user', parts: [{ functionResponse: { id: 'call_1', name: 'read_file', response: { content: 'hello' } } }] },
+        ],
+      },
+    }),
+  });
+
+  assert.equal(res.status, 200);
+  const chunks = parseSseEvents(await res.text());
+  const visible = chunks
+    .flatMap(c => c.candidates?.[0]?.content?.parts || [])
+    .filter(p => !p.thought && typeof p.text === 'string')
+    .map(p => p.text)
+    .join('');
+  assert.equal(visible, 'Continued on active account 2!');
+  assert.deepEqual(seenTokens, ['Bearer token-acct-1', 'Bearer token-acct-2']);
+  assert.equal(seenInputs[0].input.some(item => item.encrypted_content === 'enc_acct_1'), true);
+  assert.equal(seenInputs[1].input.some(item => item.encrypted_content === 'enc_acct_1'), false);
+
+  const st = await env.action('status', 'delivery');
+  assert.equal(st.routingStats.cooldowns.length, 1);
+  assert.equal(st.routingStats.cooldowns[0].id, `chatgpt:gpt-5.4#${acct1Id}`);
+});
+
 test('desktop.cjs service-remove prunes deleted custom model targets from saved routing config', async t => {
   const env = setupDesktop(t);
   env.start();
