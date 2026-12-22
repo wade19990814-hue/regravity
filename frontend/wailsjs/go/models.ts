@@ -74,6 +74,7 @@ export namespace core {
 	    autoUpdate: boolean;
 	    upToDate: boolean;
 	    updateAvailable: boolean;
+	    updateConflict?: boolean;
 	    hasLocalEdits: boolean;
 	    unmanagedInstall: boolean;
 	    modifiedFiles: string[];
@@ -93,6 +94,7 @@ export namespace core {
 	        this.autoUpdate = source["autoUpdate"];
 	        this.upToDate = source["upToDate"];
 	        this.updateAvailable = source["updateAvailable"];
+	        this.updateConflict = source["updateConflict"];
 	        this.hasLocalEdits = source["hasLocalEdits"];
 	        this.unmanagedInstall = source["unmanagedInstall"];
 	        this.modifiedFiles = source["modifiedFiles"];
