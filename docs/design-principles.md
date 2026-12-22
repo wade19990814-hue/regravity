@@ -24,7 +24,7 @@ Every new feature or significant enhancement must directly serve at least one of
 - **Companion / supporting** (kept functional and polished because they round out daily Antigravity use, but evaluate carefully before expanding scope or taking on large host-adaptation cost):
   - Google & ChatGPT account switching (supports model access and quota management)
   - Thinking-effort slider & Fast mode (supports model control)
-  - Floating HUD (core status/jump experience)
+  - Floating HUD (task status and quick access to conversations)
   - **UI translations (retained advantage item)**: not the sole reason Regravity exists as official i18n matures, but retained where Regravity offers better accuracy, more natural wording, or broader coverage; re-evaluate dynamically as official localization evolves.
 - **Peripheral** (keep functional; do not pile on new scope; eligible to downgrade or retire if maintenance cost spikes):
   - Network check
@@ -32,7 +32,8 @@ Every new feature or significant enhancement must directly serve at least one of
   - Extra floating HUD settings
 - **Standalone Plugin (`plugins/regravity`)**:
   - Cross-platform (**Windows, macOS, Linux**), zero-patch native entry point for read-only views (Sessions, Session usage, Network check), chat tools, and hooks.
-  - `regravity.exe` retains these read-only views on Windows; long-term architecture converges both surfaces onto shared frontend/backend logic (Node backend direction to preserve cross-platform support, guarded first by contract tests).
+  - `regravity.exe` retains the three views on Windows and works independently of the plugin. External session browsing and handoff are [plugin-only](../plugins/regravity/README.md). Feature tiers describe product priorities across both distributions.
+  - The long-term direction is shared frontend and backend logic, with Node for cross-platform support. When a change touches both implementations, look for logic to extract, especially where the two have diverged before.
 
 ### Feature Retirement Rule
 During each Antigravity version adaptation, review features against three triggers. Any feature hitting one becomes a downgrade or retirement candidate for user sign-off:
@@ -79,7 +80,9 @@ Use these exact terms across UI copy, plugin tabs, injected overlays, and locale
 
 ## 4. Applying these principles
 
-Follow the [UI workflow](../.agents/skills/design-injected-ui/SKILL.md) for host inspection, design choices and browser verification. Reuse established patterns for routine fixes. Compare alternatives when they would change how the user accomplishes a task.
+Follow the [UI workflow](../.agents/skills/design-injected-ui/SKILL.md) for host inspection, design choices and browser verification. Compare alternatives when they would change how the user accomplishes a task.
+
+Reuse controls by role. In setup, use `.btn-primary` for the main action, `.btn-ghost` for a quiet secondary action and `.setting-switch` with the `.setting-switch-sm` modifier for dependent toggles. Match the surrounding view’s status badges and empty states. Keep layout adjustments local. Check [shared-ui.js](../frontend/dist/shared-ui.js) for common formatting and info-tip behavior.
 
 [Design token checks](../scripts/check-design-tokens.cjs) cover setup CSS, shared UI and plugin styling. [Setup locale checks](../scripts/check-setup-locales.cjs) cover translations and file formatting. Review wording and visual behavior in context.
 

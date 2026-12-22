@@ -5,6 +5,7 @@ Two distributions share this repository. The portable Windows setup tool can clo
 ## Start with the task
 
 - Check `git status -sb` and the owning source. Preserve unrelated work. Keep fixes, documentation and process changes scoped to the request. Use LF throughout.
+- Review current behavior against documented decisions. Reopen a decision only when new evidence, a regression, a conflicting goal or a changed assumption warrants it. Distinguish long-term plans from current defects.
 - For code changes, follow the relevant [component contracts](docs/engineering.md). Preserve user data, credentials, rollback paths and parity between shared copies. Never log secrets or modify conversation content.
 - For product or UI work, read [design principles](docs/design-principles.md) and the [UI skill](.agents/skills/design-injected-ui/SKILL.md). Check official Antigravity docs, release notes and built-in skills before planning new capabilities.
 - For a new client build use the [adaptation skill](.agents/skills/adapt-antigravity-version/SKILL.md). For screenshot work use the [screenshot skill](.agents/skills/render-doc-screenshots/SKILL.md).

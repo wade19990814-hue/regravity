@@ -9,6 +9,7 @@ Use the sections that apply to your change. Commands and review policy live in [
 - `internal/models/bundle.go`: packs `internal/models/runtime` into `dist/lsDefaults.js` (`desktop.cjs`) and edits `dist/languageServer.js` (`dist/utils.js` untouched); single-match anchors fail loudly on client drift. Provider state lives in `%LOCALAPPDATA%\Regravity\models\<install hash>` (`control.json` holds loopback port/key).
 - `internal/sessions`, `internal/usage`, `internal/agdata`: read Antigravity local conversation/SQLite data (read-only). `internal/netcheck` probes connectivity; `internal/selfupdate` verifies updates.
 - `plugins/regravity`: cross-platform Antigravity 2.39+ zero-patch plugin (5-tab MCP App, lazy `regravity` skill/tools, `PreInvocation`/`PreToolUse` hooks).
+  - `plugins/regravity/server/external-sessions.mjs` reads local sessions from other coding tools. `plugins/regravity/server/trash.mjs` moves files to the OS Trash for session cleanup.
 
 ## Where to make changes
 
