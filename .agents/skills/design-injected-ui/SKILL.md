@@ -32,6 +32,7 @@ Read [design principles](../../../docs/design-principles.md). Use the sections f
 
 - For new capabilities, check [official documentation](https://antigravity.google/docs/), release notes and installed built-in skills. Identify the remaining user need and prefer supported extension points.
 - Trace the trigger, visible state, data source and opt-in behavior. Reuse existing terminology, components and storage. Preserve standalone operation and cross-runtime contracts.
+- Prefer targeted subtraction over sweeping redesigns: remove or fold controls that are genuinely redundant, self-contradictory, or misaligned across surfaces, leave working navigation and layouts intact, and confirm the narrowed change list before editing.
 - When a meaningful choice remains about interaction or placement, show a small prototype or comparison and resolve that decision once. For broad visual changes compare light and dark states. Follow a supplied design directly when it settles the choice.
 - Keep technical debugging local to the failed behavior. Inspect the recent diff and reproduce against the real host state before adding workarounds.
 
