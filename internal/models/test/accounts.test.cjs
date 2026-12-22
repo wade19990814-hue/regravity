@@ -36,12 +36,24 @@ test('existing single ChatGPT login survives adding and switching a second accou
 });
 
 test('sign-out only confirms revocation when the pending refresh outcome is known', async t => {
+  const crypto = require('node:crypto');
   const {createChatGPTAuth} = require('../runtime/vendor/siwc.cjs');
+  const keys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = keys.publicKey.export({ format: 'jwk' });
+  const issuer = 'https://accounts.example';
+  const enc = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const makeIdToken = sub => {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const signed = enc({ alg: 'RS256' }) + '.' + enc({ iss: issuer, aud: 'client', sub, iat: nowSec, exp: nowSec + 600 });
+    return signed + '.' + crypto.sign('RSA-SHA256', Buffer.from(signed), keys.privateKey).toString('base64url');
+  };
   const refreshed = {token_type:'Bearer', expires_in:3600, access_token:'new-access'};
   const cases = [
     {name:'no pending refresh', pending:false, confirmed:true},
     {name:'replacement issued', body:{...refreshed, refresh_token:'new-refresh'}, token:'new-refresh', confirmed:true},
     {name:'existing token retained', body:refreshed, confirmed:true},
+    {name:'existing token retained with verified identity', body:{...refreshed, id_token:makeIdToken('first')}, confirmed:true},
+    {name:'existing token retained with mismatched identity', body:{...refreshed, id_token:makeIdToken('other')}, confirmed:false},
     {name:'refresh response lost', body:null, confirmed:false},
     {name:'incomplete refresh response', body:{token_type:'Bearer'}, confirmed:false},
     {name:'unverified identity response', body:{...refreshed, id_token:'unverified'}, confirmed:false},
@@ -49,7 +61,7 @@ test('sign-out only confirms revocation when the pending refresh outcome is know
   ];
   for (const {name, body, token = 'old-refresh', status = 200, pending = true, confirmed} of cases) {
     await t.test(name, async t => {
-      const storageFile = path.join(temp(t), 'login.json'), issuer = 'https://accounts.example';
+      const storageFile = path.join(temp(t), 'login.json');
       const saved = {status:'connected', clientId:'client', subject:'first', scopes:['chatgpt.tokens.use.direct'],
         credentials:{accessToken:'old-access', refreshToken:'old-refresh', expiresAt:0}};
       fs.writeFileSync(storageFile, JSON.stringify({version:1, encrypted:Buffer.from(JSON.stringify(saved)).toString('base64')}));
@@ -59,6 +71,7 @@ test('sign-out only confirms revocation when the pending refresh outcome is know
         fetch:async (url, options) => {
           if (url.endsWith('/openid-configuration')) return Response.json({issuer, authorization_endpoint:issuer+'/auth',
             jwks_uri:issuer+'/keys', token_endpoint:issuer+'/tokens', revocation_endpoint:issuer+'/revoke'});
+          if (url.endsWith('/keys')) return Response.json({ keys: [jwk] });
           if (url.endsWith('/tokens')) { sent.resolve(); return response.promise; }
           assert.equal(url, issuer+'/revoke');
           revoked.push(options.body.get('token'));

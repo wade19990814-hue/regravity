@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"regravity/internal/models"
+	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -47,6 +49,20 @@ func engineTestBrowser(t *testing.T) string {
 
 var browserResult = regexp.MustCompile(`data-ag-test-result="([A-Za-z0-9+/=]+)"`)
 
+func killBrowserProcess(cmd *exec.Cmd) {
+	if cmd.Process == nil {
+		return
+	}
+	if runtime.GOOS == "windows" {
+		kill := exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid))
+		hideWindow(kill)
+		if err := kill.Run(); err == nil {
+			return
+		}
+	}
+	_ = cmd.Process.Kill()
+}
+
 // dumpBrowserDOM returns Chrome's dumped DOM. Some headless builds print the
 // document and then never exit, so the dump is collected until the test result
 // is present or the process ends.
@@ -75,26 +91,27 @@ func dumpBrowserDOM(ctx context.Context, cmd *exec.Cmd, path string) ([]byte, er
 			}
 			return data, readErr
 		case <-ctx.Done():
-			_ = cmd.Process.Kill()
+			killBrowserProcess(cmd)
 			<-done
 			data, _ := os.ReadFile(path)
 			return data, ctx.Err()
 		case <-ticker.C:
 			data, err := os.ReadFile(path)
-			if err != nil || browserResult.Match(data) {
-				// Give Chromium time to close its profile and inherited handles
-				// before killing builds that hang after printing the DOM.
-				select {
-				case <-done:
-					return data, err
-				case <-ctx.Done():
-					err = ctx.Err()
-				case <-time.After(2 * time.Second):
-				}
-				_ = cmd.Process.Kill()
-				<-done
-				return data, err
+			if err != nil || !browserResult.Match(data) {
+				continue
 			}
+			// Give Chromium time to close its profile and inherited handles
+			// before killing builds that hang after printing the DOM.
+			select {
+			case <-done:
+				return data, nil
+			case <-ctx.Done():
+				err = ctx.Err()
+			case <-time.After(2 * time.Second):
+			}
+			killBrowserProcess(cmd)
+			<-done
+			return data, err
 		}
 	}
 }

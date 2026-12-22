@@ -52,7 +52,9 @@ Read [design principles](../../../docs/design-principles.md). Use the sections f
    never call `.test()` on stateful `/g` regexes inside multi-file loops.
 6. **Windows live-delivery verification**:
    - Check `Get-Process regravity | Select-Object Path, MainWindowTitle` before
-     reporting that the new build is running. For
+     reporting that the new build is running. Launch GUI binaries detached via
+     `explorer.exe "<path>"` rather than plain `Start-Process` (which terminates
+     with the tool's Windows Job Object). For
      shell icons, inspect the live HWND and use a fresh filename to distinguish
      Explorer caching from an incorrect resource. Do not clear system caches
      or restart Explorer as a routine check.

@@ -141,7 +141,9 @@ verify(async () => {
   const fullBtn = document.querySelector('#netcheckModeGroup [data-mode="full"]');
   fullBtn.click();
   check('mode saved to localStorage', localStorage.getItem('netcheckMode'), 'full');
-  await settle(220);
+  void getComputedStyle(fullBtn).backgroundColor;
+  await settle(20);
+  for (const animation of fullBtn.getAnimations()) animation.finish();
   check('active segmented button highlighted', getComputedStyle(fullBtn).backgroundColor !== 'rgba(0, 0, 0, 0)', true);
 
   // Run full check
