@@ -3,7 +3,6 @@
 package core
 
 import (
-	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -14,7 +13,6 @@ import (
 	"regexp"
 	"regravity/internal/models"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 )
@@ -47,32 +45,20 @@ func engineTestBrowser(t *testing.T) string {
 	return ""
 }
 
-type browserOutput struct {
-	mu  sync.Mutex
-	buf bytes.Buffer
-}
-
-func (b *browserOutput) Write(data []byte) (int, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return b.buf.Write(data)
-}
-
-func (b *browserOutput) snapshot() []byte {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	return bytes.Clone(b.buf.Bytes())
-}
-
 var browserResult = regexp.MustCompile(`data-ag-test-result="([A-Za-z0-9+/=]+)"`)
 
 // dumpBrowserDOM returns Chrome's dumped DOM. Some headless builds print the
 // document and then never exit, so the dump is collected until the test result
 // is present or the process ends.
-func dumpBrowserDOM(ctx context.Context, cmd *exec.Cmd) ([]byte, error) {
-	var buf browserOutput
-	cmd.Stdout = &buf
-	cmd.Stderr = &buf
+func dumpBrowserDOM(ctx context.Context, cmd *exec.Cmd, path string) ([]byte, error) {
+	// Chromium children can inherit output handles. A file lets Wait reap the
+	// browser without waiting for every descendant to close a pipe.
+	output, err := os.Create(path)
+	if err != nil {
+		return nil, err
+	}
+	defer output.Close()
+	cmd.Stdout, cmd.Stderr = output, output
 	if err := cmd.Start(); err != nil {
 		return nil, err
 	}
@@ -81,26 +67,34 @@ func dumpBrowserDOM(ctx context.Context, cmd *exec.Cmd) ([]byte, error) {
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()
 	for {
-		if browserResult.Match(buf.snapshot()) {
-			if cmd.Process != nil {
-				_ = cmd.Process.Kill()
-			}
-			<-done
-			return buf.snapshot(), nil
-		}
 		select {
 		case err := <-done:
+			data, readErr := os.ReadFile(path)
 			if err != nil {
-				return buf.snapshot(), err
+				return data, err
 			}
-			return buf.snapshot(), nil
+			return data, readErr
 		case <-ctx.Done():
-			if cmd.Process != nil {
-				_ = cmd.Process.Kill()
-			}
+			_ = cmd.Process.Kill()
 			<-done
-			return buf.snapshot(), ctx.Err()
+			data, _ := os.ReadFile(path)
+			return data, ctx.Err()
 		case <-ticker.C:
+			data, err := os.ReadFile(path)
+			if err != nil || browserResult.Match(data) {
+				// Give Chromium time to close its profile and inherited handles
+				// before killing builds that hang after printing the DOM.
+				select {
+				case <-done:
+					return data, err
+				case <-ctx.Done():
+					err = ctx.Err()
+				case <-time.After(2 * time.Second):
+				}
+				_ = cmd.Process.Kill()
+				<-done
+				return data, err
+			}
 		}
 	}
 }
@@ -335,7 +329,7 @@ func runBrowserChecks(t *testing.T, html string, browserArgs ...string) {
 	args = append(args, browserArgs...)
 	cmd := exec.CommandContext(ctx, browser, append(args, pageURL)...)
 	hideWindow(cmd)
-	output, err := dumpBrowserDOM(ctx, cmd)
+	output, err := dumpBrowserDOM(ctx, cmd, filepath.Join(dir, "browser.log"))
 	if err != nil {
 		t.Fatalf("headless browser: %v\n%s", err, output)
 	}

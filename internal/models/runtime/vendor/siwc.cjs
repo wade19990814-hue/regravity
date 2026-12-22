@@ -249,8 +249,13 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
         if (!saved.credentials.refreshToken) throw chatGPTRequestError({ error: 'invalid_grant' });
         const data = await tokens({ grant_type: 'refresh_token', client_id: saved.clientId, refresh_token: saved.credentials.refreshToken }, AbortSignal.timeout(60000));
         if (typeof data.refresh_token === 'string') task.revocationToken = data.refresh_token;
+        else if (data.refresh_token === undefined && data.id_token === undefined) {
+          // Distinguish a valid non-rotating refresh from an unknown outcome at sign-out.
+          next = fields(data, saved.scopes, true, saved.credentials.refreshToken);
+          task.refreshTokenUnchanged = true;
+        }
         current(id);
-        next = fields(data, saved.scopes, true, saved.credentials.refreshToken);
+        next ??= fields(data, saved.scopes, true, saved.credentials.refreshToken);
         if (data.id_token !== undefined) {
           pending = { fields: next, token: data.id_token, receivedAt: now() };
           write({ ...saved, pendingRefresh: pending });
@@ -313,7 +318,9 @@ function createChatGPTAuth({ storageFile, encryption, issuer = CHATGPT_AUTH_ISSU
           const response = await remote(config.revocation_endpoint, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
             body: new URLSearchParams({ token, token_type_hint: 'refresh_token', client_id: saved.clientId }) });
           await response.body?.cancel();
-          if (response.status === 200) remoteRevoked = !inFlight || !!inFlight.revocationToken;
+          if (response.status === 200) {
+            remoteRevoked = !inFlight || !!inFlight.revocationToken || inFlight.refreshTokenUnchanged === true;
+          }
           if (response.status < 500) break;
         } catch { /* Retry once without exposing the credential. */ }
       }
