@@ -579,7 +579,7 @@ verify(async () => {
   }];
   state.selectedCustom = ['claude-1'];
   await click('navRouting');
-  checkTitleHelp('已适配的 Antigravity');
+  checkTitleHelp('保存即生效');
   check('routing tab switches modelsPanel into dedicated routing mode and shows reapply hint before nativeModels arrive',
     el('modelsPanel').dataset.mode === 'routing' && el('modelsTitle').textContent === '模型调度' &&
     !hidden('routingNativeHint') && !hidden('routingNativeReapply') &&

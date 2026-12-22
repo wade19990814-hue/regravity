@@ -227,7 +227,7 @@ func TestCompanionPluginSameFileUpdateConflict(t *testing.T) {
 	}
 }
 
-func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
+func TestCompanionPluginAutoSyncAndLegacyMigration(t *testing.T) {
 	hooksV1 := "{\n  \"regravity-compact-rehydrate\": {\n    \"enabled\": true,\n    \"PreInvocation\": [{\"type\":\"command\",\"command\":\"node ./scripts/rehydrate.cjs\"}]\n  }\n}\n"
 	hooksV2 := "{\n  \"regravity-compact-rehydrate\": {\n    \"enabled\": true,\n    \"PreInvocation\": [{\"type\":\"command\",\"command\":\"node ./scripts/rehydrate.cjs\",\"timeout\":10}]\n  }\n}\n"
 	hooksV3 := "{\n  \"regravity-compact-rehydrate\": {\n    \"enabled\": true,\n    \"PreInvocation\": [{\"type\":\"command\",\"command\":\"node ./scripts/rehydrate.cjs\",\"timeout\":15}]\n  }\n}\n"
@@ -244,34 +244,24 @@ func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
 	if !st1.AutoUpdate {
 		t.Fatalf("expected AutoUpdate to default on for fresh install, got %+v", st1)
 	}
+	// Simulate a legacy pre-5.13.1 installation whose manifest persisted autoUpdate: false.
 	if stOff0, err := svc.SetCompanionPluginAutoUpdate(false); err != nil || stOff0.AutoUpdate {
 		t.Fatalf("SetCompanionPluginAutoUpdate(false): st=%+v err=%v", stOff0, err)
 	}
 
-	// 1. Clean install (no local edits): AutoUpdate OFF leaves v2 pending;
-	// turning AutoUpdate ON auto-overwrites cleanly while preserving hooks enabled=false.
+	// 1. Clean managed install (no local edits): even if the legacy manifest had
+	// autoUpdate=false, unmodified files sync automatically while preserving hooks enabled=false.
 	hooksPath := filepath.Join(st1.InstallDir, "hooks.json")
 	if err := os.WriteFile(hooksPath, []byte(strings.Replace(hooksV1, `"enabled": true`, `"enabled": false`, 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	svc.PluginFS = samplePluginFS("// mcp v2\n", "# Skill v2\n", hooksV2)
-	stOff, err := svc.RefreshCompanionPluginIfAutoUpdate()
+	stSynced, err := svc.RefreshCompanionPluginIfAutoUpdate()
 	if err != nil {
-		t.Fatalf("RefreshCompanionPluginIfAutoUpdate (off): %v", err)
+		t.Fatalf("RefreshCompanionPluginIfAutoUpdate (legacy autoUpdate=false): %v", err)
 	}
-	if !stOff.UpdateAvailable || stOff.AutoUpdate {
-		t.Fatalf("expected pending update untouched when AutoUpdate=false, got %+v", stOff)
-	}
-	if got, _ := os.ReadFile(filepath.Join(st1.InstallDir, "server", "mcp.mjs")); string(got) != "// mcp v1\n" {
-		t.Fatalf("mcp.mjs must not auto-update when AutoUpdate=false, got %q", got)
-	}
-
-	stOn, err := svc.SetCompanionPluginAutoUpdate(true)
-	if err != nil {
-		t.Fatalf("SetCompanionPluginAutoUpdate(true): %v", err)
-	}
-	if !stOn.AutoUpdate || !stOn.UpToDate || stOn.UpdateAvailable || stOn.HasLocalEdits {
-		t.Fatalf("expected clean auto-sync to v2, got %+v", stOn)
+	if !stSynced.AutoUpdate || !stSynced.UpToDate || stSynced.UpdateAvailable || stSynced.HasLocalEdits {
+		t.Fatalf("expected legacy managed install to auto-sync cleanly to v2, got %+v", stSynced)
 	}
 	if got, _ := os.ReadFile(filepath.Join(st1.InstallDir, "server", "mcp.mjs")); string(got) != "// mcp v2\n" {
 		t.Fatalf("expected mcp.mjs updated to v2, got %q", got)
@@ -303,13 +293,22 @@ func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
 		t.Fatalf("mcp.mjs should remain at v2 until user confirms full overwrite, got %q", got)
 	}
 
-	// Disabling AutoUpdate persists false without touching files.
-	stBackOff, err := svc.SetCompanionPluginAutoUpdate(false)
-	if err != nil {
-		t.Fatalf("SetCompanionPluginAutoUpdate(false): %v", err)
+	// 3. Unmanaged installations (no .regravity-managed.json) are never auto-overwritten.
+	if err := os.Remove(filepath.Join(st1.InstallDir, companionManifestName)); err != nil {
+		t.Fatal(err)
 	}
-	if stBackOff.AutoUpdate || !stBackOff.HasLocalEdits {
-		t.Fatalf("expected AutoUpdate=false and local edits intact, got %+v", stBackOff)
+	if err := os.WriteFile(skillPath, []byte("# Skill v3\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stUnmanaged, err := svc.RefreshCompanionPluginIfAutoUpdate()
+	if err != nil {
+		t.Fatalf("RefreshCompanionPluginIfAutoUpdate (unmanaged): %v", err)
+	}
+	if !stUnmanaged.UnmanagedInstall {
+		t.Fatalf("expected UnmanagedInstall=true, got %+v", stUnmanaged)
+	}
+	if got, _ := os.ReadFile(filepath.Join(st1.InstallDir, "server", "mcp.mjs")); string(got) != "// mcp v2\n" {
+		t.Fatalf("unmanaged install must not be auto-overwritten, got %q", got)
 	}
 }
 

@@ -1838,6 +1838,7 @@ function getSessionDetail(sessionId) {
   const targetSid = id.toLowerCase();
   const bookmarks = loadBookmarks().filter(b => b && String(b.sessionId || '').trim().toLowerCase() === targetSid);
   const byStep = new Map();
+  const byUserOrdinal = new Map();
   const pinnedItems = [];
   let sessionBm = null;
   for (const b of bookmarks) {
@@ -1853,10 +1854,14 @@ function getSessionDetail(sessionId) {
     }
     if (b.stepIndex >= 0) {
       byStep.set(b.stepIndex, enriched);
+    } else if (b.role === 'user' && b.turnOrdinal > 0) {
+      byUserOrdinal.set(b.turnOrdinal, enriched);
     }
   }
+  let userOrd = 0;
   const messages = parsed.messages.map(m => {
-    const bm = byStep.get(m.stepIndex);
+    if (m.role === 'user') userOrd++;
+    const bm = byStep.get(m.stepIndex) || (m.role === 'user' ? byUserOrdinal.get(userOrd) : undefined);
     return bm
       ? { ...m, bookmarked: true, bookmarkId: bm.id, note: bm.note, injectMode: bm.injectMode, pinnedToMemory: bm.pinnedToMemory }
       : m;

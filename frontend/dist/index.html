@@ -279,7 +279,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="In-chat message pins">对话消息图钉</span>
-                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.">钉住消息或选中的文字，方便回看或带到新对话。默认只收藏，需要时可选择下轮注入或每轮注入。</span></span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Pin messages or highlighted text to revisit or carry into a new chat. Defaults to bookmark only; choose next-turn or every-turn injection when needed.">钉住消息或选中的文字，方便回看或带到新对话。默认只收藏，需要时可选择下轮注入或每轮注入。</span></span>
                   </span>
                   <span class="setting-detail" id="messagePinsDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="messagePins"
@@ -339,7 +339,7 @@
                       </svg>
                     </span>
                     <span class="feature-copy">
-                      <span class="feature-title" data-en="Regravity companion plugin (Skill + MCP)">Regravity 配套插件（Skill + MCP）</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Installs the pin-sync MCP, companion Skill, and sidebar into ~/.gemini/config/plugins/regravity. Local edits trigger a confirmation before overwriting, and overwritten or removed files are backed up to the Recycle Bin.">安装后可在对话中查找和保存图钉、笔记。未修改的文件随 Regravity 更新，覆盖本地修改前会请你确认并备份到回收站。</span></span>
+                      <span class="feature-title" data-en="Regravity companion plugin (Skill + MCP)">Regravity 配套插件（Skill + MCP）</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.">安装后可在对话中查找和保存图钉、笔记。未修改的文件随 Regravity 更新，覆盖本地修改前会请你确认并备份到回收站。</span></span>
                     </span>
                     <span class="setting-detail" id="companionPluginDetail"></span>
                     <input class="setting-switch" type="checkbox" role="switch" id="companionPlugin"
@@ -414,7 +414,7 @@
               <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
               <span class="info-tip" data-mode="google" tabindex="0" role="note"><span class="info-tip-text" data-en="Switching restarts Antigravity. Local projects and conversations stay shared.">切换账号会重启 Antigravity，本地项目与对话记录保持共用。</span></span>
               <span class="info-tip" data-mode="providers" tabindex="0" role="note"><span class="info-tip-text" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</span></span>
-              <span class="info-tip" data-mode="routing" tabindex="0" role="note"><span class="info-tip-text" id="modelsCompatNote" data-en="Account switching and external models require a supported Antigravity build. Wait for a matching Regravity update before updating Antigravity.">账号切换与第三方模型需匹配已适配的 Antigravity 版本；如依赖此功能，建议待 Regravity 适配后再更新 Antigravity。</span></span>
+              <span class="info-tip" data-mode="routing" tabindex="0" role="note"><span class="info-tip-text" data-en="Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.">保存即生效，无需重启 Antigravity。主对话兜底与子任务分流彼此独立。</span></span>
             </div>
             <button type="button" class="btn-sm btn-ghost icon-btn hidden" id="modelRefresh" title="刷新状态" data-en-title="Refresh">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

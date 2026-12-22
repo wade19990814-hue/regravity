@@ -928,8 +928,9 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
     const sizeById = new Map(visible.map(s => [s.id, s.sizeBytes || 0]));
     let selectedBytes = 0;
-    for (const id of checkedIds) {
+    for (const id of [...checkedIds]) {
       if (sizeById.has(id)) selectedBytes += sizeById.get(id);
+      else checkedIds.delete(id);
     }
     const info = el('sessionsCleanInfo');
     if (info) {

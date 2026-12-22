@@ -1062,7 +1062,7 @@
             const nextSession = Array.isArray(res.sessionPins) ? res.sessionPins : [];
             const nextAll = Array.isArray(res.allBookmarks) ? res.allBookmarks : [];
             const nextTotal = Number(res.totalCount) || nextAll.length;
-            const sig = JSON.stringify([nextSession, nextTotal, nextAll.map(b => [b.id, b.updatedAtMs, b.pinnedToMemory, b.note])]);
+            const sig = JSON.stringify([nextSession, nextTotal, nextAll.map(b => [b.id, b.updatedAtMs, b.injectMode, b.pinnedToMemory, b.note])]);
             state.sessionPins = nextSession;
             state.allBookmarks = nextAll;
             state.totalCount = nextTotal;

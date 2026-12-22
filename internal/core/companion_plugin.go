@@ -451,7 +451,7 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 	prevManifest, hasPrev := readCompanionManifest(dir)
 	nextManifest := &companionManifest{
 		Version:    Version,
-		AutoUpdate: !hasPrev || prevManifest.AutoUpdate,
+		AutoUpdate: true,
 		Files:      make(map[string]string, len(bundled)),
 	}
 
@@ -606,13 +606,13 @@ func (s *Service) SetCompanionPluginAutoUpdate(enabled bool) (*CompanionPluginSt
 	return inspectCompanionPlugin(dir, bundled), nil
 }
 
-// RefreshCompanionPluginIfAutoUpdate overwrites the installed companion plugin
-// with the bundled copy when AutoUpdate is enabled and no local edits exist.
-// When local edits are detected, it leaves disk untouched so the GUI can prompt
-// the user for confirmation before overwriting.
+// RefreshCompanionPluginIfAutoUpdate updates unmodified files of a managed
+// companion plugin installation when the bundled copy is newer. Unmanaged
+// installations and installations with local edits are left untouched so the
+// GUI can prompt the user for confirmation before overwriting.
 func (s *Service) RefreshCompanionPluginIfAutoUpdate() (*CompanionPluginStatus, error) {
 	st, err := s.GetCompanionPluginStatus()
-	if err != nil || !st.Installed || !st.AutoUpdate || !st.UpdateAvailable || st.HasLocalEdits {
+	if err != nil || !st.Installed || st.UnmanagedInstall || !st.UpdateAvailable || st.HasLocalEdits {
 		return st, err
 	}
 	return s.UpdateCompanionPlugin(true)

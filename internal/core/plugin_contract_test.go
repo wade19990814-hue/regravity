@@ -450,6 +450,17 @@ func TestPluginReadOnlyContract(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("save handoff bookmark: %v", err)
 	}
+	if _, err := goSessSvc.SaveBookmark(sessions.SaveBookmarkRequest{
+		SessionID:   handoffSID,
+		StepIndex:   -1,
+		TurnOrdinal: 1,
+		Role:        "user",
+		InjectMode:  "off",
+		Excerpt:     "Ship feature A",
+		Note:        "Turn-ordinal user note",
+	}); err != nil {
+		t.Fatalf("save turn-ordinal handoff bookmark: %v", err)
+	}
 	assertHandoffParity("rich-transcript", handoffSID)
 
 	// 8. Verify app-only local Notes CRUD tools used by the plugin UI Notes sub-view.
