@@ -64,7 +64,7 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 | **Statystyki sesji** | Najedź na pierścień obok listy modeli, aby zobaczyć limity 5-godzinne i tygodniowe, czasy odnowienia, użycie kontekstu, szybkość i trafienia w pamięć podręczną. |
 | **Suwak poziomu rozumowania** | Reguluj obsługiwane poziomy rozumowania bezpośrednio w menu wyboru modelu. |
 | **Pływający pasek stanu** | Śledź zadania w tle i oczekujące zatwierdzenia na kompaktowym pasku zawsze na wierzchu; kliknij dowolny wiersz, aby wrócić do rozmowy. |
-| **Przypinanie wiadomości w czacie** | Przypinaj wiadomości, zaznaczone fragmenty lub własne piny na pasku skoków z dokładnym przejściem do akapitu; pojedyncze kliknięcie wstrzykuje w kolejnej turze, podwójne w każdej turze, lub rozpocznij nowy czat z samymi pinami. |
+| **Przypinanie wiadomości w czacie** | Przypinaj wiadomości, zaznaczone fragmenty lub własne piny na pasku skoków z dokładnym przejściem do akapitu; w panelu kliknij raz przycisk wstrzykiwania dla kolejnej tury i jeszcze raz dla każdej tury, lub rozpocznij nowy czat z samymi pinami. |
 | **Wsparcie pamięci po kompresji** | Po skompresowaniu długiej rozmowy automatycznie przywraca w kolejnej turze ostatnie cele, aktywne kroki, przypięte reguły i kontekst przestrzeni roboczej. |
 | **Bariery bezpieczeństwa** | Prosi o potwierdzenie przed uruchomieniem destrukcyjnych poleceń terminala lub dostępem do wrażliwych plików, takich jak `.env` i klucze prywatne. |
 

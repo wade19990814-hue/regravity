@@ -64,7 +64,7 @@ Regravity existe sous deux formes qui fonctionnent séparément ou côte à côt
 | **Métriques de session** | Survolez l’anneau à côté du sélecteur de modèle pour afficher les quotas sur 5 heures et hebdomadaires, les heures de réinitialisation, le contexte utilisé, le débit et le cache. |
 | **Curseur d’effort de raisonnement** | Réglez les niveaux de réflexion pris en charge directement dans le sélecteur de modèle. |
 | **Barre d’état flottante** | Suivez les tâches en arrière-plan et les approbations en attente depuis une barre compacte toujours visible ; cliquez sur une ligne pour revenir directement à la conversation. |
-| **Épingles de messages** | Épinglez messages, extraits sélectionnés ou épingles personnalisées sur la barre de navigation avec saut précis au paragraphe ; un clic injecte pour le tour suivant, un double-clic maintient à chaque tour, ou lance un nouveau chat avec uniquement vos épingles. |
+| **Épingles de messages** | Épinglez messages, extraits sélectionnés ou épingles personnalisées sur la barre de navigation avec saut précis au paragraphe ; dans le panneau, cliquez une fois sur le bouton d’injection pour le tour suivant puis de nouveau pour chaque tour, ou lancez un nouveau chat avec uniquement vos épingles. |
 | **Aide-mémoire après compactage** | Après la compression d’une longue conversation, rétablit automatiquement au tour suivant les objectifs récents, les étapes en cours, les règles épinglées et le contexte de l’espace de travail. |
 | **Garde-fous de sécurité** | Demande confirmation avant d’exécuter une commande terminal destructive ou d’accéder à des fichiers sensibles tels que `.env` et les clés privées. |
 

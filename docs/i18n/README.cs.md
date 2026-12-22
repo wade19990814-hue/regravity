@@ -64,7 +64,7 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 | **Metriky relace** | Najeďte na kroužek vedle výběru modelu pro zobrazení 5hodinových a týdenních kvót, časů obnovení, využití kontextu, rychlosti a zásahů do mezipaměti. |
 | **Posuvník úrovně uvažování** | Nastavujte podporované úrovně uvažování přímo v nabídce výběru modelu. |
 | **Plovoucí stavový řádek** | Sledujte úlohy na pozadí a čekající schválení na kompaktní liště vždy nahoře; kliknutím na libovolný řádek se vrátíte přímo do chatu. |
-| **Připínání zpráv v chatu** | Připněte zprávy, vybrané úryvky nebo vlastní piny na boční lištu s přesným skokem na odstavec; jedno kliknutí vloží pro další tah, dvojklik pro každý tah, nebo spusťte nový chat jen s piny. |
+| **Připínání zpráv v chatu** | Připněte zprávy, vybrané úryvky nebo vlastní piny na boční lištu s přesným skokem na odstavec; v panelu klikněte jednou na tlačítko vložení pro další tah a znovu pro každý tah, nebo spusťte nový chat jen s piny. |
 | **Podpora paměti po zhuštění** | Po zhuštění dlouhé konverzace v dalším tahu automaticky doplní nedávné cíle, rozpracované kroky, připnutá pravidla a kontext pracovního prostoru. |
 | **Bezpečnostní pojistky** | Vyžádá si potvrzení před spuštěním destruktivních příkazů v terminálu nebo přístupem k citlivým souborům, jako jsou `.env` a soukromé klíče. |
 

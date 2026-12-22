@@ -64,7 +64,7 @@ Regravity tersedia dalam dua bentuk yang dapat digunakan secara terpisah maupun 
 | **Metrik sesi** | Arahkan kursor ke cincin di samping pemilih model untuk melihat kuota 5 jam dan mingguan, waktu reset, pemakaian konteks, kecepatan, dan rasio hit cache. |
 | **Penggeser tingkat penalaran** | Atur tingkat penalaran yang didukung langsung dari dalam pemilih model. |
 | **Bilah status mengambang** | Pantau tugas latar belakang dan permintaan persetujuan dari bilah ringkas yang selalu di atas; klik baris mana saja untuk langsung kembali. |
-| **Pin pesan di obrolan** | Sematkan pesan, kutipan pilihan, atau pin kustom ke bilah lompat dengan loncatan paragraf yang tepat; klik sekali untuk menyisipkan di giliran berikutnya, klik ganda untuk setiap giliran, atau mulai obrolan baru hanya dengan pin. |
+| **Pin pesan di obrolan** | Sematkan pesan, kutipan pilihan, atau pin kustom ke bilah lompat dengan loncatan paragraf yang tepat; di panel pin, klik tombol sisipkan sekali untuk giliran berikutnya lalu klik lagi untuk setiap giliran, atau mulai obrolan baru hanya dengan pin. |
 | **Pengingat pascapemadatan** | Setelah obrolan panjang dipadatkan, secara otomatis memulihkan tujuan terbaru, langkah aktif, aturan yang disematkan, dan konteks ruang kerja pada giliran berikutnya. |
 | **Pagar pengaman** | Meminta konfirmasi sebelum menjalankan perintah terminal berisiko tinggi atau mengakses berkas sensitif seperti `.env` dan kunci privat. |
 

@@ -64,7 +64,7 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 | **Métricas de sesión** | Pasa el cursor sobre el anillo junto al selector de modelos para ver cuotas de 5 horas y semanales, horas de reinicio, uso de contexto, velocidad y aciertos de caché. |
 | **Control del nivel de razonamiento** | Ajusta los niveles de razonamiento compatibles directamente desde el selector de modelos. |
 | **Barra de estado flotante** | Supervisa tareas en segundo plano y aprobaciones pendientes desde una barra compacta siempre visible; haz clic en cualquier fila para volver de inmediato. |
-| **Pines de mensajes en chat** | Fija mensajes, fragmentos seleccionados o pines personalizados en la barra lateral con salto exacto al párrafo; un clic inyecta para el siguiente turno, doble clic mantiene en cada turno, o abre un chat nuevo solo con tus pines. |
+| **Pines de mensajes en chat** | Fija mensajes, fragmentos seleccionados o pines personalizados en la barra lateral con salto exacto al párrafo; en el panel pulsa una vez el botón de inyección para el siguiente turno y otra vez para cada turno, o abre un chat nuevo solo con tus pines. |
 | **Apoyo de memoria poscompactación** | Cuando se comprime una conversación larga, recupera automáticamente los objetivos recientes, pasos activos, reglas fijadas y contexto del espacio de trabajo en el siguiente turno. |
 | **Barreras de seguridad** | Pide confirmación antes de ejecutar comandos destructivos en el terminal o acceder a archivos sensibles como `.env` y claves privadas. |
 

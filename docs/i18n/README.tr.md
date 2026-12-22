@@ -64,7 +64,7 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 | **Oturum ölçümleri** | 5 saatlik ve haftalık kotaları, sıfırlanma saatlerini, bağlam kullanımını, hızı ve önbellek isabetlerini görmek için model seçicinin yanındaki halkanın üzerine gelin. |
 | **Düşünme düzeyi kaydırıcısı** | Desteklenen düşünme düzeylerini doğrudan model seçici içinden ayarlayın. |
 | **Yüzen durum çubuğu** | Arka plan görevlerini ve bekleyen onayları her zaman üstte kalan kompakt bir çubuktan takip edin; doğrudan o sohbete dönmek için herhangi bir satıra tıklayın. |
-| **Sohbet içi mesaj sabitleme** | Mesajları, seçili alıntıları veya özel pinleri atlama çubuğuna sabitleyip tam paragrafa atlayın; tek tık sonraki tur için ekler, çift tık her turda korur veya yalnızca pinlerinizle yeni sohbet başlatın. |
+| **Sohbet içi mesaj sabitleme** | Mesajları, seçili alıntıları veya özel pinleri atlama çubuğuna sabitleyip tam paragrafa atlayın; panelde ekleme düğmesine bir kez tıklamak sonraki tur için, bir kez daha tıklamak her tur için etkinleştirir veya yalnızca pinlerinizle yeni sohbet başlatabilirsiniz. |
 | **Sıkıştırma sonrası hafıza desteği** | Uzun bir sohbet sıkıştırıldıktan sonra bir sonraki turda son hedefleri, etkin adımları, sabitlenmiş kuralları ve çalışma alanı bağlamını otomatik olarak geri getirir. |
 | **Güvenlik korkulukları** | Yıkıcı terminal komutlarını çalıştırmadan veya `.env` ve özel anahtarlar gibi hassas dosyalara erişmeden önce onay ister. |
 

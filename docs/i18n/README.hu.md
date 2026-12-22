@@ -64,7 +64,7 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 | **Munkamenet-mutatók** | Vigye az egeret a modellválasztó melletti gyűrű fölé az 5 órás és heti keretek, a megújulási idők, a kontextushasználat, a sebesség és a gyorsítótár-találatok megtekintéséhez. |
 | **Gondolkodási szint csúszkája** | A támogatott gondolkodási szinteket közvetlenül a modellválasztó menüben állíthatja be. |
 | **Lebegő állapotsor** | Kövesse a háttérfeladatokat és a függőben lévő jóváhagyásokat egy kompakt, mindig felül lévő sávon; bármelyik sorra kattintva azonnal visszaugorhat. |
-| **Üzenet-kitűzők a chatben** | Tűzz ki üzeneteket, kijelölt részleteket vagy egyéni kitűzőket az oldalsávra pontos bekezdésugrással; egy kattintás a következő körre injektál, dupla kattintás minden körben, vagy indíts új chatet csak a kitűzőkkel. |
+| **Üzenet-kitűzők a chatben** | Tűzz ki üzeneteket, kijelölt részleteket vagy egyéni kitűzőket az oldalsávra pontos bekezdésugrással; a panelben kattints egyszer az injektálás gombra a következő körre, majd még egyszer minden körhöz, vagy indíts új chatet csak a kitűzőkkel. |
 | **Tömörítés utáni memóriasegéd** | Egy hosszú beszélgetés tömörítése után a következő körben automatikusan visszaadja a legutóbbi célokat, az aktív lépéseket, a kitűzött szabályokat és a munkaterület kontextusát. |
 | **Biztonsági korlátok** | Megerősítést kér a romboló terminálparancsok futtatása, illetve az olyan érzékeny fájlok elérése előtt, mint a `.env` és a privát kulcsok. |
 

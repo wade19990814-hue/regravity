@@ -64,7 +64,7 @@ Regravity gibt es in zwei Formen, die einzeln oder zusammen funktionieren:
 | **Sitzungsmetriken** | Zeigt beim Überfahren des Rings neben der Modellauswahl 5-Stunden- und Wochenkontingente, Rücksetzzeiten, Kontextnutzung, Geschwindigkeit und Cache-Treffer. |
 | **Regler für Denkaufwand** | Stellt unterstützte Denkstufen direkt in der Modellauswahl ein. |
 | **Schwebende Statusleiste** | Zeigt Hintergrundaufgaben und offene Bestätigungen in einer kompakten Leiste im Vordergrund; ein Klick auf eine Zeile springt direkt zurück. |
-| **Chat-Nachrichten-Pins** | Nachrichten, markierte Auszüge oder eigene Pins an der Sprungleiste anheften und exakt anspringen; einfacher Klick injiziert für die nächste Runde, Doppelklick für jede Runde, oder neuen Chat nur mit Pins starten. |
+| **Chat-Nachrichten-Pins** | Nachrichten, markierte Auszüge oder eigene Pins an der Sprungleiste anheften und exakt anspringen; im Pin-Panel einmal auf die Injektions-Schaltfläche für die nächste Runde und erneut für jede Runde klicken, oder neuen Chat nur mit Pins starten. |
 | **Komprimierungs-Gedächtnisstütze** | Stellt nach der Komprimierung langer Chats im nächsten Schritt automatisch aktuelle Ziele, aktive Schritte, gepinnte Regeln und Arbeitsbereichs-Kontext wieder her. |
 | **Sicherheitsleitplanken** | Fragt vor destruktiven Terminalbefehlen oder dem Zugriff auf sensible Dateien wie `.env` und private Schlüssel nach einer Bestätigung. |
 

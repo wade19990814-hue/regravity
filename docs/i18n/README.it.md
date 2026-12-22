@@ -64,7 +64,7 @@ Regravity è disponibile in due forme che funzionano da sole o affiancate:
 | **Metriche della sessione** | Passa il puntatore sull’anello accanto al selettore del modello per vedere quote a 5 ore e settimanali, orari di ripristino, uso del contesto, velocità e hit della cache. |
 | **Cursore del livello di ragionamento** | Regola i livelli di ragionamento supportati direttamente dentro il selettore del modello. |
 | **Barra di stato mobile** | Tieni d’occhio attività in background e approvazioni in sospeso da una barra compatta sempre in primo piano; fai clic su una riga per tornare subito alla chat. |
-| **Pin dei messaggi in chat** | Fissa messaggi, estratti selezionati o pin personalizzati sulla barra laterale con salto esatto al paragrafo; un clic inietta nel turno successivo, doppio clic mantiene a ogni turno, oppure avvia una nuova chat con i soli pin. |
+| **Pin dei messaggi in chat** | Fissa messaggi, estratti selezionati o pin personalizzati sulla barra laterale con salto esatto al paragrafo; nel pannello fai clic una volta sul pulsante di iniezione per il turno successivo e ancora una volta per ogni turno, oppure avvia una nuova chat con i soli pin. |
 | **Supporto memoria post-compattazione** | Dopo la compattazione di una chat lunga, ripristina automaticamente al turno successivo gli obiettivi recenti, i passaggi attivi, le regole fissate e il contesto dell’area di lavoro. |
 | **Barriere di sicurezza** | Chiede conferma prima di eseguire comandi distruttivi nel terminale o accedere a file sensibili come `.env` e chiavi private. |
 

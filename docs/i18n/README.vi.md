@@ -64,7 +64,7 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 | **Chỉ số phiên** | Di chuột vào vòng tròn cạnh bộ chọn mô hình để xem hạn mức 5 giờ và theo tuần, giờ đặt lại, mức dùng ngữ cảnh, tốc độ và tỷ lệ trúng bộ nhớ đệm. |
 | **Thanh trượt mức suy luận** | Chỉnh trực tiếp mức suy luận được hỗ trợ ngay trong menu chọn mô hình. |
 | **Thanh trạng thái nổi** | Theo dõi tác vụ chạy nền và yêu cầu chờ duyệt trên thanh gọn luôn hiển thị trên cùng; nhấp vào bất kỳ dòng nào để quay lại ngay cuộc trò chuyện. |
-| **Ghim tin nhắn trong chat** | Ghim tin nhắn, đoạn bôi đen hoặc ghim tùy chỉnh lên thanh nhảy để tới đúng đoạn văn; nhấp một lần để chèn cho lượt tiếp theo, nhấp đúp để giữ mọi lượt, hoặc mở chat mới chỉ mang theo các ghim. |
+| **Ghim tin nhắn trong chat** | Ghim tin nhắn, đoạn bôi đen hoặc ghim tùy chỉnh lên thanh nhảy để tới đúng đoạn văn; trong bảng ghim, nhấp nút chèn một lần cho lượt tiếp theo và nhấp thêm lần nữa để giữ mọi lượt, hoặc mở chat mới chỉ mang theo các ghim. |
 | **Hỗ trợ ghi nhớ sau nén** | Sau khi hội thoại dài được nén, tự động khôi phục mục tiêu gần đây, các bước đang làm, quy tắc đã ghim và ngữ cảnh không gian làm việc ở lượt tiếp theo. |
 | **Rào chắn an toàn** | Hỏi xác nhận trước khi chạy lệnh terminal nguy hiểm hoặc truy cập tệp nhạy cảm như `.env` và khóa riêng tư. |
 

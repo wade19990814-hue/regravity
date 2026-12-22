@@ -7,17 +7,24 @@ This document is the canonical reference for product scope, UX/UI decisions, vis
 **One-line positioning**
 > Regravity helps people switch models in Google Antigravity, continue work from other coding tools and carry key decisions into a new chat. Keep quota usage visible and changes reversible.
 
-Every new feature or significant enhancement must directly serve at least one of those pillars and pass an **official overlap check** against `https://antigravity.google/docs/` and current built-in Antigravity capabilities—avoid building or patching what Antigravity already ships natively unless there is a clear, durable quality gap.
+**Pillars**
+- **Model switching & routing**: choose Gemini, ChatGPT, Claude, or custom endpoints from one menu, with failover and subtask routing.
+- **Cross-tool continuation**: browse local Codex, Claude Code, Cursor, and OpenCode sessions and hand them off into Antigravity.
+- **Decision carryover**: pin key messages, excerpts, or custom notes, inject them when needed (including after context compaction), and start a fresh chat with only the pins.
+- **Guardrails (cross-cutting)**: keep quota usage visible and keep changes opt-in and one-click reversible.
+
+Every new feature or significant enhancement must directly serve at least one of those pillars (or clearly strengthen a guardrail) and pass an **official overlap check** against `https://antigravity.google/docs/` and current built-in Antigravity capabilities—avoid building or patching what Antigravity already ships natively unless there is a clear, durable quality gap.
 
 ### Feature Tiers
-- **Core** (highest quality bar; adapted first on Antigravity updates):
-  - Session metrics & quota awareness
-  - Thinking-effort slider & Fast mode
-  - Floating HUD (core status/jump experience)
-  - In-chat message pins & post-compact memory aid
-  - Local session search, bookmarks & handoff
+- **Core** (directly delivers the three pillars and guardrails; highest quality bar, adapted first on Antigravity updates):
   - Model bridge, external providers & model routing
-  - Google & ChatGPT account switching
+  - Local & external session search, bookmarks & handoff
+  - In-chat message pins & post-compact memory aid
+  - Session metrics & quota awareness
+- **Companion / supporting** (kept functional and polished because they round out daily Antigravity use, but evaluate carefully before expanding scope or taking on large host-adaptation cost):
+  - Google & ChatGPT account switching (supports model access and quota management)
+  - Thinking-effort slider & Fast mode (supports model control)
+  - Floating HUD (core status/jump experience)
   - **UI translations (retained advantage item)**: not the sole reason Regravity exists as official i18n matures, but retained where Regravity offers better accuracy, more natural wording, or broader coverage; re-evaluate dynamically as official localization evolves.
 - **Peripheral** (keep functional; do not pile on new scope; eligible to downgrade or retire if maintenance cost spikes):
   - Network check
@@ -88,3 +95,4 @@ Record format: `YYYY-MM-DD — Rule | Rationale | Good vs. Bad`.
 - `2026-12-17` — **Subordinate tray for dependent toggles & single-path conflict confirmation**: Dependent options under a master switch must sit inside an indented subordinate tray with a compact control (`.setting-switch-sm`) hidden while the master is off—never as an equal-weight peer row with a matching icon box and full-size switch. For destructive/overwrite flows, default to one direct action and confirm via modal (with Recycle Bin backup) only when local edits exist, rather than exposing partial-update mechanism buttons. | Peer rows visually imply two unrelated features, and split mechanism buttons ("Update unmodified" vs "Overwrite") push internal state onto the user. | Good: indented `.companion-plugin-tray` + mini switch + single update button with overwrite confirm modal · Bad: two equal-weight `.setting-row` peers or dual partial/overwrite buttons.
 - `2026-12-18` — **Decouple bookmarking from context injection & keep composer footer clean**: Messages, highlighted excerpts, and custom notes share one unified bookmark model defaulting to bookmark-only (`injectMode: "off"`). Context injection is explicitly opt-in via a 3-state cycle (`off → once (1×, auto-resets after PreInvocation) → always`). Never mount a fallback pin button in `.agy-composer-footer`; the sidebar jump rail is the sole persistent overview trigger (short chats open the panel from the inline pinned chip). | Prevents uninvited icons beside session metrics and stops casual bookmarks from silently polluting AI context across turns. | Good: bookmark defaults to `off`, 1 click = next turn once, 2 clicks = always · Bad: fallback pin button in composer footer or auto-injecting every bookmark.
 - `2026-12-18` — **No inverted `--ink`/`--canvas` fill on dark-mode toggle pills**: Active filter/toggle pills inside cards (e.g., `Show tools`, `Show thinking`) must use `--accent-soft` background, `--accent-halo` border, and `--accent` text—never inverted `--ink` on `--canvas`. | Inverted `--ink` renders as blinding pure-white blocks inside dark-mode cards. | Good: `background: var(--accent-soft); border-color: var(--accent-halo); color: var(--accent);` · Bad: `background: var(--ink); color: var(--canvas);`.
+- `2026-12-22` — **Narrow positioning to three explicit pillars**: Focused product positioning and new-feature admission on model switching/routing, cross-tool continuation, and decision carryover, with quota visibility and reversibility as cross-cutting guardrails. Moved account switching, thinking-effort slider/Fast mode, floating HUD, and UI translations to Companion / supporting (still maintained, not standalone growth pillars). | Prevents feature sprawl and clarifies how new ideas and adaptation costs are judged against Regravity's distinct value. | Good: tie proposals to one of the three pillars (plus overlap check) · Bad: justify new scope only via "better Antigravity UX" without a clear pillar.

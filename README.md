@@ -58,7 +58,7 @@
 
 ## Chat controls
 
-Select “Keep the original note IDs and hold off on publishing” and pin it. Click the pin once for the next turn or double-click for **Always**. Choose **New chat with pins** to carry just the pinned context into a fresh chat.
+Select “Keep the original note IDs and hold off on publishing” and pin it. In the pin panel, click **Inject** once for **Next 1×**, or click it again for **Always**. Choose **New chat with pins** to carry just the pinned context into a fresh chat.
 
 Enable these under **Features** in `regravity.exe`:
 
@@ -66,7 +66,7 @@ Enable these under **Features** in `regravity.exe`:
 | --- | --- |
 | **Session metrics** | Hover the ring beside the model picker to check 5-hour/weekly quotas, reset times, context usage, speed, and cache hits. |
 | **Thinking effort slider** | Open the model picker and drag the slider to switch supported thinking levels directly. |
-| **In-chat message pins** | Click the pin icon on any message (or highlight a snippet) to pin it to the left jump rail; open the pin panel to jump to the exact paragraph, click `+` for a custom pin, single-click a pin to inject once (`Next 1×`), double-click to inject every turn (`Always`), or click **New chat with pins** to carry only your pins forward. |
+| **In-chat message pins** | Click the pin icon on any message (or highlight a snippet) to pin it to the left jump rail; open the pin panel to jump to the exact paragraph, click `+` for a custom pin, click **Inject** once for **Next 1×** or again for **Always**, or click **New chat with pins** to carry only your pins forward. |
 | **Floating status bar** | Keep a compact always-on-top bar visible while working in other windows; click any task or pending approval to jump straight back to that chat. |
 | **Post-compact memory aid** | Works immediately without restart: after a long chat compresses, automatically restores recent goals, active steps, and pinned rules on the next turn. |
 | **Safety guardrails** | Works immediately without restart: asks for confirmation before destructive terminal commands or accessing `.env` / private keys. |
