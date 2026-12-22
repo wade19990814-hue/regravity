@@ -182,13 +182,55 @@ var userStateMirrorRoot = func() string {
 	return filepath.Join(root, "Regravity", "setup-state")
 }
 
-func userStateMirrorPath(appDir string) string {
-	dir := userStateMirrorRoot()
-	if dir == "" || strings.TrimSpace(appDir) == "" {
+// userModelsRoot returns the user-scoped directory where per-install external
+// model runtime files (including runtime-dynamic/language_server.exe) are stored.
+// Overridable in tests.
+var userModelsRoot = func() string {
+	root, err := os.UserCacheDir()
+	if err != nil || strings.TrimSpace(root) == "" {
+		return ""
+	}
+	return filepath.Join(root, "Regravity", "models")
+}
+
+func installCacheKey(appDir string) string {
+	if strings.TrimSpace(appDir) == "" {
 		return ""
 	}
 	sum := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(appDir))))
-	return filepath.Join(dir, hex.EncodeToString(sum[:12])+".json")
+	return hex.EncodeToString(sum[:12])
+}
+
+func userStateMirrorPath(appDir string) string {
+	dir := userStateMirrorRoot()
+	key := installCacheKey(appDir)
+	if dir == "" || key == "" {
+		return ""
+	}
+	return filepath.Join(dir, key+".json")
+}
+
+// pruneModelRuntimeDynamic removes the disposable patched language_server.exe
+// copy under models/<installKey>/runtime-dynamic when external models are
+// disabled or restored to official English. User credentials and provider
+// configuration files beside it are preserved untouched.
+func pruneModelRuntimeDynamic(appDir string) {
+	root := userModelsRoot()
+	if root == "" || strings.TrimSpace(appDir) == "" {
+		return
+	}
+	keys := make(map[string]struct{}, 2)
+	if key := installCacheKey(appDir); key != "" {
+		keys[key] = struct{}{}
+	}
+	if resolved, err := filepath.EvalSymlinks(appDir); err == nil && resolved != "" {
+		if key := installCacheKey(resolved); key != "" {
+			keys[key] = struct{}{}
+		}
+	}
+	for key := range keys {
+		_ = os.RemoveAll(filepath.Join(root, key, "runtime-dynamic"))
+	}
 }
 
 func readStateFile(path string) *statePayload {

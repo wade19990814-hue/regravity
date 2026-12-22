@@ -608,3 +608,54 @@ func TestUserStateMirrorSurvivesWipedResourcesState(t *testing.T) {
 		t.Fatalf("expected fresh English state after explicit restore, got %+v", afterRestore)
 	}
 }
+
+func TestPruneModelRuntimeDynamicOnDisableAndRestore(t *testing.T) {
+	modelsDir := t.TempDir()
+	prevModels := userModelsRoot
+	userModelsRoot = func() string { return modelsDir }
+	t.Cleanup(func() { userModelsRoot = prevModels })
+
+	p := fixtureInstall(t, syntheticAsar)
+	svc := newTestService(t)
+
+	key := installCacheKey(p.AppDir)
+	instModelDir := filepath.Join(modelsDir, key)
+	runtimeDir := filepath.Join(instModelDir, "runtime-dynamic", "executor", "desktop")
+	credsFile := filepath.Join(instModelDir, "chatgpt-accounts.json")
+
+	seedRuntime := func() {
+		if err := os.MkdirAll(runtimeDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(runtimeDir, "language_server.exe"), []byte("patched"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(credsFile, []byte(`{"active":"acct-1"}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Applying with AccountModels disabled prunes runtime-dynamic while keeping user credentials intact.
+	seedRuntime()
+	if _, err := svc.ApplyLocale(Options{AppDir: p.AppDir, Locale: "zh-CN", AccountModels: new(false)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(instModelDir, "runtime-dynamic")); !os.IsNotExist(err) {
+		t.Fatalf("expected runtime-dynamic to be removed when AccountModels is disabled, stat err=%v", err)
+	}
+	if _, err := os.Stat(credsFile); err != nil {
+		t.Fatalf("expected user credentials to remain intact, stat err=%v", err)
+	}
+
+	// Restoring official English also prunes runtime-dynamic while preserving user credentials.
+	seedRuntime()
+	if _, err := svc.RestoreOfficial(Options{AppDir: p.AppDir}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(instModelDir, "runtime-dynamic")); !os.IsNotExist(err) {
+		t.Fatalf("expected runtime-dynamic to be removed on restore, stat err=%v", err)
+	}
+	if _, err := os.Stat(credsFile); err != nil {
+		t.Fatalf("expected user credentials to remain intact after restore, stat err=%v", err)
+	}
+}

@@ -267,3 +267,55 @@ func TestFetchSingleGoogleQuotaSkipsLegacyRefreshForExpiredUnifiedAccount(t *tes
 		t.Fatalf("expected unified_quota_unavailable error, got %+v", got)
 	}
 }
+
+func TestSaveGoogleQuotaCacheRemovesLegacyV1(t *testing.T) {
+	cacheRoot := t.TempDir()
+	t.Setenv("LOCALAPPDATA", cacheRoot)
+	regravityDir := filepath.Join(cacheRoot, "Regravity")
+	if err := os.MkdirAll(regravityDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	legacyV1 := filepath.Join(regravityDir, "google-quota-cache-v1.json")
+	if err := os.WriteFile(legacyV1, []byte(`{"old":true}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	googleQuotaMu.Lock()
+	prevCache := googleQuotaMemCache
+	prevLoaded := googleQuotaCacheLoaded
+	googleQuotaMemCache = map[string]GoogleAccountQuota{
+		"acct-1": {AccountID: "acct-1", Tier: "PRO", UpdatedAt: 12345},
+	}
+	googleQuotaCacheLoaded = true
+	saveGoogleQuotaCacheLocked()
+	googleQuotaMemCache = prevCache
+	googleQuotaCacheLoaded = prevLoaded
+	googleQuotaMu.Unlock()
+
+	if _, err := os.Stat(filepath.Join(regravityDir, "google-quota-cache-v2.json")); err != nil {
+		t.Fatalf("expected v2 quota cache to be written: %v", err)
+	}
+	if _, err := os.Stat(legacyV1); !os.IsNotExist(err) {
+		t.Fatalf("expected legacy v1 quota cache to be removed after v2 write, stat err=%v", err)
+	}
+}
+
+func TestEnsureWebView2BrowserArgs(t *testing.T) {
+	t.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "")
+	ensureWebView2BrowserArgs()
+	if got := os.Getenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"); got != "--disable-component-update" {
+		t.Fatalf("unexpected empty-env args: %q", got)
+	}
+
+	t.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--proxy-server=http://127.0.0.1:7890")
+	ensureWebView2BrowserArgs()
+	if got := os.Getenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"); got != "--proxy-server=http://127.0.0.1:7890 --disable-component-update" {
+		t.Fatalf("unexpected appended args: %q", got)
+	}
+
+	// Idempotent when already present.
+	ensureWebView2BrowserArgs()
+	if got := os.Getenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"); got != "--proxy-server=http://127.0.0.1:7890 --disable-component-update" {
+		t.Fatalf("flag should not be duplicated: %q", got)
+	}
+}

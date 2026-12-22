@@ -24,7 +24,23 @@ func TestMain(m *testing.M) {
 		// command line. Only the Go test runner needs to see the test flag.
 		os.Args = []string{os.Args[0], "-test.run=^TestArchiveHolderProcess$"}
 	}
-	os.Exit(m.Run())
+	os.Exit(runIsolatedCoreTests(m))
+}
+
+func runIsolatedCoreTests(m *testing.M) int {
+	cacheDir, err := os.MkdirTemp("", "regravity-core-test-cache-*")
+	if err == nil {
+		defer os.RemoveAll(cacheDir)
+		prevMirror := userStateMirrorRoot
+		prevModels := userModelsRoot
+		userStateMirrorRoot = func() string { return filepath.Join(cacheDir, "setup-state") }
+		userModelsRoot = func() string { return filepath.Join(cacheDir, "models") }
+		defer func() {
+			userStateMirrorRoot = prevMirror
+			userModelsRoot = prevModels
+		}()
+	}
+	return m.Run()
 }
 
 func TestArchiveHolderProcess(t *testing.T) {

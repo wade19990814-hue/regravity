@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"regravity/frontend"
 	"regravity/internal/core"
@@ -67,6 +68,7 @@ func RunGUI(svc *core.Service) {
 		w, h := wailsRuntime.WindowGetSize(ctx)
 		return w, h, maximized, minimized
 	}
+	ensureWebView2BrowserArgs()
 	if err := wails.Run(&options.App{
 		Title:            "Regravity",
 		Width:            winState.Width,
@@ -100,4 +102,22 @@ func RunGUI(svc *core.Service) {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
+}
+
+// ensureWebView2BrowserArgs prevents Edge WebView2 from silently downloading
+// unused browser components (such as Widevine DRM, speech recognition, and
+// subresource filters) into the local setup window's user data directory.
+func ensureWebView2BrowserArgs() {
+	const flag = "--disable-component-update"
+	current := strings.TrimSpace(os.Getenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"))
+	for _, field := range strings.Fields(current) {
+		if field == flag {
+			return
+		}
+	}
+	if current == "" {
+		_ = os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", flag)
+		return
+	}
+	_ = os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", current+" "+flag)
 }

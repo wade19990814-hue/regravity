@@ -117,7 +117,10 @@ func saveGoogleQuotaCacheLocked() {
 	if err != nil {
 		return
 	}
-	_ = replacePrivateFile(p, encoded)
+	if replacePrivateFile(p, encoded) == nil {
+		// Remove legacy v1 cache once v2 is persisted.
+		_ = os.Remove(filepath.Join(filepath.Dir(p), "google-quota-cache-v1.json"))
+	}
 }
 
 func mergeGoogleQuotaResult(prev GoogleAccountQuota, hasPrev bool, fetched GoogleAccountQuota) GoogleAccountQuota {

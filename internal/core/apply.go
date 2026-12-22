@@ -180,6 +180,9 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 
 	writeState(p, locale.Language, installed.identity.Version, features)
+	if !features.accountModels {
+		pruneModelRuntimeDynamic(p.AppDir)
+	}
 	s.refreshHookAfterApply()
 	if backupPath != "" {
 		s.pruneSafetyBackups(p.ResourcesDir, backupPath)
@@ -452,6 +455,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 			version = expectedIdentity.Version
 		}
 		writeState(p, EnglishLocale, version, archiveFeatures{})
+		pruneModelRuntimeDynamic(p.AppDir)
 		s.progress("已经是官方英文版本", "")
 		return &RestoreResult{AlreadyEnglish: true}, nil
 	}
@@ -482,6 +486,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 		version = expectedIdentity.Version
 	}
 	writeState(p, EnglishLocale, version, archiveFeatures{})
+	pruneModelRuntimeDynamic(p.AppDir)
 	s.pruneSafetyBackups(p.ResourcesDir, backupPath)
 
 	result := &RestoreResult{
