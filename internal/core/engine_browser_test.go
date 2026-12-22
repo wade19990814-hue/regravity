@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -80,23 +81,27 @@ func dumpBrowserDOM(ctx context.Context, cmd *exec.Cmd, path string) ([]byte, er
 	}
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
+	return waitForBrowserDOM(ctx, done, func() { killBrowserProcess(cmd) }, func() ([]byte, error) { return os.ReadFile(path) })
+}
+
+func waitForBrowserDOM(ctx context.Context, done <-chan error, kill func(), read func() ([]byte, error)) ([]byte, error) {
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()
 	for {
 		select {
 		case err := <-done:
-			data, readErr := os.ReadFile(path)
+			data, readErr := read()
 			if err != nil {
 				return data, err
 			}
 			return data, readErr
 		case <-ctx.Done():
-			killBrowserProcess(cmd)
+			kill()
 			<-done
-			data, _ := os.ReadFile(path)
+			data, _ := read()
 			return data, ctx.Err()
 		case <-ticker.C:
-			data, err := os.ReadFile(path)
+			data, err := read()
 			if err != nil || !browserResult.Match(data) {
 				continue
 			}
@@ -106,13 +111,53 @@ func dumpBrowserDOM(ctx context.Context, cmd *exec.Cmd, path string) ([]byte, er
 			case <-done:
 				return data, nil
 			case <-ctx.Done():
-				err = ctx.Err()
+				// The deadline stops cleanup; the result was already read.
 			case <-time.After(2 * time.Second):
 			}
-			killBrowserProcess(cmd)
+			kill()
 			<-done
-			return data, err
+			return data, nil
 		}
+	}
+}
+
+// A synthetic hung browser exercises the actual polling loop without timing
+// this test against the scheduler or a particular Chromium build.
+func TestBrowserDOMDeadlineWhileExiting(t *testing.T) {
+	const marker = `<html data-ag-test-result="eyJjaGVja3MiOjEsImZhaWx1cmVzIjpbXX0="></html>`
+	for _, tc := range []struct {
+		name        string
+		finalOutput string
+		wantErr     error
+	}{
+		{"result already read", marker, nil},
+		{"no result", "<html>still loading</html>", context.DeadlineExceeded},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				const deadline = 450 * time.Millisecond
+				start := time.Now()
+				ctx, cancel := context.WithTimeout(t.Context(), deadline)
+				defer cancel()
+				done := make(chan error, 1)
+				stopped := false
+				data, err := waitForBrowserDOM(ctx, done, func() {
+					stopped = true
+					done <- nil
+				}, func() ([]byte, error) {
+					if time.Since(start) < 300*time.Millisecond {
+						return nil, nil
+					}
+					return []byte(tc.finalOutput), nil
+				})
+				if err != tc.wantErr || string(data) != tc.finalOutput {
+					t.Fatalf("data = %q, err = %v; want %q, %v", data, err, tc.finalOutput, tc.wantErr)
+				}
+				if elapsed := time.Since(start); !stopped || elapsed != deadline {
+					t.Fatalf("stopped = %v after %v; want stopped at %v", stopped, elapsed, deadline)
+				}
+			})
+		})
 	}
 }
 
