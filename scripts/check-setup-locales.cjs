@@ -65,7 +65,10 @@ for (const lang of langs) {
   }
 }
 
-// Check patch overlay label packs (assets/patches/*-labels.json) key parity across all 19 locales.
+// Check patch label packs against English and the locale IDs used by the translated guides.
+const expectedPatchLangs = new Set(['en', ...fs.readdirSync(path.join(root, 'assets/locales'))
+  .filter(name => name.endsWith('.json') && name !== 'locale.schema.json')
+  .map(name => path.basename(name, '.json'))]);
 const patchesDir = path.join(root, 'assets/patches');
 const patchLabelFiles = fs.readdirSync(patchesDir)
   .filter(name => name.endsWith('-labels.json'))
@@ -74,8 +77,10 @@ for (const fileName of patchLabelFiles) {
   const rel = `assets/patches/${fileName}`;
   const data = JSON.parse(fs.readFileSync(path.join(patchesDir, fileName), 'utf8'));
   const patchLangs = Object.keys(data);
-  if (patchLangs.length !== 19 || !Object.hasOwn(data, 'en')) {
-    errors.push(`${rel}: expected 19 languages including "en", got ${patchLangs.length}`);
+  const missingLangs = [...expectedPatchLangs].filter(lang => !Object.hasOwn(data, lang)).sort();
+  const unexpectedLangs = patchLangs.filter(lang => !expectedPatchLangs.has(lang)).sort();
+  if (missingLangs.length || unexpectedLangs.length) {
+    errors.push(`${rel}: language ID mismatch (missing: ${missingLangs.join(', ') || 'none'}; unexpected: ${unexpectedLangs.join(', ') || 'none'})`);
     continue;
   }
   const enKeys = Object.keys(data.en);
@@ -148,4 +153,4 @@ if (errors.length) {
   throw new Error(errors.join('\n'));
 }
 
-console.log(`Checked setup-locales.js (${usedKeys.size} used keys across ${langs.length} languages), ${patchLabelFiles.length} patch label packs (19 languages each), and LF endings (${tracked.length} tracked files).`);
+console.log(`Checked setup-locales.js (${usedKeys.size} used keys across ${langs.length} languages), ${patchLabelFiles.length} patch label packs (${expectedPatchLangs.size} languages each), and LF endings (${tracked.length} tracked files).`);
