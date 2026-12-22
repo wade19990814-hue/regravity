@@ -35,6 +35,6 @@ Use isolated browser profiles. Settle CSS transitions before measuring styles. A
 
 ## Documentation and release
 
-- English [README](README.md) and 18 [translations](docs/i18n/) share user-facing instructions. Keep localized captions and all three disclaimers. [README.zh-CN.md](README.zh-CN.md) is a shortcut. Keep both [plugin guides](plugins/regravity/README.md) aligned.
+- English [README](README.md) and 18 [translations](docs/i18n/) share user-facing instructions. Keep localized captions and all three disclaimers. [README.zh-CN.md](README.zh-CN.md) is a shortcut. Keep both [plugin guides](plugins/regravity/README.md) aligned. During active iteration on unsettled features or wording, update `README.md` and `docs/i18n/README.zh-CN.md` first and sync the remaining 17 translations and screenshots once before release.
 - Markdown and `docs/images/` changes run the guide workflow. Code changes run [Regravity checks](.github/workflows/checks.yml).
 - [Release procedure](docs/release.md) covers official fixtures, three-platform CI, staging and publication. Use it only for release work.

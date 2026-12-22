@@ -50,7 +50,10 @@ Read [design principles](../../../docs/design-principles.md). Use the sections f
    are migrated AND the static check (`scripts/check-design-tokens.cjs` /
    `check-setup-locales.cjs`) rejects literals across **all** target surfaces
    (both setup CSS and `plugins/regravity/server/app.html`). In lint scripts,
-   never call `.test()` on stateful `/g` regexes inside multi-file loops.
+   never call `.test()` on stateful `/g` regexes inside multi-file loops. When
+   removing or folding controls with persisted state, check desktop, plugin
+   `app.html` (including `I18N`), `setup-locales.js` orphan keys, and migration
+   of existing user state on disk.
 6. **Windows live-delivery verification**:
    - Check `Get-Process regravity | Select-Object Path, MainWindowTitle` before
      reporting that the new build is running. Launch GUI binaries detached via
