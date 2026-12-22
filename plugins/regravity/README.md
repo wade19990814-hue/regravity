@@ -1,10 +1,12 @@
 # Regravity Plugin for Google Antigravity
 
+*Antigravity takes off; Regravity brings it back to your language and control.*
+
 **English** · [简体中文](./README.zh-CN.md) · [Main Project README](https://github.com/wadewu-ml/regravity/blob/main/README.md) · [MIT License](./LICENSE)
 
-A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Windows, macOS, and Linux**. It runs natively inside Antigravity without modifying the client and needs no client patch after an update.
+A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Windows, macOS, and Linux**. It runs natively inside Antigravity without modifying the client and survives client updates automatically.
 
-**Continue a Codex task in Antigravity.** After installation, enable **External sessions** in **Features**. Open a local Codex, Claude Code, Cursor or OpenCode session under **External** and click **Copy to continue**. Paste and review the summary in a new project chat. The original session stays untouched.
+**Continue work from another coding tool.** After installation, enable **External sessions** in **Features**. Open a local Codex, Claude Code, Cursor, or OpenCode session under **External** and click **Attach to chat** (or use the **`•••`** menu for **Copy to continue**, **New chat**, or **Export**; hosts without attach show **Copy to continue** directly). Review the summary before sending — the original session stays untouched.
 
 ![Filtering Codex sessions and copying a handoff with sample data](https://raw.githubusercontent.com/wadewu-ml/regravity/main/docs/images/handoff-en.webp)
 
@@ -14,7 +16,7 @@ A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Window
 
 ### Requirements
 - **Google Antigravity 2.39+**
-- **Node.js 22.5+** on `PATH`. For usage analytics, check SQLite availability with `node -e "require('node:sqlite')"`. Older Node 20+ builds support sessions, hooks and network checks without SQLite.
+- **Node.js 22.5+** on `PATH`. For usage analytics, check SQLite availability with `node -e "require('node:sqlite')"`. Older Node 20+ builds support sessions, hooks, and network checks without SQLite.
 
 ### Option 1: Standalone Release Archive (All Platforms)
 Download `regravity-plugin-v<version>.zip` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/wadewu-ml/regravity/releases/latest), verify the checksum, and extract into your global Antigravity plugins folder (the archive contains a top-level `regravity/` directory so `plugin.json` lands at `.../plugins/regravity/plugin.json`):
@@ -74,7 +76,7 @@ Copy `plugins/regravity` into your global Antigravity plugins folder:
 - **macOS / Linux**: `~/.gemini/config/plugins/regravity`
 
 ### Option 4: Companion Toggle in `regravity.exe` (Windows)
-Open **Features → Companion plugin & Skill** in `regravity.exe` and switch it on. Automatic updates preserve local edits. If you explicitly choose to overwrite modified files, Regravity backs them up to the Recycle Bin first.
+Open **Features → Regravity companion plugin (Skill + MCP)** in `regravity.exe` and switch it on. Unmodified files automatically stay in sync when Regravity updates, while local edits are preserved. If you explicitly choose to overwrite modified files, Regravity backs them up to the Recycle Bin first.
 
 ---
 
@@ -101,8 +103,6 @@ The plugin ships the `regravity` skill and MCP tools (`regravity_studio`) so the
 - **Sessions & Handoff**: `search_sessions` (`antigravity` / `codex` / `claude-code` / `cursor` / `opencode`), `get_session_handoff`, `get_session_messages`
 - **Usage & Network**: `get_usage_summary`, `run_network_check`
 - **Panel**: `open_regravity` (`tab`: `sessions` | `import` | `usage` | `network` | `features`)
-
-Inside the panel UI, internal `app_*` tools also handle batch OS Trash (`app_recycle_sessions`), bookmark-to-note conversion (`app_convert_bookmark_to_note`), custom probe endpoints (`app_get_custom_services` / `app_save_custom_services`), and server-side speed test cancellation (`app_cancel_speed_stage`).
 
 Each pin uses a 3-state **`injectMode`**:
 - **`off`** — Bookmark only (not injected automatically).

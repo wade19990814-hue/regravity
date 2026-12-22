@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
-  <p><strong>在 Google Antigravity 里切换模型，接着做其他工具里的任务，把关键决定带到新对话。</strong></p>
+  <p><em>反重力起飞，Regravity 让它落地——回归你的语言与掌控。</em></p>
+  <p><strong>在 Google Antigravity 里切换多源模型、接续 Codex / Claude Code / Cursor / OpenCode 任务，并把关键决定带到每一轮与新对话。</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="#独立插件"><img src="https://img.shields.io/badge/Plugin-免补丁_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="跨平台免补丁 Antigravity 插件"></a>
@@ -25,10 +26,10 @@
       <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="对话模型选择菜单与思考强度滑块"></a>
     </td>
     <td width="55%" align="center" valign="top">
-      <strong><a href="#独立插件">复制 Codex 会话摘要，粘贴到新对话继续</a></strong><br>
+      <strong><a href="#独立插件">把 Codex 会话无缝交接到 Antigravity</a></strong><br>
       <sub>独立插件 · Windows / macOS / Linux</sub><br>
-      <a href="../images/handoff-zh.webp"><img src="../images/handoff-zh.webp" width="100%" alt="复制 Codex 会话摘要，粘贴到新对话继续"></a><br>
-      <strong><a href="#对话内增强">用图钉把选定的要求带入新对话</a></strong><br>
+      <a href="../images/handoff-zh.webp"><img src="../images/handoff-zh.webp" width="100%" alt="把 Codex 会话交接到 Antigravity 继续"></a><br>
+      <strong><a href="#对话内增强">用图钉把关键要求带入新对话</a></strong><br>
       <sub>Windows · regravity.exe</sub><br>
       <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="对话内消息图钉弹窗：左侧跳转栏入口、常驻与下轮 1x 注入胶囊、自定义图钉与带图钉开新对话"></a>
     </td>
@@ -37,17 +38,21 @@
 
 ## 快速上手
 
-**接着做其他工具里的任务**　安装[免补丁插件](#独立插件)（Windows、macOS、Linux，Antigravity 2.39+）。在插件的 **功能增强** 中打开 **外部会话**，选择本机 Codex、Claude Code、Cursor 或 OpenCode 的一段对话，点 **复制以继续**。在目标项目的新对话里粘贴摘要，核对后再发送。原会话只读。
+按你的平台选择合适的使用方式——两者共用同一份本地图钉与笔记，在 Windows 上也可无缝配合：
 
-> 动图里的示例可以这样接着问：“请测试连续断网两次后，笔记是否重复上传。保留原有 ID，先不要发布。”
+| 使用方式 | 支持平台 | 适合场景 |
+| --- | --- | --- |
+| **[免补丁独立插件](#独立插件)** | Windows / macOS / Linux（`Antigravity 2.39+`） | 接续 Codex / Claude Code / Cursor / OpenCode 会话、检索本地会话与笔记、用量统计、网络检测、压缩防遗忘/安全护栏与对话工具；不修改客户端，升级自动保留。 |
+| **[Windows 桌面工具（`regravity.exe`）](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64（`Antigravity 2.42.0`） | 18 种界面语言、额度圆环、思考强度滑块、对话消息图钉、悬浮状态条、Google 多账号切换、ChatGPT/自定义模型服务与实时模型调度。 |
+| **桌面工具 + 配套插件** *（Windows 推荐）* | Windows x64 | 兼具完整的客户端增强与模型能力，并让 Antigravity 直接在对话中检索/保存图钉与本地笔记，后台钩子自动去重。 |
 
-**切换模型、使用图钉或汉化界面**　使用 Windows x64 桌面工具。它支持 18 种界面语言，可以和插件一起用。
-
-[下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行：
+**Windows 桌面工具**：[下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行：
 
 1. **确认安装目录。** 若 Antigravity 安装在自定义路径，点击 **更改位置** 选择包含 `Antigravity.exe` 的文件夹。
 2. **选择语言与功能。** 在 **界面语言** 选好语言（或保持英文），在 **功能增强** 开启需要的开关。翻译仅覆盖界面文本，不改动输入内容与聊天记录。
 3. **退出 Antigravity 并应用。** 彻底退出 Antigravity（包含系统托盘），点击 **应用更改**。重新打开客户端后即可关闭 Regravity。
+
+**跨工具接续外部会话（全平台）**：安装[免补丁插件](#独立插件)，在插件的 **功能增强** 中开启 **外部会话**，即可在 **外部会话** 页只读浏览本机 Codex、Claude Code、Cursor 或 OpenCode 历史。点击 **附加到当前对话**（或在 **`•••`** 菜单中选择 **复制以继续** / **新开对话** / **导出**；宿主不支持附加时会直接显示 **复制以继续**），将精简交接摘要带入 Antigravity 继续工作。
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.42.0、左侧导航栏以及已选简体中文"></a>
@@ -58,9 +63,7 @@
 
 ## 对话内增强
 
-例如，选中“保留原有笔记 ID，先不要发布”，点添加图钉。在图钉面板中，点一次 **注入** 设为 **下轮 1×**，再点一次设为 **常驻**。要从干净的对话继续，点 **带图钉开新对话**。
-
-在 `regravity.exe` 的 **功能增强** 页按需开启：
+把模型额度、思考档位、关键约束与后台任务进度放到顺手的位置。在 `regravity.exe` 的 **功能增强** 页按需开启：
 
 | 功能 | 怎么用 |
 | --- | --- |
@@ -75,7 +78,7 @@
 
 ## 账号、外部模型与调度
 
-例如，用 Gemini 规划重连测试，再从同一个模型菜单选择已接入的 ChatGPT 或 Claude 来检查实现。要自动切换，请在 **模型调度** 里另设备用模型。
+在同一处管理多个 Google 账号、接入 ChatGPT 订阅或 OpenAI / Anthropic 兼容服务，并配置自动故障接力与子任务省额分流。
 
 > [!IMPORTANT]
 > 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.42.0**）。只读工具与独立插件不受客户端更新影响。
@@ -96,6 +99,9 @@
 
 <p align="center"><sub>模型调度：主对话自动接力与子任务省额分流（保存即生效，无需重启）</sub></p>
 
+<details>
+<summary>快速模式与 Orchestrator 模型配置截图</summary>
+
 <table>
   <tr>
     <td width="40%" valign="middle">
@@ -113,11 +119,14 @@
   </tr>
 </table>
 
+</details>
+
 ## 会话管理、本地笔记与网络
 
 以下工具无需给客户端打补丁，可直接在 `regravity.exe` 中打开，也可以通过下方独立插件在 Antigravity 内使用。
 
-- **会话管理与本地笔记**：全文检索本地历史对话、折叠思考与工具调用、导出 Markdown 或将旧会话移入回收站。切换到独立的 **笔记** 子页可新建、搜索、编辑和复制本地笔记（自动记录时间、来源会话 ID/标题与所属项目），在「我的收藏」中可将任意图钉一键 **转为笔记**，并可通过 Regravity Skill 直接在对话中让 Antigravity 读取或保存笔记。
+- **会话管理**：全文检索本地历史对话、折叠思考与工具调用、复制交接摘要、导出 Markdown，或将旧会话安全移入系统回收站。
+- **本地笔记**：切换到独立的 **笔记** 子页可新建、搜索、编辑和复制可复用的 Markdown 笔记（自动记录时间、来源会话与所属项目），在「我的收藏」中可将任意图钉一键 **转为笔记**，并通过 Regravity Skill 在对话中让 Antigravity 直接读取或保存。
 - **会话用量**：查看 token 总量、缓存命中率、参考 API 费用、每日活跃热力图、按模型/工作区统计以及缓存健康提醒。
 - **网络检测**：检测代理/TUN 与 **IPv4 / IPv6** 出口地区（悬停查看运营商）、主流 AI 服务连通性、按需测速并复制脱敏报告。
 
@@ -137,7 +146,7 @@
 
 ## 独立插件
 
-- **Windows 搭配 `regravity.exe`**：它是核心的 **Skill + MCP 对话桥接层**，让 Antigravity 能在聊天里按渐进式披露检索和读写你的 **对话图钉**（含未设为注入的图钉）与 **本地笔记**。在 **功能增强 → Regravity 配套插件（Skill + MCP）**（或 **会话管理 → 笔记** 页顶部引导）一键安装即可，默认随 Regravity 同步更新未改动文件。
+- **Windows 搭配 `regravity.exe`**：它是 **Skill + MCP 对话桥接层**，让 Antigravity 能在聊天里按需检索并读写你的 **对话图钉**（含未设为注入的图钉）与 **本地笔记**。在 **功能增强 → Regravity 配套插件（Skill + MCP）**（或 **会话管理 → 笔记** 页顶部引导）一键安装即可；未改动文件会随 Regravity 版本自动同步更新，检测到本地修改时会保留原文件，并仅在你确认覆盖后移至回收站备份再更新。
 - **macOS / Linux / 免补丁独立使用**（需 **Antigravity 2.39+** 与 **Node.js 22.5+**）：[`plugins/regravity`](../../plugins/regravity/README.zh-CN.md) 可作为完整免补丁版独立运行（侧栏 5 标签页 + 后台守护钩子 + Skill/MCP）。可直接从 [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) 下载 `regravity-plugin-v<version>.zip` 解压到插件目录，或复制下方提示词发送到任意 Antigravity 对话自动安装/更新：
 
 ```text

@@ -1,10 +1,12 @@
 # Regravity 独立插件指南（Google Antigravity）
 
+*反重力起飞，Regravity 让它落地——回归你的语言与掌控。*
+
 [English](./README.md) · **简体中文** · [返回项目主文档](https://github.com/wadewu-ml/regravity/blob/main/docs/i18n/README.zh-CN.md) · [MIT 许可证](./LICENSE)
 
 面向 **Google Antigravity 2.39+** 的跨平台免补丁插件，支持 **Windows、macOS 和 Linux**。不修改客户端文件，直接运行在 Antigravity 内部，客户端升级后无需重新打补丁。
 
-**把 Codex 里的工作带进 Antigravity**。安装后在 **功能增强** 中开启 **外部会话**，打开本机的 Codex、Claude Code、Cursor 或 OpenCode 会话，点 **复制以继续**。在目标项目的新对话里粘贴并核对摘要。原会话只读。
+**把其他编码工具里的工作带进 Antigravity**。安装后在 **功能增强** 中开启 **外部会话**，打开本机的 Codex、Claude Code、Cursor 或 OpenCode 会话，点 **附加到当前对话**（或点击 **`•••`** 菜单选择 **复制以继续** / **新开对话** / **导出**；宿主不支持附加时会直接显示 **复制以继续**）。发送前核对摘要即可，原会话始终只读。
 
 ![筛选 Codex 会话并复制交接摘要（示例数据）](https://raw.githubusercontent.com/wadewu-ml/regravity/main/docs/images/handoff-zh.webp)
 
@@ -74,7 +76,7 @@
 - **macOS / Linux**：`~/.gemini/config/plugins/regravity`
 
 ### 方式四：通过 `regravity.exe` 开启（Windows）
-打开 `regravity.exe`，进入 **功能增强 → 配套插件与 Skill** 打开开关即可。自动更新会保留本地修改。若你明确选择覆盖已修改的文件，Regravity 会先将它们备份到回收站。
+打开 `regravity.exe`，进入 **功能增强 → Regravity 配套插件（Skill + MCP）** 打开开关即可。未改动文件会随 Regravity 版本自动同步更新，同时保留本地修改；若你明确选择覆盖已修改的文件，Regravity 会先将它们备份到回收站。
 
 ---
 
@@ -101,8 +103,6 @@
 - **会话与交接**：`search_sessions`（`antigravity` / `codex` / `claude-code` / `cursor` / `opencode`）、`get_session_handoff`、`get_session_messages`
 - **用量与网络**：`get_usage_summary`、`run_network_check`
 - **可视化面板**：`open_regravity`（`tab`：`sessions` | `import` | `usage` | `network` | `features`）
-
-面板内部还通过 `app_*` 工具提供批量移入回收站（`app_recycle_sessions`）、收藏转笔记（`app_convert_bookmark_to_note`）、自定义检测地址（`app_get_custom_services` / `app_save_custom_services`）以及服务端测速取消（`app_cancel_speed_stage`）。
 
 每条图钉支持 3 态 **`injectMode`**：
 - **`off`（仅收藏）**：仅保留为收藏，不自动注入。

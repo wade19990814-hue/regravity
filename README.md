@@ -1,6 +1,7 @@
 <div align="center">
   <h1><img src="./docs/images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
-  <p><strong>Switch models in Google Antigravity, pick up work from another coding tool and keep key decisions across chats.</strong></p>
+  <p><em>Antigravity takes off; Regravity brings it back to your language and control.</em></p>
+  <p><strong>Switch models in Google Antigravity, continue work from Codex / Claude Code / Cursor / OpenCode, and keep key decisions across chats.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="#antigravity-plugin"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -25,10 +26,10 @@
       <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="100%" alt="Chat model picker and thinking-effort slider"></a>
     </td>
     <td width="55%" align="center" valign="top">
-      <strong><a href="#antigravity-plugin">Copy a Codex handoff into a new chat</a></strong><br>
+      <strong><a href="#antigravity-plugin">Continue a Codex session in Antigravity</a></strong><br>
       <sub>Plugin · Windows / macOS / Linux</sub><br>
-      <a href="./docs/images/handoff-en.webp"><img src="./docs/images/handoff-en.webp" width="100%" alt="Copy a Codex handoff into a new chat"></a><br>
-      <strong><a href="#chat-controls">Start a new chat with only your pins</a></strong><br>
+      <a href="./docs/images/handoff-en.webp"><img src="./docs/images/handoff-en.webp" width="100%" alt="Continue a Codex session in Antigravity with a handoff summary"></a><br>
+      <strong><a href="#chat-controls">Carry only your pins into a fresh chat</a></strong><br>
       <sub>Windows · regravity.exe</sub><br>
       <a href="./docs/images/message-pins.webp"><img src="./docs/images/message-pins.webp" width="100%" alt="In-chat message pins popover on the jump rail showing Always, Next 1x, custom pin, and New chat with pins"></a>
     </td>
@@ -37,17 +38,21 @@
 
 ## Quick start
 
-**Continue a task from another tool.** Install the [zero-patch plugin](#antigravity-plugin) on Windows, macOS or Linux with Antigravity 2.39+. Enable **External sessions** under **Features** in the plugin. Open **External**, choose a local Codex, Claude Code, Cursor or OpenCode session and click **Copy to continue**. Paste the summary into a new chat in the target project and review it before sending. The original session stays untouched.
+Pick the setup that fits your platform — both share the same local pins and notes, and work cleanly together on Windows:
 
-> Try this follow-up with the sample in the animation. “Test two disconnects in a row. Keep the original note IDs and hold off on publishing.”
+| Setup | Platform | Best for |
+| --- | --- | --- |
+| **[Zero-patch Plugin](#antigravity-plugin)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Continuing Codex / Claude Code / Cursor / OpenCode sessions, browsing local sessions & notes, usage analytics, network checks, memory aid & safety hooks, and chat tools — survives updates with zero client patching. |
+| **[Windows App (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 UI translations, quota ring, thinking-effort slider, in-chat message pins, floating status bar, Google multi-account switching, ChatGPT/custom providers, and live model routing. |
+| **App + Companion Plugin** *(Recommended on Windows)* | Windows x64 | Full Windows desktop controls plus direct Skill + MCP access to your pins and notes inside chat, with automatic hook deduplication. |
 
-**Switch models, pin messages or translate the interface.** Use the Windows x64 app. It supports 18 UI translations and works alongside the plugin.
-
-[Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly:
+**On Windows (`regravity.exe`)**: [Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly:
 
 1. **Check the install folder.** If Antigravity is in a custom path, click **Change location**.
-2. **Pick language & features.** Select a UI language under **Language** (or keep English) and toggle what you want under **Features**. Translations only cover UI labels and never alter your prompts or chat history.
+2. **Pick language & features.** Select a UI language under **Language** (or keep English) and toggle what you need under **Features**. Translations only cover UI labels and never alter your prompts or chat history.
 3. **Quit Antigravity & apply.** Exit Antigravity completely (including the system tray), then click **Apply changes**. Reopen Antigravity and close Regravity.
+
+**Continue work from another coding tool (all platforms)**: Install the [zero-patch plugin](#antigravity-plugin), turn on **External sessions** under **Features**, and open **External** to browse local Codex, Claude Code, Cursor, or OpenCode sessions read-only. Click **Attach to chat** (or open **`•••`** for **Copy to continue** / **New chat** / **Export**; hosts without attach show **Copy to continue** directly) to bring a clean handoff summary into Antigravity.
 
 <p align="center">
   <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.42.0, sidebar navigation, and Simplified Chinese selected"></a>
@@ -58,9 +63,7 @@
 
 ## Chat controls
 
-Select “Keep the original note IDs and hold off on publishing” and pin it. In the pin panel, click **Inject** once for **Next 1×**, or click it again for **Always**. Choose **New chat with pins** to carry just the pinned context into a fresh chat.
-
-Enable these under **Features** in `regravity.exe`:
+Keep quotas, thinking effort, critical decisions, and background tasks within reach while chatting. Enable these under **Features** in `regravity.exe`:
 
 | Feature | How to use it |
 | --- | --- |
@@ -75,15 +78,15 @@ Enable these under **Features** in `regravity.exe`:
 
 ## Accounts, models, and routing
 
-Plan a reconnect test with Gemini, then pick a configured ChatGPT or Claude model from the same menu to review the implementation. For automatic failover, set a backup under **Model routing**.
+Manage multiple Google accounts, connect ChatGPT subscriptions or OpenAI/Anthropic-compatible APIs, and configure automatic failover or cost-saving routing from one workspace.
 
 > [!IMPORTANT]
 > Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.42.0**. Read-only views and the plugin continue working across client updates.
 
 - **Google accounts**: Sign in inside Antigravity, then click **Save current account** under **Google accounts**. Save multiple accounts to compare live quotas side by side and switch with **Switch and restart** without losing local projects or history.
-- **ChatGPT & custom services**: Under **Providers and models**, sign in to ChatGPT, scan local model gateways, or add OpenAI- / Anthropic-compatible endpoints. Check models inline, test connections, toggle **Fast mode**, and optionally enable Orchestrator execution.
+- **ChatGPT & custom services**: Under **Providers and models**, sign in to ChatGPT, scan local model gateways, or add OpenAI- / Anthropic-compatible endpoints. Select models inline, test connections, toggle **Fast mode**, and optionally enable Orchestrator execution.
 - **Model routing**: Under **Model routing**, turn on **Main-chat auto-fallback** to switch to backup models automatically on rate limits or errors, and **Subtask cost-saving routing** to send read-only research or title/summary calls to lighter models. Changes save live without restarting Antigravity.
-- **Privacy mask**: Toggle **Hide account details** in the bottom-left before taking screenshots to mask paths, accounts, addresses, and logs.
+- **Privacy mask**: Toggle **Hide account details** in the bottom-left before taking screenshots to mask paths, accounts, service addresses, and logs.
 
 <p align="center">
   <a href="./docs/images/google-accounts.webp"><img src="./docs/images/google-accounts.webp" width="49%" alt="Saved Google accounts with ULTRA, PRO, and FREE tier badges and grouped model quota rings"></a>
@@ -95,6 +98,9 @@ Plan a reconnect test with Gemini, then pick a configured ChatGPT or Claude mode
 </p>
 
 <p align="center"><sub>Model routing: main-chat auto-fallback &amp; subtask cost-saving routing (live without restart)</sub></p>
+
+<details>
+<summary>Fast mode &amp; Orchestrator model picker screenshots</summary>
 
 <table>
   <tr>
@@ -113,11 +119,14 @@ Plan a reconnect test with Gemini, then pick a configured ChatGPT or Claude mode
   </tr>
 </table>
 
+</details>
+
 ## Sessions, notes, and network
 
 These tools work without patching Antigravity — inside `regravity.exe` or directly inside Antigravity via the plugin below.
 
-- **Sessions & Local Notes**: Full-text search local conversations, toggle thinking/tool blocks, export Markdown, or recycle old sessions. Switch to the **Notes** sub-page to create, search, edit, and copy reusable local notes (with timestamp, source session ID/title, and project), convert any pinned item into a note in one click (**Save as note**), and let Antigravity read or save your notes directly in chat via the Regravity Skill.
+- **Sessions**: Full-text search local conversations, toggle thinking and tool blocks, copy handoff summaries, export Markdown, or safely move old sessions to the OS Recycle Bin.
+- **Local Notes**: Switch to the **Notes** sub-page to create, search, edit, and copy reusable Markdown notes (with timestamp, source session, and project), convert any pinned item into a note in one click (**Save as note**), and let Antigravity read or save notes in chat via the Regravity Skill.
 - **Session usage**: Inspect token totals, cache hit rate, estimated API cost, daily activity heatmap, model/workspace breakdowns, and cache health alerts.
 - **Network check**: Check proxy/TUN routing and **IPv4 / IPv6** exit regions (hover for ISP info), test AI service reachability, run an on-demand speed test, and copy a redacted report.
 
@@ -137,7 +146,7 @@ These tools work without patching Antigravity — inside `regravity.exe` or dire
 
 ## Antigravity plugin
 
-- **On Windows with `regravity.exe`**: This is the core **Skill + MCP bridge** that lets Antigravity progressively search and read/write your **conversation pins** (including non-injected pins) and **local notes** directly in chat. Turn on **Regravity companion plugin (Skill + MCP)** under **Features** (or click **Install Skill & MCP** inside **Sessions → Notes**); unmodified plugin files auto-sync with Regravity updates by default.
+- **On Windows with `regravity.exe`**: This is the **Skill + MCP bridge** that lets Antigravity search, read, and update your **conversation pins** (including non-injected pins) and **local notes** directly in chat. Turn on **Regravity companion plugin (Skill + MCP)** under **Features** (or click **Install Skill & MCP** inside **Sessions → Notes**). Unmodified plugin files automatically stay in sync when Regravity updates, while any local edits are preserved until you choose to overwrite them (with Recycle Bin backup).
 - **On macOS / Linux / zero-patch setups** (**Antigravity 2.39+** and **Node.js 22.5+**): [`plugins/regravity`](./plugins/regravity/README.md) works standalone as the full zero-patch edition (5-tab sidebar + background hooks + Skill/MCP). Download `regravity-plugin-v<version>.zip` from [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) and extract it into your Antigravity plugins folder, or paste this prompt into any Antigravity chat to install or update automatically:
 
 ```text
