@@ -62,6 +62,12 @@ try {
     & node --test @nodeTests
     if ($LASTEXITCODE -ne 0) { throw "Provider tests failed ($LASTEXITCODE)." }
 
+    Write-Host 'Running plugin server tests'
+    $pluginTests = @(Get-ChildItem -LiteralPath 'plugins/regravity/server' -Filter '*.test.mjs' -File | ForEach-Object FullName)
+    if (!$pluginTests) { throw 'No plugin server tests found in plugins/regravity/server.' }
+    & node --test @pluginTests
+    if ($LASTEXITCODE -ne 0) { throw "Plugin server tests failed ($LASTEXITCODE)." }
+
     Write-Host "Running Go checks: go $goArgs ./..."
     $goOutput = @(& go @goArgs ./... 2>&1)
     $goExit = $LASTEXITCODE

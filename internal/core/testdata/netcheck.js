@@ -186,7 +186,7 @@ verify(async () => {
   // Copy redacted report never leaks raw IP or custom service name
   document.getElementById('netcheckCopyReport').click();
   await settle(30);
-  check('copied report non-empty', copiedText.includes('Regravity Network Check (Redacted)'), true);
+  check('copied report non-empty', copiedText.includes('Regravity Network check (Redacted)'), true);
   check('copied report hides raw v4 ip', copiedText.includes('203.0.113.42'), false);
   check('copied report hides custom service name', copiedText.includes('My Secret Proxy'), false);
 

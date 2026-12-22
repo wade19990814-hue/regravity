@@ -612,7 +612,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
   function buildRedactedReport() {
     if (!reportData) return '';
     const lines = [
-      'Regravity Network Check (Redacted)',
+      'Regravity Network check (Redacted)',
       'Mode: ' + reportData.mode,
       'Proxy mode: ' + reportData.proxyMode + (reportData.env ? ' (' + reportData.env.effectiveMode + ')' : ''),
       'IPv4 exit: ' + (reportData.ipv4 && reportData.ipv4.available ? (reportData.ipv4.countryCode || 'OK') + ' [REDACTED]' + (reportData.ipv4.asn ? ' · ' + reportData.ipv4.asn : '') : 'Unavailable'),

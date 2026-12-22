@@ -79,18 +79,63 @@ function scanCssLiterals(label, cssText, rootRanges, checkHex) {
         errors.push(`${label}:${i + 1}: literal border-radius ${pxMatch[1]} outside :root (use var(--r-*))`);
       }
     }
+    const trMatch = stripped.match(/(?:^|[;{\s])transition(?:-duration)?\s*:\s*([^;}\n]+)/);
+    if (trMatch) {
+      const durMatch = trMatch[1].match(/(?:^|[\s,])((?:0?\.\d+|\d+(?:\.\d+)?)m?s)\b/);
+      if (durMatch) {
+        errors.push(`${label}:${i + 1}: literal transition duration ${durMatch[1]} outside :root (use var(--dur-*))`);
+      }
+    }
   }
 }
 
-// 1. Guard against literal hex colors, font-sizes, and border-radii outside :root in frontend/dist/*.css.
+const hostVarPrefixes = ['--color-', '--font-', '--vscode-'];
+
+function collectDefinedVars(texts) {
+  const defined = new Set();
+  for (const text of texts) {
+    for (const match of text.matchAll(/(--[a-z0-9-]+)\s*:/gi)) {
+      defined.add(match[1]);
+    }
+    for (const match of text.matchAll(/setProperty\(\s*['"](--[a-z0-9-]+)['"]/gi)) {
+      defined.add(match[1]);
+    }
+  }
+  return defined;
+}
+
+function scanUndefinedVars(label, cssText, definedVars) {
+  const lines = cssText.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const stripped = lines[i].replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const match of stripped.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)) {
+      const name = match[1];
+      if (definedVars.has(name)) continue;
+      if (hostVarPrefixes.some(prefix => name.startsWith(prefix))) continue;
+      errors.push(`${label}:${i + 1}: undefined CSS variable ${name}`);
+    }
+  }
+}
+
+// 1. Guard against literal hex colors, font-sizes, border-radii, transition durations, and undefined vars in frontend/dist/*.css.
 const setupCssFiles = fs.readdirSync(setupDistDir).filter(name => name.endsWith('.css')).sort();
-for (const fileName of setupCssFiles) {
-  const fullPath = path.join(setupDistDir, fileName);
-  const cssText = fileName === 'style.css' ? setupCss : fs.readFileSync(fullPath, 'utf8');
+const setupCssContents = setupCssFiles.map(fileName => [
+  fileName,
+  fileName === 'style.css' ? setupCss : fs.readFileSync(path.join(setupDistDir, fileName), 'utf8'),
+]);
+const setupJsTexts = fs.readdirSync(setupDistDir)
+  .filter(name => name.endsWith('.js'))
+  .map(name => fs.readFileSync(path.join(setupDistDir, name), 'utf8'));
+const setupDefinedVars = collectDefinedVars([
+  ...setupCssContents.map(([, cssText]) => cssText),
+  ...setupJsTexts,
+]);
+for (const [fileName, cssText] of setupCssContents) {
   const rootRanges = fileName === 'style.css'
     ? [[lightSetupBlock.start, lightSetupBlock.end], [darkSetupBlock.start, darkSetupBlock.end]]
     : [];
   scanCssLiterals(`frontend/dist/${fileName}`, cssText, rootRanges, true);
+  scanUndefinedVars(`frontend/dist/${fileName}`, cssText, setupDefinedVars);
 }
 
 // 1b. Verify shared-ui.js stays byte-identical between setup window and standalone plugin.
@@ -120,6 +165,8 @@ scanCssLiterals(
   [[lightPluginBlock.start, lightPluginBlock.end], [darkPluginBlock.start, darkPluginBlock.end]],
   true
 );
+const pluginDefinedVars = collectDefinedVars([pluginHtml]);
+scanUndefinedVars('plugins/regravity/server/app.html <style>', pluginCss, pluginDefinedVars);
 
 const setupLight = parseTokens(lightSetupBlock.body);
 const setupDark = parseTokens(darkSetupBlock.body);
@@ -223,5 +270,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Checked design tokens: 0 literal hex/font-size/radius outside :root across ${setupCssFiles.length} setup stylesheets + plugin, ${sharedThemeTokens.length} light/dark + ${sharedScaleTokens.length} scale tokens in parity.`
+  `Checked design tokens: 0 literal hex/font-size/radius/transition or undefined vars across ${setupCssFiles.length} setup stylesheets + plugin, ${sharedThemeTokens.length} light/dark + ${sharedScaleTokens.length} scale tokens in parity.`
 );

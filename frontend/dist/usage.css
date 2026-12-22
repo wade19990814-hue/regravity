@@ -8,7 +8,7 @@
 .usage-segmented button {
   border: 0; background: transparent; color: var(--secondary);
   padding: 5px 12px; border-radius: var(--r-sm); font-size: var(--fs-base); font-weight: 500;
-  transition: background-color .15s, color .15s, box-shadow .15s;
+  transition: background-color var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
 }
 .usage-segmented button:hover { color: var(--ink); }
 .theme-segmented {
@@ -61,7 +61,7 @@
 .heatmap-col { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; }
 .heatmap-cell {
   display: block; width: 100%; aspect-ratio: 1; border-radius: var(--r-xs);
-  background: var(--heatmap-0); transition: transform .1s ease;
+  background: var(--heatmap-0); transition: transform var(--dur-fast) ease;
 }
 .heatmap-cell:not(.heatmap-pad):hover { transform: scale(1.22); }
 .heatmap-pad { background: transparent; }
@@ -207,7 +207,7 @@
 .usage-conv-row {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 11px 6px; border: 0; background: transparent; text-align: start; cursor: pointer;
-  border-radius: var(--r-md); transition: background-color .12s;
+  border-radius: var(--r-md); transition: background-color var(--dur-fast);
 }
 .usage-conv-row:hover { background: var(--canvas); }
 .usage-conv-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
@@ -224,7 +224,7 @@
 .usage-conv-chevron {
   display: inline-block; width: 7px; height: 7px;
   border: solid var(--secondary); border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg); transition: transform .15s;
+  transform: rotate(45deg); transition: transform var(--dur-fast);
 }
 .usage-conv-chevron.expanded { transform: rotate(-135deg); }
 .usage-conv-detail {

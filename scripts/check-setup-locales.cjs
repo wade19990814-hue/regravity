@@ -65,6 +65,30 @@ for (const lang of langs) {
   }
 }
 
+// Check patch overlay label packs (assets/patches/*-labels.json) key parity across all 19 locales.
+const patchesDir = path.join(root, 'assets/patches');
+const patchLabelFiles = fs.readdirSync(patchesDir)
+  .filter(name => name.endsWith('-labels.json'))
+  .sort();
+for (const fileName of patchLabelFiles) {
+  const rel = `assets/patches/${fileName}`;
+  const data = JSON.parse(fs.readFileSync(path.join(patchesDir, fileName), 'utf8'));
+  const patchLangs = Object.keys(data);
+  if (patchLangs.length !== 19 || !Object.hasOwn(data, 'en')) {
+    errors.push(`${rel}: expected 19 languages including "en", got ${patchLangs.length}`);
+    continue;
+  }
+  const enKeys = Object.keys(data.en);
+  for (const lang of patchLangs) {
+    const table = data[lang];
+    const missing = enKeys.filter(k => !Object.hasOwn(table, k) || !String(table[k] || '').trim());
+    const extra = Object.keys(table).filter(k => !Object.hasOwn(data.en, k));
+    if (missing.length || extra.length) {
+      errors.push(`${rel} (${lang}): key parity mismatch vs en (missing: ${missing.join(', ') || 'none'}; extra: ${extra.join(', ') || 'none'})`);
+    }
+  }
+}
+
 // Check LF line endings across all tracked text files.
 const textExts = new Set([
   '.go', '.js', '.cjs', '.mjs', '.html', '.css', '.json', '.md',
@@ -103,6 +127,11 @@ const glossaryRules = [
     pattern: /data-en="Network Check"/,
     message: 'Use sentence case "Network check" instead of "Network Check"',
   },
+  {
+    files: ['frontend/dist/netcheck.js', 'plugins/regravity/server/netcheck.mjs', 'plugins/regravity/server/app.html'],
+    pattern: /Regravity Network Check \(Redacted\)|netcheckTitle\s*:\s*['"]Network Check['"]/,
+    message: 'Use sentence case "Network check" instead of "Network Check" (see docs/design-principles.md Glossary)',
+  },
 ];
 for (const rule of glossaryRules) {
   for (const rel of rule.files) {
@@ -119,4 +148,4 @@ if (errors.length) {
   throw new Error(errors.join('\n'));
 }
 
-console.log(`Checked setup-locales.js (${usedKeys.size} used keys across ${langs.length} languages) and LF endings (${tracked.length} tracked files).`);
+console.log(`Checked setup-locales.js (${usedKeys.size} used keys across ${langs.length} languages), ${patchLabelFiles.length} patch label packs (19 languages each), and LF endings (${tracked.length} tracked files).`);

@@ -69,6 +69,7 @@ func redactHandoffSecrets(text string) string {
 }
 
 func truncateHandoffRunes(text string, limit int) string {
+	text = strings.TrimSpace(text)
 	runes := []rune(text)
 	if len(runes) <= limit {
 		return text
@@ -77,6 +78,56 @@ func truncateHandoffRunes(text string, limit int) string {
 		return "…"
 	}
 	return strings.TrimRight(string(runes[:limit-1]), " \t\r\n") + "…"
+}
+
+func sortHandoffPins(items []Bookmark) []Bookmark {
+	sorted := slices.Clone(items)
+	slices.SortStableFunc(sorted, func(a, b Bookmark) int {
+		aNote, bNote := 1, 1
+		if a.Role == "note" {
+			aNote = 0
+		}
+		if b.Role == "note" {
+			bNote = 0
+		}
+		if aNote != bNote {
+			return aNote - bNote
+		}
+		aStep, bStep := int(^uint(0)>>1), int(^uint(0)>>1)
+		if a.StepIndex >= 0 {
+			aStep = a.StepIndex
+		}
+		if b.StepIndex >= 0 {
+			bStep = b.StepIndex
+		}
+		if aStep != bStep {
+			if aStep < bStep {
+				return -1
+			}
+			return 1
+		}
+		aOrd, bOrd := int(^uint(0)>>1), int(^uint(0)>>1)
+		if a.TurnOrdinal > 0 {
+			aOrd = a.TurnOrdinal
+		}
+		if b.TurnOrdinal > 0 {
+			bOrd = b.TurnOrdinal
+		}
+		if aOrd != bOrd {
+			if aOrd < bOrd {
+				return -1
+			}
+			return 1
+		}
+		if a.CreatedAtMs < b.CreatedAtMs {
+			return -1
+		}
+		if a.CreatedAtMs > b.CreatedAtMs {
+			return 1
+		}
+		return 0
+	})
+	return sorted
 }
 
 func collapseHandoffSpaces(text string) string {
@@ -385,11 +436,16 @@ func (s *Service) RenderHandoff(sessionID string) (string, error) {
 	}
 
 	seenPinnedIDs := make(map[string]struct{})
-	for _, item := range detail.PinnedItems {
+	for _, item := range sortHandoffPins(detail.PinnedItems) {
 		if item.ID != "" {
 			seenPinnedIDs[item.ID] = struct{}{}
 		}
-		excerpt := truncateHandoffRunes(collapseHandoffSpaces(redactHandoffSecrets(item.Excerpt)), 240)
+		active := isBookmarkActiveInject(item)
+		excerptLimit := 240
+		if active {
+			excerptLimit = 420
+		}
+		excerpt := truncateHandoffRunes(collapseHandoffSpaces(redactHandoffSecrets(item.Excerpt)), excerptLimit)
 		note := truncateHandoffRunes(collapseHandoffSpaces(redactHandoffSecrets(item.Note)), 180)
 		var line string
 		if note != "" && excerpt != "" {
@@ -397,12 +453,16 @@ func (s *Service) RenderHandoff(sessionID string) (string, error) {
 		} else if note != "" {
 			line = "- " + note
 		} else if excerpt != "" {
-			line = fmt.Sprintf("- \"%s\"", excerpt)
+			if active {
+				line = "- " + excerpt
+			} else {
+				line = fmt.Sprintf("- \"%s\"", excerpt)
+			}
 		}
 		if line == "" {
 			continue
 		}
-		if item.PinnedToMemory || item.Role == "note" {
+		if active {
 			pinnedLines = append(pinnedLines, line)
 		} else {
 			bookmarkLines = append(bookmarkLines, line)

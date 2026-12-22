@@ -511,8 +511,8 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 .update-recovery {
   margin-top: 10px;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid color-mix(in srgb, var(--warn) 34%, var(--border));
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--warn) 34%, var(--line));
   background: color-mix(in srgb, var(--warn) 8%, var(--surface));
   display: flex;
   align-items: center;
@@ -529,13 +529,13 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 .update-recovery-title {
   font-size: var(--fs-base);
   font-weight: 600;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .update-recovery-detail {
   margin-top: 3px;
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  color: var(--secondary);
   line-height: 1.45;
 }
 
@@ -682,13 +682,13 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 .usage-turns-box {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
 
 .usage-turns-head {
   font-size: var(--fs-xs);
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--secondary);
   margin-bottom: 5px;
 }
 
@@ -708,7 +708,7 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 }
 
 .usage-turn-idx {
-  color: var(--text-muted);
+  color: var(--secondary);
 }
 
 .usage-turn-model {
@@ -716,7 +716,7 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .usage-turn-switch,
@@ -735,8 +735,8 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 }
 
 .usage-turn-tag.is-idle {
-  background: color-mix(in srgb, var(--text-muted) 14%, transparent);
-  color: var(--text-muted);
+  background: color-mix(in srgb, var(--secondary) 14%, transparent);
+  color: var(--secondary);
 }
 
 .usage-turn-delta {
@@ -745,7 +745,7 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 }
 
 .usage-turn-metric {
-  color: var(--text-muted);
+  color: var(--secondary);
   white-space: nowrap;
 }
 
@@ -1786,7 +1786,7 @@ dialog.model-settings { width: min(720px, 94vw); }
   padding: 8px 10px;
   border-radius: var(--r-md);
   background: color-mix(in srgb, var(--warn) 10%, transparent);
-  color: var(--warn-ink, var(--warn));
+  color: var(--warn);
   font-size: var(--fs-sm);
   line-height: 1.45;
 }
@@ -1942,7 +1942,7 @@ dialog.model-settings { width: min(720px, 94vw); }
   border-radius: var(--r-md);
   background: color-mix(in srgb, var(--warn) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--warn) 28%, transparent);
-  color: var(--warn-ink, var(--warn));
+  color: var(--warn);
   font-size: var(--fs-sm);
 }
 .routing-cooldown-clear {
@@ -1996,7 +1996,7 @@ dialog.model-settings { width: min(720px, 94vw); }
 .routing-recent-tag[data-type="fallback"],
 .routing-recent-tag[data-type="cooldown-skip"] {
   background: color-mix(in srgb, var(--warn) 14%, transparent);
-  color: var(--warn-ink, var(--warn));
+  color: var(--warn);
 }
 .routing-recent-detail {
   flex: 1 1 auto;
@@ -2571,7 +2571,7 @@ dialog.model-settings { width: min(720px, 94vw); }
 .quota-ring-fill {
   stroke-width: 2.3;
   stroke-linecap: round;
-  transition: stroke-dashoffset .22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: stroke-dashoffset var(--dur-base) var(--ease);
 }
 .quota-ring.level-ok .quota-ring-fill { stroke: var(--ok); }
 .quota-ring.level-warn .quota-ring-fill { stroke: var(--warn); }
@@ -2645,7 +2645,7 @@ dialog.model-settings { width: min(720px, 94vw); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color .15s, color .15s;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
 }
 .quota-refresh-btn:hover:not(:disabled),
 .account-icon-btn:hover:not(:disabled) {

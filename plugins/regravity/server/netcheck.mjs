@@ -1190,7 +1190,7 @@ export async function runNetworkCheck({ mode = 'minimal', customProxy = '', cust
 
 export function formatRedactedReport(report) {
   const lines = [
-    '# Regravity Network Check (Redacted)',
+    '# Regravity Network check (Redacted)',
     `- **Mode**: ${report.mode}`,
     `- **Verdict**: ${report.verdict}`,
     `- **Proxy**: ${report.proxyMode}${report.proxyUsed ? ` (${report.proxyUsed})` : ''}`,

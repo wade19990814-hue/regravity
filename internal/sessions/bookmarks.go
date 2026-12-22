@@ -65,6 +65,13 @@ func normalizeInjectMode(raw string) string {
 	}
 }
 
+func isBookmarkActiveInject(b Bookmark) bool {
+	if mode := normalizeInjectMode(b.InjectMode); mode != "" {
+		return mode != "off"
+	}
+	return b.PinnedToMemory
+}
+
 func newBookmarkID() string {
 	var b [8]byte
 	_, _ = rand.Read(b[:])

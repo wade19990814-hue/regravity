@@ -687,7 +687,7 @@ func (s *Service) GetDetail(sessionID string) (*SessionDetail, error) {
 			sessionBm = &copyBm
 			continue
 		}
-		if b.Role == "note" || b.IsSelection || b.PinnedToMemory {
+		if b.Role == "note" || b.IsSelection || isBookmarkActiveInject(b) {
 			pinnedItems = append(pinnedItems, b)
 		}
 		if !b.IsSelection && b.Role != "note" {

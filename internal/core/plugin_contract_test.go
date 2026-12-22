@@ -399,6 +399,59 @@ func TestPluginReadOnlyContract(t *testing.T) {
 		t.Fatalf("expected 2 standalone pinnedItems in app_get_session_detail, got %+v", detailData.PinnedItems)
 	}
 
+	// 7b. Compare Go RenderHandoff vs plugin get_session_handoff byte-for-byte on
+	// both the 3-state pins session and a rich transcript with steps/edits/errors/secrets.
+	assertHandoffParity := func(label, sid string) {
+		t.Helper()
+		goHandoff, err := goSessSvc.RenderHandoff(sid)
+		if err != nil {
+			t.Fatalf("%s: Go sessions.RenderHandoff: %v", label, err)
+		}
+		pluginResp := callRPC("tools/call", map[string]any{
+			"name":      "get_session_handoff",
+			"arguments": map[string]any{"sessionId": sid},
+		})
+		var pluginHandoff struct {
+			SessionID string `json:"sessionId"`
+			Markdown  string `json:"markdown"`
+		}
+		if err := json.Unmarshal(pluginResp.Result.StructuredContent, &pluginHandoff); err != nil {
+			t.Fatalf("%s: unmarshal get_session_handoff: %v", label, err)
+		}
+		if goHandoff != pluginHandoff.Markdown {
+			t.Fatalf("%s: handoff mismatch\n--- Go ---\n%s\n--- Plugin ---\n%s", label, goHandoff, pluginHandoff.Markdown)
+		}
+	}
+
+	assertHandoffParity("3-state-pins", sessionID)
+
+	handoffSID := "22222222-3333-4444-5555-666666666666"
+	handoffLogDir := filepath.Join(agDir, "brain", handoffSID, ".system_generated", "logs")
+	if err := os.MkdirAll(handoffLogDir, 0o755); err != nil {
+		t.Fatalf("mkdir handoffLogDir: %v", err)
+	}
+	handoffTranscript := strings.Join([]string{
+		fmt.Sprintf(`{"step_index":0,"source":"USER_EXPLICIT","type":"USER_INPUT","status":"DONE","created_at":%q,"content":"<USER_REQUEST>\nShip feature A with Bearer secret_token_1234567890\n</USER_REQUEST>"}`, t1),
+		fmt.Sprintf(`{"step_index":1,"source":"USER_EXPLICIT","type":"USER_INPUT","status":"DONE","created_at":%q,"content":"<USER_REQUEST>\nSwitch to feature B instead\n</USER_REQUEST>"}`, t2),
+		fmt.Sprintf(`{"step_index":2,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","created_at":%q,"content":"Switched to B and updated parser.","tool_calls":[{"name":"update_steps","args":{"steps":"[{\"status\":\"done\",\"title\":\"Inspect parser\"},{\"status\":\"in_progress\",\"title\":\"Verify B output\"}]"}},{"name":"edit_file","args":{"Path":"\"D:/repo/parser.go\""}},{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\wade\\\\.gemini\\\\antigravity\\\\brain\\\\22222222\\\\scratch\\\\tmp.txt\""}}]}`, t3),
+		`{"step_index":3,"type":"GENERIC","status":"ERROR","error":"Encountered error in step execution: test B mismatch"}`,
+		`{"step_index":4,"type":"GENERIC","status":"DONE","content":"Command exited with code 2.\n\nCommand output:\nFAIL pkg/b\nexpected 2 got 1\n"}`,
+		fmt.Sprintf(`{"step_index":5,"source":"USER_EXPLICIT","type":"USER_INPUT","status":"DONE","created_at":%q,"content":"<USER_REQUEST>\n继续\n</USER_REQUEST>"}`, t4),
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(handoffLogDir, "transcript.jsonl"), []byte(handoffTranscript), 0o644); err != nil {
+		t.Fatalf("write handoff transcript: %v", err)
+	}
+	if _, err := goSessSvc.SaveBookmark(sessions.SaveBookmarkRequest{
+		SessionID: handoffSID,
+		StepIndex: 1,
+		Role:      "user",
+		Excerpt:   "Switch to feature B instead",
+		Note:      "Hard constraint",
+	}); err != nil {
+		t.Fatalf("save handoff bookmark: %v", err)
+	}
+	assertHandoffParity("rich-transcript", handoffSID)
+
 	// 8. Verify app-only local Notes CRUD tools used by the plugin UI Notes sub-view.
 	saveNoteResp := callRPC("tools/call", map[string]any{
 		"name": "app_save_note",

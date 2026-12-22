@@ -2099,18 +2099,24 @@ function renderSessionHandoff(sessionId) {
   const prompts = [];
   const bookmarkLines = [];
   let latestAssistant = '';
-  const pinnedItems = listSessionPins(detail.id, true);
-  const seenPinnedIds = new Set(pinnedItems.map(item => item.id).filter(Boolean));
-  const pinnedLines = [];
-  for (const item of pinnedItems) {
-    const n = truncateRunes(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
-    const ex = truncateRunes(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), 420);
-    if (n && ex) pinnedLines.push(`- **${n}**: ${ex}`);
-    else if (n) pinnedLines.push(`- ${n}`);
-    else if (ex) pinnedLines.push(`- ${ex}`);
-  }
   if (detail.sessionBookmarked && detail.sessionNote) {
-    bookmarkLines.push(`- **Session note**: ${truncateText(redactSecrets(detail.sessionNote).replace(/\s+/g, ' '), 240)}`);
+    bookmarkLines.push(`- **Session note**: ${truncateRunes(redactSecrets(detail.sessionNote).replace(/\s+/g, ' '), 240)}`);
+  }
+  const handledPins = listSessionPins(detail.id, false)
+    .filter(item => resolveInjectModeValue(item) !== 'off' || item.role === 'note' || item.isSelection);
+  const seenPinnedIds = new Set(handledPins.map(item => item.id).filter(Boolean));
+  const pinnedLines = [];
+  for (const item of handledPins) {
+    const active = resolveInjectModeValue(item) !== 'off';
+    const n = truncateRunes(redactSecrets(String(item.note || '')).replace(/\s+/g, ' ').trim(), 180);
+    const ex = truncateRunes(redactSecrets(String(item.excerpt || '')).replace(/\s+/g, ' ').trim(), active ? 420 : 240);
+    let line = '';
+    if (n && ex) line = `- **${n}**: ${ex}`;
+    else if (n) line = `- ${n}`;
+    else if (ex) line = active ? `- ${ex}` : `- "${ex}"`;
+    if (!line) continue;
+    if (active) pinnedLines.push(line);
+    else bookmarkLines.push(line);
   }
   for (const m of detail.messages) {
     const clean = redactSecrets(m.content).replace(/\s+/g, ' ').trim();
@@ -2120,8 +2126,8 @@ function renderSessionHandoff(sessionId) {
       latestAssistant = clean;
     }
     if (m.bookmarked && (!m.bookmarkId || !seenPinnedIds.has(m.bookmarkId))) {
-      const note = truncateText(redactSecrets(m.note || '').replace(/\s+/g, ' ').trim(), 180);
-      const ex = truncateText(clean, 180);
+      const note = truncateRunes(redactSecrets(m.note || '').replace(/\s+/g, ' ').trim(), 180);
+      const ex = truncateRunes(clean, 180);
       if (note && ex) bookmarkLines.push(`- **Note**: ${note} — "${ex}"`);
       else if (note) bookmarkLines.push(`- **Note**: ${note}`);
       else if (ex) bookmarkLines.push(`- "${ex}"`);
@@ -2162,7 +2168,7 @@ function renderSessionHandoff(sessionId) {
             }
           }
           if (errLine) {
-            const r = truncateText(redactSecrets(errLine), 180);
+            const r = truncateRunes(redactSecrets(errLine), 180);
             if (!seenErrors.has(r)) { seenErrors.add(r); errors.push(r); }
           }
         }
@@ -2175,7 +2181,7 @@ function renderSessionHandoff(sessionId) {
               if (Array.isArray(steps)) {
                 const hasActive = steps.some(s => ['in_progress', 'pending', 'failed'].includes(String(s?.status || '')));
                 activeSteps = hasActive
-                  ? steps.map(s => `- [${String(s?.status || 'pending').trim()}] ${truncateText(redactSecrets(String(s?.title || '').replace(/\s+/g, ' ').trim()), 140)}`).filter(s => !s.endsWith('] '))
+                  ? steps.map(s => `- [${String(s?.status || 'pending').trim()}] ${truncateRunes(redactSecrets(String(s?.title || '').replace(/\s+/g, ' ').trim()), 140)}`).filter(s => !s.endsWith('] '))
                   : [];
               }
             } else if (WRITE_TOOLS.has(name)) {
@@ -2209,7 +2215,7 @@ function renderSessionHandoff(sessionId) {
   if (activeSteps.length) out.push('', '## Active Plan & Steps', ...activeSteps);
   if (edited.length) out.push('', '## Recently Modified Files', ...edited.slice(-15).map(p => `- ${p}`));
   if (errors.length) out.push('', '## Recent Errors', ...errors.slice(-4).map(e => `- ${e}`));
-  if (latestAssistant) out.push('', '## Latest Assistant Response (Excerpt)', truncateText(latestAssistant, 600));
+  if (latestAssistant) out.push('', '## Latest Assistant Response (Excerpt)', truncateRunes(latestAssistant, 600));
   return out.join('\n') + '\n';
 }
 

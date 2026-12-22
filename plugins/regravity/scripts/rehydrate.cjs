@@ -194,7 +194,7 @@ function pathKey(filePath) {
 }
 
 function truncateText(text, limit) {
-    const arr = Array.from(String(text || ''));
+    const arr = Array.from(String(text || '').trim());
     if (arr.length <= limit) return arr.join('');
     if (limit <= 1) return '…';
     return arr.slice(0, limit - 1).join('').trimEnd() + '…';
