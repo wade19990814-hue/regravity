@@ -948,7 +948,7 @@
     // If auto-sync is enabled and local edits conflict with a new version, prompt once per session
     // instead of silently overwriting user modifications.
     var modified = Array.isArray(st.modifiedFiles) ? st.modifiedFiles : [];
-    if (st.installed && st.autoUpdate && st.updateAvailable && st.hasLocalEdits && modified.length > 0 && !isOperating && !elMsgModal.open && !elUpdateModal.open) {
+    if (st.installed && st.autoUpdate && (st.updateAvailable || st.updateConflict) && st.hasLocalEdits && modified.length > 0 && !isOperating && !elMsgModal.open && !elUpdateModal.open) {
       var sig = modified.join('|') + '@' + (st.bundledVersion || '');
       if (companionOverwritePromptedSig !== sig) {
         companionOverwritePromptedSig = sig;

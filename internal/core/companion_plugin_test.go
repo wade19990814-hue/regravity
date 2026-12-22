@@ -198,6 +198,35 @@ func TestCompanionPluginUnmanagedInstallConservative(t *testing.T) {
 	}
 }
 
+func TestCompanionPluginSameFileUpdateConflict(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{
+		companionPluginJSONName: "{}",
+		"guide.txt":             "local edit",
+		companionManifestName:   `{"autoUpdate":true,"files":{"guide.txt":"` + recordedHashForFile("guide.txt", []byte("original")) + `"}}`,
+	}
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for _, tc := range []struct {
+		bundled          string
+		edited, conflict bool
+	}{
+		{"original", true, false},    // local edit only
+		{"new package", true, true},  // both changed the same file
+		{"local edit", false, false}, // both converged on the same content
+	} {
+		bundle := map[string][]byte{companionPluginJSONName: []byte("{}"), "guide.txt": []byte(tc.bundled)}
+		st := inspectCompanionPlugin(dir, bundle)
+		if st.HasLocalEdits != tc.edited || st.UpdateConflict != tc.conflict || st.UpdateAvailable {
+			t.Errorf("bundle %q: edits=%t, conflict=%t, pending clean update=%t", tc.bundled, st.HasLocalEdits, st.UpdateConflict, st.UpdateAvailable)
+		}
+	}
+}
+
 func TestCompanionPluginAutoUpdateOptIn(t *testing.T) {
 	hooksV1 := "{\n  \"regravity-compact-rehydrate\": {\n    \"enabled\": true,\n    \"PreInvocation\": [{\"type\":\"command\",\"command\":\"node ./scripts/rehydrate.cjs\"}]\n  }\n}\n"
 	hooksV2 := "{\n  \"regravity-compact-rehydrate\": {\n    \"enabled\": true,\n    \"PreInvocation\": [{\"type\":\"command\",\"command\":\"node ./scripts/rehydrate.cjs\",\"timeout\":10}]\n  }\n}\n"

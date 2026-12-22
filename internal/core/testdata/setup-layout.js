@@ -5,11 +5,12 @@ let onProgress, cancelInstall;
 let pluginState = {
   available: true,
   installed: true,
-  autoUpdate: false,
+  autoUpdate: true,
   hasLocalEdits: true,
-  updateAvailable: true,
-  modifiedFiles: ['skills/regravity/SKILL.md'],
-  outdatedFiles: ['server/mcp.mjs'],
+  updateAvailable: false,
+  updateConflict: true,
+  modifiedFiles: ['guide.txt'],
+  outdatedFiles: [],
 };
 let pluginAutoUpdateCalls = [];
 let pluginUpdateCalls = [];
@@ -36,7 +37,7 @@ window.go = {app: {App: {
   UpdateCompanionPlugin: async (overwrite) => {
     pluginUpdateCalls.push(Boolean(overwrite));
     if (overwrite) {
-      pluginState = {...pluginState, hasLocalEdits: false, modifiedFiles: [], updateAvailable: false, outdatedFiles: []};
+      pluginState = {...pluginState, hasLocalEdits: false, modifiedFiles: [], updateAvailable: false, updateConflict: false, outdatedFiles: []};
     } else {
       pluginState = {...pluginState, updateAvailable: false, outdatedFiles: []};
     }
@@ -55,6 +56,9 @@ window.go = {app: {App: {
 
 verify(async () => {
   await settle(200);
+  check('same-file update conflict prompts on startup', document.getElementById('msgModal').open, true);
+  check('the notice alone does not update files', pluginUpdateCalls.length, 0);
+  document.getElementById('btnMsgOk').click();
   check('all translation packs are displayed', document.querySelectorAll('.chip').length, 19);
   check('backup status adds a visible line', document.getElementById('statusDesc').textContent.includes('尚未创建'), true);
 
@@ -103,7 +107,7 @@ verify(async () => {
   const pluginTray = document.getElementById('companionPluginTray');
   check('redundant companion plugin auto-update switch removed', document.getElementById('companionPluginAutoUpdate'), null);
   check('companion plugin tray visible when local edits exist', pluginTray.classList.contains('hidden'), false);
-  check('companion plugin local edit note interpolates file list', document.getElementById('companionPluginNote').textContent.includes('skills/regravity/SKILL.md'), true);
+  check('companion plugin local edit note interpolates file list', document.getElementById('companionPluginNote').textContent.includes('guide.txt'), true);
   document.getElementById('btnCompanionPluginUpdate').click();
   await settle(20);
   check('updating plugin with local edits prompts for overwrite confirmation', document.getElementById('msgModal').open, true);
