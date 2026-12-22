@@ -33,6 +33,7 @@ type CompanionPluginStatus struct {
 	AutoUpdate       bool     `json:"autoUpdate"`
 	UpToDate         bool     `json:"upToDate"`
 	UpdateAvailable  bool     `json:"updateAvailable"`
+	UpdateConflict   bool     `json:"updateConflict,omitempty"`
 	HasLocalEdits    bool     `json:"hasLocalEdits"`
 	UnmanagedInstall bool     `json:"unmanagedInstall"`
 	ModifiedFiles    []string `json:"modifiedFiles"`
@@ -272,6 +273,10 @@ func inspectCompanionPlugin(dir string, bundled map[string][]byte) *CompanionPlu
 				st.OutdatedFiles = append(st.OutdatedFiles, rel)
 			} else {
 				st.ModifiedFiles = append(st.ModifiedFiles, rel)
+				// Keep conflicts separate from files eligible for a clean update.
+				if recorded != "" && !contentMatchesRecordedHash(rel, bundledData, recorded) {
+					st.UpdateConflict = true
+				}
 			}
 		} else {
 			// Manual/unmanaged installation: any file differing from the bundled
