@@ -2041,7 +2041,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         let confirmed = false;
         for (let i = 0; i < 20 && valid(); i++) {
           result = await call('status', restarting ? 'delivery' : '');
-          const newProfile = target && result.instanceId && result.instanceId !== instanceId && result.runningGoogle === target.google;
+          const newProfile = target && result.instanceId && result.instanceId !== instanceId;
           if (applying && newProfile && result.catalogueError) throw Error(errorText(result.catalogueDiagnostic || result.catalogueError));
           confirmed = !result.offline && (!restarting || (newProfile && result.serviceReady &&
             (!activatingBridge || result.bridgeReady !== false) &&

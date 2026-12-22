@@ -24,11 +24,9 @@ var patchMarkers = []string{
 	models.Marker,
 }
 
-// blockSentinels wrap every injected block. Fragments carry them, so a re-run
-// can excise the previous block exactly instead of guessing its bounds. The
-// former antigravity-i18n, polygravity and antigravity-zh pairs are still
-// recognised, so installs patched before any rename are replaced cleanly
-// instead of accumulating a second block.
+// @compat(since: v4.3, retire-after: v6.0) Former antigravity-i18n, polygravity
+// and antigravity-zh sentinel pairs remain recognised so pre-rename patched
+// archives are replaced cleanly instead of accumulating a second block.
 var blockSentinels = [][2]string{
 	{"/* regravity:begin */", "/* regravity:end */"},
 	{"/* antigravity-i18n:begin */", "/* antigravity-i18n:end */"},

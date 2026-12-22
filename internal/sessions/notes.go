@@ -92,10 +92,6 @@ func (s *Service) loadNotesStrictLocked() ([]Note, error) {
 	return s.notes, nil
 }
 
-func withNotesFileLock(notesPath string, waitTimeout, staleTTL time.Duration, fn func() error) error {
-	return withFileLock(notesPath, "notes", waitTimeout, staleTTL, fn)
-}
-
 func (s *Service) saveNotesLocked(next []Note) error {
 	if s.notesPath == "" {
 		return errors.New("notes storage path not configured")

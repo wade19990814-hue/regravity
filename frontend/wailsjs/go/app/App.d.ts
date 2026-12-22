@@ -22,8 +22,6 @@ export function DeleteSessionBookmark(arg1:string):Promise<void>;
 
 export function ExportSessionMarkdown(arg1:string,arg2:boolean,arg3:boolean,arg4:string):Promise<string>;
 
-export function GetCompactRehydrate():Promise<core.RehydrateStatus>;
-
 export function GetCompanionPlugin():Promise<core.CompanionPluginStatus>;
 
 export function GetDiagnostics():Promise<string>;
@@ -87,8 +85,6 @@ export function SetAccountModels(arg1:string,arg2:boolean,arg3:boolean):Promise<
 export function SetAppDir(arg1:string):Promise<core.Status>;
 
 export function SetCompactRehydrate(arg1:boolean):Promise<core.RehydrateStatus>;
-
-export function SetCompanionPluginAutoUpdate(arg1:boolean):Promise<core.CompanionPluginStatus>;
 
 export function SetHookExtras(arg1:core.HookExtrasConfig):Promise<core.HookExtrasStatus>;
 

@@ -11,9 +11,10 @@ import (
 )
 
 const (
-	SafetyGuardHookName        = "regravity-safety-guard"
-	safetyGuardScriptName      = "regravity_safety_guard.cjs"
-	safetyGuardWrapperName     = "regravity_safety_guard.cmd"
+	SafetyGuardHookName    = "regravity-safety-guard"
+	safetyGuardScriptName  = "regravity_safety_guard.cjs"
+	safetyGuardWrapperName = "regravity_safety_guard.cmd"
+	// @compat(since: v5.12.1, retire-after: v5.18) Prune retired Stop notification hook from v5.11–v5.12 installs.
 	legacyTaskNotifyHookName   = "regravity-task-notify"
 	legacyTaskNotifyScriptName = "regravity_task_notify.cjs"
 	hookExtrasSettingsName     = "regravity_hooks_settings.json"

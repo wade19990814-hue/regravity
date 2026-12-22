@@ -1006,7 +1006,7 @@ test('desktop.cjs persists native-models.json across restarts and activates brid
 
   // Clicking Activate Bridge (routing-restart) sets routingBridge: true in model.json and triggers relaunch.
   const restarted = await env.action('routing-restart', '');
-  assert.equal(restarted.target.google, 'desktop');
+  assert.deepEqual(restarted.target.models, []);
   const savedModelJson = JSON.parse(fs.readFileSync(path.join(env.directory, 'model.json'), 'utf8'));
   assert.equal(savedModelJson.routingBridge, true);
 

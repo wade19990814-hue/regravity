@@ -34,10 +34,6 @@ export function ExportSessionMarkdown(arg1, arg2, arg3, arg4) {
   return window['go']['app']['App']['ExportSessionMarkdown'](arg1, arg2, arg3, arg4);
 }
 
-export function GetCompactRehydrate() {
-  return window['go']['app']['App']['GetCompactRehydrate']();
-}
-
 export function GetCompanionPlugin() {
   return window['go']['app']['App']['GetCompanionPlugin']();
 }
@@ -164,10 +160,6 @@ export function SetAppDir(arg1) {
 
 export function SetCompactRehydrate(arg1) {
   return window['go']['app']['App']['SetCompactRehydrate'](arg1);
-}
-
-export function SetCompanionPluginAutoUpdate(arg1) {
-  return window['go']['app']['App']['SetCompanionPluginAutoUpdate'](arg1);
 }
 
 export function SetHookExtras(arg1) {

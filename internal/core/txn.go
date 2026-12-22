@@ -12,7 +12,7 @@ import (
 var errInstallBusy = errors.New("another language operation is already running for this Antigravity installation")
 
 func lockInstallation(resourcesDir string) (func(), error) {
-	// Share the transaction lock with antigravity-i18n installations.
+	// @compat(since: v4.3, retire-after: v6.0) Share the transaction lock with antigravity-i18n installations.
 	path := filepath.Join(resourcesDir, ".antigravity-i18n.lock")
 	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {

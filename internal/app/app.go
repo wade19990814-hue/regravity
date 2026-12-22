@@ -199,16 +199,6 @@ func (a *App) LaunchAntigravity() error {
 	return a.svc.LaunchAntigravity(dir)
 }
 
-// GetCompactRehydrate reports the state of the Post-Compact Rehydration hook.
-func (a *App) GetCompactRehydrate() (*core.RehydrateStatus, error) {
-	if a.opMu.TryLock() {
-		st, err := a.svc.RefreshRehydrateIfEnabled()
-		a.opMu.Unlock()
-		return st, err
-	}
-	return a.svc.GetRehydrateStatus()
-}
-
 // SetCompactRehydrate installs or removes the Post-Compact Rehydration hook
 // without modifying app.asar or restarting Antigravity.
 func (a *App) SetCompactRehydrate(enabled bool) (*core.RehydrateStatus, error) {
@@ -239,24 +229,14 @@ func (a *App) SetHookExtras(cfg core.HookExtrasConfig) (*core.HookExtrasStatus, 
 }
 
 // GetCompanionPlugin inspects the optional Antigravity companion plugin
-// (~/.gemini/config/plugins/regravity). It stays strictly read-only unless the
-// user has explicitly enabled opt-in auto-update for unmodified files.
+// (~/.gemini/config/plugins/regravity). Unmodified files of managed installs
+// sync automatically; unmanaged installs and local edits are left untouched.
 func (a *App) GetCompanionPlugin() (*core.CompanionPluginStatus, error) {
 	if a.opMu.TryLock() {
 		defer a.opMu.Unlock()
 		return a.svc.RefreshCompanionPluginIfAutoUpdate()
 	}
 	return a.svc.GetCompanionPluginStatus()
-}
-
-// SetCompanionPluginAutoUpdate toggles opt-in automatic updates for unmodified
-// companion plugin files without touching any locally modified files.
-func (a *App) SetCompanionPluginAutoUpdate(enabled bool) (*core.CompanionPluginStatus, error) {
-	if !a.opMu.TryLock() {
-		return nil, errors.New("正在执行另一项操作。")
-	}
-	defer a.opMu.Unlock()
-	return a.svc.SetCompanionPluginAutoUpdate(enabled)
 }
 
 // InstallCompanionPlugin installs the bundled companion plugin into

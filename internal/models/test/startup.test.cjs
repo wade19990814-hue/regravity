@@ -130,7 +130,7 @@ test('unreadable Fast preferences and partial model metadata leave subscription 
   const state = await env.action('list');
   assert.deepEqual(state.available,['partial','working']);
   assert.equal(state.modelNames.partial,'partial');
-  await env.action('select','partial');
+  await env.action('select-models',JSON.stringify(['partial']));
   const {models} = JSON.parse(fs.readFileSync(path.join(env.directory,'model.json')));
   assert.deepEqual(models[0].reasoningEfforts,['high']);
   assert.equal(models[0].supportsFast,true);
@@ -148,14 +148,14 @@ test('refreshing a selected model only replaces saved reasoning levels with a co
   const saved = () => JSON.parse(fs.readFileSync(path.join(env.directory,'model.json'))).models[0];
   env.start(); await env.host.endpoint(official,false);
   await env.action('list');
-  await env.action('select',entry.slug);
+  await env.action('select-models',JSON.stringify([entry.slug]));
   delete entry.default_reasoning_level;
   entry.display_name = 'Updated';
   for (const incomplete of [undefined, 'invalid', [null], [{effort:'low'},null]]) {
     entry.supported_reasoning_levels = incomplete;
     await env.action('list');
     assert.deepEqual(saved().reasoningEfforts,['low','high','max']);
-    await env.action('select',entry.slug);
+    await env.action('select-models',JSON.stringify([entry.slug]));
     assert.deepEqual(saved().reasoningEfforts,['low','high','max']);
     assert.equal(saved().defaultEffort,'high');
     assert.equal(saved().displayName,'Updated');
@@ -359,8 +359,8 @@ test('subscription and custom Orchestrator executor switches operate independent
     return {endpoint:'http://fixture.test'};
   };
   const modes = [];
-  const prepareServer = (original, _root, profile, mode) => {
-    modes.push({profile, mode});
+  const prepareServer = (original, _root, mode) => {
+    modes.push(mode);
     return original + '#' + mode;
   };
   const launchWith = async (files) => {
@@ -388,7 +388,7 @@ test('subscription and custom Orchestrator executor switches operate independent
   assert.equal(customOnly.status.runningExecutor,false);
   assert.equal(customOnly.status.runningCustomExecutor,true);
   assert.equal(customOnly.status.customExecutor,true);
-  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'custom'});
+  assert.equal(modes.at(-1),'custom');
 
   // Disabling the custom service keeps the preference while turning off runningCustomExecutor.
   const pausedCustom = await customOnly.env.action('select-models',JSON.stringify({
@@ -404,7 +404,7 @@ test('subscription and custom Orchestrator executor switches operate independent
   });
   assert.equal(both.status.runningExecutor,true);
   assert.equal(both.status.runningCustomExecutor,true);
-  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'all'});
+  assert.equal(modes.at(-1),'all');
 
   // Turning off only ChatGPT leaves custom executor active ('custom').
   const customWhileSubOff = await launchWith({
@@ -413,7 +413,7 @@ test('subscription and custom Orchestrator executor switches operate independent
   });
   assert.equal(customWhileSubOff.status.runningExecutor,false);
   assert.equal(customWhileSubOff.status.runningCustomExecutor,true);
-  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'custom'});
+  assert.equal(modes.at(-1),'custom');
 
   // Turning off only the custom service leaves ChatGPT executor active ('chatgpt').
   const subWhileCustomOff = await launchWith({
@@ -422,7 +422,7 @@ test('subscription and custom Orchestrator executor switches operate independent
   });
   assert.equal(subWhileCustomOff.status.runningExecutor,true);
   assert.equal(subWhileCustomOff.status.runningCustomExecutor,false);
-  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:'chatgpt'});
+  assert.equal(modes.at(-1),'chatgpt');
 
   // Unchecking all custom models clears customExecutor.
   const cleared = await both.env.action('select-models',JSON.stringify({
@@ -439,7 +439,7 @@ test('subscription and custom Orchestrator executor switches operate independent
   });
   assert.equal(neither.status.runningExecutor,false);
   assert.equal(neither.status.runningCustomExecutor,false);
-  assert.deepEqual(modes.at(-1),{profile:'desktop',mode:''});
+  assert.equal(modes.at(-1),'');
 });
 
 test('prepareServer produces verified copies for all executor modes', {skip: !process.env.ANTIGRAVITY_TEST_SERVER}, t => {
@@ -454,9 +454,8 @@ test('prepareServer produces verified copies for all executor modes', {skip: !pr
     const size = img.readUInt32LE(origEntry.local + 18);
     return zlib.inflateRawSync(img.subarray(origEntry.start, origEntry.start + size)).toString();
   };
-  assert.equal(prepareServer(original, root, 'desktop', ''), original);
-  assert.equal(prepareServer(original, root, 'desktop', false), original);
-  assert.throws(() => prepareServer(original, root, 'deadbeef', ''), { code: 'google_unavailable' });
+  assert.equal(prepareServer(original, root, ''), original);
+  assert.equal(prepareServer(original, root, false), original);
   const cases = [
     ['chatgpt', `${origEntry.item}.modelId.startsWith("regravity-chatgpt-")`],
     ['custom', `${origEntry.item}.modelId.startsWith("regravity-custom-")`],
@@ -464,15 +463,15 @@ test('prepareServer produces verified copies for all executor modes', {skip: !pr
   ];
   let previous = '';
   for (const [mode, expected] of cases) {
-    const exe = prepareServer(original, root, 'desktop', mode);
+    const exe = prepareServer(original, root, mode);
     assert.notEqual(exe, original);
-    assert.equal(prepareServer(original, root, 'desktop', mode), exe);
+    assert.equal(prepareServer(original, root, mode), exe);
     const src = readFilter(exe);
     assert.equal(src.includes(`${origEntry.role}==="executor"&&` + expected), true);
     if (previous) assert.equal(fs.existsSync(previous), false);
     previous = exe;
   }
-  const baseExe = prepareServer(original, root, 'desktop', '');
+  const baseExe = prepareServer(original, root, '');
   assert.equal(fs.existsSync(previous), false);
   assert.equal(baseExe, original);
 });

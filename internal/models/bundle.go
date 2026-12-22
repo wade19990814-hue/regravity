@@ -38,13 +38,6 @@ var HostModuleFiles = []string{"dist/lsDefaults.js", "dist/languageServer.js"}
 const languageServerEndpointSetup = "\n    const models = lsDefaults_1.regravityModels;\n    const endpoint = await models.endpoint(lsDefaults_1.LS_CLOUD_CODE_ENDPOINT, wsl);"
 const languageServerShutdownGuard = "if (_intentionalTermination) {\n        throw new Error('Language server startup aborted during shutdown');\n    }"
 
-// Antigravity 2.38.0 loads shell and WSL environments with Promise.all before
-// checking _intentionalTermination; 2.37.0 and earlier awaited shellEnvReads directly.
-var languageServerEndpointAnchors = []string{
-	languageServerShutdownGuard,
-	"const loginShellEnv = await shellEnvReads.take();",
-}
-
 var languageServerChanges = [][2]string{
 	{"let spawnCmd = exports.LS_BINARY;", `if (!wsl) {
             const index = args.indexOf('--cloud_code_endpoint');
@@ -53,15 +46,6 @@ var languageServerChanges = [][2]string{
         }
         let spawnCmd = models.launch(exports.LS_BINARY, wsl);`},
 	{"redactSensitiveArgsForLog)(spawnArgs)", "redactSensitiveArgsForLog)(spawnArgs.map(a => a.startsWith('http://127.0.0.1:') ? '[local endpoint]' : a))"},
-}
-
-func languageServerEndpointAnchor(source string) string {
-	for _, anchor := range languageServerEndpointAnchors {
-		if strings.Count(source, anchor) == 1 {
-			return anchor
-		}
-	}
-	return ""
 }
 
 var localRequire = regexp.MustCompile(`require\(['"](\.\.?/[^'"]+\.(?:cjs|js))['"]\)`)
@@ -122,7 +106,7 @@ func SupportsHostModule(file, source string) bool {
 	case "dist/lsDefaults.js":
 		return strings.Contains(source, "LS_CLOUD_CODE_ENDPOINT")
 	case "dist/languageServer.js":
-		if languageServerEndpointAnchor(source) == "" {
+		if strings.Count(source, languageServerShutdownGuard) != 1 {
 			return false
 		}
 		for _, c := range languageServerChanges {
@@ -147,16 +131,12 @@ func HostModule(file, source, locale string) (string, error) {
 	var changes [][2]string
 	switch file {
 	case "dist/languageServer.js":
-		anchor := languageServerEndpointAnchor(source)
-		if anchor == "" {
+		if strings.Count(source, languageServerShutdownGuard) != 1 {
 			return "", fmt.Errorf("unsupported Antigravity module %s", file)
 		}
-		replacement := anchor + languageServerEndpointSetup
-		if anchor == languageServerShutdownGuard {
-			// A quit can arrive while the provider bridge is starting.
-			replacement += "\n    " + languageServerShutdownGuard
-		}
-		changes = append([][2]string{{anchor, replacement}}, languageServerChanges...)
+		// A quit can arrive while the provider bridge is starting.
+		replacement := languageServerShutdownGuard + languageServerEndpointSetup + "\n    " + languageServerShutdownGuard
+		changes = append([][2]string{{languageServerShutdownGuard, replacement}}, languageServerChanges...)
 	default:
 		return "", fmt.Errorf("unexpected model integration file %s", file)
 	}

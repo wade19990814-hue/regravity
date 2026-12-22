@@ -24,6 +24,7 @@ const (
 	rehydrateWrapperName = "regravity_compact_rehydrate.cmd"
 )
 
+// @compat(since: v5.12.1, retire-after: v5.18) Auto-migrate legacy Python/PowerShell hooks.
 var legacyRehydrateScripts = []string{
 	"regravity_compact_rehydrate.py",
 	"regravity_compact_rehydrate.ps1",

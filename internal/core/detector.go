@@ -17,9 +17,9 @@ import (
 // installed.
 const stateMarkerName = "regravity-state.json"
 
-// legacyStateMarkerNames are markers written before the tool was renamed. They
-// are read as a fallback so an existing install does not lose its recorded
-// language, and removed once the current marker is in place.
+// @compat(since: v4.3, retire-after: v6.0) Pre-rename state markers read as a
+// fallback so existing installs keep their recorded language, and removed once
+// the current marker is written.
 var legacyStateMarkerNames = []string{"antigravity-i18n-state.json", "polygravity-state.json", "antigravity-zh-state.json"}
 
 const (

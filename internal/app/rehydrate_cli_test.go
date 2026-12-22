@@ -67,7 +67,7 @@ func TestAppCompactRehydrateBindings(t *testing.T) {
 	svc.HooksDir = t.TempDir()
 	app := NewApp(svc, "")
 
-	st, err := app.GetCompactRehydrate()
+	st, err := svc.GetRehydrateStatus()
 	if err != nil || st.Enabled {
 		t.Fatalf("expected disabled initially, got %+v err=%v", st, err)
 	}

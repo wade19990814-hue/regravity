@@ -11,6 +11,7 @@ const executorPrefix = {
   custom: 'regravity-custom-',
   all: 'regravity-',
 };
+// @compat(since: v5.2.3, retire-after: v6.0) Prune cached static-offset 2.36.0 server copies.
 const legacyDirs = [
   'profiles-2.36.0-v1',
   'runtime-2.36.0-v1',
@@ -155,9 +156,8 @@ function pruneOtherModes(root, activeMode) {
   }
 }
 
-function prepareServer(original, root, profile, executor = '') {
+function prepareServer(original, root, executor = '') {
   const mode = normalizeMode(executor);
-  if (profile !== 'desktop') throw providerError('google_unavailable', {detail:'Google account switching is temporarily disabled'});
   if (!mode) {
     pruneOtherModes(root, '');
     return original;

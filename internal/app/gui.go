@@ -88,7 +88,7 @@ func RunGUI(svc *core.Service) {
 			app,
 		},
 		Windows: &windows.Options{
-			// The previous Windows release stored update preferences in this profile.
+			// @compat(since: v4.3, retire-after: manual-migration-required) Preserve existing WebView2 localStorage preferences.
 			WebviewUserDataPath:  filepath.Join(profile, "antigravity-i18n.exe"),
 			WindowClassName:      guiWindowClass,
 			Theme:                windows.SystemDefault,

@@ -130,7 +130,7 @@ func TestNotesFileLockSerializationAndStaleRecovery(t *testing.T) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		if err := withNotesFileLock(notesPath, fileLockWait, fileLockStaleTTL, func() error {
+		if err := withFileLock(notesPath, "notes", fileLockWait, fileLockStaleTTL, func() error {
 			close(locked)
 			<-release
 			svcA.mu.Lock()
@@ -201,7 +201,7 @@ func TestNotesFileLockSerializationAndStaleRecovery(t *testing.T) {
 		t.Fatalf("write active lock: %v", err)
 	}
 	defer os.Remove(lockPath)
-	if err := withNotesFileLock(notesPath, 60*time.Millisecond, 10*time.Second, func() error {
+	if err := withFileLock(notesPath, "notes", 60*time.Millisecond, 10*time.Second, func() error {
 		return nil
 	}); err == nil {
 		t.Fatalf("expected lock busy error when active lock held past waitTimeout")

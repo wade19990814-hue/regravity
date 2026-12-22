@@ -705,19 +705,21 @@ func classifyCloudCodeError(statusCode int, body []byte) string {
 	return "forbidden"
 }
 
+const cloudCodeClientVersion = "2.42.0"
+
 func fetchCloudCodeProjectMeta(ctx context.Context, client *http.Client, baseURL, accessToken string) (cloudCodeProjectMeta, int, string, error) {
 	payload := map[string]any{
 		"metadata": map[string]any{
 			"ideName":       "antigravity",
 			"ideType":       "ANTIGRAVITY",
-			"ideVersion":    "2.41.1",
+			"ideVersion":    cloudCodeClientVersion,
 			"platform":      "WINDOWS_AMD64",
 			"updateChannel": "stable",
 			"pluginType":    "GEMINI",
 		},
 	}
 	body, status, errCode, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:loadCodeAssist", accessToken,
-		"antigravity/2.41.1 windows/amd64 google-api-nodejs-client/10.3.0", payload)
+		"antigravity/"+cloudCodeClientVersion+" windows/amd64 google-api-nodejs-client/10.3.0", payload)
 	if err != nil {
 		return cloudCodeProjectMeta{}, status, errCode, err
 	}
@@ -795,7 +797,7 @@ func fetchCloudCodeQuotaSummary(ctx context.Context, client *http.Client, baseUR
 		payload["project"] = projectID
 	}
 	body, status, errCode, err := postCloudCodeJSON(ctx, client, strings.TrimRight(baseURL, "/")+"/v1internal:retrieveUserQuotaSummary", accessToken,
-		"antigravity/2.41.1 (aidev_client; os_type=windows; arch=amd64; cl=1003475615)", payload)
+		"antigravity/"+cloudCodeClientVersion+" (aidev_client; os_type=windows; arch=amd64; cl=1003475615)", payload)
 	if err != nil {
 		return nil, status, errCode, err
 	}

@@ -95,7 +95,7 @@ function connections() {
 }
 const instanceId = randomUUID();
 let executor = false, runningExecutor = false, customExecutor = false, runningCustomExecutor = false;
-let runningModels = [], runningGoogle, isWsl, warning = '';
+let runningModels = [], isWsl, warning = '';
 const subscriptionExecutorActive = () => executor && subscriptionEnabled() && active.length > 0;
 const customExecutorActive = () => customExecutor && activeCustom().length > 0;
 const executorMode = (sub, cust) => sub && cust ? 'all' : sub ? 'chatgpt' : cust ? 'custom' : '';
@@ -337,10 +337,6 @@ async function manage(action, value, signal) {
         ? customExecutor : selection.customExecutor === true;
       saveModels(chosen, enableExecutor, selection.custom, selection.providerChanges, enableCustomExecutor);
       return restart();
-    } else if (action === 'select') {
-      const model = available.find(row => row.model === value);
-      if (!model) throw providerError('model_unavailable');
-      saveModels([model]);
     } else if (action === 'logout') {
       const result = await accounts.remove(value);
       clearCatalogue();
@@ -372,7 +368,6 @@ async function manage(action, value, signal) {
 }
 async function restart() {
   const target = {
-    google: 'desktop',
     models: selectionKeys(),
     executor: subscriptionExecutorActive(),
     customExecutor: customExecutorActive(),
@@ -444,13 +439,13 @@ async function view(withGoogle = true) {
   const reasoningChanged = customServices.some(service => !disabledProviders.has(service.id) && service.models.some(model =>
     loaded.has(model.id) && (loaded.get(model.id).defaultEffort !== model.defaultEffort ||
       JSON.stringify(loaded.get(model.id).reasoningEfforts) !== JSON.stringify(model.reasoningEfforts))));
-  return { instanceId, bridgeReady, runningGoogle, runningModels, runningExecutor, executor, runningCustomExecutor, customExecutor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
+  return { instanceId, bridgeReady, runningModels, runningExecutor, executor, runningCustomExecutor, customExecutor, warning, warningDiagnostic, catalogueError, catalogueDiagnostic, chatAccountsUnavailable,
     customServices, customError, contextChanged, modelNamesChanged, selectedCustom:savedCustomIds, disabledProviders:[...disabledProviders], canRemoveSelectedService:true, canCancelServiceTest:true,
     canEditModelSettingsInBulk:true, reasoningChanged, googleAccountManagement: isWsl === false, googleGracefulQuit: isWsl === false, googleIdentityState: googleIdentityState(observed),
     serviceReady: !!require('./languageServer').getLsPort(), accounts: saved, google: profiles, connected: status.status === 'connected', sharing: status.sharing, available: available.map(r => r.model),
     modelNames: Object.fromEntries([...active, ...available].map(row => [row.model, row.displayName || row.model])),
     modelEfforts: Object.fromEntries([...active, ...available].filter(row => Array.isArray(row.reasoningEfforts) && row.reasoningEfforts.length).map(row => [row.model, row.reasoningEfforts])),
-    selected: active[0]?.model, selectedModels: active.map(row => row.model), nativeModels,
+    selectedModels: active.map(row => row.model), nativeModels,
     routing: normalizeRoutingConfig(routing),
     routingStats: {
       fallbackCount: routingActivity.fallbackCount,
@@ -718,17 +713,15 @@ async function endpoint(official, wsl) {
 }
 function launch(original, wsl) {
   try {
-    runningGoogle = 'desktop';
     runningExecutor = !wsl && subscriptionExecutorActive() && bridgeReady;
     runningCustomExecutor = !wsl && customExecutorActive() && bridgeReady;
     if (wsl) return original;
-    return prepareServer(original, directory, 'desktop', executorMode(runningExecutor, runningCustomExecutor));
+    return prepareServer(original, directory, executorMode(runningExecutor, runningCustomExecutor));
   } catch (error) {
     warn(error.diagnostic ? error : providerError('runtime_start', {detail:error.message}));
     runningExecutor = false;
     runningCustomExecutor = false;
-    runningGoogle = 'desktop';
     return original;
   }
 }
-module.exports = { endpoint, launch, googleCopyMode: false };
+module.exports = { endpoint, launch };
