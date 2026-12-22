@@ -2,10 +2,13 @@ package core
 
 import (
 	"bufio"
+	"context"
 	"database/sql"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,6 +19,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
+	"regravity/internal/netcheck"
 	"regravity/internal/sessions"
 	"regravity/internal/usage"
 )
@@ -1390,5 +1394,132 @@ func TestPluginMCPParityAndResources(t *testing.T) {
 	missingNote := sendRaw("resources/read", map[string]any{"uri": "regravity://note/nonexistent"})
 	if missingNote["error"] == nil || int(missingNote["error"].(map[string]any)["code"].(float64)) != -32002 {
 		t.Fatalf("expected -32002 for missing note resource, got %+v", missingNote)
+	}
+}
+
+// TestPluginNetcheckContract verifies behavioral parity between Go internal/netcheck
+// and the standalone plugin's plugins/regravity/server/netcheck.mjs on identical
+// loopback responses: default body sampling cap (no hang on slow large /models),
+// HTTP status classification (200/429 vs 503), and credential/query URL redaction.
+func TestPluginNetcheckContract(t *testing.T) {
+	nodeBin, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not available in PATH")
+	}
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/slow/models":
+			w.Header().Set("Content-Length", "1048576")
+			_, _ = w.Write(make([]byte, 600*1024))
+			if fl, ok := w.(http.Flusher); ok {
+				fl.Flush()
+			}
+			<-r.Context().Done()
+		case "/secret/models":
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"data":[]}`))
+		case "/limit/models":
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`{"error":"rate_limited"}`))
+		case "/down/models":
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte(`{"error":"unavailable"}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	targets := []netcheck.CustomServiceTarget{
+		{ID: "slow", Name: "Slow Models", BaseURL: srv.URL + "/slow"},
+		{ID: "secret", Name: "Secret Models", BaseURL: srv.URL + "/secret?api_key=sk-contract-secret-999"},
+		{ID: "limit", Name: "Rate Limited", BaseURL: srv.URL + "/limit"},
+		{ID: "down", Name: "Server Down", BaseURL: srv.URL + "/down"},
+	}
+
+	type probeSummary struct {
+		ID         string `json:"id"`
+		Status     string `json:"status"`
+		StatusCode int    `json:"statusCode"`
+		TargetURL  string `json:"targetUrl"`
+	}
+
+	goResults := make(map[string]probeSummary, len(targets))
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	for _, svc := range targets {
+		res, err := netcheck.RunSingleProbe(ctx, "custom:"+svc.ID, "", targets)
+		if err != nil {
+			t.Fatalf("Go RunSingleProbe(%s): %v", svc.ID, err)
+		}
+		goResults[svc.ID] = probeSummary{
+			ID:         res.ID,
+			Status:     string(res.Status),
+			StatusCode: res.StatusCode,
+			TargetURL:  res.TargetURL,
+		}
+	}
+
+	netcheckPath, err := filepath.Abs(filepath.Join("..", "..", "plugins", "regravity", "server", "netcheck.mjs"))
+	if err != nil {
+		t.Fatalf("resolve netcheck.mjs: %v", err)
+	}
+	payload, err := json.Marshal(targets)
+	if err != nil {
+		t.Fatalf("marshal targets: %v", err)
+	}
+	driver := `
+import { pathToFileURL } from 'node:url';
+const mod = await import(pathToFileURL(process.argv[1]).href);
+const targets = JSON.parse(process.argv[2]);
+const out = {};
+for (const svc of targets) {
+  const res = await mod.probeCustomService(null, { id: svc.id, name: svc.name, baseUrl: svc.baseUrl });
+  out[svc.id] = { id: res.id, status: res.status, statusCode: res.statusCode || 0, targetUrl: res.targetUrl || '' };
+}
+const report = {
+  checkedAt: 1700000000000,
+  durationMs: 12,
+  env: { mode: 'custom', effectiveProxy: 'http://alice:supersecret@127.0.0.1:7890' },
+  probes: [out.secret],
+};
+const sanitized = JSON.stringify(mod.sanitizeReportForModel(report));
+console.log(JSON.stringify({ out, sanitized }));
+`
+	cmd := exec.CommandContext(ctx, nodeBin, "--input-type=module", "-e", driver, netcheckPath, string(payload))
+	rawOut, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("Node netcheck contract driver failed: %v\n%s", err, rawOut)
+	}
+	var nodePayload struct {
+		Out       map[string]probeSummary `json:"out"`
+		Sanitized string                  `json:"sanitized"`
+	}
+	if err := json.Unmarshal(rawOut, &nodePayload); err != nil {
+		t.Fatalf("unmarshal node netcheck output: %v\nraw: %s", err, rawOut)
+	}
+
+	for _, svc := range targets {
+		goRes := goResults[svc.ID]
+		nodeRes := nodePayload.Out[svc.ID]
+		if goRes.Status != nodeRes.Status || goRes.StatusCode != nodeRes.StatusCode {
+			t.Fatalf("netcheck parity mismatch for %s: go=%+v node=%+v", svc.ID, goRes, nodeRes)
+		}
+		if strings.Contains(goRes.TargetURL, "sk-contract-secret-999") || strings.Contains(nodeRes.TargetURL, "sk-contract-secret-999") {
+			t.Fatalf("query secret leaked in targetUrl for %s: go=%q node=%q", svc.ID, goRes.TargetURL, nodeRes.TargetURL)
+		}
+	}
+	if goResults["slow"].Status != "ok" || goResults["slow"].StatusCode != 200 {
+		t.Fatalf("expected slow oversized custom /models to succeed, got %+v", goResults["slow"])
+	}
+	if goResults["limit"].Status != "ok" || goResults["limit"].StatusCode != 429 {
+		t.Fatalf("expected HTTP 429 custom probe to classify as ok, got %+v", goResults["limit"])
+	}
+	if goResults["down"].Status != "warn" || goResults["down"].StatusCode != 503 {
+		t.Fatalf("expected HTTP 503 custom probe to classify as warn, got %+v", goResults["down"])
+	}
+	if strings.Contains(nodePayload.Sanitized, "sk-contract-secret-999") || strings.Contains(nodePayload.Sanitized, "supersecret") {
+		t.Fatalf("node sanitizeReportForModel leaked credentials/query secrets: %s", nodePayload.Sanitized)
 	}
 }

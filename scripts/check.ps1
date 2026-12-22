@@ -47,6 +47,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "go vet failed ($LASTEXITCODE)." }
     $jsTargets = @(
         Get-ChildItem -LiteralPath 'frontend/dist' -Filter '*.js' -File
+        Get-ChildItem -LiteralPath 'internal/models/runtime' -Filter '*.cjs' -File -Recurse
         Get-ChildItem -LiteralPath 'plugins/regravity/scripts' -Filter '*.cjs' -File
         Get-ChildItem -LiteralPath 'plugins/regravity/server' -Filter '*.mjs' -File
         Get-ChildItem -LiteralPath 'plugins/regravity/server' -Filter '*.js' -File

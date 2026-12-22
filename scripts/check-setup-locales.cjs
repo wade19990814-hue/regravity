@@ -4,6 +4,7 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const distDir = path.join(root, 'frontend/dist');
@@ -40,17 +41,25 @@ for (const file of jsFiles) {
   }
 }
 
+const expectedPatchLangs = new Set(['en', ...fs.readdirSync(path.join(root, 'assets/locales'))
+  .filter(name => name.endsWith('.json') && name !== 'locale.schema.json')
+  .map(name => path.basename(name, '.json'))]);
+const expectedSetupLangs = new Set([...expectedPatchLangs].filter(lang => lang !== 'en' && lang !== 'zh-CN'));
+
 const locSrc = fs.readFileSync(path.join(distDir, 'setup-locales.js'), 'utf8');
 const setupMessages = new Function(locSrc + '\nreturn setupMessages;')();
 const langs = Object.keys(setupMessages);
-if (langs.length !== 17) {
-  throw new Error(`Expected 17 non-en/zh languages in setup-locales.js, got ${langs.length}`);
+const errors = [];
+
+const missingSetupLangs = [...expectedSetupLangs].filter(lang => !Object.hasOwn(setupMessages, lang)).sort();
+const unexpectedSetupLangs = langs.filter(lang => !expectedSetupLangs.has(lang)).sort();
+if (missingSetupLangs.length || unexpectedSetupLangs.length) {
+  errors.push(`frontend/dist/setup-locales.js: language ID mismatch (missing: ${missingSetupLangs.join(', ') || 'none'}; unexpected: ${unexpectedSetupLangs.join(', ') || 'none'})`);
 }
 
 const baselineLang = langs[0];
-const baselineMap = setupMessages[baselineLang];
+const baselineMap = setupMessages[baselineLang] || {};
 const baselineKeys = Object.keys(baselineMap);
-const errors = [];
 
 for (const lang of langs) {
   const table = setupMessages[lang];
@@ -65,10 +74,45 @@ for (const lang of langs) {
   }
 }
 
+// Check for unused / orphaned keys left behind in setup-locales.js after UI removals.
+const decodeJsUnicode = text => text.replace(/\\u([0-9a-fA-F]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+const normalizedDistSource = decodeHtml(html) + '\n' + jsFiles
+  .map(file => decodeJsUnicode(fs.readFileSync(path.join(distDir, file), 'utf8')))
+  .join('\n');
+const dynamicSetupLocaleKeys = new Set();
+const unusedSetupKeys = baselineKeys.filter(
+  key => !usedKeys.has(key) && !dynamicSetupLocaleKeys.has(key) && !normalizedDistSource.includes(key)
+);
+if (unusedSetupKeys.length) {
+  errors.push(`frontend/dist/setup-locales.js: ${unusedSetupKeys.length} unused key(s): ${unusedSetupKeys.slice(0, 5).join(' | ')}`);
+}
+
+// Check standalone plugin app.html inline I18N parity and unused keys.
+const pluginAppPath = path.join(root, 'plugins/regravity/server/app.html');
+const pluginAppHtml = fs.readFileSync(pluginAppPath, 'utf8');
+const pluginI18nMatch = pluginAppHtml.match(/const I18N = (\{[\s\S]*?\n  \});/);
+let pluginI18nCount = 0;
+if (!pluginI18nMatch) {
+  errors.push('plugins/regravity/server/app.html: could not locate inline I18N dictionary');
+} else {
+  const pluginI18n = new Function('return ' + pluginI18nMatch[1])();
+  const enTable = pluginI18n.en || {};
+  const zhTable = pluginI18n.zh || {};
+  const enKeys = Object.keys(enTable);
+  const zhKeys = Object.keys(zhTable);
+  pluginI18nCount = enKeys.length;
+  const missingZh = enKeys.filter(k => !Object.hasOwn(zhTable, k) || !String(zhTable[k] || '').trim());
+  const missingEn = zhKeys.filter(k => !Object.hasOwn(enTable, k) || !String(enTable[k] || '').trim());
+  if (missingZh.length) errors.push(`plugins/regravity/server/app.html I18N.zh missing/empty: ${missingZh.slice(0, 5).join(', ')}`);
+  if (missingEn.length) errors.push(`plugins/regravity/server/app.html I18N.en missing/empty: ${missingEn.slice(0, 5).join(', ')}`);
+  const appWithoutI18n = pluginAppHtml.replace(pluginI18nMatch[0], '');
+  const unusedPluginKeys = enKeys.filter(k => !appWithoutI18n.includes(k));
+  if (unusedPluginKeys.length) {
+    errors.push(`plugins/regravity/server/app.html I18N unused key(s): ${unusedPluginKeys.slice(0, 5).join(', ')}`);
+  }
+}
+
 // Check patch label packs against English and the locale IDs used by the translated guides.
-const expectedPatchLangs = new Set(['en', ...fs.readdirSync(path.join(root, 'assets/locales'))
-  .filter(name => name.endsWith('.json') && name !== 'locale.schema.json')
-  .map(name => path.basename(name, '.json'))]);
 const patchesDir = path.join(root, 'assets/patches');
 const patchLabelFiles = fs.readdirSync(patchesDir)
   .filter(name => name.endsWith('-labels.json'))
@@ -91,6 +135,20 @@ for (const fileName of patchLabelFiles) {
     if (missing.length || extra.length) {
       errors.push(`${rel} (${lang}): key parity mismatch vs en (missing: ${missing.join(', ') || 'none'}; extra: ${extra.join(', ') || 'none'})`);
     }
+  }
+}
+
+// Syntax-check injected client overlay fragments (assets/patches/*.jsfrag).
+const jsfragFiles = fs.readdirSync(patchesDir)
+  .filter(name => name.endsWith('.jsfrag'))
+  .sort();
+for (const fileName of jsfragFiles) {
+  const rel = `assets/patches/${fileName}`;
+  const src = fs.readFileSync(path.join(patchesDir, fileName), 'utf8');
+  try {
+    new vm.Script(src, { filename: rel });
+  } catch (err) {
+    errors.push(`${rel}: JS syntax error: ${err.message}`);
   }
 }
 
@@ -153,4 +211,4 @@ if (errors.length) {
   throw new Error(errors.join('\n'));
 }
 
-console.log(`Checked setup-locales.js (${usedKeys.size} used keys across ${langs.length} languages), ${patchLabelFiles.length} patch label packs (${expectedPatchLangs.size} languages each), and LF endings (${tracked.length} tracked files).`);
+console.log(`Checked setup-locales.js (${usedKeys.size} used / ${baselineKeys.length} total keys across ${langs.length} languages), plugin I18N (${pluginI18nCount} keys), ${patchLabelFiles.length} patch label packs (${expectedPatchLangs.size} languages each), ${jsfragFiles.length} jsfrag overlays, and LF endings (${tracked.length} tracked files).`);

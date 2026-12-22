@@ -46,19 +46,16 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check plugin scripts and cross-platform MCP contracts
+      - name: Check static guards, plugin scripts, and cross-platform MCP contracts
         run: |
           set -euo pipefail
-          node --check plugins/regravity/server/mcp.mjs
-          node --check plugins/regravity/server/external-sessions.mjs
-          node --check plugins/regravity/server/netcheck.mjs
-          if [ -f plugins/regravity/server/trash.mjs ]; then
-            node --check plugins/regravity/server/trash.mjs
-          fi
-          node --check plugins/regravity/server/shared-ui.js
-          node --check plugins/regravity/scripts/rehydrate.cjs
-          node --check plugins/regravity/scripts/safety_guard.cjs
+          node scripts/check-guides.cjs
+          node scripts/check-setup-locales.cjs
+          node scripts/check-design-tokens.cjs
           shopt -s nullglob
+          for f in plugins/regravity/server/*.mjs plugins/regravity/server/*.js plugins/regravity/scripts/*.cjs; do
+            node --check "$f"
+          done
           tests=(plugins/regravity/server/*.test.mjs)
           if [ ${#tests[@]} -gt 0 ]; then
             node --test "${tests[@]}"
@@ -81,16 +78,10 @@ jobs:
       - name: Check plugin scripts and cross-platform MCP contracts
         run: |
           set -euo pipefail
-          node --check plugins/regravity/server/mcp.mjs
-          node --check plugins/regravity/server/external-sessions.mjs
-          node --check plugins/regravity/server/netcheck.mjs
-          if [ -f plugins/regravity/server/trash.mjs ]; then
-            node --check plugins/regravity/server/trash.mjs
-          fi
-          node --check plugins/regravity/server/shared-ui.js
-          node --check plugins/regravity/scripts/rehydrate.cjs
-          node --check plugins/regravity/scripts/safety_guard.cjs
           shopt -s nullglob
+          for f in plugins/regravity/server/*.mjs plugins/regravity/server/*.js plugins/regravity/scripts/*.cjs; do
+            node --check "$f"
+          done
           tests=(plugins/regravity/server/*.test.mjs)
           if [ ${#tests[@]} -gt 0 ]; then
             node --test "${tests[@]}"

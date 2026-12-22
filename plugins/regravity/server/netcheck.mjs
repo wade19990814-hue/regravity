@@ -1224,8 +1224,21 @@ export function sanitizeReportForModel(report) {
       ? { ...p, name: 'Custom service [REDACTED]', targetUrl: '' }
       : { ...p, targetUrl: redactTargetUrl(p.targetUrl) }
   ));
+  const redactProxyField = (val) => (typeof val === 'string' && val ? redactProxyUrl(val) : val);
+  const safeEnv = report.env && typeof report.env === 'object'
+    ? {
+        ...report.env,
+        effectiveProxy: redactProxyField(report.env.effectiveProxy),
+        httpProxy: redactProxyField(report.env.httpProxy),
+        httpsProxy: redactProxyField(report.env.httpsProxy),
+        allProxy: redactProxyField(report.env.allProxy),
+        systemProxy: redactProxyField(report.env.systemProxy),
+      }
+    : report.env;
   return {
     ...report,
+    proxyUsed: redactProxyField(report.proxyUsed),
+    env: safeEnv,
     ipv4: redactExit(report.ipv4),
     ipv6: redactExit(report.ipv6),
     probes: safeProbes,

@@ -28,6 +28,13 @@ function checkLinks(file, translations = []) {
         if (!source.includes('https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe')) {
             fail('missing latest download');
         }
+        const sections = source.split(/^## /m);
+        const tail = sections[sections.length - 1] || '';
+        for (const n of ['1.', '2.', '3.']) {
+            if (!new RegExp('^' + n.replace('.', '\\.') + '\\s+', 'm').test(tail)) {
+                fail('missing disclaimer clause ' + n);
+            }
+        }
     }
     const targets = new Set();
     const prose = source.replace(/```[^]*?```|`[^`\n]+`/g, '');
@@ -44,6 +51,10 @@ function checkLinks(file, translations = []) {
 
 for (const group of [guides, pluginGuides]) {
     for (const file of group) checkLinks(file, group);
+}
+const pluginHeadingCounts = pluginGuides.map(file => (read(file).match(/^## /gm) || []).length);
+if (pluginHeadingCounts[0] !== pluginHeadingCounts[1] || pluginHeadingCounts[0] === 0) {
+    throw Error(`Plugin README heading count mismatch: ${pluginGuides[0]} (${pluginHeadingCounts[0]}) vs ${pluginGuides[1]} (${pluginHeadingCounts[1]})`);
 }
 for (const file of references) checkLinks(file);
 
