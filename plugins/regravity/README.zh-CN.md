@@ -1,8 +1,8 @@
 # Regravity 独立插件指南（Google Antigravity）
 
-[English](./README.md) · **简体中文** · [返回项目主文档](../../docs/i18n/README.zh-CN.md) · [MIT 许可证](./LICENSE)
+[English](./README.md) · **简体中文** · [返回项目主文档](https://github.com/wadewu-ml/regravity/blob/main/docs/i18n/README.zh-CN.md) · [MIT 许可证](./LICENSE)
 
-面向 **Google Antigravity 2.39+** 的跨平台免补丁插件，支持 **Windows、macOS 和 Linux**。不修改客户端文件，直接运行在 Antigravity 内部，客户端升级后可继续正常使用。
+面向 **Google Antigravity 2.39+** 的跨平台免补丁插件，支持 **Windows、macOS 和 Linux**。不修改客户端文件，直接运行在 Antigravity 内部，客户端升级后无需重新打补丁。
 
 ---
 
@@ -10,24 +10,52 @@
 
 ### 环境要求
 - **Google Antigravity 2.39+**
-- **Node.js 22.5+**（`node` 在系统 `PATH` 中；Node 20+ 可使用会话、钩子与网络检测，不含 SQLite 用量统计）
+- **Node.js 22.5+**，确保 `node` 在 `PATH` 中。用量统计需要 SQLite，可运行 `node -e "require('node:sqlite')"` 检查。旧版 Node 20+ 仍可使用会话、钩子和网络检测。
 
 ### 方式一：下载独立发行包（全平台）
 前往 [GitHub Releases](https://github.com/wadewu-ml/regravity/releases/latest) 下载 `regravity-plugin-v<version>.zip` 与 `SHA256SUMS.txt`，校验 SHA256 后解压到全局插件目录（压缩包内自带顶层 `regravity/` 目录，解压后 `plugin.json` 位于 `.../plugins/regravity/plugin.json`）：
 
-- **macOS / Linux**：
-  ```bash
-  mkdir -p ~/.gemini/config/plugins
-  unzip -o regravity-plugin-v<version>.zip -d ~/.gemini/config/plugins
-  ```
-- **Windows（PowerShell）**：
-  ```powershell
-  $dest = Join-Path $env:USERPROFILE '.gemini\config\plugins'
-  New-Item -ItemType Directory -Force -Path $dest | Out-Null
-  Expand-Archive -Path .\regravity-plugin-v<version>.zip -DestinationPath $dest -Force
-  ```
+在下载目录运行下面的命令，按提示输入版本号（不含 `v`）。更新前请备份手动修改的文件。校验失败时安装会停止。
 
-无需重启客户端，在 Antigravity 的 **自定义（Customizations）→ 插件（Plugins）** 中确认 **Regravity** 已开启。
+**macOS / Linux (Bash)**
+
+```bash
+(
+  set -e
+  read -r -p "Version (x.y.z): " version
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+  zip="regravity-plugin-v$version.zip"
+  expected=$(awk -v file="$zip" '$2 == file { print $1 }' SHA256SUMS.txt)
+  [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 1
+  if command -v sha256sum >/dev/null; then
+    printf '%s  %s\n' "$expected" "$zip" | sha256sum -c -
+  else
+    printf '%s  %s\n' "$expected" "$zip" | shasum -a 256 -c -
+  fi
+  mkdir -p ~/.gemini/config/plugins
+  unzip -o "$zip" -d ~/.gemini/config/plugins
+)
+```
+
+**Windows (PowerShell)**
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $version = Read-Host 'Version (x.y.z)'
+    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+    $zip = "regravity-plugin-v$version.zip"
+    $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+    if ((Get-Content -LiteralPath SHA256SUMS.txt) -notcontains "$hash  $zip") {
+        throw 'SHA256 mismatch'
+    }
+    $dest = Join-Path $env:USERPROFILE '.gemini\config\plugins'
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force
+}
+```
+
+打开 Antigravity 的 **自定义 → 插件**，确认 **Regravity** 已启用。
 
 ### 方式二：在 Antigravity 对话中一键安装 / 更新（全平台）
 复制下方提示词发送到任意 Antigravity 对话：
@@ -42,7 +70,7 @@
 - **macOS / Linux**：`~/.gemini/config/plugins/regravity`
 
 ### 方式四：通过 `regravity.exe` 开启（Windows）
-打开 `regravity.exe`，进入 **功能增强 → 配套插件与 Skill** 打开开关即可。本地修改过的文件始终会被保留，也可以按需勾选随 Regravity 自动更新未改动文件。
+打开 `regravity.exe`，进入 **功能增强 → 配套插件与 Skill** 打开开关即可。自动更新会保留本地修改。若你明确选择覆盖已修改的文件，Regravity 会先将它们备份到回收站。
 
 ---
 

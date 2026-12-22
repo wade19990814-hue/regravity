@@ -42,8 +42,8 @@ During each Antigravity version adaptation, review features against three trigge
    Hide by default. Hide sections with no data instead of showing `—` placeholders. Reveal secondary actions on hover or focus. Move explanations and mechanism details into info-tips rather than paragraphs in the main flow.
 3. **Reversible and opt-in**
    Anything that mutates user-owned assets (config files, installed plugins, accounts, client archives) must be explicitly opted in. Separate pending changes from applied state so users can cancel or apply together. Move overwritten or removed files to the Recycle Bin first.
-4. **One concept, one name, one implementation**
-   Use the Glossary below consistently across all surfaces and all 19 languages. Avoid duplicating logic or styling by hand across `regravity.exe`, injected overlays, and the plugin.
+4. **Consistent names and behavior**
+   Use the Glossary below consistently across all surfaces and all 19 languages. Share code where runtimes allow. When Go and Node must operate independently, verify equivalent behavior with contract tests.
 5. **Speak the user's language**
    Primary UI copy describes user-visible outcomes ("Post-compact memory aid"), not internal mechanisms (`PreInvocation`, byte budgets, file paths). Keep technical details in info-tips, docs, or code comments.
 
@@ -70,12 +70,13 @@ Use these exact terms across UI copy, plugin tabs, injected overlays, and locale
 | Token & cost analytics view | Session usage | 会话用量 | Use consistently in both setup window and plugin tab. |
 | Failover & subtask routing | Model routing | 模型调度 | Code/module identifier: `routing`. |
 
-## 4. Aesthetic Alignment & Enforcement
+## 4. Applying these principles
 
-- **Prototype gate**: For any new UI or noticeable visual change, align on a lightweight prototype (2–3 directions via static HTML or interactive walkthrough) before implementation. Once chosen, implement strictly via principles and tokens instead of iterating on built binaries.
-- **Automated enforcement**: Mechanical checks (token compliance outside `:root`, setup-vs-plugin token parity, glossary lint) belong in `scripts/check.ps1` and `scripts/check-setup-locales.cjs`.
-- **Workflow enforcement**: Non-mechanical checks (product fit, maintenance surface declaration, design principle self-check) run in `.agents/skills/design-injected-ui/SKILL.md` Gate 2.
-- **Decision log**: Whenever the user corrects an aesthetic or interaction choice, distill it into a durable rule below so the same correction is never needed twice.
+Follow the [UI workflow](../.agents/skills/design-injected-ui/SKILL.md) for host inspection, design choices and browser verification. Reuse established patterns for routine fixes. Compare alternatives when they would change how the user accomplishes a task.
+
+[Design token checks](../scripts/check-design-tokens.cjs) cover setup CSS, shared UI and plugin styling. [Setup locale checks](../scripts/check-setup-locales.cjs) cover translations and file formatting. Review wording and visual behavior in context.
+
+Record reusable design decisions below when they change a convention. Keep one-off fixes in the patch.
 
 ## 5. Aesthetic Decision Log
 

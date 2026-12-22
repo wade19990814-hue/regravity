@@ -19,12 +19,12 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
 ## How Live Pins Work
 
 - Pins for a conversation live in Regravity's local bookmark store and are
-  shared live across Antigravity's left turn-navigator rail (blue dots &
-  collapsed blue chapter bars), the Regravity desktop Sessions view, and this
-  plugin.
+  shared by this plugin and the desktop Sessions view. The left turn navigator
+  and pin drawer require the Windows message-pins overlay.
 - Each pin carries a 3-state `injectMode`: `"off"` (bookmark only), `"once"` (inject on the next turn, then auto-reset to `"off"`), or `"always"` (inject on every turn and restore at highest priority after `/compact`). Whenever a pin with `injectMode` `"once"` or `"always"` is added/updated/removed, the `PreInvocation` hook syncs the delta to the active conversation on the next turn.
-- Calling `save_pin` or `remove_pin` immediately updates Antigravity's left rail
-  and pin drawer in real time. Never store secrets, API keys, or tokens in pins.
+- Use `save_pin` and `remove_pin` for requested changes. Keep searches and
+  handoffs read-only unless the user also asks to save or update decisions.
+  Never store secrets, API keys, or tokens in pins.
 
 ## Available MCP Tools
 
@@ -64,12 +64,12 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
      update with `save_pin` (`id`) or delete with `remove_pin`.
 
 2. **Carry side-question (`Ctrl+E`) findings back to the main chat**:
-   - When concluding a side-question investigation, save the distilled decision
+   - When asked to carry a decision back, save the distilled decision
      to the main conversation's `sessionId` via `save_pin` so the main thread
      inherits the result without importing exploration noise.
 
 3. **Clean handoff into a fresh conversation (Antigravity, Codex, Claude Code, Cursor, or OpenCode)**:
-   - For an Antigravity chat: call `list_session_pins` (and `save_pin` for any unpinned critical decisions) first, then call `get_session_handoff(sessionId)`.
+   - For an Antigravity chat: call `list_session_pins` first, then call `get_session_handoff(sessionId)`.
    - For an external session (Codex, Claude Code, Cursor, or OpenCode): find it via `search_sessions({ source: "codex" | "claude-code" | "cursor" | "opencode", workspace, query })`, then call `get_session_handoff(sessionId)` to pull the structured, secret-redacted context directly into the current chat (or into a fresh chat via `ConversationService/CreateConversation` when the user wants a separate thread in the matching project). If earlier verbatim details are needed later, call `get_session_messages({ sessionId, query, offset, limit })`.
    - If the handoff reports detected project configs (`CLAUDE.md`, `AGENTS.md`, `.mcp.json`, etc.), offer `/migrate-agent-settings` to bring over rules/MCP/skills as well.
 

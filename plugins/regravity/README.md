@@ -1,8 +1,8 @@
 # Regravity Plugin for Google Antigravity
 
-**English** · [简体中文](./README.zh-CN.md) · [Main Project README](../../README.md) · [MIT License](./LICENSE)
+**English** · [简体中文](./README.zh-CN.md) · [Main Project README](https://github.com/wadewu-ml/regravity/blob/main/README.md) · [MIT License](./LICENSE)
 
-A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Windows, macOS, and Linux**. It runs natively inside Antigravity without modifying the client and keeps working across Antigravity updates.
+A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Windows, macOS, and Linux**. It runs natively inside Antigravity without modifying the client and needs no client patch after an update.
 
 ---
 
@@ -10,24 +10,52 @@ A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Window
 
 ### Requirements
 - **Google Antigravity 2.39+**
-- **Node.js 22.5+** (`node` on `PATH`; older Node 20+ supports sessions, hooks, and network checks without SQLite usage analytics)
+- **Node.js 22.5+** on `PATH`. For usage analytics, check SQLite availability with `node -e "require('node:sqlite')"`. Older Node 20+ builds support sessions, hooks and network checks without SQLite.
 
 ### Option 1: Standalone Release Archive (All Platforms)
 Download `regravity-plugin-v<version>.zip` and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/wadewu-ml/regravity/releases/latest), verify the checksum, and extract into your global Antigravity plugins folder (the archive contains a top-level `regravity/` directory so `plugin.json` lands at `.../plugins/regravity/plugin.json`):
 
-- **macOS / Linux**:
-  ```bash
-  mkdir -p ~/.gemini/config/plugins
-  unzip -o regravity-plugin-v<version>.zip -d ~/.gemini/config/plugins
-  ```
-- **Windows (PowerShell)**:
-  ```powershell
-  $dest = Join-Path $env:USERPROFILE '.gemini\config\plugins'
-  New-Item -ItemType Directory -Force -Path $dest | Out-Null
-  Expand-Archive -Path .\regravity-plugin-v<version>.zip -DestinationPath $dest -Force
-  ```
+Run these commands in the download directory. Enter the version without `v`. Back up local edits before updating. Installation stops if the checksum does not match.
 
-No restart is needed. Confirm **Regravity** is enabled under **Customizations → Plugins**.
+**macOS / Linux (Bash)**
+
+```bash
+(
+  set -e
+  read -r -p "Version (x.y.z): " version
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+  zip="regravity-plugin-v$version.zip"
+  expected=$(awk -v file="$zip" '$2 == file { print $1 }' SHA256SUMS.txt)
+  [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 1
+  if command -v sha256sum >/dev/null; then
+    printf '%s  %s\n' "$expected" "$zip" | sha256sum -c -
+  else
+    printf '%s  %s\n' "$expected" "$zip" | shasum -a 256 -c -
+  fi
+  mkdir -p ~/.gemini/config/plugins
+  unzip -o "$zip" -d ~/.gemini/config/plugins
+)
+```
+
+**Windows (PowerShell)**
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $version = Read-Host 'Version (x.y.z)'
+    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+    $zip = "regravity-plugin-v$version.zip"
+    $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+    if ((Get-Content -LiteralPath SHA256SUMS.txt) -notcontains "$hash  $zip") {
+        throw 'SHA256 mismatch'
+    }
+    $dest = Join-Path $env:USERPROFILE '.gemini\config\plugins'
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    Expand-Archive -LiteralPath $zip -DestinationPath $dest -Force
+}
+```
+
+Confirm **Regravity** is enabled under **Customizations → Plugins** in Antigravity.
 
 ### Option 2: Install via Antigravity Chat (All Platforms)
 Paste the prompt below into any Antigravity chat:
@@ -42,7 +70,7 @@ Copy `plugins/regravity` into your global Antigravity plugins folder:
 - **macOS / Linux**: `~/.gemini/config/plugins/regravity`
 
 ### Option 4: Companion Toggle in `regravity.exe` (Windows)
-Open **Features → Companion plugin & Skill** in `regravity.exe` and switch it on. Your local edits are always preserved, and auto-updating unmodified files is optional.
+Open **Features → Companion plugin & Skill** in `regravity.exe` and switch it on. Automatic updates preserve local edits. If you explicitly choose to overwrite modified files, Regravity backs them up to the Recycle Bin first.
 
 ---
 

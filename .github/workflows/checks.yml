@@ -3,9 +3,9 @@ name: Regravity checks
 on:
   push:
     branches: [main]
-    paths-ignore: ['**/*.md']
+    paths-ignore: ['**/*.md', 'docs/images/**']
   pull_request:
-    paths-ignore: ['**/*.md']
+    paths-ignore: ['**/*.md', 'docs/images/**']
   workflow_dispatch:
 
 permissions:

@@ -13,9 +13,9 @@ description: >-
 
 Render every Regravity documentation screenshot directly from the live codebase (`frontend/dist/`, `assets/patches/`, `internal/models/`) in headless Chrome. Never ask the user to take, crop, or mask UI screenshots manually.
 
-## 1. Audit Every Existing Screenshot First
+## 1. Identify affected screenshots
 
-Inspect **all** files in `docs/images/*.webp` (not just views with recent code commits):
+Inspect affected images and their paired views. Review the full set for shared navigation, theme changes or a requested gallery audit.
 - Compare against current `VERSION`, verified Antigravity version badge in `README.md`, `frontend/dist/` navigation/layout, `assets/patches/` overlays, and `internal/models/runtime/model-icons.cjs`.
 - Flag stale version numbers, retired models, missing vendor icons, mismatched aspect ratios between paired images, or obsolete tabs/screens.
 - Check whether any screenshot is unnecessarily hidden inside `<details>` once refreshed and aligned.
@@ -45,7 +45,7 @@ Serve overlay pages from a local `http://127.0.0.1:<port>` server (required by `
 
 ## 3. Visually Inspect Every Rendered PNG Before Encoding
 
-Open **every** rendered `.png` with `read_file` before encoding to WebP. Verify:
+Visually inspect each rendered PNG before encoding to WebP. Check the following items.
 - Zero text clipping, overflow, missing icons, or un-interpolated placeholders (`${...}`).
 - Privacy mask is active wherever accounts, endpoints, or IPs appear.
 - Paired screenshots share matching heights/alignment and consistent version numbers (`VERSION` & verified Antigravity build).
@@ -56,18 +56,18 @@ Open **every** rendered `.png` with `read_file` before encoding to WebP. Verify:
    ```powershell
    ffmpeg -y -loglevel error -i <in.png> -c:v libwebp -quality 90 -compression_level 6 docs/images/<name>.webp
    ```
-2. Move any obsolete `docs/images/*.webp` to the Recycle Bin (never permanent delete).
-3. Update `README.md` and all 18 `docs/i18n/README.*.md` atomically with LF line endings:
+2. Check references across all guides before retiring an image. Use the Recycle Bin for obsolete files.
+3. If paths, captions or alt text change, update `README.md` and all 18 `docs/i18n/README.*.md` together using LF line endings.
    - Keep `width` percentages balanced for side-by-side pairs.
    - Update localized `alt` text and `<sub>` captions to match the new visuals and Antigravity version.
    - Prefer inline presentation over `<details>` for primary, well-aligned screenshots.
-4. Spot-check the encoded `.webp` files via `read_file`.
+4. Open the encoded WebP files and inspect the changed images at their guide display size.
 
 ## 5. Verify Before Committing
 
 ```powershell
 node scripts/check-guides.cjs
-pwsh -File scripts/check.ps1 -Browser
+git diff --check
 ```
 
-Confirm all 19 guides pass, zero CRLF files were introduced, and `git status` contains only the intended image and documentation changes.
+Check the intended image and caption changes in `git status`. For accompanying UI code changes, also follow the [UI verification steps](../design-injected-ui/SKILL.md).

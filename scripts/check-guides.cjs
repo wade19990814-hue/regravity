@@ -12,41 +12,41 @@ const badge = /Antigravity-(\d+\.\d+\.\d+)_tested/;
 const version = read('README.md').match(badge)?.[1];
 if (!version) throw Error('Missing Antigravity version badge in README.md');
 
-for (const file of guides) {
+const pluginGuides = ['plugins/regravity/README.md', 'plugins/regravity/README.zh-CN.md'];
+const references = [
+    'README.zh-CN.md', 'AGENTS.md', 'plugins/regravity/skills/regravity/SKILL.md',
+    ...fs.readdirSync(path.join(root, 'docs')).filter(name => name.endsWith('.md')).map(name => 'docs/' + name),
+    ...fs.readdirSync(path.join(root, '.agents/skills'), { withFileTypes: true })
+        .filter(entry => entry.isDirectory()).map(entry => '.agents/skills/' + entry.name + '/SKILL.md'),
+];
+
+function checkLinks(file, translations = []) {
     const source = read(file);
     const fail = message => { throw Error(file + ': ' + message); };
-    if (source.match(badge)?.[1] !== version) fail('expected Antigravity ' + version);
-    if (!source.includes('https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe')) {
-        fail('missing latest download');
+    if (guides.includes(file)) {
+        if (source.match(badge)?.[1] !== version) fail('expected Antigravity ' + version);
+        if (!source.includes('https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe')) {
+            fail('missing latest download');
+        }
     }
     const targets = new Set();
-    for (const [, link] of source.matchAll(/(?:href="|src="|\]\()([^"\s)]+)/g)) {
+    const prose = source.replace(/```[^]*?```|`[^`\n]+`/g, '');
+    for (const [, link] of prose.matchAll(/(?:href="|src="|\]\()([^"\s)]+)/g)) {
         if (/^(?:https?:|customization:|#)/.test(link)) continue;
         const target = path.resolve(root, path.dirname(file), link.split('#')[0]);
         if (!fs.existsSync(target)) fail('missing ' + link);
         targets.add(target);
     }
-    for (const other of guides) {
+    for (const other of translations) {
         if (other !== file && !targets.has(path.resolve(root, other))) fail('missing language link to ' + other);
     }
 }
 
-// Validate standalone plugin READMEs, manifest version sync, and bundled LICENSE.
-const pluginGuides = ['plugins/regravity/README.md', 'plugins/regravity/README.zh-CN.md'];
-for (const file of pluginGuides) {
-    const source = read(file);
-    const fail = message => { throw Error(file + ': ' + message); };
-    const targets = new Set();
-    for (const [, link] of source.matchAll(/(?:href="|src="|\]\()([^"\s)]+)/g)) {
-        if (/^(?:https?:|customization:|#)/.test(link)) continue;
-        const target = path.resolve(root, path.dirname(file), link.split('#')[0]);
-        if (!fs.existsSync(target)) fail('missing ' + link);
-        targets.add(target);
-    }
-    for (const other of pluginGuides) {
-        if (other !== file && !targets.has(path.resolve(root, other))) fail('missing language link to ' + other);
-    }
+for (const group of [guides, pluginGuides]) {
+    for (const file of group) checkLinks(file, group);
 }
+for (const file of references) checkLinks(file);
+
 const repoVersion = read('VERSION').trim();
 const pluginManifest = JSON.parse(read('plugins/regravity/plugin.json'));
 if (pluginManifest.version !== repoVersion) {
@@ -57,4 +57,4 @@ const pluginLicensePath = path.join(root, 'plugins/regravity/LICENSE');
 if (!fs.existsSync(pluginLicensePath) || !rootLicense.equals(fs.readFileSync(pluginLicensePath))) {
     throw Error('plugins/regravity/LICENSE must exist and match root LICENSE byte-for-byte');
 }
-console.log(`Checked ${guides.length} guides for Antigravity ${version} and ${pluginGuides.length} plugin guides for v${repoVersion}`);
+console.log(`Checked ${guides.length} guides for Antigravity ${version} and ${pluginGuides.length} plugin guides for v${repoVersion}, plus ${references.length} reference documents`);

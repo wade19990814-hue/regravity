@@ -3,9 +3,9 @@ name: Guide links
 on:
   push:
     branches: [main]
-    paths: ['README.md', 'docs/i18n/*.md']
+    paths: ['**/*.md', 'docs/images/**']
   pull_request:
-    paths: ['README.md', 'docs/i18n/*.md']
+    paths: ['**/*.md', 'docs/images/**']
 
 permissions:
   contents: read

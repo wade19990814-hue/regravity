@@ -1,18 +1,15 @@
 ---
 name: design-injected-ui
 description: >-
-  Workflow for designing, refactoring, or debugging any new Regravity feature or
-  visible UI change across the setup window, Antigravity client-injected overlays
-  (HUD, metrics popover, slider, message pins), and the standalone plugin UI.
-  Use before writing code for a new feature or UI change, when a UI bug repeats,
-  or before launching a multi-agent build on user-facing surfaces.
+  Design or debug Regravity setup, injected overlays and plugin UI. Use for
+  visible behavior, layout, accessibility and UI regressions.
 ---
 
-# Design & Verify Regravity Features & UI
+# Design and verify Regravity UI
 
-Always read `docs/design-principles.md` before designing or modifying any user-facing surface. Follow this four-gate workflow so features stay aligned with Regravity's product philosophy and land cleanly in one pass.
+Read [design principles](../../../docs/design-principles.md). Use the sections for the affected surface. A localized fix can follow the existing design and proceed directly to verification.
 
-## Gate 1: Inspect Real Internals Before Designing
+## Inspect the affected surface
 1. For Antigravity client overlays, inspect `resources/app.asar.clean-backup`
    and the real renderer JSX embedded in `resources/bin/language_server.exe`
    (`main.js`) first—never rely on simplified test fixtures or guess wrapper
@@ -31,49 +28,14 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
    matches real usage instead of guessing. Reuse existing core discovery helpers
    (e.g., `PossibleAppDirs()`) rather than hardcoding default paths.
 
-## Gate 2: Align on Product Fit, Principles & Prototype Before Coding
-1. Before writing production code or invoking `/swarm` on a new feature or
-   non-trivial UI change, run a self-check against `docs/design-principles.md`
-   and present a concise plan covering:
-   - **Official overlap check**: verify `https://antigravity.google/docs/`,
-     recent Antigravity releases, and built-in skills (`~/.gemini/antigravity/builtin/skills/`)
-     to confirm Antigravity does not already ship an equivalent native
-     capability. If official coverage exists (e.g., Themes, Remote Control),
-     either skip it, narrow scope to a concrete unmet gap, or build on the
-     official extension surface instead of patching `app.asar`.
-   - **Product fit & maintenance surface**: which positioning pillar it serves
-     (less window switching, less lost context, fewer quota walls, or higher-value
-     localization) and which surfaces it touches (`exe`, injected patch, plugin,
-     19 locales, 19 guides). Touching 3+ surfaces requires explicit justification.
-     New data/persistence/query features must have a **single implementation**
-     (prefer the Node backend in `plugins/regravity/server/mcp.mjs` with other
-     surfaces calling it; never write parallel Go + Node logic).
-   - **Exact trigger, placement, and core user flow**: for new UI or noticeable
-     visual changes, offer 2–3 lightweight prototype directions (static HTML or
-     interactive walkthrough via `generative_ui`) so aesthetic alignment happens
-     once before coding. For cross-surface visual refactors (palette, typography,
-     radii), proactively deliver a Light/Dark before-vs-after HTML comparison via
-     `generative_ui` without waiting to be asked.
-   - **Data sources & terminology**: never invent or hardcode model names or
-     speculative metrics; verify all labels against the Glossary in
-     `docs/design-principles.md`.
-   - **Subtraction & opt-in list**: what will NOT be shown by default, and which
-     behaviors must be opt-in (especially anything mutating user-owned configs
-     or adding unrequested indicators).
-2. Wait for user confirmation on consequential UX/placement choices before
-   building the binary.
-3. **Capture aesthetic corrections**: whenever the user corrects an aesthetic or
-   interaction choice, distill it into a durable rule (`YYYY-MM-DD — Rule | Rationale | Good vs. Bad`)
-   and append it to Section 5 of `docs/design-principles.md`.
+## Decide what changes
 
-## Gate 3: Bug-Fix Stop-Loss Rule
-1. When a freshly built binary misbehaves, audit `git diff` of your own recent
-   changes first before chasing network, OS, or framework hypotheses.
-2. If a fix fails twice or introduces a new symptom on the same UI surface,
-   **stop patching heuristics**. Step back, audit the actual runtime state and
-   root cause from scratch, and simplify the design instead of layering guards.
+- For new capabilities, check [official documentation](https://antigravity.google/docs/), release notes and installed built-in skills. Identify the remaining user need and prefer supported extension points.
+- Trace the trigger, visible state, data source and opt-in behavior. Reuse existing terminology, components and storage. Preserve standalone operation and cross-runtime contracts.
+- When a meaningful choice remains about interaction or placement, show a small prototype or comparison and resolve that decision once. For broad visual changes compare light and dark states. Follow a supplied design directly when it settles the choice.
+- Keep technical debugging local to the failed behavior. Inspect the recent diff and reproduce against the real host state before adding workarounds.
 
-## Gate 4: Real-Branch Browser Verification Before Building
+## Verify changed behavior
 1. Never rely on `node --check` alone (`frontend/dist/*.js` has no bundler, so
    undefined identifiers pass syntax check and fail at runtime).
 2. Execute every new JS branch—including non-null, error, and `hasLocalEdits`
@@ -89,21 +51,11 @@ Always read `docs/design-principles.md` before designing or modifying any user-f
    (both setup CSS and `plugins/regravity/server/app.html`). In lint scripts,
    never call `.test()` on stateful `/g` regexes inside multi-file loops.
 6. **Windows live-delivery verification**:
-   - Before claiming a local build is active, check `Get-Process regravity` to
-     confirm which executable path the user is actually running (e.g.,
-     `D:\tools\regravity\regravity.exe` vs `build\bin\regravity.exe`).
-   - Launch GUI binaries detached via `explorer.exe "<path>"` (never plain
-     `Start-Process`, which dies with the tool's Windows Job Object) and verify
-     a live process with `MainWindowTitle`.
-   - For Windows icon or shell-cached visual changes: verify 100% opaque pixel
-     fill (`alpha >= 128` bbox = `(0,0,size,size)`), verify `WM_SETICON(ICON_BIG)`
-     on the live HWND, and bypass or flush Windows 11's path-keyed Explorer icon
-     cache (uncached filename probe or clearing `iconcache*.db` + restarting
-     `explorer.exe`; `ie4uinit.exe -show` alone is insufficient). Never argue a
-     visual fix worked when the rendered output has not visibly changed.
-   - When the user asks to apply, verify, or clean up a fix, execute the safe
-     reversible path directly instead of asking them to pick between technical
-     workarounds.
+   - Check `Get-Process regravity | Select-Object Path, MainWindowTitle` before
+     reporting that the new build is running. For
+     shell icons, inspect the live HWND and use a fresh filename to distinguish
+     Explorer caching from an incorrect resource. Do not clear system caches
+     or restart Explorer as a routine check.
 
 ## Surface-Specific Non-Negotiables
 

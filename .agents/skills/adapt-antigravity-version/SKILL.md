@@ -11,7 +11,7 @@ description: >-
 
 # Adapt Regravity to a New Antigravity Version
 
-Follow this sequence whenever Antigravity ships a new desktop build (e.g., `2.38.0` -> `2.39.0`).
+For full client adaptation, follow all sections. For translation-only maintenance, use the relevant parts of sections 2–5 and leave the verified version unchanged.
 
 ## 1. Verify Host & Binary Compatibility First
 
@@ -20,8 +20,11 @@ Run the official copy-based round-trip tests against the clean backup and langua
 ```powershell
 $env:ANTIGRAVITY_ASAR = "$env:LOCALAPPDATA\Programs\Antigravity\resources\app.asar.clean-backup"
 $env:ANTIGRAVITY_TEST_SERVER = "$env:LOCALAPPDATA\Programs\Antigravity\resources\bin\language_server.exe"
-go test -v ./internal/core -run 'Test(AccountModelsRoundTrip|ApplySwitchAndRestore/official)'
+go test -count=1 -v ./internal/core -run '^TestAccountModelsRoundTrip$'
+go test -count=1 -v ./internal/core -run '^TestApplySwitchAndRestore$/^official$'
 ```
+
+Confirm both tests ran, including the `official` subtest. A skip leaves compatibility unverified.
 
 Check every integration point against `app.asar.clean-backup` and `language_server.exe`:
 - **Providers & Models anchors (`internal/models/bundle.go`)**: Verify `SupportsHostModule` on `dist/lsDefaults.js` and `dist/languageServer.js`. If Antigravity refactored `startLanguageServer`, add the new exact single-match anchor while keeping prior-version anchor compatibility where clean, and add a unit test in `internal/models/bundle_test.go`.
@@ -64,7 +67,7 @@ All 18 locales (`ar`, `bg`, `cs`, `de`, `es`, `fr`, `hu`, `id`, `it`, `ja`, `ko`
 - Respect `agMatchInlineMessage` slot rules in `assets/patches/engine.jsfrag`: any nested slot (`childElementCount > 0`, e.g. `<span><a>...</a></span>`) or slot whose own label must be translated (e.g. `<button>Settings</button>`) **must** set `"text": "<exact English source>"` in `slots[]` (and include that string in `text`). Verify new DOM rules immediately with `go test -tags browser ./internal/core -run TestTranslationInBrowser`.
 - Use CLDR plural `templates` (`one`/`other`, Slavic `one`/`few`/`many`/`other`, Arabic 6-form) on counted patterns where the target language inflects.
 - Preserve URLs, slash commands, technical tokens, and Markdown destinations `](url)` verbatim; avoid `translation === source` unless explicitly listed in `allowSourceEqual`.
-- Parallelize translations across batches of locales into scratch JSON files, then merge and validate all 18 files atomically.
+- Validate all 18 locales together with `go test ./internal/core -run TestLanguagePackParity`.
 
 ## 5. Add DOM Regression Coverage & Sync Docs
 
@@ -79,4 +82,4 @@ Run the full release verification suite and require zero failures and zero skipp
 pwsh -NoProfile -File scripts/check.ps1 -Release
 ```
 
-Verify `git status` before committing so unrelated working-tree edits stay untouched.
+If staging the same revision immediately, [release.ps1](../../../scripts/release.ps1) runs this check. Record the tested client build and any missing coverage.
