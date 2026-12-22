@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>反重力起飛，Regravity 讓它落地——回歸你的語言與掌控。</em></p>
-  <p>面向 <strong>Google Antigravity</strong> 的輕量增強工具：在 Windows 上提供 18 種介面語言、對話控制項、多帳號切換與外部模型調度；另附跨平台免補丁外掛，可直接在用戶端內使用工作階段管理、用量統計、網路檢測與安全護欄。</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>在 Google Antigravity 切換模型，接續其他工具的工作，將重要決定帶到新對話。</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
     <a href="#獨立外掛"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [快速上手](#快速上手) · [對話增強](#對話增強) · [帳號與模型](#帳號與模型) · [工作階段與網路](#工作階段與網路) · [獨立外掛](#獨立外掛) · [更新與還原](#更新與還原)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="對話模型選擇選單與思考強度滑塊"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="模型選擇器右側圓環上方展開的會話指標與模型剩餘額度面板"></a>
-</p>
-
-<p align="center"><sub>對話模型選擇選單與思考強度滑塊 · 對話指標與模型剩餘額度</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#帳號與模型">在同一選單切換 Gemini、ChatGPT 和 Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="對話模型選擇選單與思考強度滑塊"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#獨立外掛">複製 Codex 工作階段摘要，貼到新對話繼續</a></strong><br>
+      <sub>獨立外掛 · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-zh.webp"><img src="../images/handoff-zh.webp" width="100%" alt="複製 Codex 工作階段摘要，貼到新對話繼續"></a><br>
+      <strong><a href="#對話增強">只帶著選取的圖釘開啟新對話</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="對話內訊息圖釘彈窗：左側跳轉欄入口、常駐與下輪 1x 注入膠囊、自訂圖釘與帶圖釘開新對話"></a>
+    </td>
+  </tr>
+</table>
 
 ## 快速上手
 
@@ -42,9 +52,10 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 設定視窗，顯示 Antigravity v2.42.0、左側導覽列以及已選取簡體中文"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="模型選擇器右側圓環上方展開的會話指標與模型剩餘額度面板"></a>
 </p>
 
-<p align="center"><sub>設定視窗（Antigravity 2.42.0）</sub></p>
+<p align="center"><sub>設定視窗（Antigravity 2.42.0） · 對話指標與模型剩餘額度</sub></p>
 
 ## 對話增強
 
@@ -58,12 +69,6 @@ Regravity 提供兩種形態，可單獨使用，也可以同時使用：
 | **安全護欄** | 執行高危終端機指令或存取 `.env`、私鑰等敏感檔案前跳出二次確認。 |
 
 前 4 項在點選 **套用變更** 時一併生效；後 2 項開關即時生效、無需重啟，若同時啟用了獨立外掛會自動去重，不會重複觸發。
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="對話內訊息圖釘彈窗：左側跳轉欄入口、常駐與下輪 1x 注入膠囊、自訂圖釘與帶圖釘開新對話"></a>
-</p>
-
-<p align="center"><sub>對話訊息圖釘：精準定位、3 態注入膠囊與帶圖釘開新對話</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="背景懸浮狀態列：淺色展開卡片與收合迷你膠囊，以及深色模式內建設定抽屜"></a>
 

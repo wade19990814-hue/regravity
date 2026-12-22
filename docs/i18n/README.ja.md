@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity が飛び立つ先で、Regravity があなたの言語とコントロールを取り戻します。</em></p>
-  <p><strong>Google Antigravity</strong> 向けの軽量拡張ツール：Windows で 18 言語の UI 翻訳、チャット拡張、アカウント切替、外部モデルを提供し、クロスプラットフォームのプラグインで Antigravity 内からセッション管理、使用量、ネットワーク診断、安全ガードレールを利用できます。</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Google Antigravity でモデルを切り替え、別のツールで始めた作業や重要な決定を新しいチャットに引き継げます。</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="#antigravity-プラグイン"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [クイックスタート](#クイックスタート) · [チャット拡張](#チャット拡張) · [アカウントとモデル](#アカウントとモデル) · [セッションとネットワーク](#セッションとネットワーク) · [プラグイン](#antigravity-プラグイン) · [アップデートと復元](#アップデートと復元)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="チャットのモデル選択メニューと推論レベルのスライダー"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="モデル選択メニュー横のリング上に開いたセッション指標とモデルの残り利用枠パネル"></a>
-</p>
-
-<p align="center"><sub>チャットのモデル選択メニューと推論レベルのスライダー · 会話メトリクスとモデル残り利用枠</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#アカウントとモデル">Gemini、ChatGPT、Claude を切り替える</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="チャットのモデル選択メニューと推論レベルのスライダー"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#antigravity-プラグイン">Codex の要約を新しいチャットに貼り付ける</a></strong><br>
+      <sub>プラグイン · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Codex の要約を新しいチャットに貼り付ける"></a><br>
+      <strong><a href="#チャット拡張">ピン留めした内容だけで新しいチャットを始める</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="チャット内メッセージピン：ジャンプバー入口、毎ターン／次のみ注入ピル、カスタムピン、ピン付き新規チャット"></a>
+    </td>
+  </tr>
+</table>
 
 ## クイックスタート
 
@@ -42,9 +52,10 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="モデル選択メニュー横のリング上に開いたセッション指標とモデルの残り利用枠パネル"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.42.0 での設定画面</sub></p>
+<p align="center"><sub>Antigravity 2.42.0 での設定画面 · 会話メトリクスとモデル残り利用枠</sub></p>
 
 ## チャット拡張
 
@@ -58,12 +69,6 @@ Regravity には単独でも併用でも使える 2 つの形態があります�
 | **安全ガードレール** | 破壊的な端末コマンドの実行や `.env`・秘密鍵など機密ファイルへのアクセス前に確認を求めます。 |
 
 上の 4 項目は **変更を適用する** をクリックするとまとめて適用されます。**圧縮後の記憶補助**と**安全ガードレール** は再起動不要で即座に有効になり、Antigravity プラグインを併用している場合も自動で重複実行を避けます。
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="チャット内メッセージピン：ジャンプバー入口、毎ターン／次のみ注入ピル、カスタムピン、ピン付き新規チャット"></a>
-</p>
-
-<p align="center"><sub>チャット内メッセージピン：段落ジャンプ、3状態注入ピル、ピン付き新規チャット</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="ライトモードのフローティングステータスバーと折りたたみミニピル、および内蔵設定ドロワーを開いたダークモード表示"></a>
 

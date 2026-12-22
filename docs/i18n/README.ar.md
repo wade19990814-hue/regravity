@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>تُحلّق Antigravity بعيدًا، ويعيدها Regravity إلى لغتك وتحت سيطرتك.</em></p>
-  <p>أداة خفيفة لـ <strong>Google Antigravity</strong>: أضف 18 لغة للواجهة وعناصر تحكم في المحادثة وتبديل الحسابات والنماذج الخارجية على Windows، أو استخدم الإضافة عبر الأنظمة داخل Antigravity لإدارة الجلسات والاستخدام وفحص الشبكة وحواجز الأمان.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>بدّل النماذج في Google Antigravity وتابع عملك من أدوات أخرى وانقل القرارات المهمة إلى محادثة جديدة.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
     <a href="#إضافة-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [البدء السريع](#البدء-السريع) · [التحكم في المحادثة](#عناصر-التحكم-في-المحادثة) · [النماذج](#الحسابات-والنماذج) · [الجلسات](#الجلسات-والشبكة) · [الإضافة](#إضافة-antigravity) · [الاستعادة](#التحديث-والاستعادة)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="قائمة اختيار نموذج المحادثة وشريط مستوى الاستدلال"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="لوحة مقاييس الجلسة والحصة المتبقية للنماذج فوق الحلقة بجانب محدد النموذج"></a>
-</p>
-
-<p align="center"><sub>قائمة اختيار نموذج المحادثة وشريط مستوى الاستدلال · مقاييس الجلسة وحصص النماذج</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#الحسابات-والنماذج">اختر Gemini أو ChatGPT أو Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="قائمة اختيار نموذج المحادثة وشريط مستوى الاستدلال"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#إضافة-antigravity">انسخ ملخص Codex إلى محادثة جديدة</a></strong><br>
+      <sub>الإضافة · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="انسخ ملخص Codex إلى محادثة جديدة"></a><br>
+      <strong><a href="#عناصر-التحكم-في-المحادثة">ابدأ محادثة بالمحتوى المثبّت فقط</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="نافذة دبابيس الرسائل مع الحقن الدائم أو للدور التالي ودبوس مخصص ومحادثة جديدة بالدبابيس"></a>
+    </td>
+  </tr>
+</table>
 
 ## البدء السريع
 
@@ -42,9 +52,10 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="نافذة إعداد Regravity تعرض Antigravity v2.42.0 والتنقل الجانبي واختيار الصينية المبسطة"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="لوحة مقاييس الجلسة والحصة المتبقية للنماذج فوق الحلقة بجانب محدد النموذج"></a>
 </p>
 
-<p align="center"><sub>نافذة الإعداد على Antigravity 2.42.0</sub></p>
+<p align="center"><sub>نافذة الإعداد على Antigravity 2.42.0 · مقاييس الجلسة وحصص النماذج</sub></p>
 
 ## عناصر التحكم في المحادثة
 
@@ -58,12 +69,6 @@
 | **حواجز الأمان** | يطلب التأكيد قبل تشغيل أوامر طرفية مدمّرة أو الوصول إلى ملفات حساسة مثل `.env` والمفاتيح الخاصة. |
 
 تُطبَّق الميزات الأربع الأولى معًا عند النقر على **تطبيق التغييرات**. أما **تذكير بعد ضغط السياق** و**حواجز الأمان** فتسري فورًا دون إعادة تشغيل، وتتجنّب التكرار تلقائيًا إذا فعّلت إضافة Antigravity أيضًا.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="نافذة دبابيس الرسائل مع الحقن الدائم أو للدور التالي ودبوس مخصص ومحادثة جديدة بالدبابيس"></a>
-</p>
-
-<p align="center"><sub>دبابيس الرسائل: قفز دقيق للفقرة، حقن بثلاث حالات، ومحادثة جديدة بالدبابيس</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="شريط الحالة العائم في الوضع الفاتح مع الكبسولة المصغّرة وفي الوضع الداكن مع درج الإعدادات المباشر"></a>
 

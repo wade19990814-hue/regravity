@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity despega; Regravity lo trae de vuelta a tu idioma y bajo tu control.</em></p>
-  <p>Una herramienta ligera para <strong>Google Antigravity</strong>: añade 18 idiomas de interfaz, controles del chat, cambio de cuenta y modelos externos en Windows, o usa el plugin multiplataforma dentro de Antigravity para sesiones, uso, prueba de red y barreras de seguridad.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Cambia de modelo en Google Antigravity, retoma el trabajo de otras herramientas y conserva las decisiones clave en un chat nuevo.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Descargar la última versión de Regravity para Windows x64"></a>
     <a href="#plugin-para-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Inicio rápido](#inicio-rápido) · [Controles del chat](#controles-del-chat) · [Modelos](#cuentas-y-modelos) · [Sesiones](#sesiones-y-red) · [Plugin](#plugin-para-antigravity) · [Restaurar](#actualizar-y-restaurar)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Selector de modelos del chat y control del nivel de razonamiento"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Panel de métricas de sesión y cuota restante sobre el anillo junto al selector de modelos"></a>
-</p>
-
-<p align="center"><sub>Selector de modelos del chat y control del nivel de razonamiento · Métricas de sesión y cuotas de modelos</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#cuentas-y-modelos">Elige Gemini, ChatGPT o Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Selector de modelos del chat y control del nivel de razonamiento"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#plugin-para-antigravity">Copia el resumen de Codex en un chat nuevo</a></strong><br>
+      <sub>Plugin · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Copia el resumen de Codex en un chat nuevo"></a><br>
+      <strong><a href="#controles-del-chat">Inicia un chat solo con lo que fijaste</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Panel de pines de mensajes en chat con inyección Siempre/Siguiente 1x, pin personalizado y Nuevo chat con pines"></a>
+    </td>
+  </tr>
+</table>
 
 ## Inicio rápido
 
@@ -42,9 +52,10 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Ventana de configuración de Regravity con Antigravity v2.42.0, navegación lateral y chino simplificado seleccionado"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel de métricas de sesión y cuota restante sobre el anillo junto al selector de modelos"></a>
 </p>
 
-<p align="center"><sub>Configuración en Antigravity 2.42.0</sub></p>
+<p align="center"><sub>Configuración en Antigravity 2.42.0 · Métricas de sesión y cuotas de modelos</sub></p>
 
 ## Controles del chat
 
@@ -58,12 +69,6 @@ Regravity viene en dos formatos que funcionan por separado o juntos:
 | **Barreras de seguridad** | Pide confirmación antes de ejecutar comandos destructivos en el terminal o acceder a archivos sensibles como `.env` y claves privadas. |
 
 Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. **Apoyo de memoria poscompactación** y **Barreras de seguridad** entran en vigor al instante sin reiniciar y evitan ejecuciones duplicadas automáticamente si también activas el plugin de Antigravity.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Panel de pines de mensajes en chat con inyección Siempre/Siguiente 1x, pin personalizado y Nuevo chat con pines"></a>
-</p>
-
-<p align="center"><sub>Pines de mensajes: salto exacto, inyección en 3 estados y Nuevo chat con pines</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de estado flotante en modo claro con minicápsula contraída y en modo oscuro con panel de ajustes integrado"></a>
 

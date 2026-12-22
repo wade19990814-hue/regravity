@@ -733,3 +733,14 @@ func TestBookmarksFileLockSerializationAndStaleRecovery(t *testing.T) {
 		t.Fatalf("active lock was unexpectedly modified or removed: raw=%q err=%v", string(raw), err)
 	}
 }
+
+func TestShortHandoffKeepsCorrectionAcrossManyTurns(t *testing.T) {
+	prompts := []string{"Publish A", "Switch to B. Do not publish A."}
+	for range 10 {
+		prompts = append(prompts, "Check the figures")
+	}
+	got := strings.Join(selectHandoffPromptLines(prompts), "\n")
+	if !strings.Contains(got, "(#2) Switch to B. Do not publish A.") || strings.Contains(got, " omitted …") || strings.Contains(got, "Verify any missing instructions") {
+		t.Fatal(got)
+	}
+}

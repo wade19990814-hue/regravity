@@ -27,7 +27,6 @@ const PINNED_BASENAMES = new Set([
     'protocol.md', 'active.md', 'memory.md',
 ]);
 const ACTIVE_STEP_STATUSES = new Set(['in_progress', 'pending', 'failed']);
-const MAX_PROMPT_ITEMS = 8;
 const MAX_PROMPT_CHARS = 2400;
 const PROMPT_ITEM_LIMIT = 240;
 const TRIVIAL_ACKS = new Set([
@@ -48,32 +47,35 @@ function selectUserPromptLines(prompts) {
     const n = prompts.length;
     if (!n) return [];
     const trimmed = prompts.map(item => truncateText(item, PROMPT_ITEM_LIMIT));
-    const totalChars = trimmed.reduce((sum, item) => sum + item.length, 0);
+    // Budget for numbering and separators so short corrections fit alongside recent turns.
+    const costs = trimmed.map(text => Array.from(text).length + 16);
+    const totalChars = costs.reduce((sum, cost) => sum + cost, 0);
 
     let keptIndices;
-    if (n <= MAX_PROMPT_ITEMS && totalChars <= MAX_PROMPT_CHARS) {
+    if (totalChars <= MAX_PROMPT_CHARS) {
         keptIndices = Array.from({ length: n }, (_, i) => i);
     } else {
         const kept = new Set([0, n - 1]);
-        let usedChars = trimmed[0].length + (n > 1 ? trimmed[n - 1].length : 0);
-        for (let i = n - 2; i >= 1 && kept.size < MAX_PROMPT_ITEMS; i--) {
+        let usedChars = costs[0] + costs[n - 1];
+        for (let i = n - 2; i >= 1; i--) {
             if (isTrivialAck(prompts[i])) continue;
-            if (usedChars + trimmed[i].length > MAX_PROMPT_CHARS) continue;
+            if (usedChars + costs[i] > MAX_PROMPT_CHARS) continue;
             kept.add(i);
-            usedChars += trimmed[i].length;
+            usedChars += costs[i];
         }
-        for (let i = n - 2; i >= 1 && kept.size < MAX_PROMPT_ITEMS; i--) {
+        for (let i = n - 2; i >= 1; i--) {
             if (kept.has(i)) continue;
-            if (usedChars + trimmed[i].length > MAX_PROMPT_CHARS) continue;
+            if (usedChars + costs[i] > MAX_PROMPT_CHARS) continue;
             kept.add(i);
-            usedChars += trimmed[i].length;
+            usedChars += costs[i];
         }
         keptIndices = Array.from(kept).sort((a, b) => a - b);
     }
 
     const lines = [];
     if (n > 1) {
-        lines.push('> Chronological order — later explicit instructions supersede earlier ones.');
+        const notice = '> Chronological order — later explicit instructions supersede earlier ones.';
+        lines.push(keptIndices.length < n ? notice + ' Verify any missing instructions before acting.' : notice);
     }
     let prev = -1;
     for (const idx of keptIndices) {

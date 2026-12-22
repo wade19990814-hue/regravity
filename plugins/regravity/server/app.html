@@ -1673,7 +1673,7 @@
     </div>
   </section>
 
-  <!-- View 1.5: External Import (Codex / Claude Code) -->
+  <!-- View 1.5: External Import -->
   <section class="view" id="viewImport">
     <div class="sessions-shell">
       <div class="sessions-subhead">
@@ -2357,8 +2357,8 @@
       impCopyCtxTip: 'Copy this session\'s key progress (secrets redacted) to clipboard — paste into a new Antigravity chat in the target project to continue.',
       impCopyPathTip: 'Copy this project\'s local folder path so you can quickly add it via + in Antigravity\'s sidebar.',
       impExportMdTip: 'Export the full conversation transcript as a Markdown (.md) file.',
-      impEmptyTitle: 'External sessions (Codex & Claude Code)',
-      impEmptyDesc: 'Browse local Codex and Claude Code conversations read-only. Click any session to read history, attach or copy a handoff summary, or ask Antigravity directly in your project chat to continue from it.',
+      impEmptyTitle: 'Continue a session in Antigravity',
+      impEmptyDesc: 'Choose a local session from Codex, Claude Code, Cursor, or OpenCode. Review the conversation, then copy a handoff summary into your project chat. The original session stays unchanged.',
       copy: 'Copy', copied: 'Copied', exportedShort: 'Saved',
       showTools: 'Show tools', showThinking: 'Show thinking',
       thinking: 'Thinking', toolsLabel: 'Tools', ranToolSteps: 'Ran $1 tool step(s)',
@@ -2513,8 +2513,8 @@
       impCopyCtxTip: '复制这条外部会话的关键进度（已自动脱敏），粘贴到目标项目的 Antigravity 新对话中发送即可继续。',
       impCopyPathTip: '复制该项目本地目录路径，方便在 Antigravity 左侧点「+」快速添加项目。',
       impExportMdTip: '将完整对话记录导出为 Markdown (.md) 文件。',
-      impEmptyTitle: '浏览外部会话（Codex / Claude Code）',
-      impEmptyDesc: '只读浏览本机 Codex 与 Claude Code 的项目和历史对话。点开即可阅读全文、一键附加或复制交接摘要；也可以直接在目标项目的 Antigravity 对话里说一句“接着 Codex 里某条对话继续”。',
+      impEmptyTitle: '在 Antigravity 里接着做',
+      impEmptyDesc: '选择本机的 Codex、Claude Code、Cursor 或 OpenCode 会话。核对内容后，将交接摘要复制到目标项目的对话中。原会话保持不变。',
       copy: '复制', copied: '已复制', exportedShort: '已导出',
       showTools: '显示工具', showThinking: '显示思考',
       thinking: '思考过程', toolsLabel: '调用工具', ranToolSteps: '执行了 $1 步工具调用',
@@ -5743,7 +5743,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // Dedicated External Import View (Codex / Claude Code)
+  // Dedicated External Import View
   // -------------------------------------------------------------------------
   function formatExtSourceName(src) {
     if (src === 'codex') return tr('srcCodex');

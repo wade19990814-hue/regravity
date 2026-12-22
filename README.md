@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="./docs/images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity takes off; Regravity brings it back to your language and control.</em></p>
-  <p>A lightweight companion for <strong>Google Antigravity</strong>: 18 UI languages, chat controls &amp; message pins, multi-account switching, external models &amp; routing, local sessions &amp; notes, usage analytics, and network diagnostics — on Windows or via the cross-platform zero-patch plugin.</p>
+  <h1><img src="./docs/images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Switch models in Google Antigravity, pick up work from another coding tool and keep key decisions across chats.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="#antigravity-plugin"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,18 +17,31 @@
 
 [Quick start](#quick-start) · [Chat controls](#chat-controls) · [Accounts & models](#accounts-models-and-routing) · [Sessions & notes](#sessions-notes-and-network) · [Plugin](#antigravity-plugin) · [Restore](#update-and-restore)
 
-<p align="center">
-  <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="34%" alt="Chat model picker and thinking-effort slider"></a>
-  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="36%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
-</p>
-
-<p align="center"><sub>Model picker &amp; thinking-effort slider · Session metrics &amp; model quota ring</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#accounts-models-and-routing">Choose Gemini, ChatGPT or Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="./docs/images/chat-model-menu.webp"><img src="./docs/images/chat-model-menu.webp" width="100%" alt="Chat model picker and thinking-effort slider"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#antigravity-plugin">Copy a Codex handoff into a new chat</a></strong><br>
+      <sub>Plugin · Windows / macOS / Linux</sub><br>
+      <a href="./docs/images/handoff-en.webp"><img src="./docs/images/handoff-en.webp" width="100%" alt="Copy a Codex handoff into a new chat"></a><br>
+      <strong><a href="#chat-controls">Start a new chat with only your pins</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="./docs/images/message-pins.webp"><img src="./docs/images/message-pins.webp" width="100%" alt="In-chat message pins popover on the jump rail showing Always, Next 1x, custom pin, and New chat with pins"></a>
+    </td>
+  </tr>
+</table>
 
 ## Quick start
 
-Choose either form — or use both together without conflict:
-- **[Antigravity Plugin](#antigravity-plugin) (Windows / macOS / Linux, Antigravity 2.39+)** — **zero-patch** standalone plugin inside Antigravity (never modifies `app.asar`) for sessions, external session handoff (Codex/Claude Code/Cursor/OpenCode), bookmarks &amp; notes, usage analytics, network checks, and background hooks; keeps working across client updates.
-- **`regravity.exe` (Windows x64)** — optional portable desktop enhancer for UI translations, chat overlays, Google account switching, external models &amp; routing, plus built-in sessions/notes/network tools. Close it once settings are applied.
+**Continue a task from another tool.** Install the [zero-patch plugin](#antigravity-plugin) on Windows, macOS or Linux with Antigravity 2.39+. Enable **External sessions** under **Features** in the plugin. Open **External**, choose a local Codex, Claude Code, Cursor or OpenCode session and click **Copy to continue**. Paste the summary into a new chat in the target project and review it before sending. The original session stays untouched.
+
+> Try this follow-up with the sample in the animation. “Test two disconnects in a row. Keep the original note IDs and hold off on publishing.”
+
+**Switch models, pin messages or translate the interface.** Use the Windows x64 app. It supports 18 UI translations and works alongside the plugin.
 
 [Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly:
 
@@ -39,11 +51,14 @@ Choose either form — or use both together without conflict:
 
 <p align="center">
   <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.42.0, sidebar navigation, and Simplified Chinese selected"></a>
+  <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="35%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
 </p>
 
-<p align="center"><sub>Setup window on Antigravity 2.42.0</sub></p>
+<p align="center"><sub>Setup window on Antigravity 2.42.0 · Session metrics &amp; model quota ring</sub></p>
 
 ## Chat controls
+
+Select “Keep the original note IDs and hold off on publishing” and pin it. Click the pin once for the next turn or double-click for **Always**. Choose **New chat with pins** to carry just the pinned context into a fresh chat.
 
 Enable these under **Features** in `regravity.exe`:
 
@@ -56,15 +71,11 @@ Enable these under **Features** in `regravity.exe`:
 | **Post-compact memory aid** | Works immediately without restart: after a long chat compresses, automatically restores recent goals, active steps, and pinned rules on the next turn. |
 | **Safety guardrails** | Works immediately without restart: asks for confirmation before destructive terminal commands or accessing `.env` / private keys. |
 
-<p align="center">
-  <a href="./docs/images/message-pins.webp"><img src="./docs/images/message-pins.webp" width="64%" alt="In-chat message pins popover on the jump rail showing Always, Next 1x, custom pin, and New chat with pins"></a>
-</p>
-
-<p align="center"><sub>In-chat message pins: exact-paragraph jump, 3-state injection pills, and New chat with pins</sub></p>
-
 <a href="./docs/images/floating-hud.webp"><img src="./docs/images/floating-hud.webp" width="100%" alt="Floating status bar in light mode with collapsed mini-pill and dark mode with inline settings drawer"></a>
 
 ## Accounts, models, and routing
+
+Plan a reconnect test with Gemini, then pick a configured ChatGPT or Claude model from the same menu to review the implementation. For automatic failover, set a backup under **Model routing**.
 
 > [!IMPORTANT]
 > Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.42.0**. Read-only views and the plugin continue working across client updates.

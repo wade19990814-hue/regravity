@@ -15,7 +15,6 @@ import (
 )
 
 const (
-	handoffMaxPrompts      = 8
 	handoffMaxPromptChars  = 2400
 	handoffPromptLimit     = 240
 	handoffAssistantLimit  = 600
@@ -100,40 +99,40 @@ func selectHandoffPromptLines(prompts []string) []string {
 		return nil
 	}
 	trimmed := make([]string, n)
+	// Include room for numbering and separators, as in the plugin and recovery hook.
+	costs := make([]int, n)
 	totalChars := 0
 	for i, p := range prompts {
 		trimmed[i] = truncateHandoffRunes(p, handoffPromptLimit)
-		totalChars += len([]rune(trimmed[i]))
+		costs[i] = len([]rune(trimmed[i])) + 16
+		totalChars += costs[i]
 	}
 
 	var keptIndices []int
-	if n <= handoffMaxPrompts && totalChars <= handoffMaxPromptChars {
+	if totalChars <= handoffMaxPromptChars {
 		keptIndices = make([]int, n)
 		for i := range n {
 			keptIndices[i] = i
 		}
 	} else {
 		kept := map[int]struct{}{0: {}, n - 1: {}}
-		usedChars := len([]rune(trimmed[0]))
-		if n > 1 {
-			usedChars += len([]rune(trimmed[n-1]))
-		}
-		for i := n - 2; i >= 1 && len(kept) < handoffMaxPrompts; i-- {
+		usedChars := costs[0] + costs[n-1]
+		for i := n - 2; i >= 1; i-- {
 			if isHandoffTrivialAck(prompts[i]) {
 				continue
 			}
-			cost := len([]rune(trimmed[i]))
+			cost := costs[i]
 			if usedChars+cost > handoffMaxPromptChars {
 				continue
 			}
 			kept[i] = struct{}{}
 			usedChars += cost
 		}
-		for i := n - 2; i >= 1 && len(kept) < handoffMaxPrompts; i-- {
+		for i := n - 2; i >= 1; i-- {
 			if _, ok := kept[i]; ok {
 				continue
 			}
-			cost := len([]rune(trimmed[i]))
+			cost := costs[i]
 			if usedChars+cost > handoffMaxPromptChars {
 				continue
 			}
@@ -149,7 +148,11 @@ func selectHandoffPromptLines(prompts []string) []string {
 
 	lines := make([]string, 0, len(keptIndices)+3)
 	if n > 1 {
-		lines = append(lines, "> Chronological order — later explicit instructions supersede earlier ones.")
+		notice := "> Chronological order — later explicit instructions supersede earlier ones."
+		if len(keptIndices) < n {
+			notice += " Verify any missing instructions before acting."
+		}
+		lines = append(lines, notice)
 	}
 	prev := -1
 	for _, idx := range keptIndices {

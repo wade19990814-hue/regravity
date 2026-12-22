@@ -4,6 +4,10 @@
 
 A standalone, **zero-patch** plugin for **Google Antigravity 2.39+** on **Windows, macOS, and Linux**. It runs natively inside Antigravity without modifying the client and needs no client patch after an update.
 
+**Continue a Codex task in Antigravity.** After installation, enable **External sessions** in **Features**. Open a local Codex, Claude Code, Cursor or OpenCode session under **External** and click **Copy to continue**. Paste and review the summary in a new project chat. The original session stays untouched.
+
+![Filtering Codex sessions and copying a handoff with sample data](https://raw.githubusercontent.com/wadewu-ml/regravity/main/docs/images/handoff-en.webp)
+
 ---
 
 ## Install or Update

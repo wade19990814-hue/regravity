@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity cất cánh; Regravity đưa mọi thứ trở lại ngôn ngữ và quyền kiểm soát của bạn.</em></p>
-  <p>Công cụ gọn nhẹ cho <strong>Google Antigravity</strong>: bổ sung 18 ngôn ngữ giao diện, tiện ích khung chat, chuyển tài khoản và mô hình ngoài trên Windows, hoặc dùng plugin đa nền tảng ngay trong Antigravity để quản lý phiên, xem mức dùng, kiểm tra mạng và bật rào chắn an toàn.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Đổi mô hình trong Google Antigravity, tiếp tục công việc từ công cụ khác và giữ lại các quyết định quan trọng khi mở cuộc trò chuyện mới.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
     <a href="#plugin-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Bắt đầu nhanh](#bắt-đầu-nhanh) · [Điều khiển trò chuyện](#điều-khiển-trò-chuyện) · [Tài khoản và mô hình](#tài-khoản-và-mô-hình) · [Phiên và mạng](#phiên-và-mạng) · [Plugin](#plugin-antigravity) · [Cập nhật và khôi phục](#cập-nhật-và-khôi-phục)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Menu chọn mô hình trò chuyện và thanh trượt mức suy luận"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Bảng chỉ số phiên và hạn mức mô hình còn lại mở phía trên vòng tròn cạnh bộ chọn mô hình"></a>
-</p>
-
-<p align="center"><sub>Menu chọn mô hình trò chuyện và thanh trượt mức suy luận · Chỉ số phiên và hạn mức mô hình</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#tài-khoản-và-mô-hình">Chọn Gemini, ChatGPT hoặc Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Menu chọn mô hình trò chuyện và thanh trượt mức suy luận"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#plugin-antigravity">Sao chép tóm tắt từ Codex sang cuộc trò chuyện mới</a></strong><br>
+      <sub>Plugin · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Sao chép tóm tắt từ Codex sang cuộc trò chuyện mới"></a><br>
+      <strong><a href="#điều-khiển-trò-chuyện">Mở cuộc trò chuyện chỉ với nội dung đã ghim</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Bảng ghim tin nhắn trong chat với chế độ Luôn chèn/Lượt tới 1x, ghim tùy chỉnh và Chat mới kèm ghim"></a>
+    </td>
+  </tr>
+</table>
 
 ## Bắt đầu nhanh
 
@@ -42,9 +52,10 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.42.0, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Bảng chỉ số phiên và hạn mức mô hình còn lại mở phía trên vòng tròn cạnh bộ chọn mô hình"></a>
 </p>
 
-<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.42.0</sub></p>
+<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.42.0 · Chỉ số phiên và hạn mức mô hình</sub></p>
 
 ## Điều khiển trò chuyện
 
@@ -58,12 +69,6 @@ Regravity có hai dạng hoạt động độc lập hoặc song song với nhau
 | **Rào chắn an toàn** | Hỏi xác nhận trước khi chạy lệnh terminal nguy hiểm hoặc truy cập tệp nhạy cảm như `.env` và khóa riêng tư. |
 
 Bốn tính năng đầu tiên áp dụng cùng nhau khi bạn nhấn **Áp dụng thay đổi**. **Hỗ trợ ghi nhớ sau nén** và **Rào chắn an toàn** có hiệu lực ngay không cần khởi động lại, và tự động tránh chạy trùng nếu bạn cũng bật plugin Antigravity.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Bảng ghim tin nhắn trong chat với chế độ Luôn chèn/Lượt tới 1x, ghim tùy chỉnh và Chat mới kèm ghim"></a>
-</p>
-
-<p align="center"><sub>Ghim tin nhắn: nhảy đúng đoạn, chèn 3 trạng thái và Chat mới kèm ghim</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Thanh trạng thái nổi ở chế độ sáng với viên thuốc mini thu gọn và chế độ tối mở ngăn cài đặt trực tiếp"></a>
 

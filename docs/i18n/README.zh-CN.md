@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>反重力起飞，Regravity 让它落地——回归你的语言与掌控。</em></p>
-  <p>面向 <strong>Google Antigravity</strong> 的轻量增强工具：提供 18 种界面语言、对话内控件与消息图钉、多账号切换、外部模型与调度、本地会话与笔记、用量统计及网络检测；另附跨平台免补丁插件。</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>在 Google Antigravity 里切换模型，接着做其他工具里的任务，把关键决定带到新对话。</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="#独立插件"><img src="https://img.shields.io/badge/Plugin-免补丁_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="跨平台免补丁 Antigravity 插件"></a>
@@ -18,18 +17,31 @@
 
 [快速上手](#快速上手) · [对话内增强](#对话内增强) · [账号与模型](#账号外部模型与调度) · [会话与笔记](#会话管理本地笔记与网络) · [独立插件](#独立插件) · [更新与还原](#更新与还原)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="对话模型选择菜单与思考强度滑块"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="模型选择器右侧圆环上方展开的会话指标与模型剩余额度面板"></a>
-</p>
-
-<p align="center"><sub>模型菜单与思考强度滑块 · 会话指标与模型剩余额度</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#账号外部模型与调度">在同一菜单切换 Gemini、ChatGPT 和 Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="对话模型选择菜单与思考强度滑块"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#独立插件">复制 Codex 会话摘要，粘贴到新对话继续</a></strong><br>
+      <sub>独立插件 · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-zh.webp"><img src="../images/handoff-zh.webp" width="100%" alt="复制 Codex 会话摘要，粘贴到新对话继续"></a><br>
+      <strong><a href="#对话内增强">用图钉把选定的要求带入新对话</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="对话内消息图钉弹窗：左侧跳转栏入口、常驻与下轮 1x 注入胶囊、自定义图钉与带图钉开新对话"></a>
+    </td>
+  </tr>
+</table>
 
 ## 快速上手
 
-两种形态可单独使用，也可以同时使用、互不冲突：
-- **[Antigravity 独立插件](#独立插件)（Windows / macOS / Linux，Antigravity 2.39+）**：**免补丁**独立插件（不修改 `app.asar`），直接在 Antigravity 内使用本地会话、外部会话交接（Codex/Claude Code/Cursor/OpenCode）、收藏与笔记、用量统计、网络检测与后台守护钩子，客户端升级后自动保留。
-- **`regravity.exe`（Windows x64）**：可选单文件桌面增强工具，提供 18 种界面语言、对话内控件、多账号切换、外部模型调度，以及内置的会话、笔记与网络工具。应用后即可关闭。
+**接着做其他工具里的任务**　安装[免补丁插件](#独立插件)（Windows、macOS、Linux，Antigravity 2.39+）。在插件的 **功能增强** 中打开 **外部会话**，选择本机 Codex、Claude Code、Cursor 或 OpenCode 的一段对话，点 **复制以继续**。在目标项目的新对话里粘贴摘要，核对后再发送。原会话只读。
+
+> 动图里的示例可以这样接着问：“请测试连续断网两次后，笔记是否重复上传。保留原有 ID，先不要发布。”
+
+**切换模型、使用图钉或汉化界面**　使用 Windows x64 桌面工具。它支持 18 种界面语言，可以和插件一起用。
 
 [下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行：
 
@@ -39,11 +51,14 @@
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.42.0、左侧导航栏以及已选简体中文"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="模型选择器右侧圆环上方展开的会话指标与模型剩余额度面板"></a>
 </p>
 
-<p align="center"><sub>设置窗口（Antigravity 2.42.0）</sub></p>
+<p align="center"><sub>设置窗口（Antigravity 2.42.0） · 会话指标与模型剩余额度</sub></p>
 
 ## 对话内增强
+
+例如，选中“保留原有笔记 ID，先不要发布”，点添加图钉。只想提醒下一轮就点一次，后续每轮都需要就双击设为 **常驻**。要从干净的对话继续，点 **带图钉开新对话**。
 
 在 `regravity.exe` 的 **功能增强** 页按需开启：
 
@@ -56,15 +71,11 @@
 | **压缩防遗忘** | 无需重启即时生效：长对话压缩后的下一轮自动补充近期目标、未完成步骤与常驻图钉。 |
 | **安全护栏** | 无需重启即时生效：执行高危终端命令或读写 `.env`、私钥前弹出二次确认。 |
 
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="对话内消息图钉弹窗：左侧跳转栏入口、常驻与下轮 1x 注入胶囊、自定义图钉与带图钉开新对话"></a>
-</p>
-
-<p align="center"><sub>对话消息图钉：精准定位、3 态注入胶囊与带图钉开新对话</sub></p>
-
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="后台悬浮状态条：浅色展开卡片与折叠迷你丸，以及深色模式内置设置抽屉"></a>
 
 ## 账号、外部模型与调度
+
+例如，用 Gemini 规划重连测试，再从同一个模型菜单选择已接入的 ChatGPT 或 Claude 来检查实现。要自动切换，请在 **模型调度** 里另设备用模型。
 
 > [!IMPORTANT]
 > 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.42.0**）。只读工具与独立插件不受客户端更新影响。

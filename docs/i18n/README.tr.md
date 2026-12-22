@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity havalanır; Regravity onu yeniden kendi dilinize ve kontrolünüze getirir.</em></p>
-  <p><strong>Google Antigravity</strong> için hafif bir araç: Windows üzerinde 18 arayüz dili, sohbet denetimleri, hesap geçişi ve harici modeller ekleyin; ya da oturumlar, kullanım, ağ kontrolleri ve güvenlik korkulukları için çok platformlu eklentiyi doğrudan Antigravity içinde kullanın.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Google Antigravity’de model değiştirin, başka araçlarda başladığınız işe devam edin ve önemli kararları yeni sohbete taşıyın.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
     <a href="#antigravity-eklentisi"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Hızlı başlangıç](#hızlı-başlangıç) · [Sohbet denetimleri](#sohbet-denetimleri) · [Hesaplar ve modeller](#hesaplar-ve-modeller) · [Oturumlar ve ağ](#oturumlar-ve-ağ) · [Eklenti](#antigravity-eklentisi) · [Güncelleme ve geri yükleme](#güncelleme-ve-geri-yükleme)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
-</p>
-
-<p align="center"><sub>Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı · Oturum metrikleri ve model kotaları</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#hesaplar-ve-modeller">Gemini, ChatGPT veya Claude seçin</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#antigravity-eklentisi">Codex özetini yeni sohbete kopyalayın</a></strong><br>
+      <sub>Eklenti · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Codex özetini yeni sohbete kopyalayın"></a><br>
+      <strong><a href="#sohbet-denetimleri">Yalnızca sabitlenenlerle yeni sohbet başlatın</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Sohbet içi mesaj sabitleme paneli: Her Zaman/Sonraki 1x ekleme, özel pin ve Pinlerle yeni sohbet"></a>
+    </td>
+  </tr>
+</table>
 
 ## Hızlı başlangıç
 
@@ -42,9 +52,10 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.42.0 kurulumu</sub></p>
+<p align="center"><sub>Antigravity 2.42.0 kurulumu · Oturum metrikleri ve model kotaları</sub></p>
 
 ## Sohbet denetimleri
 
@@ -58,12 +69,6 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
 | **Güvenlik korkulukları** | Yıkıcı terminal komutlarını çalıştırmadan veya `.env` ve özel anahtarlar gibi hassas dosyalara erişmeden önce onay ister. |
 
 İlk dört özellik **Değişiklikleri uygula** tıklandığında birlikte uygulanır. **Sıkıştırma sonrası hafıza desteği** ve **Güvenlik korkulukları** yeniden başlatma olmadan anında devreye girer ve Antigravity eklentisini de etkinleştirdiyseniz çift çalışmayı otomatik olarak önler.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Sohbet içi mesaj sabitleme paneli: Her Zaman/Sonraki 1x ekleme, özel pin ve Pinlerle yeni sohbet"></a>
-</p>
-
-<p align="center"><sub>Mesaj sabitleme: paragraf atlama, 3 durumlu ekleme ve Pinlerle yeni sohbet</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
 

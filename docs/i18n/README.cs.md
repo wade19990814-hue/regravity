@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity vzlétá; Regravity ho vrací do vašeho jazyka a pod vaši kontrolu.</em></p>
-  <p>Lehký nástroj pro <strong>Google Antigravity</strong>: přidejte ve Windows 18 jazyků rozhraní, ovládání chatu, přepínání účtů a externí modely, nebo používejte multiplatformní plugin přímo v Antigravity pro relace, využití, test sítě a bezpečnostní pojistky.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>V Google Antigravity přepínejte modely, navazujte na práci z jiných nástrojů a přenášejte důležitá rozhodnutí do nového chatu.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
     <a href="#plugin-pro-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Rychlý start](#rychlý-start) · [Ovládání chatu](#ovládání-chatu) · [Účty a modely](#účty-a-modely) · [Relace a síť](#relace-a-síť) · [Plugin](#plugin-pro-antigravity) · [Aktualizace a obnovení](#aktualizace-a-obnovení)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Nabídka modelů chatu a posuvník úrovně uvažování"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Panel metrik relace a zbývajících kvót modelů nad kroužkem vedle výběru modelu"></a>
-</p>
-
-<p align="center"><sub>Nabídka modelů chatu a posuvník úrovně uvažování · Metriky relace a kvóty modelů</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#účty-a-modely">Vyberte Gemini, ChatGPT nebo Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Nabídka modelů chatu a posuvník úrovně uvažování"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#plugin-pro-antigravity">Zkopírujte shrnutí z Codexu do nového chatu</a></strong><br>
+      <sub>Plugin · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Zkopírujte shrnutí z Codexu do nového chatu"></a><br>
+      <strong><a href="#ovládání-chatu">Začněte chat jen s připnutými položkami</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Panel připnutých zpráv s režimy Vždy/Příští 1x, vlastním pinem a Novým chatem s piny"></a>
+    </td>
+  </tr>
+</table>
 
 ## Rychlý start
 
@@ -42,9 +52,10 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.42.0, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel metrik relace a zbývajících kvót modelů nad kroužkem vedle výběru modelu"></a>
 </p>
 
-<p align="center"><sub>Nastavení pro Antigravity 2.42.0</sub></p>
+<p align="center"><sub>Nastavení pro Antigravity 2.42.0 · Metriky relace a kvóty modelů</sub></p>
 
 ## Ovládání chatu
 
@@ -58,12 +69,6 @@ Regravity existuje ve dvou podobách, které fungují samostatně i vedle sebe:
 | **Bezpečnostní pojistky** | Vyžádá si potvrzení před spuštěním destruktivních příkazů v terminálu nebo přístupem k citlivým souborům, jako jsou `.env` a soukromé klíče. |
 
 První čtyři funkce se použijí společně po kliknutí na **Použít změny**. **Podpora paměti po zhuštění** a **Bezpečnostní pojistky** platí ihned bez restartu a automaticky zabraňují duplicitnímu spuštění, pokud zapnete i plugin pro Antigravity.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Panel připnutých zpráv s režimy Vždy/Příští 1x, vlastním pinem a Novým chatem s piny"></a>
-</p>
-
-<p align="center"><sub>Připínání zpráv: skok na odstavec, 3 režimy vkládání a Nový chat s piny</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Plovoucí stavový řádek ve světlém režimu se sbalenou mini-pilulkou a v tmavém režimu s vestavěným panelem nastavení"></a>
 

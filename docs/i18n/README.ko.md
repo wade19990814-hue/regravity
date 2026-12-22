@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity가 날아오를 때, Regravity가 당신의 언어와 제어권을 되찾아 줍니다.</em></p>
-  <p><strong>Google Antigravity</strong>를 위한 경량 확장 도구: Windows에서 18개 UI 언어, 채팅 기능, 계정 전환, 외부 모델을 추가하거나, 크로스 플랫폼 플러그인으로 Antigravity 안에서 세션 관리, 사용량, 네트워크 진단, 안전 가드레일을 사용할 수 있습니다.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Google Antigravity에서 모델을 전환하고 다른 도구에서 시작한 작업과 주요 결정을 새 채팅으로 이어가세요.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="최신 Windows x64용 Regravity 다운로드"></a>
     <a href="#antigravity-플러그인"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [빠른 시작](#빠른-시작) · [채팅 기능](#채팅-기능) · [계정 및 모델](#계정-및-모델) · [세션 및 네트워크](#세션-및-네트워크) · [플러그인](#antigravity-플러그인) · [업데이트 및 복원](#업데이트-및-복원)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="모델 선택기 옆 원형 표시기 위에 열린 세션 지표 및 모델 잔여 한도 패널"></a>
-</p>
-
-<p align="center"><sub>채팅 모델 선택 메뉴와 추론 강도 슬라이더 · 대화 지표 및 모델 남은 한도</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#계정-및-모델">Gemini, ChatGPT, Claude 전환</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#antigravity-플러그인">Codex 요약을 새 채팅에 붙여넣기</a></strong><br>
+      <sub>플러그인 · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Codex 요약을 새 채팅에 붙여넣기"></a><br>
+      <strong><a href="#채팅-기능">고정한 내용만으로 새 채팅 시작</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="대화 내 메시지 핀 팝오버: 점프 레일, 항상/다음 1회 주입 필, 사용자 지정 핀, 핀으로 새 대화"></a>
+    </td>
+  </tr>
+</table>
 
 ## 빠른 시작
 
@@ -42,9 +52,10 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="모델 선택기 옆 원형 표시기 위에 열린 세션 지표 및 모델 잔여 한도 패널"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.42.0 설정 창</sub></p>
+<p align="center"><sub>Antigravity 2.42.0 설정 창 · 대화 지표 및 모델 남은 한도</sub></p>
 
 ## 채팅 기능
 
@@ -58,12 +69,6 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 | **안전 가드레일** | 위험한 터미널 명령 실행이나 `.env`, 개인 키 같은 민감한 파일 접근 전에 확인을 요청합니다. |
 
 처음 4개 기능은 **변경사항 적용**을 클릭할 때 함께 적용됩니다. **압축 후 기억 보조**와 **안전 가드레일**은 재시작 없이 즉시 적용되며, Antigravity 플러그인을 함께 사용해도 중복 실행되지 않습니다.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="대화 내 메시지 핀 팝오버: 점프 레일, 항상/다음 1회 주입 필, 사용자 지정 핀, 핀으로 새 대화"></a>
-</p>
-
-<p align="center"><sub>대화 내 메시지 핀: 문단 점프, 3상태 주입 필, 핀으로 새 대화</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="라이트 모드의 플로팅 상태 표시줄과 접힌 미니 필, 그리고 인라인 설정 서랍이 열린 다크 모드"></a>
 

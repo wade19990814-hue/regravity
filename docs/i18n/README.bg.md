@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity излита; Regravity го връща на вашия език и под ваш контрол.</em></p>
-  <p>Лек инструмент за <strong>Google Antigravity</strong>: добавете 18 езика на интерфейса, контроли в чата, смяна на акаунти и външни модели под Windows, или използвайте кросплатформената добавка директно в Antigravity за сесии, потребление, проверка на мрежата и защитни прегради.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Сменяйте модели в Google Antigravity, продължавайте работата от други инструменти и пренасяйте важните решения в нов чат.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Изтегляне на последната версия на Regravity за Windows x64"></a>
     <a href="#добавка-за-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Първи стъпки](#първи-стъпки) · [Контроли в чата](#контроли-в-чата) · [Модели](#акаунти-и-модели) · [Сесии](#сесии-и-мрежа) · [Добавка](#добавка-за-antigravity) · [Възстановяване](#актуализиране-и-възстановяване)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Меню за избор на модел в чата и плъзгач за нивото на разсъждение"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Панел с показатели за сесията и оставаща квота на моделите над пръстена до селектора на модели"></a>
-</p>
-
-<p align="center"><sub>Меню за избор на модел в чата и плъзгач за нивото на разсъждение · Показатели за сесията и квоти на моделите</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#акаунти-и-модели">Изберете Gemini, ChatGPT или Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Меню за избор на модел в чата и плъзгач за нивото на разсъждение"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#добавка-за-antigravity">Копирайте резюмето от Codex в нов чат</a></strong><br>
+      <sub>Добавка · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Копирайте резюмето от Codex в нов чат"></a><br>
+      <strong><a href="#контроли-в-чата">Започнете чат само със закаченото съдържание</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Панел за закачени съобщения с режими Винаги/Следващ 1x, собствен пин и Нов чат с пинове"></a>
+    </td>
+  </tr>
+</table>
 
 ## Първи стъпки
 
@@ -42,9 +52,10 @@ Regravity се предлага в две форми, които работят 
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Прозорецът за настройки на Regravity с Antigravity v2.42.0, странична навигация и избран опростен китайски"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Панел с показатели за сесията и оставаща квота на моделите над пръстена до селектора на модели"></a>
 </p>
 
-<p align="center"><sub>Настройки за Antigravity 2.42.0</sub></p>
+<p align="center"><sub>Настройки за Antigravity 2.42.0 · Показатели за сесията и квоти на моделите</sub></p>
 
 ## Контроли в чата
 
@@ -58,12 +69,6 @@ Regravity се предлага в две форми, които работят 
 | **Защитни прегради** | Иска потвърждение преди изпълнение на разрушителни терминални команди или достъп до чувствителни файлове като `.env` и частни ключове. |
 
 Първите четири функции се прилагат заедно при натискане на **Прилагане на промените**. **Подкрепа за паметта след свиване** и **Защитни прегради** действат веднага без рестартиране и автоматично избягват дублиране, ако включите и добавката за Antigravity.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Панел за закачени съобщения с режими Винаги/Следващ 1x, собствен пин и Нов чат с пинове"></a>
-</p>
-
-<p align="center"><sub>Закачане на съобщения: точен скок, 3 режима на инжектиране и Нов чат с пинове</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Плаваща лента за състояние в светъл режим със свита мини-капсула и в тъмен режим с вграден панел с настройки"></a>
 

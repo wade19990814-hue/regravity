@@ -4,6 +4,10 @@
 
 面向 **Google Antigravity 2.39+** 的跨平台免补丁插件，支持 **Windows、macOS 和 Linux**。不修改客户端文件，直接运行在 Antigravity 内部，客户端升级后无需重新打补丁。
 
+**把 Codex 里的工作带进 Antigravity**。安装后在 **功能增强** 中开启 **外部会话**，打开本机的 Codex、Claude Code、Cursor 或 OpenCode 会话，点 **复制以继续**。在目标项目的新对话里粘贴并核对摘要。原会话只读。
+
+![筛选 Codex 会话并复制交接摘要（示例数据）](https://raw.githubusercontent.com/wadewu-ml/regravity/main/docs/images/handoff-zh.webp)
+
 ---
 
 ## 安装与更新

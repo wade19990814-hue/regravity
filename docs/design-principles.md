@@ -5,7 +5,7 @@ This document is the canonical reference for product scope, UX/UI decisions, vis
 ## 1. Product Positioning & Boundaries
 
 **One-line positioning**
-> Make Google Antigravity **better to use and under your control**: less window switching, less lost context, fewer quota walls — and always one-click reversible.
+> Regravity helps people switch models in Google Antigravity, continue work from other coding tools and carry key decisions into a new chat. Keep quota usage visible and changes reversible.
 
 Every new feature or significant enhancement must directly serve at least one of those pillars and pass an **official overlap check** against `https://antigravity.google/docs/` and current built-in Antigravity capabilities—avoid building or patching what Antigravity already ships natively unless there is a clear, durable quality gap.
 

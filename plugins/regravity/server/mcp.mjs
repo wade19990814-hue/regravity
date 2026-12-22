@@ -242,28 +242,33 @@ function isTrivialAck(text) {
 function selectPromptLines(prompts) {
   const n = prompts.length;
   if (!n) return [];
-  const trimmed = prompts.map(p => truncateText(p, 240));
-  const totalChars = trimmed.reduce((s, x) => s + x.length, 0);
+  const trimmed = prompts.map(p => truncateRunes(p, 240));
+  // Budget for numbering and separators so short corrections fit alongside recent turns.
+  const costs = trimmed.map(text => Array.from(text).length + 16);
+  const totalChars = costs.reduce((sum, cost) => sum + cost, 0);
   let keptIndices;
-  if (n <= 8 && totalChars <= 2400) {
+  if (totalChars <= 2400) {
     keptIndices = Array.from({ length: n }, (_, i) => i);
   } else {
     const kept = new Set([0, n - 1]);
-    let used = trimmed[0].length + (n > 1 ? trimmed[n - 1].length : 0);
-    for (let i = n - 2; i >= 1 && kept.size < 8; i--) {
-      if (isTrivialAck(prompts[i]) || used + trimmed[i].length > 2400) continue;
+    let used = costs[0] + costs[n - 1];
+    for (let i = n - 2; i >= 1; i--) {
+      if (isTrivialAck(prompts[i]) || used + costs[i] > 2400) continue;
       kept.add(i);
-      used += trimmed[i].length;
+      used += costs[i];
     }
-    for (let i = n - 2; i >= 1 && kept.size < 8; i--) {
-      if (kept.has(i) || used + trimmed[i].length > 2400) continue;
+    for (let i = n - 2; i >= 1; i--) {
+      if (kept.has(i) || used + costs[i] > 2400) continue;
       kept.add(i);
-      used += trimmed[i].length;
+      used += costs[i];
     }
     keptIndices = Array.from(kept).sort((a, b) => a - b);
   }
   const lines = [];
-  if (n > 1) lines.push('> Chronological order — later explicit instructions supersede earlier ones.');
+  if (n > 1) {
+    const notice = '> Chronological order — later explicit instructions supersede earlier ones.';
+    lines.push(keptIndices.length < n ? notice + ' Verify any missing instructions before acting.' : notice);
+  }
   let prev = -1;
   for (const idx of keptIndices) {
     if (prev >= 0 && idx > prev + 1) {

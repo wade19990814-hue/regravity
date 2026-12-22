@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity hebt ab; Regravity holt es zurück in deine Sprache und unter deine Kontrolle.</em></p>
-  <p>Ein schlankes Werkzeug für <strong>Google Antigravity</strong>: ergänzt unter Windows 18 Oberflächensprachen, Chat-Funktionen, Kontowechsel und externe Modelle — oder läuft plattformübergreifend als Plugin direkt in Antigravity für Sitzungen, Verbrauch, Netzwerkprüfung und Sicherheitsleitplanken.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Wechseln Sie in Google Antigravity das Modell, setzen Sie Aufgaben aus anderen Tools fort und übernehmen Sie wichtige Entscheidungen in neue Chats.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
     <a href="#antigravity-plugin"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Schnellstart](#schnellstart) · [Chat-Funktionen](#chat-funktionen) · [Modelle](#konten-und-modelle) · [Sitzungen](#sitzungen-und-netzwerk) · [Plugin](#antigravity-plugin) · [Wiederherstellen](#aktualisieren-und-wiederherstellen)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Modellauswahl im Chat und Regler für Denkaufwand"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Sitzungsmetrik- und Modellkontingent-Panel über dem Ring neben der Modellauswahl"></a>
-</p>
-
-<p align="center"><sub>Modellauswahl im Chat und Regler für Denkaufwand · Sitzungsmetriken und Modellkontingente</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#konten-und-modelle">Gemini, ChatGPT oder Claude wählen</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Modellauswahl im Chat und Regler für Denkaufwand"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#antigravity-plugin">Codex-Zusammenfassung in einen neuen Chat kopieren</a></strong><br>
+      <sub>Plugin · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Codex-Zusammenfassung in einen neuen Chat kopieren"></a><br>
+      <strong><a href="#chat-funktionen">Neuen Chat nur mit angehefteten Inhalten starten</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Chat-Nachrichten-Pins-Popover mit Immer/Nächste 1x-Injektion, eigenem Pin und Neuem Chat mit Pins"></a>
+    </td>
+  </tr>
+</table>
 
 ## Schnellstart
 
@@ -42,9 +52,10 @@ Regravity gibt es in zwei Formen, die einzeln oder zusammen funktionieren:
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity-Einstellungsfenster mit Antigravity v2.42.0, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Sitzungsmetrik- und Modellkontingent-Panel über dem Ring neben der Modellauswahl"></a>
 </p>
 
-<p align="center"><sub>Einrichtung unter Antigravity 2.42.0</sub></p>
+<p align="center"><sub>Einrichtung unter Antigravity 2.42.0 · Sitzungsmetriken und Modellkontingente</sub></p>
 
 ## Chat-Funktionen
 
@@ -58,12 +69,6 @@ Regravity gibt es in zwei Formen, die einzeln oder zusammen funktionieren:
 | **Sicherheitsleitplanken** | Fragt vor destruktiven Terminalbefehlen oder dem Zugriff auf sensible Dateien wie `.env` und private Schlüssel nach einer Bestätigung. |
 
 Die ersten vier Funktionen werden gemeinsam über **Änderungen übernehmen** aktiviert. **Komprimierungs-Gedächtnisstütze** und **Sicherheitsleitplanken** wirken sofort ohne Neustart und verhindern doppelte Ausführungen automatisch, wenn zusätzlich das Antigravity-Plugin aktiv ist.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Chat-Nachrichten-Pins-Popover mit Immer/Nächste 1x-Injektion, eigenem Pin und Neuem Chat mit Pins"></a>
-</p>
-
-<p align="center"><sub>Chat-Nachrichten-Pins: Absatzsprung, 3-Stufen-Injektion und Neuer Chat mit Pins</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Schwebende Statusleiste im hellen Modus mit eingeklappter Mini-Pille und im dunklen Modus mit geöffneter Einstellungsleiste"></a>
 

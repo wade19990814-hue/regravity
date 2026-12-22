@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -423,6 +424,10 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 				`{"step_index":12,"type":"PLANNER_RESPONSE","tool_calls":[{"name":"read_file","args":{"Path":"\"D:/repo/f1.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f2.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f3.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f4.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f5.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f6.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f7.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f8.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f9.go\""}},{"name":"read_file","args":{"Path":"\"D:/repo/f10.go\""}}]}`,
 				`{"step_index":13,"type":"CHECKPOINT","created_at":"2026-12-03T01:25:00Z"}`,
 			}
+			// Fill each request to the per-item limit to exercise the total budget.
+			for i := range 10 {
+				filterLines[i] = strings.Replace(filterLines[i], "</USER_REQUEST>", strings.Repeat("x", 240)+"</USER_REQUEST>", 1)
+			}
 			_ = os.WriteFile(filterTr, []byte(strings.Join(filterLines, "\n")+"\n"), 0o600)
 			filterRes := runHookCommand(t, tc.runtime, scriptPath, map[string]any{"transcriptPath": filterTr})
 			fSteps, ok := filterRes["injectSteps"].([]any)
@@ -436,7 +441,8 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 			for _, want := range []string{
 				"later explicit instructions supersede earlier ones",
 				"- (#1, Initial) Initial goal",
-				"- (… #2–#3 omitted …)",
+				"Verify any missing instructions",
+				"- (… #2 omitted …)",
 				"- (#4) Turn 4",
 				"- (#9) Turn 9",
 				"- (#10) Turn 10",
@@ -445,8 +451,8 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 					t.Fatalf("expected %q in filtered prompt list (%s), got:\n%s", want, tc.runtime, fMsg)
 				}
 			}
-			if strings.Contains(fMsg, "(#2)") || strings.Contains(fMsg, "(#3)") {
-				t.Fatalf("oldest overflow middle turns (#2, #3) should be omitted in favor of #1 + recent 7 turns: %s", fMsg)
+			if strings.Contains(fMsg, "(#2)") || !strings.Contains(fMsg, "(#3)") {
+				t.Fatalf("expected only the oldest middle request to be omitted: %s", fMsg)
 			}
 			if strings.Contains(fMsg, "scratch\\temp.mjs") || strings.Contains(fMsg, ".system_generated") {
 				t.Fatalf("ephemeral scratch/.system_generated paths should be excluded: %s", fMsg)
@@ -526,6 +532,21 @@ func TestRehydrateHookScriptsExecution(t *testing.T) {
 				if !strings.Contains(aMsg, want) {
 					t.Fatalf("ack crowd-out protection (%s) missing %q:\n%s", tc.runtime, want, aMsg)
 				}
+			}
+
+			// Short requests still fit even when more than eight turns are substantive.
+			shortTr := filepath.Join(t.TempDir(), "transcript.jsonl")
+			shortLines := append([]string{}, ackLines[:6]...)
+			for i := 6; i < 12; i++ {
+				shortLines = append(shortLines, fmt.Sprintf(`{"step_index":%d,"type":"USER_INPUT","content":"<USER_REQUEST>Check item %d</USER_REQUEST>"}`, i, i))
+			}
+			shortLines = append(shortLines, `{"step_index":12,"type":"CHECKPOINT"}`)
+			if err := os.WriteFile(shortTr, []byte(strings.Join(shortLines, "\n")+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			shortRes := runHookCommand(t, tc.runtime, scriptPath, map[string]any{"transcriptPath": shortTr})
+			if got := fmt.Sprint(shortRes); !strings.Contains(got, "(#2) 改做 B，不要发布 A") || strings.Contains(got, "Verify any missing instructions") {
+				t.Fatalf("expected complete short history: %v", shortRes)
 			}
 
 			// Case 5: Rich hard-state recovery (historical media warning, workspace git snapshot,

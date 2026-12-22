@@ -232,6 +232,9 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		`{"step_index":1,"type":"USER_INPUT","created_at":"2026-12-15T01:01:00Z","content":"<USER_REQUEST>改做 B，不要发布 A</USER_REQUEST>"}`,
 		`{"step_index":2,"type":"PLANNER_RESPONSE","created_at":"2026-12-15T01:02:00Z","thinking":"Verify constraints first.","content":"Done switching to B.","tool_calls":[{"name":"edit_file","args":{"Path":"\"D:/repo/b.go\""}}]}`,
 	}, "\n") + "\n"
+	for i := 3; i <= 12; i++ {
+		sessionTr += fmt.Sprintf("{\"step_index\":%d,\"type\":\"USER_INPUT\",\"content\":\"<USER_REQUEST>Check item %d</USER_REQUEST>\"}\n", i, i)
+	}
 	if err := os.WriteFile(filepath.Join(logsDir, "transcript.jsonl"), []byte(sessionTr), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -304,7 +307,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatalf("expected compact .pbtxt archived session to be detected (archivedCount=1), got %v", initSessions["archivedCount"])
 	}
 	handoffMD := byID[6]["result"].(map[string]any)["structuredContent"].(map[string]any)["markdown"].(string)
-	for _, want := range []string{"改做 B，不要发布 A", "Keep constraint", "D:/repo/b.go", "Bearer [REDACTED]"} {
+	for _, want := range []string{"- (#2) 改做 B，不要发布 A", "- (#12) Check item 12", "Keep constraint", "D:/repo/b.go", "Bearer [REDACTED]"} {
 		if !strings.Contains(handoffMD, want) {
 			t.Fatalf("plugin handoff missing %q:\n%s", want, handoffMD)
 		}

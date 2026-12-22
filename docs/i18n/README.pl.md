@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Antigravity wzbija się w górę; Regravity sprowadza je z powrotem do Twojego języka i pod Twoją kontrolę.</em></p>
-  <p>Lekkie narzędzie dla <strong>Google Antigravity</strong>: dodaj 18 języków interfejsu, sterowanie czatem, przełączanie kont i zewnętrzne modele w systemie Windows albo użyj wieloplatformowej wtyczki wewnątrz Antigravity do sesji, zużycia, testu sieci i barier bezpieczeństwa.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Zmieniaj modele w Google Antigravity, wznawiaj pracę z innych narzędzi i przenoś ważne decyzje do nowego czatu.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Pobierz najnowszą wersję Regravity dla Windows x64"></a>
     <a href="#wtyczka-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Szybki start](#szybki-start) · [Sterowanie czatem](#sterowanie-czatem) · [Konta i modele](#konta-i-modele) · [Sesje i sieć](#sesje-i-sieć) · [Wtyczka](#wtyczka-antigravity) · [Aktualizacje i przywracanie](#aktualizacje-i-przywracanie)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Menu wyboru modelu czatu i suwak poziomu rozumowania"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Panel statystyk sesji i pozostałych limitów modeli nad pierścieniem obok wyboru modelu"></a>
-</p>
-
-<p align="center"><sub>Menu wyboru modelu czatu i suwak poziomu rozumowania · Metryki sesji i limity modeli</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#konta-i-modele">Wybierz Gemini, ChatGPT lub Claude</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Menu wyboru modelu czatu i suwak poziomu rozumowania"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#wtyczka-antigravity">Skopiuj podsumowanie z Codex do nowego czatu</a></strong><br>
+      <sub>Wtyczka · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Skopiuj podsumowanie z Codex do nowego czatu"></a><br>
+      <strong><a href="#sterowanie-czatem">Rozpocznij czat tylko z przypiętą treścią</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Panel przypięć wiadomości z trybami Zawsze/Następna 1x, własnym pinem i Nowym czatem z pinami"></a>
+    </td>
+  </tr>
+</table>
 
 ## Szybki start
 
@@ -42,9 +52,10 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno ustawień Regravity z Antigravity v2.42.0, paskiem nawigacji i wybranym językiem chińskim uproszczonym"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel statystyk sesji i pozostałych limitów modeli nad pierścieniem obok wyboru modelu"></a>
 </p>
 
-<p align="center"><sub>Konfiguracja na Antigravity 2.42.0</sub></p>
+<p align="center"><sub>Konfiguracja na Antigravity 2.42.0 · Metryki sesji i limity modeli</sub></p>
 
 ## Sterowanie czatem
 
@@ -58,12 +69,6 @@ Regravity działa w dwóch formach — niezależnie lub równolegle:
 | **Bariery bezpieczeństwa** | Prosi o potwierdzenie przed uruchomieniem destrukcyjnych poleceń terminala lub dostępem do wrażliwych plików, takich jak `.env` i klucze prywatne. |
 
 Pierwsze cztery funkcje stosują się razem po kliknięciu **Zastosuj zmiany**. **Wsparcie pamięci po kompresji** oraz **Bariery bezpieczeństwa** działają od razu bez ponownego uruchamiania i automatycznie unikają duplikowania, jeśli włączysz także wtyczkę Antigravity.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Panel przypięć wiadomości z trybami Zawsze/Następna 1x, własnym pinem i Nowym czatem z pinami"></a>
-</p>
-
-<p align="center"><sub>Przypinanie wiadomości: skok do akapitu, 3 tryby wstrzykiwania i Nowy czat z pinami</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Pływający pasek stanu w trybie jasnym ze zwiniętą mini-kapsułą oraz w trybie ciemnym z wbudowanym panelem ustawień"></a>
 

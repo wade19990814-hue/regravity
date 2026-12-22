@@ -1,7 +1,6 @@
 <div align="center">
-  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity · Windows x64"></h1>
-  <p><em>Az Antigravity felszáll; a Regravity visszahozza a saját nyelvedre és az irányításod alá.</em></p>
-  <p>Könnyűsúlyú eszköz a <strong>Google Antigravity</strong>-hez: adjon hozzá 18 felületi nyelvet, csevegésvezérlőket, fiókváltást és külső modelleket Windows rendszeren, vagy használja a platformfüggetlen bővítményt közvetlenül az Antigravityn belül munkamenetekhez, használathoz, hálózati ellenőrzéshez és biztonsági korlátokhoz.</p>
+  <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
+  <p><strong>Váltson modellt a Google Antigravityben, folytassa a más eszközökben megkezdett munkát, és vigye át a fontos döntéseket az új beszélgetésbe.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
     <a href="#antigravity-bővítmény"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
@@ -18,12 +17,23 @@
 
 [Gyors kezdés](#gyors-kezdés) · [Csevegésvezérlők](#csevegésvezérlők) · [Fiókok és modellek](#fiókok-és-modellek) · [Munkamenetek és hálózat](#munkamenetek-és-hálózat) · [Bővítmény](#antigravity-bővítmény) · [Frissítés és visszaállítás](#frissítés-és-visszaállítás)
 
-<p align="center">
-  <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="34%" alt="Csevegési modellválasztó és gondolkodási szint csúszkája"></a>
-  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="36%" alt="Munkamenet-mutatók és fennmaradó modellkeretek panelje a modellválasztó melletti gyűrű fölött"></a>
-</p>
-
-<p align="center"><sub>Csevegési modellválasztó és gondolkodási szint csúszkája · Munkamenet-metrikák és modellkvóták</sub></p>
+<table>
+  <tr>
+    <td width="45%" align="center" valign="top">
+      <strong><a href="#fiókok-és-modellek">Válasszon a Gemini, a ChatGPT és a Claude közül</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Csevegési modellválasztó és gondolkodási szint csúszkája"></a>
+    </td>
+    <td width="55%" align="center" valign="top">
+      <strong><a href="#antigravity-bővítmény">Másolja a Codex összefoglalóját az új beszélgetésbe</a></strong><br>
+      <sub>Bővítmény · Windows / macOS / Linux</sub><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Másolja a Codex összefoglalóját az új beszélgetésbe"></a><br>
+      <strong><a href="#csevegésvezérlők">Kezdjen beszélgetést csak a kitűzött elemekkel</a></strong><br>
+      <sub>Windows · regravity.exe</sub><br>
+      <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Üzenet-kitűzők panel Mindig/Következő 1x injektálással, egyéni kitűzővel és Új chat kitűzőkkel"></a>
+    </td>
+  </tr>
+</table>
 
 ## Gyors kezdés
 
@@ -42,9 +52,10 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.42.0 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
+  <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Munkamenet-mutatók és fennmaradó modellkeretek panelje a modellválasztó melletti gyűrű fölött"></a>
 </p>
 
-<p align="center"><sub>Beállítás Antigravity 2.42.0 verzión</sub></p>
+<p align="center"><sub>Beállítás Antigravity 2.42.0 verzión · Munkamenet-metrikák és modellkvóták</sub></p>
 
 ## Csevegésvezérlők
 
@@ -58,12 +69,6 @@ A Regravity két formában érhető el, amelyek külön-külön és egymás mell
 | **Biztonsági korlátok** | Megerősítést kér a romboló terminálparancsok futtatása, illetve az olyan érzékeny fájlok elérése előtt, mint a `.env` és a privát kulcsok. |
 
 Az első négy funkció együtt lép életbe a **Módosítások alkalmazása** gombra kattintva. A **Tömörítés utáni memóriasegéd** és a **Biztonsági korlátok** újraindítás nélkül azonnal működnek, és automatikusan elkerülik a dupla futtatást, ha az Antigravity bővítmény is engedélyezve van.
-
-<p align="center">
-  <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="64%" alt="Üzenet-kitűzők panel Mindig/Következő 1x injektálással, egyéni kitűzővel és Új chat kitűzőkkel"></a>
-</p>
-
-<p align="center"><sub>Üzenet-kitűzők: bekezdésugrás, 3 állapotú injektálás és Új chat kitűzőkkel</sub></p>
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Lebegő állapotsor világos módban összecsukott mini kapszulával és sötét módban a beépített beállítási fiókkal"></a>
 

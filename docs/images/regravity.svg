@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 264" width="1200" height="264" role="img" aria-labelledby="title">
-  <title id="title">Regravity · Google Antigravity for Windows</title>
+  <title id="title">Regravity · Google Antigravity</title>
   <defs>
     <radialGradient id="sky" cx=".76" cy=".52" r=".72">
       <stop stop-color="#27487e"/><stop offset=".47" stop-color="#141e39"/><stop offset="1" stop-color="#090e1e"/>
@@ -32,7 +32,7 @@
       <text x="68" y="78" font-size="20" font-weight="600" letter-spacing="5" fill="#97caff">GOOGLE ANTIGRAVITY</text>
       <text x="62" y="175" font-size="104" font-weight="700" letter-spacing="-5">Regravity</text>
       <rect x="70" y="211" width="108" height="5" rx="2.5" fill="url(#light)"/>
-      <text x="200" y="220" font-size="20" letter-spacing="3" fill="#c3d1ec">WINDOWS  /  x64</text>
+      <text x="200" y="220" font-size="18" letter-spacing="2" fill="#c3d1ec">WINDOWS APP   /   CROSS-PLATFORM PLUGIN</text>
     </g>
   </g>
 </svg>
