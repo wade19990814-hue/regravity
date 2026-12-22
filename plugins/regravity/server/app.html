@@ -176,8 +176,7 @@
   /* Features view (clean Antigravity Settings style) */
   .features-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 20px 30px; }
   .features-inner { width: 100%; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
-  .features-page-head { display: flex; flex-direction: column; gap: 4px; padding-inline: 2px; }
-  .features-subtitle { font-size: var(--fs-base); color: var(--secondary); }
+  .features-page-head { display: flex; align-items: center; gap: 5px; padding-inline: 2px; }
   .group-section { display: flex; flex-direction: column; gap: 8px; }
   .group-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 4px; }
   .section-title { font-size: var(--fs-sm); font-weight: 600; color: var(--secondary); letter-spacing: .01em; }
@@ -199,9 +198,8 @@
     background: var(--accent-soft); color: var(--accent-ink);
   }
   .feature-symbol svg { width: 16px; height: 16px; }
-  .feature-copy { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+  .feature-copy { display: flex; align-items: center; gap: 5px; flex: 1 1 auto; min-width: 0; }
   .feature-title { font-size: var(--fs-base); font-weight: 600; color: var(--ink); line-height: 1.38; }
-  .feature-desc { font-size: var(--fs-sm); color: var(--secondary); line-height: 1.48; }
   .setting-switch {
     appearance: none; -webkit-appearance: none; position: relative; flex: none;
     width: 38px; height: 22px; margin: 0; border-radius: var(--r-pill); border: 0;
@@ -249,7 +247,7 @@
   .diag-dot.is-ok { background: var(--ok); }
   .diag-dot.is-warn { background: var(--warn); }
   .diag-footer {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap;
     padding: 10px 18px; border-top: 1px solid var(--line-subtle);
     background: color-mix(in srgb, var(--canvas) 55%, var(--surface));
     font-size: var(--fs-sm); color: var(--secondary);
@@ -389,9 +387,8 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     padding: 14px 18px; border-bottom: 1px solid var(--line-subtle);
   }
-  .speed-head-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .speed-head-copy { display: flex; align-items: center; gap: 5px; min-width: 0; }
   .speed-title { font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
-  .speed-sub { font-size: var(--fs-sm); color: var(--secondary); }
   .speed-progress {
     padding: 10px 18px 2px; display: flex; flex-direction: column; gap: 6px;
   }
@@ -420,7 +417,7 @@
     .diag-strip, .speed-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .diag-cell:nth-child(3), .speed-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--line-subtle); }
     .diag-cell:nth-child(4), .speed-cell:nth-child(4) { border-top: 1px solid var(--line-subtle); }
-    .feature-setting { align-items: flex-start; gap: 11px; padding: 13px 14px; }
+    .feature-setting { align-items: center; gap: 11px; padding: 13px 14px; }
     .feature-subrow, .feature-notice { margin-left: 14px; margin-right: 14px; padding-left: 14px; padding-right: 14px; }
   }
 
@@ -897,7 +894,6 @@
   }
   .empty-icon svg { width: 22px; height: 22px; }
   .empty-title { font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
-  .empty-desc { font-size: var(--fs-sm); color: var(--secondary); line-height: 1.55; }
 
   /* Session Detail */
   .detail-head {
@@ -917,8 +913,36 @@
     font-size: var(--fs-sm); color: var(--secondary); margin-top: 3px;
     font-variant-numeric: tabular-nums;
   }
-  .detail-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; }
+  .detail-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 0 1 auto; }
 
+  .session-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 5px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    box-shadow: 0 8px 22px rgb(0 0 0 / 18%);
+  }
+  .session-menu button {
+    display: block;
+    width: 100%;
+    padding: 7px 11px;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    border-radius: var(--r-sm);
+    font: inherit;
+    font-size: var(--fs-base);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .session-menu button:is(:hover, :focus-visible) { background: var(--fill); }
+  .detail-view-bar:not(:has(> :not(.hidden))) { display: none; }
   .detail-view-bar {
     display: flex; align-items: center; gap: 7px; padding: 7px 16px;
     border-bottom: 1px solid var(--line-subtle); background: var(--surface); flex: none;
@@ -1332,6 +1356,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     font-variant-numeric: tabular-nums;
   }
+  .status-bar:has(.status-left:empty):has(.status-right:empty) { display: none; }
   .status-left { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .status-left.is-error { color: var(--danger); }
   .status-left.is-ok { color: var(--ok); }
@@ -1355,7 +1380,7 @@
   .info-tip:hover, .info-tip:focus-visible { color: var(--accent-ink); opacity: 1; background: var(--accent-soft); outline: none; }
   .info-tip-text { display: none; }
   .info-tip-pop {
-    position: fixed; z-index: 10000; pointer-events: none; max-width: 280px;
+    position: fixed; z-index: 10000; pointer-events: none; max-width: min(320px, 100vw - 20px);
     padding: 8px 11px; border-radius: var(--r-md);
     background: var(--tooltip-bg); color: var(--tooltip-ink);
     border: 1px solid rgb(255 255 255 / 12%); box-shadow: 0 10px 26px rgb(0 0 0 / 28%);
@@ -1545,7 +1570,6 @@
           <div class="sessions-batch-actions">
             <button type="button" class="btn btn-xs" id="btnSelectAllVisible"></button>
             <button type="button" class="btn btn-xs btn-danger-ghost" id="btnRecycleSelected" disabled></button>
-            <button type="button" class="btn btn-xs btn-ghost" id="btnCancelCleanMode"></button>
           </div>
         </div>
 
@@ -1560,7 +1584,6 @@
                 </svg>
               </div>
               <div class="empty-title" id="detailEmptyTitle"></div>
-              <div class="empty-desc" id="detailEmptyDesc"></div>
             </div>
 
             <div id="detailContent" class="hidden" style="display:flex;flex-direction:column;height:100%;min-height:0">
@@ -1574,11 +1597,14 @@
                 </div>
                 <div class="detail-actions">
                   <button type="button" class="btn btn-xs" id="btnBookmarkSession"></button>
-                  <button type="button" class="btn btn-xs hidden" id="btnAttachHandoff"></button>
-                  <button type="button" class="btn btn-xs hidden" id="btnNewChatHandoff"></button>
-                  <button type="button" class="btn btn-xs" id="btnCopyHandoff"></button>
-                  <button type="button" class="btn btn-xs" id="btnCopyMd"></button>
-                  <button type="button" class="btn btn-xs btn-primary" id="btnExportMd"></button>
+                  <button type="button" class="btn btn-xs btn-primary hidden" id="btnAttachHandoff"></button>
+                  <button type="button" class="btn btn-xs btn-primary" id="btnCopyHandoff"></button>
+                  <button type="button" class="btn btn-xs btn-ghost session-more" popovertarget="sessionMenu"><span aria-hidden="true">•••</span></button>
+                  <div class="session-menu" id="sessionMenu" popover>
+                    <button type="button" class="hidden" id="btnNewChatHandoff"></button>
+                    <button type="button" id="btnCopyMd"></button>
+                    <button type="button" id="btnExportMd"></button>
+                  </div>
                 </div>
               </div>
 
@@ -1736,7 +1762,6 @@
               </svg>
             </div>
             <div class="empty-title" id="impEmptyTitle"></div>
-            <div class="empty-desc" id="impEmptyDesc"></div>
           </div>
 
           <div id="impDetailContent" class="hidden" style="display:flex;flex-direction:column;height:100%;min-height:0">
@@ -1750,10 +1775,13 @@
               </div>
               <div class="detail-actions">
                 <button type="button" class="btn btn-xs btn-primary hidden" id="btnImpAttachHandoff"></button>
-                <button type="button" class="btn btn-xs hidden" id="btnImpNewChatHandoff"></button>
                 <button type="button" class="btn btn-xs btn-primary" id="btnImpCopyHandoff"></button>
-                <button type="button" class="btn btn-xs hidden" id="btnImpCopyPath"></button>
-                <button type="button" class="btn btn-xs" id="btnImpExportMd"></button>
+                <button type="button" class="btn btn-xs btn-ghost session-more" popovertarget="impMenu"><span aria-hidden="true">•••</span></button>
+                <div class="session-menu" id="impMenu" popover>
+                  <button type="button" class="hidden" id="btnImpNewChatHandoff"></button>
+                  <button type="button" class="hidden" id="btnImpCopyPath"></button>
+                  <button type="button" id="btnImpExportMd"></button>
+                </div>
               </div>
             </div>
 
@@ -1782,7 +1810,7 @@
         <div class="usage-head">
           <div class="features-page-head">
             <h2 class="usage-title" id="usageTitle"></h2>
-            <p class="features-subtitle" id="usageSubtitle"></p>
+            <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="usageSubtitle"></span></span>
           </div>
           <div class="segmented" id="rangeGroup" role="group">
             <button type="button" class="seg-btn" data-range="today" aria-pressed="false"></button>
@@ -1919,7 +1947,7 @@
         <div class="usage-head">
           <div class="features-page-head">
             <h2 class="usage-title" id="netcheckTitle"></h2>
-            <p class="features-subtitle" id="netcheckSubtitle"></p>
+            <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="netcheckSubtitle"></span></span>
           </div>
         </div>
 
@@ -1973,7 +2001,7 @@
           <div class="speed-head">
             <div class="speed-head-copy">
               <h3 class="speed-title" id="speedTitle"></h3>
-              <p class="speed-sub" id="speedSubtitle"></p>
+              <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="speedSubtitle"></span></span>
             </div>
             <div style="display:flex;align-items:center;gap:6px">
               <button type="button" class="btn btn-xs" id="btnSpeedStart"></button>
@@ -1999,7 +2027,7 @@
       <div class="features-inner">
         <div class="features-page-head">
           <h2 class="usage-title" id="featuresTitle"></h2>
-          <p class="features-subtitle" id="featuresSubtitle"></p>
+          <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="featuresSubtitle"></span></span>
         </div>
 
         <section class="group-section">
@@ -2018,7 +2046,7 @@
                 </span>
                 <span class="feature-copy">
                   <span class="feature-title" id="memoryAidTitle"></span>
-                  <span class="feature-desc" id="memoryAidDesc"></span>
+                  <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="memoryAidDesc"></span></span>
                 </span>
                 <input class="setting-switch" type="checkbox" role="switch" id="chkMemoryAid" checked>
               </label>
@@ -2035,7 +2063,7 @@
                 </span>
                 <span class="feature-copy">
                   <span class="feature-title" id="extSessionsTitle"></span>
-                  <span class="feature-desc" id="extSessionsDesc"></span>
+                  <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="extSessionsDesc"></span></span>
                 </span>
                 <input class="setting-switch" type="checkbox" role="switch" id="chkExternalSessions">
               </label>
@@ -2065,7 +2093,7 @@
                 </span>
                 <span class="feature-copy">
                   <span class="feature-title" id="guardCmdTitle"></span>
-                  <span class="feature-desc" id="guardCmdDesc"></span>
+                  <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="guardCmdDesc"></span></span>
                 </span>
                 <input class="setting-switch" type="checkbox" role="switch" id="chkGuardCmd">
               </label>
@@ -2081,7 +2109,7 @@
                 </span>
                 <span class="feature-copy">
                   <span class="feature-title" id="guardFilesTitle"></span>
-                  <span class="feature-desc" id="guardFilesDesc"></span>
+                  <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="guardFilesDesc"></span></span>
                 </span>
                 <input class="setting-switch" type="checkbox" role="switch" id="chkGuardFiles">
               </label>
@@ -2096,7 +2124,6 @@
           <div class="card settings-card">
             <div class="diag-strip" id="diagGrid"></div>
             <div class="diag-footer">
-              <span id="diagFooterNote"></span>
               <button type="button" class="btn btn-xs" id="btnClearUsageCache"></button>
             </div>
           </div>
@@ -2106,7 +2133,7 @@
   </section>
 
   <!-- Status Footer -->
-  <footer class="status-bar">
+  <footer class="status-bar" role="status">
     <span class="status-left" id="statusText"></span>
     <span class="status-right" id="statusRight"></span>
   </footer>
@@ -2127,7 +2154,8 @@
 <script>
 (() => {
   'use strict';
-  if (window.RegravitySharedUI) window.RegravitySharedUI.initInfoTips();
+  window.RegravitySharedUI.initInfoTips();
+  window.RegravitySharedUI.initSessionMenus();
 
   // -------------------------------------------------------------------------
   // SEP-1865 MCP Apps JSON-RPC 2.0 Host Bridge
@@ -2244,7 +2272,6 @@
       diagNode: 'Runtime', diagSqliteOk: 'SQLite ready', diagSqliteNo: 'SQLite unavailable',
       diagHooks: 'Bundled hooks', diagHooksCount: '$1 active', diagGlobalOn: 'Desktop hook also active',
       diagBookmarks: 'Bookmarks', diagCache: 'Usage cache', diagReadOnly: 'Read-only access',
-      diagFooterNote: 'Local transcripts & databases are accessed read-only; plugin data stays isolated.',
       clearUsageCache: 'Clear cache', clearedUsageCache: 'Usage cache cleared.',
       memoryAidOn: 'Enabled',
       settingSaved: 'Setting saved (takes effect immediately).',
@@ -2255,7 +2282,7 @@
       // Network check i18n
       netcheckTitle: 'Network check', netcheckSubtitle: 'Diagnose exit region, AI service reachability, and node throughput.',
       netStart: 'Start check', netChecking: 'Checking…', netCopyReport: 'Copy redacted report', netCopiedReport: 'Redacted network report copied.',
-      netIdleVerdict: 'Click "Start check" to test AI service connectivity, region, and latency.',
+      netIdleVerdict: 'Not checked yet',
       netBusyVerdict: 'Testing exit IP and AI service connectivity…',
       netVerdictOk: 'AI services are reachable with no region blocks detected.',
       netVerdictWarn: 'Reachable with partial warnings — inspect highlighted rows below.',
@@ -2308,7 +2335,7 @@
       unitNotes: 'notes',
       allWorkspaces: 'All workspaces', allStatuses: 'All', activeOnly: 'Active', archivedOnly: 'Archived',
       sortRecent: 'Most recent', sortWorkspace: 'Group by project', sortOldest: 'Oldest first', sortSize: 'Largest size', sortMessages: 'Most messages',
-      cleanMode: 'Clean', cleanHint: 'Select sessions to move safely to Trash.',
+      cleanMode: 'Batch cleanup',
       cleanSelected: '$1 selected ($2 to free)', selectAllVisible: 'Select all visible', clearSelection: 'Clear selection',
       moveToTrash: 'Move to Trash',
       recycleModalTitle: 'Move sessions to Trash?',
@@ -2322,8 +2349,7 @@
       resetFilters: 'Reset', searching: 'Searching…',
       filteredSessions: '$1 / $2 sessions · $3',
       hitCounter: '$1 / $2 matches',
-      emptyTitle: 'Select a conversation',
-      emptyDesc: 'Choose a session on the left to read formatted history, save bookmarks with notes, copy a handoff summary, or export Markdown.',
+      moreActions: 'More actions', emptyTitle: 'Select a session',
       loading: 'Loading…', loadingSession: 'Loading conversation…',
       noSessions: 'No matching sessions.', noBookmarks: 'No bookmarks yet. Bookmark any session or message to save key insights and notes.',
       noMessages: 'No readable messages in this session.',
@@ -2351,8 +2377,7 @@
       impCopyCtxTip: 'Copy this session\'s key progress (secrets redacted) to clipboard — paste into a new Antigravity chat in the target project to continue.',
       impCopyPathTip: 'Copy this project\'s local folder path so you can quickly add it via + in Antigravity\'s sidebar.',
       impExportMdTip: 'Export the full conversation transcript as a Markdown (.md) file.',
-      impEmptyTitle: 'Continue a session in Antigravity',
-      impEmptyDesc: 'Choose a local session from Codex, Claude Code, Cursor, or OpenCode. Review the conversation, then copy a handoff summary into your project chat. The original session stays unchanged.',
+      impEmptyTitle: 'Select an external session to continue',
       copy: 'Copy', copied: 'Copied', exportedShort: 'Saved',
       showTools: 'Show tools', showThinking: 'Show thinking',
       thinking: 'Thinking', toolsLabel: 'Tools', ranToolSteps: 'Ran $1 tool step(s)',
@@ -2376,7 +2401,7 @@
       noModels: 'No model records in the selected range.', noConvs: 'No conversations in the selected range.',
       noMatchedConvs: 'No matching conversations.',
       sqliteWarn: 'Node SQLite unavailable — usage analytics requires Node 22.5+.',
-      unitSessions: 'sessions', unitMsgs: 'messages', unitTurns: 'turns', unitTokens: 'tokens', unitBookmarks: 'bookmarks',
+      unitSessions: 'sessions', unitMsgs: 'messages', unitTurns: 'turns', unitTokens: 'tokens',
       workspace: 'Workspace', session: 'Session',
     },
     zh: {
@@ -2399,7 +2424,6 @@
       diagNode: '运行环境', diagSqliteOk: 'SQLite 就绪', diagSqliteNo: '需 Node 22.5+',
       diagHooks: '内置钩子', diagHooksCount: '$1 项已注册', diagGlobalOn: '桌面全局 Hook 共存',
       diagBookmarks: '本地收藏', diagCache: '用量缓存', diagReadOnly: '会话库全程只读',
-      diagFooterNote: '本地对话与数据库全程只读，插件设置与缓存独立存放。',
       clearUsageCache: '清理缓存', clearedUsageCache: '已清理用量缓存，下次查看用量时将重新扫描。',
       memoryAidOn: '已开启',
       settingSaved: '设置已保存（无需重启，立即生效）。',
@@ -2410,7 +2434,7 @@
       // Network check i18n
       netcheckTitle: '网络检测', netcheckSubtitle: '诊断出口地区、AI 服务连通性与当前节点带宽速度。',
       netStart: '开始检测', netChecking: '检测中…', netCopyReport: '复制脱敏报告', netCopiedReport: '已复制脱敏网络诊断报告。',
-      netIdleVerdict: '点击「开始检测」诊断当前节点出口地区与 AI 服务连通性。',
+      netIdleVerdict: '尚未检测',
       netBusyVerdict: '正在检测出口 IP 与各 AI 服务连通性…',
       netVerdictOk: '核心 AI 服务全部连通，未检测到地区受限。',
       netVerdictWarn: '部分服务存在延迟或异常提醒，请查看下方标亮项。',
@@ -2463,7 +2487,7 @@
       unitNotes: '条笔记',
       allWorkspaces: '全部工作区', allStatuses: '全部', activeOnly: '未归档', archivedOnly: '已归档',
       sortRecent: '最近活跃', sortWorkspace: '按项目分组', sortOldest: '最早时间', sortSize: '占用空间', sortMessages: '消息最多',
-      cleanMode: '批量清理', cleanHint: '勾选要清理的会话，将安全移入系统回收站。',
+      cleanMode: '批量清理',
       cleanSelected: '已选 $1 个会话（预计释放 $2）', selectAllVisible: '全选当前列表', clearSelection: '取消全选',
       moveToTrash: '移入回收站',
       recycleModalTitle: '移入回收站？',
@@ -2477,8 +2501,7 @@
       resetFilters: '重置筛选', searching: '正在搜索…',
       filteredSessions: '匹配 $1 / $2 个会话 · $3',
       hitCounter: '$1 / $2 处匹配',
-      emptyTitle: '选择一个会话开始查看',
-      emptyDesc: '在左侧点击任意本地会话，即可阅读排版内容、收藏重点备注、一键生成交接摘要或导出 Markdown。',
+      moreActions: '更多操作', emptyTitle: '选择会话',
       loading: '正在读取…', loadingSession: '正在读取会话内容…',
       noSessions: '暂无匹配的会话。', noBookmarks: '还没有收藏。在阅读会话时点击右上角「收藏」即可保存重点与备注。',
       noMessages: '该会话暂无可显示的对话记录（可能仅包含本地索引）。',
@@ -2506,8 +2529,7 @@
       impCopyCtxTip: '复制这条外部会话的关键进度（已自动脱敏），粘贴到目标项目的 Antigravity 新对话中发送即可继续。',
       impCopyPathTip: '复制该项目本地目录路径，方便在 Antigravity 左侧点「+」快速添加项目。',
       impExportMdTip: '将完整对话记录导出为 Markdown (.md) 文件。',
-      impEmptyTitle: '在 Antigravity 里接着做',
-      impEmptyDesc: '选择本机的 Codex、Claude Code、Cursor 或 OpenCode 会话。核对内容后，将交接摘要复制到目标项目的对话中。原会话保持不变。',
+      impEmptyTitle: '选择要继续的外部会话',
       copy: '复制', copied: '已复制', exportedShort: '已导出',
       showTools: '显示工具', showThinking: '显示思考',
       thinking: '思考过程', toolsLabel: '调用工具', ranToolSteps: '执行了 $1 步工具调用',
@@ -2531,7 +2553,7 @@
       noModels: '当前时间范围内暂无模型记录。', noConvs: '当前时间范围内暂无会话记录。',
       noMatchedConvs: '没有匹配的会话记录。',
       sqliteWarn: '当前 Node 版本不支持内置 SQLite，用量统计需要 Node 22.5+。',
-      unitSessions: '个会话', unitMsgs: '条消息', unitTurns: '轮', unitTokens: '个 Token', unitBookmarks: '条收藏',
+      unitSessions: '个会话', unitMsgs: '条消息', unitTurns: '轮', unitTokens: '个 Token',
       workspace: '工作区', session: '会话',
     },
   };
@@ -2696,6 +2718,10 @@
     return new Intl.NumberFormat(localeCode()).format(Math.round(Number(n || 0)));
   }
 
+  function sessionCount(n) {
+    return formatExact(n) + ' ' + (!isZh() && n === 1 ? 'session' : tr('unitSessions'));
+  }
+
   function formatScaled(n, axis = false) {
     const val = Number(n || 0);
     if (!Number.isFinite(val) || val === 0) return '0';
@@ -2777,23 +2803,12 @@
       setStatus(`${tr('featuresTitle')} · ${enabledCount} / 4 ${tr('memoryAidOn')}`, tr('featuresTimingTag'));
       return;
     }
-    if (state.tab === 'import') {
-      const d = state.impData;
-      const enabledNames = [];
-      if (state.externalSources?.codex) enabledNames.push('Codex');
-      if (state.externalSources?.claudeCode) enabledNames.push('Claude Code');
-      if (state.externalSources?.cursor) enabledNames.push('Cursor');
-      if (state.externalSources?.opencode) enabledNames.push('OpenCode');
-      const left = d ? `${formatExact(d.totalCount || 0)} ${tr('unitSessions')}` : tr('importTab');
-      setStatus(left, enabledNames.join(' · '));
-      return;
-    }
     if (state.tab === 'network') {
       if (state.netReport) {
         const okCnt = (state.netReport.probes || []).filter(p => p.status === 'ok').length;
         setStatus(`${tr('netcheckTitle')} · ${okCnt} / ${(state.netReport.probes || []).length} OK`, `${state.netReport.durationMs || 0}ms`);
       } else {
-        setStatus(tr('netcheckTitle'), '');
+        setStatus('');
       }
       return;
     }
@@ -2803,15 +2818,12 @@
       const hitText = totalIn > 0 ? ` · ${tr('cacheHitPct', Math.round((s.cacheRead / totalIn) * 100))}` : '';
       const rangeLabels = { today: tr('today'), '7d': tr('d7'), '30d': tr('d30'), month: tr('month'), all: tr('rangeAll') };
       setStatus(
-        `${rangeLabels[state.range] || state.range} · ${formatExact(s.conversations || 0)} ${tr('unitSessions')} · ${formatExact(s.turns || 0)} ${tr('unitTurns')}${hitText}`,
+        `${rangeLabels[state.range] || state.range} · ${sessionCount(s.conversations)} · ${formatExact(s.turns || 0)} ${tr('unitTurns')}${hitText}`,
         state.usage.meta?.durationMs != null ? `${state.usage.meta.durationMs}ms` : '',
       );
-    } else if (state.sessionsData) {
-      const d = state.sessionsData;
-      setStatus(
-        `${formatExact(d.totalCount || 0)} ${tr('unitSessions')} · ${formatBytes(d.totalSizeBytes || 0)}`,
-        `${formatExact(d.bookmarkCount || 0)} ${tr('unitBookmarks')}`,
-      );
+    } else {
+      // Session totals and bookmark counts are already in the toolbar.
+      setStatus('');
     }
   }
 
@@ -3358,7 +3370,14 @@
     el('btnNewChatHandoff')?.classList.toggle('hidden', !canNewChat);
     el('btnImpAttachHandoff')?.classList.toggle('hidden', !canAttach);
     el('btnImpNewChatHandoff')?.classList.toggle('hidden', !canNewChat);
-    el('btnImpCopyHandoff')?.classList.toggle('btn-primary', !canAttach && !canNewChat);
+    // Keep one direct handoff action. Copy stays available when the host supports attaching.
+    for (const prefix of ['', 'Imp']) {
+      const copy = el('btn' + prefix + 'CopyHandoff');
+      const menu = el(prefix ? 'impMenu' : 'sessionMenu');
+      if (canAttach) menu.prepend(copy);
+      else menu.parentElement.querySelector('.session-more').before(copy);
+      copy.className = canAttach ? '' : 'btn btn-xs btn-primary';
+    }
   }
 
   function pathToFileUri(filePath) {
@@ -3575,7 +3594,6 @@
     el('guardFilesTitle').textContent = tr('guardFilesTitle');
     el('guardFilesDesc').textContent = tr('guardFilesDesc');
     el('diagGroupTitle').textContent = tr('diagGroupTitle');
-    el('diagFooterNote').textContent = tr('diagFooterNote');
     el('btnClearUsageCache').textContent = tr('clearUsageCache');
     renderFeatureSwitches();
     renderDiagnostics();
@@ -3602,6 +3620,7 @@
     el('btnPrivacyLabel').textContent = state.privacy ? tr('detailsHidden') : tr('hideDetails');
     el('btnPrivacy').classList.toggle('is-active', state.privacy);
     el('btnRefreshTop').title = tr('refresh');
+    for (const btn of document.querySelectorAll('.session-more')) btn.title = tr('moreActions');
     el('btnLang').textContent = isZh() ? 'EN' : '中文';
 
     el('subAll').textContent = tr('allSessions');
@@ -3625,14 +3644,12 @@
       sp.textContent = bmInjMap[sp.dataset.bminjectLabel] || sp.dataset.bminjectLabel;
     }
     el('lblShowSubagents').textContent = tr('showSubagents');
-    el('btnToggleCleanMode').textContent = tr('cleanMode');
+    renderCleanBar();
     el('btnRecycleSelected').textContent = tr('moveToTrash');
-    el('btnCancelCleanMode').textContent = tr('cancel');
     el('recycleModalTitle').textContent = tr('recycleModalTitle');
     el('btnRecycleCancel').textContent = tr('cancel');
     el('btnRecycleConfirm').textContent = tr('recycleConfirm');
     el('detailEmptyTitle').textContent = tr('emptyTitle');
-    el('detailEmptyDesc').textContent = tr('emptyDesc');
     el('btnBackList').textContent = tr('backToList');
     el('btnAttachHandoff').textContent = tr('attachHandoff');
     el('btnNewChatHandoff').textContent = tr('newChatHandoff');
@@ -3653,7 +3670,6 @@
     }
     el('impSearchInput').placeholder = tr('impSearchPlaceholder');
     el('impEmptyTitle').textContent = tr('impEmptyTitle');
-    el('impEmptyDesc').textContent = tr('impEmptyDesc');
     el('btnImpBackList').textContent = tr('backToList');
     el('btnImpAttachHandoff').textContent = tr('impAttachCtx');
     el('btnImpAttachHandoff').title = tr('impAttachCtxTip');
@@ -3799,7 +3815,9 @@
   function renderCleanBar() {
     const toggleBtn = el('btnToggleCleanMode');
     if (toggleBtn) {
-      toggleBtn.disabled = state.privacy || state.recyclingSessions;
+      toggleBtn.textContent = tr(state.cleanMode ? 'cancel' : 'cleanMode');
+      toggleBtn.classList.toggle('hidden', state.privacy || (!state.cleanMode && !state.sessionsData?.sessions?.length));
+      toggleBtn.disabled = state.recyclingSessions;
       toggleBtn.classList.toggle('is-active', state.cleanMode && !state.privacy);
       toggleBtn.setAttribute('aria-pressed', String(state.cleanMode && !state.privacy));
     }
@@ -3811,15 +3829,16 @@
 
     const items = state.sessionsData?.sessions || [];
     const sizeById = new Map(items.map(s => [s.id, s.sizeBytes || 0]));
-    let selectedCount = 0;
+    // Only visible sessions can be included in a Trash confirmation.
     let selectedBytes = 0;
     for (const id of state.checkedSessionIds) {
-      selectedCount++;
       if (sizeById.has(id)) selectedBytes += sizeById.get(id);
+      else state.checkedSessionIds.delete(id);
     }
+    const selectedCount = state.checkedSessionIds.size;
     el('sessionsBatchInfo').textContent = selectedCount > 0
       ? tr('cleanSelected', selectedCount, formatBytes(selectedBytes))
-      : tr('cleanHint');
+      : '';
     const allSelected = items.length > 0 && items.every(s => state.checkedSessionIds.has(s.id));
     const selAllBtn = el('btnSelectAllVisible');
     selAllBtn.textContent = allSelected ? tr('clearSelection') : tr('selectAllVisible');
@@ -3832,6 +3851,9 @@
     const data = state.sessionsData;
     const summaryPill = el('sessionsSummaryPill');
     const bmBadge = el('bookmarkBadge');
+    el('archiveGroup').classList.toggle('hidden', state.archiveFilter === 'all' && !data?.archivedCount);
+    el('chkSubagents').closest('label').classList.toggle('hidden', !state.showSubagents && !data?.subagentCount);
+    el('wsSelectWrap').classList.toggle('hidden', !state.workspace && !data?.workspaces?.length);
     const archBadge = el('archivedCountBadge');
     const subBadge = el('subagentCountBadge');
     const filtered = Boolean(state.query.trim() || state.workspace || state.archiveFilter !== 'all');
@@ -3840,7 +3862,7 @@
       summaryPill.classList.toggle('is-filtered', filtered);
       summaryPill.textContent = filtered
         ? tr('filteredSessions', formatExact(data.totalCount || 0), formatExact(totalAll || 0), formatBytes(data.totalSizeBytes || 0))
-        : `${formatExact(data.totalCount || 0)} ${tr('unitSessions')} · ${formatBytes(data.totalSizeBytes || 0)}`;
+        : `${sessionCount(data.totalCount)} · ${formatBytes(data.totalSizeBytes || 0)}`;
       bmBadge.textContent = data.bookmarkCount > 0 ? String(data.bookmarkCount) : '';
       if (archBadge) archBadge.textContent = data.archivedCount > 0 ? String(data.archivedCount) : '';
       if (subBadge) subBadge.textContent = data.subagentCount > 0 ? String(data.subagentCount) : '';
@@ -3951,7 +3973,6 @@
     if (state.loadingDetail && (!state.detail || state.detail.id !== state.selectedId)) {
       emptyEl.classList.remove('hidden');
       el('detailEmptyTitle').textContent = tr('loadingSession');
-      el('detailEmptyDesc').textContent = '';
       contentEl.classList.add('hidden');
       return;
     }
@@ -3959,7 +3980,6 @@
     if (!d) {
       emptyEl.classList.remove('hidden');
       el('detailEmptyTitle').textContent = tr('emptyTitle');
-      el('detailEmptyDesc').textContent = tr('emptyDesc');
       contentEl.classList.add('hidden');
       return;
     }
@@ -4049,6 +4069,7 @@
     }
 
     const stream = el('sessionMessages');
+    window.RegravitySharedUI.syncMessageFilters(state.privacy ? [] : d.messages || [], el('chkTools'), el('chkThinking'));
     if (state.privacy) {
       stream.replaceChildren(mk('div', 'empty-row', tr('maskedBody')));
       return;
@@ -5036,6 +5057,7 @@
     const list = el('usageConvs');
     const summaryEl = el('usageConvSummary');
     const rawItems = state.usage?.conversations || [];
+    el('usageShowSubagents').closest('label').classList.toggle('hidden', !state.usageShowSubagents && !rawItems.some(c => c.isSubagent));
     const baseItems = state.usageShowSubagents ? rawItems : rawItems.filter(c => !c.isSubagent);
     const needle = state.privacy ? '' : state.usageConvQuery.trim().toLowerCase();
     const convModelEntry = (c, m) => m ? (c.models || []).find(x => x.model === m) : null;
@@ -5759,13 +5781,17 @@
     for (const btn of el('impSourceGroup').querySelectorAll('button[data-impsrc]')) {
       const k = btn.dataset.impsrc;
       if (k === 'all') continue;
-      btn.classList.toggle('hidden', !visMap[k]);
+      btn.classList.toggle('hidden', k !== state.impSource && !(visMap[k] && counts[k] > 0));
     }
+    const sources = Object.keys(visMap).filter(k => visMap[k] && counts[k] > 0);
+    el('impSourceGroup').classList.toggle('hidden', state.impSource === 'all' && sources.length <= 1);
+    el('impWsWrap').classList.toggle('hidden', !state.impWorkspace && !state.impData?.workspaces?.length);
     const archWrap = el('impCodexArchWrap');
     if (archWrap) {
       archWrap.classList.toggle('hidden', !srcs.codex || !(counts.codexArchived > 0) || (state.impSource !== 'all' && state.impSource !== 'codex'));
       el('impCodexArchCountBadge').textContent = counts.codexArchived > 0 ? String(counts.codexArchived) : '';
     }
+    return sources;
   }
 
   function renderImportWorkspaceSelect() {
@@ -5840,13 +5866,14 @@
 
   function renderExternalImportList() {
     const data = state.impData;
+    const sources = syncImportHeaderCounts();
     const pill = el('impSummaryPill');
     if (data && pill) {
       const sizePart = data.totalSizeBytes > 0 ? ` · ${formatBytes(data.totalSizeBytes)}` : '';
-      pill.textContent = `${formatExact(data.totalCount || 0)} ${tr('unitSessions')}${sizePart}`;
+      const prefix = sources.length === 1 && state.impSource === 'all' ? formatExtSourceName(sources[0]) + ' · ' : '';
+      pill.textContent = prefix + sessionCount(data.totalCount) + sizePart;
     }
     syncFilterVisuals();
-    syncImportHeaderCounts();
 
     const host = el('impList');
     const items = data?.sessions || [];
@@ -5856,8 +5883,7 @@
     }
 
     const frag = document.createDocumentFragment();
-    const activeSourceTypes = [data?.sourceCounts?.codex, data?.sourceCounts?.['claude-code'], data?.sourceCounts?.cursor, data?.sourceCounts?.opencode].filter(c => (c || 0) > 0).length;
-    const showSourceBadge = state.impSource === 'all' && activeSourceTypes > 1;
+    const showSourceBadge = state.impSource === 'all' && sources.length > 1;
     const groupByWs = state.impSort === 'workspace';
     const DEFAULT_PER_GROUP = 6;
 
@@ -5929,14 +5955,12 @@
     if (!state.impActiveId) {
       emptyEl.classList.remove('hidden');
       el('impEmptyTitle').textContent = tr('impEmptyTitle');
-      el('impEmptyDesc').textContent = tr('impEmptyDesc');
       contentEl.classList.add('hidden');
       return;
     }
     if (state.impLoadingDetail && (!state.impDetail || state.impDetail.id !== state.impActiveId)) {
       emptyEl.classList.remove('hidden');
       el('impEmptyTitle').textContent = tr('loadingSession');
-      el('impEmptyDesc').textContent = '';
       contentEl.classList.add('hidden');
       return;
     }
@@ -5969,6 +5993,7 @@
     }
 
     const stream = el('impMessages');
+    window.RegravitySharedUI.syncMessageFilters(state.privacy ? [] : d.messages || [], el('chkImpTools'), el('chkImpThinking'));
     if (state.privacy) {
       stream.replaceChildren(mk('div', 'empty-row', tr('maskedBody')));
       return;
@@ -6064,6 +6089,7 @@
     el('tabImport').setAttribute('aria-selected', String(tab === 'import'));
     el('tabUsage').setAttribute('aria-selected', String(tab === 'usage'));
     el('tabNetwork').setAttribute('aria-selected', String(tab === 'network'));
+    el('btnRefreshTop').classList.toggle('hidden', tab === 'network');
     el('tabFeatures').setAttribute('aria-selected', String(tab === 'features'));
     el('viewSessions').classList.toggle('is-active', tab === 'sessions');
     el('viewImport').classList.toggle('is-active', tab === 'import');
@@ -6260,7 +6286,6 @@
   el('btnRefreshTop').addEventListener('click', () => {
     if (state.tab === 'import') { loadExternalImportSessions(); if (state.impActiveId) loadExternalImportDetail(state.impActiveId); }
     else if (state.tab === 'usage') { state.turnCache.clear(); loadUsage(true); }
-    else if (state.tab === 'network') { runNetworkCheckUi(); }
     else if (state.tab === 'features') {
       el('btnRefreshTop').classList.add('is-spinning');
       Promise.all([
@@ -6381,11 +6406,6 @@
     if (state.privacy) return;
     state.cleanMode = !state.cleanMode;
     if (!state.cleanMode) state.checkedSessionIds.clear();
-    renderSessionsList();
-  });
-  el('btnCancelCleanMode').addEventListener('click', () => {
-    state.cleanMode = false;
-    state.checkedSessionIds.clear();
     renderSessionsList();
   });
   el('btnSelectAllVisible').addEventListener('click', () => {

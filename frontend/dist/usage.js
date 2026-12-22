@@ -714,6 +714,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
 
     const rawItems = data?.conversations || [];
     const masked = !!privacy?.checked;
+    el('usageShowSubagents').closest('label').classList.toggle('hidden', !convShowSubagents && !rawItems.some(c => c.isSubagent));
     const baseItems = convShowSubagents ? rawItems : rawItems.filter(c => !c.isSubagent);
     const needle = masked ? '' : convQuery.trim().toLowerCase();
     const isFiltered = Boolean(needle || convWorkspace || convModel);

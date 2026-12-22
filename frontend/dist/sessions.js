@@ -859,6 +859,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   }
 
   function renderHeaderStats() {
+    el('sessionsArchiveFilter').classList.toggle('hidden', archiveFilter === 'all' && !listData?.archivedCount);
+    el('sessionsShowSubagents').closest('label').classList.toggle('hidden', !showSubagents && !listData?.subagentCount);
     const summary = el('sessionsSummary');
     if (summary) {
       if (!listData) {
@@ -891,6 +893,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     const sel = el('sessionsWorkspace');
     if (!sel) return;
     const workspaces = listData?.workspaces || [];
+    sel.classList.toggle('hidden', !workspace && !workspaces.length);
     const counts = listData?.workspaceCounts || {};
     const current = workspace;
     sel.replaceChildren();
@@ -909,10 +912,13 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     workspace = sel.value;
   }
 
-  function renderCleanBar() {
+  function renderCleanBar(visible) {
+    el('sessionRecycleOne').classList.toggle('hidden', isMasked() || cleanMode);
     const bar = el('sessionsCleanBar');
     const toggleBtn = el('sessionsCleanToggle');
     if (toggleBtn) {
+      toggleBtn.textContent = cleanMode ? label('取消', 'Cancel') : label('批量清理', 'Batch cleanup');
+      toggleBtn.classList.toggle('hidden', isMasked() || (!cleanMode && !visible.length));
       toggleBtn.classList.toggle('is-active', cleanMode);
       toggleBtn.setAttribute('aria-pressed', String(cleanMode));
     }
@@ -920,7 +926,6 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     bar.classList.toggle('hidden', !cleanMode);
     if (!cleanMode) return;
 
-    const visible = getVisibleSessions();
     const sizeById = new Map(visible.map(s => [s.id, s.sizeBytes || 0]));
     let selectedBytes = 0;
     for (const id of checkedIds) {
@@ -932,7 +937,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         ? label('已选 $1 个会话（预计释放 $2）', '$1 selected ($2 to free)')
           .replace('$1', String(checkedIds.size))
           .replace('$2', formatBytes(selectedBytes))
-        : label('勾选要清理的会话，将安全移入系统回收站', 'Select sessions to move safely to the Recycle Bin');
+        : '';
     }
     const runBtn = el('sessionsRecycleSelected');
     if (runBtn) runBtn.disabled = checkedIds.size === 0;
@@ -951,9 +956,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     if (!container) return;
     renderHeaderStats();
     renderWorkspaceOptions();
-    renderCleanBar();
-
     const items = getVisibleSessions();
+    renderCleanBar(items);
     if (loadingList && !listData) {
       container.replaceChildren();
       const empty = document.createElement('div');
@@ -1018,7 +1022,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         cb.addEventListener('change', () => {
           if (cb.checked) checkedIds.add(item.id);
           else checkedIds.delete(item.id);
-          renderCleanBar();
+          renderCleanBar(items);
         });
         row.append(cb);
       }
@@ -1102,7 +1106,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     if (!emptyNode || !contentNode) return;
 
     const emptyText = !selectedId
-      ? label('在左侧选择一个会话查看内容、收藏或导出 Markdown', 'Select a session on the left to inspect, bookmark, or export Markdown')
+      ? label('选择会话', 'Select a session')
       : (loadingDetail && (!detailData || detailData.id !== selectedId))
         ? label('正在读取会话内容…', 'Loading conversation…')
         : (!detailData ? label('无法加载该会话内容', 'Unable to load this session') : '');
@@ -1226,6 +1230,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
     const stream = el('sessionMessages');
     if (!stream) return;
+    window.RegravitySharedUI.syncMessageFilters(isMasked() ? [] : detailData.messages || [], el('sessionShowTools'), el('sessionShowThinking'));
     if (isMasked()) {
       hitNodes = [];
       hitIdx = -1;
@@ -2213,6 +2218,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           false
         );
       }
+      if (!failCount && !checkedIds.size) cleanMode = false;
       await loadList(true);
       if (!selectedId) renderDetail();
     } catch (err) {
@@ -2363,6 +2369,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
   privacy?.addEventListener('change', () => {
     if (isMasked()) {
+      cleanMode = false;
+      checkedIds.clear();
       editingStep = null;
       editingSessionNote = false;
       editingBookmarkId = null;

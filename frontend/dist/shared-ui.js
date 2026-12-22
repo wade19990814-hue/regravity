@@ -45,6 +45,13 @@
     if (infoTipsInitialized || typeof document === 'undefined' || !document.body) return;
     infoTipsInitialized = true;
 
+    document.querySelectorAll('.info-tip').forEach(function (tip, i) {
+      var text = tip.querySelector('.info-tip-text');
+      text.id = text.id || 'info-tip-' + i;
+      tip.setAttribute('aria-labelledby', text.id);
+      tip.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg>');
+    });
+
     var pop = document.createElement('div');
     pop.className = 'info-tip-pop hidden';
     pop.setAttribute('role', 'tooltip');
@@ -67,7 +74,7 @@
       var top = rect.top - popRect.height - 8;
       if (top < margin) top = rect.bottom + 8;
       pop.style.left = Math.round(left) + 'px';
-      pop.style.top = Math.round(top) + 'px';
+      pop.style.top = Math.round(Math.max(margin, Math.min(top, window.innerHeight - popRect.height - margin))) + 'px';
       pop.classList.add('is-open');
     }
 
@@ -113,7 +120,35 @@
     window.addEventListener('resize', hidePop);
   }
 
+  // Keep the menu in the top layer so scrolling detail panes cannot clip it.
+  function initSessionMenus() {
+    document.querySelectorAll('.session-more').forEach(function (trigger) {
+      var menu = document.getElementById(trigger.getAttribute('popovertarget'));
+      function position() {
+        if (!menu.matches(':popover-open')) return;
+        var rect = trigger.getBoundingClientRect();
+        var left = document.dir === 'rtl' ? rect.left : rect.right - menu.offsetWidth;
+        menu.style.left = Math.max(8, Math.min(left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+        var top = rect.bottom + 4;
+        if (top + menu.offsetHeight > window.innerHeight - 8) top = rect.top - menu.offsetHeight - 4;
+        menu.style.top = Math.max(8, top) + 'px';
+      }
+      menu.addEventListener('toggle', position);
+      window.addEventListener('resize', position);
+      menu.addEventListener('click', function (event) {
+        if (event.target.closest('button')) menu.hidePopover();
+      });
+    });
+  }
+
+  function syncMessageFilters(messages, tools, thinking) {
+    tools.closest('label').classList.toggle('hidden', !messages.some(function (m) { return m.toolNames?.length; }));
+    thinking.closest('label').classList.toggle('hidden', !messages.some(function (m) { return m.thinking; }));
+  }
+
   global.RegravitySharedUI = {
+    initSessionMenus: initSessionMenus,
+    syncMessageFilters: syncMessageFilters,
     escapeHtml: escapeHtml,
     formatTokensCompact: formatTokensCompact,
     formatBytesShort: formatBytesShort,

@@ -890,6 +890,8 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   padding: 13px 0;
   cursor: pointer;
 }
+#featuresPanel .feature-setting { padding-block: 9px; }
+.feature-setting:has(.setting-switch:checked) .feature-symbol,
 .feature-setting:hover:not(.static-row) .feature-symbol {
   background: var(--accent-soft);
   color: var(--accent-ink);
@@ -899,6 +901,7 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   cursor: default;
 }
 
+.feature-setting + #companionPluginSection,
 .feature-setting + .feature-setting,
 .feature-subrow + .feature-setting {
   border-top: 1px solid var(--line-subtle);
@@ -968,8 +971,8 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 label.feature-setting:hover:has(input:enabled) .feature-title { color: var(--accent-ink); }
 
 .feature-symbol {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: var(--fill);
+  color: var(--secondary);
   width: 34px;
   height: 34px;
   border-radius: var(--r-md);
@@ -987,8 +990,8 @@ label.feature-setting:hover:has(input:enabled) .feature-title { color: var(--acc
 
 .feature-copy {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 5px;
   flex: 1;
   min-width: 0;
 }
@@ -1123,7 +1126,7 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
 .btn-danger-ghost { background: var(--danger-soft); color: var(--danger); }
 .btn-danger-ghost:hover:enabled { background: var(--danger); color: var(--on-accent); }
 .action-list .danger-item { color: var(--danger); }
-.action-list .danger-item:hover:enabled { background: var(--danger-soft); }
+.action-list .danger-item:is(:hover, :focus-visible):enabled { background: var(--danger-soft); }
 .text-link { color: var(--secondary); }
 .text-link:hover:enabled { background: var(--fill); color: var(--ink); }
 
@@ -1182,13 +1185,17 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
 .models-panel[data-mode="google"] #providerNotes,
 .models-panel[data-mode="google"] #modelApply { display: none !important; }
 .models-panel[data-mode="providers"] #googleSection,
-.models-panel[data-mode="providers"] #routingSection,
-.models-panel[data-mode="providers"] #modelsSubtitle { display: none !important; }
+.models-panel[data-mode="providers"] #routingSection { display: none !important; }
 .models-panel[data-mode="routing"] #googleSection,
 .models-panel[data-mode="routing"] #chatSection,
 .models-panel[data-mode="routing"] #customSection,
 .models-panel[data-mode="routing"] #providerNotes,
 .models-panel[data-mode="routing"] #modelApply { display: none !important; }
+
+.models-panel[data-mode="google"] .manager-title .info-tip:not([data-mode="google"]),
+.models-panel[data-mode="providers"] .manager-title .info-tip:not([data-mode="providers"]),
+.models-panel[data-mode="routing"] .manager-title .info-tip:not([data-mode="routing"]),
+#providerNotes:not(:has(> :not(.hidden))) { display: none; }
 
 .manager-header-bar {
   flex: none;
@@ -1196,11 +1203,6 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-.manager-subtitle {
-  font-size: var(--fs-base);
-  color: var(--secondary);
-  line-height: 1.5;
 }
 .manager-gate-wrap {
   padding: 8px max(var(--page-inset), calc((100% - var(--page-wide-max)) / 2)) 24px;
@@ -1217,6 +1219,8 @@ button:is(.btn-ghost, .btn-outline):hover:enabled { background: var(--fill-hover
   letter-spacing: -.02em;
   margin-inline-end: auto;
 }
+.manager-title { margin-inline-end: auto; }
+.manager-title h2 { margin-inline-end: 0; }
 .manager-heading h2:focus { outline: none; }
 .row-action {
   border: 0;
@@ -1503,12 +1507,6 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
   color: var(--secondary);
 }
 .manager-gate button { margin-top: 14px; }
-.models-compat-note {
-  margin-top: 0;
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-  color: var(--secondary);
-}
 
 /* Settings panel */
 .about-hero-card {
@@ -1533,14 +1531,8 @@ body:has(#accountPrivacy:checked) :is(#serviceName, #serviceUrl, .service-manual
 }
 .about-hero-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-}
-.settings-footnote {
-  font-size: var(--fs-sm);
-  color: var(--secondary);
-  line-height: 1.6;
-  padding-inline: 2px;
 }
 .update-status { color: var(--accent-ink); font-weight: 500; margin-inline-end: 6px; }
 
@@ -1712,11 +1704,6 @@ dialog.model-settings { width: min(720px, 94vw); }
   gap: 3px;
   min-width: 0;
   flex: 1 1 auto;
-}
-.routing-toggle-desc {
-  font-size: var(--fs-sm);
-  line-height: 1.45;
-  color: var(--secondary);
 }
 .routing-toggle-subtitle {
   font-size: var(--fs-base);
@@ -2125,11 +2112,6 @@ dialog.model-settings { width: min(720px, 94vw); }
   font-weight: 550;
   color: var(--ink);
 }
-.routing-subtask-desc {
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-  color: var(--secondary);
-}
 .routing-subtask-controls {
   display: flex;
   align-items: center;
@@ -2275,8 +2257,7 @@ dialog.model-settings { width: min(720px, 94vw); }
 
 
 /* Inline hover info-tip badge & floating popover */
-.title-with-tip,
-.feature-title-line {
+.title-with-tip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -2318,7 +2299,7 @@ dialog.model-settings { width: min(720px, 94vw); }
   position: fixed;
   z-index: 10000;
   pointer-events: none;
-  max-width: 280px;
+  max-width: min(320px, 100vw - 20px);
   padding: 8px 11px;
   border-radius: var(--r-md);
   background: var(--tooltip-bg);

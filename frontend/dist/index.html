@@ -231,7 +231,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Session metrics">会话指标</span>
-                    <span class="feature-desc" data-en="Show context usage, speed, and remaining quota in the composer.">在输入栏查看上下文用量、输出速度与剩余额度。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Show context usage, speed, and remaining quota in the composer.">在输入栏查看上下文用量、输出速度与剩余额度。</span></span>
                   </span>
                   <span class="setting-detail" id="sessionMetricsDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="sessionMetrics"
@@ -247,7 +247,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Thinking effort slider">思考强度滑块</span>
-                    <span class="feature-desc" data-en="Drag the slider in the model menu to adjust thinking effort.">在模型菜单中拖动滑块调节思考强度。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Drag the slider in the model menu to adjust thinking effort.">在模型菜单中拖动滑块调节思考强度。</span></span>
                   </span>
                   <span class="setting-detail" id="effortSliderDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="effortSlider"
@@ -264,7 +264,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Floating status bar">悬浮状态条</span>
-                    <span class="feature-desc" data-en="While Antigravity is in the background, a small always-on-top bar shows running, waiting, and finished conversations. Click one to open it.">Antigravity 在后台时，用置顶小浮条显示运行中、待确认和已完成的会话，点击直达。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="While Antigravity is in the background, a small always-on-top bar shows running, waiting, and finished conversations. Click one to open it.">Antigravity 在后台时，用置顶小浮条显示运行中、待确认和已完成的会话，点击直达。</span></span>
                   </span>
                   <span class="setting-detail" id="floatingHudDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="floatingHud"
@@ -279,7 +279,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="In-chat message pins">对话消息图钉</span>
-                    <span class="feature-desc" data-en="Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.">在聊天内随手钉住消息或划词片段，快速跳楼层、同步会话收藏、压缩后必留约束，并支持带图钉一键开新对话。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Pin messages or highlighted excerpts in chat to jump back, sync with Sessions bookmarks, lock rules across compaction, or hand off to a clean chat.">钉住消息或选中的文字，方便回看或带到新对话。默认只收藏，需要时可选择下轮注入或每轮注入。</span></span>
                   </span>
                   <span class="setting-detail" id="messagePinsDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="messagePins"
@@ -296,7 +296,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Accounts &amp; external models">账号与外部模型</span>
-                    <span class="feature-desc" data-en="Enable Google account switching, ChatGPT / custom models, and model routing.">启用 Google 多账号切换、ChatGPT / 自定义模型与模型调度。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Enable Google account switching, ChatGPT / custom models, and model routing.">启用 Google 多账号切换、ChatGPT / 自定义模型与模型调度。</span></span>
                   </span>
                   <span class="setting-detail" id="accountModelsFeatureDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="accountModelsFeature"
@@ -322,13 +322,40 @@
                     </svg>
                   </span>
                   <span class="feature-copy">
-                    <span class="feature-title-line"><span class="feature-title" data-en="Post-compact memory aid">压缩防遗忘</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.">通过全局 PreInvocation 钩子即时生效，无需修改客户端或重启；仅在长对话压缩后的下一轮注入一次脱敏快照（≤16 KiB），与独立插件自动去重。</span></span></span>
-                    <span class="feature-desc" data-en="Automatically recap key goals and recent files after context compaction.">长对话压缩后，自动补充关键目标与近期文件。</span>
+                    <span class="feature-title" data-en="Post-compact memory aid">压缩防遗忘</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Runs via a global PreInvocation hook with no client patch or restart. Injects a redacted recap (≤16 KiB) once after compaction and deduplicates with the plugin.">长对话压缩后，在下一轮补充一次关键目标和近期文件。内容会脱敏，最多 16 KiB，与插件自动去重。</span></span>
                   </span>
                   <span class="setting-detail" id="compactRehydrateDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="compactRehydrate"
                     aria-describedby="compactRehydrateDetail" disabled>
                 </label>
+
+                <div id="companionPluginSection">
+                  <label class="feature-setting">
+                    <span class="feature-symbol" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3.5v3M12 3.5v3"/>
+                        <path d="M5.5 6.5h9v3.2a4.5 4.5 0 0 1-9 0V6.5Z"/>
+                        <path d="M10 14.2V17"/>
+                      </svg>
+                    </span>
+                    <span class="feature-copy">
+                      <span class="feature-title" data-en="Regravity companion plugin (Skill + MCP)">Regravity 配套插件（Skill + MCP）</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Installs the pin-sync MCP, companion Skill, and sidebar into ~/.gemini/config/plugins/regravity. Local edits trigger a confirmation before overwriting, and overwritten or removed files are backed up to the Recycle Bin.">安装后可在对话中查找和保存图钉、笔记。未修改的文件随 Regravity 更新，覆盖本地修改前会请你确认并备份到回收站。</span></span>
+                    </span>
+                    <span class="setting-detail" id="companionPluginDetail"></span>
+                    <input class="setting-switch" type="checkbox" role="switch" id="companionPlugin"
+                      aria-describedby="companionPluginDetail" disabled>
+                  </label>
+
+                  <div class="companion-plugin-tray hidden" id="companionPluginTray">
+                    <div class="companion-plugin-tray-row companion-plugin-tray-alert hidden" id="companionPluginSubrow">
+                      <span class="companion-plugin-alert-copy">
+                        <span class="companion-plugin-dot" id="companionPluginDot" aria-hidden="true"></span>
+                        <span id="companionPluginNote"></span>
+                      </span>
+                      <button type="button" class="btn-xs btn-primary" id="btnCompanionPluginUpdate" data-en="Update plugin">更新插件</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -351,7 +378,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Confirm destructive shell commands">高危终端命令二次确认</span>
-                    <span class="feature-desc" data-en="Require confirmation before rm -rf, git push --force, git reset --hard, DROP TABLE, or curl | sh.">拦截 rm -rf、git push --force、git reset --hard、DROP TABLE、curl | sh 等高危命令并弹窗确认。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Require confirmation before rm -rf, git push --force, git reset --hard, DROP TABLE, or curl | sh.">拦截 rm -rf、git push --force、git reset --hard、DROP TABLE、curl | sh 等高危命令并弹窗确认。</span></span>
                   </span>
                   <span class="setting-detail" id="guardDangerousCmdDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="guardDangerousCmd"
@@ -367,50 +394,12 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Protect sensitive files">敏感文件访问保护</span>
-                    <span class="feature-desc" data-en="Require confirmation before reading or editing .env, ~/.ssh keys, *.pem/*.key, or credentials.json.">读写 .env、~/.ssh 私钥、*.pem/*.key 或 credentials.json 时强制确认（自动放行 .env.example 等模板）。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Require confirmation before reading or editing .env, ~/.ssh keys, *.pem/*.key, or credentials.json.">读写 .env、~/.ssh 私钥、*.pem/*.key 或 credentials.json 时强制确认（自动放行 .env.example 等模板）。</span></span>
                   </span>
                   <span class="setting-detail" id="guardSensitiveFilesDetail"></span>
                   <input class="setting-switch" type="checkbox" role="switch" id="guardSensitiveFiles"
                     aria-describedby="guardSensitiveFilesDetail" disabled>
                 </label>
-              </div>
-            </div>
-          </section>
-
-          <section class="group-section" id="companionPluginSection">
-            <div class="group-section-head">
-              <h3 class="section-title" data-en="Companion plugin &amp; Skill">配套插件与 Skill</h3>
-              <span class="timing-tag timing-instant" data-en="Takes effect immediately">开关即时生效</span>
-            </div>
-
-            <div class="card settings-card">
-              <div class="features">
-                <label class="feature-setting">
-                  <span class="feature-symbol" aria-hidden="true">
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M8 3.5v3M12 3.5v3"/>
-                      <path d="M5.5 6.5h9v3.2a4.5 4.5 0 0 1-9 0V6.5Z"/>
-                      <path d="M10 14.2V17"/>
-                    </svg>
-                  </span>
-                  <span class="feature-copy">
-                    <span class="feature-title-line"><span class="feature-title" data-en="Regravity companion plugin (Skill + MCP)">Regravity 配套插件（Skill + MCP）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Installs the pin-sync MCP, companion Skill, and 4-tab sidebar into ~/.gemini/config/plugins/regravity. Local edits trigger a confirmation before overwriting, and overwritten or removed files are backed up to the Recycle Bin.">将图钉读写 MCP、配套 Skill 与 4 标签侧栏安装到 ~/.gemini/config/plugins/regravity。覆盖本地修改前会先弹窗确认，被覆盖或移除的文件都会先移至回收站备份。</span></span></span>
-                    <span class="feature-desc" data-en="Core Skill & MCP bridge so Antigravity can search and save your conversation pins and local notes directly in chat (auto-syncs unmodified files on Regravity updates).">核心 Skill 与 MCP 桥接插件，让 Antigravity 在对话中按需检索与读写你的图钉和本地笔记（安装后默认随 Regravity 同步更新未改动文件）。</span>
-                  </span>
-                  <span class="setting-detail" id="companionPluginDetail"></span>
-                  <input class="setting-switch" type="checkbox" role="switch" id="companionPlugin"
-                    aria-describedby="companionPluginDetail" disabled>
-                </label>
-
-                <div class="companion-plugin-tray hidden" id="companionPluginTray">
-                  <div class="companion-plugin-tray-row companion-plugin-tray-alert hidden" id="companionPluginSubrow">
-                    <span class="companion-plugin-alert-copy">
-                      <span class="companion-plugin-dot" id="companionPluginDot" aria-hidden="true"></span>
-                      <span id="companionPluginNote"></span>
-                    </span>
-                    <button type="button" class="btn-xs btn-primary" id="btnCompanionPluginUpdate" data-en="Update plugin">更新插件</button>
-                  </div>
-                </div>
               </div>
             </div>
           </section>
@@ -421,7 +410,12 @@
       <section class="workspace-panel models-panel hidden" id="modelsPanel" role="tabpanel" aria-labelledby="modelsTitle">
         <div class="manager-header-bar">
           <div class="manager-heading">
-            <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
+            <div class="title-with-tip manager-title">
+              <h2 id="modelsTitle" data-en="Providers and models" tabindex="-1">供应商和模型</h2>
+              <span class="info-tip" data-mode="google" tabindex="0" role="note"><span class="info-tip-text" data-en="Switching restarts Antigravity. Local projects and conversations stay shared.">切换账号会重启 Antigravity，本地项目与对话记录保持共用。</span></span>
+              <span class="info-tip" data-mode="providers" tabindex="0" role="note"><span class="info-tip-text" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</span></span>
+              <span class="info-tip" data-mode="routing" tabindex="0" role="note"><span class="info-tip-text" id="modelsCompatNote" data-en="Account switching and external models require a supported Antigravity build. Wait for a matching Regravity update before updating Antigravity.">账号切换与第三方模型需匹配已适配的 Antigravity 版本；如依赖此功能，建议待 Regravity 适配后再更新 Antigravity。</span></span>
+            </div>
             <button type="button" class="btn-sm btn-ghost icon-btn hidden" id="modelRefresh" title="刷新状态" data-en-title="Refresh">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16.2 10a6.2 6.2 0 1 1-1.8-4.4"/>
@@ -436,7 +430,6 @@
               </div>
             </details>
           </div>
-          <p class="manager-subtitle" id="modelsSubtitle" data-en="Switching restarts Antigravity. Local projects and conversations stay shared.">切换账号会重启 Antigravity，本地项目与对话记录保持共用。</p>
           <div class="model-apply google-recovery hidden" id="googleRecovery">
             <span id="googleRecoveryMessage"></span>
             <button type="button" class="btn btn-primary" id="googleResume" data-en="Retry and restart">重试并重启</button>
@@ -491,7 +484,7 @@
                       <div class="model-chips" id="modelChoices" role="group" aria-labelledby="modelHeading"></div>
                       <p class="empty-row hidden" id="modelEmpty"></p>
                     </div>
-                    <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.">允许 Antigravity 在多步骤规划执行模式（Orchestrator）下调用外部模型作为执行器；仅影响执行阶段，不影响普通对话选择。</span></span></label>
+                    <label class="catalog-row"><input type="checkbox" id="executor"><span data-en="Allow ChatGPT subscription models as Orchestrator executors">允许 Orchestrator 使用 ChatGPT 订阅模型执行任务</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.">允许 Antigravity 在多步骤规划执行模式（Orchestrator）下调用外部模型作为执行器；仅影响执行阶段，不影响普通对话选择。</span></span></label>
                   </div>
                 </details>
               </section>
@@ -507,11 +500,9 @@
                 <div id="serviceCatalogues"></div>
               </section>
               <div id="providerNotes" class="manager-view">
-                <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.">允许 Antigravity 在多步骤规划执行模式（Orchestrator）下调用外部模型作为执行器；仅影响执行阶段，不影响普通对话选择。</span></span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
+                <label class="catalog-row card-inline-row hidden" id="customExecutorRow"><input type="checkbox" id="customExecutor"><span data-en="Allow custom service models as Orchestrator executors">允许 Orchestrator 使用自定义服务模型执行任务</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Allows Antigravity Orchestrator workflows to run steps using external models as executors without changing normal chat selection.">允许 Antigravity 在多步骤规划执行模式（Orchestrator）下调用外部模型作为执行器；仅影响执行阶段，不影响普通对话选择。</span></span><span class="account-detail hidden" id="customExecutorStatus"></span></label>
               <p class="manager-note hidden" id="customExecutorContextNote" data-en="Some selected custom models use a small context window (8,192 tokens or less). Confirm the actual context window in Model settings for Orchestrator tasks.">部分已选自定义模型的上下文长度较小（不超过 8,192 tokens）。用于 Orchestrator 执行任务前，请在「模型设置」中确认实际上下文长度。</p>
                 <p class="manager-note hidden" id="customExecutorUpdateNote"><span data-en="Reapply settings to allow custom service models as Orchestrator executors.">重新应用设置后，即可允许 Orchestrator 使用自定义服务模型执行任务。</span> <button type="button" class="row-action" id="customExecutorReapply" data-en="Reapply">重新应用</button></p>
-                <p class="manager-note" data-en="ChatGPT models send conversation history, code and tool results to OpenAI. Custom models send them to the selected service. Google models use your Antigravity account.">选用 ChatGPT 模型时，对话历史、代码和工具结果会发送至 OpenAI。自定义模型将这些内容发送至所选服务。Google 模型使用你的 Antigravity 账号。</p>
-                <p class="models-compat-note" id="modelsCompatNote" data-en="Account switching and external models require a supported Antigravity build. Wait for a matching Regravity update before updating Antigravity.">账号切换与第三方模型需匹配已适配的 Antigravity 版本；如依赖此功能，建议待 Regravity 适配后再更新 Antigravity。</p>
               </div>
               <div id="routingSection" class="routing-page">
                 <div class="routing-hint-banner hidden" id="routingNativeHint">
@@ -525,20 +516,19 @@
                     <div class="routing-toggle-copy">
                       <div class="title-with-tip">
                         <h3 id="routingFallbackHeading" data-en="Main-chat auto-fallback">主对话自动接力</h3>
-                        <span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown. Never intercepts background titles or summaries.">仅在尚未开始输出前触发切换，绝不在半途拼接回答；触发限流的模型会自动进入短时冷却。不影响后台标题与摘要。</span></span>
+                        <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Only switches before output starts and never splices mid-response. Rate-limited models enter a brief cooldown. Never intercepts background titles or summaries.">仅在尚未开始输出前触发切换，绝不在半途拼接回答；触发限流的模型会自动进入短时冷却。不影响后台标题与摘要。</span></span>
                       </div>
-                      <span class="routing-toggle-desc" data-en="Switches to the next fallback model before output starts when main chat hits rate limits, quota exhaustion, or 5xx errors.">主对话遇到限流、额度耗尽或 5xx 时，输出前按序切换备选模型。</span>
                     </div>
                     <input class="setting-switch" type="checkbox" role="switch" id="routingFallbackEnabled" aria-labelledby="routingFallbackHeading">
                   </div>
                   <div class="catalog-card-body routing-card-body" id="routingFallbackControls">
                     <label class="routing-toggle-row routing-subtoggle hidden" id="routingRotateRow" for="routingRotateChatGPT">
                       <span class="routing-toggle-subtitle" data-en="Rotate other ChatGPT accounts first">优先轮换其他 ChatGPT 账号</span>
-                      <input class="setting-switch" type="checkbox" role="switch" id="routingRotateChatGPT">
+                      <input class="setting-switch setting-switch-sm" type="checkbox" role="switch" id="routingRotateChatGPT">
                     </label>
                     <div class="routing-chain-head">
                       <div class="routing-chain-title">
-                        <span class="title-with-tip"><span class="routing-chain-label" data-en="Fallback order">备选顺序</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).">按列表从上到下依次尝试，支持原生模型、ChatGPT 与自定义服务（即使自定义服务未在对话菜单开启也可用作兜底）。</span></span></span>
+                        <span class="title-with-tip"><span class="routing-chain-label" data-en="Fallback order">备选顺序</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Tried from top to bottom across native, ChatGPT, and custom models (custom services work as fallbacks even if disabled in the chat picker).">按列表从上到下依次尝试，支持原生模型、ChatGPT 与自定义服务（即使自定义服务未在对话菜单开启也可用作兜底）。</span></span></span>
                         <span class="list-count" id="routingFallbackCount"></span>
                       </div>
                       <select id="routingFallbackSelect" class="routing-select routing-inline-add"></select>
@@ -547,7 +537,7 @@
                     <details class="routing-rules-disclosure" id="routingRulesBlock">
                       <summary class="routing-rules-summary">
                         <svg class="routing-rules-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
-                        <span class="title-with-tip"><span class="routing-chain-label" data-en="Per-model fallback rules">为特定主模型单独指定接力链</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Used instead of the default order whenever the selected primary model hits a retryable error.">命中指定主模型时优先走该专属接力链，未命中的主模型再回退到上方默认顺序。</span></span></span>
+                        <span class="title-with-tip"><span class="routing-chain-label" data-en="Per-model fallback rules">为特定主模型单独指定接力链</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Used instead of the default order whenever the selected primary model hits a retryable error.">命中指定主模型时优先走该专属接力链，未命中的主模型再回退到上方默认顺序。</span></span></span>
                         <span class="list-count routing-rules-count" id="routingRulesCount"></span>
                       </summary>
                       <div class="routing-rules-body">
@@ -564,8 +554,10 @@
                 <section class="card provider-card routing-card" id="routingSmartGroup" aria-labelledby="routingSmartHeading">
                   <div class="provider-card-head routing-card-head">
                     <div class="routing-toggle-copy">
-                      <h3 id="routingSmartHeading" data-en="Subtask cost-saving routing">子任务省额分流</h3>
-                      <span class="routing-toggle-desc" data-en="Route isolated research subagents and background helper calls to lower-cost models. Automatically falls back to the original model if unavailable or out of quota.">将独立的只读探索与后台辅助任务分流到低成本模型；分流模型不可用或额度耗尽时自动退回原模型。</span>
+                      <div class="title-with-tip">
+                        <h3 id="routingSmartHeading" data-en="Subtask cost-saving routing">子任务省额分流</h3>
+                        <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Route isolated research subagents and background helper calls to lower-cost models. Automatically falls back to the original model if unavailable or out of quota.">将独立的只读探索与后台辅助任务分流到低成本模型；分流模型不可用或额度耗尽时自动退回原模型。</span></span>
+                      </div>
                     </div>
                     <input class="setting-switch" type="checkbox" role="switch" id="routingSmartEnabled" aria-labelledby="routingSmartHeading">
                   </div>
@@ -573,8 +565,7 @@
                     <div class="routing-subtask-list">
                       <div class="routing-subtask-row">
                         <div class="routing-subtask-info">
-                          <span class="title-with-tip routing-subtask-title"><span data-en="Read-only research subagents">只读探索子代理（Research）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Isolated read-only subagents that search code, read files, or browse docs without file-editing tools. Falls back to the original main model first, and then to main-chat auto-fallback if enabled.">专门用于检索代码、阅读文件和联网调研的独立只读子代理（不含文件修改与编排工具）。分流失败时优先退回原主模型；若原主模型也限流且已开启自动接力，再按主模型接力链兜底。</span></span></span>
-                          <span class="routing-subtask-desc" data-en="Code search, file reading, and doc lookup without breaking main chat cache">代码检索、读文件与联网调研，不破坏主对话缓存</span>
+                          <span class="title-with-tip routing-subtask-title"><span data-en="Read-only research subagents">只读探索子代理（Research）</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Isolated read-only subagents that search code, read files, or browse docs without file-editing tools. Falls back to the original main model first, and then to main-chat auto-fallback if enabled.">专门用于检索代码、阅读文件和联网调研的独立只读子代理（不含文件修改与编排工具）。分流失败时优先退回原主模型；若原主模型也限流且已开启自动接力，再按主模型接力链兜底。</span></span></span>
                         </div>
                         <div class="routing-subtask-controls">
                           <select id="routingResearchRoute" class="routing-select routing-route-select" aria-label="只读探索子代理（Research）"></select>
@@ -583,8 +574,7 @@
                       </div>
                       <div class="routing-subtask-row">
                         <div class="routing-subtask-info">
-                          <span class="title-with-tip routing-subtask-title"><span data-en="Background helper tasks (titles &amp; summaries)">后台辅助调用（标题与摘要）</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. On failure, falls back only to the original native model and never uses the main fallback chain.">Antigravity 后台自动发起的无工具轻量调用，包括新对话自动生成标题、长对话上下文压缩（/compact）摘要及变更概括。分流失败时仅退回原生默认模型，绝不占用主对话接力链。</span></span></span>
-                          <span class="routing-subtask-desc" data-en="Auto conversation titles, /compact context summaries, and brief recaps">新对话自动起名、上下文压缩摘要等轻量调用</span>
+                          <span class="title-with-tip routing-subtask-title"><span data-en="Background helper tasks (titles &amp; summaries)">后台辅助调用（标题与摘要）</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Background tool-free calls made by Antigravity itself — such as conversation titles, /compact context summaries, and brief change recaps. On failure, falls back only to the original native model and never uses the main fallback chain.">Antigravity 后台自动发起的无工具轻量调用，包括新对话自动生成标题、长对话上下文压缩（/compact）摘要及变更概括。分流失败时仅退回原生默认模型，绝不占用主对话接力链。</span></span></span>
                         </div>
                         <div class="routing-subtask-controls">
                           <select id="routingAuxiliaryRoute" class="routing-select routing-route-select" aria-label="后台辅助调用（标题与摘要）"></select>
@@ -693,7 +683,7 @@
 
           <section class="card usage-card hidden" id="usageCacheAlertsCard">
             <div class="usage-card-head">
-              <span class="title-with-tip"><h3 class="usage-card-title" data-en="Cache health check">缓存健康体检</h3><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.">扫描当前时间范围内的多轮会话，自动标出平均缓存命中偏低、单轮缓存骤降或中途频繁切换模型的对话，方便排查额外额度消耗。</span></span></span>
+              <span class="title-with-tip"><h3 class="usage-card-title" data-en="Cache health check">缓存健康体检</h3><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.">扫描当前时间范围内的多轮会话，自动标出平均缓存命中偏低、单轮缓存骤降或中途频繁切换模型的对话，方便排查额外额度消耗。</span></span></span>
               <span class="usage-conv-summary" id="usageCacheAlertsBadge"></span>
             </div>
             <div class="usage-cache-alert-list" id="usageCacheAlertsList"></div>
@@ -714,7 +704,7 @@
                     <th class="usage-col-num" data-en="Output">输出</th>
                     <th class="usage-col-num" data-en="Cache">缓存</th>
                     <th class="usage-col-num" data-en="Total">合计</th>
-                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
+                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
                   </tr>
                 </thead>
                 <tbody id="usageModelsBody"></tbody>
@@ -735,7 +725,7 @@
                     <th class="usage-col-num" data-en="Sessions">会话</th>
                     <th class="usage-col-num" data-en="Turns">轮次</th>
                     <th class="usage-col-num" data-en="Total">合计</th>
-                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note" aria-label="Info"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.4"/><circle cx="8" cy="5.1" r="0.55" fill="currentColor" stroke="none"/></svg><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
+                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
                   </tr>
                 </thead>
                 <tbody id="usageWorkspacesBody"></tbody>
@@ -845,7 +835,7 @@
             <div class="sessions-split">
               <div class="sessions-list-pane" id="sessionsList" role="listbox" aria-label="本地会话列表"></div>
               <div class="sessions-detail-pane" id="sessionsDetail">
-                <div class="sessions-detail-empty" id="sessionsDetailEmpty" data-en="Select a session on the left to inspect, bookmark, or export Markdown">在左侧选择一个会话查看内容、收藏或导出 Markdown</div>
+                <div class="sessions-detail-empty" id="sessionsDetailEmpty" data-en="Select a session">选择会话</div>
                 <div class="sessions-detail-content hidden" id="sessionsDetailContent">
                   <div class="session-detail-head">
                     <div class="session-detail-head-copy">
@@ -854,10 +844,13 @@
                     </div>
                     <div class="session-detail-actions">
                       <button type="button" class="btn-xs btn-outline session-star-btn" id="sessionBookmarkBtn" data-en="☆ Bookmark session">☆ 收藏会话</button>
-                      <button type="button" class="btn-xs btn-outline" id="sessionCopyHandoff" data-en="Copy handoff" title="复制适合粘贴到新会话的精简交接摘要" data-en-title="Copy a concise handoff summary for a new conversation">复制交接摘要</button>
-                      <button type="button" class="btn-xs btn-outline" id="sessionCopyMd" data-en="Copy Markdown">复制 Markdown</button>
-                      <button type="button" class="btn-xs btn-primary" id="sessionExportMd" data-en="Export .md">导出 .md</button>
-                      <button type="button" class="btn-xs btn-danger-ghost" id="sessionRecycleOne" data-en="Recycle">移入回收站</button>
+                      <button type="button" class="btn-xs btn-primary" id="sessionCopyHandoff" data-en="Copy handoff" title="复制适合粘贴到新会话的精简交接摘要" data-en-title="Copy a concise handoff summary for a new conversation">复制交接摘要</button>
+                      <button type="button" class="btn-xs btn-ghost session-more" popovertarget="sessionMenu" title="更多操作" data-en-title="More actions"><span aria-hidden="true">•••</span></button>
+                      <div class="action-list session-menu" id="sessionMenu" popover>
+                        <button type="button" id="sessionCopyMd" data-en="Copy Markdown">复制 Markdown</button>
+                        <button type="button" id="sessionExportMd" data-en="Export .md">导出 .md</button>
+                        <button type="button" class="danger-item" id="sessionRecycleOne" data-en="Recycle">移入回收站</button>
+                      </div>
                     </div>
                   </div>
                   <div class="session-view-bar">
@@ -940,7 +933,7 @@
             <div class="netcheck-hero-top">
               <div class="netcheck-verdict-wrap">
                 <span class="netcheck-verdict-dot" id="netcheckVerdictDot" aria-hidden="true"></span>
-                <div class="netcheck-verdict-text" id="netcheckVerdictText" data-en="Click &quot;Start check&quot; to test your node and AI service availability.">点击「开始检测」诊断当前节点与 AI 服务连通性</div>
+                <div class="netcheck-verdict-text" id="netcheckVerdictText" data-en="Not checked yet">尚未检测</div>
               </div>
               <div class="netcheck-hero-actions">
                 <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
@@ -1018,11 +1011,10 @@
             <div class="about-hero-copy">
               <div class="about-hero-title">
                 <span class="app-name">Regravity</span>
+                <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.">Regravity 由社区维护，与 Antigravity 官方无关。保留原始备份，支持按字节还原和失败回滚。</span></span>
                 <bdi class="version-tag" id="appVersionBadge" dir="ltr"></bdi>
               </div>
-              <p class="feature-desc">
-                <span class="update-status" id="updateStatus" role="status"></span><span id="updateIdleHint" data-en="Portable localization, enhancements, and multi-provider tool for Google Antigravity.">面向 Google Antigravity 的单文件多语言、界面增强与多模型工具。</span>
-              </p>
+              <p class="feature-desc update-status" id="updateStatus" role="status"></p>
             </div>
             <button type="button" class="btn-sm btn-outline" id="btnCheckUpdate" data-en="Check for updates">检查更新</button>
           </section>
@@ -1042,7 +1034,6 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Appearance">外观主题</span>
-                    <span class="feature-desc" data-en="Follow Windows or force light or dark mode.">跟随系统，或固定为浅色或深色界面。</span>
                   </span>
                   <div class="usage-segmented theme-segmented" id="themeModeGroup" role="group" aria-label="外观主题">
                     <button type="button" data-theme-value="system" aria-pressed="true" data-en="System">跟随系统</button>
@@ -1060,7 +1051,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Check for updates automatically">自动检查更新</span>
-                    <span class="feature-desc" data-en="Check GitHub Releases on startup for new versions.">启动时自动检查 GitHub 发布记录。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Check GitHub Releases on startup for new versions.">启动时自动检查 GitHub 发布记录。</span></span>
                   </span>
                   <input class="setting-switch" type="checkbox" role="switch" id="autoCheckUpdates" checked>
                 </label>
@@ -1074,7 +1065,7 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Activity log">运行日志</span>
-                    <span class="feature-desc" data-en="Inspect recent operations or copy redacted diagnostics.">查看本次运行记录，或复制脱敏诊断信息用于排查问题。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Inspect recent operations or copy redacted diagnostics.">查看本次运行记录，或复制脱敏诊断信息用于排查问题。</span></span>
                   </span>
                   <button type="button" class="btn-sm btn-outline" id="btnOpenLogs" aria-haspopup="dialog" data-en="View activity log">查看运行日志</button>
                 </div>
@@ -1088,17 +1079,13 @@
                   </span>
                   <span class="feature-copy">
                     <span class="feature-title" data-en="Restore original">还原官方版本</span>
-                    <span class="feature-desc" data-en="Return Antigravity to official English and turn off patches. Provider settings are kept.">恢复官方英文界面并关闭客户端补丁，供应商和模型设置会保留。</span>
+                    <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Return Antigravity to official English and turn off patches. Provider settings are kept.">恢复官方英文界面并关闭客户端补丁，供应商和模型设置会保留。</span></span>
                   </span>
                   <button type="button" class="btn-sm btn-danger-ghost" id="btnRestore" data-en="Restore original">还原官方版本</button>
                 </div>
               </div>
             </div>
           </section>
-
-          <p class="settings-footnote" data-en="Regravity is a community project not affiliated with Antigravity. A clean backup is kept for byte-exact restore and rollback.">
-            Regravity 为社区维护的非官方工具，与 Antigravity 官方无关 · 保留干净备份，支持按字节还原与失败回滚。
-          </p>
         </div>
       </section>
 

@@ -178,10 +178,20 @@ verify(async () => {
   const hidden = id => getComputedStyle(el(id)).display === 'none';
   await settle(200);
   check('entry belongs to the side navigation', el('openModels').parentElement.className, 'side-nav');
+  function checkTitleHelp(expected) {
+    const tips = [...document.querySelectorAll('.manager-title .info-tip')].filter(tip => tip.offsetWidth);
+    check('one title hint for ' + expected, tips.length, 1);
+    check('no permanent explanation for ' + expected, el('modelsPanel').innerText.includes(expected), false);
+    tips[0].focus();
+    check('title help covers ' + expected, document.querySelector('.info-tip-pop').textContent.includes(expected), true);
+    tips[0].blur();
+  }
   await click('navGoogle');
+  checkTitleHelp('切换账号会重启');
   check('Google accounts opens as its own section without provider tabs',
     el('modelsTitle').textContent === 'Google 账号' && el('modelsPanel').dataset.mode === 'google' && hidden('providerNotes') && hidden('chatSection') && hidden('customSection') && hidden('routingSection'), true);
   await click('openModels');
+  checkTitleHelp('发送至 OpenAI');
   check('entry and page share the provider name', el('openModels').querySelector('[data-en]').textContent === '供应商和模型' && el('modelsTitle').textContent === '供应商和模型',true);
   check('providers mode hides the Google section', el('modelsPanel').dataset.mode === 'providers' && hidden('googleSection') && !hidden('chatSection') && !hidden('customSection'), true);
   check('account panel opens in the same window', hidden('modelsPanel'), false);
@@ -288,7 +298,8 @@ verify(async () => {
   state.google.forEach(row => { row.active = row.id === 'desktop'; });
   await click('modelRefresh');
   await click([...el('googleAccounts').querySelectorAll('.account-row')].find(row => row.textContent.includes('work@example.test')).querySelector('button'));
-  check('switching a Google account confirms the restart', el('removeDialog').open, true);
+  check('Google switch confirms restart and shared history before proceeding', el('removeDialog').open &&
+    el('removeConfirm').textContent === '切换并重启' && el('removeMessage').textContent.includes('共用本地项目和对话记录'), true);
   await click('removeConfirm');
   check('failed launch keeps the active account and offers recovery',
     googleRow().querySelector('.current-mark') !== null && !hidden('googleResume'), true);
@@ -568,6 +579,7 @@ verify(async () => {
   }];
   state.selectedCustom = ['claude-1'];
   await click('navRouting');
+  checkTitleHelp('已适配的 Antigravity');
   check('routing tab switches modelsPanel into dedicated routing mode and shows reapply hint before nativeModels arrive',
     el('modelsPanel').dataset.mode === 'routing' && el('modelsTitle').textContent === '模型调度' &&
     !hidden('routingNativeHint') && !hidden('routingNativeReapply') &&

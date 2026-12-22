@@ -208,7 +208,6 @@
   var elNavGeneralDot = document.getElementById('navGeneralDot');
   var elNavFeaturesDot = document.getElementById('navFeaturesDot');
   var elNavUpdateDot = document.getElementById('navUpdateDot');
-  var elUpdateIdleHint = document.getElementById('updateIdleHint');
   var elRestoreRow = document.getElementById('restoreRow');
   var elActionRow = document.getElementById('actionRow');
   const elChangeSummary = document.getElementById('changeSummary');
@@ -1098,7 +1097,7 @@
     elBtnDiscardMain.disabled = isOperating;
     elBtnPrimaryAction.textContent = canReapply ? t('重新应用') : t('应用更改');
     elBtnPrimaryAction.disabled = isOperating || (!hasChanges && !canReapply);
-    elBtnPrimaryAction.className = hasChanges ? 'btn btn-primary' : 'btn btn-outline';
+    elBtnPrimaryAction.className = hasChanges ? 'btn btn-primary' : canReapply ? 'btn btn-outline' : 'btn hidden';
     elBtnSecondaryAction.classList.toggle('hidden', Boolean(hasChanges));
     elActionHint.textContent = hasChanges ? t('应用后会重启 Antigravity') : '';
 
@@ -1626,7 +1625,6 @@
     var label = version ? t('发现新版本 ') + version : t('检查更新');
     elCheckUpdate.textContent = label;
     elNavUpdateDot.classList.toggle('hidden', !version);
-    elUpdateIdleHint.classList.toggle('hidden', Boolean(elUpdateStatus.textContent));
   }
 
   function saveUpdateCache() {
@@ -1804,7 +1802,8 @@
   }
 
   // Shared viewport-clamped floating popover for inline .info-tip badges.
-  if (window.RegravitySharedUI) window.RegravitySharedUI.initInfoTips();
+  window.RegravitySharedUI.initInfoTips();
+  window.RegravitySharedUI.initSessionMenus();
 
   window.addEventListener('DOMContentLoaded', function () {
     renderSetupLanguage();

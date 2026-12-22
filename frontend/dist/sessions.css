@@ -333,12 +333,21 @@
   color: var(--secondary);
   margin-top: 3px;
 }
+.action-list.session-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 0;
+  max-height: calc(100vh - 16px);
+}
+.session-menu:not(:popover-open) { display: none; }
+.session-view-bar:not(:has(> :not(.hidden))) { display: none; }
 .session-detail-actions {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 .session-detail-actions .btn-xs {

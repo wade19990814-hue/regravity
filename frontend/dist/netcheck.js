@@ -169,8 +169,8 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     }
     if (!probes.length) {
       verdictText.textContent = label(
-        '点击「开始检测」诊断当前节点与 AI 服务连通性',
-        'Click "Start check" to test your node and AI service availability.'
+        '尚未检测',
+        'Not checked yet'
       );
       return;
     }

@@ -76,7 +76,7 @@ verify(async () => {
     doc.documentElement.dir = document.documentElement.dir;
     doc.body.innerHTML = document.querySelector('.window-container').outerHTML;
   }
-  function fits(label, width, height, allowScroll = false, actionID = 'btnPrimaryAction') {
+  function fits(label, width, height, allowScroll = false, actionID = 'btnSecondaryAction') {
     frame.style.width = width + 'px';
     frame.style.height = height + 'px';
     const root = doc.documentElement;
@@ -88,6 +88,7 @@ verify(async () => {
     check(label + ' content remains scrollable if needed', ['hidden', 'clip'].includes(frame.contentWindow.getComputedStyle(root).overflowY), false);
   }
   snapshot();
+  check('idle stock install has no disabled apply action', doc.getElementById('btnPrimaryAction').getClientRects().length, 0);
   fits('default window with backup status', 824, 580);
   fits('slightly shorter client area', 816, 568);
   fits('minimum window with backup status', 664, 480, true);
@@ -100,10 +101,23 @@ verify(async () => {
   check('one tab stop for language selection', document.querySelectorAll('.chip[tabindex="0"]').length, 1);
   check('selected language is the tab stop', chips[17].tabIndex, 0);
   snapshot();
-  fits('pending language at default size', 824, 580);
-  fits('pending language at minimum size', 664, 480, true);
+  fits('pending language at default size', 824, 580, false, 'btnPrimaryAction');
+  fits('pending language at minimum size', 664, 480, true, 'btnPrimaryAction');
 
   document.getElementById('navFeatures').click();
+  const metricTip = document.querySelector('#featuresPanel .info-tip');
+  const pop = document.querySelector('.info-tip-pop');
+  const metrics = document.getElementById('sessionMetrics');
+  const initialMetrics = metrics.checked;
+  metricTip.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+  check('feature explanation appears on hover', pop.classList.contains('is-open') &&
+    pop.textContent === metricTip.querySelector('.info-tip-text').textContent, true);
+  metricTip.click();
+  check('reading feature help does not change the switch', metrics.checked, initialMetrics);
+  metricTip.focus();
+  check('feature help is keyboard accessible', pop.classList.contains('is-open'), true);
+  metricTip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  check('Escape hides feature help', pop.classList.contains('hidden'), true);
   const pluginTray = document.getElementById('companionPluginTray');
   check('redundant companion plugin auto-update switch removed', document.getElementById('companionPluginAutoUpdate'), null);
   check('companion plugin tray visible when local edits exist', pluginTray.classList.contains('hidden'), false);
@@ -126,6 +140,11 @@ verify(async () => {
   check('launch returns after discard', launch.getClientRects().length > 0, true);
 
   document.getElementById('navSettings').click();
+  const aboutTip = document.querySelector('.about-hero-title .info-tip');
+  check('settings keeps the disclaimer out of the page body', !document.getElementById('settingsPanel').innerText.includes('社区维护'), true);
+  aboutTip.focus();
+  check('about help covers affiliation and rollback', pop.textContent.includes('官方无关') && pop.textContent.includes('回滚'), true);
+  aboutTip.blur();
   // Theme selector switches light/dark/system, updates CSS tokens, and syncs native window theme.
   const btnThemeSystem = document.querySelector('#themeModeGroup button[data-theme-value="system"]');
   const btnThemeLight = document.querySelector('#themeModeGroup button[data-theme-value="light"]');

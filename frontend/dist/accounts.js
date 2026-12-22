@@ -1800,9 +1800,6 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       : mode === 'routing'
         ? label('模型调度','Model routing')
         : label('供应商和模型','Providers and models');
-    el('modelsSubtitle').textContent = mode === 'routing'
-      ? label('保存即生效，无需重启 Antigravity。主对话兜底与子任务分流彼此独立。','Applies on save without restarting Antigravity. Main-chat failover and subtask routing work independently.')
-      : label('切换账号会重启 Antigravity，本地项目与对话记录保持共用。','Switching restarts Antigravity. Local projects and conversations stay shared.');
     el('gateMessage').textContent = !st ? label('未检测到 Antigravity 安装位置','Antigravity installation not found')
       : !enabled ? (supported
         ? (mode === 'google'

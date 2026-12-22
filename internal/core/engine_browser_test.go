@@ -315,6 +315,14 @@ func TestFloatingHudInBrowser(t *testing.T) {
 	}
 }
 
+func TestPluginAppInBrowser(t *testing.T) {
+	html := readTestFile(t, "../../plugins/regravity/server/app.html")
+	shared := readTestFile(t, "../../plugins/regravity/server/shared-ui.js")
+	checks := readTestFile(t, "testdata/plugin-app.js")
+	html = strings.Replace(html, "<!-- REGRAVITY_SHARED_UI -->", "<script>"+shared+"</script><script>"+checks+"</script>", 1)
+	runBrowserChecks(t, html, "--window-size=960,740")
+}
+
 func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	t.Helper()
 	html := readTestFile(t, "../../frontend/dist/index.html")

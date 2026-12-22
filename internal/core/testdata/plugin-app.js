@@ -1,0 +1,59 @@
+// Simulate the MCP host without reading local sessions or touching Trash.
+const sessions = [{ id: 'a', title: 'Alpha' }, { id: 'b', title: 'Beta', archived: true }];
+window.addEventListener('message', ({ data }) => {
+  if (!data?.method || !data.id) return;
+  const { name, arguments: args } = data.params;
+  let result = {};
+  if (data.method === 'ui/initialize') {
+    result = { hostCapabilities: { updateModelContext: {}, message: {} }, hostContext: { locale: 'zh-CN' } };
+  } else if (name === 'app_list_sessions') {
+    result = { archivedCount: 1, sessions: args.archiveFilter === 'archived' ? sessions.slice(1) : sessions };
+  } else if (name === 'app_get_settings') {
+    result = { externalSessionsEnabled: true };
+  } else if (name === 'app_list_external_sessions') {
+    result = { sessions: [{ ...sessions[0], source: 'codex' }], sourceCounts: { codex: 1 }, totalCount: 1 };
+  } else if (name === 'app_get_session_detail') {
+    result = { ...sessions[0], messages: [{ role: 'user', content: 'Hello', stepIndex: 1 }] };
+  } else if (name === 'app_recycle_sessions') {
+    check('filtering must not recycle sessions', true, false);
+  }
+  window.postMessage({ jsonrpc: '2.0', id: data.id, result }, '*');
+});
+
+verify(async () => {
+  const get = id => document.getElementById(id);
+  await settle(350);
+  check('idle session footer does not repeat totals', document.querySelector('.status-bar').offsetHeight, 0);
+  get('btnToggleCleanMode').click();
+  document.querySelector('.session-item-check').click();
+  check('selected session enables cleanup', get('btnRecycleSelected').disabled, false);
+  document.querySelector('[data-archive="archived"]').click();
+  await settle(80);
+  check('hidden selections cannot be recycled', get('btnRecycleSelected').disabled, true);
+  get('btnToggleCleanMode').click();
+  check('one button exits cleanup', get('sessionsBatchBar').classList.contains('hidden'), true);
+  document.querySelector('[data-archive="all"]').click();
+  await settle(80);
+  document.querySelector('.session-item').click();
+  await settle(80);
+  check('plain messages need no tool or thought filters', document.querySelector('.detail-view-bar').offsetHeight, 0);
+  check('attach is the direct action', get('btnAttachHandoff').offsetWidth > 0 && !get('btnCopyHandoff').offsetWidth, true);
+  document.querySelector('.session-more').click();
+  await settle(80);
+  check('menu offers copy, new chat and export', ['btnCopyHandoff', 'btnNewChatHandoff', 'btnExportMd'].every(id => get(id).offsetWidth > 0), true);
+  get('sessionMenu').hidePopover();
+  get('tabImport').click();
+  await settle(80);
+  check('one external source needs no selector', !get('impSourceGroup').offsetWidth && get('impSummaryPill').textContent.includes('Codex'), true);
+  document.querySelector('.imp-row').click();
+  await settle(80);
+  check('external chat offers direct attach', get('btnImpAttachHandoff').offsetWidth > 0 && !get('btnImpCopyHandoff').offsetWidth, true);
+  get('btnLang').click();
+  check('single-source summary uses the session count once', get('impSummaryPill').textContent, 'Codex · 1 session');
+  get('tabNetwork').click();
+  check('one network check entry', !get('btnRefreshTop').offsetWidth && get('btnNetRun').offsetWidth > 0, true);
+  get('tabFeatures').click();
+  check('refresh returns on other tabs', get('btnRefreshTop').offsetWidth > 0, true);
+  document.querySelector('#rowMemoryAid .info-tip').focus();
+  check('plugin help appears on focus', document.querySelector('.info-tip-pop').textContent, get('memoryAidDesc').textContent);
+});

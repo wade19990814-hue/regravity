@@ -567,7 +567,16 @@ verify(async () => {
   // Export Markdown and verify includeThinking + privacy mask redacts status path, note editors, and keeps stable aliases
   byId('sessionShowTools').checked = true;
   byId('sessionShowThinking').checked = true;
+  const more = document.querySelector('.session-more');
+  check('secondary actions start collapsed', byId('sessionExportMd').getClientRects().length, 0);
+  more.click();
+  await settle(60);
+  const menu = byId('sessionMenu');
+  const rect = menu.getBoundingClientRect();
+  check('session actions stay inside the window', menu.matches(':popover-open') &&
+    rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight, true);
   byId('sessionExportMd').click();
+  check('export closes the action menu', menu.matches(':popover-open'), false);
   await settle(60);
   check('export called with includeTools=true and includeThinking=true',
     exportedCalls.length === 1 && exportedCalls[0].includeTools === true && exportedCalls[0].includeThinking === true, true);
@@ -583,6 +592,8 @@ verify(async () => {
   privacyToggle.checked = true;
   privacyToggle.dispatchEvent(new Event('change'));
   await settle(40);
+  check('masked conversation hides message filters and cleanup', !document.querySelector('.session-view-bar').getClientRects().length &&
+    byId('sessionsCleanToggle').classList.contains('hidden') && byId('sessionRecycleOne').classList.contains('hidden'), true);
   check('privacy mask hides export filename in status bar',
     byId('sessionsStatus').textContent.includes('auth-refactor.md'), false);
   check('privacy mask closes whole-session note editor',
@@ -748,6 +759,7 @@ verify(async () => {
   // Batch cleanup while filtered to archived selects only visible archived session
   byId('sessionsCleanToggle').click();
   await settle(30);
+  check('cleanup toggle becomes cancel', byId('sessionsCleanToggle').textContent, '取消');
   check('cleanup bar becomes visible', byId('sessionsCleanBar').classList.contains('hidden'), false);
   byId('sessionsSelectAll').click();
   await settle(30);
