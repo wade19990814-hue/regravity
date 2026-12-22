@@ -207,10 +207,8 @@ func TestRunCheckMinimalAndFullWithMockServer(t *testing.T) {
 		}
 	}
 
-	// Test Full mode
-	fullReport, err := runCheckWithEndpoints(context.Background(), CheckOptions{
-		Mode: ModeFull,
-	}, ep)
+	// Test Full mode (also the default when Mode is omitted)
+	fullReport, err := runCheckWithEndpoints(context.Background(), CheckOptions{}, ep)
 	if err != nil {
 		t.Fatalf("runCheckWithEndpoints full: %v", err)
 	}

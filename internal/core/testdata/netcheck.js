@@ -137,16 +137,10 @@ verify(async () => {
   document.getElementById('netcheckProxyToggle').click();
   check('proxy drawer expanded', document.getElementById('netcheckProxyDrawer').classList.contains('hidden'), false);
 
-  // Switch mode to Full and verify persistence + active pill highlight
-  const fullBtn = document.querySelector('#netcheckModeGroup [data-mode="full"]');
-  fullBtn.click();
-  check('mode saved to localStorage', localStorage.getItem('netcheckMode'), 'full');
-  void getComputedStyle(fullBtn).backgroundColor;
-  await settle(20);
-  for (const animation of fullBtn.getAnimations()) animation.finish();
-  check('active segmented button highlighted', getComputedStyle(fullBtn).backgroundColor !== 'rgba(0, 0, 0, 0)', true);
+  // Mode toggle is merged: network check always runs full check directly
+  check('netcheck mode toggle removed', document.getElementById('netcheckModeGroup'), null);
 
-  // Run full check
+  // Run full check directly
   document.getElementById('netcheckRun').click();
   await settle(40);
   check('run check called once', checkCalls.length, 1);

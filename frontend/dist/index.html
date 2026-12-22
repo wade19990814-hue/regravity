@@ -403,14 +403,6 @@
                 </label>
 
                 <div class="companion-plugin-tray hidden" id="companionPluginTray">
-                  <label class="companion-plugin-tray-row companion-plugin-tray-toggle">
-                    <span class="companion-plugin-tray-copy">
-                      <span class="companion-plugin-tray-title" data-en="Sync updates with Regravity">随 Regravity 同步更新</span>
-                      <span class="companion-plugin-tray-desc" data-en="Overwrite with the bundled plugin on new releases; asks first if local edits are detected.">发现新版时自动覆盖升级；检测到本地修改会先弹窗确认。</span>
-                    </span>
-                    <input class="setting-switch setting-switch-sm" type="checkbox" role="switch" id="companionPluginAutoUpdate" disabled>
-                  </label>
-
                   <div class="companion-plugin-tray-row companion-plugin-tray-alert hidden" id="companionPluginSubrow">
                     <span class="companion-plugin-alert-copy">
                       <span class="companion-plugin-dot" id="companionPluginDot" aria-hidden="true"></span>
@@ -941,13 +933,6 @@
         <div class="panel-scroll">
           <div class="manager-heading usage-heading">
             <h2 id="netcheckTitle" data-en="Network check" tabindex="-1">网络检测</h2>
-            <div class="netcheck-head-actions">
-              <div class="usage-segmented" id="netcheckModeGroup" role="radiogroup" aria-label="检测模式">
-                <button type="button" class="usage-seg-btn is-active" data-mode="minimal" role="radio" aria-checked="true" data-en="AI only">仅测 AI</button>
-                <button type="button" class="usage-seg-btn" data-mode="full" role="radio" aria-checked="false" data-en="Full check">完整检测</button>
-              </div>
-              <button type="button" class="btn-sm btn-primary" id="netcheckRun" data-en="Start check">开始检测</button>
-            </div>
           </div>
 
           <!-- Card 1: Verdict, Exit/Proxy Summary & On-Demand Speed Test -->
@@ -957,7 +942,10 @@
                 <span class="netcheck-verdict-dot" id="netcheckVerdictDot" aria-hidden="true"></span>
                 <div class="netcheck-verdict-text" id="netcheckVerdictText" data-en="Click &quot;Start check&quot; to test your node and AI service availability.">点击「开始检测」诊断当前节点与 AI 服务连通性</div>
               </div>
-              <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
+              <div class="netcheck-hero-actions">
+                <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
+                <button type="button" class="btn-xs btn-primary" id="netcheckRun" data-en="Start check">开始检测</button>
+              </div>
             </div>
 
             <div class="netcheck-meta-row">
@@ -971,10 +959,14 @@
                 <button type="button" class="usage-seg-btn" data-proxy-mode="custom" role="radio" aria-checked="false" data-en="Custom proxy">指定本地代理</button>
               </div>
               <input type="text" id="netcheckProxyInput" class="netcheck-proxy-input hidden" dir="ltr" placeholder="http://127.0.0.1:7890" aria-label="自定义代理地址" />
-              <button type="button" class="btn-xs btn-ghost" id="netcheckRefreshEnv" data-en="Refresh env">刷新环境</button>
             </div>
 
             <div class="netcheck-warnings hidden" id="netcheckWarnings" role="alert"></div>
+          </section>
+
+          <!-- Card 2: Unified Services List -->
+          <section class="card netcheck-services-card hidden" id="netcheckServicesCard">
+            <div class="netcheck-groups" id="netcheckGroups"></div>
           </section>
 
           <!-- Independent On-Demand Speed Test Strip -->
@@ -1000,11 +992,6 @@
               <span class="netcheck-speed-stage" id="netcheckSpeedStage"></span>
             </div>
             <div class="netcheck-speed-msg hidden" id="netcheckSpeedMsg" role="status"></div>
-          </section>
-
-          <!-- Card 2: Unified Services List -->
-          <section class="card netcheck-services-card hidden" id="netcheckServicesCard">
-            <div class="netcheck-groups" id="netcheckGroups"></div>
           </section>
 
           <div class="netcheck-footer-meta hidden" id="netcheckFooterMeta">

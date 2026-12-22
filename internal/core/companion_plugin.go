@@ -446,7 +446,7 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 	prevManifest, hasPrev := readCompanionManifest(dir)
 	nextManifest := &companionManifest{
 		Version:    Version,
-		AutoUpdate: hasPrev && prevManifest.AutoUpdate,
+		AutoUpdate: !hasPrev || prevManifest.AutoUpdate,
 		Files:      make(map[string]string, len(bundled)),
 	}
 

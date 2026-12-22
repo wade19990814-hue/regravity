@@ -1,10 +1,4 @@
 /* Network diagnostics panel (2-card minimal layout) */
-.netcheck-head-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .netcheck-hero-card {
   padding: 16px 18px;
   display: flex;
@@ -17,10 +11,17 @@
   justify-content: space-between;
   gap: 12px;
 }
+.netcheck-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
 .netcheck-verdict-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: 1;
   min-width: 0;
 }
 .netcheck-verdict-dot,

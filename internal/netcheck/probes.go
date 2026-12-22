@@ -124,8 +124,8 @@ func RunCheck(ctx context.Context, opts CheckOptions) (*CheckReport, error) {
 func runCheckWithEndpoints(ctx context.Context, opts CheckOptions, ep probeEndpoints) (*CheckReport, error) {
 	started := time.Now()
 	mode := opts.Mode
-	if mode != ModeFull {
-		mode = ModeMinimal
+	if mode != ModeMinimal {
+		mode = ModeFull
 	}
 
 	env := DetectProxyEnv()

@@ -47,7 +47,7 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
 - **`get_usage_summary`**: Summarize token totals, cache hit rate, reference API
   cost, and top models/workspaces for a time range (`today | 7d | 30d | month | all`).
 - **`run_network_check`**: Check AI service reachability, exit region, and
-  latency (`mode: "minimal" | "full"`); returns a redacted report.
+  latency (runs full check by default; optional `mode: "minimal"` for AI/core only); returns a redacted report.
 - **`open_regravity`**: Open the interactive 5-tab Regravity UI in the side pane
   (`tab: "sessions" | "import" | "usage" | "network" | "features"`).
 

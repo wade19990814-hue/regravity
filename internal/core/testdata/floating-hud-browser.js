@@ -280,12 +280,16 @@ async function main() {
             return {
                 statuses: [...document.querySelectorAll('#list .st')].map((el) => el.textContent),
                 finishedTimes: [...document.querySelectorAll('#list .is-finished')].map((el) => el.textContent),
+                prefRows: document.querySelectorAll('#settingsDrawer .pref-row').length,
+                hasTopToggle: Boolean(document.getElementById('chkTop')),
                 settingsPt: { x: s.left + s.width / 2, y: s.top + s.height / 2 },
                 collapsePt: { x: c.left + c.width / 2, y: c.top + c.height / 2 },
             };
         })()`);
         assert.deepEqual(multiState.statuses, ['Running', 'Running (1 subagent)', 'Running (6 subagents)', 'Done']);
         assert.deepEqual(multiState.finishedTimes, ['1:48'], 'finished row retains formatted total duration');
+        assert.equal(multiState.prefRows, 3, 'settings drawer keeps 3 focused preferences');
+        assert.equal(multiState.hasTopToggle, false, 'always-on-top toggle is removed from HUD drawer');
 
         actions.length = 0;
         await mouseClick(multiState.settingsPt.x, multiState.settingsPt.y);

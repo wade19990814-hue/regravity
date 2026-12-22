@@ -15,7 +15,6 @@
     "dismiss": "Dismiss",
     "clearFinished": "Clear finished",
     "opacity": "Opacity",
-    "alwaysOnTop": "Always on top",
     "alwaysVisible": "Show while Antigravity is active",
     "sound": "Sound alert",
     "quiet": "quiet {t}"
@@ -36,7 +35,6 @@
     "dismiss": "忽略",
     "clearFinished": "清除已结束",
     "opacity": "透明度",
-    "alwaysOnTop": "总是置顶",
     "alwaysVisible": "Antigravity 在前台时也显示",
     "sound": "完成提示音",
     "quiet": "静默 {t}"
@@ -57,7 +55,6 @@
     "dismiss": "忽略",
     "clearFinished": "清除已結束",
     "opacity": "透明度",
-    "alwaysOnTop": "永遠置頂",
     "alwaysVisible": "Antigravity 在前景時也顯示",
     "sound": "完成提示音",
     "quiet": "靜默 {t}"
@@ -78,7 +75,6 @@
     "dismiss": "消去",
     "clearFinished": "終了したものを消去",
     "opacity": "不透明度",
-    "alwaysOnTop": "常に手前に表示",
     "alwaysVisible": "Antigravity の使用中も表示",
     "sound": "通知音",
     "quiet": "更新なし {t}"
@@ -99,7 +95,6 @@
     "dismiss": "숨기기",
     "clearFinished": "끝난 항목 지우기",
     "opacity": "투명도",
-    "alwaysOnTop": "항상 위에 표시",
     "alwaysVisible": "Antigravity 사용 중에도 표시",
     "sound": "알림음",
     "quiet": "응답 없음 {t}"
@@ -120,7 +115,6 @@
     "dismiss": "Verwerfen",
     "clearFinished": "Beendete entfernen",
     "opacity": "Deckkraft",
-    "alwaysOnTop": "Immer im Vordergrund",
     "alwaysVisible": "Auch bei aktivem Antigravity anzeigen",
     "sound": "Hinweiston",
     "quiet": "inaktiv {t}"
@@ -141,7 +135,6 @@
     "dismiss": "Descartar",
     "clearFinished": "Borrar finalizadas",
     "opacity": "Opacidad",
-    "alwaysOnTop": "Siempre visible encima",
     "alwaysVisible": "Mostrar con Antigravity activo",
     "sound": "Sonido de aviso",
     "quiet": "sin cambios {t}"
@@ -162,7 +155,6 @@
     "dismiss": "Ignorer",
     "clearFinished": "Effacer les terminées",
     "opacity": "Opacité",
-    "alwaysOnTop": "Toujours au premier plan",
     "alwaysVisible": "Afficher quand Antigravity est actif",
     "sound": "Son de notification",
     "quiet": "inactif {t}"
@@ -183,7 +175,6 @@
     "dismiss": "Dispensar",
     "clearFinished": "Limpar finalizadas",
     "opacity": "Opacidade",
-    "alwaysOnTop": "Sempre no topo",
     "alwaysVisible": "Mostrar com o Antigravity ativo",
     "sound": "Alerta sonoro",
     "quiet": "sem atividade {t}"
@@ -204,7 +195,6 @@
     "dismiss": "Скрыть",
     "clearFinished": "Убрать завершённые",
     "opacity": "Прозрачность",
-    "alwaysOnTop": "Поверх всех окон",
     "alwaysVisible": "Показывать при активном Antigravity",
     "sound": "Звуковой сигнал",
     "quiet": "тихо {t}"
@@ -225,7 +215,6 @@
     "dismiss": "Kapat",
     "clearFinished": "Bitenleri temizle",
     "opacity": "Opaklık",
-    "alwaysOnTop": "Her zaman üstte",
     "alwaysVisible": "Antigravity etkinken de göster",
     "sound": "Sesli uyarı",
     "quiet": "etkinlik yok {t}"
@@ -246,7 +235,6 @@
     "dismiss": "Bỏ qua",
     "clearFinished": "Xóa mục đã kết thúc",
     "opacity": "Độ mờ",
-    "alwaysOnTop": "Luôn ở trên cùng",
     "alwaysVisible": "Hiện cả khi đang dùng Antigravity",
     "sound": "Âm báo",
     "quiet": "im lặng {t}"
@@ -267,7 +255,6 @@
     "dismiss": "Ignora",
     "clearFinished": "Cancella terminate",
     "opacity": "Opacità",
-    "alwaysOnTop": "Sempre in primo piano",
     "alwaysVisible": "Mostra con Antigravity attivo",
     "sound": "Avviso sonoro",
     "quiet": "fermo {t}"
@@ -288,7 +275,6 @@
     "dismiss": "تجاهل",
     "clearFinished": "مسح المنتهية",
     "opacity": "الشفافية",
-    "alwaysOnTop": "دائمًا في المقدمة",
     "alwaysVisible": "إظهار أثناء استخدام Antigravity",
     "sound": "تنبيه صوتي",
     "quiet": "بلا نشاط {t}"
@@ -309,7 +295,6 @@
     "dismiss": "Abaikan",
     "clearFinished": "Hapus yang selesai",
     "opacity": "Opasitas",
-    "alwaysOnTop": "Selalu di atas",
     "alwaysVisible": "Tampilkan saat Antigravity aktif",
     "sound": "Suara notifikasi",
     "quiet": "hening {t}"
@@ -330,7 +315,6 @@
     "dismiss": "Odrzuć",
     "clearFinished": "Wyczyść zakończone",
     "opacity": "Przezroczystość",
-    "alwaysOnTop": "Zawsze na wierzchu",
     "alwaysVisible": "Pokazuj przy aktywnym Antigravity",
     "sound": "Dźwięk powiadomienia",
     "quiet": "cisza {t}"
@@ -351,7 +335,6 @@
     "dismiss": "Skrýt",
     "clearFinished": "Vymazat dokončené",
     "opacity": "Průhlednost",
-    "alwaysOnTop": "Vždy nahoře",
     "alwaysVisible": "Zobrazit i při aktivním Antigravity",
     "sound": "Zvukové upozornění",
     "quiet": "bez aktivity {t}"
@@ -372,7 +355,6 @@
     "dismiss": "Elvetés",
     "clearFinished": "Befejezettek törlése",
     "opacity": "Átlátszóság",
-    "alwaysOnTop": "Mindig felül",
     "alwaysVisible": "Megjelenítés aktív Antigravity mellett is",
     "sound": "Hangjelzés",
     "quiet": "tétlen {t}"
@@ -393,7 +375,6 @@
     "dismiss": "Скрий",
     "clearFinished": "Изчистване на приключилите",
     "opacity": "Прозрачност",
-    "alwaysOnTop": "Винаги отгоре",
     "alwaysVisible": "Показвай при активен Antigravity",
     "sound": "Звуков сигнал",
     "quiet": "без активност {t}"

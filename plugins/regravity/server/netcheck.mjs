@@ -1117,9 +1117,9 @@ export async function runSingleProbe(probeId, customProxy = '', extraCustomServi
   return { id: probeId, name: def.name, category: def.category, targetUrl: def.targetUrl, ...res };
 }
 
-export async function runNetworkCheck({ mode = 'minimal', customProxy = '', customServices: extraCustomServices = [] } = {}) {
+export async function runNetworkCheck({ mode = 'full', customProxy = '', customServices: extraCustomServices = [] } = {}) {
   const started = Date.now();
-  const effMode = mode === 'full' ? 'full' : 'minimal';
+  const effMode = mode === 'minimal' ? 'minimal' : 'full';
   const env = detectProxyEnv();
   const { proxyUrl, proxyMode, proxyUsed } = resolveProxy(customProxy, env);
   const ids = effMode === 'full' ? [...MINIMAL_IDS, ...FULL_EXTRA_IDS] : MINIMAL_IDS;

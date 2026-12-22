@@ -45,7 +45,7 @@
     const labels = HUD_LABELS_PLACEHOLDER;
     const HUD_ORIGIN = 'https://regravity.invalid';
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-    const BOOL_PREFS = ['alwaysOnTop', 'alwaysVisible', 'soundEnabled', 'collapsed'];
+    const BOOL_PREFS = ['alwaysVisible', 'soundEnabled', 'collapsed'];
     const SINGLE_HUD_WIDTH = 300;
     const HUD_WIDTH = 332;
     const POLL_INTERVAL_MS = 3000;
@@ -69,7 +69,7 @@
     const ROW_HEIGHT = 44;
     const OVERFLOW_HEIGHT = 24;
     const MULTI_PADDING_Y = 8;
-    const SETTINGS_DRAWER_HEIGHT = 144;
+    const SETTINGS_DRAWER_HEIGHT = 112;
     const DRAG_POLL_MS = 8;
     // The page pings /drag/alive every 250ms while dragging; a lost /drag/end
     // therefore cannot leave the window following the cursor.
@@ -107,7 +107,6 @@
     let openSeq = 0;
     let prefs = {
         opacity: 1,
-        alwaysOnTop: true,
         alwaysVisible: false,
         soundEnabled: false,
         collapsed: false,
@@ -480,11 +479,10 @@
     // on every hover. Topmost is re-asserted only when it changes or the HUD is shown.
     function applyWindowPrefs(win, force = false) {
         if (!win || win.isDestroyed?.()) return;
-        const onTop = Boolean(prefs.alwaysOnTop);
-        if (!force && appliedOnTop === onTop) return;
+        if (!force && appliedOnTop === true) return;
         try {
-            win.setAlwaysOnTop?.(onTop, 'floating');
-            appliedOnTop = onTop;
+            win.setAlwaysOnTop?.(true, 'floating');
+            appliedOnTop = true;
         } catch {}
     }
 
@@ -872,10 +870,6 @@
       </div>
     </div>
     <label class="pref-row">
-      <span id="lblTop"></span>
-      <input class="mini-switch" id="chkTop" type="checkbox" checked>
-    </label>
-    <label class="pref-row">
       <span id="lblVisible"></span>
       <input class="mini-switch" id="chkVisible" type="checkbox">
     </label>
@@ -907,7 +901,6 @@
   const drawer = byId('settingsDrawer');
   const opacityRange = byId('opacityRange');
   const opacityVal = byId('opacityVal');
-  const chkTop = byId('chkTop');
   const chkVisible = byId('chkVisible');
   const chkSound = byId('chkSound');
   const settingsBtns = [byId('settingsBtn'), byId('singleSettingsBtn')];
@@ -917,7 +910,7 @@
     ['collapseBtn', 'title', 'collapse'], ['singleCollapseBtn', 'title', 'collapse'],
     ['clearBtn', 'title', 'clearFinished'], ['miniPill', 'title', 'expand'],
     ['settingsBtn', 'title', 'settings'], ['singleSettingsBtn', 'title', 'settings'],
-    ['lblOpacity', 'textContent', 'opacity'], ['lblTop', 'textContent', 'alwaysOnTop'],
+    ['lblOpacity', 'textContent', 'opacity'],
     ['lblVisible', 'textContent', 'alwaysVisible'], ['lblSound', 'textContent', 'sound'],
   ]) byId(id)[prop] = L[key];
 
@@ -1144,7 +1137,7 @@
   window.addEventListener('pointerup', () => { draggingOpacity = false; });
   opacityRange.addEventListener('change', () => applyOpacityInput(true));
   opacityRange.addEventListener('input', () => applyOpacityInput(false));
-  for (const [chk, key] of [[chkTop, 'alwaysOnTop'], [chkVisible, 'alwaysVisible'], [chkSound, 'soundEnabled']]) {
+  for (const [chk, key] of [[chkVisible, 'alwaysVisible'], [chkSound, 'soundEnabled']]) {
     chk.addEventListener('change', () => signal('/pref?' + key + '=' + (chk.checked ? '1' : '0')));
   }
 
@@ -1174,7 +1167,6 @@
       setRangeFill(pct);
       setIdleOpacity(currentOpacity);
     }
-    chkTop.checked = p.alwaysOnTop !== false;
     chkVisible.checked = Boolean(p.alwaysVisible);
     chkSound.checked = Boolean(p.soundEnabled);
 
@@ -1679,7 +1671,7 @@
             if (parsed.pathname === '/pref') {
                 const sp = parsed.searchParams;
                 if (sp.has('opacity')) prefs.opacity = clampOpacity(sp.get('opacity'));
-                for (const k of ['alwaysOnTop', 'alwaysVisible', 'soundEnabled']) {
+                for (const k of ['alwaysVisible', 'soundEnabled']) {
                     if (sp.has(k)) prefs[k] = sp.get(k) === '1';
                 }
                 savePersistedState();
@@ -1772,7 +1764,7 @@
             resizable: false,
             focusable: false,
             skipTaskbar: true,
-            alwaysOnTop: Boolean(prefs.alwaysOnTop),
+            alwaysOnTop: true,
             show: false,
             hasShadow: false,
             webPreferences: {
@@ -1785,7 +1777,7 @@
         });
         registerAuxWindow(win);
         hud = win;
-        appliedOnTop = Boolean(prefs.alwaysOnTop);
+        appliedOnTop = true;
         try {
             win.webContents?.setWindowOpenHandler?.(() => ({ action: 'deny' }));
             win.webContents?.on?.('will-navigate', (event) => event.preventDefault());

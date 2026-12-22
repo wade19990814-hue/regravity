@@ -74,7 +74,6 @@
     " · 高危终端命令二次确认：": " · Confirm destructive shell commands: ",
     " · 敏感文件访问保护：": " · Protect sensitive files: ",
     " · 配套插件：": " · Companion plugin: ",
-    "随 Regravity 同步更新": "Sync updates with Regravity",
     "已安装": "Installed",
     "有可用更新": "Update available",
     "检测到本地修改": "Local edits detected",
@@ -274,7 +273,6 @@
   var elCompanionPlugin = document.getElementById('companionPlugin');
   var elCompanionPluginDetail = document.getElementById('companionPluginDetail');
   var elCompanionPluginTray = document.getElementById('companionPluginTray');
-  var elCompanionPluginAutoUpdate = document.getElementById('companionPluginAutoUpdate');
   var elCompanionPluginSubrow = document.getElementById('companionPluginSubrow');
   var elCompanionPluginDot = document.getElementById('companionPluginDot');
   var elCompanionPluginNote = document.getElementById('companionPluginNote');
@@ -946,14 +944,11 @@
     if (elCompanionPlugin) {
       elCompanionPlugin.checked = Boolean(st.installed);
     }
-    if (elCompanionPluginAutoUpdate) {
-      elCompanionPluginAutoUpdate.checked = Boolean(st.autoUpdate);
-    }
     renderCompanionPluginDetails();
-    // If auto-sync is enabled and local edits exist, prompt once per session
+    // If auto-sync is enabled and local edits conflict with a new version, prompt once per session
     // instead of silently overwriting user modifications.
     var modified = Array.isArray(st.modifiedFiles) ? st.modifiedFiles : [];
-    if (st.installed && st.autoUpdate && st.hasLocalEdits && modified.length > 0 && !isOperating && !elMsgModal.open && !elUpdateModal.open) {
+    if (st.installed && st.autoUpdate && st.updateAvailable && st.hasLocalEdits && modified.length > 0 && !isOperating && !elMsgModal.open && !elUpdateModal.open) {
       var sig = modified.join('|') + '@' + (st.bundledVersion || '');
       if (companionOverwritePromptedSig !== sig) {
         companionOverwritePromptedSig = sig;
@@ -974,9 +969,6 @@
     var hasBackend = Boolean(backend()?.InstallCompanionPlugin);
     var disabled = isOperating || companionPluginBusy || !hasBackend || !available;
     if (elCompanionPlugin) elCompanionPlugin.disabled = disabled;
-    if (elCompanionPluginAutoUpdate) {
-      elCompanionPluginAutoUpdate.disabled = disabled || !st?.installed || !backend()?.SetCompanionPluginAutoUpdate;
-    }
     if (elBtnCompanionPluginUpdate) elBtnCompanionPluginUpdate.disabled = disabled;
 
     if (companionPluginBusy) {
@@ -991,7 +983,6 @@
       if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.add('hidden');
       return;
     }
-    if (elCompanionPluginTray) elCompanionPluginTray.classList.remove('hidden');
     var modified = Array.isArray(st.modifiedFiles) ? st.modifiedFiles : [];
     if (st.hasLocalEdits) {
       elCompanionPluginDetail.textContent = t('检测到本地修改');
@@ -1001,6 +992,7 @@
         elCompanionPluginNote.textContent = tf('检测到本地修改：$1', modified.join(', '));
       }
       if (elBtnCompanionPluginUpdate) elBtnCompanionPluginUpdate.textContent = t('覆盖更新');
+      if (elCompanionPluginTray) elCompanionPluginTray.classList.remove('hidden');
       if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.remove('hidden');
       return;
     }
@@ -1012,11 +1004,13 @@
         elCompanionPluginNote.textContent = t('发现新版配套插件，可一键覆盖更新（不会影响你的其他插件）。');
       }
       if (elBtnCompanionPluginUpdate) elBtnCompanionPluginUpdate.textContent = t('更新插件');
+      if (elCompanionPluginTray) elCompanionPluginTray.classList.remove('hidden');
       if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.remove('hidden');
       return;
     }
     elCompanionPluginDetail.textContent = t('已安装');
     elCompanionPluginDetail.dataset.state = 'ok';
+    if (elCompanionPluginTray) elCompanionPluginTray.classList.add('hidden');
     if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.add('hidden');
   }
 
@@ -1548,35 +1542,6 @@
         function () { return app.RemoveCompanionPlugin(); },
         t('关闭'),
         function () { elCompanionPlugin.checked = true; }
-      );
-    });
-  }
-
-  if (elCompanionPluginAutoUpdate) {
-    elCompanionPluginAutoUpdate.addEventListener('change', function () {
-      var app = backend();
-      if (!app?.SetCompanionPluginAutoUpdate || companionPluginBusy) return;
-      var desired = elCompanionPluginAutoUpdate.checked;
-      var modified = Array.isArray(companionPluginState?.modifiedFiles) ? companionPluginState.modifiedFiles : [];
-      if (desired && companionPluginState?.hasLocalEdits && modified.length > 0 && app.UpdateCompanionPlugin) {
-        // Keep switch off until the user confirms overwriting local edits.
-        elCompanionPluginAutoUpdate.checked = false;
-        promptCompanionPluginOverwrite(modified, function () {
-          runCompanionPluginAction(
-            async function () {
-              await app.UpdateCompanionPlugin(true);
-              return app.SetCompanionPluginAutoUpdate(true);
-            },
-            t('随 Regravity 同步更新') + ' ' + t('开启'),
-            function () { elCompanionPluginAutoUpdate.checked = false; }
-          );
-        });
-        return;
-      }
-      runCompanionPluginAction(
-        function () { return app.SetCompanionPluginAutoUpdate(desired); },
-        t('随 Regravity 同步更新') + ' ' + (desired ? t('开启') : t('关闭')),
-        function () { elCompanionPluginAutoUpdate.checked = !desired; }
       );
     });
   }

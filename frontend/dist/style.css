@@ -938,37 +938,7 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   padding: 10px 14px;
 }
 
-.companion-plugin-tray-toggle {
-  cursor: pointer;
-}
-
-.companion-plugin-tray-toggle:hover:has(input:enabled) .companion-plugin-tray-title {
-  color: var(--accent-ink);
-}
-
-.companion-plugin-tray-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1 1 200px;
-  min-width: 0;
-}
-
-.companion-plugin-tray-title {
-  font-size: var(--fs-base);
-  font-weight: 500;
-  color: var(--ink);
-  line-height: 1.4;
-}
-
-.companion-plugin-tray-desc {
-  font-size: var(--fs-sm);
-  color: var(--secondary);
-  line-height: 1.45;
-}
-
 .companion-plugin-tray-alert {
-  border-top: 1px solid var(--line-subtle);
   font-size: var(--fs-sm);
   color: var(--secondary);
 }

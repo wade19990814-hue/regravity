@@ -100,15 +100,16 @@ verify(async () => {
   fits('pending language at minimum size', 664, 480, true);
 
   document.getElementById('navFeatures').click();
+  const pluginTray = document.getElementById('companionPluginTray');
+  check('redundant companion plugin auto-update switch removed', document.getElementById('companionPluginAutoUpdate'), null);
+  check('companion plugin tray visible when local edits exist', pluginTray.classList.contains('hidden'), false);
   check('companion plugin local edit note interpolates file list', document.getElementById('companionPluginNote').textContent.includes('skills/regravity/SKILL.md'), true);
-  const autoPluginBox = document.getElementById('companionPluginAutoUpdate');
-  check('companion plugin auto-update defaults off', autoPluginBox.checked, false);
-  autoPluginBox.click();
+  document.getElementById('btnCompanionPluginUpdate').click();
   await settle(20);
-  check('enabling auto-sync with local edits prompts for overwrite confirmation', document.getElementById('msgModal').open && !autoPluginBox.checked, true);
+  check('updating plugin with local edits prompts for overwrite confirmation', document.getElementById('msgModal').open, true);
   document.getElementById('btnForceRetry').click();
   await settle(20);
-  check('confirming overwrite updates plugin and turns auto-sync on', autoPluginBox.checked && pluginUpdateCalls.at(-1) === true && pluginAutoUpdateCalls.at(-1) === true, true);
+  check('confirming overwrite updates plugin and hides tray when up to date', pluginUpdateCalls.at(-1) === true && pluginTray.classList.contains('hidden'), true);
   document.getElementById('sessionMetrics').click();
   const summary = document.getElementById('changeSummary');
   const launch = document.getElementById('btnSecondaryAction');

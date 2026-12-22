@@ -1,7 +1,6 @@
 // On-demand network diagnostics panel — first-principles 2-card layout.
 'use strict';
 function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText }) {
-  const modeGroup = document.getElementById('netcheckModeGroup');
   const btnRun = document.getElementById('netcheckRun');
   const btnCopyReport = document.getElementById('netcheckCopyReport');
   const verdictDot = document.getElementById('netcheckVerdictDot');
@@ -11,7 +10,6 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
   const proxyDrawer = document.getElementById('netcheckProxyDrawer');
   const proxyModeGroup = document.getElementById('netcheckProxyMode');
   const proxyInput = document.getElementById('netcheckProxyInput');
-  const btnRefreshEnv = document.getElementById('netcheckRefreshEnv');
   const warningsBox = document.getElementById('netcheckWarnings');
   const servicesCard = document.getElementById('netcheckServicesCard');
   const groupsBox = document.getElementById('netcheckGroups');
@@ -30,11 +28,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
   const speedLatency = document.getElementById('netcheckSpeedLatency');
   const speedJitter = document.getElementById('netcheckSpeedJitter');
 
-  let mode = 'minimal';
-  try {
-    const saved = localStorage.getItem('netcheckMode');
-    if (saved === 'minimal' || saved === 'full') mode = saved;
-  } catch { /* ignore storage errors */ }
+  const mode = 'full';
 
   let proxyMode = 'auto';
   let proxyDrawerOpen = false;
@@ -151,14 +145,6 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     const segs = ip.split('.');
     if (segs.length === 4) return segs[0] + '.*.*.' + segs[3];
     return '***';
-  }
-
-  function syncModeButtons() {
-    modeGroup.querySelectorAll('.usage-seg-btn').forEach(btn => {
-      const active = btn.dataset.mode === mode;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-checked', String(active));
-    });
   }
 
   function syncProxyUI() {
@@ -474,7 +460,6 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
   }
 
   function renderAll() {
-    syncModeButtons();
     syncProxyUI();
     renderVerdict();
     renderMetaRow();
@@ -634,14 +619,6 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     return lines.join('\n');
   }
 
-  modeGroup.addEventListener('click', e => {
-    const btn = e.target.closest('[data-mode]');
-    if (!btn || runningCheck) return;
-    mode = btn.dataset.mode === 'full' ? 'full' : 'minimal';
-    try { localStorage.setItem('netcheckMode', mode); } catch { /* ignore */ }
-    syncModeButtons();
-  });
-
   btnProxyToggle.addEventListener('click', () => {
     proxyDrawerOpen = !proxyDrawerOpen;
     syncProxyUI();
@@ -656,7 +633,6 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     if (proxyMode === 'custom') proxyInput.focus();
   });
 
-  btnRefreshEnv.addEventListener('click', refreshEnv);
   btnRun.addEventListener('click', runCheck);
   btnSpeedStart.addEventListener('click', startSpeedTest);
   btnSpeedStop.addEventListener('click', stopSpeedTest);
@@ -669,7 +645,6 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText 
     }
   });
 
-  syncModeButtons();
   syncProxyUI();
 
   return {

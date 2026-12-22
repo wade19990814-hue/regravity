@@ -504,7 +504,7 @@ async function test() {
         // (f) Preferences, CSS-only opacity, settings drawer, collapse, and per-row dismiss.
         sendAction('/pref?opacity=0.80&alwaysOnTop=0&alwaysVisible=1&soundEnabled=1');
         assert.equal(hud.renders.at(-1).prefs.opacity, 0.8, 'opacity is sent to the page');
-        assert.equal(hud.alwaysOnTopCalls.at(-1)[0], false);
+        assert.equal(hud.alwaysOnTopCalls.every(([flag]) => flag === true), true, 'HUD stays always on top');
         assert.equal(hud.renders.at(-1).prefs.soundEnabled, true);
 
         // With alwaysVisible=1, focusing hub keeps HUD visible.
@@ -575,7 +575,7 @@ async function test() {
         // Persisted state file stores preferences and logical dimensions.
         const savedPref = JSON.parse(readFileSync(join(userDataDir, 'regravity-floating-hud.json'), 'utf8'));
         assert.equal(savedPref.opacity, 0.8);
-        assert.equal(savedPref.alwaysOnTop, false);
+        assert.equal('alwaysOnTop' in savedPref, false, 'alwaysOnTop is no longer a persisted toggle');
         assert.equal(savedPref.alwaysVisible, true);
         assert.equal(savedPref.soundEnabled, true);
         assert.ok(savedPref.width > 0 && savedPref.height > 0, 'persisted state records logical dimensions');

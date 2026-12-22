@@ -283,7 +283,8 @@
   }
   .netcheck-hero-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
   .netcheck-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .netcheck-verdict-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .netcheck-hero-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .netcheck-verdict-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
   .netcheck-verdict-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tertiary); flex: none; }
   .netcheck-verdict-dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-halo); }
   .netcheck-verdict-dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-halo); }
@@ -1626,8 +1627,6 @@
             <button type="button" class="seg-btn" data-bminject="all" aria-pressed="true"><span data-bminject-label="all"></span></button>
             <button type="button" class="seg-btn" data-bminject="active" aria-pressed="false"><span data-bminject-label="active"></span></button>
             <button type="button" class="seg-btn" data-bminject="off" aria-pressed="false"><span data-bminject-label="off"></span></button>
-            <button type="button" class="seg-btn" data-bminject="once" aria-pressed="false"><span data-bminject-label="once"></span></button>
-            <button type="button" class="seg-btn" data-bminject="always" aria-pressed="false"><span data-bminject-label="always"></span></button>
           </div>
         </div>
         <div class="bookmarks-list" id="bookmarksList"></div>
@@ -1922,13 +1921,6 @@
             <h2 class="usage-title" id="netcheckTitle"></h2>
             <p class="features-subtitle" id="netcheckSubtitle"></p>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <div class="segmented" id="netModeGroup" role="group">
-              <button type="button" class="seg-btn" data-netmode="minimal" aria-pressed="true"></button>
-              <button type="button" class="seg-btn" data-netmode="full" aria-pressed="false"></button>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnNetRun"></button>
-          </div>
         </div>
 
         <section class="card netcheck-hero-card">
@@ -1937,7 +1929,10 @@
               <span class="netcheck-verdict-dot" id="netVerdictDot" aria-hidden="true"></span>
               <div class="netcheck-verdict-text" id="netVerdictText"></div>
             </div>
-            <button type="button" class="btn btn-xs btn-ghost hidden" id="btnNetCopyReport"></button>
+            <div class="netcheck-hero-actions">
+              <button type="button" class="btn btn-xs btn-ghost hidden" id="btnNetCopyReport"></button>
+              <button type="button" class="btn btn-xs btn-primary" id="btnNetRun"></button>
+            </div>
           </div>
 
           <div class="netcheck-meta-row">
@@ -2259,7 +2254,6 @@
       memoryAidGlobalNotice: 'Note: The Regravity desktop global hook is also enabled on this machine. Turning off this switch pauses only this plugin hook.',
       // Network check i18n
       netcheckTitle: 'Network check', netcheckSubtitle: 'Diagnose exit region, AI service reachability, and node throughput.',
-      netModeMinimal: 'AI only', netModeFull: 'Full check',
       netStart: 'Start check', netChecking: 'Checking…', netCopyReport: 'Copy redacted report', netCopiedReport: 'Redacted network report copied.',
       netIdleVerdict: 'Click "Start check" to test AI service connectivity, region, and latency.',
       netBusyVerdict: 'Testing exit IP and AI service connectivity…',
@@ -2307,7 +2301,7 @@
       injectTipOff: 'Bookmark only (not injected). Click to inject on the next turn.',
       injectTipOnce: 'Injected on the next turn, then auto-resets. Click to pin always.',
       injectTipAlways: 'Always injected and kept after /compact. Click to switch to bookmark only.',
-      bmFilterAll: 'All', bmFilterActive: 'Active', bmFilterOff: 'Off', bmFilterOnce: 'Once', bmFilterAlways: 'Always',
+      bmFilterAll: 'All', bmFilterActive: 'Injecting', bmFilterOff: 'Bookmark only',
       stickyRule: 'Sticky rule', excerptTag: 'Excerpt',
       saveAsNote: 'Save as note', savedAsNote: 'Saved as local note.',
       noFilteredBookmarks: 'No matching bookmarks.',
@@ -2415,7 +2409,6 @@
       memoryAidGlobalNotice: '提示：本机同时启用了 Regravity 桌面端全局钩子。关闭此处开关仅暂停插件内置钩子，桌面端全局钩子仍会继续生效。',
       // Network check i18n
       netcheckTitle: '网络检测', netcheckSubtitle: '诊断出口地区、AI 服务连通性与当前节点带宽速度。',
-      netModeMinimal: '仅测 AI', netModeFull: '完整检测',
       netStart: '开始检测', netChecking: '检测中…', netCopyReport: '复制脱敏报告', netCopiedReport: '已复制脱敏网络诊断报告。',
       netIdleVerdict: '点击「开始检测」诊断当前节点出口地区与 AI 服务连通性。',
       netBusyVerdict: '正在检测出口 IP 与各 AI 服务连通性…',
@@ -2463,7 +2456,7 @@
       injectTipOff: '仅收藏（不注入上下文）。点击切换为下轮注入 1×。',
       injectTipOnce: '下轮注入一次后自动重置。点击切换为常驻注入。',
       injectTipAlways: '每轮注入且压缩防遗忘保留。点击切换为仅收藏。',
-      bmFilterAll: '全部', bmFilterActive: '已开启注入', bmFilterOff: '仅收藏', bmFilterOnce: '下轮 1×', bmFilterAlways: '常驻注入',
+      bmFilterAll: '全部', bmFilterActive: '注入中', bmFilterOff: '仅收藏',
       stickyRule: '便签规则', excerptTag: '摘录',
       saveAsNote: '转为笔记', savedAsNote: '已转为本地笔记。',
       noFilteredBookmarks: '没有匹配的收藏。',
@@ -2566,7 +2559,6 @@
     globalHookActive: false,
     savingSettings: false,
     diagnostics: null,
-    netMode: 'minimal',
     netProxyMode: 'auto',
     netCustomProxy: '',
     netProxyOpen: false,
@@ -3591,10 +3583,6 @@
     // Network labels
     el('netcheckTitle').textContent = tr('netcheckTitle');
     el('netcheckSubtitle').textContent = tr('netcheckSubtitle');
-    for (const b of el('netModeGroup').querySelectorAll('button')) {
-      b.textContent = b.dataset.netmode === 'full' ? tr('netModeFull') : tr('netModeMinimal');
-      b.setAttribute('aria-pressed', String(b.dataset.netmode === state.netMode));
-    }
     el('btnNetRun').textContent = state.netBusy ? tr('netChecking') : tr('netStart');
     el('btnNetCopyReport').textContent = tr('netCopyReport');
     el('btnNetProxyToggle').textContent = tr('netProxyToggle');
@@ -3632,8 +3620,6 @@
       all: tr('bmFilterAll'),
       active: tr('bmFilterActive'),
       off: tr('bmFilterOff'),
-      once: tr('bmFilterOnce'),
-      always: tr('bmFilterAlways'),
     };
     for (const sp of el('bmInjectGroup').querySelectorAll('[data-bminject-label]')) {
       sp.textContent = bmInjMap[sp.dataset.bminjectLabel] || sp.dataset.bminjectLabel;
@@ -5686,7 +5672,7 @@
     setStatus(tr('netBusyVerdict'), '');
     try {
       state.netReport = await callServerTool('app_run_network_check', {
-        mode: state.netMode,
+        mode: 'full',
         customProxy: state.netProxyMode === 'custom' ? state.netCustomProxy : '',
       }, 45000);
       state.netCheckedAtMs = state.netReport?.checkedAt || Date.now();
@@ -6186,12 +6172,6 @@
   });
 
   // Network Check events
-  for (const b of el('netModeGroup').querySelectorAll('button')) {
-    b.addEventListener('click', () => {
-      state.netMode = b.dataset.netmode;
-      for (const x of el('netModeGroup').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
-    });
-  }
   el('btnNetRun').addEventListener('click', () => runNetworkCheckUi());
   el('btnNetProxyToggle').addEventListener('click', () => {
     state.netProxyOpen = !state.netProxyOpen;

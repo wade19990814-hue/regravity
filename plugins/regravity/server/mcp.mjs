@@ -2927,7 +2927,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        mode: { type: 'string', enum: ['minimal', 'full'], description: 'minimal (AI & core only) or full (adds YouTube/Netflix/Google Search). Default minimal.' },
+        mode: { type: 'string', enum: ['full', 'minimal'], description: 'full (AI, core, and web/streaming checks; default) or minimal (AI & core only).' },
         customProxy: { type: 'string', description: 'Optional HTTP proxy URL (e.g. http://127.0.0.1:7890).' },
       },
     },
@@ -3560,7 +3560,7 @@ async function handleToolCall(name, args = {}) {
     }
     case 'run_network_check': {
       const customServices = loadSettings().customServices;
-      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '', customServices });
+      const report = await runNetworkCheck({ mode: args.mode || 'full', customProxy: args.customProxy || '', customServices });
       return toolResult(report.redactedReport, sanitizeReportForModel(report));
     }
     case 'app_list_sessions': {
@@ -3673,7 +3673,7 @@ async function handleToolCall(name, args = {}) {
     }
     case 'app_run_network_check': {
       const customServices = loadSettings().customServices;
-      const report = await runNetworkCheck({ mode: args.mode || 'minimal', customProxy: args.customProxy || '', customServices });
+      const report = await runNetworkCheck({ mode: args.mode || 'full', customProxy: args.customProxy || '', customServices });
       return toolResult(`Network check: ${report.verdict}`, report);
     }
     case 'app_get_custom_services': {
