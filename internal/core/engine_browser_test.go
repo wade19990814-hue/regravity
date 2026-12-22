@@ -82,6 +82,15 @@ func dumpBrowserDOM(ctx context.Context, cmd *exec.Cmd, path string) ([]byte, er
 		case <-ticker.C:
 			data, err := os.ReadFile(path)
 			if err != nil || browserResult.Match(data) {
+				// Give Chromium time to close its profile and inherited handles
+				// before killing builds that hang after printing the DOM.
+				select {
+				case <-done:
+					return data, err
+				case <-ctx.Done():
+					err = ctx.Err()
+				case <-time.After(2 * time.Second):
+				}
 				_ = cmd.Process.Kill()
 				<-done
 				return data, err
