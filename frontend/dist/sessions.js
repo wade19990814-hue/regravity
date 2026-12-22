@@ -859,19 +859,19 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   }
 
   function renderHeaderStats() {
-    el('sessionsArchiveFilter').classList.toggle('hidden', archiveFilter === 'all' && !listData?.archivedCount);
+    const hiddenSubs = showSubagents ? 0 : (listData?.subagentCount || 0);
+    const count = Math.max(0, (listData?.totalCount || 0) - hiddenSubs);
+    const hiddenArchived = showSubagents ? 0 : (listData?.subagentArchivedCount || 0);
+    const archivedCount = Math.max(0, Math.min(count, (listData?.archivedCount || 0) - hiddenArchived));
+    el('sessionsArchiveFilter').classList.toggle('hidden', archiveFilter === 'all' && archivedCount === 0);
     el('sessionsShowSubagents').closest('label').classList.toggle('hidden', !showSubagents && !listData?.subagentCount);
     const summary = el('sessionsSummary');
     if (summary) {
       if (!listData) {
         summary.textContent = '';
       } else {
-        const hiddenSubs = showSubagents ? 0 : (listData.subagentCount || 0);
         const hiddenSubBytes = showSubagents ? 0 : (listData.subagentSizeBytes || 0);
-        const count = Math.max(0, (listData.totalCount || 0) - hiddenSubs);
         const totalBytes = Math.max(0, (listData.totalSizeBytes || 0) - hiddenSubBytes);
-        const hiddenArchived = showSubagents ? 0 : (listData.subagentArchivedCount || 0);
-        const archivedCount = Math.max(0, Math.min(count, (listData.archivedCount || 0) - hiddenArchived));
         summary.textContent = archivedCount > 0
           ? label('$1 个会话（含 $2 已归档）· $3', '$1 sessions ($2 archived) · $3')
             .replace('$1', String(count))

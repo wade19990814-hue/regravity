@@ -772,10 +772,12 @@ verify(async () => {
     recycledCalls.length === 1 && recycledCalls[0][0] === 'bbbbbbbb-1111-2222-3333-444444444444', true);
   check('archived filter shows empty state after recycling archived session',
     byId('sessionsList').querySelectorAll('.session-item').length, 0);
+  check('empty archived filter remains available to clear', byId('sessionsArchiveFilter').classList.contains('hidden'), false);
   byId('sessionsArchiveFilter').value = 'all';
   byId('sessionsArchiveFilter').dispatchEvent(new Event('change'));
   await settle(30);
   check('remaining list drops to 1 session', byId('sessionsList').querySelectorAll('.session-item').length, 1);
+  check('archive filter hides when only hidden subagents are archived', byId('sessionsArchiveFilter').classList.contains('hidden'), true);
 
   // English setup language translates panel labels cleanly
   byId('setupLanguage').value = 'en';
