@@ -1,9 +1,10 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
-  <p><strong>Google Antigravity에서 모델을 전환하고 다른 도구에서 시작한 작업과 주요 결정을 새 채팅으로 이어가세요.</strong></p>
+  <p><em>Antigravity가 날아오를 때, Regravity가 당신의 언어와 제어권을 되찾아 줍니다.</em></p>
+  <p><strong>Google Antigravity에서 모델을 전환하고, Codex / Claude Code / Cursor / OpenCode 작업을 이어가며, 핵심 결정을 여러 채팅에 걸쳐 유지하세요.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="최신 Windows x64용 Regravity 다운로드"></a>
-    <a href="#antigravity-플러그인"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
+    <a href="#antigravity-플러그인"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="크로스 플랫폼 패치 없는 Antigravity 플러그인"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 릴리스"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 호환 확인">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 라이선스"></a>
@@ -15,7 +16,7 @@
   </p>
 </div>
 
-[빠른 시작](#빠른-시작) · [채팅 기능](#채팅-기능) · [계정 및 모델](#계정-및-모델) · [세션 및 네트워크](#세션-및-네트워크) · [플러그인](#antigravity-플러그인) · [업데이트 및 복원](#업데이트-및-복원)
+[빠른 시작](#빠른-시작) · [채팅 기능](#채팅-기능) · [계정 및 모델](#계정-및-모델) · [세션 및 노트](#세션-및-네트워크) · [플러그인](#antigravity-플러그인) · [업데이트 및 복원](#업데이트-및-복원)
 
 <table>
   <tr>
@@ -25,9 +26,9 @@
       <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="채팅 모델 선택 메뉴와 추론 강도 슬라이더"></a>
     </td>
     <td width="55%" align="center" valign="top">
-      <strong><a href="#antigravity-플러그인">Codex 요약을 새 채팅에 붙여넣기</a></strong><br>
+      <strong><a href="#antigravity-플러그인">Antigravity에서 Codex 세션 이어가기</a></strong><br>
       <sub>플러그인 · Windows / macOS / Linux</sub><br>
-      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Codex 요약을 새 채팅에 붙여넣기"></a><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="인계 요약으로 Antigravity에서 Codex 세션 이어가기"></a><br>
       <strong><a href="#채팅-기능">고정한 내용만으로 새 채팅 시작</a></strong><br>
       <sub>Windows · regravity.exe</sub><br>
       <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="대화 내 메시지 핀 팝오버: 점프 레일, 항상/다음 1회 주입 필, 사용자 지정 핀, 핀으로 새 대화"></a>
@@ -37,18 +38,21 @@
 
 ## 빠른 시작
 
-Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태로 제공됩니다.
-- **[Antigravity 플러그인](#antigravity-플러그인) (Windows / macOS / Linux, Antigravity 2.39+)** — 클라이언트를 패치하지 않고 Antigravity 내부에서 바로 실행되며 업데이트 후에도 계속 작동합니다.
-- **`regravity.exe` (Windows x64)** — UI 번역, 채팅 오버레이, Google 계정 전환, 외부 모델, 내장 세션·네트워크 도구를 제공하는 포터블 설정 창입니다. 설정을 적용한 뒤에는 닫아도 됩니다.
+사용 중인 플랫폼에 맞는 구성을 선택하세요. 두 방식 모두 동일한 로컬 핀과 노트를 공유하며 Windows에서는 깔끔하게 함께 작동합니다.
 
-[regravity.exe 다운로드](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 후 바로 실행하세요(왼쪽 아래 메뉴에서 설정 창 19개 언어 선택 가능):
+| 구성 | 플랫폼 | 추천 용도 |
+| --- | --- | --- |
+| **[패치 없는 플러그인](#antigravity-플러그인)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Codex / Claude Code / Cursor / OpenCode 세션 이어가기, 로컬 세션·노트 탐색, 사용량 분석, 네트워크 진단, 기억 보조·안전 훅, 채팅 도구 — 클라이언트 패치 없이 업데이트 후에도 유지됩니다. |
+| **[Windows 앱 (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18개 UI 번역, 한도 링, 추론 강도 슬라이더, 대화 내 메시지 핀, 플로팅 상태 표시줄, Google 다중 계정 전환, ChatGPT/사용자 지정 공급자, 실시간 모델 라우팅. |
+| **앱 + 컴패니언 플러그인** *(Windows 권장)* | Windows x64 | 전체 Windows 데스크톱 제어 기능에 더해 채팅 안에서 Skill + MCP로 핀과 노트에 직접 접근하며 훅 중복 실행을 자동으로 방지합니다. |
 
-1. **설치 폴더를 확인합니다.** 사용자 지정 경로에 설치되어 있다면 **위치 변경**을 눌러 지정하세요.
-2. **언어와 기능을 선택합니다.** **언어**에서 원하는 언어를 고르거나 영어를 유지하고, **기능 확장**에서 필요한 옵션을 켭니다. 번역은 인터페이스 텍스트만 다루며 프롬프트나 대화 기록은 건드리지 않습니다.
-3. **Antigravity를 종료하고 적용합니다.** 작업을 저장하고 Antigravity를 완전히 종료한 뒤 **변경사항 적용**을 클릭하세요. Antigravity가 다시 열리면 Regravity는 닫아도 됩니다.
+**Windows (`regravity.exe`)에서 시작하기**: [regravity.exe 다운로드](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 후 바로 실행하세요.
 
-> [!WARNING]
-> 창을 닫았을 때 Antigravity가 시스템 트레이로 최소화된다면 트레이에서 먼저 종료하세요. **강제 종료 후 다시 시도**는 진행 중인 세션을 중단하고 저장하지 않은 편집 내용을 잃을 수 있습니다.
+1. **설치 폴더를 확인합니다.** Antigravity가 사용자 지정 경로에 설치되어 있다면 **위치 변경**을 클릭하세요.
+2. **언어와 기능을 선택합니다.** **언어**에서 UI 언어를 고르거나 영어를 유지하고, **기능 확장**에서 필요한 기능을 켭니다. 번역은 UI 레이블만 다루며 프롬프트나 대화 기록은 절대 변경하지 않습니다.
+3. **Antigravity를 종료하고 적용합니다.** 시스템 트레이를 포함해 Antigravity를 완전히 종료한 뒤 **변경사항 적용**을 클릭하세요. Antigravity를 다시 열고 Regravity를 닫으면 됩니다.
+
+**다른 코딩 도구에서 작업 이어가기 (모든 플랫폼)**: [패치 없는 플러그인](#antigravity-플러그인)을 설치하고 **기능 확장**에서 **외부 세션**을 켠 뒤 **외부 세션** 탭을 열면 로컬 Codex, Claude Code, Cursor, OpenCode 세션을 읽기 전용으로 탐색할 수 있습니다. **채팅에 첨부**를 클릭하거나 **`•••`** 메뉴에서 **복사하여 이어가기** / **새 채팅** / **내보내기**를 선택해(첨부를 지원하지 않는 호스트에서는 **복사하여 이어가기**가 바로 표시됨) 깔끔한 인계 요약을 Antigravity로 가져오세요.
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
@@ -59,28 +63,30 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
 
 ## 채팅 기능
 
-| 기능 | 설명 |
-| --- | --- |
-| **세션 지표** | 모델 선택기 옆 원형 표시기에 마우스를 올리면 5시간·주간 한도, 초기화 시각, 컨텍스트 사용량, 속도, 캐시 적중률을 확인할 수 있습니다. |
-| **추론 강도 슬라이더** | 모델 선택기 안에서 지원하는 추론 강도를 바로 조절합니다. |
-| **플로팅 상태 표시줄** | 항상 위에 떠 있는 작은 바로 백그라운드 작업과 승인 대기 요청을 확인하고, 항목을 클릭해 바로 돌아갑니다. |
-| **대화 내 메시지 핀** | 메시지, 선택한 구절 또는 사용자 지정 핀을 점프 레일에 고정해 정확한 문단으로 이동합니다. 패널에서 주입 버튼을 한 번 클릭하면 다음 턴에만, 다시 클릭하면 매 턴 유지되며 핀만 담아 새 대화를 시작할 수 있습니다. |
-| **압축 후 기억 보조** | 긴 대화가 압축된 다음 턴에 최근 목표, 진행 중인 단계, 고정된 규칙, 작업 공간 맥락을 자동으로 복원합니다. |
-| **안전 가드레일** | 위험한 터미널 명령 실행이나 `.env`, 개인 키 같은 민감한 파일 접근 전에 확인을 요청합니다. |
+대화하는 동안 한도, 추론 강도, 중요한 결정, 백그라운드 작업을 손닿는 곳에 두세요. `regravity.exe`의 **기능 확장**에서 원하는 항목을 켤 수 있습니다.
 
-처음 4개 기능은 **변경사항 적용**을 클릭할 때 함께 적용됩니다. **압축 후 기억 보조**와 **안전 가드레일**은 재시작 없이 즉시 적용되며, Antigravity 플러그인을 함께 사용해도 중복 실행되지 않습니다.
+| 기능 | 사용 방법 |
+| --- | --- |
+| **세션 지표** | 모델 선택기 옆 원형 표시기에 마우스를 올려 5시간·주간 한도, 초기화 시각, 컨텍스트 사용량, 속도, 캐시 적중률을 확인합니다. |
+| **추론 강도 슬라이더** | 모델 선택기를 열고 슬라이더를 드래그해 지원하는 추론 강도를 바로 전환합니다. |
+| **대화 내 메시지 핀** | 아무 메시지의 핀 아이콘을 클릭(또는 텍스트 선택)해 왼쪽 점프 레일에 고정합니다. 핀 패널을 열어 정확한 문단으로 이동하거나 `+`로 사용자 지정 핀을 추가하고, **주입**을 한 번 클릭해 **다음 1×**, 다시 클릭해 **항상**으로 설정하거나 **핀으로 새 채팅**을 눌러 핀만 다음 대화로 가져갑니다. |
+| **플로팅 상태 표시줄** | 다른 창에서 작업하는 동안에도 항상 위에 떠 있는 작은 상태 표시줄을 유지하고, 작업이나 승인 대기 항목을 클릭해 해당 채팅으로 바로 이동합니다. |
+| **압축 후 기억 보조** | 재시작 없이 즉시 작동: 긴 대화가 압축된 다음 턴에 최근 목표, 진행 중인 단계, 고정된 규칙을 자동으로 복원합니다. |
+| **안전 가드레일** | 재시작 없이 즉시 작동: 위험한 터미널 명령을 실행하거나 `.env`·개인 키에 접근하기 전에 확인을 요청합니다. |
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="라이트 모드의 플로팅 상태 표시줄과 접힌 미니 필, 그리고 인라인 설정 서랍이 열린 다크 모드"></a>
 
 ## 계정 및 모델
 
-> [!IMPORTANT]
-> 클라이언트 패치 기능(UI 번역, 채팅 오버레이, 계정 전환, 외부 모델)은 검증된 Windows 빌드(현재 **Antigravity 2.42.0**)를 대상으로 합니다. 이 기능에 의존한다면 호환되는 Regravity 릴리스가 나올 때까지 Antigravity 업데이트를 잠시 미루세요. 읽기 전용 보기와 플러그인은 클라이언트 업데이트 후에도 계속 작동합니다.
+하나의 작업 공간에서 여러 Google 계정을 관리하고, ChatGPT 구독이나 OpenAI/Anthropic 호환 API를 연결하며, 자동 장애 조치와 비용 절감 라우팅을 구성하세요.
 
-- **Google 계정**: Antigravity에서 로그인한 뒤 **Google 계정**(`Google 账号`)에서 **현재 계정 저장**을 클릭하세요. 여러 계정을 추가해 한도를 나란히 확인하고, 로컬 프로젝트와 대화 기록을 유지한 채 **전환 후 다시 시작**으로 전환할 수 있습니다.
-- **ChatGPT 및 사용자 지정 서비스**: **공급자 및 모델**(`供应商和模型`)에서 ChatGPT에 로그인하거나 로컬 모델 게이트웨이를 스캔하고, OpenAI·Anthropic 호환 엔드포인트를 추가할 수 있습니다. 인라인 모델 선택, 연결 테스트, 지원 ChatGPT 모델의 **고속 모드**, 선택적 Orchestrator 실행을 지원합니다.
-- **모델 라우팅**: **모델 라우팅**(`模型调度`)에서 요청 한도 초과나 오류 시 예비 모델로 자동 전환하는 **메인 대화 자동 대체**와 읽기 전용 리서치나 백그라운드 제목·요약을 가벼운 모델로 보내는 **하위 작업 절약 라우팅**을 구성할 수 있습니다.
-- **스위치 및 개인정보 보호**: 공급자를 꺼도 키와 모델 선택은 그대로 유지됩니다. **계정 정보 숨기기**(`隐私打码`)를 켜면 스크린샷을 찍기 전에 경로, 계정, 주소, 로그를 한 번에 가릴 수 있습니다.
+> [!IMPORTANT]
+> 클라이언트 패치 기능(UI 번역, 채팅 오버레이, 계정 전환, 외부 모델)은 검증된 Windows 빌드(현재 **Antigravity 2.42.0**)를 대상으로 합니다. 읽기 전용 보기와 플러그인은 클라이언트 업데이트 후에도 계속 작동합니다.
+
+- **Google 계정**: Antigravity에서 로그인한 뒤 **Google 계정**에서 **현재 계정 저장**을 클릭하세요. 여러 계정을 저장해 실시간 한도를 나란히 비교하고, 로컬 프로젝트와 대화 기록을 유지한 채 **전환 후 다시 시작**으로 전환할 수 있습니다.
+- **ChatGPT 및 사용자 지정 서비스**: **공급자 및 모델**에서 ChatGPT에 로그인하거나 로컬 모델 게이트웨이를 스캔하고, OpenAI·Anthropic 호환 엔드포인트를 추가하세요. 인라인 모델 선택, 연결 테스트, **고속 모드** 전환, 선택적 Orchestrator 실행을 지원합니다.
+- **모델 라우팅**: **모델 라우팅**에서 요청 한도 초과나 오류 시 예비 모델로 자동 전환하는 **메인 대화 자동 대체**와 읽기 전용 리서치나 제목·요약 호출을 가벼운 모델로 보내는 **하위 작업 절약 라우팅**을 켜세요. 변경 사항은 Antigravity를 재시작하지 않고 즉시 적용됩니다.
+- **개인정보 가리기**: 스크린샷을 찍기 전에 왼쪽 아래의 **계정 정보 숨기기**를 켜서 경로, 계정, 서비스 주소, 로그를 한 번에 가리세요.
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO, FREE 배지와 모델 그룹별 원형 한도 표시가 있는 저장된 Google 계정 목록"></a>
@@ -91,63 +97,71 @@ Regravity는 단독으로도, 함께도 사용할 수 있는 두 가지 형태�
   <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="모델 라우팅 화면: 메인 채팅 자동 폴백 체인, 서브태스크 절약 라우팅, 실시간 활동"></a>
 </p>
 
-<p align="center"><sub>모델 라우팅: 자동 폴백 및 서브태스크 비용 절감 라우팅(재시작 불필요)</sub></p>
+<p align="center"><sub>모델 라우팅: 메인 대화 자동 대체 및 하위 작업 절약 라우팅(재시작 불필요)</sub></p>
+
+<details>
+<summary>고속 모드 및 Orchestrator 모델 선택기 스크린샷</summary>
 
 <table>
   <tr>
     <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol 고속 모드 툴팁: 2배 속도 및 더 많은 사용량"></a><br>
-        <sub>GPT-6.2 Sol 고속 모드 툴팁: 2배 속도 및 더 많은 사용량</sub>
+        <sub>GPT-6.2 Sol 고속 모드 툴팁</sub>
       </p>
     </td>
     <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행"></a><br>
-        <sub>Orchestrator 설정: Gemini 4 Neon이 계획하고 GPT-6.2 Sol이 실행</sub>
+        <sub>Orchestrator: Gemini 4 Neon 계획, GPT-6.2 Sol 실행</sub>
       </p>
     </td>
   </tr>
 </table>
 
+</details>
+
 ## 세션 및 네트워크
 
-이 도구들은 읽기 전용으로 Antigravity를 패치하지 않고 `regravity.exe`에서 바로 사용할 수 있으며, 아래 플러그인을 통해 Antigravity 내부에서도 그대로 열 수 있습니다.
+이 도구들은 Antigravity를 패치하지 않고 작동하며, `regravity.exe` 안에서 쓰거나 아래 플러그인을 통해 Antigravity 내부에서 바로 열 수 있습니다.
 
-- **세션 사용량**: 총 토큰 수, 캐시 적중률, 예상 API 비용, 일별 활동, 모델·작업 공간별 분석, 캐시 상태 알림을 확인합니다.
-- **세션 관리 및 로컬 노트**: 로컬 대화를 전문 검색하고 일치 항목으로 이동하며, 사고·도구 블록 전환, Markdown 내보내기 및 휴지통 정리를 지원합니다. 전용 **노트** 하위 페이지에서 시간·세션 ID/제목·프로젝트가 기록된 로컬 노트를 작성·검색·복사하고, 핀을 한 번에 노트로 변환하거나 Regravity Skill / MCP를 통해 Antigravity에서 직접 읽고 저장할 수 있습니다.
-- **네트워크 진단**: 프록시·TUN 경로와 IPv4/IPv6 출구 지역을 확인하고 AI 서비스 연결 상태를 점검하며, 필요할 때 속도 테스트를 실행하고 민감 정보가 가려진 진단 보고서를 복사할 수 있습니다.
+- **세션 관리**: 로컬 대화를 전문 검색하고, 사고·도구 블록 표시를 전환하며, 인계 요약 복사, Markdown 내보내기 또는 오래된 세션의 OS 휴지통 이동을 안전하게 처리합니다.
+- **로컬 노트**: **노트** 하위 페이지로 전환해 타임스탬프·원본 세션·프로젝트 정보가 담긴 재사용 가능한 Markdown 노트를 작성·검색·편집·복사하세요. 고정한 항목은 원클릭(**노트로 저장**)으로 노트로 변환할 수 있으며, Regravity Skill을 통해 Antigravity가 채팅에서 직접 노트를 읽고 저장할 수 있습니다.
+- **세션 사용량**: 총 토큰 수, 캐시 적중률, 예상 API 비용, 일별 활동 히트맵, 모델·작업 공간별 분석, 캐시 상태 알림을 확인합니다.
+- **네트워크 진단**: 프록시·TUN 라우팅과 **IPv4 / IPv6** 출구 지역(마우스를 올리면 ISP 정보 표시)을 확인하고, AI 서비스 연결 상태 점검, 필요 시 속도 테스트 실행, 민감 정보가 가려진 보고서 복사를 지원합니다.
 
 <p align="center">
-  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="북마크, 사고 블록, 도구 호출 토글이 있는 다크 모드의 로컬 세션 관리"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="북마크, 노트 탭, 사고 블록, 도구 호출 토글이 있는 다크 모드의 로컬 세션 관리"></a>
   <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="다크 모드 로컬 노트 페이지: 검색, 프로젝트/세션 태그, Markdown 본문, 복사 및 이동 동작"></a>
 </p>
+
+<p align="center"><sub>세션 아카이브 및 독립 로컬 노트(원클릭 핀-노트 변환 및 Skill 연동)</sub></p>
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="토큰 요약, 활동 히트맵, 일별 추이가 표시된 세션 사용량 대시보드"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="마스킹된 프록시·IPv4/IPv6 출구 지역, 속도 측정, AI 서비스 연결 상태를 보여 주는 네트워크 진단"></a>
 </p>
 
+<p align="center"><sub>세션 사용량 분석 · 네트워크 진단 및 속도 테스트</sub></p>
+
 ## Antigravity 플러그인
 
-**Windows, macOS, Linux**(**Antigravity 2.39+** 및 **Node.js 22.5+**)용 [`plugins/regravity`](../../plugins/regravity/README.md)는 클라이언트를 수정하지 않고 **세션 관리 및 노트**, **외부 세션**(Codex, Claude Code, Cursor, OpenCode), **세션 사용량**, **네트워크 진단**, **기능 확장** 및 채팅에서 호출할 수 있는 도구(대화 핀과 로컬 노트 읽기·저장 포함)를 Antigravity 사이드바와 보조 패널에 직접 추가합니다.
-
-- **Windows에서 `regravity.exe` 사용 시**: **기능 확장**에서 **컴패니언 플러그인 및 Skill**을 바로 켤 수 있습니다(선택 설치 방식이며 로컬 수정 파일은 항상 보존되고, 수정하지 않은 파일의 자동 업데이트도 선택 가능).
-- **단독 설치 / macOS / Linux**: [GitHub Releases](https://github.com/wadewu-ml/regravity/releases)에서 `regravity-plugin-v<version>.zip`을 받아 Antigravity 플러그인 폴더에 압축을 풀거나, 아래 프롬프트를 Antigravity 채팅에 붙여넣으면 자동으로 설치하거나 업데이트합니다.
+- **Windows에서 `regravity.exe`와 함께 사용**: Antigravity가 채팅 안에서 직접 **대화 핀**(주입되지 않은 핀 포함)과 **로컬 노트**를 검색·읽기·업데이트할 수 있게 해 주는 **Skill + MCP 브리지**입니다. **기능 확장**에서 **Regravity 컴패니언 플러그인(Skill + MCP)**을 켜거나 **세션 → 노트** 안에서 **Skill 및 MCP 설치**를 클릭하세요. 수정하지 않은 플러그인 파일은 Regravity 업데이트 시 자동으로 동기화되며, 로컬에서 편집한 파일은 사용자가 덮어쓰기를 선택할 때까지 보존됩니다(덮어쓰기 전 휴지통으로 백업).
+- **macOS / Linux / 패치 없는 단독 구성**(**Antigravity 2.39+** 및 **Node.js 22.5+**): [`plugins/regravity`](../../plugins/regravity/README.md)는 5탭 사이드바 + 백그라운드 훅 + Skill/MCP를 갖춘 완전한 패치 없는 단독 에디션으로 작동합니다. [GitHub Releases](https://github.com/wadewu-ml/regravity/releases)에서 `regravity-plugin-v<version>.zip`을 받아 Antigravity 플러그인 폴더에 압축을 풀거나, 아래 프롬프트를 아무 Antigravity 채팅에 붙여넣어 자동으로 설치 또는 업데이트하세요.
 
 ```text
 Regravity 플러그인을 설치(또는 업데이트)해 주세요: Node.js 22.5+ 설치 여부를 확인한 뒤 https://github.com/wadewu-ml/regravity 에서 plugins/regravity 디렉터리만 가져와 전역 Antigravity 플러그인 폴더(macOS/Linux는 ~/.gemini/config/plugins/regravity, Windows는 %USERPROFILE%\.gemini\config\plugins\regravity)에 설치하고 임시 파일은 정리해 주세요. ~/.gemini/config/config.json 은 직접 수정하지 말고, 플러그인과 regravity_studio 서버가 준비되었는지 확인한 뒤 [Regravity](customization://regravity) 관리 링크를 알려 주세요.
 ```
 
-수동 설치 방법과 `regravity.exe`와의 비교는 **[Regravity Plugin Guide](../../plugins/regravity/README.md)**를 참고하세요.
+활성화되면 채팅에서 바로 *"내 로컬 노트에서 인증 설계 검색해 줘"*, *"이 결정을 로컬 노트로 저장해 줘"*, *"이 규칙을 현재 세션에 고정해 줘"*, *"내 AI 네트워크 연결 상태 확인해 줘"*라고 요청할 수 있습니다. 수동 설치 방법과 기능 비교는 **[Regravity Plugin Guide](../../plugins/regravity/README.md)**를 참고하세요.
 
 ## 업데이트 및 복원
 
-- **업데이트**: 파란 점이 나타나면 **설정**에서 확인하거나 `regravity.exe`를 교체하세요. Antigravity 업데이트 후에도 Regravity를 다시 열면 이전 언어와 기능 구성을 원클릭으로 복구할 수 있습니다.
-- **복원**: 작업을 저장하고 Antigravity를 종료한 뒤 **설정 → 원본 복원**을 선택하세요. `resources/app.asar.clean-backup` 파일은 그대로 두어야 합니다. 즉시 적용 훅과 컴패니언 플러그인은 **기능 확장**에서 개별적으로 끌 수 있습니다.
+- **업데이트**: 파란 점이 나타나면 **설정**에서 확인하거나 `regravity.exe`를 교체하세요. Antigravity 업데이트 후에도 Regravity를 다시 열면 이전 언어와 기능 설정을 원클릭으로 복구할 수 있습니다.
+- **복원**: Antigravity를 종료한 뒤 **설정 → 원본 복원**을 선택하세요(`resources/app.asar.clean-backup`은 그대로 유지). 즉시 적용 훅과 컴패니언 플러그인은 **기능 확장**에서 개별적으로 끌 수 있습니다.
 
 <details>
-<summary>PowerShell CLI, 소스 빌드 및 문제 해결</summary>
+<summary>CLI 명령, 소스 빌드 및 문제 해결</summary>
 
 `en` 자리에 `.\regravity.exe locales`가 출력하는 언어 코드를 넣어 사용할 수 있습니다.
 
@@ -162,7 +176,6 @@ Regravity 플러그인을 설치(또는 업데이트)해 주세요: Node.js 22.5
 | 상태 / 진단 / 복원 | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **소스에서 빌드** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
-
 - **시작 시 WebView2 누락**: [Microsoft Edge WebView2 런타임](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download)을 설치한 뒤 `regravity.exe`를 다시 실행하세요.
 
 </details>

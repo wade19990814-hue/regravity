@@ -1,9 +1,10 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
-  <p><strong>Cambia de modelo en Google Antigravity, retoma el trabajo de otras herramientas y conserva las decisiones clave en un chat nuevo.</strong></p>
+  <p><em>Antigravity despega; Regravity lo trae de vuelta a tu idioma y bajo tu control.</em></p>
+  <p><strong>Cambia de modelo en Google Antigravity, continúa el trabajo de Codex / Claude Code / Cursor / OpenCode y conserva las decisiones clave entre chats.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Descargar la última versión de Regravity para Windows x64"></a>
-    <a href="#plugin-para-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
+    <a href="#plugin-para-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Plugin multiplataforma sin parches para Antigravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versiones en GitHub"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Probado con Antigravity App 2.42.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licencia MIT"></a>
@@ -15,7 +16,7 @@
   </p>
 </div>
 
-[Inicio rápido](#inicio-rápido) · [Controles del chat](#controles-del-chat) · [Modelos](#cuentas-y-modelos) · [Sesiones](#sesiones-y-red) · [Plugin](#plugin-para-antigravity) · [Restaurar](#actualizar-y-restaurar)
+[Inicio rápido](#inicio-rápido) · [Controles del chat](#controles-del-chat) · [Cuentas y modelos](#cuentas-y-modelos) · [Sesiones y notas](#sesiones-y-red) · [Plugin](#plugin-para-antigravity) · [Restaurar](#actualizar-y-restaurar)
 
 <table>
   <tr>
@@ -25,10 +26,10 @@
       <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Selector de modelos del chat y control del nivel de razonamiento"></a>
     </td>
     <td width="55%" align="center" valign="top">
-      <strong><a href="#plugin-para-antigravity">Copia el resumen de Codex en un chat nuevo</a></strong><br>
+      <strong><a href="#plugin-para-antigravity">Continúa una sesión de Codex en Antigravity</a></strong><br>
       <sub>Plugin · Windows / macOS / Linux</sub><br>
-      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Copia el resumen de Codex en un chat nuevo"></a><br>
-      <strong><a href="#controles-del-chat">Inicia un chat solo con lo que fijaste</a></strong><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Continúa una sesión de Codex en Antigravity con un resumen de traspaso"></a><br>
+      <strong><a href="#controles-del-chat">Lleva solo tus pines a un chat nuevo</a></strong><br>
       <sub>Windows · regravity.exe</sub><br>
       <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Panel de pines de mensajes en chat con inyección Siempre/Siguiente 1x, pin personalizado y Nuevo chat con pines"></a>
     </td>
@@ -37,50 +38,55 @@
 
 ## Inicio rápido
 
-Regravity viene en dos formatos que funcionan por separado o juntos:
-- **[Plugin para Antigravity](#plugin-para-antigravity) (Windows / macOS / Linux, Antigravity 2.39+)** — se ejecuta dentro de Antigravity sin parchear el cliente, de modo que sigue funcionando tras las actualizaciones.
-- **`regravity.exe` (Windows x64)** — ventana portable de configuración para traducciones de interfaz, controles superpuestos del chat, cambio de cuentas de Google, modelos externos y herramientas integradas de sesiones y red. Puedes cerrarla en cuanto apliques los cambios.
+Elige la configuración adecuada para tu plataforma — ambas comparten los mismos pines y notas locales, y funcionan juntas sin fricciones en Windows:
 
-[Descarga regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) y ábrelo directamente (el menú inferior izquierdo ofrece 19 idiomas para la configuración):
+| Configuración | Plataforma | Ideal para |
+| --- | --- | --- |
+| **[Plugin sin parches](#plugin-para-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Continuar sesiones de Codex / Claude Code / Cursor / OpenCode, explorar sesiones y notas locales, analizar uso, comprobar la red, hooks de memoria y seguridad, y herramientas en el chat — sobrevive a las actualizaciones sin parchear el cliente. |
+| **[Aplicación de Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 traducciones de interfaz, anillo de cuotas, control de nivel de razonamiento, pines de mensajes en chat, barra de estado flotante, cambio entre cuentas de Google, ChatGPT/proveedores personalizados y enrutamiento de modelos en vivo. |
+| **Aplicación + Plugin complementario** *(Recomendado en Windows)* | Windows x64 | Todos los controles de escritorio en Windows más acceso directo por Skill + MCP a tus pines y notas desde el chat, con deduplicación automática de hooks. |
 
-1. **Confirma la carpeta de instalación.** Usa **Cambiar ubicación** si instalaste Antigravity en una ruta personalizada.
-2. **Elige idioma y funciones.** Selecciona un idioma en **Idioma** (o mantén el inglés) y activa las opciones que quieras en **Funciones**. La traducción solo afecta a los textos de la interfaz y nunca toca tus mensajes ni tu historial.
-3. **Cierra Antigravity y aplica.** Guarda tu trabajo, sal completamente de Antigravity y pulsa **Aplicar cambios**. Cuando Antigravity vuelva a abrirse, puedes cerrar Regravity.
+**En Windows (`regravity.exe`)**: [Descarga regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) y ejecútalo directamente:
 
-> [!WARNING]
-> Si Antigravity se minimiza a la bandeja del sistema al cerrarlo, sal primero desde la bandeja. **Forzar el cierre y volver a intentarlo** puede interrumpir sesiones activas y perder cambios sin guardar.
+1. **Comprueba la carpeta de instalación.** Si Antigravity está en una ruta personalizada, haz clic en **Cambiar ubicación**.
+2. **Elige idioma y funciones.** Selecciona un idioma de interfaz en **Idioma** (o mantén el inglés) y activa lo que necesites en **Funciones**. Las traducciones solo cubren textos de la interfaz y nunca modifican tus prompts ni tu historial de chat.
+3. **Cierra Antigravity y aplica.** Sal por completo de Antigravity (incluida la bandeja del sistema) y haz clic en **Aplicar cambios**. Vuelve a abrir Antigravity y cierra Regravity.
+
+**Continúa el trabajo desde otra herramienta de programación (todas las plataformas)**: Instala el [plugin sin parches](#plugin-para-antigravity), activa **Sesiones externas** en **Funciones** y abre **Externas** para explorar en solo lectura tus sesiones locales de Codex, Claude Code, Cursor u OpenCode. Haz clic en **Adjuntar al chat** (o abre **`•••`** para **Copiar para continuar** / **Nuevo chat** / **Exportar**; los entornos sin adjuntar muestran **Copiar para continuar** directamente) para traer un resumen limpio de traspaso a Antigravity.
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Ventana de configuración de Regravity con Antigravity v2.42.0, navegación lateral y chino simplificado seleccionado"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel de métricas de sesión y cuota restante sobre el anillo junto al selector de modelos"></a>
 </p>
 
-<p align="center"><sub>Configuración en Antigravity 2.42.0 · Métricas de sesión y cuotas de modelos</sub></p>
+<p align="center"><sub>Configuración en Antigravity 2.42.0 · Métricas de sesión y anillo de cuotas de modelos</sub></p>
 
 ## Controles del chat
 
-| Función | Qué hace |
-| --- | --- |
-| **Métricas de sesión** | Pasa el cursor sobre el anillo junto al selector de modelos para ver cuotas de 5 horas y semanales, horas de reinicio, uso de contexto, velocidad y aciertos de caché. |
-| **Control del nivel de razonamiento** | Ajusta los niveles de razonamiento compatibles directamente desde el selector de modelos. |
-| **Barra de estado flotante** | Supervisa tareas en segundo plano y aprobaciones pendientes desde una barra compacta siempre visible; haz clic en cualquier fila para volver de inmediato. |
-| **Pines de mensajes en chat** | Fija mensajes, fragmentos seleccionados o pines personalizados en la barra lateral con salto exacto al párrafo; en el panel pulsa una vez el botón de inyección para el siguiente turno y otra vez para cada turno, o abre un chat nuevo solo con tus pines. |
-| **Apoyo de memoria poscompactación** | Cuando se comprime una conversación larga, recupera automáticamente los objetivos recientes, pasos activos, reglas fijadas y contexto del espacio de trabajo en el siguiente turno. |
-| **Barreras de seguridad** | Pide confirmación antes de ejecutar comandos destructivos en el terminal o acceder a archivos sensibles como `.env` y claves privadas. |
+Mantén al alcance cuotas, nivel de razonamiento, decisiones críticas y tareas en segundo plano mientras chateas. Actívalos en **Funciones** dentro de `regravity.exe`:
 
-Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. **Apoyo de memoria poscompactación** y **Barreras de seguridad** entran en vigor al instante sin reiniciar y evitan ejecuciones duplicadas automáticamente si también activas el plugin de Antigravity.
+| Función | Cómo usarla |
+| --- | --- |
+| **Métricas de sesión** | Pasa el cursor sobre el anillo junto al selector de modelos para ver cuotas de 5 horas/semanales, horas de reinicio, uso de contexto, velocidad y aciertos de caché. |
+| **Control del nivel de razonamiento** | Abre el selector de modelos y arrastra el control deslizante para cambiar directamente entre los niveles de razonamiento compatibles. |
+| **Pines de mensajes en chat** | Haz clic en el icono de pin en cualquier mensaje (o selecciona un fragmento) para fijarlo en la barra lateral; abre el panel de pines para saltar al párrafo exacto, pulsa `+` para crear un pin personalizado, haz clic en **Inyectar** una vez para **Siguiente 1×** o de nuevo para **Siempre**, o pulsa **Nuevo chat con pines** para llevar solo tus pines. |
+| **Barra de estado flotante** | Mantén visible una barra compacta siempre encima mientras trabajas en otras ventanas; haz clic en cualquier tarea o aprobación pendiente para volver directo a ese chat. |
+| **Apoyo de memoria poscompactación** | Funciona al instante sin reiniciar: cuando un chat largo se comprime, restaura automáticamente en el siguiente turno los objetivos recientes, pasos activos y reglas fijadas. |
+| **Barreras de seguridad** | Funciona al instante sin reiniciar: pide confirmación antes de ejecutar comandos destructivos en el terminal o acceder a `.env` y claves privadas. |
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Barra de estado flotante en modo claro con minicápsula contraída y en modo oscuro con panel de ajustes integrado"></a>
 
 ## Cuentas y modelos
 
-> [!IMPORTANT]
-> Las funciones que parchean el cliente (traducciones, controles del chat, cambio de cuenta y modelos externos) dependen de una compilación verificada para Windows — actualmente **Antigravity 2.42.0**. Si dependes de ellas, espera a una versión compatible de Regravity antes de actualizar Antigravity. Las vistas de solo lectura y el plugin siguen funcionando tras actualizar el cliente.
+Gestiona varias cuentas de Google, conecta suscripciones de ChatGPT o APIs compatibles con OpenAI/Anthropic y configura conmutación automática o enrutamiento económico desde un solo lugar.
 
-- **Cuentas de Google**: Inicia sesión en Antigravity y pulsa **Guardar cuenta actual** en **Cuentas de Google** (`Google 账号`). Añade más cuentas para comparar cuotas en paralelo y alternar con **Cambiar y reiniciar** conservando proyectos e historial locales.
-- **ChatGPT y servicios personalizados**: En **Proveedores y modelos** (`供应商和模型`), inicia sesión en ChatGPT, escanea pasarelas locales de modelos o añade endpoints compatibles con OpenAI y Anthropic. Elige modelos en línea, prueba conexiones, activa el **modo rápido** en modelos ChatGPT compatibles y permite opcionalmente la ejecución con Orchestrator.
-- **Enrutamiento**: En **Enrutamiento** (`模型调度`), configura el **Respaldo automático del chat principal** para pasar automáticamente a modelos de reserva ante límites de uso o errores, y el **Enrutamiento económico de subtareas** para enviar consultas de investigación de solo lectura o títulos/resúmenes en segundo plano a modelos más ligeros sin interrumpir tu chat principal.
-- **Interruptores y privacidad**: Puedes desactivar cualquier proveedor sin perder sus claves ni su selección de modelos. **Ocultar datos de cuenta** (`隐私打码`) enmascara rutas, cuentas, direcciones y registros antes de hacer capturas de pantalla.
+> [!IMPORTANT]
+> Las funciones que parchean el cliente (traducciones, controles del chat, cambio de cuenta y modelos externos) apuntan a una compilación verificada para Windows — actualmente **Antigravity 2.42.0**. Las vistas de solo lectura y el plugin siguen funcionando tras actualizar el cliente.
+
+- **Cuentas de Google**: Inicia sesión dentro de Antigravity y haz clic en **Guardar cuenta actual** en **Cuentas de Google**. Guarda varias cuentas para comparar cuotas en vivo lado a lado y alterna con **Cambiar y reiniciar** sin perder proyectos locales ni historial.
+- **ChatGPT y servicios personalizados**: En **Proveedores y modelos**, inicia sesión en ChatGPT, escanea pasarelas locales de modelos o añade endpoints compatibles con OpenAI / Anthropic. Selecciona modelos en línea, prueba conexiones, activa el **Modo rápido** y habilita opcionalmente la ejecución con Orchestrator.
+- **Enrutamiento de modelos**: En **Enrutamiento**, activa el **Respaldo automático del chat principal** para cambiar automáticamente a modelos de reserva ante límites de tasa o errores, y el **Enrutamiento económico de subtareas** para enviar investigación de solo lectura o títulos/resúmenes a modelos más ligeros. Los cambios se aplican en vivo sin reiniciar Antigravity.
+- **Máscara de privacidad**: Activa **Ocultar datos de cuenta** abajo a la izquierda antes de hacer capturas para ocultar rutas, cuentas, direcciones de servicios y registros.
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="Cuentas de Google guardadas con insignias ULTRA, PRO y FREE y anillos de cuota por grupo de modelos"></a>
@@ -91,65 +97,73 @@ Las cuatro primeras funciones se aplican juntas al pulsar **Aplicar cambios**. *
   <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Panel de enrutamiento de modelos con respaldo automático, subtareas y actividad en vivo"></a>
 </p>
 
-<p align="center"><sub>Enrutamiento de modelos: respaldo automático y subtareas (sin reiniciar)</sub></p>
+<p align="center"><sub>Enrutamiento de modelos: respaldo automático del chat principal y enrutamiento económico de subtareas (en vivo sin reiniciar)</sub></p>
+
+<details>
+<summary>Capturas del modo rápido y del selector de modelos de Orchestrator</summary>
 
 <table>
   <tr>
     <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="Descripción emergente del modo rápido para GPT-6.2 Sol: velocidad 2× y mayor consumo"></a><br>
-        <sub>Descripción emergente del modo rápido para GPT-6.2 Sol: velocidad 2× y mayor consumo</sub>
+        <sub>Descripción emergente del modo rápido para GPT-6.2 Sol</sub>
       </p>
     </td>
     <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Ajustes de Orchestrator: Gemini 4 Neon planifica y GPT-6.2 Sol ejecuta"></a><br>
-        <sub>Ajustes de Orchestrator: Gemini 4 Neon planifica y GPT-6.2 Sol ejecuta</sub>
+        <sub>Orchestrator: Gemini 4 Neon planifica, GPT-6.2 Sol ejecuta</sub>
       </p>
     </td>
   </tr>
 </table>
 
+</details>
+
 ## Sesiones y red
 
-Estas herramientas son de solo lectura y funcionan dentro de `regravity.exe` sin parchear Antigravity — o directamente dentro de Antigravity con el plugin de abajo.
+Estas herramientas funcionan sin parchear Antigravity — dentro de `regravity.exe` o directamente dentro de Antigravity mediante el plugin de abajo.
 
-- **Uso de sesiones**: Revisa totales de tokens, tasa de aciertos de caché, coste estimado de API, actividad diaria, desglose por modelo o espacio de trabajo y alertas de salud de caché.
-- **Sesiones y Notas locales**: Busca conversaciones locales, salta entre coincidencias, alterna bloques de pensamiento y herramientas, exporta Markdown o envía sesiones antiguas a la Papelera. La subpágina **Notas** permite crear, buscar, copiar (con fecha, ID/título de sesión y proyecto) y convertir pines en notas con un clic, accesibles desde Antigravity mediante Regravity Skill y MCP.
-- **Prueba de red**: Revisa el enrutamiento proxy/TUN y las regiones de salida IPv4/IPv6, comprueba la disponibilidad de servicios de IA, ejecuta una prueba de velocidad bajo demanda y copia un informe de diagnóstico censurado.
+- **Sesiones**: Busca a texto completo en conversaciones locales, alterna bloques de pensamiento y herramientas, copia resúmenes de traspaso, exporta Markdown o mueve sesiones antiguas de forma segura a la Papelera del sistema.
+- **Notas locales**: Cambia a la subpágina **Notas** para crear, buscar, editar y copiar notas Markdown reutilizables (con fecha y hora, sesión de origen y proyecto), convertir cualquier elemento fijado en una nota con un clic (**Guardar como nota**) y dejar que Antigravity lea o guarde notas en el chat mediante el Skill de Regravity.
+- **Uso de sesiones**: Revisa totales de tokens, tasa de aciertos de caché, coste estimado de API, mapa de calor de actividad diaria, desglose por modelo o espacio de trabajo y alertas de salud de caché.
+- **Prueba de red**: Comprueba el enrutamiento proxy/TUN y las regiones de salida **IPv4 / IPv6** (pasa el cursor para ver el proveedor ISP), verifica la disponibilidad de servicios de IA, ejecuta una prueba de velocidad bajo demanda y copia un informe censurado.
 
 <p align="center">
-  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivo de sesiones locales en modo oscuro con marcadores, bloque de razonamiento e interruptor de llamadas a herramientas"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivo de sesiones locales en modo oscuro con marcadores, pestaña Notas, bloque de razonamiento e interruptor de llamadas a herramientas"></a>
   <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Página local de Notas en modo oscuro con búsqueda, etiquetas de proyecto/sesión, Markdown y acciones de copia/salto"></a>
 </p>
+
+<p align="center"><sub>Archivo de sesiones y Notas locales independientes (conversión de pin a nota en un clic y acceso vía Skill)</sub></p>
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel de uso de sesiones con resumen de tokens, mapa de calor de actividad y tendencia diaria"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Comprobación de red con proxy y regiones de salida IPv4/IPv6 enmascaradas, prueba de velocidad y estado de servicios de IA"></a>
 </p>
 
+<p align="center"><sub>Análisis de uso de sesiones · Prueba de red y test de velocidad</sub></p>
+
 ## Plugin para Antigravity
 
-Para **Windows, macOS y Linux** (**Antigravity 2.39+** y **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) lleva **Sesiones y notas**, **Sesiones externas** (Codex, Claude Code, Cursor, OpenCode), **Uso de sesiones**, **Prueba de red**, **Funciones** y herramientas accesibles desde el chat (incluida la lectura y guardado de pines de conversación y notas) directamente a la barra lateral y al panel auxiliar de Antigravity sin modificar el cliente.
-
-- **En Windows con `regravity.exe`**: Puedes activar **Plugin complementario y Skill** directamente en **Funciones** (es opcional, conserva siempre tus ediciones locales y permite elegir si actualizar automáticamente los archivos sin modificar).
-- **Independiente / macOS / Linux**: Descarga `regravity-plugin-v<version>.zip` desde [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) y extráelo en tu carpeta de plugins de Antigravity, o pega el siguiente mensaje en cualquier chat de Antigravity para instalarlo o actualizarlo automáticamente:
+- **En Windows con `regravity.exe`**: Es el puente **Skill + MCP** que permite a Antigravity buscar, leer y actualizar tus **pines de conversación** (incluidos los pines no inyectados) y **notas locales** directamente en el chat. Activa **Plugin complementario de Regravity (Skill + MCP)** en **Funciones** (o pulsa **Instalar Skill y MCP** en **Sesiones → Notas**). Los archivos sin modificar se mantienen sincronizados automáticamente cuando Regravity se actualiza, mientras que tus ediciones locales se conservan hasta que decidas sobrescribirlas (con copia de seguridad en la Papelera).
+- **En macOS / Linux / instalaciones sin parches** (**Antigravity 2.39+** y **Node.js 22.5+**): [`plugins/regravity`](../../plugins/regravity/README.md) funciona de forma independiente como edición completa sin parches (barra lateral de 5 pestañas + hooks en segundo plano + Skill/MCP). Descarga `regravity-plugin-v<version>.zip` desde [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) y extráelo en tu carpeta de plugins de Antigravity, o pega este prompt en cualquier chat de Antigravity para instalarlo o actualizarlo automáticamente:
 
 ```text
 Instala (o actualiza) el plugin Regravity por mí: comprueba que Node.js 22.5+ esté instalado, descarga únicamente el directorio plugins/regravity de https://github.com/wadewu-ml/regravity en mi carpeta global de plugins de Antigravity (~/.gemini/config/plugins/regravity en macOS/Linux, %USERPROFILE%\.gemini\config\plugins\regravity en Windows), limpia los archivos temporales y no edites manualmente ~/.gemini/config/config.json. Confirma que el plugin y el servidor regravity_studio estén listos y dame el enlace [Regravity](customization://regravity).
 ```
 
-Consulta la **[Guía del plugin Regravity](../../plugins/regravity/README.md)** para ver la instalación manual y la comparativa con `regravity.exe`.
+Una vez activado, puedes pedirle directamente a Antigravity en el chat: *«Busca el diseño de autenticación en mis notas locales»*, *«Guarda esta decisión como nota local»*, *«Fija esta regla en la sesión actual»* o *«Comprueba mi conectividad de red de IA»*. Consulta la **[Guía del plugin](../../plugins/regravity/README.md)** para la instalación manual y la comparativa de funciones.
 
 ## Actualizar y restaurar
 
-- **Actualizar**: Entra en **Ajustes** cuando aparezca el punto azul, o sustituye `regravity.exe`. Después de actualizar Antigravity, vuelve a abrir Regravity para recuperar en un clic tu configuración anterior de idioma y funciones.
-- **Restaurar**: Guarda tu trabajo, cierra Antigravity y elige **Ajustes → Restaurar original**. Mantén `resources/app.asar.clean-backup` en su sitio. Los hooks instantáneos y el plugin complementario pueden desactivarse de forma independiente en **Funciones**.
+- **Actualizar**: Entra en **Ajustes** cuando aparezca el punto azul, o sustituye `regravity.exe`. Después de actualizar Antigravity, vuelve a abrir Regravity para restaurar tu idioma y funciones con un clic.
+- **Restaurar**: Cierra Antigravity y elige **Ajustes → Restaurar original** (mantén `resources/app.asar.clean-backup` en su sitio). Los hooks instantáneos y el plugin complementario pueden desactivarse por separado en **Funciones**.
 
 <details>
-<summary>Comandos de PowerShell, compilación desde el código fuente y solución de problemas</summary>
+<summary>Comandos CLI, compilación desde el código fuente y solución de problemas</summary>
 
-Sustituye `en` por cualquier código de idioma que muestre `.\regravity.exe locales`.
+Sustituye `en` por cualquier código de idioma que muestre `.\regravity.exe locales`:
 
 | Tarea | Comando |
 | --- | --- |
@@ -162,7 +176,6 @@ Sustituye `en` por cualquier código de idioma que muestre `.\regravity.exe loca
 | Estado / diagnóstico / restaurar | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **Compilar desde el código fuente** (Windows, PowerShell 7, Go 1.26.3+, CLI de Wails v2): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
-
 - **Falta WebView2 al iniciar**: Instala el [entorno de ejecución de Microsoft Edge WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) y vuelve a abrir `regravity.exe`.
 
 </details>

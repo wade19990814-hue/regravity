@@ -1,9 +1,10 @@
 <div align="center">
   <h1><img src="../images/regravity.svg" width="100%" alt="Regravity · Google Antigravity"></h1>
-  <p><strong>Google Antigravity’de model değiştirin, başka araçlarda başladığınız işe devam edin ve önemli kararları yeni sohbete taşıyın.</strong></p>
+  <p><em>Antigravity havalanır; Regravity onu yeniden kendi dilinize ve kontrolünüze getirir.</em></p>
+  <p><strong>Google Antigravity’de model değiştirin, Codex / Claude Code / Cursor / OpenCode oturumlarına devam edin ve önemli kararları sohbetler boyunca koruyun.</strong></p>
   <p>
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
-    <a href="#antigravity-eklentisi"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
+    <a href="#antigravity-eklentisi"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Çok platformlu yamasız Antigravity eklentisi"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Sürümleri"></a>
     <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 ile test edildi">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT Lisansı"></a>
@@ -25,10 +26,10 @@
       <a href="../images/chat-model-menu.webp"><img src="../images/chat-model-menu.webp" width="100%" alt="Sohbet modeli seçicisi ve düşünme düzeyi kaydırıcısı"></a>
     </td>
     <td width="55%" align="center" valign="top">
-      <strong><a href="#antigravity-eklentisi">Codex özetini yeni sohbete kopyalayın</a></strong><br>
+      <strong><a href="#antigravity-eklentisi">Bir Codex oturumuna Antigravity'de devam edin</a></strong><br>
       <sub>Eklenti · Windows / macOS / Linux</sub><br>
-      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Codex özetini yeni sohbete kopyalayın"></a><br>
-      <strong><a href="#sohbet-denetimleri">Yalnızca sabitlenenlerle yeni sohbet başlatın</a></strong><br>
+      <a href="../images/handoff-en.webp"><img src="../images/handoff-en.webp" width="100%" alt="Devir özetiyle bir Codex oturumuna Antigravity'de devam edin"></a><br>
+      <strong><a href="#sohbet-denetimleri">Yeni sohbete yalnızca sabitlenenleri taşıyın</a></strong><br>
       <sub>Windows · regravity.exe</sub><br>
       <a href="../images/message-pins.webp"><img src="../images/message-pins.webp" width="100%" alt="Sohbet içi mesaj sabitleme paneli: Her Zaman/Sonraki 1x ekleme, özel pin ve Pinlerle yeni sohbet"></a>
     </td>
@@ -37,50 +38,55 @@
 
 ## Hızlı başlangıç
 
-Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
-- **[Antigravity eklentisi](#antigravity-eklentisi) (Windows / macOS / Linux, Antigravity 2.39+)** — istemciyi yamalamadan doğrudan Antigravity içinde çalışır, bu yüzden güncellemelerden sonra da sorunsuz devam eder.
-- **`regravity.exe` (Windows x64)** — arayüz çevirileri, sohbet denetimleri, Google hesap geçişi, harici modeller ve yerleşik oturum/ağ araçları için taşınabilir kurulum penceresi. Ayarlarınız uygulandıktan sonra kapatabilirsiniz.
+Platformunuza uyan kurulumu seçin — ikisi de aynı yerel pinleri ve notları paylaşır ve Windows’ta sorunsuz biçimde birlikte çalışır:
 
-[regravity.exe dosyasını indirin](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) ve doğrudan çalıştırın (sol alt menüde 19 kurulum dili mevcuttur):
+| Kurulum | Platform | En iyi kullanım |
+| --- | --- | --- |
+| **[Yamasız Eklenti](#antigravity-eklentisi)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Codex / Claude Code / Cursor / OpenCode oturumlarına devam etme, yerel oturumları ve notları inceleme, kullanım analizi, ağ testi, hafıza desteği ve güvenlik kancaları ile sohbet araçları — istemciye hiç yama yapmadan güncellemeler boyunca çalışır. |
+| **[Windows Uygulaması (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 arayüz çevirisi, kota halkası, düşünme düzeyi kaydırıcısı, sohbet içi mesaj sabitleme, yüzen durum çubuğu, çoklu Google hesabı geçişi, ChatGPT/özel sağlayıcılar ve canlı model yönlendirme. |
+| **Uygulama + Yardımcı Eklenti** *(Windows’ta önerilir)* | Windows x64 | Tüm Windows masaüstü denetimlerinin yanında sohbet içinden pinlerinize ve notlarınıza doğrudan Skill + MCP erişimi ve otomatik kanca tekilleştirme. |
 
-1. **Kurulum klasörünü doğrulayın.** Antigravity özel bir dizine kuruluysa **Konumu değiştir** düğmesini kullanın.
-2. **Dil ve özellikleri seçin.** **Dil** altında bir dil seçin (veya İngilizceyi koruyun) ve **Özellikler** altında istediğiniz seçenekleri etkinleştirin. Çeviri yalnızca arayüz metinlerini kapsar; istemlerinize ve sohbet geçmişinize dokunmaz.
-3. **Antigravity'den çıkın ve uygulayın.** Çalışmanızı kaydedin, Antigravity'yi tamamen kapatın ve **Değişiklikleri uygula** düğmesine tıklayın. Antigravity yeniden açıldığında Regravity'yi kapatabilirsiniz.
+**Windows’ta (`regravity.exe`)**: [regravity.exe dosyasını indirin](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) ve doğrudan çalıştırın:
 
-> [!WARNING]
-> Antigravity kapatıldığında sistem tepsisine küçülüyorsa önce tepsiden çıkın. **Çıkmaya zorla ve yeniden dene** etkin oturumları kesintiye uğratabilir ve kaydedilmemiş düzenlemeleri kaybetmenize yol açabilir.
+1. **Kurulum klasörünü doğrulayın.** Antigravity özel bir yola kuruluysa **Konumu değiştir** düğmesine tıklayın.
+2. **Dil ve özellikleri seçin.** **Dil** altında bir arayüz dili seçin (veya İngilizceyi koruyun) ve **Özellikler** altında ihtiyacınız olanları açın. Çeviriler yalnızca arayüz etiketlerini kapsar; istemlerinizi ya da sohbet geçmişinizi asla değiştirmez.
+3. **Antigravity’den çıkın ve uygulayın.** Antigravity’yi (sistem tepsisi dâhil) tamamen kapatın, ardından **Değişiklikleri uygula** düğmesine tıklayın. Antigravity’yi yeniden açıp Regravity’yi kapatabilirsiniz.
+
+**Başka bir kodlama aracından devam edin (tüm platformlar)**: [Yamasız eklentiyi](#antigravity-eklentisi) kurun, **Özellikler** altında **Harici oturumlar** seçeneğini açın ve yerel Codex, Claude Code, Cursor veya OpenCode oturumlarına salt okunur göz atmak için **Harici** sekmesini açın. Antigravity’ye temiz bir devir özeti taşımak için **Sohbete ekle** düğmesine tıklayın (veya **Devam etmek için kopyala** / **Yeni sohbet** / **Dışa aktar** için **`•••`** menüsünü açın; eklemeyi desteklemeyen ortamlarda doğrudan **Devam etmek için kopyala** görünür).
 
 <p align="center">
   <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.42.0 kurulumu · Oturum metrikleri ve model kotaları</sub></p>
+<p align="center"><sub>Antigravity 2.42.0 kurulum penceresi · Oturum ölçümleri ve model kota halkası</sub></p>
 
 ## Sohbet denetimleri
 
-| Özellik | Ne işe yarar |
+Sohbet ederken kotaları, düşünme düzeyini, kritik kararları ve arka plan görevlerini elinizin altında tutun. Bunları `regravity.exe` içindeki **Özellikler** bölümünden etkinleştirin:
+
+| Özellik | Nasıl kullanılır |
 | --- | --- |
 | **Oturum ölçümleri** | 5 saatlik ve haftalık kotaları, sıfırlanma saatlerini, bağlam kullanımını, hızı ve önbellek isabetlerini görmek için model seçicinin yanındaki halkanın üzerine gelin. |
-| **Düşünme düzeyi kaydırıcısı** | Desteklenen düşünme düzeylerini doğrudan model seçici içinden ayarlayın. |
-| **Yüzen durum çubuğu** | Arka plan görevlerini ve bekleyen onayları her zaman üstte kalan kompakt bir çubuktan takip edin; doğrudan o sohbete dönmek için herhangi bir satıra tıklayın. |
-| **Sohbet içi mesaj sabitleme** | Mesajları, seçili alıntıları veya özel pinleri atlama çubuğuna sabitleyip tam paragrafa atlayın; panelde ekleme düğmesine bir kez tıklamak sonraki tur için, bir kez daha tıklamak her tur için etkinleştirir veya yalnızca pinlerinizle yeni sohbet başlatabilirsiniz. |
-| **Sıkıştırma sonrası hafıza desteği** | Uzun bir sohbet sıkıştırıldıktan sonra bir sonraki turda son hedefleri, etkin adımları, sabitlenmiş kuralları ve çalışma alanı bağlamını otomatik olarak geri getirir. |
-| **Güvenlik korkulukları** | Yıkıcı terminal komutlarını çalıştırmadan veya `.env` ve özel anahtarlar gibi hassas dosyalara erişmeden önce onay ister. |
-
-İlk dört özellik **Değişiklikleri uygula** tıklandığında birlikte uygulanır. **Sıkıştırma sonrası hafıza desteği** ve **Güvenlik korkulukları** yeniden başlatma olmadan anında devreye girer ve Antigravity eklentisini de etkinleştirdiyseniz çift çalışmayı otomatik olarak önler.
+| **Düşünme düzeyi kaydırıcısı** | Model seçiciyi açın ve desteklenen düşünme düzeyleri arasında doğrudan geçiş yapmak için kaydırıcıyı sürükleyin. |
+| **Sohbet içi mesaj sabitleme** | Sol atlama çubuğuna sabitlemek için herhangi bir mesajdaki pin simgesine tıklayın (veya bir alıntıyı seçin); tam paragrafa atlamak için pin panelini açın, özel pin eklemek için `+` düğmesine tıklayın, **Sonraki 1×** için **Ekle** düğmesine bir kez veya **Her zaman** için tekrar tıklayın, ya da yalnızca pinlerinizi taşımak için **Pinlerle yeni sohbet** seçeneğini kullanın. |
+| **Yüzen durum çubuğu** | Başka pencerelerde çalışırken her zaman üstte kalan kompakt bir çubuğu görünür tutun; doğrudan o sohbete dönmek için herhangi bir göreve veya bekleyen onaya tıklayın. |
+| **Sıkıştırma sonrası hafıza desteği** | Yeniden başlatma olmadan anında çalışır: uzun bir sohbet sıkıştırıldıktan sonra bir sonraki turda son hedefleri, etkin adımları ve sabitlenmiş kuralları otomatik olarak geri getirir. |
+| **Güvenlik korkulukları** | Yeniden başlatma olmadan anında çalışır: yıkıcı terminal komutlarını çalıştırmadan veya `.env` ile özel anahtarlara erişmeden önce onay ister. |
 
 <a href="../images/floating-hud.webp"><img src="../images/floating-hud.webp" width="100%" alt="Açık temada daraltılmış mini kapsüllü ve koyu temada yerleşik ayarlar çekmecesi açık yüzen durum çubuğu"></a>
 
 ## Hesaplar ve modeller
 
-> [!IMPORTANT]
-> İstemciyi yamalayan özellikler (çeviriler, sohbet denetimleri, hesap geçişi ve harici modeller) doğrulanmış bir Windows sürümünü hedefler — şu anda **Antigravity 2.42.0**. Bunlara güveniyorsanız Antigravity'yi güncellemeden önce uyumlu bir Regravity sürümünü bekleyin. Salt okunur görünümler ve eklenti istemci güncellemeleri boyunca çalışmaya devam eder.
+Birden fazla Google hesabını yönetin, ChatGPT aboneliklerini veya OpenAI/Anthropic uyumlu API’leri bağlayın ve tek bir çalışma alanından otomatik yedekleme ya da tasarruf amaçlı yönlendirme yapılandırın.
 
-- **Google hesapları**: Antigravity içinde oturum açın, ardından **Google hesapları** altında **Geçerli hesabı kaydet** düğmesine tıklayın. Kotaları yan yana görmek için başka hesaplar ekleyin ve yerel projeleri ve geçmişi koruyarak **Değiştir ve yeniden başlat** ile geçiş yapın.
-- **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** altında ChatGPT oturumu açın, yerel model geçitlerini tarayın veya OpenAI ve Anthropic uyumlu uç noktalar ekleyin. Modelleri listeden seçin, bağlantıları test edin, desteklenen ChatGPT modellerinde **Fast mode**'u açıp kapatın ve isteğe bağlı olarak Orchestrator yürütmesine izin verin.
-- **Model yönlendirme**: **Model yönlendirme** altında, bir istek hız sınırına veya hataya takıldığında otomatik olarak yedek modellere geçmek için **Ana sohbet otomatik yedeği** seçeneğini ve ana sohbetinizi bölmeden salt okunur araştırma ya da arka plan başlık/özet çağrılarını daha hafif modellere göndermek için **Alt görev tasarruf yönlendirmesi** seçeneğini yapılandırın.
-- **Anahtarlar ve gizlilik**: Her sağlayıcı, anahtarları veya model seçimleri silinmeden kapatılabilir. **Hesap bilgilerini gizle**, ekran görüntüsü almadan önce yolları, hesapları, adresleri ve günlükleri maskeler.
+> [!IMPORTANT]
+> İstemciyi yamalayan özellikler (çeviriler, sohbet katmanları, hesap geçişi ve harici modeller) doğrulanmış bir Windows sürümünü hedefler — şu anda **Antigravity 2.42.0**. Salt okunur görünümler ve eklenti istemci güncellemeleri boyunca çalışmaya devam eder.
+
+- **Google hesapları**: Antigravity içinde oturum açın, ardından **Google hesapları** altında **Geçerli hesabı kaydet** düğmesine tıklayın. Canlı kotaları yan yana karşılaştırmak için birden fazla hesap kaydedin ve yerel projeleri ya da geçmişi kaybetmeden **Değiştir ve yeniden başlat** ile geçiş yapın.
+- **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** altında ChatGPT oturumu açın, yerel model geçitlerini tarayın veya OpenAI/Anthropic uyumlu uç noktalar ekleyin. Modelleri listeden seçin, bağlantıları test edin, **Fast mode** seçeneğini açıp kapatın ve isteğe bağlı olarak Orchestrator yürütmesini etkinleştirin.
+- **Model yönlendirme**: **Model yönlendirme** altında, hız sınırı veya hata durumunda otomatik olarak yedek modellere geçmek için **Ana sohbet otomatik yedeği** seçeneğini ve salt okunur araştırma ya da başlık/özet çağrılarını daha hafif modellere göndermek için **Alt görev tasarruf yönlendirmesi** seçeneğini açın. Değişiklikler Antigravity’yi yeniden başlatmadan anında kaydedilir.
+- **Gizlilik maskesi**: Ekran görüntüsü almadan önce yolları, hesapları, hizmet adreslerini ve günlükleri maskelemek için sol alttaki **Hesap bilgilerini gizle** seçeneğini açın.
 
 <p align="center">
   <a href="../images/google-accounts.webp"><img src="../images/google-accounts.webp" width="49%" alt="ULTRA, PRO ve FREE rozetleri ile grup bazlı halka kota göstergeli kayıtlı Google hesapları"></a>
@@ -91,65 +97,73 @@ Regravity, tek başına veya yan yana çalışabilen iki biçimde sunulur:
   <a href="../images/model-routing.webp"><img src="../images/model-routing.webp" width="64%" alt="Model yönlendirme paneli: otomatik yedekleme zinciri, alt görev yönlendirme ve canlı etkinlik"></a>
 </p>
 
-<p align="center"><sub>Model yönlendirme: otomatik yedekleme ve alt görev tasarrufu (yeniden başlatmadan)</sub></p>
+<p align="center"><sub>Model yönlendirme: ana sohbet otomatik yedeği ve alt görev tasarruf yönlendirmesi (yeniden başlatmadan)</sub></p>
+
+<details>
+<summary>Fast mode ve Orchestrator model seçici ekran görüntüleri</summary>
 
 <table>
   <tr>
     <td width="40%" valign="middle">
       <p align="center">
         <a href="../images/chat-fast-mode.webp"><img src="../images/chat-fast-mode.webp" width="360" alt="GPT-6.2 Sol için hızlı mod ipucu: 2× hız ve daha yüksek kullanım"></a><br>
-        <sub>GPT-6.2 Sol için hızlı mod ipucu: 2× hız ve daha yüksek kullanım</sub>
+        <sub>GPT-6.2 Sol için hızlı mod ipucu</sub>
       </p>
     </td>
     <td width="60%" valign="middle">
       <p align="center">
         <a href="../images/orchestrator-models.webp"><img src="../images/orchestrator-models.webp" width="570" alt="Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür"></a><br>
-        <sub>Orchestrator ayarları: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür</sub>
+        <sub>Orchestrator: Gemini 4 Neon planlar, GPT-6.2 Sol yürütür</sub>
       </p>
     </td>
   </tr>
 </table>
 
+</details>
+
 ## Oturumlar ve ağ
 
-Bu araçlar salt okunurdur ve Antigravity'yi yamalamadan `regravity.exe` içinde ya da aşağıdaki eklentiyle doğrudan Antigravity içinde çalışır.
+Bu araçlar Antigravity’yi yamalamadan çalışır — `regravity.exe` içinde ya da aşağıdaki eklentiyle doğrudan Antigravity içinde.
 
-- **Oturum kullanımı**: Token toplamlarını, önbellek isabet oranını, tahmini API maliyetini, günlük etkinliği, model/çalışma alanı dağılımlarını ve önbellek sağlığı uyarılarını inceleyin.
-- **Oturumlar ve Yerel Notlar**: Yerel sohbetlerde arama yapın, düşünme/araç bloklarını açıp kapatın, Markdown dışa aktarın veya eski oturumları Geri Dönüşüm Kutusu’na gönderin. Ayrı **Notlar** alt sayfası tarih, oturum kimliği/başlığı ve proje bilgisiyle yerel notlar saklar, pinleri tek tıkla nota dönüştürür ve Regravity Skill / MCP üzerinden Antigravity’nin erişimine açar.
-- **Ağ testi**: Proxy/TUN yönlendirmesi ile IPv4/IPv6 çıkış bölgelerini inceleyin, yapay zekâ hizmetlerinin erişilebilirliğini kontrol edin, isteğe bağlı hız testi çalıştırın ve maskelenmiş bir tanılama raporu kopyalayın.
+- **Oturumlar**: Yerel sohbetlerde tam metin araması yapın, düşünme ve araç bloklarını açıp kapatın, devir özetleri kopyalayın, Markdown dışa aktarın veya eski oturumları güvenle işletim sisteminin Geri Dönüşüm Kutusu’na taşıyın.
+- **Yerel Notlar**: **Notlar** alt sayfasına geçerek yeniden kullanılabilir Markdown notları (zaman damgası, kaynak oturum ve proje bilgisiyle) oluşturun, arayın, düzenleyin ve kopyalayın; sabitlenmiş herhangi bir öğeyi tek tıkla nota dönüştürün (**Not olarak kaydet**) ve Antigravity’nin Regravity Skill üzerinden sohbette not okuyup kaydetmesine izin verin.
+- **Oturum kullanımı**: Token toplamlarını, önbellek isabet oranını, tahmini API maliyetini, günlük etkinlik ısı haritasını, model/çalışma alanı dağılımlarını ve önbellek sağlığı uyarılarını inceleyin.
+- **Ağ testi**: Proxy/TUN yönlendirmesi ile **IPv4 / IPv6** çıkış bölgelerini (İSS bilgisi için üzerine gelin) kontrol edin, yapay zekâ hizmetlerinin erişilebilirliğini test edin, isteğe bağlı hız testi çalıştırın ve maskelenmiş bir rapor kopyalayın.
 
 <p align="center">
-  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Koyu temada yer imleri, düşünme bloğu ve araç çağrısı anahtarıyla yerel oturum arşivi"></a>
+  <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Koyu temada yer imleri, Notlar sekmesi, düşünme bloğu ve araç çağrısı anahtarıyla yerel oturum arşivi"></a>
   <a href="../images/sessions-notes.webp"><img src="../images/sessions-notes.webp" width="49%" alt="Koyu modda yerel Notlar sayfası: arama, proje/oturum etiketleri, Markdown içeriği ve kopyalama/gitme eylemleri"></a>
 </p>
+
+<p align="center"><sub>Oturum arşivi ve bağımsız Yerel Notlar (tek tıkla pinden nota dönüştürme ve Skill erişimi)</sub></p>
 
 <p align="center">
   <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Token özeti, etkinlik ısı haritası ve günlük eğilim içeren oturum kullanımı panosu"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Gizlenmiş proxy ve IPv4/IPv6 çıkış bölgeleri, hız testi ve yapay zekâ servis erişilebilirliğini gösteren ağ kontrolü"></a>
 </p>
 
+<p align="center"><sub>Oturum kullanımı analizi · Ağ testi ve hız testi</sub></p>
+
 ## Antigravity eklentisi
 
-**Windows, macOS ve Linux** için (**Antigravity 2.39+** ve **Node.js 22.5+**), [`plugins/regravity`](../../plugins/regravity/README.md) istemciyi değiştirmeden **Oturumlar ve notlar**, **Harici oturumlar** (Codex, Claude Code, Cursor, OpenCode), **Kullanım**, **Ağ testi**, **Özellikler** ve sohbet içinden erişilebilen araçları (sabitlenmiş sohbet mesajlarını ve notları okuma/kaydetme dâhil) doğrudan Antigravity'nin kenar çubuğuna ve yan paneline getirir.
-
-- **Windows'ta `regravity.exe` ile**: **Yardımcı eklenti ve Skill** seçeneğini doğrudan **Özellikler** altından açabilirsiniz (isteğe bağlıdır; yerel düzenlemeler her zaman korunur ve değiştirilmemiş dosyaların otomatik güncellenmesi isteğe bağlıdır).
-- **Bağımsız / macOS / Linux**: [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) sayfasından `regravity-plugin-v<version>.zip` dosyasını indirip Antigravity eklenti klasörüne çıkarın veya otomatik olarak kurmak/güncellemek için aşağıdaki istemi herhangi bir Antigravity sohbetine yapıştırın:
+- **Windows’ta `regravity.exe` ile**: Antigravity’nin doğrudan sohbet içinde **sohbet pinlerinizi** (enjekte edilmeyen pinler dâhil) ve **yerel notlarınızı** aramasını, okumasını ve güncellemesini sağlayan **Skill + MCP köprüsüdür**. **Özellikler** altında **Regravity yardımcı eklentisi (Skill + MCP)** seçeneğini açın (veya **Oturumlar → Notlar** içinden **Skill ve MCP kur** düğmesine tıklayın). Değiştirilmemiş eklenti dosyaları Regravity güncellendiğinde otomatik olarak eşitlenir; yerel düzenlemeleriniz ise siz üzerine yazmayı seçene kadar korunur (Geri Dönüşüm Kutusu yedeğiyle).
+- **macOS / Linux / yamasız kurulumlarda** (**Antigravity 2.39+** ve **Node.js 22.5+**): [`plugins/regravity`](../../plugins/regravity/README.md), tam yamasız sürüm olarak bağımsız çalışır (5 sekmeli kenar çubuğu + arka plan kancaları + Skill/MCP). [GitHub Releases](https://github.com/wadewu-ml/regravity/releases) sayfasından `regravity-plugin-v<version>.zip` dosyasını indirip Antigravity eklenti klasörüne çıkarın veya otomatik kurmak/güncellemek için aşağıdaki istemi herhangi bir Antigravity sohbetine yapıştırın:
 
 ```text
-Regravity eklentisini benim için kur (veya güncelle): Node.js 22.5+ kurulu olduğunu doğrula, https://github.com/wadewu-ml/regravity adresinden yalnızca plugins/regravity dizinini genel Antigravity eklenti klasörüme (macOS/Linux'ta ~/.gemini/config/plugins/regravity, Windows'ta %USERPROFILE%\.gemini\config\plugins\regravity) indir, geçici dosyaları temizle ve ~/.gemini/config/config.json dosyasını elle düzenleme. Eklentinin ve regravity_studio sunucusunun hazır olduğunu doğrulayıp bana [Regravity](customization://regravity) bağlantısını ver.
+Regravity eklentisini benim için kur (veya güncelle): Node.js 22.5+ kurulu olduğunu doğrula, https://github.com/wadewu-ml/regravity adresinden yalnızca plugins/regravity dizinini genel Antigravity eklenti klasörüme (macOS/Linux'ta ~/.gemini/config/plugins/regravity, Windows'ta %USERPROFILE%\.gemini\config\plugins\regravity) indir, geçici dosyaları temizle ve ~/.gemini/config/config.json dosyasını elle düzenleme. Eklentinin ve regravity_studio MCP sunucusunun hazır olduğunu doğrulayıp bana [Regravity](customization://regravity) bağlantısını ver.
 ```
 
-Manuel kurulum ve `regravity.exe` ile karşılaştırma için **[Regravity Eklenti Kılavuzu](../../plugins/regravity/README.md)** sayfasına bakın.
+Etkinleştirildikten sonra doğrudan Antigravity sohbetinde sorabilirsiniz: *"Yerel notlarımda kimlik doğrulama tasarımını ara"*, *"Bu kararı yerel not olarak kaydet"*, *"Bu kuralı geçerli oturuma sabitle"* veya *"Yapay zekâ ağ bağlantımı kontrol et"*. Manuel kurulum ve özellik karşılaştırması için **[Regravity Eklenti Kılavuzu](../../plugins/regravity/README.md)** sayfasına bakın.
 
 ## Güncelleme ve geri yükleme
 
-- **Güncelleme**: Mavi nokta göründüğünde **Ayarlar** bölümünü kontrol edin veya `regravity.exe` dosyasını değiştirin. Bir Antigravity güncellemesinden sonra Regravity'yi yeniden açarak önceki dil ve özellik kurulumunuzu tek tıkla geri yükleyebilirsiniz.
-- **Geri yükleme**: Çalışmanızı kaydedin, Antigravity'den çıkın ve **Ayarlar → Orijinali geri yükle** seçeneğini kullanın. `resources/app.asar.clean-backup` dosyasını yerinde tutun. Anında etkinleşen kancalar ve yardımcı eklenti **Özellikler** altından ayrı ayrı kapatılabilir.
+- **Güncelleme**: Mavi nokta göründüğünde **Ayarlar** bölümünü kontrol edin veya `regravity.exe` dosyasını değiştirin. Bir Antigravity güncellemesinden sonra Regravity’yi yeniden açarak dilinizi ve özelliklerinizi tek tıkla geri yükleyebilirsiniz.
+- **Geri yükleme**: Antigravity’den çıkın ve **Ayarlar → Orijinali geri yükle** seçeneğini kullanın (`resources/app.asar.clean-backup` dosyasını yerinde tutun). Anında etkinleşen kancalar ve yardımcı eklenti **Özellikler** altından bağımsız olarak kapatılabilir.
 
 <details>
-<summary>PowerShell CLI, kaynaktan derleme ve sorun giderme</summary>
+<summary>CLI komutları, kaynaktan derleme ve sorun giderme</summary>
 
-`en` yerine `.\regravity.exe locales` çıktısındaki herhangi bir dil kodunu yazabilirsiniz.
+`en` yerine `.\regravity.exe locales` çıktısındaki herhangi bir dil kodunu yazabilirsiniz:
 
 | Görev | Komut |
 | --- | --- |
@@ -162,7 +176,6 @@ Manuel kurulum ve `regravity.exe` ile karşılaştırma için **[Regravity Eklen
 | Durum / tanılama / geri yükleme | `.\regravity.exe status` / `doctor` / `restore` |
 
 - **Kaynaktan derleme** (Windows, PowerShell 7, Go 1.26.3+, Wails v2 CLI): `.\build.ps1 -Target gui` → `build/bin/regravity.exe`.
-
 - **Başlangıçta WebView2 eksik uyarısı**: [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) bileşenini kurup `regravity.exe` dosyasını yeniden başlatın.
 
 </details>
