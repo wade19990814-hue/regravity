@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Windows x64 için en son Regravity sürümünü indir"></a>
     <a href="#antigravity-eklentisi"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Çok platformlu yamasız Antigravity eklentisi"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Sürümleri"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 ile test edildi">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.43.0 ile test edildi">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT Lisansı"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Platformunuza uyan kurulumu seçin — ikisi de aynı yerel pinleri ve notları 
 | Kurulum | Platform | En iyi kullanım |
 | --- | --- | --- |
 | **[Yamasız Eklenti](#antigravity-eklentisi)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Codex / Claude Code / Cursor / OpenCode oturumlarına devam etme, yerel oturumları ve notları inceleme, kullanım analizi, ağ testi, hafıza desteği ve güvenlik kancaları ile sohbet araçları — istemciye hiç yama yapmadan güncellemeler boyunca çalışır. |
-| **[Windows Uygulaması (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 arayüz çevirisi, kota halkası, düşünme düzeyi kaydırıcısı, sohbet içi mesaj sabitleme, yüzen durum çubuğu, çoklu Google hesabı geçişi, ChatGPT/özel sağlayıcılar ve canlı model yönlendirme. |
+| **[Windows Uygulaması (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 arayüz çevirisi, kota halkası, düşünme düzeyi kaydırıcısı, sohbet içi mesaj sabitleme, yüzen durum çubuğu, çoklu Google hesabı geçişi, ChatGPT/özel sağlayıcılar ve canlı model yönlendirme. |
 | **Uygulama + Yardımcı Eklenti** *(Windows’ta önerilir)* | Windows x64 | Tüm Windows masaüstü denetimlerinin yanında sohbet içinden pinlerinize ve notlarınıza doğrudan Skill + MCP erişimi ve otomatik kanca tekilleştirme. |
 
 **Windows’ta (`regravity.exe`)**: [regravity.exe dosyasını indirin](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) ve doğrudan çalıştırın:
@@ -81,7 +81,7 @@ Sohbet ederken kotaları, düşünme düzeyini, kritik kararları ve arka plan g
 Birden fazla Google hesabını yönetin, ChatGPT aboneliklerini veya OpenAI/Anthropic uyumlu API’leri bağlayın ve tek bir çalışma alanından otomatik yedekleme ya da tasarruf amaçlı yönlendirme yapılandırın.
 
 > [!IMPORTANT]
-> İstemciyi yamalayan özellikler (çeviriler, sohbet katmanları, hesap geçişi ve harici modeller) doğrulanmış bir Windows sürümünü hedefler — şu anda **Antigravity 2.42.0**. Salt okunur görünümler ve eklenti istemci güncellemeleri boyunca çalışmaya devam eder.
+> İstemciyi yamalayan özellikler (çeviriler, sohbet katmanları, hesap geçişi ve harici modeller) doğrulanmış bir Windows sürümünü hedefler — şu anda **Antigravity 2.43.0**. Salt okunur görünümler ve eklenti istemci güncellemeleri boyunca çalışmaya devam eder.
 
 - **Google hesapları**: Antigravity içinde oturum açın, ardından **Google hesapları** altında **Geçerli hesabı kaydet** düğmesine tıklayın. Canlı kotaları yan yana karşılaştırmak için birden fazla hesap kaydedin ve yerel projeleri ya da geçmişi kaybetmeden **Değiştir ve yeniden başlat** ile geçiş yapın.
 - **ChatGPT ve özel hizmetler**: **Sağlayıcılar ve modeller** altında ChatGPT oturumu açın, yerel model geçitlerini tarayın veya OpenAI/Anthropic uyumlu uç noktalar ekleyin. Modelleri listeden seçin, bağlantıları test edin, **Fast mode** seçeneğini açıp kapatın ve isteğe bağlı olarak Orchestrator yürütmesini etkinleştirin.

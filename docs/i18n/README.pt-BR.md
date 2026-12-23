@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Baixar a versão mais recente do Regravity para Windows x64"></a>
     <a href="#plugin-do-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Plugin multiplataforma sem modificação para o Antigravity"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versões no GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Testado com Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Testado com Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licença MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Escolha a opção ideal para a sua plataforma — ambas compartilham os mesmos p
 | Formato | Plataforma | Melhor para |
 | --- | --- | --- |
 | **[Plugin sem modificação](#plugin-do-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Continuar sessões do Codex / Claude Code / Cursor / OpenCode, consultar sessões e notas locais, analisar uso, testar a rede, usar auxílio de memória, travas de segurança e ferramentas no chat — continua funcionando após atualizações sem modificar o cliente. |
-| **[App para Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 traduções da interface, anel de cota, controle de esforço de raciocínio, pins de mensagens no chat, barra de status flutuante, troca entre contas Google, ChatGPT/provedores personalizados e roteamento de modelos em tempo real. |
+| **[App para Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 traduções da interface, anel de cota, controle de esforço de raciocínio, pins de mensagens no chat, barra de status flutuante, troca entre contas Google, ChatGPT/provedores personalizados e roteamento de modelos em tempo real. |
 | **App + Plugin complementar** *(Recomendado no Windows)* | Windows x64 | Todos os controles do app para Windows mais acesso direto via Skill + MCP aos seus pins e notas dentro do chat, sem duplicação de hooks. |
 
 **No Windows (`regravity.exe`)**: [Baixe regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) e execute diretamente:
@@ -81,7 +81,7 @@ Mantenha cotas, esforço de raciocínio, decisões críticas e tarefas em segund
 Gerencie várias contas Google, conecte assinaturas do ChatGPT ou APIs compatíveis com OpenAI/Anthropic e configure contingência automática ou roteamento econômico em um único lugar.
 
 > [!IMPORTANT]
-> Recursos que modificam o cliente (traduções, controles no chat, troca de contas e modelos externos) exigem uma versão verificada para Windows — atualmente **Antigravity 2.42.0**. As visualizações somente leitura e o plugin continuam funcionando entre atualizações do cliente.
+> Recursos que modificam o cliente (traduções, controles no chat, troca de contas e modelos externos) exigem uma versão verificada para Windows — atualmente **Antigravity 2.43.0**. As visualizações somente leitura e o plugin continuam funcionando entre atualizações do cliente.
 
 - **Contas Google**: Entre no Antigravity e clique em **Salvar conta atual** em **Contas Google**. Salve várias contas para comparar cotas ao vivo lado a lado e alterne com **Trocar e reiniciar**, sem perder projetos ou histórico locais.
 - **ChatGPT e serviços personalizados**: Em **Provedores e modelos**, entre no ChatGPT, procure gateways locais ou adicione endpoints compatíveis com OpenAI e Anthropic. Selecione modelos diretamente na lista, teste conexões, ative o **Fast mode** e, se desejar, habilite a execução no Orchestrator.

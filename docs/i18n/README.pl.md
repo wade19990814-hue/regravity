@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Pobierz najnowszą wersję Regravity dla Windows x64"></a>
     <a href="#wtyczka-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Wieloplatformowa wtyczka Antigravity bez modyfikacji klienta"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Wydania na GitHubie"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Przetestowano z Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Przetestowano z Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licencja MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Wybierz wariant dopasowany do swojej platformy — oba współdzielą te same lo
 | Wariant | Platforma | Najlepszy do |
 | --- | --- | --- |
 | **[Wtyczka bez modyfikacji klienta](#wtyczka-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Kontynuowania sesji z Codex / Claude Code / Cursor / OpenCode, przeglądania lokalnych sesji i notatek, analityki zużycia, testów sieci, wsparcia pamięci i barier bezpieczeństwa oraz narzędzi w czacie — działa po aktualizacjach bez modyfikowania klienta. |
-| **[Aplikacja Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 tłumaczeń interfejsu, pierścienia limitów, suwaka poziomu rozumowania, przypinania wiadomości w czacie, pływającego paska stanu, przełączania wielu kont Google, dostawców ChatGPT/własnych i routingu modeli na żywo. |
+| **[Aplikacja Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 tłumaczeń interfejsu, pierścienia limitów, suwaka poziomu rozumowania, przypinania wiadomości w czacie, pływającego paska stanu, przełączania wielu kont Google, dostawców ChatGPT/własnych i routingu modeli na żywo. |
 | **Aplikacja + Wtyczka towarzysząca** *(Zalecane w Windows)* | Windows x64 | Pełna kontrola aplikacji desktopowej Windows plus bezpośredni dostęp Skill + MCP do przypięć i notatek wewnątrz czatu z automatyczną deduplikacją hooków. |
 
 **W systemie Windows (`regravity.exe`)**: [Pobierz regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) i uruchom bezpośrednio:
@@ -81,7 +81,7 @@ Miej limity, poziom rozumowania, kluczowe decyzje i zadania w tle pod ręką pod
 Zarządzaj wieloma kontami Google, podłączaj subskrypcje ChatGPT lub interfejsy API zgodne z OpenAI/Anthropic oraz konfiguruj automatyczne przełączanie awaryjne i oszczędny routing w jednym miejscu.
 
 > [!IMPORTANT]
-> Funkcje modyfikujące klienta (tłumaczenia, nakładki czatu, przełączanie kont i modele zewnętrzne) są przeznaczone dla zweryfikowanej kompilacji Windows — obecnie **Antigravity 2.42.0**. Widoki tylko do odczytu i wtyczka działają nadal po aktualizacjach klienta.
+> Funkcje modyfikujące klienta (tłumaczenia, nakładki czatu, przełączanie kont i modele zewnętrzne) są przeznaczone dla zweryfikowanej kompilacji Windows — obecnie **Antigravity 2.43.0**. Widoki tylko do odczytu i wtyczka działają nadal po aktualizacjach klienta.
 
 - **Konta Google**: Zaloguj się w Antigravity, a następnie w sekcji **Konta Google** kliknij **Zapisz bieżące konto**. Zapisz kilka kont, aby porównywać limity na żywo obok siebie i przełączać je przyciskiem **Przełącz i uruchom ponownie** bez utraty lokalnych projektów i historii.
 - **ChatGPT i własne usługi**: W sekcji **Dostawcy i modele** zaloguj się do ChatGPT, przeskanuj lokalne bramki modeli lub dodaj punkty końcowe zgodne z OpenAI / Anthropic. Wybieraj modele bezpośrednio w wierszu, testuj połączenia, przełączaj **Fast mode** i opcjonalnie włącz wykonanie przez Orchestratora.

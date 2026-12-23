@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="최신 Windows x64용 Regravity 다운로드"></a>
     <a href="#antigravity-플러그인"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="크로스 플랫폼 패치 없는 Antigravity 플러그인"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 릴리스"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 호환 확인">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.43.0 호환 확인">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 라이선스"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@
 | 구성 | 플랫폼 | 추천 용도 |
 | --- | --- | --- |
 | **[패치 없는 플러그인](#antigravity-플러그인)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Codex / Claude Code / Cursor / OpenCode 세션 이어가기, 로컬 세션·노트 탐색, 사용량 분석, 네트워크 진단, 기억 보조·안전 훅, 채팅 도구 — 클라이언트 패치 없이 업데이트 후에도 유지됩니다. |
-| **[Windows 앱 (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18개 UI 번역, 한도 링, 추론 강도 슬라이더, 대화 내 메시지 핀, 플로팅 상태 표시줄, Google 다중 계정 전환, ChatGPT/사용자 지정 공급자, 실시간 모델 라우팅. |
+| **[Windows 앱 (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18개 UI 번역, 한도 링, 추론 강도 슬라이더, 대화 내 메시지 핀, 플로팅 상태 표시줄, Google 다중 계정 전환, ChatGPT/사용자 지정 공급자, 실시간 모델 라우팅. |
 | **앱 + 컴패니언 플러그인** *(Windows 권장)* | Windows x64 | 전체 Windows 데스크톱 제어 기능에 더해 채팅 안에서 Skill + MCP로 핀과 노트에 직접 접근하며 훅 중복 실행을 자동으로 방지합니다. |
 
 **Windows (`regravity.exe`)에서 시작하기**: [regravity.exe 다운로드](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 후 바로 실행하세요.
@@ -81,7 +81,7 @@
 하나의 작업 공간에서 여러 Google 계정을 관리하고, ChatGPT 구독이나 OpenAI/Anthropic 호환 API를 연결하며, 자동 장애 조치와 비용 절감 라우팅을 구성하세요.
 
 > [!IMPORTANT]
-> 클라이언트 패치 기능(UI 번역, 채팅 오버레이, 계정 전환, 외부 모델)은 검증된 Windows 빌드(현재 **Antigravity 2.42.0**)를 대상으로 합니다. 읽기 전용 보기와 플러그인은 클라이언트 업데이트 후에도 계속 작동합니다.
+> 클라이언트 패치 기능(UI 번역, 채팅 오버레이, 계정 전환, 외부 모델)은 검증된 Windows 빌드(현재 **Antigravity 2.43.0**)를 대상으로 합니다. 읽기 전용 보기와 플러그인은 클라이언트 업데이트 후에도 계속 작동합니다.
 
 - **Google 계정**: Antigravity에서 로그인한 뒤 **Google 계정**에서 **현재 계정 저장**을 클릭하세요. 여러 계정을 저장해 실시간 한도를 나란히 비교하고, 로컬 프로젝트와 대화 기록을 유지한 채 **전환 후 다시 시작**으로 전환할 수 있습니다.
 - **ChatGPT 및 사용자 지정 서비스**: **공급자 및 모델**에서 ChatGPT에 로그인하거나 로컬 모델 게이트웨이를 스캔하고, OpenAI·Anthropic 호환 엔드포인트를 추가하세요. 인라인 모델 선택, 연결 테스트, **고속 모드** 전환, 선택적 Orchestrator 실행을 지원합니다.

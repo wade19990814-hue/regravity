@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Télécharger la dernière version de Regravity pour Windows x64"></a>
     <a href="#plugin-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Plugin Antigravity multiplateforme sans patch"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Versions sur GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Testé avec Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Testé avec Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licence MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Choisissez la formule adaptée à votre plateforme — les deux partagent les m�
 | Formule | Plateforme | Idéal pour |
 | --- | --- | --- |
 | **[Plugin sans patch](#plugin-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Reprendre des sessions Codex / Claude Code / Cursor / OpenCode, parcourir sessions et notes locales, analyser l’utilisation, tester le réseau, hooks aide-mémoire et sécurité, et outils de chat — résiste aux mises à jour sans patcher le client. |
-| **[Application Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 traductions d’interface, anneau de quotas, curseur d’effort de raisonnement, épingles de messages, barre d’état flottante, changement de comptes Google, ChatGPT/fournisseurs personnalisés et routage de modèles en direct. |
+| **[Application Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 traductions d’interface, anneau de quotas, curseur d’effort de raisonnement, épingles de messages, barre d’état flottante, changement de comptes Google, ChatGPT/fournisseurs personnalisés et routage de modèles en direct. |
 | **Application + Plugin compagnon** *(Recommandé sous Windows)* | Windows x64 | Tous les contrôles Windows plus l’accès direct Skill + MCP à vos épingles et notes dans le chat, avec déduplication automatique des hooks. |
 
 **Sous Windows (`regravity.exe`)** : [Téléchargez regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) et lancez-le directement :
@@ -81,7 +81,7 @@ Gardez quotas, effort de raisonnement, décisions clés et tâches en arrière-p
 Gérez plusieurs comptes Google, connectez des abonnements ChatGPT ou des API compatibles OpenAI/Anthropic, et configurez la bascule automatique ou le routage économique depuis un seul espace.
 
 > [!IMPORTANT]
-> Les fonctions qui patchent le client (traductions, contrôles du chat, changement de compte et modèles externes) ciblent une version Windows vérifiée — actuellement **Antigravity 2.42.0**. Les vues en lecture seule et le plugin continuent de fonctionner après les mises à jour du client.
+> Les fonctions qui patchent le client (traductions, contrôles du chat, changement de compte et modèles externes) ciblent une version Windows vérifiée — actuellement **Antigravity 2.43.0**. Les vues en lecture seule et le plugin continuent de fonctionner après les mises à jour du client.
 
 - **Comptes Google** : Connectez-vous dans Antigravity, puis cliquez sur **Enregistrer le compte actuel** sous **Comptes Google**. Enregistrez plusieurs comptes pour comparer les quotas en direct côte à côte et basculez avec **Changer et redémarrer** sans perdre vos projets locaux ni votre historique.
 - **ChatGPT et services personnalisés** : Sous **Fournisseurs et modèles**, connectez-vous à ChatGPT, scannez les passerelles locales ou ajoutez des points de terminaison compatibles OpenAI / Anthropic. Sélectionnez vos modèles en ligne, testez les connexions, activez le **mode rapide** et, en option, l’exécution Orchestrator.

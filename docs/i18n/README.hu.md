@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="A legújabb Regravity letöltése Windows x64 rendszerre"></a>
     <a href="#antigravity-bővítmény"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Platformfüggetlen, módosításmentes Antigravity bővítmény"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Kiadások a GitHubon"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 verzióval tesztelve">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.43.0 verzióval tesztelve">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-licenc"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Válassza ki a platformjához illő megoldást — mindkettő ugyanazokat a hely
 | Megoldás | Platform | Mire ideális |
 | --- | --- | --- |
 | **[Módosításmentes bővítmény](#antigravity-bővítmény)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Codex / Claude Code / Cursor / OpenCode munkamenetek folytatása, helyi munkamenetek és jegyzetek böngészése, használati elemzés, hálózat-ellenőrzés, memóriasegéd és biztonsági korlátok, valamint csevegési eszközök — a kliens módosítása nélkül túléli a frissítéseket. |
-| **[Windows-alkalmazás (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 felületfordítás, kvótagyűrű, gondolkodási szint csúszkája, üzenet-kitűzők a csevegésben, lebegő állapotsor, több Google-fiók közötti váltás, ChatGPT/egyéni szolgáltatók és élő modell-útválasztás. |
+| **[Windows-alkalmazás (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 felületfordítás, kvótagyűrű, gondolkodási szint csúszkája, üzenet-kitűzők a csevegésben, lebegő állapotsor, több Google-fiók közötti váltás, ChatGPT/egyéni szolgáltatók és élő modell-útválasztás. |
 | **Alkalmazás + Kiegészítő bővítmény** *(Windows rendszeren ajánlott)* | Windows x64 | Teljes Windows-asztali vezérlés, valamint közvetlen Skill + MCP hozzáférés a kitűzésekhez és jegyzetekhez a csevegésben, automatikus hook-duplikációszűréssel. |
 
 **Windows rendszeren (`regravity.exe`)**: [Töltse le a regravity.exe fájlt](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), és futtassa közvetlenül:
@@ -81,7 +81,7 @@ Tartsa kéznél a kereteket, a gondolkodási szintet, a fontos döntéseket és 
 Kezeljen több Google-fiókot, csatlakoztasson ChatGPT-előfizetéseket vagy OpenAI/Anthropic-kompatibilis API-kat, és állítson be automatikus tartalékváltást vagy költségtakarékos útválasztást egyetlen felületről.
 
 > [!IMPORTANT]
-> A klienst módosító funkciók (fordítások, csevegési elemek, fiókváltás és külső modellek) egy ellenőrzött Windows-kiadásra épülnek — jelenleg az **Antigravity 2.42.0** verzióra. A csak olvasható nézetek és a bővítmény a kliensfrissítések után is tovább működnek.
+> A klienst módosító funkciók (fordítások, csevegési elemek, fiókváltás és külső modellek) egy ellenőrzött Windows-kiadásra épülnek — jelenleg az **Antigravity 2.43.0** verzióra. A csak olvasható nézetek és a bővítmény a kliensfrissítések után is tovább működnek.
 
 - **Google-fiókok**: Jelentkezzen be az Antigravityben, majd a **Google-fiókok** alatt kattintson a **Jelenlegi fiók mentése** gombra. Mentsen több fiókot az élő kvóták egymás melletti összehasonlításához, és váltson a **Váltás és újraindítás** gombbal a helyi projektek és előzmények elvesztése nélkül.
 - **ChatGPT és egyéni szolgáltatások**: A **Szolgáltatók és modellek** alatt jelentkezzen be a ChatGPT-be, keressen helyi modellátjárókat, vagy adjon hozzá OpenAI- / Anthropic-kompatibilis végpontokat. Válasszon modelleket soron belül, tesztelje a kapcsolatokat, kapcsolja be a **Fast mode** módot, és igény szerint engedélyezze az Orchestrator-végrehajtást.

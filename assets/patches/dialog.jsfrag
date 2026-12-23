@@ -1,9 +1,43 @@
 /* regravity:begin */
 // These dialogs are owned by the main process, outside the DOM.
 (function installLocaleDialogs() {
-    const labels = new Map(Object.entries(DIALOG_DATA_PLACEHOLDER));
+    const labels = new Map(Object.entries(DIALOG_DATA_PLACEHOLDER || {}));
+    if (labels.size === 0) return;
     const dialog = electron_1.dialog;
     const translate = (value) => labels.has(value) ? labels.get(value) : value;
+    const format = (template, ...values) => translate(template).replace(/\{(\d+)\}/g, (match, n) => {
+        const idx = Number(n) - 1;
+        return idx >= 0 && idx < values.length ? values[idx] : match;
+    });
+    const connectionInfoPrefixes = [
+        'Error:',
+        'Issued to:',
+        'Issued by:',
+        'Valid from:',
+        'Valid until:',
+        'Protocol:',
+    ];
+    const translateConnectionDetail = (detail) => {
+        if (typeof detail !== 'string') return detail;
+        return detail.split('\n').map((line) => {
+            if (labels.has(line)) return labels.get(line);
+            for (const key of connectionInfoPrefixes) {
+                const prefix = key + ' ';
+                if (line.startsWith(prefix) && labels.has(key)) {
+                    const label = labels.get(key);
+                    const sep = /：$/.test(label) ? '' : ' ';
+                    return label + sep + line.slice(prefix.length);
+                }
+            }
+            return line;
+        }).join('\n');
+    };
+    const translateCancelOnly = (buttons) => Array.isArray(buttons)
+        ? buttons.map((b) => b === 'Cancel' ? translate(b) : b)
+        : buttons;
+    const translateSshButtons = (buttons) => Array.isArray(buttons)
+        ? buttons.map((b) => (b === 'Yes' || b === 'No' || b === 'Cancel') ? translate(b) : b)
+        : buttons;
     for (const method of ['showMessageBox', 'showMessageBoxSync']) {
         const original = dialog[method];
         if (typeof original !== 'function') continue;
@@ -11,23 +45,129 @@
             // Preserve both (options) and (window, options) overloads.
             const index = args.length > 1 && args[1] && typeof args[1] === 'object' ? 1 : 0;
             const options = args[index];
-            let message;
-            if (options?.title === 'Confirm Quit' && options.message === 'Are you sure you want to quit?'
-                || options?.title === 'Check for Updates' && options.message === 'No updates available') {
-                message = translate(options.message);
-            } else if (options?.title === 'WSL distro not found' && options.detail === 'Antigravity opened on Windows instead.') {
+            if (!options || typeof options !== 'object') {
+                return Reflect.apply(original, this, args);
+            }
+            let next;
+            if (options.title === 'Confirm Quit' && options.message === 'Are you sure you want to quit?'
+                || options.title === 'Check for Updates' && options.message === 'No updates available') {
+                next = {
+                    ...options,
+                    title: translate(options.title),
+                    message: translate(options.message),
+                    detail: translate(options.detail),
+                    ...(Array.isArray(options.buttons) ? { buttons: options.buttons.map(translate) } : {}),
+                };
+            } else if (options.title === 'WSL distro not found' && options.detail === 'Antigravity opened on Windows instead.') {
                 const distro = /^The WSL distro "([\s\S]+)" is no longer installed\.$/.exec(options.message);
                 if (distro) {
-                    message = translate('The WSL distro "{1}" is no longer installed.').replace('{1}', () => distro[1]);
+                    next = {
+                        ...options,
+                        title: translate(options.title),
+                        message: format('The WSL distro "{1}" is no longer installed.', distro[1]),
+                        detail: translate(options.detail),
+                        ...(Array.isArray(options.buttons) ? { buttons: options.buttons.map(translate) } : {}),
+                    };
                 }
+            } else if (options.title === 'Connection info') {
+                next = {
+                    ...options,
+                    title: translate(options.title),
+                    message: options.message === 'This page' ? translate('This page') : options.message,
+                    detail: translateConnectionDetail(options.detail),
+                    ...(Array.isArray(options.buttons) ? { buttons: options.buttons.map(translate) } : {}),
+                };
+            } else if (options.title === 'Clipboard access') {
+                const origin = /^([\s\S]+) wants to read your clipboard\.$/.exec(options.message);
+                if (origin) {
+                    next = {
+                        ...options,
+                        title: translate(options.title),
+                        message: format('{1} wants to read your clipboard.', origin[1]),
+                        detail: translate(options.detail),
+                        ...(Array.isArray(options.buttons) ? { buttons: options.buttons.map(translate) } : {}),
+                    };
+                }
+            } else if (options.title === 'Connect a device') {
+                const device = /^([\s\S]+) wants to connect to a ([\s\S]+)$/.exec(options.message);
+                if (device) {
+                    next = {
+                        ...options,
+                        title: translate(options.title),
+                        message: format('{1} wants to connect to a {2}', device[1], translate(device[2])),
+                        detail: translate(options.detail),
+                        ...(Array.isArray(options.buttons) ? { buttons: translateCancelOnly(options.buttons) } : {}),
+                    };
+                }
+            } else if (options.title === 'Choose a Passkey') {
+                const rp = /^Sign in to ([\s\S]+)$/.exec(options.message);
+                if (rp) {
+                    const site = rp[1] === 'this site' ? translate('this site') : rp[1];
+                    const msg = format('Sign in to {1}', site);
+                    next = {
+                        ...options,
+                        title: translate(options.title),
+                        message: rp[1] === 'this site' ? msg.replace(/([\u4e00-\u9fff])\s+([\u4e00-\u9fff])/g, '$1$2') : msg,
+                        detail: translate(options.detail),
+                        ...(Array.isArray(options.buttons) ? { buttons: translateCancelOnly(options.buttons) } : {}),
+                    };
+                }
+            } else if (options.message === 'Folder is on the Windows filesystem') {
+                next = {
+                    ...options,
+                    message: translate(options.message),
+                };
+            } else if (options.title === 'Choose another SSH config file') {
+                const cfg = /^([\s\S]+) can't be the SSH config file$/.exec(options.message);
+                if (cfg) {
+                    next = {
+                        ...options,
+                        title: translate(options.title),
+                        message: format("{1} can't be the SSH config file", cfg[1]),
+                        ...(Array.isArray(options.buttons) ? { buttons: options.buttons.map(translate) } : {}),
+                    };
+                }
+            } else if (options.title === 'Stop SSH server') {
+                const host = /^Stop the Antigravity server on ([\s\S]+)\?$/.exec(options.message);
+                if (host) {
+                    next = {
+                        ...options,
+                        title: translate(options.title),
+                        message: format('Stop the Antigravity server on {1}?', host[1]),
+                        detail: translate(options.detail),
+                        ...(Array.isArray(options.buttons) ? { buttons: options.buttons.map(translate) } : {}),
+                    };
+                }
+            } else if (typeof options.title === 'string' && options.title.startsWith('SSH: ') && Array.isArray(options.buttons)) {
+                next = {
+                    ...options,
+                    buttons: translateSshButtons(options.buttons),
+                };
             }
-            if (message !== undefined) {
+            if (next !== undefined) {
+                args[index] = next;
+            }
+            return Reflect.apply(original, this, args);
+        };
+    }
+    const errorBoxTitles = new Set(['Cannot open folder', 'Binary not found', 'WSL setup failed', 'Startup failed']);
+    const openDialogTitles = new Set(['Open workspace', 'Open workspaces', 'Choose an SSH config file']);
+    if (typeof dialog.showErrorBox === 'function') {
+        const originalErrorBox = dialog.showErrorBox;
+        dialog.showErrorBox = function (title, content) {
+            return Reflect.apply(originalErrorBox, this, [errorBoxTitles.has(title) && labels.has(title) ? labels.get(title) : title, content]);
+        };
+    }
+    for (const method of ['showOpenDialog', 'showOpenDialogSync']) {
+        const original = dialog[method];
+        if (typeof original !== 'function') continue;
+        dialog[method] = function (...args) {
+            const index = args.length > 1 && args[1] && typeof args[1] === 'object' ? 1 : 0;
+            const options = args[index];
+            if (options && typeof options === 'object' && openDialogTitles.has(options.title) && labels.has(options.title)) {
                 args[index] = {
                     ...options,
                     title: translate(options.title),
-                    message,
-                    detail: translate(options.detail),
-                    ...(Array.isArray(options.buttons) ? { buttons: options.buttons.map(translate) } : {}),
                 };
             }
             return Reflect.apply(original, this, args);

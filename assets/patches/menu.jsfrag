@@ -10,11 +10,30 @@ const agMenuLabels = new Map(Object.entries(MENU_DATA_PLACEHOLDER));
 function menuLabelMatches(actual, source) {
     return actual === source || actual === agMenuLabels.get(source);
 }
+function translateMenuLabel(label) {
+    if (typeof label !== 'string' || !label) {
+        return label;
+    }
+    if (agMenuLabels.has(label)) {
+        return agMenuLabels.get(label);
+    }
+    const countMatch = /^(\d+) (agent|agents) running$/.exec(label);
+    if (countMatch) {
+        const key = countMatch[1] === '1' ? '{1} agent running' : '{1} agents running';
+        if (agMenuLabels.has(key)) {
+            return agMenuLabels.get(key).replace('{1}', () => countMatch[1]);
+        }
+    }
+    const statusMatch = /^([\s\S]+ · )(Needs confirmation|Needs permission|You're in control|Working)$/.exec(label);
+    if (statusMatch && agMenuLabels.has(statusMatch[2])) {
+        return statusMatch[1] + agMenuLabels.get(statusMatch[2]);
+    }
+    return label;
+}
 function translateMenu(menu) {
     const visit = (item) => {
-        const label = item.label;
-        if (label && agMenuLabels.has(label)) {
-            item.label = agMenuLabels.get(label);
+        if (item.label) {
+            item.label = translateMenuLabel(item.label);
         }
         item.submenu?.items.forEach(visit);
     };

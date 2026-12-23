@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="下载最新版 Windows x64 Regravity"></a>
     <a href="#独立插件"><img src="https://img.shields.io/badge/Plugin-免补丁_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="跨平台免补丁 Antigravity 插件"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 发布记录"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="已验证适配 Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="已验证适配 Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 许可证"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@
 | 使用方式 | 支持平台 | 适合场景 |
 | --- | --- | --- |
 | **[免补丁独立插件](#独立插件)** | Windows / macOS / Linux（`Antigravity 2.39+`） | 接续 Codex / Claude Code / Cursor / OpenCode 会话、检索本地会话与笔记、用量统计、网络检测、压缩防遗忘/安全护栏与对话工具；不修改客户端，升级自动保留。 |
-| **[Windows 桌面工具（`regravity.exe`）](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64（`Antigravity 2.42.0`） | 18 种界面语言、额度圆环、思考强度滑块、对话消息图钉、悬浮状态条、Google 多账号切换、ChatGPT/自定义模型服务与实时模型调度。 |
+| **[Windows 桌面工具（`regravity.exe`）](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64（`Antigravity 2.43.0`） | 18 种界面语言、额度圆环、思考强度滑块、对话消息图钉、悬浮状态条、Google 多账号切换、ChatGPT/自定义模型服务与实时模型调度。 |
 | **桌面工具 + 配套插件** *（Windows 推荐）* | Windows x64 | 兼具完整的客户端增强与模型能力，并让 Antigravity 直接在对话中检索/保存图钉与本地笔记，后台钩子自动去重。 |
 
 **Windows 桌面工具**：[下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行：
@@ -81,7 +81,7 @@
 在同一处管理多个 Google 账号、接入 ChatGPT 订阅或 OpenAI / Anthropic 兼容服务，并配置自动故障接力与子任务省额分流。
 
 > [!IMPORTANT]
-> 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.42.0**）。只读工具与独立插件不受客户端更新影响。
+> 需要修改客户端的功能（界面语言、对话控件、账号切换与外部模型）依赖已验证的 Windows 版本（当前为 **Antigravity 2.43.0**）。只读工具与独立插件不受客户端更新影响。
 
 - **Google 账号**：在 Antigravity 登录后，到 **Google 账号** 点击 **保存当前账号**。可保存多个账号并排对比实时额度，点 **切换并重启** 无缝切换，本地项目与对话历史不变。
 - **ChatGPT 与自定义服务**：在 **供应商和模型** 登录 ChatGPT、扫描本机模型网关，或添加 OpenAI / Anthropic 兼容服务；支持内联勾选模型、批量测速、ChatGPT **快速模式** 与 Orchestrator 执行。

@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Tải bản Regravity mới nhất cho Windows x64"></a>
     <a href="#plugin-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Plugin Antigravity đa nền tảng không cần vá ứng dụng"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Các bản phát hành trên GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Đã kiểm tra với Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Đã kiểm tra với Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Giấy phép MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Chọn cách cài đặt phù hợp với nền tảng của bạn — cả hai 
 | Cách dùng | Nền tảng | Phù hợp nhất cho |
 | --- | --- | --- |
 | **[Plugin không vá ứng dụng](#plugin-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Tiếp tục phiên Codex / Claude Code / Cursor / OpenCode, xem phiên và ghi chú cục bộ, phân tích mức dùng, kiểm tra mạng, hook hỗ trợ ghi nhớ & an toàn cùng công cụ gọi trong chat — bền vững qua các bản cập nhật mà không chỉnh sửa ứng dụng. |
-| **[Ứng dụng Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 ngôn ngữ giao diện, vòng hạn mức, thanh trượt mức suy luận, ghim tin nhắn trong chat, thanh trạng thái nổi, chuyển nhiều tài khoản Google, ChatGPT/nhà cung cấp tùy chỉnh và điều phối mô hình trực tiếp. |
+| **[Ứng dụng Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 ngôn ngữ giao diện, vòng hạn mức, thanh trượt mức suy luận, ghim tin nhắn trong chat, thanh trạng thái nổi, chuyển nhiều tài khoản Google, ChatGPT/nhà cung cấp tùy chỉnh và điều phối mô hình trực tiếp. |
 | **Ứng dụng + Plugin đồng hành** *(Khuyên dùng trên Windows)* | Windows x64 | Đầy đủ tiện ích Windows cộng thêm quyền truy cập trực tiếp bằng Skill + MCP vào ghim và ghi chú ngay trong chat, tự động tránh trùng lặp hook. |
 
 **Trên Windows (`regravity.exe`)**: [Tải regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) và chạy trực tiếp:
@@ -81,7 +81,7 @@ Giữ hạn mức, mức suy luận, các quyết định quan trọng và tác 
 Quản lý nhiều tài khoản Google, kết nối gói ChatGPT hoặc các API tương thích OpenAI/Anthropic, và thiết lập dự phòng tự động hay phân luồng tiết kiệm từ một giao diện duy nhất.
 
 > [!IMPORTANT]
-> Các tính năng chỉnh sửa ứng dụng (dịch giao diện, lớp phủ chat, chuyển tài khoản và mô hình ngoài) nhắm tới bản dựng Windows đã xác minh — hiện là **Antigravity 2.42.0**. Các chế độ xem chỉ đọc và plugin vẫn hoạt động bình thường qua các bản cập nhật ứng dụng.
+> Các tính năng chỉnh sửa ứng dụng (dịch giao diện, lớp phủ chat, chuyển tài khoản và mô hình ngoài) nhắm tới bản dựng Windows đã xác minh — hiện là **Antigravity 2.43.0**. Các chế độ xem chỉ đọc và plugin vẫn hoạt động bình thường qua các bản cập nhật ứng dụng.
 
 - **Tài khoản Google**: Đăng nhập trong Antigravity, rồi nhấn **Lưu tài khoản hiện tại** trong **Tài khoản Google**. Lưu nhiều tài khoản để so sánh hạn mức trực tiếp song song và chuyển nhanh bằng **Chuyển và khởi động lại** mà không mất dự án hay lịch sử cục bộ.
 - **ChatGPT & dịch vụ tùy chỉnh**: Trong **Nhà cung cấp và mô hình**, đăng nhập ChatGPT, quét cổng mô hình nội bộ hoặc thêm điểm cuối tương thích OpenAI/Anthropic. Chọn mô hình trực tiếp trong danh sách, kiểm tra kết nối, bật/tắt **Fast mode** và tùy chọn bật chạy trong Orchestrator.

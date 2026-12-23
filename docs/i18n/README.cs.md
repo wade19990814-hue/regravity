@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Stáhnout nejnovější Regravity pro Windows x64"></a>
     <a href="#plugin-pro-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Multiplatformní plugin pro Antigravity bez úprav klienta"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Vydání na GitHubu"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Ověřeno s Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Ověřeno s Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Licence MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Zvolte variantu podle své platformy — obě sdílejí stejné místní piny a 
 | Varianta | Platforma | Ideální pro |
 | --- | --- | --- |
 | **[Plugin bez úprav klienta](#plugin-pro-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Pokračování v relacích z Codex / Claude Code / Cursor / OpenCode, procházení místních relací a poznámek, analytiku využití, testy sítě, podporu paměti a bezpečnostní pojistky i nástroje v chatu — přežívá aktualizace bez úprav klienta. |
-| **[Aplikace pro Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 překladů rozhraní, kroužek kvót, posuvník úrovně uvažování, připínání zpráv v chatu, plovoucí stavový řádek, přepínání více účtů Google, poskytovatele ChatGPT/vlastní API a živé směrování modelů. |
+| **[Aplikace pro Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 překladů rozhraní, kroužek kvót, posuvník úrovně uvažování, připínání zpráv v chatu, plovoucí stavový řádek, přepínání více účtů Google, poskytovatele ChatGPT/vlastní API a živé směrování modelů. |
 | **Aplikace + doprovodný plugin** *(Doporučeno pro Windows)* | Windows x64 | Plné desktopové ovládání ve Windows a k tomu přímý přístup Skill + MCP k vašim pinům a poznámkám v chatu s automatickou deduplikací hooků. |
 
 **Ve Windows (`regravity.exe`)**: [Stáhněte regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) a rovnou jej spusťte:
@@ -81,7 +81,7 @@ Mějte kvóty, úroveň uvažování, klíčová rozhodnutí i úlohy na pozadí
 Spravujte více účtů Google, připojte předplatná ChatGPT nebo API kompatibilní s OpenAI/Anthropic a nastavte automatický záskok či úsporné směrování z jednoho pracoviště.
 
 > [!IMPORTANT]
-> Funkce upravující klienta (překlady, prvky v chatu, přepínání účtů a externí modely) cílí na ověřené sestavení pro Windows — aktuálně **Antigravity 2.42.0**. Nástroje jen pro čtení a plugin fungují dál i po aktualizacích klienta.
+> Funkce upravující klienta (překlady, prvky v chatu, přepínání účtů a externí modely) cílí na ověřené sestavení pro Windows — aktuálně **Antigravity 2.43.0**. Nástroje jen pro čtení a plugin fungují dál i po aktualizacích klienta.
 
 - **Účty Google**: Přihlaste se v Antigravity a v části **Účty Google** klikněte na **Uložit aktuální účet**. Uložte více účtů, porovnávejte živé kvóty vedle sebe a přepínejte pomocí **Přepnout a restartovat** bez ztráty místních projektů a historie.
 - **ChatGPT a vlastní služby**: V části **Poskytovatelé a modely** se přihlaste k ChatGPT, vyhledejte lokální brány modelů nebo přidejte koncové body kompatibilní s OpenAI / Anthropic. Vybírejte modely přímo v řádku, testujte připojení, přepínejte **Fast mode** a volitelně povolte spouštění v Orchestratoru.

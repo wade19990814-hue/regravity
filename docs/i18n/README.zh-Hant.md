@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="下載最新版 Windows x64 Regravity"></a>
     <a href="#獨立外掛"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="跨平台免補丁 Antigravity 外掛"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub 版本記錄"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="已驗證適用 Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT 授權條款"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@
 | 使用方式 | 支援平台 | 適合情境 |
 | --- | --- | --- |
 | **[免補丁獨立外掛](#獨立外掛)** | Windows / macOS / Linux（`Antigravity 2.39+`） | 接續 Codex / Claude Code / Cursor / OpenCode 工作階段、檢索本機工作階段與筆記、用量統計、網路檢測、壓縮防遺忘／安全護欄與對話工具；不修改用戶端，升級自動保留。 |
-| **[Windows 桌面工具（`regravity.exe`）](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64（`Antigravity 2.42.0`） | 18 種介面語言、額度圓環、思考強度滑塊、對話訊息圖釘、懸浮狀態列、Google 多帳號切換、ChatGPT／自訂模型服務與即時模型調度。 |
+| **[Windows 桌面工具（`regravity.exe`）](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64（`Antigravity 2.43.0`） | 18 種介面語言、額度圓環、思考強度滑塊、對話訊息圖釘、懸浮狀態列、Google 多帳號切換、ChatGPT／自訂模型服務與即時模型調度。 |
 | **桌面工具 + 配套外掛** *（Windows 推薦）* | Windows x64 | 兼具完整的用戶端增強與模型能力，並讓 Antigravity 直接在對話中檢索／儲存圖釘與本機筆記，背景掛鉤自動去重。 |
 
 **Windows 桌面工具（`regravity.exe`）**：[下載 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 並直接執行：
@@ -81,7 +81,7 @@
 在同一工作區管理多個 Google 帳號、接入 ChatGPT 訂閱或 OpenAI / Anthropic 相容 API，並設定自動故障接力與省額分流路由。
 
 > [!IMPORTANT]
-> 需要修改用戶端的功能（介面語言、對話控制項、帳號切換與外部模型）依賴已驗證的 Windows 版本（目前為 **Antigravity 2.42.0**）。唯讀工具與獨立外掛不受用戶端更新影響。
+> 需要修改用戶端的功能（介面語言、對話控制項、帳號切換與外部模型）依賴已驗證的 Windows 版本（目前為 **Antigravity 2.43.0**）。唯讀工具與獨立外掛不受用戶端更新影響。
 
 - **Google 帳號**：在 Antigravity 登入後，於 **Google 帳號** 點選 **儲存目前帳號**。可儲存多個帳號並排比較即時額度，點選 **切換並重新啟動** 無縫切換，本機專案與對話紀錄保持不變。
 - **ChatGPT 與自訂服務**：在 **供應商與模型** 登入 ChatGPT、掃描本機模型閘道，或新增相容 OpenAI / Anthropic 協定的端點；支援內嵌選取模型、連通性測試、切換 **快速模式**，以及按需開啟 Orchestrator 執行。

@@ -249,6 +249,53 @@ func patchMenu(source string, menuFragment string) (string, error) {
 	return out, nil
 }
 
+var traySetterRe = regexp.MustCompile(`(?m)^([\t ]*)(?:translateMenu\((?:contextMenu|nextMenu)\);[\t ]*\r?\n[\t ]*)?tray\.setContextMenu\((contextMenu|nextMenu)\);`)
+var updaterLabelRe = regexp.MustCompile(`(?m)^([\t ]*)item\.label = step;`)
+var popupSecurityLabelRe = regexp.MustCompile(`(?m)^([\t ]*)label:\s*'Connection info…',`)
+
+const (
+	showContextMenuLine        = "showContextMenu: (items) => electron_1.ipcRenderer.invoke('window:show-context-menu', items),"
+	showContextMenuPatchedLine = "showContextMenu: (items) => electron_1.ipcRenderer.invoke('window:show-context-menu', translateContextMenuItems(items)),"
+)
+
+// patchTray wires translateMenu into tray.js so static and dynamic system tray
+// items (including Computer Use rows and running-agent counts) are localized.
+func patchTray(source string, menuFragment string) (string, error) {
+	out := injectFragment(source, menuFragment, nil, "")
+	if strings.Contains(out, "tray.setContextMenu(") {
+		if !traySetterRe.MatchString(out) {
+			return "", fmt.Errorf("could not wire translateMenu into tray.js: tray.setContextMenu anchor was not found")
+		}
+		out = traySetterRe.ReplaceAllString(out, "${1}translateMenu(${2});\n${1}tray.setContextMenu(${2});")
+	}
+	return out, nil
+}
+
+// patchUpdater keeps the updater menu item localized when updateMenuState
+// swaps between Check for Updates / Checking / Downloading / Restart to Update.
+func patchUpdater(source string, menuFragment string) (string, error) {
+	out := injectFragment(source, menuFragment, nil, "")
+	if strings.Contains(out, "function updateMenuState(") {
+		if updaterLabelRe.MatchString(out) {
+			out = updaterLabelRe.ReplaceAllString(out, "${1}item.label = translateMenuLabel(step);")
+		} else if !strings.Contains(out, "item.label = translateMenuLabel(step);") {
+			return "", fmt.Errorf("could not wire translateMenuLabel into updater.js: item.label anchor was not found")
+		}
+	}
+	return out, nil
+}
+
+// patchWebviewPopupSecurity translates the popup right-click Connection info item.
+func patchWebviewPopupSecurity(source string, menuFragment string) (string, error) {
+	out := injectFragment(source, menuFragment, nil, "")
+	if popupSecurityLabelRe.MatchString(out) {
+		out = popupSecurityLabelRe.ReplaceAllString(out, "${1}label: translateMenuLabel('Connection info…'),")
+	} else if strings.Contains(out, "Connection info…") && !strings.Contains(out, "translateMenuLabel('Connection info…')") {
+		return "", fmt.Errorf("could not wire translateMenuLabel into webviewPopupSecurity.js: Connection info label anchor was not found")
+	}
+	return out, nil
+}
+
 // patchPreload injects the DOM translation engine into preload.js.
 //
 // A previously injected block is replaced, so re-running the patch or switching
@@ -256,7 +303,13 @@ func patchMenu(source string, menuFragment string) (string, error) {
 // where updaterAPI began.
 func patchPreload(source string, engineFragment string) string {
 	legacy := &legacySpec{startMarkers: legacyEngineStartMarkers, endMarker: updaterAnchor}
-	return injectFragment(source, engineFragment, legacy, updaterAnchor)
+	out := injectFragment(source, engineFragment, legacy, updaterAnchor)
+	if strings.Contains(engineFragment, "function translateContextMenuItems(") &&
+		strings.Contains(out, showContextMenuLine) &&
+		!strings.Contains(out, showContextMenuPatchedLine) {
+		out = strings.Replace(out, showContextMenuLine, showContextMenuPatchedLine, 1)
+	}
+	return out
 }
 
 // detectPatchInArchive reports whether a readable archive carries a patch.

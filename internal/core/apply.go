@@ -239,6 +239,18 @@ func verifyPatchedArchive(path string, identity *Identity, language string, feat
 			return err
 		}
 	}
+	for _, rel := range []string{"dist/tray.js", "dist/updater.js", "dist/webviewPopupSecurity.js"} {
+		if arc.lookup(rel) == nil {
+			continue
+		}
+		data, err := arc.readFile(file, rel, arc.payloadSize)
+		if err != nil {
+			return err
+		}
+		if err := checkJavaScriptSyntax(rel, string(data)); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -350,6 +362,30 @@ func (s *LocaleStore) buildLocalizedWindowPatches(arc *Archive, file *os.File, l
 		return nil, err
 	}
 	patches := []Patch{{Path: "dist/menu.js", Data: []byte(newMenu)}}
+	for _, target := range []struct {
+		rel string
+		fn  func(string, string) (string, error)
+	}{
+		{"dist/tray.js", patchTray},
+		{"dist/updater.js", patchUpdater},
+		{"dist/webviewPopupSecurity.js", patchWebviewPopupSecurity},
+	} {
+		if arc.lookup(target.rel) == nil {
+			continue
+		}
+		source, err := arc.readFile(file, target.rel, arc.payloadSize)
+		if err != nil {
+			return nil, err
+		}
+		patched, err := target.fn(string(source), patch.menu)
+		if err != nil {
+			return nil, err
+		}
+		if err := checkJavaScriptSyntax(target.rel, patched); err != nil {
+			return nil, err
+		}
+		patches = append(patches, Patch{Path: target.rel, Data: []byte(patched)})
+	}
 	// The IDE installer and SSH password prompt use separate windows and do
 	// not load the Hub preload. Older releases can omit either window.
 	for _, window := range []struct{ preload, page string }{

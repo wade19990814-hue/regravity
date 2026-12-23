@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="最新の Windows x64 版 Regravity をダウンロード"></a>
     <a href="#antigravity-プラグイン"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="クロスプラットフォーム対応・パッチ不要の Antigravity プラグイン"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub リリース一覧"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.42.0 動作確認済み">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Antigravity App 2.43.0 動作確認済み">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT ライセンス"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@
 | 構成 | プラットフォーム | おすすめの用途 |
 | --- | --- | --- |
 | **[パッチ不要のプラグイン](#antigravity-プラグイン)** | Windows / macOS / Linux（`Antigravity 2.39+`） | Codex / Claude Code / Cursor / OpenCode セッションの引き継ぎ、ローカルセッション・ノートの閲覧、使用量分析、ネットワーク診断、記憶補助・安全フック、チャットツール。クライアントを書き換えずにアップデート後も使い続けられます。 |
-| **[Windows アプリ（`regravity.exe`）](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64（`Antigravity 2.42.0`） | 18 言語の UI 翻訳、クォータリング、推論レベルスライダー、チャット内メッセージピン、フローティングステータスバー、Google 複数アカウント切替、ChatGPT／カスタムプロバイダー、リアルタイムのモデルルーティング。 |
+| **[Windows アプリ（`regravity.exe`）](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64（`Antigravity 2.43.0`） | 18 言語の UI 翻訳、クォータリング、推論レベルスライダー、チャット内メッセージピン、フローティングステータスバー、Google 複数アカウント切替、ChatGPT／カスタムプロバイダー、リアルタイムのモデルルーティング。 |
 | **アプリ + コンパニオンプラグイン** *（Windows で推奨）* | Windows x64 | Windows デスクトップのフル機能に加え、チャット内から Skill + MCP でピンやノートへ直接アクセス可能。フックの重複実行も自動で防止します。 |
 
 **Windows（`regravity.exe`）の場合**：[regravity.exe をダウンロード](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) してそのまま起動します。
@@ -81,7 +81,7 @@
 複数の Google アカウント管理、ChatGPT サブスクリプションや OpenAI / Anthropic 互換 API の接続、自動フォールバックやコスト節約ルーティングを一か所で設定できます。
 
 > [!IMPORTANT]
-> クライアントを書き換える機能（UI 翻訳、チャット拡張、アカウント切替、外部モデル）は動作確認済みの Windows ビルド（現在は **Antigravity 2.42.0**）を対象としています。読み取り専用ビューとプラグインはクライアント更新後もそのまま動作します。
+> クライアントを書き換える機能（UI 翻訳、チャット拡張、アカウント切替、外部モデル）は動作確認済みの Windows ビルド（現在は **Antigravity 2.43.0**）を対象としています。読み取り専用ビューとプラグインはクライアント更新後もそのまま動作します。
 
 - **Google アカウント**：Antigravity 内でログイン後、**Google アカウント** で **現在のアカウントを保存** をクリックします。複数アカウントを保存して残り枠を並べて比較でき、ローカルのプロジェクトや会話履歴を保ったまま **切り替えて再起動** で切り替えられます。
 - **ChatGPT とカスタムサービス**：**プロバイダーとモデル** で ChatGPT にログイン、ローカルのモデルゲートウェイをスキャン、または OpenAI / Anthropic 互換エンドポイントを追加できます。インラインでのモデル選択、接続テスト、**高速モード** の切り替え、任意の Orchestrator 実行に対応します。

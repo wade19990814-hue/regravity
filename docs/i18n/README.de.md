@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Aktuelles Regravity für Windows x64 herunterladen"></a>
     <a href="#antigravity-plugin"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Plattformübergreifendes Zero-Patch-Antigravity-Plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub-Versionen"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Getestet mit Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Getestet mit Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT-Lizenz"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Wählen Sie das passende Setup für Ihre Plattform — beide teilen sich dieselb
 | Setup | Plattform | Ideal für |
 | --- | --- | --- |
 | **[Zero-Patch-Plugin](#antigravity-plugin)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Sitzungen aus Codex / Claude Code / Cursor / OpenCode fortsetzen, lokale Sitzungen & Notizen durchsuchen, Nutzungsanalysen, Netzwerkprüfungen, Gedächtnisstütze- & Sicherheits-Hooks sowie Chat-Werkzeuge — übersteht Updates ganz ohne Client-Patch. |
-| **[Windows-App (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 UI-Übersetzungen, Kontingentring, Denkaufwand-Regler, Chat-Nachrichten-Pins, schwebende Statusleiste, Wechsel mehrerer Google-Konten, ChatGPT/eigene Anbieter und Live-Modell-Routing. |
+| **[Windows-App (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 UI-Übersetzungen, Kontingentring, Denkaufwand-Regler, Chat-Nachrichten-Pins, schwebende Statusleiste, Wechsel mehrerer Google-Konten, ChatGPT/eigene Anbieter und Live-Modell-Routing. |
 | **App + Begleit-Plugin** *(Empfohlen unter Windows)* | Windows x64 | Alle Windows-Desktop-Funktionen plus direkter Skill- und MCP-Zugriff auf Ihre Pins und Notizen im Chat — mit automatischer Hook-Deduplizierung. |
 
 **Unter Windows (`regravity.exe`)**: [regravity.exe herunterladen](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) und direkt starten:
@@ -81,7 +81,7 @@ Behalten Sie Kontingente, Denkaufwand, wichtige Entscheidungen und Hintergrundau
 Verwalten Sie mehrere Google-Konten, binden Sie ChatGPT-Abos oder OpenAI-/Anthropic-kompatible APIs an und richten Sie automatisches Failover oder sparsames Routing an einem Ort ein.
 
 > [!IMPORTANT]
-> Gepatchte Client-Funktionen (Übersetzungen, Chat-Overlays, Kontowechsel und externe Modelle) setzen einen verifizierten Windows-Build voraus — derzeit **Antigravity 2.42.0**. Schreibgeschützte Ansichten und das Plugin laufen über Client-Updates hinweg weiter.
+> Gepatchte Client-Funktionen (Übersetzungen, Chat-Overlays, Kontowechsel und externe Modelle) setzen einen verifizierten Windows-Build voraus — derzeit **Antigravity 2.43.0**. Schreibgeschützte Ansichten und das Plugin laufen über Client-Updates hinweg weiter.
 
 - **Google-Konten**: Melden Sie sich in Antigravity an und klicken Sie unter **Google-Konten** auf **Aktuelles Konto speichern**. Speichern Sie mehrere Konten, um Live-Kontingente nebeneinander zu vergleichen und mit **Wechseln und neu starten** umzuschalten, ohne lokale Projekte oder Verläufe zu verlieren.
 - **ChatGPT & eigene Dienste**: Melden Sie sich unter **Anbieter und Modelle** bei ChatGPT an, scannen Sie lokale Modell-Gateways oder fügen Sie OpenAI-/Anthropic-kompatible Endpunkte hinzu. Wählen Sie Modelle direkt aus, testen Sie Verbindungen, aktivieren Sie den **Fast-Modus** und optional die Orchestrator-Ausführung.

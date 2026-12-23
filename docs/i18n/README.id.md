@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Unduh Regravity terbaru untuk Windows x64"></a>
     <a href="#plugin-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Plugin Antigravity lintas platform tanpa tambalan"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Rilis GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Diuji dengan Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Diuji dengan Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Lisensi MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Pilih pengaturan yang sesuai dengan platform Anda — keduanya berbagi sematan d
 | Pengaturan | Platform | Paling cocok untuk |
 | --- | --- | --- |
 | **[Plugin Tanpa Tambalan](#plugin-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Melanjutkan sesi Codex / Claude Code / Cursor / OpenCode, menelusuri sesi & catatan lokal, analitik penggunaan, cek jaringan, bantuan memori & pagar pengaman, serta alat obrolan — tetap berfungsi melewati pembaruan tanpa menambal klien. |
-| **[Aplikasi Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 terjemahan antarmuka, cincin kuota, penggeser tingkat penalaran, sematan pesan dalam obrolan, bilah status mengambang, pergantian multi-akun Google, penyedia ChatGPT/kustom, dan perutean model langsung. |
+| **[Aplikasi Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 terjemahan antarmuka, cincin kuota, penggeser tingkat penalaran, sematan pesan dalam obrolan, bilah status mengambang, pergantian multi-akun Google, penyedia ChatGPT/kustom, dan perutean model langsung. |
 | **Aplikasi + Plugin Pendamping** *(Disarankan di Windows)* | Windows x64 | Kontrol desktop Windows lengkap ditambah akses langsung Skill + MCP ke sematan dan catatan Anda di dalam obrolan, dengan deduplikasi hook otomatis. |
 
 **Di Windows (`regravity.exe`)**: [Unduh regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) dan jalankan langsung:
@@ -81,7 +81,7 @@ Pantau kuota, tingkat penalaran, keputusan penting, dan tugas latar belakang den
 Kelola banyak akun Google, hubungkan langganan ChatGPT atau API yang kompatibel dengan OpenAI/Anthropic, serta atur peralihan cadangan otomatis atau perutean hemat biaya dari satu ruang kerja.
 
 > [!IMPORTANT]
-> Fitur yang menambal klien (terjemahan, overlay obrolan, pergantian akun, dan model eksternal) menargetkan build Windows yang terverifikasi — saat ini **Antigravity 2.42.0**. Tampilan baca-saja dan plugin tetap berfungsi melewati pembaruan klien.
+> Fitur yang menambal klien (terjemahan, overlay obrolan, pergantian akun, dan model eksternal) menargetkan build Windows yang terverifikasi — saat ini **Antigravity 2.43.0**. Tampilan baca-saja dan plugin tetap berfungsi melewati pembaruan klien.
 
 - **Akun Google**: Masuk di dalam Antigravity, lalu klik **Simpan akun saat ini** di bawah **Akun Google**. Simpan beberapa akun untuk membandingkan kuota langsung secara berdampingan dan beralih lewat **Beralih dan mulai ulang** tanpa kehilangan proyek maupun riwayat lokal.
 - **ChatGPT & layanan kustom**: Di bawah **Penyedia dan model**, masuk ke ChatGPT, pindai gateway model lokal, atau tambahkan endpoint yang kompatibel dengan OpenAI / Anthropic. Pilih model langsung di tempat, uji koneksi, aktifkan **Fast mode**, dan izinkan eksekusi Orchestrator secara opsional.

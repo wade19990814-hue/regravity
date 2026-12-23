@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Скачать последнюю версию Regravity для Windows x64"></a>
     <a href="#плагин-для-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Кроссплатформенный плагин Antigravity без патча клиента"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Выпуски на GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Проверено с Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Проверено с Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Лицензия MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@
 | Вариант | Платформа | Для чего лучше всего |
 | --- | --- | --- |
 | **[Плагин без патча](#плагин-для-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Продолжение сессий Codex / Claude Code / Cursor / OpenCode, просмотр локальных сессий и заметок, статистика расхода, проверка сети, памятка после сжатия, защитные хуки и инструменты в чате — продолжает работать после обновлений без изменения клиента. |
-| **[Приложение для Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 переводов интерфейса, кольцо квот, ползунок уровня рассуждений, закрепления сообщений в чате, плавающая строка состояния, переключение аккаунтов Google, ChatGPT и сторонние провайдеры, живая маршрутизация моделей. |
+| **[Приложение для Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 переводов интерфейса, кольцо квот, ползунок уровня рассуждений, закрепления сообщений в чате, плавающая строка состояния, переключение аккаунтов Google, ChatGPT и сторонние провайдеры, живая маршрутизация моделей. |
 | **Приложение + сопутствующий плагин** *(Рекомендуется для Windows)* | Windows x64 | Все возможности приложения для Windows плюс прямой доступ из чата к закреплениям и заметкам через Skill + MCP с автоматической защитой от дублирования хуков. |
 
 **В Windows (`regravity.exe`)**: [Скачайте regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) и запустите напрямую:
@@ -81,7 +81,7 @@
 Управляйте несколькими аккаунтами Google, подключайте подписки ChatGPT или совместимые с OpenAI/Anthropic API и настраивайте автоматический фоллбэк или экономную маршрутизацию из одного окна.
 
 > [!IMPORTANT]
-> Функции с модификацией клиента (переводы, элементы в чате, переключение аккаунтов и внешние модели) рассчитаны на проверенную сборку для Windows — сейчас это **Antigravity 2.42.0**. Инструменты только для чтения и плагин продолжают работать при обновлениях клиента.
+> Функции с модификацией клиента (переводы, элементы в чате, переключение аккаунтов и внешние модели) рассчитаны на проверенную сборку для Windows — сейчас это **Antigravity 2.43.0**. Инструменты только для чтения и плагин продолжают работать при обновлениях клиента.
 
 - **Аккаунты Google**: Войдите в Antigravity и нажмите **Сохранить текущий аккаунт** в разделе **Аккаунты Google**. Сохраните несколько аккаунтов, чтобы сравнивать квоты в реальном времени рядом, и переключайтесь кнопкой **Переключить и перезапустить**, не теряя локальные проекты и историю.
 - **ChatGPT и пользовательские сервисы**: В разделе **Провайдеры и модели** войдите в ChatGPT, найдите локальные шлюзы моделей или добавьте конечные точки с поддержкой OpenAI и Anthropic. Выбирайте модели прямо в списке, проверяйте подключения, включайте **Fast mode** и при необходимости разрешайте выполнение в Orchestrator.

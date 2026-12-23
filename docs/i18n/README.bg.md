@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Изтегляне на последната версия на Regravity за Windows x64"></a>
     <a href="#добавка-за-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Мултиплатформена добавка за Antigravity без модифициране на клиента"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="Издания в GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Тествано с Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Тествано с Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="Лиценз MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@
 | Вариант | Платформа | Най-подходящ за |
 | --- | --- | --- |
 | **[Добавка без модифициране на клиента](#добавка-за-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Продължаване на сесии от Codex / Claude Code / Cursor / OpenCode, преглед на локални сесии и бележки, анализи на потреблението, проверки на мрежата, подкрепа за паметта и защитни прегради, както и инструменти в чата — издържа на актуализации без промяна на клиента. |
-| **[Приложение за Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 превода на интерфейса, пръстен за квотите, плъзгач за нивото на разсъждение, закачване на съобщения в чата, плаваща лента за състояние, смяна между множество Google акаунти, ChatGPT/персонализирани доставчици и маршрутизиране на модели на живо. |
+| **[Приложение за Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 превода на интерфейса, пръстен за квотите, плъзгач за нивото на разсъждение, закачване на съобщения в чата, плаваща лента за състояние, смяна между множество Google акаунти, ChatGPT/персонализирани доставчици и маршрутизиране на модели на живо. |
 | **Приложение + придружаваща добавка** *(Препоръчано за Windows)* | Windows x64 | Пълен контрол на настолното приложение за Windows плюс директен достъп чрез Skill + MCP до пиновете и бележките ви в чата, с автоматично предотвратяване на дублирани hook-ове. |
 
 **Под Windows (`regravity.exe`)**: [Изтеглете regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) и го стартирайте директно:
@@ -81,7 +81,7 @@
 Управлявайте множество Google акаунти, свързвайте абонаменти за ChatGPT или API, съвместими с OpenAI/Anthropic, и настройвайте автоматично резервно превключване или икономично маршрутизиране от едно работно място.
 
 > [!IMPORTANT]
-> Функциите, които модифицират клиента (преводи, контроли в чата, смяна на акаунти и външни модели), са предназначени за проверена версия за Windows — в момента **Antigravity 2.42.0**. Изгледите само за четене и добавката продължават да работят при обновяване на клиента.
+> Функциите, които модифицират клиента (преводи, контроли в чата, смяна на акаунти и външни модели), са предназначени за проверена версия за Windows — в момента **Antigravity 2.43.0**. Изгледите само за четене и добавката продължават да работят при обновяване на клиента.
 
 - **Google акаунти**: Влезте в Antigravity, след което щракнете върху **Запазване на текущия профил** под **Google акаунти**. Запазете няколко профила, за да сравнявате квотите на живо един до друг и да превключвате чрез **Смяна и рестартиране**, без да губите локалните проекти и историята.
 - **ChatGPT и персонализирани услуги**: Под **Доставчици и модели** влезте в ChatGPT, сканирайте локални моделни шлюзове или добавете крайни точки, съвместими с OpenAI / Anthropic. Избирайте модели директно в списъка, тествайте връзките, превключвайте **Fast mode** и по желание разрешете изпълнение чрез Orchestrator.

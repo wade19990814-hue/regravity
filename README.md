@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="Download latest Regravity for Windows x64"></a>
     <a href="#antigravity-plugin"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="Cross-platform zero-patch Antigravity plugin"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="GitHub Releases"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="Tested with Antigravity App 2.43.0">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="MIT License"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@ Pick the setup that fits your platform — both share the same local pins and no
 | Setup | Platform | Best for |
 | --- | --- | --- |
 | **[Zero-patch Plugin](#antigravity-plugin)** | Windows / macOS / Linux (`Antigravity 2.39+`) | Continuing Codex / Claude Code / Cursor / OpenCode sessions, browsing local sessions & notes, usage analytics, network checks, memory aid & safety hooks, and chat tools — survives updates with zero client patching. |
-| **[Windows App (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 UI translations, quota ring, thinking-effort slider, in-chat message pins, floating status bar, Google multi-account switching, ChatGPT/custom providers, and live model routing. |
+| **[Windows App (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 UI translations, quota ring, thinking-effort slider, in-chat message pins, floating status bar, Google multi-account switching, ChatGPT/custom providers, and live model routing. |
 | **App + Companion Plugin** *(Recommended on Windows)* | Windows x64 | Full Windows desktop controls plus direct Skill + MCP access to your pins and notes inside chat, with automatic hook deduplication. |
 
 **On Windows (`regravity.exe`)**: [Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly:
@@ -81,7 +81,7 @@ Keep quotas, thinking effort, critical decisions, and background tasks within re
 Manage multiple Google accounts, connect ChatGPT subscriptions or OpenAI/Anthropic-compatible APIs, and configure automatic failover or cost-saving routing from one workspace.
 
 > [!IMPORTANT]
-> Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.42.0**. Read-only views and the plugin continue working across client updates.
+> Client-patched features (translations, chat overlays, account switching, and external models) target a verified Windows build — currently **Antigravity 2.43.0**. Read-only views and the plugin continue working across client updates.
 
 - **Google accounts**: Sign in inside Antigravity, then click **Save current account** under **Google accounts**. Save multiple accounts to compare live quotas side by side and switch with **Switch and restart** without losing local projects or history.
 - **ChatGPT & custom services**: Under **Providers and models**, sign in to ChatGPT, scan local model gateways, or add OpenAI- / Anthropic-compatible endpoints. Select models inline, test connections, toggle **Fast mode**, and optionally enable Orchestrator execution.

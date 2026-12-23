@@ -708,7 +708,7 @@ func classifyCloudCodeError(statusCode int, body []byte) string {
 	return "forbidden"
 }
 
-const cloudCodeClientVersion = "2.42.0"
+const cloudCodeClientVersion = "2.43.0"
 
 func fetchCloudCodeProjectMeta(ctx context.Context, client *http.Client, baseURL, accessToken string) (cloudCodeProjectMeta, int, string, error) {
 	payload := map[string]any{

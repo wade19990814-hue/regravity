@@ -146,6 +146,15 @@ func TestApplySwitchAndRestore(t *testing.T) {
 				if strings.Contains(string(preload), messagePinsMarker) != (rel == "dist/preload.js") {
 					t.Fatalf("unexpected message pins marker state in %s", rel)
 				}
+				if rel == "dist/preload.js" {
+					origPreload, err := original.ReadFile(rel)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if strings.Contains(string(origPreload), showContextMenuLine) && !strings.Contains(string(preload), showContextMenuPatchedLine) {
+						t.Fatalf("dist/preload.js does not wrap showContextMenu with translateContextMenuItems")
+					}
+				}
 			}
 			if original.lookup("dist/remote/sshPromptPreload.js") != nil {
 				prompt, err := patched.ReadFile("dist/remote/sshPrompts.js")
@@ -181,7 +190,7 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, rel := range []string{"dist/menu.js", "dist/ideInstall/wizardPreload.js", "dist/remote/sshPromptPreload.js", "dist/remote/sshPrompts.js"} {
+			for _, rel := range []string{"dist/menu.js", "dist/tray.js", "dist/updater.js", "dist/webviewPopupSecurity.js", "dist/ideInstall/wizardPreload.js", "dist/remote/sshPromptPreload.js", "dist/remote/sshPrompts.js"} {
 				if clean.lookup(rel) == nil {
 					continue
 				}
@@ -193,6 +202,9 @@ func TestApplySwitchAndRestore(t *testing.T) {
 				if err != nil || !bytes.Equal(pristine, actual) {
 					t.Fatalf("metrics-only apply left a language patch in %s: %v", rel, err)
 				}
+			}
+			if enPreload, err := english.ReadFile("dist/preload.js"); err != nil || strings.Contains(string(enPreload), showContextMenuPatchedLine) {
+				t.Fatalf("metrics-only English dist/preload.js still wraps showContextMenu with translateContextMenuItems: %v", err)
 			}
 			opts.SessionMetrics = new(false)
 			opts.EffortSlider = new(true)

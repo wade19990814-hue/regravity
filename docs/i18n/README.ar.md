@@ -6,7 +6,7 @@
     <a href="https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe"><img src="https://img.shields.io/badge/Download-Windows_x64-087F68?style=for-the-badge" alt="تنزيل أحدث إصدار من Regravity لنظام Windows x64"></a>
     <a href="#إضافة-antigravity"><img src="https://img.shields.io/badge/Plugin-Zero--Patch_(Win%2FmacOS%2FLinux)-1E66F5?style=for-the-badge" alt="إضافة Antigravity متعددة المنصات دون تعديل العميل"></a>
     <a href="https://github.com/wadewu-ml/regravity/releases"><img src="https://img.shields.io/badge/Releases-GitHub-26344D?style=for-the-badge&logo=github" alt="الإصدارات على GitHub"></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.42.0_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity App 2.42.0">
+    <img src="https://img.shields.io/badge/Antigravity-2.43.0_tested-26344D?style=for-the-badge" alt="تم اختباره مع Antigravity App 2.43.0">
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-MIT-26344D?style=for-the-badge" alt="ترخيص MIT"></a>
   </p>
   <p>
@@ -43,7 +43,7 @@
 | الإعداد | المنصة | الأنسب لـ |
 | --- | --- | --- |
 | **[الإضافة دون تعديل العميل](#إضافة-antigravity)** | Windows / macOS / Linux (`Antigravity 2.39+`) | متابعة جلسات Codex / Claude Code / Cursor / OpenCode، وتصفح الجلسات والملاحظات المحلية، وتحليل الاستخدام، وفحص الشبكة، وخطافات تذكير الذاكرة والأمان، وأدوات المحادثة — وتواصل العمل عبر التحديثات دون أي تعديل على العميل. |
-| **[تطبيق Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.42.0`) | 18 لغة لترجمة الواجهة، وحلقة الحصص، وشريط مستوى الاستدلال، ودبابيس الرسائل داخل المحادثة، وشريط الحالة العائم، والتبديل بين حسابات Google، وChatGPT والمزوّدين المخصصين، وتوجيه النماذج المباشر. |
+| **[تطبيق Windows (`regravity.exe`)](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe)** | Windows x64 (`Antigravity 2.43.0`) | 18 لغة لترجمة الواجهة، وحلقة الحصص، وشريط مستوى الاستدلال، ودبابيس الرسائل داخل المحادثة، وشريط الحالة العائم، والتبديل بين حسابات Google، وChatGPT والمزوّدين المخصصين، وتوجيه النماذج المباشر. |
 | **التطبيق + الإضافة المرافقة** *(موصى به على Windows)* | Windows x64 | جميع عناصر التحكم الكاملة على Windows مع وصول مباشر عبر Skill + MCP إلى دبابيسك وملاحظاتك داخل المحادثة، مع منع تكرار الخطافات تلقائيًا. |
 
 **على Windows (`regravity.exe`)**: [نزّل regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) وشغّله مباشرةً:
@@ -81,7 +81,7 @@
 أدِر عدة حسابات Google، واربط اشتراكات ChatGPT أو واجهات API المتوافقة مع OpenAI/Anthropic، واضبط التبديل الاحتياطي التلقائي أو التوجيه الموفّر للتكلفة من مساحة عمل واحدة.
 
 > [!IMPORTANT]
-> تستهدف الميزات التي تعدّل العميل (الترجمة وعناصر المحادثة وتبديل الحسابات والنماذج الخارجية) إصدارًا مُتحقّقًا منه على Windows — وهو حاليًا **Antigravity 2.42.0**. وتواصل أدوات القراءة فقط والإضافة العمل عبر تحديثات العميل.
+> تستهدف الميزات التي تعدّل العميل (الترجمة وعناصر المحادثة وتبديل الحسابات والنماذج الخارجية) إصدارًا مُتحقّقًا منه على Windows — وهو حاليًا **Antigravity 2.43.0**. وتواصل أدوات القراءة فقط والإضافة العمل عبر تحديثات العميل.
 
 - **حسابات Google**: سجّل الدخول داخل Antigravity، ثم انقر على **حفظ الحساب الحالي** ضمن **حسابات Google**. احفظ عدة حسابات لمقارنة الحصص المباشرة جنبًا إلى جنب، وبدّل بينها عبر **تبديل وإعادة التشغيل** دون فقدان المشاريع المحلية أو السجل.
 - **خدمات ChatGPT والخدمات المخصصة**: ضمن **المزوّدون والنماذج**، سجّل الدخول إلى ChatGPT، أو ابحث عن بوابات النماذج المحلية، أو أضف نقاط نهاية متوافقة مع OpenAI/Anthropic. اختر النماذج مباشرةً، واختبر الاتصالات، وفعّل **Fast mode**، وفعّل التنفيذ عبر Orchestrator اختياريًا.

@@ -589,6 +589,50 @@ function translateString(value) {
     return value;
 }
 
+function translateContextMenuLabel(label) {
+    if (typeof label !== 'string' || !label) {
+        return label;
+    }
+    const translated = translateString(label);
+    if (translated !== label) {
+        return translated;
+    }
+    if (label.includes('&&')) {
+        const unescaped = label.replace(/&&/g, '&');
+        const next = translateString(unescaped);
+        if (next !== unescaped) {
+            return next.replace(/&/g, '&&');
+        }
+    }
+    return label;
+}
+
+function translateContextMenuItems(items) {
+    if (!Array.isArray(items)) {
+        return items;
+    }
+    return items.map((item) => {
+        if (!item || typeof item !== 'object' || item.type === 'separator') {
+            return item;
+        }
+        const isUserNamedCheckbox = item.type === 'checkbox' &&
+            typeof item.id === 'string' &&
+            /^(?:group|project)-/.test(item.id) &&
+            item.id !== 'group-new' && item.id !== 'group-remove' &&
+            item.id !== 'project-new' && item.id !== 'project-remove';
+        const nextLabel = isUserNamedCheckbox ? item.label : translateContextMenuLabel(item.label);
+        const nextSubmenu = Array.isArray(item.submenu) ? translateContextMenuItems(item.submenu) : undefined;
+        if (nextLabel === item.label && !nextSubmenu) {
+            return item;
+        }
+        return {
+            ...item,
+            label: nextLabel,
+            ...(nextSubmenu ? { submenu: nextSubmenu } : {}),
+        };
+    });
+}
+
 // ---------------------------------------------------------------------------
 // DOM traversal layer. Locale neutral: it decides *where* text may be replaced
 // and defers *what* to translateString() above.
