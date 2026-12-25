@@ -18,6 +18,13 @@ import {
   listExternalSessions,
 } from './external-sessions.mjs';
 import { movePathsToTrash } from './trash.mjs';
+import {
+  defaultPluginsDir,
+  deleteLocalTheme,
+  getLocalThemePreview,
+  listLocalThemes,
+  revealLocalTheme,
+} from './themes.mjs';
 
 let DatabaseSync = null;
 try {
@@ -62,6 +69,8 @@ function parseArgs(argv) {
     else if (a === '--cursor-db' && argv[i + 1]) out.cursorDb = argv[++i];
     else if (a.startsWith('--opencode-db=')) out.opencodeDb = a.slice('--opencode-db='.length);
     else if (a === '--opencode-db' && argv[i + 1]) out.opencodeDb = argv[++i];
+    else if (a.startsWith('--plugins-dir=')) out.pluginsDir = a.slice('--plugins-dir='.length);
+    else if (a === '--plugins-dir' && argv[i + 1]) out.pluginsDir = argv[++i];
   }
   return out;
 }
@@ -73,9 +82,13 @@ const AG_DIR = path.resolve(
 const PLUGIN_DATA_DIR = path.resolve(
   cliArgs.dataDir || process.env.PLUGIN_DATA || path.join(__dirname, '..', '.data'),
 );
+const OWN_PLUGIN_DIR = path.resolve(process.env.PLUGIN_ROOT || path.join(__dirname, '..'));
 const HOOKS_JSON_PATH = cliArgs.hooksPath
   ? path.resolve(cliArgs.hooksPath)
-  : path.resolve(process.env.PLUGIN_ROOT || path.join(__dirname, '..'), 'hooks.json');
+  : path.resolve(OWN_PLUGIN_DIR, 'hooks.json');
+const PLUGINS_DIR = path.resolve(
+  cliArgs.pluginsDir || process.env.REGRAVITY_PLUGINS_DIR || defaultPluginsDir(),
+);
 
 function resolveBookmarksPath() {
   if (typeof process.env.REGRAVITY_BOOKMARKS_PATH === 'string' && process.env.REGRAVITY_BOOKMARKS_PATH.trim()) {
@@ -745,6 +758,7 @@ const DEFAULT_SETTINGS = {
   guardDangerousCommands: false,
   guardSensitiveFiles: false,
   externalSessionsEnabled: false,
+  themesManagerEnabled: false,
   externalSources: { ...DEFAULT_EXTERNAL_SOURCES },
   customServices: [],
 };
@@ -807,6 +821,7 @@ function loadSettings() {
       guardDangerousCommands: Boolean(parsed?.guardDangerousCommands),
       guardSensitiveFiles: Boolean(parsed?.guardSensitiveFiles),
       externalSessionsEnabled: Boolean(parsed?.externalSessionsEnabled),
+      themesManagerEnabled: Boolean(parsed?.themesManagerEnabled),
       externalSources: normalizeExternalSources(parsed?.externalSources),
       customServices: normalizeCustomServices(parsed?.customServices, { strict: false }),
     };
@@ -891,6 +906,7 @@ function saveSettings(patch) {
     guardDangerousCommands: typeof patch?.guardDangerousCommands === 'boolean' ? patch.guardDangerousCommands : cur.guardDangerousCommands,
     guardSensitiveFiles: typeof patch?.guardSensitiveFiles === 'boolean' ? patch.guardSensitiveFiles : cur.guardSensitiveFiles,
     externalSessionsEnabled: typeof patch?.externalSessionsEnabled === 'boolean' ? patch.externalSessionsEnabled : cur.externalSessionsEnabled,
+    themesManagerEnabled: typeof patch?.themesManagerEnabled === 'boolean' ? patch.themesManagerEnabled : cur.themesManagerEnabled,
     externalSources: nextSources,
     customServices: nextCustomServices,
   };
@@ -2728,7 +2744,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        tab: { type: 'string', enum: ['sessions', 'import', 'usage', 'network', 'features'], description: 'Initial view tab (defaults to sessions).' },
+        tab: { type: 'string', enum: ['sessions', 'import', 'themes', 'usage', 'network', 'features'], description: 'Initial view tab (defaults to sessions).' },
         range: { type: 'string', enum: ['today', '7d', '30d', 'month', 'all'], description: 'Initial usage range (defaults to 30d).' },
         query: { type: 'string', description: 'Optional initial search query.' },
       },
@@ -3063,6 +3079,7 @@ const TOOLS = [
         guardDangerousCommands: { type: 'boolean' },
         guardSensitiveFiles: { type: 'boolean' },
         externalSessionsEnabled: { type: 'boolean' },
+        themesManagerEnabled: { type: 'boolean' },
         externalSources: {
           type: 'object',
           properties: {
@@ -3144,6 +3161,52 @@ const TOOLS = [
     name: 'app_clear_usage_cache',
     description: 'App-only: clear incremental usage cache in PLUGIN_DATA.',
     inputSchema: { type: 'object', properties: {} },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_list_themes',
+    description: 'App-only: list installed local Antigravity plugin themes.',
+    inputSchema: { type: 'object', properties: {} },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_get_theme_preview',
+    description: 'App-only: load full theme tokens and embedded wallpaper previews for one local theme.',
+    inputSchema: {
+      type: 'object',
+      required: ['pluginDirName', 'themeId'],
+      properties: {
+        pluginDirName: { type: 'string' },
+        themeId: { type: 'string' },
+      },
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_reveal_theme',
+    description: 'App-only: reveal a local theme file, plugin folder, or plugins directory in the OS file manager.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        pluginDirName: { type: 'string' },
+        themeId: { type: 'string' },
+        target: { type: 'string', enum: ['file', 'folder', 'pluginsRoot'] },
+      },
+    },
+    _meta: { ui: { visibility: ['app'] } },
+  },
+  {
+    name: 'app_delete_theme',
+    description: 'App-only: move a user local theme file or theme-only plugin directory to the OS Trash / Recycle Bin.',
+    inputSchema: {
+      type: 'object',
+      required: ['pluginDirName'],
+      properties: {
+        pluginDirName: { type: 'string' },
+        themeId: { type: 'string' },
+        scope: { type: 'string', enum: ['theme', 'plugin'] },
+      },
+    },
     _meta: { ui: { visibility: ['app'] } },
   },
 ];
@@ -3243,7 +3306,7 @@ function formatNoteResourceMarkdown(note) {
 async function handleToolCall(name, args = {}) {
   switch (name) {
     case 'open_regravity': {
-      const tab = ['sessions', 'import', 'usage', 'network', 'features'].includes(args.tab) ? args.tab : 'sessions';
+      const tab = ['sessions', 'import', 'themes', 'usage', 'network', 'features'].includes(args.tab) ? args.tab : 'sessions';
       const range = ['today', '7d', '30d', 'month', 'all'].includes(args.range) ? args.range : '30d';
       const query = String(args.query || '');
       const rawInitial = tab === 'sessions' ? listSessions({ query, limit: 150 }) : null;
@@ -3745,6 +3808,32 @@ async function handleToolCall(name, args = {}) {
     case 'app_clear_usage_cache': {
       const diag = clearUsageCache();
       return toolResult('Usage cache cleared', diag);
+    }
+    case 'app_list_themes': {
+      const res = listLocalThemes(PLUGINS_DIR, { ownPluginDir: OWN_PLUGIN_DIR });
+      return toolResult(`${res.themeCount} local theme(s)`, res);
+    }
+    case 'app_get_theme_preview': {
+      const res = getLocalThemePreview(PLUGINS_DIR, args.pluginDirName, args.themeId, { ownPluginDir: OWN_PLUGIN_DIR });
+      return toolResult(`Theme preview: ${res.theme.label}`, res);
+    }
+    case 'app_reveal_theme': {
+      const res = await revealLocalTheme(PLUGINS_DIR, {
+        pluginDirName: args.pluginDirName || '',
+        themeId: args.themeId || '',
+        target: args.target || 'file',
+        ownPluginDir: OWN_PLUGIN_DIR,
+      });
+      return toolResult(`Revealed ${res.revealedPath}`, res);
+    }
+    case 'app_delete_theme': {
+      const res = await deleteLocalTheme(PLUGINS_DIR, {
+        pluginDirName: args.pluginDirName || '',
+        themeId: args.themeId || '',
+        scope: args.scope || 'theme',
+        ownPluginDir: OWN_PLUGIN_DIR,
+      });
+      return toolResult(`Moved to Trash (${res.scope})`, res);
     }
     default:
       throw new Error(`Unknown tool: ${name}`);

@@ -754,3 +754,82 @@ func TestPluginExternalSessionsCodexAndClaude(t *testing.T) {
 		t.Fatalf("unexpected claude get_session_handoff output:\n%s", claudeHandoffText)
 	}
 }
+
+func TestStandaloneRegravityPluginBuiltInThemesAndManager(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not available on PATH")
+	}
+
+	pluginDir := filepath.Join("..", "..", "plugins", "regravity")
+	tmpDir := t.TempDir()
+	agDir := filepath.Join(tmpDir, "ag")
+	dataDir := filepath.Join(tmpDir, "data")
+	pluginsDir := filepath.Join(tmpDir, "plugins")
+	selfInstall := filepath.Join(pluginsDir, "regravity")
+	if err := os.MkdirAll(agDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.CopyFS(selfInstall, os.DirFS(pluginDir)); err != nil {
+		t.Fatalf("copy plugin bundle: %v", err)
+	}
+
+	mcpPath := filepath.Join(pluginDir, "server", "mcp.mjs")
+	requests := []string{
+		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"app_get_settings","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"themesManagerEnabled":true}}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"app_list_themes","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-astrolabe-dark"}}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-prism-light"}}}`,
+		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-drift-dark"}}}`,
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "node", mcpPath,
+		"--antigravity-dir", agDir,
+		"--data-dir", dataDir,
+		"--plugins-dir", pluginsDir,
+	)
+	cmd.Stdin = strings.NewReader(strings.Join(requests, "\n") + "\n")
+	outBytes, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("mcp.mjs failed: %v\n%s", err, string(outBytes))
+	}
+	responses := map[int]map[string]any{}
+	for _, line := range strings.Split(strings.TrimSpace(string(outBytes)), "\n") {
+		if !strings.HasPrefix(line, "{") {
+			continue
+		}
+		var resp map[string]any
+		if err := json.Unmarshal([]byte(line), &resp); err == nil {
+			if idVal, ok := resp["id"].(float64); ok {
+				responses[int(idVal)] = resp
+			}
+		}
+	}
+
+	getSettingsSC := responses[1]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if getSettingsSC["themesManagerEnabled"] != false {
+		t.Fatalf("expected themesManagerEnabled default false, got %v", getSettingsSC["themesManagerEnabled"])
+	}
+	setSettingsSC := responses[2]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if setSettingsSC["themesManagerEnabled"] != true {
+		t.Fatalf("expected themesManagerEnabled true after update, got %v", setSettingsSC["themesManagerEnabled"])
+	}
+	listSC := responses[3]["result"].(map[string]any)["structuredContent"].(map[string]any)
+	if listSC["themeCount"].(float64) != 6 {
+		t.Fatalf("expected 6 built-in Regravity themes, got %+v", listSC)
+	}
+	for _, id := range []int{4, 5, 6} {
+		prevSC := responses[id]["result"].(map[string]any)["structuredContent"].(map[string]any)
+		themeObj := prevSC["theme"].(map[string]any)
+		if warns, ok := themeObj["warnings"].([]any); ok && len(warns) != 0 {
+			t.Fatalf("expected 0 warnings for built-in theme %v, got %+v", themeObj["id"], warns)
+		}
+		wps := prevSC["wallpaperDataUris"].(map[string]any)
+		for _, surf := range []string{"home", "chat", "chatColumn"} {
+			if _, ok := wps[surf]; !ok {
+				t.Fatalf("missing %s wallpaper preview for %v", surf, themeObj["id"])
+			}
+		}
+	}
+}

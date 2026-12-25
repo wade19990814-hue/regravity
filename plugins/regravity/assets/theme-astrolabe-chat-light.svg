@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="as-cl-tr" cx="68%" cy="16%" r="44%">
+      <stop offset="0%" stop-color="#B5893D" stop-opacity="0.12"/>
+      <stop offset="48%" stop-color="#2B548E" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#ECEAE2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="as-cl-bl" cx="28%" cy="84%" r="42%">
+      <stop offset="0%" stop-color="#2B548E" stop-opacity="0.065"/>
+      <stop offset="52%" stop-color="#B5893D" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#ECEAE2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="as-cl-brass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E7835" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#2B548E" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#9E7835" stop-opacity="0.06"/>
+    </linearGradient>
+    <style>
+      .ast-cw { transform-origin: 1030px 134px; animation: ast-spin 56s linear infinite; }
+      .ast-ccw { transform-origin: 1030px 134px; animation: ast-spin-rev 38s linear infinite; }
+      .ast-tw { animation: ast-pulse 5.6s ease-in-out infinite; }
+      @keyframes ast-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes ast-spin-rev { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+      @keyframes ast-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.9; } }
+      @media (prefers-reduced-motion: reduce) { .ast-cw, .ast-ccw, .ast-tw { animation: none; } }
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#as-cl-tr)"/>
+  <rect width="1600" height="1000" fill="url(#as-cl-bl)"/>
+  <g fill="none" stroke="url(#as-cl-brass)" stroke-width="1.2" opacity="0.65">
+    <path d="M 700 -80 A 520 520 0 0 0 1360 440"/>
+    <path d="M 760 -100 A 470 470 0 0 0 1380 390" stroke-dasharray="3 9" stroke-opacity="0.5"/>
+    <path d="M 240 600 A 480 480 0 0 1 820 1080" stroke-opacity="0.45"/>
+  </g>
+  <g opacity="0.58" fill="none">
+    <circle cx="1030" cy="134" r="54" stroke="#9E7835" stroke-opacity="0.26" stroke-width="1"/>
+    <circle cx="1030" cy="134" r="46" stroke="#9E7835" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="2 7"/>
+    <g class="ast-cw">
+      <ellipse cx="1030" cy="134" rx="68" ry="22" transform="rotate(-22 1030 134)" stroke="#9E7835" stroke-opacity="0.46" stroke-width="1.25"/>
+      <circle cx="1093" cy="109" r="3" fill="#9E7835"/>
+    </g>
+    <g class="ast-ccw">
+      <ellipse cx="1030" cy="134" rx="44" ry="16" transform="rotate(32 1030 134)" stroke="#2B548E" stroke-opacity="0.42" stroke-width="1.1"/>
+      <circle cx="993" cy="110" r="2.3" fill="#2B548E"/>
+    </g>
+    <path d="M1030 124 L1032 132 L1040 134 L1032 136 L1030 144 L1028 136 L1020 134 L1028 132 Z" fill="#9E7835" fill-opacity="0.72" class="ast-tw"/>
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="dr-cl-tr" cx="68%" cy="16%" r="44%">
+      <stop offset="0%" stop-color="#E08C70" stop-opacity="0.11"/>
+      <stop offset="48%" stop-color="#5B8FD9" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#D9E2F0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dr-cl-bl" cx="28%" cy="84%" r="42%">
+      <stop offset="0%" stop-color="#5B8FD9" stop-opacity="0.075"/>
+      <stop offset="52%" stop-color="#E08C70" stop-opacity="0.035"/>
+      <stop offset="100%" stop-color="#D9E2F0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dr-cl-arc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B84B58" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#2B5EA7" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#9E5A14" stop-opacity="0.10"/>
+    </linearGradient>
+    <style>
+      .dr-orb { transform-origin: 1030px 134px; animation: dr-spin 46s linear infinite; }
+      .dr-tw1 { animation: dr-tw 4.4s ease-in-out infinite; }
+      .dr-tw2 { animation: dr-tw 6.2s ease-in-out 1.8s infinite; }
+      @keyframes dr-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes dr-tw { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+      @media (prefers-reduced-motion: reduce) { .dr-orb, .dr-tw1, .dr-tw2 { animation: none; } }
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#dr-cl-tr)"/>
+  <rect width="1600" height="1000" fill="url(#dr-cl-bl)"/>
+  <g fill="none" stroke="url(#dr-cl-arc)" stroke-width="1.2" opacity="0.62">
+    <path d="M 730 -70 A 490 490 0 0 0 1330 430"/>
+    <path d="M 270 620 A 460 460 0 0 1 820 1080" stroke-opacity="0.44"/>
+  </g>
+  <g opacity="0.58" fill="none">
+    <path d="M 1036 106 A 26 26 0 1 0 1054 152 A 20 20 0 1 1 1036 106 Z" fill="#B84B58" fill-opacity="0.42"/>
+    <g class="dr-orb">
+      <ellipse cx="1030" cy="134" rx="58" ry="20" transform="rotate(-24 1030 134)" stroke="#2B5EA7" stroke-opacity="0.4" stroke-width="1.2"/>
+      <circle cx="1083" cy="110" r="2.8" fill="#B84B58"/>
+    </g>
+    <path d="M1076 92 L1077.5 97 L1082.5 98.5 L1077.5 100 L1076 105 L1074.5 100 L1069.5 98.5 L1074.5 97 Z" fill="#2B5EA7" class="dr-tw1"/>
+    <circle cx="984" cy="156" r="2.1" fill="#9E5A14" class="dr-tw2"/>
+  </g>
+</svg>
