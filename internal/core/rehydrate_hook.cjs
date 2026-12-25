@@ -375,7 +375,7 @@ function bookmarkFilesSignature(candidates) {
     const parts = [];
     for (const filePath of candidates) {
         const st = statRegularNonSymlinkFile(filePath);
-        parts.push(st ? `${filePath}|${Math.floor(st.mtimeMs)}|${st.size}` : `${filePath}|-`);
+        if (st) parts.push(`${filePath}|${Math.floor(st.mtimeMs)}|${st.size}`);
     }
     return parts.join(';');
 }

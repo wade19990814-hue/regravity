@@ -229,6 +229,11 @@ func (s *Service) RefreshRehydrateIfEnabled() (*RehydrateStatus, error) {
 	if err != nil || status == nil || !status.Enabled || status.ScriptPath == "" {
 		return status, err
 	}
+	// Avoid double-firing PreInvocation when the companion plugin already runs
+	// the exact same rehydrate hook.
+	if pluginDir, perr := s.resolveCompanionPluginDir(); perr == nil && companionPluginHookEnabled(pluginDir, RehydrateHookName) {
+		return s.SetRehydrateEnabled(false)
+	}
 	if strings.HasPrefix(status.Runtime, "legacy-") {
 		return s.SetRehydrateEnabled(true)
 	}
@@ -323,6 +328,11 @@ func (s *Service) SetRehydrateEnabled(enabled bool) (*RehydrateStatus, error) {
 	}
 	for _, legacy := range legacyRehydrateScripts {
 		_ = os.Remove(filepath.Join(hooksDir, legacy))
+	}
+	// If the companion plugin is also installed with the same hook enabled,
+	// turn off the plugin's copy so PreInvocation never fires twice.
+	if pluginDir, perr := s.resolveCompanionPluginDir(); perr == nil && companionPluginHookEnabled(pluginDir, RehydrateHookName) {
+		setCompanionPluginHookEnabled(pluginDir, RehydrateHookName, false)
 	}
 
 	return &RehydrateStatus{

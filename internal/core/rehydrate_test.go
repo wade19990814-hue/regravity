@@ -1095,3 +1095,74 @@ func TestRehydrateMigratesLegacyPythonHook(t *testing.T) {
 		t.Fatalf("expected migrated node hook to exist: %v", err)
 	}
 }
+
+func TestRehydrateBookmarkSignatureIgnoresMissingPluginDataFile(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not installed")
+	}
+	tmp := t.TempDir()
+	scriptPath := filepath.Join(tmp, "rehydrate.cjs")
+	if err := os.WriteFile(scriptPath, rehydrateNodeScript, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	transcriptPath := filepath.Join(tmp, "transcript.jsonl")
+	if err := os.WriteFile(transcriptPath, []byte(`{"type":"user","content":"hello"}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	bookmarksPath := filepath.Join(tmp, "session-bookmarks.json")
+	if err := os.WriteFile(bookmarksPath, []byte(`{"version":1,"bookmarks":[]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pluginDataDir := filepath.Join(tmp, "plugin-data")
+	if err := os.MkdirAll(pluginDataDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	statePath := filepath.Join(tmp, "regravity_rehydrate_state.json")
+	payloadBytes, _ := json.Marshal(map[string]any{"conversationId": "conv-sig-test", "transcriptPath": transcriptPath})
+	payload := string(payloadBytes)
+
+	runHook := func(withPluginData bool) {
+		t.Helper()
+		cmd := exec.Command("node", scriptPath)
+		cmd.Stdin = strings.NewReader(payload)
+		env := []string{
+			"REGRAVITY_BOOKMARKS_PATH=" + bookmarksPath,
+			"LOCALAPPDATA=" + tmp,
+			"XDG_CACHE_HOME=" + tmp,
+		}
+		for _, kv := range os.Environ() {
+			upper := strings.ToUpper(kv)
+			if strings.HasPrefix(upper, "PLUGIN_DATA=") ||
+				strings.HasPrefix(upper, "REGRAVITY_BOOKMARKS_PATH=") ||
+				strings.HasPrefix(upper, "LOCALAPPDATA=") ||
+				strings.HasPrefix(upper, "XDG_CACHE_HOME=") {
+				continue
+			}
+			env = append(env, kv)
+		}
+		if withPluginData {
+			env = append(env, "PLUGIN_DATA="+pluginDataDir)
+		}
+		cmd.Env = env
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("node rehydrate.cjs failed: %v\n%s", err, string(out))
+		}
+	}
+
+	// First run without PLUGIN_DATA (global hook) creates the state file.
+	runHook(false)
+	beforeBytes, err := os.ReadFile(statePath)
+	if err != nil {
+		t.Fatalf("read state after first run: %v", err)
+	}
+	// Second run with PLUGIN_DATA (plugin hook, missing bookmarks.json) must hit fast path without rewriting state.
+	runHook(true)
+	afterBytes, err := os.ReadFile(statePath)
+	if err != nil {
+		t.Fatalf("read state after second run: %v", err)
+	}
+	if !bytes.Equal(beforeBytes, afterBytes) {
+		t.Fatalf("expected state file unchanged across global/plugin runs when PLUGIN_DATA/bookmarks.json is absent:\nbefore=%s\nafter=%s", string(beforeBytes), string(afterBytes))
+	}
+}

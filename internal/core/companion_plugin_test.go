@@ -2,6 +2,7 @@ package core
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -435,5 +436,65 @@ func TestCompanionPluginRetiredCleanupFailurePropagatesAndRetries(t *testing.T) 
 	}
 	if _, err := os.Stat(retiredPath); !os.IsNotExist(err) {
 		t.Fatalf("expected retired file removed on retry, stat err=%v", err)
+	}
+}
+
+func TestCompanionPluginDeduplicatesGlobalRehydrateHook(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not installed")
+	}
+	hooksDir := t.TempDir()
+	hooksV1 := "{\n  \"regravity-compact-rehydrate\": {\n    \"enabled\": true,\n    \"PreInvocation\": [{\"type\":\"command\",\"command\":\"node ./scripts/rehydrate.cjs\",\"timeout\":10}]\n  }\n}\n"
+	svc := &Service{
+		HooksDir:   hooksDir,
+		PluginFS:   samplePluginFS("// mcp\n", "# skill\n", hooksV1),
+		PluginRoot: "plugins/regravity",
+	}
+
+	// Preserve an unrelated global hook alongside global regravity-compact-rehydrate.
+	globalHooksPath := filepath.Join(hooksDir, "hooks.json")
+	if err := os.WriteFile(globalHooksPath, []byte(`{"custom-user-hook":{"enabled":true}}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if st, err := svc.SetRehydrateEnabled(true); err != nil || !st.Enabled {
+		t.Fatalf("SetRehydrateEnabled(true): st=%+v err=%v", st, err)
+	}
+
+	// 1. Installing the companion plugin removes the duplicate global rehydrate hook.
+	stInstall, err := svc.InstallCompanionPlugin()
+	if err != nil {
+		t.Fatalf("InstallCompanionPlugin: %v", err)
+	}
+	if globalSt, err := svc.GetRehydrateStatus(); err != nil || globalSt.Enabled {
+		t.Fatalf("expected global rehydrate hook deduplicated after plugin install, got st=%+v err=%v", globalSt, err)
+	}
+	rawGlobal, err := os.ReadFile(globalHooksPath)
+	if err != nil {
+		t.Fatalf("read global hooks.json: %v", err)
+	}
+	if !strings.Contains(string(rawGlobal), "custom-user-hook") {
+		t.Fatalf("expected unrelated global hook preserved, got:\n%s", string(rawGlobal))
+	}
+	if !companionPluginHookEnabled(stInstall.InstallDir, RehydrateHookName) {
+		t.Fatalf("expected plugin rehydrate hook to remain enabled")
+	}
+
+	// 2. Explicitly re-enabling global rehydrate disables the plugin copy without flagging local edits.
+	if st, err := svc.SetRehydrateEnabled(true); err != nil || !st.Enabled {
+		t.Fatalf("SetRehydrateEnabled(true) with plugin present: st=%+v err=%v", st, err)
+	}
+	if companionPluginHookEnabled(stInstall.InstallDir, RehydrateHookName) {
+		t.Fatalf("expected plugin rehydrate hook disabled when global hook is explicitly re-enabled")
+	}
+	pluginSt, err := svc.GetCompanionPluginStatus()
+	if err != nil || pluginSt.HasLocalEdits {
+		t.Fatalf("expected toggling plugin hooks.json enabled flag not to mark local edits: st=%+v err=%v", pluginSt, err)
+	}
+
+	// 3. If both are somehow enabled again, RefreshRehydrateIfEnabled deduplicates the global copy.
+	setCompanionPluginHookEnabled(stInstall.InstallDir, RehydrateHookName, true)
+	refreshed, err := svc.RefreshRehydrateIfEnabled()
+	if err != nil || refreshed.Enabled {
+		t.Fatalf("expected RefreshRehydrateIfEnabled to deduplicate global hook when plugin hook is active, got st=%+v err=%v", refreshed, err)
 	}
 }
