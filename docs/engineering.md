@@ -32,7 +32,7 @@ Use the sections that apply to your change. Commands and review policy live in [
 
 ## Accounts and model routing
 
-- **Host & runtime**: exact anchors in `internal/models/bundle.go` + dynamic Orchestrator matching in `server.cjs` (`findExecutorEntry`). Edit only the runtime copy of `languageServer.js`.
+- **Host & runtime**: exact anchors in `internal/models/bundle.go` + dynamic Orchestrator matching in `server.cjs` (`findExecutorEntry`). Edit only the runtime copy of `languageServer.js`. External catalogue entries in `native-models.cjs` use `API_PROVIDER_INTERNAL` (not `API_PROVIDER_GOOGLE_GEMINI`) so `utils.GetCheckpointConfig` does not cap context at 256k; keep `DEFAULT_CONTEXT_TOKENS` conservative (256k) when subscription metadata omits `context_window`, and re-check `ccpa.BuildMediaCapabilities` if `supportsImages` is ever enabled.
 - **Google**: Google add/switch saves active account via user-scoped DPAPI and confirms only after the new process verifies native auth + identity.
 - **ChatGPT** switches apply live; route pending tool results to the originating account; keep pending state separate from applied.
 - **Routing** (`fallback.cjs`, `smart-routing.cjs`, `bridge.cjs`) decouples pre-output `402/429/5xx` failover from subtask (`research`/`auxiliary`) routing: `auxiliary` skips the main chain, `research` falls back to original main model first, never splice after streaming starts, and collapse identical consecutive activity rows to `×N`.

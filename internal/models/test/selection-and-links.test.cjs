@@ -146,3 +146,28 @@ test('catalogue entries resolve adaptive vendor iconDetails for subscription and
   assert.equal(Object.hasOwn(merged.catalogue.models['regravity-custom-999999999999'], 'iconDetails'), false);
   assert.equal(Object.hasOwn(merged.catalogue.models['regravity-custom-666666666666'], 'iconDetails'), false);
 });
+
+test('external catalogue entries avoid the host 256K checkpoint cap and keep missing subscription windows conservative', () => {
+  const custom1M = {id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', model: 'deepseek-v4.1-flash', authType: 'custom', contextTokens: 1000000, reasoningEfforts: []};
+  const subKnown = {id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', model: 'gpt-6.2-sol', authType: 'siwc', contextTokens: 400000, reasoningEfforts: []};
+  const subUnknown = {id: 'cccccccc-cccc-cccc-cccc-cccccccccccc', model: 'gpt-6.2-astra', authType: 'siwc', reasoningEfforts: []};
+  const {catalogue} = injectCatalogue(
+    {models: {}, agentModelSorts: [{groups: [{modelIds: []}]}]},
+    [custom1M, subKnown, subUnknown],
+    new SlotTable(),
+  );
+  const customEntry = catalogue.models['regravity-custom-aaaaaaaaaaaa'];
+  const subKnownEntry = catalogue.models['regravity-chatgpt-bbbbbbbbbbbb'];
+  const subUnknownEntry = catalogue.models['regravity-chatgpt-cccccccccccc'];
+  for (const entry of [customEntry, subKnownEntry, subUnknownEntry]) {
+    assert.equal(entry.apiProvider, 'API_PROVIDER_INTERNAL');
+    assert.equal(entry.modelProvider, 'MODEL_PROVIDER_GOOGLE');
+  }
+  // Host compacts at maxTokens - max(maxOutputTokens, 40000).
+  assert.equal(customEntry.maxOutputTokens, 32768);
+  assert.equal(customEntry.maxTokens - Math.max(customEntry.maxOutputTokens, 40000), 1000000 - 32768);
+  assert.equal(subKnownEntry.maxOutputTokens, 128000);
+  assert.equal(subKnownEntry.maxTokens - Math.max(subKnownEntry.maxOutputTokens, 40000), 400000);
+  assert.equal(subUnknownEntry.maxOutputTokens, 128000);
+  assert.equal(subUnknownEntry.maxTokens - Math.max(subUnknownEntry.maxOutputTokens, 40000), 256000);
+});

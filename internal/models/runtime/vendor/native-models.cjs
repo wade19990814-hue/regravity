@@ -16,8 +16,9 @@ const SLOT_FIRST = 1200;
 const SLOT_LAST = 1650;
 // A connection's context size is the point where the language server compacts the history.
 // The host compacts at maxTokens - max(maxOutputTokens, HOST_OUTPUT_RESERVE), so the catalogue
-// declares that much more.
-const DEFAULT_CONTEXT_TOKENS = 512000;
+// declares that much more. Keep the fallback conservative when subscription metadata omits
+// context_window so lifting the host's 256K cap cannot overshoot smaller models (e.g. 272K).
+const DEFAULT_CONTEXT_TOKENS = 256000;
 const CUSTOM_CONTEXT_TOKENS = 8192;
 const MIN_CONTEXT_TOKENS = 2;
 const MAX_CONTEXT_TOKENS = 10000000;
@@ -132,10 +133,15 @@ function placeholderNumber(value) {
 }
 
 function catalogueEntry(variant, slot) {
+  // Use API_PROVIDER_INTERNAL (1) instead of API_PROVIDER_GOOGLE_GEMINI (24):
+  // language_server's utils.GetCheckpointConfig caps GOOGLE_VERTEX (3), GOOGLE_GEMINI (24),
+  // and ANTHROPIC_VERTEX (26) at 256,000 tokens, whereas API_PROVIDER_INTERNAL falls through
+  // to GetDefaultCheckpointConfigForModel (using maxTokens directly) while taking the same
+  // CCPA request/provider paths. Re-check ccpa.BuildMediaCapabilities if supportsImages is enabled.
   const entry = {
     displayName: variant.label,
     model: `MODEL_PLACEHOLDER_M${slot}`,
-    apiProvider: 'API_PROVIDER_GOOGLE_GEMINI',
+    apiProvider: 'API_PROVIDER_INTERNAL',
     modelProvider: 'MODEL_PROVIDER_GOOGLE',
     supportsImages: false,
     supportsThinking: Boolean(variant.effort),
