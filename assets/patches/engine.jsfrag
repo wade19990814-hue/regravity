@@ -14,9 +14,10 @@
  */
 const AG_LOCALE = LOCALE_DATA_PLACEHOLDER;
 const agText = new Map(Object.entries(AG_LOCALE.text || {}));
-const agTranslatedLabels = new Set(agText.values());
+const agPolish = new Map(Object.entries(AG_LOCALE.polish || {}));
+const agTranslatedLabels = new Set([...agText.values(), ...agPolish.values()]);
 const agCompleteSentences = new Set();
-for (const [source, target] of agText) {
+for (const [source, target] of [...agText, ...agPolish]) {
     if (/[.!?。！？]$/.test(source.trim())) {
         agCompleteSentences.add(source.trim().replace(/\s+/g, ' '));
         if (/[.!?。！？]$/.test(target.trim())) {
@@ -526,7 +527,9 @@ function agMatchPattern(trimmed) {
 }
 
 function agLookup(trimmed) {
-    return agText.get(trimmed) || agText.get(trimmed.replace(/\s+/g, ' '));
+    const normalized = trimmed.replace(/\s+/g, ' ');
+    return agText.get(trimmed) || agText.get(normalized) ||
+        (AG_LOCALE.officialSupported ? (agPolish.get(trimmed) || agPolish.get(normalized)) : undefined);
 }
 
 function agSplitTrailingPunctuation(trimmed) {
@@ -542,7 +545,7 @@ function hasTranslation(trimmed) {
         return true;
     }
     const split = agSplitTrailingPunctuation(trimmed);
-    if (split && agText.has(split.core)) {
+    if (split && Boolean(agLookup(split.core))) {
         return true;
     }
     return agMatchPattern(trimmed) !== null;
@@ -572,7 +575,7 @@ function translateString(value) {
     // unless the translation already ends with localized punctuation.
     const split = agSplitTrailingPunctuation(trimmed);
     if (split) {
-        const translated = agText.get(split.core);
+        const translated = agLookup(split.core);
         if (translated) {
             let punctuation = split.punctuation;
             for (const [from, to] of Object.entries(agPunctuation)) {
@@ -864,12 +867,31 @@ function installLocalePatch() {
             }
         }
     });
+    function agLocaleFamily(code) {
+        const lower = String(code || '').trim().replace(/_/g, '-').toLowerCase();
+        if (!lower) return '';
+        if (lower.startsWith('zh')) {
+            return /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-hant' : 'zh-cn';
+        }
+        if (lower.startsWith('pt')) return 'pt-br';
+        return lower.split('-')[0];
+    }
     let appliedDir = false;
     let prevDir = null;
     function syncLanguage() {
         observer.disconnect();
         agFloatingComposerObserver.disconnect();
-        agTranslationActive = !root.lang || /^en(?:-|$)/i.test(root.lang);
+        const target = AG_LOCALE.htmlLang || AG_LOCALE.language;
+        const rawLang = root.lang;
+        const matchesTarget = Boolean(rawLang) && agLocaleFamily(rawLang) === agLocaleFamily(target);
+        if (AG_LOCALE.officialSupported) {
+            // Supplement mode: run alongside Antigravity's matching official language
+            // (or legacy empty <html lang>), and stay silent on English or other languages.
+            agTranslationActive = !rawLang || matchesTarget;
+        } else {
+            // Full fallback mode for languages Antigravity does not ship natively (ar/bg/hu).
+            agTranslationActive = !rawLang || /^en(?:-|$)/i.test(rawLang) || matchesTarget;
+        }
         if (!agTranslationActive) {
             if (appliedDir) {
                 if (prevDir === null) root.removeAttribute('dir');
@@ -879,7 +901,9 @@ function installLocalePatch() {
             }
             return;
         }
-        root.lang = AG_LOCALE.htmlLang || AG_LOCALE.language;
+        if (!AG_LOCALE.officialSupported || !rawLang) {
+            root.lang = target;
+        }
         if (AG_LOCALE.dir) {
             if (!appliedDir) {
                 prevDir = root.getAttribute('dir');

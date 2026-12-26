@@ -65,7 +65,10 @@ verify(async () => {
   check('default follows Antigravity', picker.value, 'en');
   check('no English prerequisite for native mode', byId('translationHint').classList.contains('hidden'), true);
   choose('vi');
-  check('English prerequisite is visible', byId('translationHint').getClientRects().length > 0, true);
+  check('no English prerequisite for official-supported locale', byId('translationHint').classList.contains('hidden'), true);
+  choose('hu');
+  check('English prerequisite is visible for non-native locale', byId('translationHint').getClientRects().length > 0, true);
+  choose('vi');
   check('settings marks pending translation', byId('navLanguageDot').classList.contains('hidden'), false);
   byId('navFeatures').click();
   byId('sessionMetrics').click();

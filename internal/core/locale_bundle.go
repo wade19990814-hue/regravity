@@ -75,6 +75,7 @@ type packedLocale struct {
 	PluralLocale            string                       `json:"pluralLocale"`
 	TextValues              []string                     `json:"textValues"`
 	TextMissing             []int                        `json:"textMissing,omitempty"`
+	Polish                  map[string]string            `json:"polish,omitempty"`
 	MenuValues              []string                     `json:"menuValues"`
 	MenuMissing             []int                        `json:"menuMissing,omitempty"`
 	DialogValues            []string                     `json:"dialogValues"`
@@ -313,6 +314,7 @@ func encodePackedLocale(loc *Locale, schema *packedLocaleSchema) packedLocale {
 		PluralLocale:            loc.PluralLocale,
 		TextValues:              textVals,
 		TextMissing:             textMissing,
+		Polish:                  loc.Polish,
 		MenuValues:              menuVals,
 		MenuMissing:             menuMissing,
 		DialogValues:            dialogVals,
@@ -444,6 +446,7 @@ func decodePackedLocale(raw []byte, schema *packedLocaleSchema) (Locale, error) 
 		Dir:                     p.Dir,
 		PluralLocale:            p.PluralLocale,
 		Text:                    textMap,
+		Polish:                  p.Polish,
 		Menu:                    menuMap,
 		Dialogs:                 dialogMap,
 		Punctuation:             p.Punctuation,

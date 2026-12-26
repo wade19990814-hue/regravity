@@ -49,7 +49,7 @@
 **Windows 桌面工具**：[下载 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 双击运行：
 
 1. **确认安装目录。** 若 Antigravity 安装在自定义路径，点击 **更改位置** 选择包含 `Antigravity.exe` 的文件夹。
-2. **选择功能。** 在 **功能增强** 开启需要的功能。**设置 → 增强翻译** 默认 **跟随 Antigravity**。如需使用 18 套翻译包中的一种，请先在 Antigravity 的 **设置 → 外观 → 语言** 选择 **English**，再回到 Regravity 选择翻译包。官方界面使用其他语言时，页面翻译会暂停。输入内容和聊天记录保持不变。
+2. **选择功能。** 在 **功能增强** 开启需要的功能。**设置 → 增强翻译** 默认 **跟随 Antigravity**（注入浮窗会自动跟随 Antigravity 的实时界面语言）。选择官方已内置的 15 种语言之一时，将与 Antigravity 同语言界面协作，自动补全原生菜单、托盘、系统弹窗及官方漏翻文案；对于官方暂未内置的 3 种语言（`ar`、`bg`、`hu`），请将 Antigravity 保持为 **English**。输入内容和聊天记录保持不变。
 3. **退出 Antigravity 并应用。** 彻底退出 Antigravity（包含系统托盘），点击 **应用更改**。重新打开客户端后即可关闭 Regravity。
 
 **跨工具接续外部会话（全平台）**：安装[免补丁插件](#独立插件)，在插件的 **功能增强** 中开启 **外部会话**，即可在 **外部会话** 页只读浏览本机 Codex、Claude Code、Cursor 或 OpenCode 历史。点击 **附加到当前对话**（或在 **`•••`** 菜单中选择 **复制以继续** / **新开对话** / **导出**；宿主不支持附加时会直接显示 **复制以继续**），将精简交接摘要带入 Antigravity 继续工作。

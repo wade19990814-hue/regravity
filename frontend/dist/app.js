@@ -1017,7 +1017,8 @@
   function renderPrimaryLabel() {
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
     elTranslationLocale.disabled = isOperating || !currentStatus || !locales.length;
-    elTranslationHint.classList.toggle('hidden', !currentStatus || !selectedLocale || selectedLocale === 'en');
+    var requiresEnglishHost = selectedLocale === 'ar' || selectedLocale === 'bg' || selectedLocale === 'hu';
+    elTranslationHint.classList.toggle('hidden', !currentStatus || !requiresEnglishHost);
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     if (elMessagePins) elMessagePins.disabled = isOperating || !currentStatus;
     var modelsSupported = currentStatus ? currentStatus.AccountModelsSupported !== false : false;

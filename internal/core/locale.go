@@ -95,10 +95,12 @@ type Locale struct {
 	EnglishName  string `json:"englishName,omitempty"`
 	HTMLLang     string `json:"htmlLang,omitempty"`
 	ChromiumLang string `json:"chromiumLang,omitempty"`
-	Dir          string `json:"dir,omitempty"`
-	PluralLocale string `json:"pluralLocale,omitempty"`
+	Dir               string `json:"dir,omitempty"`
+	PluralLocale      string `json:"pluralLocale,omitempty"`
+	OfficialSupported bool   `json:"officialSupported,omitempty"`
 
 	Text                    map[string]string            `json:"text,omitempty"`
+	Polish                  map[string]string            `json:"polish,omitempty"`
 	Menu                    map[string]string            `json:"menu,omitempty"`
 	Dialogs                 map[string]string            `json:"dialogs,omitempty"`
 	Punctuation             map[string]string            `json:"punctuation,omitempty"`
@@ -709,6 +711,28 @@ func validateLocale(code string, loc *Locale) error {
 	return nil
 }
 
+// officialAntigravityLocales lists Regravity locale codes that Antigravity
+// 2.41+ ships natively. For these languages, enhanced translation runs in
+// supplement mode alongside the matching official UI language (and yields when
+// the user switches Antigravity to English or another language).
+var officialAntigravityLocales = map[string]bool{
+	"cs":      true,
+	"de":      true,
+	"es":      true,
+	"fr":      true,
+	"id":      true,
+	"it":      true,
+	"ja":      true,
+	"ko":      true,
+	"pl":      true,
+	"pt-BR":   true,
+	"ru":      true,
+	"tr":      true,
+	"vi":      true,
+	"zh-CN":   true,
+	"zh-Hant": true,
+}
+
 // buildPreloadFragment injects runtime locale data into the locale-neutral engine
 // template.
 func (s *LocaleStore) buildPreloadFragment(loc *Locale) (string, error) {
@@ -718,6 +742,7 @@ func (s *LocaleStore) buildPreloadFragment(loc *Locale) (string, error) {
 	renderer.Menu = nil
 	renderer.Dialogs = nil
 	renderer.AllowSourceEqual = nil
+	renderer.OfficialSupported = officialAntigravityLocales[loc.Language]
 	data, err := json.Marshal(renderer)
 	if err != nil {
 		return "", fmt.Errorf("cannot serialise locale data: %w", err)

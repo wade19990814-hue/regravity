@@ -14,7 +14,12 @@
       check('native attributes stay untouched', label.title, 'Test label');
       const menu = [{ label: 'Run' }];
       check('native context menu is untouched', translateContextMenuItems(menu)[0].label, 'Run');
+      // For an official-supported language (de), explicit English stays untouched.
       document.documentElement.lang = 'en';
+      await settle();
+      check('explicit English stays untouched for official-supported locale', label.textContent, 'Test label');
+      // Matching native language activates supplement mode without overwriting <html lang>.
+      document.documentElement.lang = 'de';
       await settle();
       check('context menu translation resumes', translateContextMenuItems(menu)[0].label, 'Ausführen');
       check('translated text is not translated again', label.textContent, 'Shared label');
@@ -36,9 +41,9 @@
       await settle();
       check('live switch stops text translation', label.textContent, 'Run');
       check('live switch stops attribute translation', label.title, 'Run');
-      document.documentElement.lang = 'en-US';
+      document.documentElement.lang = 'de-DE';
       await settle();
-      check('return to English resumes translation', label.textContent, 'Ausführen');
+      check('return to matching native language resumes translation', label.textContent, 'Ausführen');
     });
   </script>
 </body>

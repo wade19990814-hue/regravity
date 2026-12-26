@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head><meta charset="utf-8"><!-- ENGINE --></head>
 <body>
   <button id="control" title="Run">Open</button>
@@ -479,6 +479,24 @@
       highlight.firstChild.nodeValue = 'workflow';
       await settle();
       check('unrecognized description after update', slashDescription.textContent, 'Run until the specified workflow is completely finished.');
+
+      // Supplement-mode phrasing polish upgrades awkward official zh-CN strings
+      // and yields immediately when the host switches to English.
+      const polishHost = document.createElement('div');
+      polishHost.innerHTML = '<button id="p1">仅固定此对话</button><button id="p2">排队消息</button><button id="p3" title="关闭边栏">修正</button>';
+      document.body.append(polishHost);
+      await settle();
+      check('polish replaces awkward official pin label', byId('p1').textContent, '固定此对话');
+      check('polish replaces awkward official queue label', byId('p2').textContent, '消息队列');
+      check('polish replaces awkward official amend label', byId('p3').textContent, '修订提交');
+      check('polish replaces awkward official sidebar title', byId('p3').title, '关闭侧边栏');
+      document.documentElement.lang = 'en';
+      await settle();
+      const englishSwitch = document.createElement('button');
+      englishSwitch.textContent = '边栏';
+      document.body.append(englishSwitch);
+      await settle();
+      check('polish yields when host switches to English', englishSwitch.textContent, '边栏');
     });
   </script>
 </body>

@@ -51,6 +51,11 @@
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1 }
     },
+    "polish": {
+      "type": "object",
+      "description": "Optional per-locale phrasing overrides for awkward or mistranslated strings in Antigravity's native catalog, applied only in supplement mode when the host UI matches this language.",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
     "punctuation": {
       "type": "object",
       "description": "ASCII punctuation to localized punctuation, applied only to trailing punctuation of a dictionary hit. Leave empty for languages that keep ASCII punctuation.",
