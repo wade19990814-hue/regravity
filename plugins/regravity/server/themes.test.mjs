@@ -38,22 +38,18 @@ test('contrastRatio computes WCAG luminance ratios accurately', () => {
   assert.ok(contrastRatio('#FFFFFF', '#2B58D1') >= 6);
 });
 
-test('bundled Regravity theme trilogy passes all schema, contrast, and SVG checks', () => {
+test('bundled Regravity paired Dark & Light themes pass all schema, contrast, and SVG checks', () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'regravity-themes-self-'));
   try {
     const dest = path.join(tmpRoot, 'regravity');
     fs.cpSync(REPO_PLUGIN_DIR, dest, { recursive: true });
     const res = listLocalThemes(tmpRoot, { ownPluginDir: dest });
     assert.equal(res.pluginCount, 1);
-    assert.equal(res.themeCount, 6);
+    assert.equal(res.themeCount, 2);
 
     const expected = [
-      ['regravity-astrolabe-dark', 'Regravity · Astrolabe', 'dark'],
-      ['regravity-astrolabe-light', 'Regravity · Astrolabe', 'light'],
-      ['regravity-prism-dark', 'Regravity · Prism', 'dark'],
-      ['regravity-prism-light', 'Regravity · Prism', 'light'],
-      ['regravity-drift-dark', 'Regravity · Drift', 'dark'],
-      ['regravity-drift-light', 'Regravity · Drift', 'light'],
+      ['regravity-dark', 'Regravity', 'dark'],
+      ['regravity-light', 'Regravity', 'light'],
     ];
     for (const [id, label, mode] of expected) {
       const t = res.themes.find(item => item.id === id);

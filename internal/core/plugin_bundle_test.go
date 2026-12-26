@@ -784,9 +784,8 @@ func TestStandaloneRegravityPluginBuiltInThemesAndManager(t *testing.T) {
 		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"app_get_settings","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"themesManagerEnabled":true}}}`,
 		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"app_list_themes","arguments":{}}}`,
-		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-astrolabe-dark"}}}`,
-		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-prism-light"}}}`,
-		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-drift-dark"}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-dark"}}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"app_get_theme_preview","arguments":{"pluginDirName":"regravity","themeId":"regravity-light"}}}`,
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
@@ -822,10 +821,10 @@ func TestStandaloneRegravityPluginBuiltInThemesAndManager(t *testing.T) {
 		t.Fatalf("expected themesManagerEnabled true after update, got %v", setSettingsSC["themesManagerEnabled"])
 	}
 	listSC := responses[3]["result"].(map[string]any)["structuredContent"].(map[string]any)
-	if listSC["themeCount"].(float64) != 6 {
-		t.Fatalf("expected 6 built-in Regravity themes, got %+v", listSC)
+	if listSC["themeCount"].(float64) != 2 {
+		t.Fatalf("expected 2 built-in Regravity themes, got %+v", listSC)
 	}
-	for _, id := range []int{4, 5, 6} {
+	for _, id := range []int{4, 5} {
 		prevSC := responses[id]["result"].(map[string]any)["structuredContent"].(map[string]any)
 		themeObj := prevSC["theme"].(map[string]any)
 		if warns, ok := themeObj["warnings"].([]any); ok && len(warns) != 0 {

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="rg-cl-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="1" fill="#14202B" fill-opacity="0.095"/>
+    </pattern>
+    <radialGradient id="rg-cl-tr" cx="92%" cy="8%" r="44%">
+      <stop offset="0%" stop-color="#0C6A70" stop-opacity="0.065"/>
+      <stop offset="50%" stop-color="#C45616" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#DDE5ED" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rg-cl-bl" cx="8%" cy="92%" r="42%">
+      <stop offset="0%" stop-color="#0C6A70" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#DDE5ED" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .comp-cw { transform-origin: -38px 38px; animation: spin-cw 72s linear infinite; }
+      .comp-ccw { transform-origin: -38px 38px; animation: spin-ccw 44s linear infinite; }
+      .comp-tw { animation: pulse 4.8s ease-in-out infinite; }
+      @keyframes spin-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes spin-ccw { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+      @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.92; } }
+      @media (prefers-reduced-motion: reduce) { .comp-cw, .comp-ccw, .comp-tw { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="100%" height="100%" fill="url(#rg-cl-dots)"/>
+  <rect width="100%" height="100%" fill="url(#rg-cl-tr)"/>
+  <rect width="100%" height="100%" fill="url(#rg-cl-bl)"/>
+
+  <!-- Subtle corner-pinned precision reticle in top-right -->
+  <svg x="100%" y="0" overflow="visible">
+    <g fill="none" opacity="0.55">
+      <circle cx="-38" cy="38" r="24" stroke="#14202B" stroke-opacity="0.18" stroke-width="1"/>
+      <circle cx="-38" cy="38" r="19" stroke="#C45616" stroke-opacity="0.36" stroke-width="1" stroke-dasharray="1.5 5.5" class="comp-cw"/>
+      <g class="comp-ccw">
+        <circle cx="-38" cy="38" r="12" stroke="#0C6A70" stroke-opacity="0.36" stroke-width="1" stroke-dasharray="12 8"/>
+        <circle cx="-38" cy="26" r="1.8" fill="#0C6A70"/>
+      </g>
+      <g class="comp-cw">
+        <circle cx="-14" cy="38" r="2" fill="#C45616"/>
+      </g>
+      <circle cx="-38" cy="38" r="1.6" fill="#C45616" class="comp-tw"/>
+    </g>
+  </svg>
+</svg>
