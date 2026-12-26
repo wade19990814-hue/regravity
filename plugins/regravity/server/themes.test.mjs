@@ -213,6 +213,21 @@ test('revealLocalTheme and deleteLocalTheme enforce containment, built-in protec
     assert.equal(trashed.length, 1);
     assert.ok(trashed[0][0].endsWith(path.join('mixed', 'themes', 'm.json')));
 
+    // Re-check at deletion time even if the preview originally allowed folder removal.
+    for (const extra of ['sidecars', 'workflows', 'unknown-feature']) {
+      const dir = path.join(pureDir, extra);
+      fs.mkdirSync(dir);
+      const theme = listLocalThemes(tmpRoot).themes.find(t => t.id === 'p');
+      assert.equal(theme.canDeletePlugin, false, extra);
+      assert.equal(theme.canDeleteTheme, true, extra);
+      await assert.rejects(
+        () => deleteLocalTheme(tmpRoot, { pluginDirName: 'pure-theme', themeId: 'p', scope: 'plugin', trashFn }),
+        /Only theme-only plugins/,
+      );
+      assert.equal(trashed.length, 1);
+      fs.rmdirSync(dir);
+    }
+
     const pluginRes = await deleteLocalTheme(tmpRoot, { pluginDirName: 'pure-theme', themeId: 'p', scope: 'plugin', trashFn });
     assert.equal(pluginRes.scope, 'plugin');
     assert.equal(trashed.length, 2);

@@ -2,9 +2,7 @@
 'use strict';
 
 // Regravity Safety Guard Hook (PreToolUse).
-// Opt-in via PLUGIN_DATA/settings.json; exits with {"decision":"allow"} in <1ms when disabled.
-// Note: Antigravity PreToolHookResult requires an explicit "decision" ("allow"|"deny"|"ask"|"force_ask");
-// emitting {} falls back to proto3 allow_tool=false and denies every tool call!
+// Explicit allow delegates to the remaining hooks and native permission checks.
 // Returns {"decision":"force_ask","reason":"..."} for destructive commands or sensitive files.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -108,6 +106,20 @@ function checkSensitivePath(rawPath) {
   return null;
 }
 
+function requestConfirmation(tool, setting, reason) {
+  if (process.env.PLUGIN_DATA) {
+    try {
+      if (require('./desktop-hooks.cjs').handlesGuard(tool, setting)) {
+        emit(ALLOW);
+        return;
+      }
+    } catch {
+      // An incomplete plugin update must not suppress a confirmation.
+    }
+  }
+  emit({ decision: 'force_ask', reason });
+}
+
 function main() {
   const cfg = loadSettings();
   if (!cfg || (!cfg.guardDangerousCommands && !cfg.guardSensitiveFiles)) {
@@ -130,7 +142,7 @@ function main() {
     const cmd = args.CommandLine ?? args.command ?? args.cmd ?? '';
     const reason = checkDangerousCommand(cmd);
     if (reason) {
-      emit({ decision: 'force_ask', reason });
+      requestConfirmation(name, 'guardDangerousCommands', reason);
       return;
     }
   }
@@ -141,7 +153,7 @@ function main() {
       if (typeof val === 'string' && val.trim()) {
         const reason = checkSensitivePath(val);
         if (reason) {
-          emit({ decision: 'force_ask', reason });
+          requestConfirmation(name, 'guardSensitiveFiles', reason);
           return;
         }
         break;

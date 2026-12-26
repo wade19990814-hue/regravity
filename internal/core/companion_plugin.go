@@ -344,74 +344,6 @@ func writeCompanionManifest(dir string, m *companionManifest) error {
 	return writePluginFile(dir, companionManifestName, raw)
 }
 
-func companionPluginHookEnabled(pluginDir, hookName string) bool {
-	if pluginDir == "" || hookName == "" {
-		return false
-	}
-	raw, err := os.ReadFile(filepath.Join(pluginDir, companionHooksFileName))
-	if err != nil {
-		return false
-	}
-	var doc map[string]map[string]any
-	if err := json.Unmarshal(raw, &doc); err != nil || doc == nil {
-		return false
-	}
-	entry, ok := doc[hookName]
-	if !ok || entry == nil {
-		return false
-	}
-	if enabled, ok := entry["enabled"].(bool); ok {
-		return enabled
-	}
-	return true
-}
-
-func setCompanionPluginHookEnabled(pluginDir, hookName string, enabled bool) {
-	if pluginDir == "" || hookName == "" {
-		return
-	}
-	hooksPath := filepath.Join(pluginDir, companionHooksFileName)
-	st, err := os.Lstat(hooksPath)
-	if err != nil || !st.Mode().IsRegular() {
-		return
-	}
-	raw, err := os.ReadFile(hooksPath)
-	if err != nil {
-		return
-	}
-	var doc map[string]map[string]any
-	if err := json.Unmarshal(raw, &doc); err != nil || doc == nil {
-		return
-	}
-	entry, ok := doc[hookName]
-	if !ok || entry == nil {
-		return
-	}
-	if cur, ok := entry["enabled"].(bool); ok && cur == enabled {
-		return
-	}
-	entry["enabled"] = enabled
-	encoded, err := json.MarshalIndent(doc, "", "  ")
-	if err != nil {
-		return
-	}
-	encoded = append(encoded, '\n')
-	_ = writeBytesAtomically(hooksPath, encoded, 0o644)
-}
-
-func (s *Service) deduplicateGlobalHooksForPlugin(pluginDir string) {
-	if companionPluginHookEnabled(pluginDir, RehydrateHookName) {
-		if st, err := s.GetRehydrateStatus(); err == nil && st != nil && st.Enabled {
-			_, _ = s.SetRehydrateEnabled(false)
-		}
-	}
-	if companionPluginHookEnabled(pluginDir, SafetyGuardHookName) {
-		if st, err := s.GetHookExtrasStatus(); err == nil && st != nil && (st.GuardDangerousCommands || st.GuardSensitiveFiles) {
-			_, _ = s.SetHookExtras(HookExtrasConfig{})
-		}
-	}
-}
-
 // InstallCompanionPlugin installs the bundled companion plugin into
 // ~/.gemini/config/plugins/regravity. It refuses to overwrite an existing
 // installation so manually maintained plugins are never silently clobbered.
@@ -463,7 +395,6 @@ func (s *Service) InstallCompanionPlugin() (*CompanionPluginStatus, error) {
 	if err := writeCompanionManifest(dir, manifest); err != nil {
 		return nil, err
 	}
-	s.deduplicateGlobalHooksForPlugin(dir)
 	return inspectCompanionPlugin(dir, bundled), nil
 }
 
@@ -626,7 +557,6 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 	if err := writeCompanionManifest(dir, nextManifest); err != nil {
 		return nil, err
 	}
-	s.deduplicateGlobalHooksForPlugin(dir)
 	return inspectCompanionPlugin(dir, bundled), nil
 }
 

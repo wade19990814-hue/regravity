@@ -389,7 +389,7 @@ function resolveInjectMode(item) {
     return 'off';
 }
 
-function formatBookmarkLines(items, maxBudget) {
+function formatBookmarkLines(items, maxBudget, onIncluded) {
     if (!Array.isArray(items) || !items.length) return [];
     const sorted = [...items].sort((a, b) => (Number(a.createdAtMs) || 0) - (Number(b.createdAtMs) || 0));
     const lines = [];
@@ -406,42 +406,42 @@ function formatBookmarkLines(items, maxBudget) {
         if (lines.length > 0 && cost > budget) break;
         budget -= cost;
         lines.push(line);
+        onIncluded?.(item);
     }
     return lines;
 }
 
+function bookmarkKey(item) {
+    return String(item.id || `${item.stepIndex}|${item.anchorHash || ''}|${item.excerpt || ''}|${item.note || ''}`);
+}
+
 function loadPinnedInjectionGroups(conversationId, candidatesArg) {
-    if (!conversationId) return { alwaysLines: [], onceLines: [], onceHits: [] };
+    if (!conversationId) return { alwaysLines: [], onceLines: [], onceHits: new Map() };
     const targetId = conversationId.toLowerCase();
     const candidates = candidatesArg || bookmarkFileCandidates();
 
     const seenIds = new Set();
     const alwaysItems = [];
     const onceItems = [];
-    const onceHits = [];
+    const onceHits = new Map();
     for (const filePath of candidates) {
         if (!filePath || !isRegularNonSymlinkFile(filePath)) continue;
         try {
             const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
             const list = Array.isArray(parsed?.bookmarks) ? parsed.bookmarks : [];
-            const fileOnceIds = [];
             for (const item of list) {
                 if (!item || typeof item !== 'object') continue;
                 if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
                 const mode = resolveInjectMode(item);
                 if (mode === 'off') continue;
-                const dedupeKey = String(item.id || `${item.stepIndex}|${item.anchorHash || ''}|${item.excerpt || ''}|${item.note || ''}`);
+                const dedupeKey = bookmarkKey(item);
                 if (seenIds.has(dedupeKey)) continue;
                 seenIds.add(dedupeKey);
                 if (mode === 'once') {
-                    onceItems.push(item);
-                    if (item.id) fileOnceIds.push(String(item.id));
+                    onceItems.push({ ...item, filePath });
                 } else {
                     alwaysItems.push(item);
                 }
-            }
-            if (fileOnceIds.length) {
-                onceHits.push({ filePath, ids: new Set(fileOnceIds) });
             }
         } catch {
             // Ignore malformed or unreadable bookmark stores.
@@ -449,7 +449,10 @@ function loadPinnedInjectionGroups(conversationId, candidatesArg) {
     }
     return {
         alwaysLines: formatBookmarkLines(alwaysItems, 3600),
-        onceLines: formatBookmarkLines(onceItems, 2400),
+        onceLines: formatBookmarkLines(onceItems, 2400, item => {
+            if (!onceHits.has(item.filePath)) onceHits.set(item.filePath, new Set());
+            onceHits.get(item.filePath).add(bookmarkKey(item));
+        }),
         onceHits,
     };
 }
@@ -515,14 +518,13 @@ function withFileLockSync(filePath, fn, { waitMs = 2000, staleMs = 10000, pollMs
 }
 
 function consumeOnceBookmarks(onceHits, conversationId) {
-    if (!Array.isArray(onceHits) || !onceHits.length) return;
     const targetId = String(conversationId || '').toLowerCase();
-    for (const hit of onceHits) {
-        if (!hit?.filePath || !isRegularNonSymlinkFile(hit.filePath)) continue;
+    for (const [filePath, ids] of onceHits) {
+        if (!filePath || !isRegularNonSymlinkFile(filePath)) continue;
         try {
-            withFileLockSync(hit.filePath, () => {
-                if (!isRegularNonSymlinkFile(hit.filePath)) return;
-                const parsed = JSON.parse(fs.readFileSync(hit.filePath, 'utf8'));
+            withFileLockSync(filePath, () => {
+                if (!isRegularNonSymlinkFile(filePath)) return;
+                const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
                 if (!parsed || !Array.isArray(parsed.bookmarks)) return;
                 let changed = false;
                 const nowMs = Date.now();
@@ -530,20 +532,20 @@ function consumeOnceBookmarks(onceHits, conversationId) {
                     if (!item || typeof item !== 'object') continue;
                     if (String(item.sessionId || '').trim().toLowerCase() !== targetId) continue;
                     if (resolveInjectMode(item) !== 'once') continue;
-                    if (hit.ids.size && item.id && !hit.ids.has(String(item.id))) continue;
+                    if (!ids.has(bookmarkKey(item))) continue;
                     item.injectMode = 'off';
                     item.pinnedToMemory = false;
                     item.updatedAtMs = nowMs;
                     changed = true;
                 }
                 if (!changed) return;
-                const tmp = `${hit.filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+                const tmp = `${filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
                 try {
                     fs.writeFileSync(tmp, JSON.stringify(parsed, null, 2) + '\n', { mode: 0o600 });
                     let lastErr = null;
                     for (let attempt = 0; attempt < 3; attempt++) {
                         try {
-                            fs.renameSync(tmp, hit.filePath);
+                            fs.renameSync(tmp, filePath);
                             lastErr = null;
                             break;
                         } catch (err) {
@@ -573,7 +575,7 @@ function inspectPinnedDelta(conversationId, prevState) {
     const fileSig = bookmarkFilesSignature(candidates);
     const prevHash = typeof prevState?.lastPinsHash === 'string' ? prevState.lastPinsHash : '';
     if (prevState && typeof prevState.lastPinsFileSig === 'string' && prevState.lastPinsFileSig === fileSig) {
-        return { changed: false, cleared: false, fileSig, hash: prevHash, lines: [], onceLines: [], onceHits: [] };
+        return { changed: false, cleared: false, fileSig, hash: prevHash, lines: [], onceLines: [], onceHits: new Map() };
     }
     const groups = loadPinnedInjectionGroups(conversationId, candidates);
     const hash = hashPinnedLines(groups.alwaysLines);
@@ -585,7 +587,6 @@ function inspectPinnedDelta(conversationId, prevState) {
         lines: groups.alwaysLines,
         onceLines: groups.onceLines,
         onceHits: groups.onceHits,
-        candidates,
     };
 }
 
@@ -625,10 +626,13 @@ function buildRecoveryMarkdown(data) {
 
     const blocks = [];
     if (Array.isArray(data.onceMemoryLines) && data.onceMemoryLines.length) {
-        blocks.push({ priority: 0, title: '### One-Time Context References (User-Attached)', items: [...data.onceMemoryLines] });
+        // Reserve the 2400-byte batch ahead of trimmable blocks. Even the
+        // minimum recovery budget (4096 bytes) fits it and the fixed header.
+        headerLines.push('', '### One-Time Context References (User-Attached)', ...data.onceMemoryLines);
     }
-    if (Array.isArray(data.pinnedMemoryLines) && data.pinnedMemoryLines.length) {
-        blocks.push({ priority: 0, title: '### Pinned Constraints & Decisions (User-Pinned)', items: [...data.pinnedMemoryLines] });
+    const includedPins = [...data.pinnedMemoryLines];
+    if (includedPins.length) {
+        blocks.push({ priority: 0, title: '### Pinned Constraints & Decisions (User-Pinned)', items: includedPins });
     }
     if (data.gitLines.length) {
         blocks.push({ priority: 1, title: '### Workspace Git Snapshot', items: [...data.gitLines] });
@@ -685,12 +689,20 @@ function buildRecoveryMarkdown(data) {
     while (Buffer.byteLength(markdown, 'utf8') > MAX_BYTES && markdown.length > 256) {
         markdown = markdown.slice(0, Math.floor(markdown.length * 0.85)).trimEnd() + '\n…(truncated)';
     }
-    return markdown;
+    return { markdown, includedPins };
 }
 
 function main() {
     const pluginDataDir = process.env.PLUGIN_DATA;
     if (pluginDataDir) {
+        try {
+            if (require('./desktop-hooks.cjs').handlesMemory()) {
+                emit({});
+                return;
+            }
+        } catch {
+            // Older or partially updated plugin bundle: keep the local hook available.
+        }
         try {
             const cfg = JSON.parse(fs.readFileSync(path.join(pluginDataDir, 'settings.json'), 'utf8'));
             if (cfg && cfg.memoryAidEnabled === false) {
@@ -740,11 +752,9 @@ function main() {
     const finishNoCompact = (baseState, forceWrite) => {
         const delta = inspectPinnedDelta(conversationId, prevState);
         const hasOnce = Array.isArray(delta.onceLines) && delta.onceLines.length > 0;
-        let nextFileSig = delta.fileSig;
-        if (hasOnce) {
-            consumeOnceBookmarks(delta.onceHits, conversationId);
-            nextFileSig = bookmarkFilesSignature(delta.candidates || bookmarkFileCandidates());
-        }
+        // Re-read after consumption: the remaining file may contain deferred
+        // references or edits made while waiting for the bookmark lock.
+        const nextFileSig = hasOnce ? null : delta.fileSig;
         const needWrite = forceWrite
             || delta.changed
             || hasOnce
@@ -766,6 +776,7 @@ function main() {
                 hasOnce ? delta.onceLines : []
             );
             if (md) {
+                consumeOnceBookmarks(delta.onceHits, conversationId);
                 emit({
                     injectSteps: [
                         {
@@ -1012,20 +1023,6 @@ function main() {
     const bmGroups = loadPinnedInjectionGroups(conversationId, bmCandidates);
     const pinnedMemoryLines = bmGroups.alwaysLines;
     const onceMemoryLines = bmGroups.onceLines;
-    if (bmGroups.onceHits.length) {
-        consumeOnceBookmarks(bmGroups.onceHits, conversationId);
-    }
-    const bmFileSig = bookmarkFilesSignature(bmCandidates);
-    const pinnedHash = hashPinnedLines(pinnedMemoryLines);
-
-    writeStateFile(statePath, {
-        lastFingerprint: fingerprint,
-        lastSize: currentSize,
-        lastPinsHash: pinnedHash,
-        lastPinsFileSig: bmFileSig,
-        updatedAt: nowIso,
-    });
-
     const prompts = promptsRev.reverse();
     const toolErrors = toolErrorsRev.reverse();
     const editedFiles = editedRev.reverse();
@@ -1050,17 +1047,11 @@ function main() {
         || pinnedDocs.length > 0
         || inspectedFiles.length > 0
         || actions.length > 0;
-    if (!hasSignal) {
-        emit({});
-        return;
-    }
-
-    const gitLines = getWorkspaceGitSnapshot(payload);
-    const markdown = buildRecoveryMarkdown({
+    const { markdown, includedPins } = hasSignal ? buildRecoveryMarkdown({
         hasHistoricalMedia,
         onceMemoryLines,
         pinnedMemoryLines,
-        gitLines,
+        gitLines: getWorkspaceGitSnapshot(payload),
         activeSteps,
         toolErrors,
         editedFiles,
@@ -1068,7 +1059,22 @@ function main() {
         prompts,
         inspectedFiles,
         actions,
+    }) : { markdown: '', includedPins: [] };
+
+    // Hash only what survived trimming so the next delta restores omitted pins.
+    const rescan = onceMemoryLines.length || includedPins.length !== pinnedMemoryLines.length;
+    writeStateFile(statePath, {
+        lastFingerprint: fingerprint,
+        lastSize: currentSize,
+        lastPinsHash: hashPinnedLines(includedPins),
+        lastPinsFileSig: rescan ? null : bookmarkFilesSignature(bmCandidates),
+        updatedAt: nowIso,
     });
+    if (!markdown) {
+        emit({});
+        return;
+    }
+    consumeOnceBookmarks(bmGroups.onceHits, conversationId);
 
     emit({
         injectSteps: [

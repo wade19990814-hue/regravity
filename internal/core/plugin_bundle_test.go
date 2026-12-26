@@ -15,6 +15,12 @@ import (
 )
 
 func TestStandaloneRegravityPluginBundle(t *testing.T) {
+	// Run independently of the developer's installed global hooks.
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("LOCALAPPDATA", home)
+	t.Setenv("XDG_CACHE_HOME", home)
 	pluginDir := filepath.Join("..", "..", "plugins", "regravity")
 
 	// 1. Validate plugin.json only declares supported Antigravity 2.39+ manifest keys and official logo.

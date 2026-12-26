@@ -1062,6 +1062,94 @@ func TestRehydrateHookLivePinsDeltaSync(t *testing.T) {
 	}
 }
 
+func TestRehydrateOnceBudget(t *testing.T) {
+	for _, compact := range []bool{false, true} {
+		t.Run(fmt.Sprintf("compact=%t", compact), func(t *testing.T) {
+			dir := t.TempDir()
+			script := filepath.Join(dir, rehydrateScriptName)
+			tr := filepath.Join(dir, "transcript.jsonl")
+			bm := filepath.Join(dir, "session-bookmarks.json")
+			t.Setenv("REGRAVITY_BOOKMARKS_PATH", bm)
+			t.Setenv("REGRAVITY_REHYDRATE_MAX_BYTES", "4096")
+			t.Setenv("PLUGIN_DATA", "")
+			t.Setenv("LOCALAPPDATA", dir)
+			t.Setenv("HOME", dir)
+			t.Setenv("XDG_CACHE_HOME", dir)
+			transcript := `{"type":"USER_INPUT","content":"Review changes"}` + "\n"
+			if compact {
+				transcript += `{"type":"CHECKPOINT","step_index":1}` + "\n"
+			}
+			if err := os.WriteFile(tr, []byte(transcript), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(script, rehydrateNodeScript, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			const sid = "budget-test"
+			var pins []map[string]any
+			// File order differs from injection order. Two 405-character excerpts
+			// exceed 2400 UTF-8 bytes. Always pins also pressure the recovery budget.
+			for _, i := range []int{3, 1, 2, 4, 5} {
+				mode := "once"
+				if i > 3 {
+					mode = "always"
+				}
+				pins = append(pins, map[string]any{
+					"id": fmt.Sprintf("id%d", i), "sessionId": sid, "createdAtMs": i, "injectMode": mode,
+					"excerpt": fmt.Sprintf("REF%d-", i) + strings.Repeat("验", 405),
+					"note":    strings.Repeat("文", 100),
+				})
+			}
+			data, err := json.Marshal(map[string]any{"bookmarks": pins})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(bm, data, 0o600); err != nil {
+				t.Fatal(err)
+			}
+			payload := map[string]any{"transcriptPath": tr, "conversationId": sid}
+			for n := 1; n <= 3; n++ {
+				res := runHookCommand(t, "node", script, payload)
+				out := fmt.Sprint(res["injectSteps"])
+				if compact && n == 2 && !strings.Contains(out, "REF5-") {
+					t.Fatalf("missing deferred always pin after recovery: %s", out)
+				}
+				raw, err := os.ReadFile(bm)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var saved struct {
+					Bookmarks []struct {
+						CreatedAtMs int
+						InjectMode  string
+					}
+				}
+				if err := json.Unmarshal(raw, &saved); err != nil {
+					t.Fatal(err)
+				}
+				if len(saved.Bookmarks) != len(pins) {
+					t.Fatal("missing bookmarks")
+				}
+				for _, pin := range saved.Bookmarks {
+					i := pin.CreatedAtMs
+					want := "once"
+					if i > 3 {
+						want = "always"
+					} else if i <= n {
+						want = "off"
+					}
+					if pin.InjectMode != want || (i <= 3 && strings.Contains(out, fmt.Sprintf("REF%d-", i)) != (i == n)) {
+						t.Fatalf("call %d, pin %d: mode %s, expected %s, output %s", n, i, pin.InjectMode, want, out)
+					}
+				}
+			}
+			if res := runHookCommand(t, "node", script, payload); len(res) != 0 {
+				t.Fatalf("repeated injection after all batches: %v", res)
+			}
+		})
+	}
+}
+
 func TestRehydrateMigratesLegacyPythonHook(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("node not installed")

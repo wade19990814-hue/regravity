@@ -45,15 +45,18 @@ const RESERVED_DARK = new Set([
   'vesper',
 ]);
 
-const NON_THEME_MARKERS = [
-  'skills',
-  'agents',
-  'rules',
-  'hooks.json',
-  'mcp_config.json',
-  'server',
-  'scripts',
-];
+// Whole-folder removal is only safe for known theme layouts. New host
+// capabilities (e.g. sidecars) and unrecognized local files must survive.
+function hasOnlyThemeFiles(dir) {
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true }).every(entry => {
+      if (entry.isDirectory()) return entry.name === 'themes' || entry.name === 'assets';
+      return entry.isFile() && /^(plugin\.json|readme(?:\.md)?|license(?:\.md|\.txt)?)$/i.test(entry.name);
+    });
+  } catch {
+    return false;
+  }
+}
 
 const CORE_SEED_KEYS = ['background', 'foreground', 'primary', 'primaryForeground', 'codeForeground'];
 const EXTRA_SEED_KEYS = [
@@ -387,18 +390,11 @@ function classifyPluginDir(pluginDirPath, manifest, ownPluginRealDir) {
     dirName.toLowerCase() === 'regravity' ||
     (ownPluginRealDir && realPath === ownPluginRealDir),
   );
-  let hasNonThemeCapability = false;
-  for (const marker of NON_THEME_MARKERS) {
-    if (fs.existsSync(path.join(pluginDirPath, marker))) {
-      hasNonThemeCapability = true;
-      break;
-    }
-  }
   return {
     dirName,
     realPath,
     isRegravitySelf,
-    isThemeOnlyPlugin: !hasNonThemeCapability && !isRegravitySelf,
+    isThemeOnlyPlugin: !isRegravitySelf && Boolean(manifestName) && hasOnlyThemeFiles(pluginDirPath),
   };
 }
 
