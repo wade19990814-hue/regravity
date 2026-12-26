@@ -1,76 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <!-- Whisper-subtle vernier micro-ticks on outer right/left rails (never competing with Antigravity's turn dots) -->
-    <pattern id="rg-ccd-ticks-l" width="12" height="72" patternUnits="userSpaceOnUse">
-      <line x1="6" y1="0.5" x2="11" y2="0.5" stroke="#D98838" stroke-opacity="0.22" stroke-width="1"/>
-      <line x1="8.5" y1="36.5" x2="11" y2="36.5" stroke="#5CE1D2" stroke-opacity="0.18" stroke-width="1"/>
-    </pattern>
-    <pattern id="rg-ccd-ticks-r" width="12" height="72" patternUnits="userSpaceOnUse">
-      <line x1="1" y1="0.5" x2="6" y2="0.5" stroke="#D98838" stroke-opacity="0.22" stroke-width="1"/>
-      <line x1="1" y1="36.5" x2="3.5" y2="36.5" stroke="#5CE1D2" stroke-opacity="0.18" stroke-width="1"/>
-    </pattern>
-    <linearGradient id="rg-ccd-sheet" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#121B23" stop-opacity="0"/>
-      <stop offset="5%" stop-color="#121B23" stop-opacity="0.72"/>
-      <stop offset="78%" stop-color="#121B23" stop-opacity="0.72"/>
-      <stop offset="94%" stop-color="#121B23" stop-opacity="0"/>
+    <linearGradient id="page">
+      <stop stop-color="#202225" stop-opacity="0"/>
+      <stop offset=".07" stop-color="#202225"/>
+      <stop offset=".93" stop-color="#202225"/>
+      <stop offset="1" stop-color="#202225" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="rg-ccd-rail" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#94B8C8" stop-opacity="0"/>
-      <stop offset="8%" stop-color="#94B8C8" stop-opacity="0.20"/>
-      <stop offset="50%" stop-color="#D98838" stop-opacity="0.20"/>
-      <stop offset="76%" stop-color="#5CE1D2" stop-opacity="0.20"/>
-      <stop offset="90%" stop-color="#5CE1D2" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="rg-ccd-pulse-a" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#D98838" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#F5D284" stop-opacity="0.82"/>
-      <stop offset="100%" stop-color="#D98838" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="rg-ccd-pulse-b" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#5CE1D2" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#5CE1D2" stop-opacity="0.78"/>
-      <stop offset="100%" stop-color="#5CE1D2" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="rg-ccd-dock" cx="50%" cy="100%" r="52%" fx="50%" fy="100%">
-      <stop offset="0%" stop-color="#D98838" stop-opacity="0.11"/>
-      <stop offset="50%" stop-color="#5CE1D2" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#0F161C" stop-opacity="0"/>
+    <radialGradient id="air">
+      <stop stop-color="#6499DF" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#6499DF" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="dawn">
+      <stop stop-color="#F1AC73" stop-opacity=".8"/>
+      <stop offset=".3" stop-color="#F1AC73" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#F1AC73" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunrise">
+      <stop stop-color="#FFF3CE"/>
+      <stop offset=".22" stop-color="#F1AC73" stop-opacity=".73"/>
+      <stop offset="1" stop-color="#F1AC73" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="limb" x2="0" y2="1">
+      <stop stop-color="#ACD6FF" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#ACD6FF" stop-opacity=".3"/>
+      <stop offset=".5" stop-color="#ACD6FF" stop-opacity=".98"/>
+      <stop offset=".66" stop-color="#ACD6FF" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#ACD6FF" stop-opacity="0"/>
+    </linearGradient>
     <style>
-      .scan-l { opacity: 0; animation: glide-down 22s ease-in-out infinite; }
-      .scan-r { opacity: 0; animation: glide-up 26s ease-in-out 5s infinite; }
-      @keyframes glide-down {
-        0% { transform: translateY(40px); opacity: 0; }
-        14% { opacity: 0.85; }
-        82% { opacity: 0.6; }
-        100% { transform: translateY(620px); opacity: 0; }
+      /* A narrow pane clips the outer part of both gutters. */
+      @media (max-width: 800px) {
+        .rise, .evening { opacity: .68; }
+        .rise { transform: translateX(21px) scale(.55,.7); }
+        .evening { transform: translateX(-30px) scale(.55,.7); }
+        .evening .arc { display: none; }
       }
-      @keyframes glide-up {
-        0% { transform: translateY(-140px); opacity: 0; }
-        14% { opacity: 0.8; }
-        82% { opacity: 0.55; }
-        100% { transform: translateY(-680px); opacity: 0; }
-      }
-      @media (prefers-reduced-motion: reduce) { .scan-l, .scan-r { animation: none; opacity: 0; } }
     </style>
   </defs>
 
-  <!-- Softly feathered inner reading sheet that fades cleanly above the bottom composer -->
-  <rect x="12" y="0" style="width:calc(100% - 24px);height:100%" fill="url(#rg-ccd-sheet)"/>
-  <rect x="12" y="0" style="width:calc(100% - 24px);height:100%" fill="url(#rg-ccd-dock)"/>
+  <!-- Only diffuse color extends behind scrolling text. -->
+  <rect width="100%" height="100%" fill="url(#page)"/>
+  <ellipse cx="50%" cy="-25" rx="50%" ry="126" fill="url(#air)" opacity=".8"/>
+  <ellipse cx="50%" cy="-13" rx="25%" ry="68" fill="url(#dawn)" opacity=".22"/>
 
-  <!-- Left margin rail fading gracefully at top and cleanly above composer -->
-  <rect x="12" y="0" width="1" height="100%" fill="url(#rg-ccd-rail)"/>
-  <rect x="0" y="64" width="12" style="height:calc(100% - 196px)" fill="url(#rg-ccd-ticks-l)"/>
-  <rect x="11.5" y="0" width="2" height="48" rx="1" fill="url(#rg-ccd-pulse-a)" class="scan-l"/>
-
-  <!-- Right margin rail fading gracefully at top and cleanly above composer -->
-  <svg x="100%" y="0" overflow="visible">
-    <rect x="-13" y="0" width="1" height="100%" fill="url(#rg-ccd-rail)"/>
-    <rect x="-12" y="64" width="12" style="height:calc(100% - 196px)" fill="url(#rg-ccd-ticks-r)"/>
+  <!-- Keep the arcs in the host's 3rem gutters. The stars sit clear of the strokes. -->
+  <svg y="66%" overflow="visible">
+    <g class="rise">
+      <ellipse cx="19" rx="19" ry="228" fill="url(#air)"/>
+      <path d="M0 -278 Q60 0 0 278" fill="none" stroke="url(#limb)" stroke-width="1.35"/>
+      <ellipse cx="28" rx="11" ry="139" fill="url(#air)"/>
+      <ellipse cx="29" rx="17" ry="98" fill="url(#sunrise)" opacity=".85"/>
+      <ellipse cx="30" rx="5" ry="49" fill="url(#sunrise)"/>
+      <path d="M30 -7 A7 7 0 0 0 30 7Z" fill="#FFF3CE"/>
+      <g fill="#DEEFFF">
+        <circle cx="18" cy="-53" r="1" opacity=".6"/>
+        <circle cx="6" cy="-85" r=".9" opacity=".55"/>
+        <circle cx="10" cy="42" r="1.15" opacity=".7"/>
+      </g>
+    </g>
   </svg>
-  <svg x="100%" y="100%" overflow="visible">
-    <rect x="-13.5" y="-48" width="2" height="48" rx="1" fill="url(#rg-ccd-pulse-b)" class="scan-r"/>
+  <svg x="100%" y="21%" overflow="visible">
+    <g class="evening">
+      <ellipse class="arc" cx="-21" rx="21" ry="227" fill="url(#air)"/>
+      <path class="arc" d="M0 -258 Q-60 0 0 258" fill="none" stroke="url(#limb)" stroke-width="1.35"/>
+      <ellipse cx="-16" rx="16" ry="96" fill="url(#dawn)" opacity=".85"/>
+      <path d="M-14 -10 Q-13 -1 -7 0 Q-13 1 -14 10 Q-15 1 -21 0 Q-15 -1 -14 -10" fill="#FFF3CE"/>
+      <g fill="#DEEFFF" opacity=".8">
+        <circle cx="-8" cy="-39" r="1.2"/>
+        <circle cx="-17" cy="48" r=".8"/>
+        <circle cx="-7" cy="81" r="1"/>
+        <circle cx="-11" cy="94" r=".7"/>
+      </g>
+    </g>
   </svg>
 </svg>

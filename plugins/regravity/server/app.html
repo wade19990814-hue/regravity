@@ -1362,219 +1362,6 @@
   .status-left.is-ok { color: var(--ok); }
   .status-right { flex: none; color: var(--tertiary); white-space: nowrap; }
 
-  /* Themes view */
-  .themes-toolbar {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-  .themes-toolbar .search-wrap { flex: 1 1 190px; min-width: 150px; }
-  .themes-toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .theme-list-card {
-    width: 100%; text-align: left; border: 1px solid transparent;
-    background: transparent; color: inherit; cursor: pointer;
-    padding: 10px 11px; border-radius: var(--r-md);
-    display: flex; flex-direction: column; gap: 6px;
-    transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
-  }
-  .theme-list-card:hover { background: var(--surface-hover); }
-  .theme-list-card.is-selected {
-    background: var(--accent-soft); border-color: var(--accent-border);
-  }
-  .theme-list-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
-  .theme-list-name {
-    font-size: var(--fs-base); font-weight: 600; color: var(--ink);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .theme-list-badges { display: inline-flex; align-items: center; gap: 4px; flex: none; }
-  .theme-pill {
-    display: inline-flex; align-items: center; gap: 3px;
-    padding: 1px 6px; border-radius: var(--r-pill);
-    font-size: var(--fs-xs); font-weight: 500; line-height: 1.4;
-    background: var(--fill); color: var(--secondary);
-  }
-  .theme-pill.is-builtin { background: var(--accent-soft); color: var(--accent-ink); }
-  .theme-pill.is-warn { background: var(--warn-soft); color: var(--warn); }
-  .theme-pill.is-ok { background: var(--ok-soft); color: var(--ok); }
-  .theme-pill.is-danger { background: var(--danger-soft); color: var(--danger); }
-  .theme-swatches-mini { display: flex; align-items: center; gap: 4px; }
-  .theme-swatch-dot {
-    width: 13px; height: 13px; border-radius: var(--r-pill);
-    border: 1px solid var(--line); flex: none;
-  }
-  .theme-list-meta {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: var(--fs-xs); color: var(--secondary);
-  }
-  .theme-list-plugin { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .theme-detail-scroll {
-    flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px 18px;
-    display: flex; flex-direction: column; gap: 12px;
-  }
-  .theme-detail-scroll > * { flex: none; }
-  .theme-apply-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding: 8px 12px; border-radius: var(--r-md);
-    background: var(--accent-soft); border: 1px solid var(--accent-border);
-    font-size: var(--fs-sm); color: var(--accent-ink);
-  }
-  .theme-warn-box {
-    padding: 9px 12px; border-radius: var(--r-md);
-    background: var(--warn-soft); border: 1px solid var(--border-warning);
-    color: var(--warn); font-size: var(--fs-sm);
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  .theme-warn-title { font-weight: 600; }
-  .theme-warn-list { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
-  .theme-preview-card {
-    border: 1px solid var(--line); border-radius: var(--r-lg);
-    background: var(--surface); overflow: hidden;
-  }
-  .theme-preview-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    padding: 8px 12px; border-bottom: 1px solid var(--line-subtle);
-    background: var(--surface);
-  }
-  .theme-stage {
-    --tp-bg: var(--canvas);
-    --tp-fg: var(--ink);
-    --tp-sidebar: var(--surface);
-    --tp-card: var(--surface);
-    --tp-primary: var(--accent);
-    --tp-primary-fg: var(--on-accent);
-    --tp-border: var(--line);
-    --tp-card-border: var(--line);
-    --tp-code-fg: var(--accent);
-    --tp-link: var(--accent);
-    --tp-ok: var(--ok);
-    --tp-warn: var(--warn);
-    --tp-err: var(--danger);
-    --tp-syn-kw: var(--accent);
-    --tp-syn-fn: var(--info);
-    --tp-syn-str: var(--ok);
-    --tp-syn-cm: var(--secondary);
-    --tp-syn-num: var(--warn);
-    display: grid; grid-template-columns: 118px minmax(0, 1fr);
-    min-height: 268px; background: var(--tp-bg); color: var(--tp-fg);
-    position: relative; overflow: hidden;
-  }
-  .theme-stage-sidebar {
-    background: var(--tp-sidebar); border-right: 1px solid var(--tp-border);
-    padding: 12px 10px; display: flex; flex-direction: column; gap: 7px; z-index: 2;
-  }
-  .theme-stage-brand {
-    font-size: var(--fs-xs); font-weight: 700; color: var(--tp-fg); opacity: 0.92;
-    margin-bottom: 4px;
-  }
-  .theme-stage-nav {
-    font-size: var(--fs-xs); color: var(--tp-fg); opacity: 0.65;
-    padding: 4px 7px; border-radius: var(--r-sm);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .theme-stage-nav.is-active {
-    background: var(--tp-card); border: 1px solid var(--tp-card-border); opacity: 1;
-  }
-  .theme-stage-main {
-    position: relative; overflow: hidden; padding: 16px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-    background: var(--tp-bg);
-  }
-  .theme-wp-layer {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 0;
-  }
-  .theme-wp-home {
-    object-fit: cover; object-position: center;
-    -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 100%) 0%, rgb(0 0 0 / 100%) 12%, rgb(0 0 0 / 60%) 35%, rgb(0 0 0 / 25%) 55%, rgb(0 0 0 / 7%) 72%, rgb(0 0 0 / 0%) 85%, rgb(0 0 0 / 0%) 100%);
-    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 100%) 0%, rgb(0 0 0 / 100%) 12%, rgb(0 0 0 / 60%) 35%, rgb(0 0 0 / 25%) 55%, rgb(0 0 0 / 7%) 72%, rgb(0 0 0 / 0%) 85%, rgb(0 0 0 / 0%) 100%);
-  }
-  .theme-wp-chat { object-fit: cover; object-position: center; }
-  .theme-wp-chatcol { object-fit: fill; object-position: center; }
-  .theme-wp-veil {
-    position: absolute; inset: 0; background: var(--tp-bg); opacity: 0.55;
-    pointer-events: none; z-index: 1;
-  }
-  .theme-stage-content {
-    position: relative; z-index: 2; display: flex; flex-direction: column; gap: 10px;
-    flex: 1 1 auto; justify-content: center;
-  }
-  .theme-home-greeting {
-    align-self: center; padding: 6px 14px; border-radius: var(--r-pill);
-    background: var(--tp-card); border: 1px solid var(--tp-card-border);
-    font-size: var(--fs-md); font-weight: 600; color: var(--tp-fg);
-    backdrop-filter: blur(8px);
-  }
-  .theme-mock-composer {
-    align-self: center; width: 100%; max-width: 390px;
-    background: var(--tp-card); border: 1px solid var(--tp-card-border);
-    border-radius: var(--r-lg); padding: 10px 12px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .theme-mock-placeholder { font-size: var(--fs-sm); color: var(--tp-fg); opacity: 0.58; }
-  .theme-mock-send {
-    padding: 4px 10px; border-radius: var(--r-md);
-    background: var(--tp-primary); color: var(--tp-primary-fg);
-    font-size: var(--fs-xs); font-weight: 600; flex: none;
-  }
-  .theme-chat-prompt {
-    align-self: flex-end; max-width: 82%;
-    background: var(--tp-card); border: 1px solid var(--tp-card-border);
-    border-radius: var(--r-md); padding: 7px 10px;
-    font-size: var(--fs-sm); color: var(--tp-fg);
-  }
-  .theme-chat-prose {
-    font-size: var(--fs-sm); line-height: 1.5; color: var(--tp-fg);
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .theme-chat-inline {
-    font-family: var(--mono); font-size: var(--fs-xs); color: var(--tp-code-fg);
-    padding: 1px 4px; border-radius: var(--r-xs); background: rgb(127 127 127 / 12%);
-  }
-  .theme-chat-link { color: var(--tp-link); text-decoration: underline; }
-  .theme-chat-statuses { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-xs); font-weight: 600; }
-  .theme-st-ok { color: var(--tp-ok); }
-  .theme-st-warn { color: var(--tp-warn); }
-  .theme-st-err { color: var(--tp-err); }
-  .theme-code-sample {
-    margin: 0; padding: 8px 10px; border-radius: var(--r-md);
-    background: rgb(127 127 127 / 9%); border: 1px solid var(--tp-border);
-    font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.5;
-    overflow-x: auto; color: var(--tp-fg);
-  }
-  .theme-syn-kw { color: var(--tp-syn-kw); }
-  .theme-syn-fn { color: var(--tp-syn-fn); }
-  .theme-syn-str { color: var(--tp-syn-str); }
-  .theme-syn-cm { color: var(--tp-syn-cm); }
-  .theme-syn-num { color: var(--tp-syn-num); }
-  .theme-meta-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px;
-  }
-  .theme-swatch-card {
-    display: flex; align-items: center; gap: 8px; padding: 7px 9px;
-    border: 1px solid var(--line); border-radius: var(--r-md);
-    background: var(--surface); cursor: pointer; text-align: left; color: inherit;
-    transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-  }
-  .theme-swatch-card:hover { background: var(--surface-hover); border-color: var(--accent-border); }
-  .theme-swatch-chip {
-    width: 22px; height: 22px; border-radius: var(--r-sm);
-    border: 1px solid var(--line); flex: none;
-  }
-  .theme-swatch-info { min-width: 0; display: flex; flex-direction: column; }
-  .theme-swatch-key { font-size: var(--fs-xs); color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .theme-swatch-hex { font-family: var(--mono); font-size: var(--fs-xs); color: var(--ink); font-weight: 500; }
-  .theme-wp-list { display: flex; flex-direction: column; gap: 6px; }
-  .theme-wp-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-md);
-    background: var(--surface); font-size: var(--fs-xs);
-  }
-  .theme-wp-src { font-family: var(--mono); color: var(--ink); word-break: break-all; }
-  .theme-section-label { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); margin-bottom: 6px; }
-  .theme-path-line {
-    font-family: var(--mono); font-size: var(--fs-xs); color: var(--secondary);
-    word-break: break-all;
-  }
-
   /* Responsive / Aux Pane */
   @media (max-width: 960px) {
     .usage-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1665,15 +1452,6 @@
           <path d="M4 13.5v1.5A1.5 1.5 0 0 0 5.5 16.5h9a1.5 1.5 0 0 0 1.5-1.5v-1.5"/>
         </svg>
         <span id="tabImportLabel"></span>
-      </button>
-      <button type="button" class="seg-btn hidden" id="tabThemes" role="tab" aria-selected="false">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 3.2a6.8 6.8 0 1 0 0 13.6h1.3a1.9 1.9 0 0 0 1.4-3.2 1.8 1.8 0 0 1 1.3-3h1.1a1.7 1.7 0 0 0 1.7-1.7A5.7 5.7 0 0 0 10 3.2z"/>
-          <circle cx="7.1" cy="8.4" r="0.9" fill="currentColor" stroke="none"/>
-          <circle cx="10.2" cy="6.6" r="0.9" fill="currentColor" stroke="none"/>
-          <circle cx="13.2" cy="8.2" r="0.9" fill="currentColor" stroke="none"/>
-        </svg>
-        <span id="tabThemesLabel"></span>
       </button>
       <button type="button" class="seg-btn" id="tabUsage" role="tab" aria-selected="false">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2025,107 +1803,6 @@
     </div>
   </section>
 
-  <!-- View 1c: Local Themes -->
-  <section class="view" id="viewThemes">
-    <div class="sessions-shell">
-      <div class="themes-toolbar">
-        <div class="search-wrap" id="themeSearchWrap">
-          <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="9" cy="9" r="5.5"/><line x1="13.2" y1="13.2" x2="17" y2="17"/>
-          </svg>
-          <input type="search" class="input-search" id="themeSearchInput" autocomplete="off">
-          <kbd class="search-kbd" aria-hidden="true">/</kbd>
-          <button type="button" class="search-clear" id="btnClearThemeSearch" aria-label="Clear">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="5.5" y1="5.5" x2="14.5" y2="14.5"/><line x1="14.5" y1="5.5" x2="5.5" y2="14.5"/></svg>
-          </button>
-        </div>
-
-        <div class="segmented" id="themeModeGroup" role="group">
-          <button type="button" class="seg-btn" data-thememode="all" aria-pressed="true"></button>
-          <button type="button" class="seg-btn" data-thememode="dark" aria-pressed="false"></button>
-          <button type="button" class="seg-btn" data-thememode="light" aria-pressed="false"></button>
-        </div>
-
-        <div class="themes-toolbar-right">
-          <span class="summary-pill" id="themeSummaryPill"></span>
-          <button type="button" class="btn btn-xs btn-ghost" id="btnThemesOpenRoot"></button>
-        </div>
-      </div>
-
-      <div class="sessions-split" id="themesSplit">
-        <div class="sessions-list-pane" id="themesList"></div>
-        <div class="sessions-detail-pane" id="themesDetail">
-          <div class="empty-state" id="themeEmptyState">
-            <div class="empty-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3a9 9 0 1 0 0 18h1.6a2.3 2.3 0 0 0 1.7-3.8 2.2 2.2 0 0 1 1.6-3.7h1.4A2.2 2.2 0 0 0 20.5 11 7.6 7.6 0 0 0 12 3z"/>
-                <circle cx="8.2" cy="10" r="1.1" fill="currentColor" stroke="none"/>
-                <circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/>
-                <circle cx="15.8" cy="9.8" r="1.1" fill="currentColor" stroke="none"/>
-              </svg>
-            </div>
-            <div class="empty-title" id="themeEmptyTitle"></div>
-          </div>
-
-          <div id="themeDetailContent" class="hidden" style="display:flex;flex-direction:column;height:100%;min-height:0">
-            <div class="detail-head">
-              <div class="detail-head-copy">
-                <div class="detail-title-row">
-                  <button type="button" class="btn btn-xs btn-ghost detail-back-btn" id="btnThemeBackList"></button>
-                  <h2 class="detail-title" id="themeDetailTitle"></h2>
-                </div>
-                <div class="detail-meta" id="themeDetailMeta"></div>
-              </div>
-              <div class="detail-actions">
-                <button type="button" class="btn btn-xs btn-ghost" id="btnThemeRevealFile"></button>
-                <button type="button" class="btn btn-xs btn-ghost" id="btnThemeRevealDir"></button>
-                <button type="button" class="btn btn-xs btn-ghost session-more hidden" id="btnThemeMore" popovertarget="themeActionMenu"><span aria-hidden="true">•••</span></button>
-                <div class="session-menu" id="themeActionMenu" popover>
-                  <button type="button" class="is-danger" id="btnThemeTrashSingle"></button>
-                  <button type="button" class="is-danger hidden" id="btnThemeTrashPlugin"></button>
-                </div>
-              </div>
-            </div>
-
-            <div class="theme-detail-scroll">
-              <div class="theme-apply-bar" id="themeApplyBar"></div>
-              <div class="theme-warn-box hidden" id="themeWarnBox">
-                <div class="theme-warn-title" id="themeWarnTitle"></div>
-                <ul class="theme-warn-list" id="themeWarnList"></ul>
-              </div>
-
-              <div class="theme-preview-card">
-                <div class="theme-preview-bar">
-                  <div class="segmented" id="themeSurfaceGroup" role="group">
-                    <button type="button" class="seg-btn" data-surface="home" aria-pressed="true"></button>
-                    <button type="button" class="seg-btn" data-surface="chat" aria-pressed="false"></button>
-                  </div>
-                  <label class="filter-pill is-compact">
-                    <input type="checkbox" id="chkThemeStrong">
-                    <span id="lblThemeStrong"></span>
-                  </label>
-                </div>
-                <div class="theme-stage" id="themePreviewStage"></div>
-              </div>
-
-              <div id="themeSwatchesWrap">
-                <div class="theme-section-label" id="themeSwatchesTitle"></div>
-                <div class="theme-meta-grid" id="themeSwatchesGrid"></div>
-              </div>
-
-              <div class="hidden" id="themeWallpapersWrap">
-                <div class="theme-section-label" id="themeWallpapersTitle"></div>
-                <div class="theme-wp-list" id="themeWallpapersList"></div>
-              </div>
-
-              <div class="theme-path-line" id="themePathLine"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- View 2: Usage -->
   <section class="view" id="viewUsage">
     <div class="usage-scroll">
@@ -2397,24 +2074,6 @@
                 <label class="ext-source-opt"><input type="checkbox" id="chkExtOpencode" checked><span>OpenCode</span><span class="ext-source-detected hidden" id="detExtOpencode"></span></label>
               </div>
             </div>
-
-            <div class="setting-item" id="rowThemesManager">
-              <label class="feature-setting" for="chkThemesManager">
-                <span class="feature-symbol" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 3.2a6.8 6.8 0 1 0 0 13.6h1.3a1.9 1.9 0 0 0 1.4-3.2 1.8 1.8 0 0 1 1.3-3h1.1a1.7 1.7 0 0 0 1.7-1.7A5.7 5.7 0 0 0 10 3.2z"/>
-                    <circle cx="7.1" cy="8.4" r="0.9" fill="currentColor" stroke="none"/>
-                    <circle cx="10.2" cy="6.6" r="0.9" fill="currentColor" stroke="none"/>
-                    <circle cx="13.2" cy="8.2" r="0.9" fill="currentColor" stroke="none"/>
-                  </svg>
-                </span>
-                <span class="feature-copy">
-                  <span class="feature-title" id="themesManagerTitle"></span>
-                  <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="themesManagerDesc"></span></span>
-                </span>
-                <input class="setting-switch" type="checkbox" role="switch" id="chkThemesManager">
-              </label>
-            </div>
           </div>
         </section>
 
@@ -2488,15 +2147,6 @@
   <div class="modal-actions">
     <button type="button" class="btn btn-ghost" id="btnRecycleCancel"></button>
     <button type="button" class="btn btn-primary" id="btnRecycleConfirm"></button>
-  </div>
-</dialog>
-
-<dialog class="modal-box" id="themeDeleteModal" aria-labelledby="themeDeleteModalTitle" aria-describedby="themeDeleteModalDesc">
-  <h3 id="themeDeleteModalTitle"></h3>
-  <p class="modal-desc" id="themeDeleteModalDesc"></p>
-  <div class="modal-actions">
-    <button type="button" class="btn btn-ghost" id="btnThemeDeleteCancel"></button>
-    <button type="button" class="btn btn-primary" id="btnThemeDeleteConfirm"></button>
   </div>
 </dialog>
 
@@ -2603,58 +2253,11 @@
 
   const I18N = {
     en: {
-      sessions: 'Sessions', importTab: 'External', themesTab: 'Themes', usage: 'Usage', network: 'Network', features: 'Features',
+      sessions: 'Sessions', importTab: 'External', usage: 'Usage', network: 'Network', features: 'Features',
       featuresTitle: 'Features',
       featuresSubtitle: 'Changes take effect immediately without restarting Antigravity.',
       featuresGroupTitle: 'Conversation assistance',
       safetyGroupTitle: 'Safety guardrails',
-      themesManagerTitle: 'Local themes',
-      themesManagerDesc: 'Show a Themes tab to browse, preview, locate, and move local Antigravity plugin themes to Trash. Regravity\'s built-in Dark & Light theme is always available in Antigravity Settings > Appearance > Preset.',
-      themesSearchPlaceholder: 'Search local themes or plugins…',
-      themeModeAll: 'All', themeModeDark: 'Dark', themeModeLight: 'Light',
-      themeSummary: '$1 themes · $2 plugins',
-      themeOpenPluginsDir: 'Plugins folder',
-      themeEmptyTitle: 'Select a local theme to preview',
-      themeNoResults: 'No local plugin themes found.',
-      themeBuiltinBadge: 'Built-in',
-      themeRevealFile: 'Locate JSON',
-      themeRevealDir: 'Open folder',
-      themeTrashSingle: 'Move theme JSON to Trash',
-      themeTrashPlugin: 'Move theme plugin to Trash',
-      themeApplyHint: 'To enable "$1": open Antigravity Settings > Appearance > Preset (or Plugins → $2 → Apply).',
-      themeWarnHeading: 'Validation notes',
-      themeSurfaceHome: 'Home', themeSurfaceChat: 'Chat', themeStrongContrast: 'Strong contrast',
-      themeSwatchesTitle: 'Color seeds (click to copy)',
-      themeWallpapersTitle: 'Wallpapers',
-      themeWpHome: 'Home', themeWpChat: 'Chat', themeWpChatCol: 'Chat column',
-      themeWpOk: 'Ready', themeWpErr: 'Invalid',
-      themeMockBrand: 'Antigravity', themeMockNav1: 'New chat', themeMockNav2: 'Workspace',
-      themeMockGreeting: 'What shall we build?', themeMockComposer: 'Ask Antigravity anything…', themeMockSend: 'Send',
-      themeMockPrompt: 'Preview the palette and syntax tokens.',
-      themeMockProseLead: 'Inline code ', themeMockProseLink: 'theme docs',
-      themeMockOk: 'AA contrast', themeMockWarn: 'Notice', themeMockErr: 'Error',
-      themeCopiedColor: 'Copied $1',
-      themeRevealedToast: 'Opened in file manager.',
-      themeDeleteTitleSingle: 'Move theme file to Trash?',
-      themeDeleteDescSingle: 'Move "$1" ($2) to your OS Trash / Recycle Bin. Shared wallpapers remain intact and you can restore the file from Trash.',
-      themeDeleteTitlePlugin: 'Move theme plugin to Trash?',
-      themeDeleteDescPlugin: 'Move the entire theme-only plugin folder "$1" ($2) to your OS Trash / Recycle Bin. You can restore it from Trash anytime.',
-      themeDeleteConfirm: 'Move to Trash',
-      themeDeletedToast: 'Moved to Trash.',
-      themeWarnMap_theme_json_too_large: 'Theme JSON exceeds the 64 KiB Antigravity limit.',
-      themeWarnMap_invalid_json: 'Could not parse JSONC syntax.',
-      themeWarnMap_invalid_json_object: 'Theme file must contain a JSON object.',
-      themeWarnMap_reserved_label: 'Label conflicts with a built-in Antigravity preset and will be ignored.',
-      themeWarnMap_low_contrast_body: 'Body text contrast (foreground/background) is below WCAG AA (4.5:1).',
-      themeWarnMap_low_contrast_primary: 'Primary button contrast (primaryForeground/primary) is below WCAG AA (4.5:1).',
-      themeWarnMap_wallpaper_missing: 'Wallpaper file not found.',
-      themeWarnMap_wallpaper_outside_plugin: 'Wallpaper path escapes the plugin folder and will be dropped.',
-      themeWarnMap_wallpaper_unsupported_format: 'Unsupported wallpaper format (use .svg, .webp, .png, or .jpg).',
-      themeWarnMap_svg_too_large: 'SVG wallpaper exceeds the 512 KiB limit.',
-      themeWarnMap_raster_too_large: 'Raster wallpaper exceeds the 4 MiB limit.',
-      themeWarnMap_svg_missing_xmlns: 'SVG root element is missing xmlns="http://www.w3.org/2000/svg".',
-      themeWarnMap_svg_dtd_forbidden: 'SVG contains a DTD internal subset, which Antigravity rejects.',
-      themeWarnMap_wallpaper_unreadable: 'Wallpaper file could not be read.',
       featuresTimingTag: 'Instant',
       memoryAidTitle: 'Post-compact memory aid',
       memoryAidDesc: 'Recap Git state, active plan steps, recent errors, and user corrections after compaction.',
@@ -2801,58 +2404,11 @@
       workspace: 'Workspace', session: 'Session',
     },
     zh: {
-      sessions: '会话管理', importTab: '外部会话', themesTab: '本地主题', usage: '会话用量', network: '网络检测', features: '功能增强',
+      sessions: '会话管理', importTab: '外部会话', usage: '会话用量', network: '网络检测', features: '功能增强',
       featuresTitle: '功能增强',
       featuresSubtitle: '所有开关即时生效，无需重启 Antigravity。',
       featuresGroupTitle: '对话辅助',
       safetyGroupTitle: '安全护栏',
-      themesManagerTitle: '本地主题管理',
-      themesManagerDesc: '显示「本地主题」标签页，用于查看、预览、定位目录并将本地主题插件安全移入回收站。Regravity 内置深/浅双模主题默认即可在 Antigravity「设置 > 外观 > 预设」中选用。',
-      themesSearchPlaceholder: '搜索本地主题或插件名…',
-      themeModeAll: '全部', themeModeDark: '深色', themeModeLight: '浅色',
-      themeSummary: '$1 套主题 · $2 个插件',
-      themeOpenPluginsDir: '打开插件目录',
-      themeEmptyTitle: '选择一套本地主题进行预览',
-      themeNoResults: '未检测到本地插件主题。',
-      themeBuiltinBadge: '内置',
-      themeRevealFile: '定位文件',
-      themeRevealDir: '打开目录',
-      themeTrashSingle: '移入回收站（仅此主题）',
-      themeTrashPlugin: '移入回收站（整个主题插件）',
-      themeApplyHint: '启用「$1」：前往 Antigravity「设置 > 外观 > 预设」（或「插件 → $2 → Apply」）。',
-      themeWarnHeading: '校验提示',
-      themeSurfaceHome: '首页 Home', themeSurfaceChat: '对话 Chat', themeStrongContrast: '强对比度',
-      themeSwatchesTitle: '配色令牌（点击复制色值）',
-      themeWallpapersTitle: '壁纸资源',
-      themeWpHome: '首页壁纸', themeWpChat: '对话背景', themeWpChatCol: '阅读列叠层',
-      themeWpOk: '正常', themeWpErr: '异常',
-      themeMockBrand: 'Antigravity', themeMockNav1: '新对话', themeMockNav2: '当前工作区',
-      themeMockGreeting: '今天想做什么？', themeMockComposer: '向 Antigravity 提问…', themeMockSend: '发送',
-      themeMockPrompt: '预览当前主题的界面配色与代码高亮效果。',
-      themeMockProseLead: '行内代码 ', themeMockProseLink: '主题规范文档',
-      themeMockOk: 'AA 对比度', themeMockWarn: '提醒', themeMockErr: '错误',
-      themeCopiedColor: '已复制 $1',
-      themeRevealedToast: '已在文件管理器中打开。',
-      themeDeleteTitleSingle: '移入回收站（单个主题）？',
-      themeDeleteDescSingle: '将「$1」（$2）移入系统回收站。共享壁纸文件会保留，可随时从回收站恢复。',
-      themeDeleteTitlePlugin: '移入回收站（整个主题插件）？',
-      themeDeleteDescPlugin: '将纯主题插件目录「$1」（$2）整个移入系统回收站，可随时从回收站恢复。',
-      themeDeleteConfirm: '移入回收站',
-      themeDeletedToast: '已移入回收站。',
-      themeWarnMap_theme_json_too_large: '主题 JSON 超过 64 KiB 上限。',
-      themeWarnMap_invalid_json: 'JSONC 语法解析失败。',
-      themeWarnMap_invalid_json_object: '主题文件根节点必须是 JSON 对象。',
-      themeWarnMap_reserved_label: '主题名称与 Antigravity 内置预设重名，会被客户端忽略。',
-      themeWarnMap_low_contrast_body: '正文文字对比度（foreground/background）低于 WCAG AA（4.5:1）。',
-      themeWarnMap_low_contrast_primary: '主按钮对比度（primaryForeground/primary）低于 WCAG AA（4.5:1）。',
-      themeWarnMap_wallpaper_missing: '壁纸文件不存在。',
-      themeWarnMap_wallpaper_outside_plugin: '壁纸路径超出插件目录范围，会被客户端忽略。',
-      themeWarnMap_wallpaper_unsupported_format: '壁纸格式不支持（仅支持 .svg/.webp/.png/.jpg）。',
-      themeWarnMap_svg_too_large: 'SVG 壁纸超过 512 KiB 上限。',
-      themeWarnMap_raster_too_large: '位图壁纸超过 4 MiB 上限。',
-      themeWarnMap_svg_missing_xmlns: 'SVG 缺少 xmlns="http://www.w3.org/2000/svg"。',
-      themeWarnMap_svg_dtd_forbidden: 'SVG 包含 DTD 内部子集，会被客户端拒绝。',
-      themeWarnMap_wallpaper_unreadable: '无法读取壁纸文件。',
       featuresTimingTag: '即时生效',
       memoryAidTitle: '压缩防遗忘',
       memoryAidDesc: '上下文压缩后自动补充 Git 状态、未完成步骤、近期报错与用户要求，减少遗忘。',
@@ -3018,7 +2574,6 @@
     guardDangerousCommands: false,
     guardSensitiveFiles: false,
     externalSessionsEnabled: false,
-    themesManagerEnabled: false,
     externalSources: { codex: true, claudeCode: true, cursor: true, opencode: true },
     detectedExternalTools: { codex: false, claudeCode: false, cursor: false, opencode: false },
     globalHookActive: false,
@@ -3073,16 +2628,6 @@
     impIncludeCodexArchived: false,
     impData: null,
     impExpandedGroups: new Set(),
-    themesData: null,
-    themeQuery: '',
-    themeModeFilter: 'all',
-    selectedThemeKey: '',
-    themePreview: null,
-    themePreviewSurface: 'home',
-    themePreviewStrong: false,
-    loadingThemePreview: false,
-    pendingThemeDelete: null,
-    deletingTheme: false,
     impCollapsedGroups: new Set(),
     impActiveId: '',
     impDetail: null,
@@ -3252,16 +2797,8 @@
 
   function updateFooterSummary() {
     if (state.tab === 'features') {
-      const enabledCount = [state.memoryAidEnabled, state.externalSessionsEnabled, state.themesManagerEnabled, state.guardDangerousCommands, state.guardSensitiveFiles].filter(Boolean).length;
-      setStatus(`${tr('featuresTitle')} · ${enabledCount} / 5 ${tr('memoryAidOn')}`, tr('featuresTimingTag'));
-      return;
-    }
-    if (state.tab === 'themes') {
-      if (state.themesData) {
-        setStatus(tr('themeSummary', state.themesData.themeCount || 0, state.themesData.pluginCount || 0), state.privacy ? '' : (state.themesData.pluginsDir || ''));
-      } else {
-        setStatus('');
-      }
+      const enabledCount = [state.memoryAidEnabled, state.externalSessionsEnabled, state.guardDangerousCommands, state.guardSensitiveFiles].filter(Boolean).length;
+      setStatus(`${tr('featuresTitle')} · ${enabledCount} / 4 ${tr('memoryAidOn')}`, tr('featuresTimingTag'));
       return;
     }
     if (state.tab === 'network') {
@@ -3919,11 +3456,6 @@
     if (!show && state.tab === 'import') {
       switchTab('sessions');
     }
-    const showThemes = Boolean(state.themesManagerEnabled);
-    el('tabThemes')?.classList.toggle('hidden', !showThemes);
-    if (!showThemes && state.tab === 'themes') {
-      switchTab('sessions');
-    }
   }
 
   function applySettings(s) {
@@ -3932,7 +3464,6 @@
     if (s.guardDangerousCommands !== undefined) state.guardDangerousCommands = Boolean(s.guardDangerousCommands);
     if (s.guardSensitiveFiles !== undefined) state.guardSensitiveFiles = Boolean(s.guardSensitiveFiles);
     if (s.externalSessionsEnabled !== undefined) state.externalSessionsEnabled = Boolean(s.externalSessionsEnabled);
-    if (s.themesManagerEnabled !== undefined) state.themesManagerEnabled = Boolean(s.themesManagerEnabled);
     if (s.externalSources && typeof s.externalSources === 'object') {
       state.externalSources = {
         codex: s.externalSources.codex !== false,
@@ -3957,7 +3488,6 @@
     };
     bindSwitch('chkMemoryAid', 'rowMemoryAid', state.memoryAidEnabled);
     bindSwitch('chkExternalSessions', 'rowExternalSessions', state.externalSessionsEnabled);
-    bindSwitch('chkThemesManager', 'rowThemesManager', state.themesManagerEnabled);
     bindSwitch('chkGuardCmd', 'rowGuardCmd', state.guardDangerousCommands);
     bindSwitch('chkGuardFiles', 'rowGuardFiles', state.guardSensitiveFiles);
 
@@ -4044,7 +3574,6 @@
   function renderLabels() {
     el('tabSessionsLabel').textContent = tr('sessions');
     el('tabImportLabel').textContent = tr('importTab');
-    el('tabThemesLabel').textContent = tr('themesTab');
     el('tabUsageLabel').textContent = tr('usage');
     el('tabNetworkLabel').textContent = tr('network');
     el('tabFeaturesLabel').textContent = tr('features');
@@ -4058,31 +3587,6 @@
     el('memoryAidDesc').textContent = tr('memoryAidDesc');
     el('extSessionsTitle').textContent = tr('extSessionsTitle');
     el('extSessionsDesc').textContent = tr('extSessionsDesc');
-    el('themesManagerTitle').textContent = tr('themesManagerTitle');
-    el('themesManagerDesc').textContent = tr('themesManagerDesc');
-
-    // Themes view labels
-    el('themeSearchInput').placeholder = tr('themesSearchPlaceholder');
-    el('btnThemesOpenRoot').textContent = tr('themeOpenPluginsDir');
-    el('themeEmptyTitle').textContent = tr('themeEmptyTitle');
-    el('btnThemeBackList').textContent = tr('backToList');
-    el('btnThemeRevealFile').textContent = tr('themeRevealFile');
-    el('btnThemeRevealDir').textContent = tr('themeRevealDir');
-    el('btnThemeTrashSingle').textContent = tr('themeTrashSingle');
-    el('btnThemeTrashPlugin').textContent = tr('themeTrashPlugin');
-    el('themeWarnTitle').textContent = tr('themeWarnHeading');
-    el('lblThemeStrong').textContent = tr('themeStrongContrast');
-    el('themeSwatchesTitle').textContent = tr('themeSwatchesTitle');
-    el('themeWallpapersTitle').textContent = tr('themeWallpapersTitle');
-    el('btnThemeDeleteCancel').textContent = tr('cancel');
-    el('btnThemeDeleteConfirm').textContent = tr('themeDeleteConfirm');
-    for (const b of el('themeModeGroup').querySelectorAll('button[data-thememode]')) {
-      const m = b.dataset.thememode;
-      b.textContent = m === 'dark' ? tr('themeModeDark') : m === 'light' ? tr('themeModeLight') : tr('themeModeAll');
-    }
-    for (const b of el('themeSurfaceGroup').querySelectorAll('button[data-surface]')) {
-      b.textContent = b.dataset.surface === 'chat' ? tr('themeSurfaceChat') : tr('themeSurfaceHome');
-    }
     el('guardCmdTitle').textContent = tr('guardCmdTitle');
     el('guardCmdDesc').textContent = tr('guardCmdDesc');
     el('guardFilesTitle').textContent = tr('guardFilesTitle');
@@ -6232,9 +5736,6 @@
       renderImportWorkspaceSelect();
       renderExternalImportList();
       renderExternalImportDetail();
-    } else if (state.tab === 'themes') {
-      renderThemesList();
-      renderThemeDetail();
     } else if (state.tab === 'usage') {
       renderUsageAll();
     } else if (state.tab === 'network') {
@@ -6580,390 +6081,16 @@
     }
   }
 
-  // -------------------------------------------------------------------------
-  // Local Themes View
-  // -------------------------------------------------------------------------
-  function formatThemeWarning(code) {
-    const raw = String(code || '');
-    if (raw.startsWith('invalid_core_seed:')) {
-      const key = raw.slice('invalid_core_seed:'.length);
-      return isZh() ? `核心色值 ${key} 必须为不透明 #rgb / #rrggbb 格式。` : `Core seed "${key}" must be an opaque #rgb or #rrggbb color.`;
-    }
-    const colonIdx = raw.indexOf(':');
-    if (colonIdx > 0) {
-      const surface = raw.slice(0, colonIdx);
-      const errCode = raw.slice(colonIdx + 1);
-      const sLabel = surface === 'home' ? tr('themeWpHome') : surface === 'chat' ? tr('themeWpChat') : tr('themeWpChatCol');
-      const mapped = tr('themeWarnMap_' + errCode);
-      return `${sLabel}: ${mapped === 'themeWarnMap_' + errCode ? errCode : mapped}`;
-    }
-    const mapped = tr('themeWarnMap_' + raw);
-    return mapped === 'themeWarnMap_' + raw ? raw : mapped;
-  }
-
-  function filteredLocalThemes() {
-    const all = state.themesData?.themes || [];
-    const q = state.themeQuery.trim().toLowerCase();
-    return all.filter(t => {
-      if (state.themeModeFilter !== 'all' && t.mode !== state.themeModeFilter) return false;
-      if (!q) return true;
-      return (
-        String(t.label || '').toLowerCase().includes(q) ||
-        String(t.id || '').toLowerCase().includes(q) ||
-        String(t.pluginDisplayName || '').toLowerCase().includes(q) ||
-        String(t.pluginDirName || '').toLowerCase().includes(q)
-      );
-    });
-  }
-
-  function syncThemeToolbarVisuals() {
-    const wrap = el('themeSearchWrap');
-    if (wrap) wrap.classList.toggle('has-value', Boolean(state.themeQuery));
-    for (const b of el('themeModeGroup').querySelectorAll('button[data-thememode]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.thememode === state.themeModeFilter));
-    }
-    for (const b of el('themeSurfaceGroup').querySelectorAll('button[data-surface]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.surface === state.themePreviewSurface));
-    }
-    const chk = el('chkThemeStrong');
-    if (chk) chk.checked = Boolean(state.themePreviewStrong);
-  }
-
-  function renderThemesList() {
-    syncThemeToolbarVisuals();
-    const list = el('themesList');
-    const pill = el('themeSummaryPill');
-    const data = state.themesData;
-    if (!data) {
-      list.replaceChildren(mk('div', 'empty-row', tr('loading')));
-      if (pill) pill.textContent = '';
-      return;
-    }
-    if (pill) pill.textContent = tr('themeSummary', data.themeCount || 0, data.pluginCount || 0);
-    const items = filteredLocalThemes();
-    if (!items.length) {
-      list.replaceChildren(mk('div', 'empty-row', tr('themeNoResults')));
-      el('themesSplit').classList.toggle('has-selection', Boolean(state.selectedThemeKey));
-      return;
-    }
-    if (state.selectedThemeKey && !items.some(t => t.key === state.selectedThemeKey)) {
-      state.selectedThemeKey = '';
-      state.themePreview = null;
-    }
-    if (!state.selectedThemeKey && items.length > 0) {
-      selectLocalTheme(items[0]);
-      return;
-    }
-    el('themesSplit').classList.toggle('has-selection', Boolean(state.selectedThemeKey));
-    const cards = items.map(t => {
-      const card = mk('button', 'theme-list-card' + (t.key === state.selectedThemeKey ? ' is-selected' : ''));
-      card.type = 'button';
-      const top = mk('div', 'theme-list-top');
-      top.append(mk('span', 'theme-list-name', t.label));
-      const badges = mk('span', 'theme-list-badges');
-      badges.append(mk('span', 'theme-pill', t.mode === 'light' ? tr('themeModeLight') : tr('themeModeDark')));
-      if (t.isRegravitySelf) badges.append(mk('span', 'theme-pill is-builtin', tr('themeBuiltinBadge')));
-      if (t.warnings?.length) badges.append(mk('span', 'theme-pill is-warn', String(t.warnings.length)));
-      top.append(badges);
-
-      const swatches = mk('div', 'theme-swatches-mini');
-      for (const hex of (t.swatches || []).slice(0, 5)) {
-        const dot = mk('span', 'theme-swatch-dot');
-        dot.style.background = hex;
-        dot.title = hex;
-        swatches.append(dot);
-      }
-
-      const meta = mk('div', 'theme-list-meta');
-      const plug = mk('span', 'theme-list-plugin', `${t.pluginDisplayName}${t.pluginVersion ? ' · v' + t.pluginVersion : ''}`);
-      const sizeText = formatBytes(t.totalBytes || t.fileBytes || 0);
-      const wpCnt = (t.wallpaperSurfaces || []).length;
-      const right = mk('span', '', wpCnt ? `${wpCnt} SVG/IMG · ${sizeText}` : sizeText);
-      meta.append(plug, right);
-
-      card.append(top, swatches, meta);
-      card.addEventListener('click', () => selectLocalTheme(t));
-      return card;
-    });
-    list.replaceChildren(...cards);
-  }
-
-  function renderThemePreviewStage(theme, wallpaperDataUris) {
-    const stage = el('themePreviewStage');
-    const seeds = theme.seeds || {};
-    const syn = theme.syntax || {};
-    const strong = Boolean(state.themePreviewStrong);
-    const surface = state.themePreviewSurface === 'chat' ? 'chat' : 'home';
-
-    const bg = seeds.background || '';
-    const fg = seeds.foreground || '';
-    const sidebar = (strong && seeds.sidebarStrong) || seeds.sidebar || bg;
-    const card = (strong && seeds.cardStrong) || seeds.card || bg;
-    const border = (strong && seeds.borderStrong) || seeds.border || '';
-    const cardBorder = (strong && seeds.cardBorderStrong) || seeds.cardBorder || border;
-
-    const props = {
-      '--tp-bg': bg,
-      '--tp-fg': fg,
-      '--tp-sidebar': sidebar,
-      '--tp-card': card,
-      '--tp-primary': seeds.primary || '',
-      '--tp-primary-fg': seeds.primaryForeground || '',
-      '--tp-border': border,
-      '--tp-card-border': cardBorder,
-      '--tp-code-fg': seeds.codeForeground || seeds.primary || fg,
-      '--tp-link': seeds.link || seeds.primary || fg,
-      '--tp-ok': seeds.success || '',
-      '--tp-warn': seeds.warning || '',
-      '--tp-err': seeds.error || '',
-      '--tp-syn-kw': syn.keyword || fg,
-      '--tp-syn-fn': syn.function || fg,
-      '--tp-syn-str': syn.string || fg,
-      '--tp-syn-cm': syn.comment || fg,
-      '--tp-syn-num': syn.number || fg,
-    };
-    for (const [k, v] of Object.entries(props)) {
-      if (v) stage.style.setProperty(k, v);
-      else stage.style.removeProperty(k);
-    }
-
-    const side = mk('div', 'theme-stage-sidebar', null,
-      mk('div', 'theme-stage-brand', tr('themeMockBrand')),
-      mk('div', 'theme-stage-nav is-active', tr('themeMockNav1')),
-      mk('div', 'theme-stage-nav', tr('themeMockNav2')),
-    );
-
-    const main = mk('div', 'theme-stage-main');
-    const wps = wallpaperDataUris || {};
-    if (surface === 'home') {
-      const homeWp = wps.home;
-      if (homeWp?.dataUri) {
-        const img = mk('img', 'theme-wp-layer theme-wp-home');
-        img.src = homeWp.dataUri;
-        img.alt = '';
-        img.style.opacity = String(homeWp.opacity ?? 1);
-        if (homeWp.rendering === 'pixelated') img.style.imageRendering = 'pixelated';
-        main.append(img);
-      }
-      const content = mk('div', 'theme-stage-content', null,
-        mk('div', 'theme-home-greeting', tr('themeMockGreeting')),
-        mk('div', 'theme-mock-composer', null,
-          mk('span', 'theme-mock-placeholder', tr('themeMockComposer')),
-          mk('span', 'theme-mock-send', tr('themeMockSend')),
-        ),
-      );
-      main.append(content);
-    } else {
-      const chatWp = wps.chat;
-      if (chatWp?.dataUri) {
-        const img = mk('img', 'theme-wp-layer theme-wp-chat');
-        img.src = chatWp.dataUri;
-        img.alt = '';
-        img.style.opacity = String(chatWp.opacity ?? 1);
-        if (chatWp.rendering === 'pixelated') img.style.imageRendering = 'pixelated';
-        main.append(img);
-      }
-      const colWp = wps.chatColumn;
-      if (colWp?.dataUri) {
-        const img = mk('img', 'theme-wp-layer theme-wp-chatcol');
-        img.src = colWp.dataUri;
-        img.alt = '';
-        img.style.opacity = String(colWp.opacity ?? 1);
-        if (colWp.rendering === 'pixelated') img.style.imageRendering = 'pixelated';
-        main.append(img);
-      }
-      if (strong && (chatWp?.dataUri || colWp?.dataUri)) {
-        main.append(mk('div', 'theme-wp-veil'));
-      }
-      const proseLine = mk('div', '', null,
-        document.createTextNode(tr('themeMockProseLead')),
-        mk('span', 'theme-chat-inline', 'themes/' + theme.fileName),
-        document.createTextNode(' · '),
-        mk('span', 'theme-chat-link', tr('themeMockProseLink')),
-      );
-      const statuses = mk('div', 'theme-chat-statuses', null,
-        mk('span', 'theme-st-ok', '● ' + tr('themeMockOk')),
-        mk('span', 'theme-st-warn', '● ' + tr('themeMockWarn')),
-        mk('span', 'theme-st-err', '● ' + tr('themeMockErr')),
-      );
-      const code = mk('pre', 'theme-code-sample');
-      code.append(
-        mk('span', 'theme-syn-cm', '// ' + theme.label + ' (' + theme.mode + ')\n'),
-        mk('span', 'theme-syn-kw', 'const '),
-        document.createTextNode('preset = '),
-        mk('span', 'theme-syn-fn', 'applyTheme'),
-        document.createTextNode('('),
-        mk('span', 'theme-syn-str', `'${theme.id}'`),
-        document.createTextNode(', '),
-        mk('span', 'theme-syn-num', String(theme.bodyContrast || 12)),
-        document.createTextNode(');'),
-      );
-      const content = mk('div', 'theme-stage-content', null,
-        mk('div', 'theme-chat-prompt', tr('themeMockPrompt')),
-        mk('div', 'theme-chat-prose', null, proseLine, statuses, code),
-      );
-      main.append(content);
-    }
-
-    stage.replaceChildren(side, main);
-  }
-
-  function renderThemeDetail() {
-    syncThemeToolbarVisuals();
-    const empty = el('themeEmptyState');
-    const content = el('themeDetailContent');
-    const themes = state.themesData?.themes || [];
-    const cur = state.themePreview?.theme || themes.find(t => t.key === state.selectedThemeKey) || null;
-    if (!cur) {
-      empty.classList.remove('hidden');
-      content.classList.add('hidden');
-      return;
-    }
-    empty.classList.add('hidden');
-    content.classList.remove('hidden');
-
-    el('themeDetailTitle').textContent = cur.label;
-    const metaParts = [
-      cur.mode === 'light' ? tr('themeModeLight') : tr('themeModeDark'),
-      cur.pluginDisplayName + (cur.pluginVersion ? ` v${cur.pluginVersion}` : ''),
-      `id: ${cur.id}`,
-      formatBytes(cur.totalBytes || cur.fileBytes || 0),
-    ];
-    if (cur.bodyContrast != null) metaParts.push(`AA ${cur.bodyContrast}:1`);
-    el('themeDetailMeta').textContent = metaParts.join(' · ');
-
-    const canMore = !state.privacy && (cur.canDeleteTheme || cur.canDeletePlugin);
-    el('btnThemeMore').classList.toggle('hidden', !canMore);
-    el('btnThemeTrashSingle').classList.toggle('hidden', !cur.canDeleteTheme);
-    el('btnThemeTrashPlugin').classList.toggle('hidden', !cur.canDeletePlugin);
-
-    el('themeApplyBar').textContent = tr('themeApplyHint', cur.label, cur.pluginDisplayName);
-
-    const warnBox = el('themeWarnBox');
-    const warns = cur.warnings || [];
-    warnBox.classList.toggle('hidden', warns.length === 0);
-    if (warns.length) {
-      el('themeWarnList').replaceChildren(...warns.map(w => mk('li', '', formatThemeWarning(w))));
-    }
-
-    const wpDataUris = state.themePreview?.theme?.key === cur.key ? (state.themePreview.wallpaperDataUris || {}) : {};
-    renderThemePreviewStage(cur, wpDataUris);
-
-    // Swatch cards
-    const swatchOrder = [
-      'background', 'sidebar', 'card', 'foreground', 'primary', 'primaryForeground',
-      'codeForeground', 'link', 'success', 'warning', 'error', 'border', 'cardBorder',
-    ];
-    const seeds = cur.seeds || {};
-    const swatchNodes = [];
-    for (const k of swatchOrder) {
-      const hex = seeds[k];
-      if (!hex) continue;
-      const btn = mk('button', 'theme-swatch-card');
-      btn.type = 'button';
-      const chip = mk('span', 'theme-swatch-chip');
-      chip.style.background = hex;
-      const info = mk('span', 'theme-swatch-info', null,
-        mk('span', 'theme-swatch-key', k),
-        mk('span', 'theme-swatch-hex', hex),
-      );
-      btn.append(chip, info);
-      btn.addEventListener('click', async () => {
-        if (await copyText(hex)) showToast(tr('themeCopiedColor', hex), 'ok');
-      });
-      swatchNodes.push(btn);
-    }
-    el('themeSwatchesGrid').replaceChildren(...swatchNodes);
-
-    // Wallpapers breakdown (hidden when none declared)
-    const wpWrap = el('themeWallpapersWrap');
-    const wpEntries = Object.entries(cur.wallpapers || {});
-    wpWrap.classList.toggle('hidden', wpEntries.length === 0);
-    if (wpEntries.length) {
-      const wpRows = wpEntries.map(([surface, wp]) => {
-        const sLabel = surface === 'home' ? tr('themeWpHome') : surface === 'chat' ? tr('themeWpChat') : tr('themeWpChatCol');
-        const left = mk('div', '', null,
-          mk('span', 'theme-pill', sLabel),
-          document.createTextNode(' '),
-          mk('span', 'theme-wp-src', wp.src),
-        );
-        const right = mk('div', 'theme-list-badges', null,
-          mk('span', 'theme-pill ' + (wp.valid ? 'is-ok' : 'is-danger'), wp.valid ? tr('themeWpOk') : tr('themeWpErr')),
-          mk('span', 'theme-pill', `opacity ${wp.opacity}`),
-          mk('span', 'theme-pill', formatBytes(wp.bytes || 0)),
-        );
-        return mk('div', 'theme-wp-row', null, left, right);
-      });
-      el('themeWallpapersList').replaceChildren(...wpRows);
-    }
-
-    el('themePathLine').textContent = state.privacy ? `${cur.pluginDirName}/themes/${cur.fileName}` : (cur.filePath || '');
-  }
-
-  async function selectLocalTheme(theme) {
-    if (!theme) return;
-    state.selectedThemeKey = theme.key;
-    state.themePreviewSurface = theme.wallpapers?.home ? 'home' : 'chat';
-    renderThemesList();
-    renderThemeDetail();
-    state.loadingThemePreview = true;
-    try {
-      const res = await callServerTool('app_get_theme_preview', {
-        pluginDirName: theme.pluginDirName,
-        themeId: theme.id,
-      });
-      if (state.selectedThemeKey === theme.key) {
-        state.themePreview = res;
-        renderThemeDetail();
-      }
-    } catch (err) {
-      showToast(err.message, 'error');
-    } finally {
-      state.loadingThemePreview = false;
-    }
-  }
-
-  async function loadLocalThemes() {
-    el('btnRefreshTop').classList.add('is-spinning');
-    try {
-      const res = await callServerTool('app_list_themes');
-      state.themesData = res;
-      const items = res?.themes || [];
-      if (state.selectedThemeKey) {
-        const match = items.find(t => t.key === state.selectedThemeKey);
-        if (match) {
-          renderThemesList();
-          await selectLocalTheme(match);
-        } else {
-          state.selectedThemeKey = '';
-          state.themePreview = null;
-          renderThemesList();
-          renderThemeDetail();
-        }
-      } else {
-        renderThemesList();
-        renderThemeDetail();
-      }
-      updateFooterSummary();
-    } catch (err) {
-      showToast(err.message, 'error');
-    } finally {
-      el('btnRefreshTop').classList.remove('is-spinning');
-    }
-  }
-
   function switchTab(tab) {
     state.tab = tab;
     el('tabSessions').setAttribute('aria-selected', String(tab === 'sessions'));
     el('tabImport').setAttribute('aria-selected', String(tab === 'import'));
-    el('tabThemes').setAttribute('aria-selected', String(tab === 'themes'));
     el('tabUsage').setAttribute('aria-selected', String(tab === 'usage'));
     el('tabNetwork').setAttribute('aria-selected', String(tab === 'network'));
     el('btnRefreshTop').classList.toggle('hidden', tab === 'network');
     el('tabFeatures').setAttribute('aria-selected', String(tab === 'features'));
     el('viewSessions').classList.toggle('is-active', tab === 'sessions');
     el('viewImport').classList.toggle('is-active', tab === 'import');
-    el('viewThemes').classList.toggle('is-active', tab === 'themes');
     el('viewUsage').classList.toggle('is-active', tab === 'usage');
     el('viewNetwork').classList.toggle('is-active', tab === 'network');
     el('viewFeatures').classList.toggle('is-active', tab === 'features');
@@ -6971,9 +6098,6 @@
     if (tab === 'import') {
       if (!state.impData) loadExternalImportSessions();
       else { renderExternalImportList(); renderExternalImportDetail(); updateFooterSummary(); }
-    } else if (tab === 'themes') {
-      if (!state.themesData) loadLocalThemes();
-      else { renderThemesList(); renderThemeDetail(); updateFooterSummary(); }
     } else if (tab === 'usage') {
       if (!state.usage) loadUsage(false);
       else renderUsageAll();
@@ -7007,7 +6131,6 @@
 
   el('tabSessions').addEventListener('click', () => switchTab('sessions'));
   el('tabImport').addEventListener('click', () => switchTab('import'));
-  el('tabThemes').addEventListener('click', () => switchTab('themes'));
   el('tabUsage').addEventListener('click', () => switchTab('usage'));
   el('tabNetwork').addEventListener('click', () => switchTab('network'));
   el('tabFeatures').addEventListener('click', () => switchTab('features'));
@@ -7022,7 +6145,6 @@
       guardDangerousCommands: state.guardDangerousCommands,
       guardSensitiveFiles: state.guardSensitiveFiles,
       externalSessionsEnabled: state.externalSessionsEnabled,
-      themesManagerEnabled: state.themesManagerEnabled,
       externalSources: { ...state.externalSources },
     };
     state.savingSettings = true;
@@ -7051,115 +6173,6 @@
   el('chkExternalSessions').addEventListener('change', async e => {
     await saveSettingPatch({ externalSessionsEnabled: Boolean(e.target.checked) });
     state.impData = null;
-  });
-  el('chkThemesManager').addEventListener('change', async e => {
-    await saveSettingPatch({ themesManagerEnabled: Boolean(e.target.checked) });
-    state.themesData = null;
-  });
-
-  // Local Themes events
-  el('themeSearchInput').addEventListener('input', e => {
-    state.themeQuery = e.target.value;
-    renderThemesList();
-    renderThemeDetail();
-  });
-  el('btnClearThemeSearch').addEventListener('click', () => {
-    state.themeQuery = '';
-    el('themeSearchInput').value = '';
-    renderThemesList();
-    renderThemeDetail();
-    el('themeSearchInput').focus();
-  });
-  for (const b of el('themeModeGroup').querySelectorAll('button[data-thememode]')) {
-    b.addEventListener('click', () => {
-      state.themeModeFilter = b.dataset.thememode || 'all';
-      renderThemesList();
-      renderThemeDetail();
-    });
-  }
-  for (const b of el('themeSurfaceGroup').querySelectorAll('button[data-surface]')) {
-    b.addEventListener('click', () => {
-      state.themePreviewSurface = b.dataset.surface === 'chat' ? 'chat' : 'home';
-      renderThemeDetail();
-    });
-  }
-  el('chkThemeStrong').addEventListener('change', e => {
-    state.themePreviewStrong = Boolean(e.target.checked);
-    renderThemeDetail();
-  });
-  el('btnThemeBackList').addEventListener('click', () => {
-    state.selectedThemeKey = '';
-    el('themesSplit').classList.remove('has-selection');
-  });
-  el('btnThemesOpenRoot').addEventListener('click', async () => {
-    try {
-      await callServerTool('app_reveal_theme', { target: 'pluginsRoot' });
-      showToast(tr('themeRevealedToast'), 'ok');
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-  const currentSelectedTheme = () => {
-    const list = state.themesData?.themes || [];
-    return state.themePreview?.theme || list.find(t => t.key === state.selectedThemeKey) || null;
-  };
-  el('btnThemeRevealFile').addEventListener('click', async () => {
-    const cur = currentSelectedTheme();
-    if (!cur) return;
-    try {
-      await callServerTool('app_reveal_theme', { pluginDirName: cur.pluginDirName, themeId: cur.id, target: 'file' });
-      showToast(tr('themeRevealedToast'), 'ok');
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-  el('btnThemeRevealDir').addEventListener('click', async () => {
-    const cur = currentSelectedTheme();
-    if (!cur) return;
-    try {
-      await callServerTool('app_reveal_theme', { pluginDirName: cur.pluginDirName, themeId: cur.id, target: 'folder' });
-      showToast(tr('themeRevealedToast'), 'ok');
-    } catch (err) { showToast(err.message, 'error'); }
-  });
-  const themeDeleteModal = el('themeDeleteModal');
-  function openThemeDeleteConfirm(scope) {
-    const cur = currentSelectedTheme();
-    if (!cur || state.privacy || state.deletingTheme) return;
-    try { el('themeActionMenu')?.hidePopover?.(); } catch {}
-    state.pendingThemeDelete = { scope, theme: cur };
-    if (scope === 'plugin') {
-      el('themeDeleteModalTitle').textContent = tr('themeDeleteTitlePlugin');
-      el('themeDeleteModalDesc').textContent = tr('themeDeleteDescPlugin', cur.pluginDisplayName, cur.pluginDirName);
-    } else {
-      el('themeDeleteModalTitle').textContent = tr('themeDeleteTitleSingle');
-      el('themeDeleteModalDesc').textContent = tr('themeDeleteDescSingle', cur.label, cur.fileName);
-    }
-    if (typeof themeDeleteModal?.showModal === 'function') themeDeleteModal.showModal();
-  }
-  el('btnThemeTrashSingle').addEventListener('click', () => openThemeDeleteConfirm('theme'));
-  el('btnThemeTrashPlugin').addEventListener('click', () => openThemeDeleteConfirm('plugin'));
-  el('btnThemeDeleteCancel').addEventListener('click', () => themeDeleteModal?.close());
-  themeDeleteModal?.addEventListener('click', e => { if (e.target === themeDeleteModal) themeDeleteModal.close(); });
-  el('btnThemeDeleteConfirm').addEventListener('click', async () => {
-    const req = state.pendingThemeDelete;
-    if (!req || state.deletingTheme) return;
-    state.deletingTheme = true;
-    el('btnThemeDeleteConfirm').disabled = true;
-    try {
-      await callServerTool('app_delete_theme', {
-        pluginDirName: req.theme.pluginDirName,
-        themeId: req.theme.id,
-        scope: req.scope,
-      }, 30000);
-      themeDeleteModal?.close();
-      state.pendingThemeDelete = null;
-      state.selectedThemeKey = '';
-      state.themePreview = null;
-      showToast(tr('themeDeletedToast'), 'ok');
-      await loadLocalThemes();
-    } catch (err) {
-      themeDeleteModal?.close();
-      showToast(err.message, 'error');
-    } finally {
-      state.deletingTheme = false;
-      el('btnThemeDeleteConfirm').disabled = false;
-    }
   });
   const bindExtSourceToggle = (id, key) => {
     el(id).addEventListener('change', async e => {
@@ -7270,7 +6283,6 @@
 
   el('btnRefreshTop').addEventListener('click', () => {
     if (state.tab === 'import') { loadExternalImportSessions(); if (state.impActiveId) loadExternalImportDetail(state.impActiveId); }
-    else if (state.tab === 'themes') { loadLocalThemes(); }
     else if (state.tab === 'usage') { state.turnCache.clear(); loadUsage(true); }
     else if (state.tab === 'features') {
       el('btnRefreshTop').classList.add('is-spinning');
@@ -7673,11 +6685,9 @@
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
     const target = state.tab === 'usage'
       ? el('usageConvSearch')
-      : (state.tab === 'themes'
-        ? el('themeSearchInput')
-        : (state.tab === 'sessions'
-          ? (state.subTab === 'bookmarks' ? el('bmSearchInput') : state.subTab === 'notes' ? el('noteSearchInput') : el('searchInput'))
-          : null));
+      : (state.tab === 'sessions'
+        ? (state.subTab === 'bookmarks' ? el('bmSearchInput') : state.subTab === 'notes' ? el('noteSearchInput') : el('searchInput'))
+        : null);
     if (target) { e.preventDefault(); target.focus(); target.select(); }
   });
 
@@ -7722,7 +6732,7 @@
       state.range = a.range;
       for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
     }
-    if (['sessions', 'import', 'themes', 'usage', 'network', 'features'].includes(a.tab)) state.tab = a.tab;
+    if (['sessions', 'import', 'usage', 'network', 'features'].includes(a.tab)) state.tab = a.tab;
   };
   handlers.onToolResult = (params) => {
     const sc = params?.structuredContent;
@@ -7743,11 +6753,8 @@
       state.range = sc.range;
       for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
     }
-    const wantTab = ['sessions', 'import', 'themes', 'usage', 'network', 'features'].includes(sc.tab) ? sc.tab : state.tab;
-    const resolvedTab = wantTab === 'import' && !isExternalSessionsVisible()
-      ? 'sessions'
-      : (wantTab === 'themes' && !state.themesManagerEnabled ? 'sessions' : wantTab);
-    switchTab(resolvedTab);
+    const wantTab = ['sessions', 'import', 'usage', 'network', 'features'].includes(sc.tab) ? sc.tab : state.tab;
+    switchTab(wantTab === 'import' && !isExternalSessionsVisible() ? 'sessions' : wantTab);
   };
 
   (async function boot() {

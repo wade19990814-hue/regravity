@@ -7,7 +7,8 @@ description: >-
   checks. Activate whenever the user asks to pin/unpin/review constraints or
   decisions, read/search/save Regravity notes, carry conclusions across chats or
   side-questions, continue Codex, Claude Code, Cursor, or OpenCode sessions in
-  Antigravity, recall past bookmarks, or diagnose usage/network issues.
+  Antigravity, recall past bookmarks, select a bundled Regravity theme, or
+  diagnose usage/network issues.
 ---
 
 # Regravity Toolkit & Live Pin Memory
@@ -50,6 +51,13 @@ local MCP tools (`regravity_studio`) and the `PreInvocation` memory hook.
   latency (runs full check by default; optional `mode: "minimal"` for AI/core only); returns a redacted report.
 - **`open_regravity`**: Open the interactive 5-tab Regravity UI in the side pane
   (`tab: "sessions" | "import" | "usage" | "network" | "features"`).
+
+## Regravity themes
+
+On Antigravity Desktop 2.42+, link [Regravity](customization://regravity) in
+chat and point to **Themes → Apply**. Under **Settings → Appearance**, both
+the light and dark presets are named **Regravity**. Choose **Default** to
+reset either mode. Leave preset selection to the user.
 
 ## Core Workflows (Antigravity × Regravity)
 

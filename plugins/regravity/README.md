@@ -126,6 +126,12 @@ Manage these switches in the **Features** tab (changes take effect immediately):
 | **Confirm destructive shell commands** | OFF | Asks for confirmation before destructive terminal commands. |
 | **Protect sensitive files** | OFF | Asks for confirmation before reading or editing `.env` files, private keys, or credentials. |
 
+### 4. Regravity themes
+
+In **Antigravity Desktop 2.42+**, open **Settings → Appearance** and select **Regravity** in the light or dark preset menu. Both presets share the same name. If you follow the system theme, select Regravity for both modes. Choose **Default** in either menu to reset that mode.
+
+You can also open **Plugins → Installed → Regravity → Themes** and click **Apply** on a theme card. Installing the plugin leaves your current theme unchanged.
+
 ---
 
 ## Plugin vs. `regravity.exe`

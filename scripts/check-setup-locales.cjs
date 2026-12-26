@@ -106,13 +106,7 @@ if (!pluginI18nMatch) {
   if (missingZh.length) errors.push(`plugins/regravity/server/app.html I18N.zh missing/empty: ${missingZh.slice(0, 5).join(', ')}`);
   if (missingEn.length) errors.push(`plugins/regravity/server/app.html I18N.en missing/empty: ${missingEn.slice(0, 5).join(', ')}`);
   const appWithoutI18n = pluginAppHtml.replace(pluginI18nMatch[0], '');
-  // Theme warnings use tr('themeWarnMap_' + code), with codes from the server.
-  const themeSource = fs.readFileSync(path.join(root, 'plugins/regravity/server/themes.mjs'), 'utf8');
-  const warningPrefix = 'themeWarnMap_';
-  const usedThemeWarning = key => key.startsWith(warningPrefix) &&
-    appWithoutI18n.includes("tr('themeWarnMap_' +") &&
-    themeSource.includes("'" + key.slice(warningPrefix.length) + "'");
-  const unusedPluginKeys = enKeys.filter(k => !appWithoutI18n.includes(k) && !usedThemeWarning(k));
+  const unusedPluginKeys = enKeys.filter(k => !appWithoutI18n.includes(k));
   if (unusedPluginKeys.length) {
     errors.push(`plugins/regravity/server/app.html I18N unused key(s): ${unusedPluginKeys.slice(0, 5).join(', ')}`);
   }

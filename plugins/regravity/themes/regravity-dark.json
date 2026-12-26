@@ -3,44 +3,44 @@
   "label": "Regravity",
   "mode": "dark",
   "seeds": {
-    "background": "#0F161C",
-    "foreground": "#E4ECEA",
-    "primary": "#D98838",
-    "primaryForeground": "#0D1318",
-    "codeForeground": "#5CE1D2",
-    "sidebar": "#0B1116",
-    "card": "#151F28",
-    "homeGlow": "#D9883824",
-    "border": "#94B8C81E",
-    "cardBorder": "#D9883834",
-    "link": "#67C8F5",
-    "success": "#47D69A",
-    "warning": "#F0B954",
-    "error": "#F06E68",
-    "sidebarStrong": "#080D11",
-    "cardStrong": "#1B2834",
-    "borderStrong": "#94B8C83C",
-    "cardBorderStrong": "#D988385C"
+    "background": "#202225",
+    "foreground": "#D7D8D6",
+    "primary": "#A2C6E9",
+    "primaryForeground": "#17283A",
+    "codeForeground": "#E0C9AB",
+    "sidebar": "#1D1F22",
+    "card": "#27292D",
+    "homeGlow": "#E3B07815",
+    "border": "#CDD1D41A",
+    "cardBorder": "#CDD1D423",
+    "link": "#94C4EF",
+    "success": "#91CBA9",
+    "warning": "#E0B378",
+    "error": "#F19993",
+    "sidebarStrong": "#191B1E",
+    "cardStrong": "#292C30",
+    "borderStrong": "#C6CFD62D",
+    "cardBorderStrong": "#C6CFD638"
   },
   "syntax": {
-    "comment": "#6F8596",
-    "punctuation": "#8FA5B6",
-    "property": "#5CE1D2",
-    "deleted": "#F06E68",
-    "inserted": "#47D69A",
-    "tag": "#F08A7E",
-    "constant": "#F0B954",
-    "number": "#F2A866",
-    "string": "#6CE0AD",
-    "attrName": "#8CD6F8",
-    "builtin": "#5CE1D2",
-    "operator": "#C3D4DE",
-    "variable": "#E4ECEA",
-    "attrValue": "#6CE0AD",
-    "keyword": "#E8A25B",
-    "function": "#67C8F5",
-    "className": "#F5D284",
-    "regex": "#F4978E"
+    "comment": "#A4ABB2",
+    "punctuation": "#AFB6BC",
+    "property": "#99CBC7",
+    "deleted": "#F19993",
+    "inserted": "#91CBA9",
+    "tag": "#E5AAA4",
+    "constant": "#E3C69F",
+    "number": "#E9B489",
+    "string": "#ADCEA7",
+    "attrName": "#A0C6EA",
+    "builtin": "#99CBC7",
+    "operator": "#C8CDCF",
+    "variable": "#D7D8D6",
+    "attrValue": "#ADCEA7",
+    "keyword": "#CBB8E3",
+    "function": "#94C4EF",
+    "className": "#E3C69F",
+    "regex": "#E4ABC0"
   },
   "wallpapers": {
     "home": {
@@ -51,12 +51,12 @@
     "chat": {
       "src": "assets/theme-regravity-chat-dark.svg",
       "rendering": "auto",
-      "opacity": 0.95
+      "opacity": 0.94
     },
     "chatColumn": {
       "src": "assets/theme-regravity-chatcol-dark.svg",
       "rendering": "auto",
-      "opacity": 0.95
+      "opacity": 0.92
     }
   }
 }
