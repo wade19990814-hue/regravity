@@ -79,7 +79,7 @@ verify(async () => {
     const root = document.documentElement;
     const overflow = () => root.scrollHeight - root.clientHeight;
     const visible = element => element.getClientRects().length > 0 && element.getBoundingClientRect().bottom <= root.clientHeight;
-    const actionsTop = byId('actionRow').getBoundingClientRect().top;
+    check('idle footer hidden', visible(byId('actionRow')), false);
     check(`setup fits before updating (${root.clientWidth}×${root.clientHeight})`, overflow(), 0);
     finish({release:{available:true, version:'v4.2.2', notes:'Release notes'}});
     await settle();
@@ -90,7 +90,7 @@ verify(async () => {
     onProgress({stage:'正在下载更新', detail:'2.2 / 14.6 MB (15%)'});
     check('one installation started', installs, 1);
     check('download does not increase page height', overflow(), 0);
-    check('download uses the existing footer space', byId('actionRow').getBoundingClientRect().top, actionsTop);
+    check('progress footer appears while downloading', visible(byId('actionRow')), true);
     check('download detail stays visible', visible(byId('progressDetail')), true);
     check('cancel stays visible', visible(byId('btnCancelDownload')), true);
     const longDetail = 'C:/Antigravity/' + 'long-file-name-'.repeat(20) + '.exe';
@@ -100,7 +100,7 @@ verify(async () => {
     byId('btnCancelDownload').click();
     await settle();
     check('setup fits after cancel', overflow(), 0);
-    check('normal primary action is visible again', visible(byId('btnPrimaryAction')), true);
+    check('progress footer closes after cancellation', visible(byId('actionRow')), false);
     return;
   }
   if (scenario === 'cached') {

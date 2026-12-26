@@ -54,20 +54,16 @@ verify(async () => {
     }
   }
   const placeholdersOf = text => [...new Set(String(text || '').match(/\$\d+/g) || [])].sort().join(',');
-  const toggle = byId('enhancedTranslation');
   const picker = byId('translationLocale');
   function choose(code) {
-    if (!toggle.checked) toggle.click();
     picker.value = code;
     picker.dispatchEvent(new Event('change'));
   }
   check('features is the home page', byId('navFeatures').getAttribute('aria-selected'), 'true');
-  check('translation switch lives on Features home page', byId('featuresPanel').contains(toggle), true);
-  check('enhanced translation starts off by default', toggle.checked, false);
-  check('locale picker is hidden while enhanced translation is off', picker.classList.contains('hidden'), true);
+  check('translation picker lives on Features home page', byId('featuresPanel').contains(picker), true);
+  check('enhanced translation starts off by default', picker.value, 'en');
+  check('picker includes native mode', picker.options[0].value, 'en');
   check('no English prerequisite for native mode', byId('translationHint').classList.contains('hidden'), true);
-  toggle.click();
-  check('turning on enhanced translation reveals locale picker', !picker.classList.contains('hidden'), true);
   choose('vi');
   check('no English prerequisite for official-supported locale', byId('translationHint').classList.contains('hidden'), true);
   choose('hu');
@@ -78,7 +74,8 @@ verify(async () => {
   byId('effortSlider').click();
   byId('floatingHud').click();
   byId('messagePins').click();
-  byId('cursorEnabled').click();
+  byId('cursorButton').click();
+  byId('cursorChoices').lastElementChild.click();
   byId('compactRehydrate').click();
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
@@ -89,9 +86,9 @@ verify(async () => {
   await settle(20);
   check('safety guardrails toggle immediately without redundant label', byId('guardSensitiveFiles').checked && byId('guardSensitiveFilesDetail').textContent === '', true);
   selectLanguage('en');
-  check('English pointer name', byId('cursorPicker').lastElementChild.textContent, 'Orbit');
+  check('English pointer name', byId('cursorValue').textContent, 'Orbit');
   check('English document', document.documentElement.lang, 'en');
-  check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
+  check('English action', byId('btnPrimaryAction').textContent, 'Apply and restart');
   check('independent pending language', byId('changeSummary').textContent.startsWith('Follow Antigravity → Tiếng Việt'), true);
   check('feature selection survives', byId('sessionMetrics').checked, true);
   check('English saved', localStorage.getItem('setupLanguage'), 'en');
@@ -120,7 +117,6 @@ verify(async () => {
         ['effortSlider', 'Thinking effort slider'],
         ['floatingHud', 'Floating status bar'],
         ['messagePins', 'In-chat message pins'],
-        ['cursorEnabled', 'Mouse pointer'],
         ['compactRehydrate', 'Post-compact memory aid'],
         ['guardDangerousCmd', 'Confirm destructive shell commands'],
         ['guardSensitiveFiles', 'Protect sensitive files'],
@@ -129,7 +125,7 @@ verify(async () => {
         check('localized switch ' + key, control.labels[0].querySelector('[data-en]').textContent, setupMessages[option.value][key]);
         check('switch stays on ' + key, control.checked, true);
       }
-      check('translated action', byId('btnPrimaryAction').textContent, setupMessages[option.value]['Apply changes']);
+      check('translated action', byId('btnPrimaryAction').textContent, setupMessages[option.value]['Apply and restart']);
     }
   }
   for (const [code, name] of [['cs', 'Čeština'], ['hu', 'Magyar'], ['bg', 'Български']]) {
@@ -142,6 +138,6 @@ verify(async () => {
   check('all setup languages', byId('setupLanguage').options.length, 19);
   selectLanguage('zh-CN');
   check('Chinese document', document.documentElement.lang, 'zh-CN');
-  check('Chinese action', byId('btnPrimaryAction').textContent, '应用更改');
+  check('Chinese action', byId('btnPrimaryAction').textContent, '应用并重启');
   check('pending language retained', byId('changeSummary').textContent.startsWith('跟随 Antigravity → Tiếng Việt'), true);
 });

@@ -165,9 +165,12 @@ verify(async () => {
     document.getElementById('effortSlider').checked &&
     document.getElementById('floatingHud').checked &&
     document.getElementById('messagePins').checked &&
-    document.getElementById('cursorEnabled').checked &&
+    document.getElementById('cursorButton').value === '' &&
+    document.getElementById('translationLocale').value === 'en' &&
     document.getElementById('accountModelsFeature').checked &&
     toggleAllBtn.textContent === '全部关闭', true);
+  document.getElementById('cursorButton').click();
+  document.getElementById('cursorChoices').lastElementChild.click();
   // Turn accountModels back off so gate button can test unified single-restart apply with pending features.
   document.getElementById('accountModelsFeature').click();
   await settle();

@@ -48,7 +48,8 @@
     "重新检测": "Detect again",
     "选择目录": "Choose folder",
     "重新应用": "Reapply",
-    "应用更改": "Apply changes",
+    "应用并重启": "Apply and restart",
+    "系统默认": "System default",
     "应用后开启": "Will turn on",
     "应用后关闭": "Will turn off",
     "待应用": "Pending",
@@ -207,7 +208,6 @@
   var elRestoreRow = document.getElementById('restoreRow');
   var elActionRow = document.getElementById('actionRow');
   const elChangeSummary = document.getElementById('changeSummary');
-  var elActionHint = document.getElementById('actionHint');
   var elBtnDiscardMain = document.getElementById('btnDiscardMain');
   var elUnsavedModal = document.getElementById('unsavedModal');
   var elCheckUpdate = document.getElementById('btnCheckUpdate');
@@ -241,47 +241,93 @@
   var elBtnPrimaryAction = document.getElementById('btnPrimaryAction');
   var elBtnSecondaryAction = document.getElementById('btnSecondaryAction');
   var elBtnRestore = document.getElementById('btnRestore');
-  var elEnhancedTranslation = document.getElementById('enhancedTranslation');
-  var elEnhancedTranslationDetail = document.getElementById('enhancedTranslationDetail');
   var elTranslationLocale = document.getElementById('translationLocale');
   var elTranslationHint = document.getElementById('translationHint');
-  var lastEnhancedLocale = '';
   var elSessionMetrics = document.getElementById('sessionMetrics');
   var elEffortSlider = document.getElementById('effortSlider');
   var elFloatingHud = document.getElementById('floatingHud');
-  var elCursor = document.getElementById('cursorEnabled');
-  var cursorPicker = document.getElementById('cursorPicker');
-  var cursorDetail = document.getElementById('cursorDetail');
-  var cursors = regravityCursors();
-  cursors.forEach(function (item) {
-    var label = document.createElement('label');
-    label.className = 'cursor-option';
-    label.style.setProperty('--hotspot', item.x + ' ' + item.y);
-    label.style.setProperty('--light-art', 'url("data:image/svg+xml;base64,' + btoa(item.svg(false)) + '")');
-    label.style.setProperty('--dark-art', 'url("data:image/svg+xml;base64,' + btoa(item.svg(true)) + '")');
-    var input = document.createElement('input');
-    input.type = 'radio';
-    input.name = 'cursorStyle';
-    input.value = item.id;
-    input.checked = item.id === 'orbit';
-    label.append(input, document.createElement('span'));
-    cursorPicker.append(label);
+  const installationButton = document.getElementById('installationButton');
+  const statusCard = document.getElementById('statusCard');
+  const btnReapply = document.getElementById('btnReapply');
+  const cursorButton = document.getElementById('cursorButton');
+  const cursorPicker = document.getElementById('cursorPicker');
+  const cursorChoices = document.getElementById('cursorChoices');
+  const cursorValue = document.getElementById('cursorValue');
+  const cursorSystem = document.getElementById('cursorSystem');
+  const featureColumns = document.getElementById('featureColumns');
+  const featureTabs = featureColumns.querySelectorAll('[data-pane]');
+  const cursors = regravityCursors();
+
+  function showFeaturePane(view) {
+    featureColumns.dataset.view = view;
+    featureTabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.pane === view)));
+  }
+  featureTabs.forEach(tab => tab.addEventListener('click', () => showFeaturePane(tab.dataset.pane)));
+
+  // Use the top layer so opening a picker never increases the panel's scroll height.
+  function bindPopover(button, panel) {
+    function position() {
+      if (!panel.matches(':popover-open')) return;
+      const box = button.getBoundingClientRect();
+      const width = panel.offsetWidth, height = panel.offsetHeight;
+      const x = document.dir === 'rtl' ? box.left : box.right - width;
+      const y = box.bottom + height + 14 <= innerHeight ? box.bottom + 6 : box.top - height - 6;
+      panel.style.left = Math.max(8, Math.min(x, innerWidth - width - 8)) + 'px';
+      panel.style.top = Math.max(8, y) + 'px';
+    }
+    panel.addEventListener('beforetoggle', event => {
+      if (event.newState === 'open') requestAnimationFrame(position);
+    });
+    panel.addEventListener('toggle', position);
+    window.addEventListener('resize', position);
+    elFeaturesPanel.querySelector('.panel-scroll').addEventListener('scroll', position, {passive: true});
+  }
+  bindPopover(installationButton, statusCard);
+  bindPopover(cursorButton, cursorPicker);
+
+  cursors.forEach(item => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cursor-option';
+    button.value = item.id;
+    button.style.setProperty('--hotspot', item.x + ' ' + item.y);
+    button.style.setProperty('--light-art', 'url("data:image/svg+xml;base64,' + btoa(item.svg(false)) + '")');
+    button.style.setProperty('--dark-art', 'url("data:image/svg+xml;base64,' + btoa(item.svg(true)) + '")');
+    button.addEventListener('click', () => chooseCursor(item.id));
+    cursorChoices.append(button);
   });
 
   function cursorName(id) {
-    var item = cursors.find(c => c.id === id);
+    const item = cursors.find(c => c.id === id);
     return item ? (setupLanguage.startsWith('zh') ? item.zh : item.name) : '';
   }
 
   function selectedCursor() {
-    return elCursor.checked ? cursorPicker.querySelector(':checked').value : '';
+    return cursorButton.value;
   }
 
   function setCursor(id) {
-    elCursor.checked = Boolean(id);
-    var options = Array.from(cursorPicker.elements);
-    (options.find(option => option.value === id) || options.find(option => option.value === 'orbit')).checked = true;
+    const current = Array.from(cursorChoices.children).find(button => button.value === id);
+    cursorButton.value = current?.value || '';
+    cursorValue.textContent = cursorName(id) || t('系统默认');
+    cursorButton.title = cursorValue.textContent;
+    for (const button of cursorChoices.children) {
+      button.textContent = cursorName(button.value);
+      button.setAttribute('aria-pressed', String(current === button));
+    }
+    cursorSystem.disabled = !current;
+    const image = cursorButton.querySelector('.pointer-image');
+    image.hidden = !current;
+    if (current) image.style.cssText = current.style.cssText;
   }
+
+  function chooseCursor(id) {
+    cursorPicker.hidePopover();
+    setCursor(id);
+    renderPrimaryLabel();
+    cursorButton.focus({preventScroll: true});
+  }
+  cursorSystem.addEventListener('click', () => chooseCursor(''));
 
   var elMessagePins = document.getElementById('messagePins');
   var elAccountModelsFeature = document.getElementById('accountModelsFeature');
@@ -470,9 +516,7 @@
     staticLabels.forEach(function (label) {
       label.element[label.attribute] = setupLanguage === 'zh-CN' ? label.chinese : fromEnglish(label.english);
     });
-    Array.from(cursorPicker.elements).forEach(function (radio) {
-      radio.nextElementSibling.textContent = cursorName(radio.value);
-    });
+    setCursor(selectedCursor());
     accountsPanel.languageChanged();
     usagePanel.languageChanged();
     sessionsPanel.languageChanged();
@@ -494,7 +538,8 @@
   }
 
   function syncActionRowVisibility() {
-    elActionRow.classList.toggle('hidden', activeView !== 'features' && activeView !== 'settings' && !isOperating);
+    const showActions = activeView === 'features' && (statusFailure || !elBtnPrimaryAction.classList.contains('hidden'));
+    elActionRow.classList.toggle('hidden', !isOperating && !showActions);
   }
 
   var navViews = [
@@ -526,6 +571,7 @@
       document.getElementById('btnUnsavedStay').focus();
       return;
     }
+    try { localStorage.setItem('setupView', target); } catch (err) { /* Session only. */ }
     const prev = activeView;
     if (prev === 'usage' && target !== 'usage') {
       usagePanel.toggle(false);
@@ -711,6 +757,8 @@
       btn.disabled = operating;
     });
     if (operating) {
+      statusCard.hidePopover();
+      cursorPicker.hidePopover();
       elProgressBox.classList.remove('hidden');
       elProgressStage.textContent = stage || t('正在处理...');
       setProgressDetail(detail || t('请稍候...'));
@@ -905,12 +953,13 @@
     elStatusLabel.textContent = '';
     elStatusDesc.textContent = '';
     if (!st) {
+      if (missing) elStatusDesc.textContent = t('未检测到 Antigravity 安装位置');
       renderUpdateRecovery(null);
       if (!missing) {
         const disconnected = statusFailure.kind === 'disconnected';
         elStatusPill.className = 'status-pill danger';
         elStatusLabel.textContent = t(disconnected ? '无法连接' : '读取失败');
-        if (!disconnected) elStatusDesc.textContent = errorText(statusFailure.err);
+        elStatusDesc.textContent = disconnected ? t('无法连接') : errorText(statusFailure.err);
       }
       return;
     }
@@ -1003,6 +1052,7 @@
 
   function renderCompanionPluginDetails() {
     if (!elCompanionPluginDetail) return;
+    elCompanionPlugin.title = '';
     var st = companionPluginState;
     var available = Boolean(st && st.available !== false);
     var hasBackend = Boolean(backend()?.InstallCompanionPlugin);
@@ -1047,7 +1097,8 @@
       if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.remove('hidden');
       return;
     }
-    elCompanionPluginDetail.textContent = t('已安装');
+    elCompanionPluginDetail.textContent = '';
+    elCompanionPlugin.title = t('已安装');
     elCompanionPluginDetail.dataset.state = 'ok';
     if (elCompanionPluginTray) elCompanionPluginTray.classList.add('hidden');
     if (elCompanionPluginSubrow) elCompanionPluginSubrow.classList.add('hidden');
@@ -1065,19 +1116,14 @@
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
     var hasEnhancementPacks = locales.some(function (loc) { return loc.code !== 'en'; });
     var translationOn = Boolean(selectedLocale && selectedLocale !== 'en');
-    if (elEnhancedTranslation) {
-      elEnhancedTranslation.checked = translationOn;
-      elEnhancedTranslation.disabled = isOperating || !currentStatus || !hasEnhancementPacks;
-    }
-    elTranslationLocale.classList.toggle('hidden', !currentStatus || !translationOn || !hasEnhancementPacks);
-    elTranslationLocale.disabled = isOperating || !currentStatus || !translationOn || !hasEnhancementPacks;
+    elTranslationLocale.disabled = isOperating || !currentStatus || !hasEnhancementPacks;
+    elTranslationLocale.title = elTranslationLocale.selectedOptions[0]?.textContent || '';
     var requiresEnglishHost = translationOn && (selectedLocale === 'ar' || selectedLocale === 'bg' || selectedLocale === 'hu');
     elTranslationHint.classList.toggle('hidden', !currentStatus || !requiresEnglishHost);
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
-    elCursor.disabled = isOperating || !currentStatus;
-    cursorPicker.disabled = elCursor.disabled || !elCursor.checked;
-    cursorPicker.classList.toggle('hidden', !currentStatus || !elCursor.checked);
-    cursorDetail.textContent = '';
+    cursorButton.disabled = isOperating || !currentStatus;
+    installationButton.disabled = isOperating;
+    btnReapply.classList.add('hidden');
     if (elMessagePins) elMessagePins.disabled = isOperating || !currentStatus;
     var modelsSupported = currentStatus ? currentStatus.AccountModelsSupported !== false : false;
     if (elAccountModelsFeature) {
@@ -1093,10 +1139,6 @@
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
       elEffortSliderDetail.dataset.state = elFloatingHudDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
-      if (elEnhancedTranslationDetail) {
-        elEnhancedTranslationDetail.textContent = '';
-        elEnhancedTranslationDetail.dataset.state = '';
-      }
       if (elMessagePinsDetail) {
         elMessagePinsDetail.textContent = '';
         elMessagePinsDetail.dataset.state = '';
@@ -1107,12 +1149,12 @@
       }
       if (elBtnToggleAllClientFeatures) elBtnToggleAllClientFeatures.classList.add('hidden');
       elChangeSummary.textContent = '';
-      elActionHint.textContent = '';
       elNavFeaturesDot.classList.add('hidden');
       elBtnDiscardMain.classList.add('hidden');
       elBtnPrimaryAction.className = 'btn btn-primary';
       elBtnPrimaryAction.textContent = t(statusFailure?.kind === 'not-found' ? '选择目录' : '重新检测');
       elBtnPrimaryAction.disabled = isOperating;
+      syncActionRowVisibility();
       return;
     }
     var metricsChanged = Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked;
@@ -1123,12 +1165,12 @@
     var pinsChanged = elMessagePins ? (Boolean(currentStatus.MessagePins) !== elMessagePins.checked) : false;
     var accountModelsChanged = elAccountModelsFeature ? (Boolean(currentStatus.AccountModels) !== elAccountModelsFeature.checked) : false;
     var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || pinsChanged || cursorChanged || accountModelsChanged;
-    var canReapply = !hasChanges && isCustomized(currentStatus);
+    btnReapply.classList.toggle('hidden', hasChanges || !isCustomized(currentStatus) || isOperating);
 
     elNavFeaturesDot.classList.toggle('hidden', !hasChanges);
 
     if (elBtnToggleAllClientFeatures) {
-      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud, elCursor];
+      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud];
       if (elMessagePins) toggleable.push(elMessagePins);
       if (elAccountModelsFeature && (modelsSupported || currentStatus.AccountModels)) toggleable.push(elAccountModelsFeature);
       var allEnabled = toggleable.every(function (sw) { return sw.checked; });
@@ -1150,19 +1192,15 @@
 
     elBtnDiscardMain.classList.toggle('hidden', !hasChanges);
     elBtnDiscardMain.disabled = isOperating;
-    elBtnPrimaryAction.textContent = canReapply ? t('重新应用') : t('应用更改');
-    elBtnPrimaryAction.disabled = isOperating || (!hasChanges && !canReapply);
-    elBtnPrimaryAction.className = hasChanges ? 'btn btn-primary' : canReapply ? 'btn btn-outline' : 'btn hidden';
+    elBtnPrimaryAction.textContent = t('应用并重启');
+    elBtnPrimaryAction.disabled = isOperating || !hasChanges;
+    elBtnPrimaryAction.className = hasChanges ? 'btn btn-primary' : 'btn hidden';
+    syncActionRowVisibility();
     elBtnSecondaryAction.classList.toggle('hidden', Boolean(hasChanges));
-    elActionHint.textContent = hasChanges ? t('应用后会重启 Antigravity') : '';
 
     const changes = languageChanged ? [localeLabel(currentStatus.CurrentLanguage) + ' → ' + localeLabel(selectedLocale)] : [];
-    if (elEnhancedTranslationDetail) {
-      elEnhancedTranslationDetail.textContent = languageChanged
-        ? (translationOn ? t('应用后开启') : t('应用后关闭'))
-        : '';
-      elEnhancedTranslationDetail.dataset.state = languageChanged ? 'pending' : '';
-    }
+    elTranslationLocale.classList.toggle('is-pending', Boolean(languageChanged));
+    cursorButton.classList.toggle('is-pending', cursorChanged);
     [
       [elEffortSliderDetail, sliderChanged, elEffortSlider.checked],
       [elFloatingHudDetail, hudChanged, elFloatingHud.checked],
@@ -1191,50 +1229,12 @@
         elAccountModelsFeatureDetail.dataset.state = '';
       }
     }
-    cursorDetail.dataset.state = cursorChanged ? 'pending' : '';
-    if (cursorChanged) {
-      cursorDetail.textContent = cursor ? cursorName(cursor) : t('应用后关闭');
-      changes.push(t('鼠标指针') + ' · ' + cursorDetail.textContent);
-    }
+    if (cursorChanged) changes.push(t('鼠标指针') + ' · ' + cursorValue.textContent);
     elChangeSummary.textContent = changes.join('  •  ');
+    elChangeSummary.title = elChangeSummary.textContent;
     renderRehydrateDetail(elCompactRehydrate.checked);
     renderUpdateRecovery(currentStatus);
     if (accountsPanel.pendingSetupChanged) accountsPanel.pendingSetupChanged();
-  }
-
-  function matchNonEnglishLocale(code) {
-    var raw = String(code || '').trim().replace(/_/g, '-');
-    if (!raw || /^en(?:-|$)/i.test(raw)) return '';
-    var lower = raw.toLowerCase();
-    var nonEn = locales.filter(function (loc) { return loc.code !== 'en'; });
-    if (lower.startsWith('zh')) {
-      var zhKey = /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-Hant' : 'zh-CN';
-      if (nonEn.some(function (loc) { return loc.code === zhKey; })) return zhKey;
-    }
-    if (lower.startsWith('pt') && nonEn.some(function (loc) { return loc.code === 'pt-BR'; })) return 'pt-BR';
-    var exact = nonEn.find(function (loc) { return loc.code.toLowerCase() === lower; });
-    if (exact) return exact.code;
-    var base = lower.split('-')[0];
-    var byBase = nonEn.find(function (loc) { return loc.code.toLowerCase() === base; });
-    return byBase ? byBase.code : '';
-  }
-
-  function defaultEnhancedLocale() {
-    var nonEn = locales.filter(function (loc) { return loc.code !== 'en'; });
-    if (!nonEn.length) return 'en';
-    if (lastEnhancedLocale && nonEn.some(function (loc) { return loc.code === lastEnhancedLocale; })) {
-      return lastEnhancedLocale;
-    }
-    if (currentStatus && currentStatus.CurrentLanguage && currentStatus.CurrentLanguage !== 'en' &&
-        nonEn.some(function (loc) { return loc.code === currentStatus.CurrentLanguage; })) {
-      return currentStatus.CurrentLanguage;
-    }
-    var fromSetup = matchNonEnglishLocale(setupLanguage);
-    if (fromSetup) return fromSetup;
-    var fromNav = matchNonEnglishLocale(typeof navigator !== 'undefined' ? navigator.language : '');
-    if (fromNav) return fromNav;
-    if (nonEn.some(function (loc) { return loc.code === 'zh-CN'; })) return 'zh-CN';
-    return nonEn[0].code;
   }
 
   // The stored 'en' value means no translation patch. The host owns its display language.
@@ -1242,33 +1242,15 @@
     return code === 'en' ? t('跟随 Antigravity') : locales.find(loc => loc.code === code)?.name || code;
   }
 
-  if (elEnhancedTranslation) {
-    elEnhancedTranslation.addEventListener('change', function () {
-      if (elEnhancedTranslation.checked) {
-        selectedLocale = defaultEnhancedLocale();
-        if (selectedLocale && selectedLocale !== 'en') {
-          lastEnhancedLocale = selectedLocale;
-          elTranslationLocale.value = selectedLocale;
-        }
-      } else {
-        if (selectedLocale && selectedLocale !== 'en') lastEnhancedLocale = selectedLocale;
-        selectedLocale = 'en';
-      }
-      renderPrimaryLabel();
-    });
-  }
-
   elTranslationLocale.addEventListener('change', function () {
     selectedLocale = elTranslationLocale.value || 'en';
-    if (selectedLocale !== 'en') lastEnhancedLocale = selectedLocale;
-    if (elEnhancedTranslation) elEnhancedTranslation.checked = selectedLocale !== 'en';
     renderPrimaryLabel();
   });
 
   function renderTranslationLocale() {
     elTranslationLocale.replaceChildren();
     var nonEn = locales.filter(function (loc) { return loc.code !== 'en'; });
-    if (!nonEn.length) elTranslationLocale.add(new Option(t(localeNote), ''));
+    elTranslationLocale.add(new Option(nonEn.length ? t('关闭') : t(localeNote), 'en'));
     nonEn.forEach(function (loc) {
       const coverage = loc.coverage < 100 ? ' (' + loc.coverage + '%)' : '';
       const option = new Option(localeLabel(loc.code) + coverage, loc.code);
@@ -1276,11 +1258,8 @@
       option.dir = 'auto';
       elTranslationLocale.add(option);
     });
-    if (selectedLocale && selectedLocale !== 'en') {
-      lastEnhancedLocale = selectedLocale;
-      if (nonEn.some(function (loc) { return loc.code === selectedLocale; })) {
-        elTranslationLocale.value = selectedLocale;
-      }
+    if (selectedLocale && nonEn.some(loc => loc.code === selectedLocale)) {
+      elTranslationLocale.value = selectedLocale;
     }
     renderPrimaryLabel();
   }
@@ -1462,6 +1441,7 @@
   });
   elBtnSecondaryAction.addEventListener('click', launchApp);
   elBtnChangePath.addEventListener('click', handleChangePath);
+  btnReapply.addEventListener('click', handlePrimaryAction);
   if (elBtnLoadPreviousSetup) {
     elBtnLoadPreviousSetup.addEventListener('click', function () {
       const prev = currentStatus?.PreviousSetup;
@@ -1483,7 +1463,7 @@
     elBtnToggleAllClientFeatures.addEventListener('click', function () {
       if (!currentStatus || isOperating) return;
       var modelsSupported = currentStatus.AccountModelsSupported !== false;
-      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud, elCursor];
+      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud];
       if (elMessagePins) toggleable.push(elMessagePins);
       if (elAccountModelsFeature && (modelsSupported || currentStatus.AccountModels)) toggleable.push(elAccountModelsFeature);
       var target = !toggleable.every(function (sw) { return sw.checked; });
@@ -1497,11 +1477,6 @@
   elSessionMetrics.addEventListener('change', renderPrimaryLabel);
   elEffortSlider.addEventListener('change', renderPrimaryLabel);
   elFloatingHud.addEventListener('change', renderPrimaryLabel);
-  elCursor.addEventListener('change', function () {
-    renderPrimaryLabel();
-    if (elCursor.checked) cursorPicker.scrollIntoView({ block: 'nearest' });
-  });
-  cursorPicker.addEventListener('change', renderPrimaryLabel);
   if (elMessagePins) elMessagePins.addEventListener('change', renderPrimaryLabel);
   if (elAccountModelsFeature) elAccountModelsFeature.addEventListener('change', renderPrimaryLabel);
   elCompactRehydrate.addEventListener('change', async function () {
@@ -1887,7 +1862,12 @@
       }).catch(function () {});
       loadLocales();
     }
-    refreshStatus();
+    refreshStatus().then(function () {
+      if (!currentStatus || currentStatus.StateIsStale || activeView !== 'features' || isOperating) return;
+      let last;
+      try { last = localStorage.getItem('setupView'); } catch (err) { return; }
+      if (last && navViews.some(([name]) => name === last)) switchView(last);
+    });
   }
 
   // Shared viewport-clamped floating popover for inline .info-tip badges.

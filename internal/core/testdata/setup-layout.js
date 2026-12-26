@@ -59,7 +59,7 @@ verify(async () => {
   check('same-file update conflict prompts on startup', document.getElementById('msgModal').open, true);
   check('the notice alone does not update files', pluginUpdateCalls.length, 0);
   document.getElementById('btnMsgOk').click();
-  check('all 18 enhanced translation packs are displayed', document.getElementById('translationLocale').options.length, 18);
+  check('native mode and all 18 translation packs are displayed', document.getElementById('translationLocale').options.length, 19);
   check('backup status adds a visible line', document.getElementById('statusDesc').textContent.includes('尚未创建'), true);
 
   // Measure the rendered app at client-area sizes, excluding the Windows title
@@ -88,14 +88,14 @@ verify(async () => {
     check(label + ' content remains scrollable if needed', ['hidden', 'clip'].includes(frame.contentWindow.getComputedStyle(root).overflowY), false);
   }
   snapshot();
+  fits('default window', 1180, 760);
+  check('features uses two columns at default size', doc.getElementById('instantFeatures').offsetLeft > doc.getElementById('restartFeatures').offsetLeft, true);
   check('idle stock install has no disabled apply action', doc.getElementById('btnPrimaryAction').getClientRects().length, 0);
   fits('default window with backup status', 824, 580);
   fits('slightly shorter client area', 816, 568);
   fits('minimum window with backup status', 664, 480, true);
-  const toggle = document.getElementById('enhancedTranslation');
   const picker = document.getElementById('translationLocale');
-  toggle.click();
-  check('enabling enhanced translation auto-selects matching language', picker.value, 'zh-CN');
+  check('native language is available', picker.value, 'en');
   picker.focus();
   picker.value = 'zh-CN';
   picker.dispatchEvent(new Event('change'));
@@ -104,7 +104,7 @@ verify(async () => {
   snapshot();
   fits('pending language at default size', 824, 580, false, 'btnPrimaryAction');
   fits('pending language at minimum size', 664, 480, true, 'btnPrimaryAction');
-  const metricTip = document.querySelector('#featuresPanel .info-tip');
+  const metricTip = document.getElementById('sessionMetrics').closest('label').querySelector('.info-tip');
   const pop = document.querySelector('.info-tip-pop');
   const metrics = document.getElementById('sessionMetrics');
   const initialMetrics = metrics.checked;
@@ -117,6 +117,9 @@ verify(async () => {
   check('feature help is keyboard accessible', pop.classList.contains('is-open'), true);
   metricTip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   check('Escape hides feature help', pop.classList.contains('hidden'), true);
+  document.querySelector('[data-pane="instant"]').click();
+  check('compact instant controls visible', document.getElementById('instantFeatures').getClientRects().length, 1);
+  check('compact switch hides restart controls', document.getElementById('restartFeatures').getClientRects().length, 0);
   const pluginTray = document.getElementById('companionPluginTray');
   check('redundant companion plugin auto-update switch removed', document.getElementById('companionPluginAutoUpdate'), null);
   check('companion plugin tray visible when local edits exist', pluginTray.classList.contains('hidden'), false);
@@ -127,6 +130,7 @@ verify(async () => {
   document.getElementById('btnForceRetry').click();
   await settle(20);
   check('confirming overwrite updates plugin and hides tray when up to date', pluginUpdateCalls.at(-1) === true && pluginTray.classList.contains('hidden'), true);
+  document.querySelector('[data-pane="restart"]').click();
   document.getElementById('sessionMetrics').click();
   const summary = document.getElementById('changeSummary');
   const launch = document.getElementById('btnSecondaryAction');
@@ -135,10 +139,27 @@ verify(async () => {
   check('launch hidden while editing', launch.hidden || !launch.getClientRects().length, true);
   document.getElementById('btnDiscardMain').click();
   check('discard clears pending changes', !summary.textContent && !document.getElementById('sessionMetrics').checked &&
-    !toggle.checked && picker.classList.contains('hidden') && document.getElementById('translationHint').classList.contains('hidden'), true);
+    picker.value === 'en' && document.getElementById('translationHint').classList.contains('hidden'), true);
   check('launch returns after discard', launch.getClientRects().length > 0, true);
 
+  // Exercise the actual scroll container, not just the outer window.
+  document.getElementById('statusDesc').textContent = '';
+  document.getElementById('cursorButton').click();
+  await settle();
+  document.getElementById('cursorChoices').lastElementChild.click();
+  snapshot();
+  for (const [w, h] of [[1180, 760], [760, 560], [745, 521]]) {
+    fits('pending pointer at ' + w, w, h, false, 'btnPrimaryAction');
+    const scroller = doc.querySelector('#featuresPanel .panel-scroll');
+    const before = scroller.scrollHeight;
+    check('pointer fits at ' + w, before <= scroller.clientHeight, true);
+    doc.getElementById('cursorPicker').showPopover();
+    check('popover never pushes settings down at ' + w, scroller.scrollHeight, before);
+    doc.getElementById('cursorPicker').hidePopover();
+  }
+  document.getElementById('btnDiscardMain').click();
   document.getElementById('navSettings').click();
+  check('last page is remembered', localStorage.getItem('setupView'), 'settings');
   const aboutTip = document.querySelector('.about-hero-title .info-tip');
   check('settings keeps the disclaimer out of the page body', !document.getElementById('settingsPanel').innerText.includes('社区维护'), true);
   aboutTip.focus();

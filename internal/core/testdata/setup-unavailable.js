@@ -34,16 +34,17 @@ verify(async () => {
   check('reconnecting acknowledges the update window once', readyCalls, 1);
   check('reconnecting subscribes to progress once', progressSubscriptions, 1);
   check('missing installation is reported in the setup language', byId('appPathDisplay').textContent, '未检测到 Antigravity 安装位置');
-  check('enhanced translation cannot be toggled before selecting an installation', byId('enhancedTranslation').disabled, true);
+  check('enhanced translation cannot be toggled before selecting an installation', byId('translationLocale').disabled, true);
   check('primary action offers a directory picker', primary.textContent, '选择目录');
   primary.click();
   chooseDirectory(selected);
   await settle();
-  check('valid selection unlocks enhanced translation and launch controls', !byId('enhancedTranslation').disabled && visible(byId('btnSecondaryAction')), true);
+  check('valid selection unlocks enhanced translation and launch controls', !byId('translationLocale').disabled && visible(byId('btnSecondaryAction')), true);
   check('backup verification failure is translated', byId('statusDesc').textContent.includes('校验失败'), true);
 
   window.go.app.App.GetStatus = () => new Promise((_, reject) => { rejectRefresh = reject; });
-  primary.click();
+  byId('installationButton').click();
+  byId('btnReapply').click();
   await settle();
   check('apply remains busy until the new status is loaded', primary.disabled && byId('btnChangePath').disabled, true);
   const privateError = 'could not read D:/Users/fixture/private-project';

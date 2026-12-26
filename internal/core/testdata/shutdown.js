@@ -43,7 +43,7 @@ verify(async () => {
   const restoreConfirm = byId('restoreConfirmModal');
   await settle(200);
   check('enhanced translation starts off when installed language is en',
-    byId('enhancedTranslation').checked, false);
+    byId('translationLocale').value, 'en');
   metrics.click();
   check('English can be combined with metrics', metrics.checked && !metrics.disabled, true);
   check('unapplied preference is visible', byId('sessionMetricsDetail').textContent, '应用后开启');
@@ -53,7 +53,8 @@ verify(async () => {
   check('successful apply needs no dialog', message.open || restoreConfirm.open, false);
 
   nextError = running;
-  apply.click();
+  byId('installationButton').click();
+  byId('btnReapply').click();
   await settle();
   check('a running installation offers force retry', message.open && !retry.classList.contains('hidden'), true);
   check('the prompt tells users to exit Antigravity first',
@@ -67,14 +68,16 @@ verify(async () => {
   check('cancel does not retry', !message.open && calls.length === 2, true);
 
   nextError = running;
-  apply.click();
+  byId('installationButton').click();
+  byId('btnReapply').click();
   await settle();
   retry.click();
   await settle();
   check('force retry finishes in a single click', message.open, false);
 
   nextError = new Error('closing Antigravity: simulated process query failure');
-  apply.click();
+  byId('installationButton').click();
+  byId('btnReapply').click();
   await settle();
   check('other failures only show diagnostics', message.open && retry.classList.contains('hidden'), true);
   byId('btnMsgLogs').click();
@@ -104,26 +107,34 @@ verify(async () => {
     ['restore', true, true],
   ]));
 
-  const pointer = byId('cursorEnabled');
+  const pointer = byId('cursorButton');
   const styles = byId('cursorPicker');
+  const choices = byId('cursorChoices').children;
+  const panel = byId('featuresPanel').querySelector('.panel-scroll');
+  const before = panel.scrollHeight;
   check('cursor gallery collapsed by default', styles.getClientRects().length, 0);
   pointer.click();
-  check('cursor defaults to Orbit', styles.querySelector(':checked').value, 'orbit');
-  check('ten preview cursors', styles.elements.length, 10);
-  const hotspots = ['6 2','2 2','2 2','2 2','2 2','2 2','2 2','4 2','8 2','11 4'];
-  Array.from(styles.elements).forEach((radio, i) => {
-    check('preview hotspot ' + radio.value, getComputedStyle(radio).cursor.endsWith(hotspots[i] + ', pointer'), true);
-  });
-  styles.elements[8].click();
-  apply.click();
-  check('picker locked during apply', styles.disabled, true);
   await settle();
-  check('pointer alone applies without reverting to stock', installed.CursorStyle === 'gemini' && apply.textContent === '重新应用', true);
-  styles.elements[1].click();
+  check('popup stays within viewport', styles.getBoundingClientRect().top >= 0 && styles.getBoundingClientRect().bottom <= innerHeight, true);
+  check('opening the pointer gallery does not increase page height', panel.scrollHeight, before);
+  check('ten preview cursors', choices.length, 10);
+  const hotspots = ['6 2','2 2','2 2','2 2','2 2','2 2','2 2','4 2','8 2','11 4'];
+  Array.from(choices).forEach((button, i) => {
+    check('preview hotspot ' + button.value, getComputedStyle(button).cursor.endsWith(hotspots[i] + ', pointer'), true);
+  });
+  choices[8].click();
+  check('selection closes popup and restores focus', !styles.matches(':popover-open') && document.activeElement === pointer, true);
+  apply.click();
+  check('picker locked during apply', pointer.disabled, true);
+  await settle();
+  check('pointer alone applies without reverting to stock', installed.CursorStyle === 'gemini' && !byId('btnReapply').classList.contains('hidden'), true);
+  pointer.click();
+  choices[1].click();
   check('changing only the style is pending', byId('changeSummary').textContent.includes('新叶'), true);
   byId('btnDiscardMain').click();
-  check('discard restores the installed style', styles.querySelector(':checked').value, 'gemini');
+  check('discard restores the installed style', pointer.value, 'gemini');
   pointer.click();
+  byId('cursorSystem').click();
   apply.click();
   await settle();
   check('last feature off restores stock', calls.at(-1)[0] === 'restore' && installed.CursorStyle === '', true);
@@ -136,7 +147,7 @@ verify(async () => {
   await settle();
   check('English with only the slider', installed.EffortSlider && !installed.SessionMetrics, true);
   check('applied slider stays enabled with no pending change',
-    slider.checked && byId('effortSliderDetail').textContent === '' && apply.textContent === '重新应用', true);
+    slider.checked && byId('effortSliderDetail').textContent === '' && !byId('btnReapply').classList.contains('hidden'), true);
   metrics.click();
   apply.click();
   await settle();
@@ -145,19 +156,22 @@ verify(async () => {
   await settle();
   check('disabling the slider keeps metrics', !installed.EffortSlider && installed.SessionMetrics, true);
   check('status pill shows applied state cleanly', byId('statusLabel').textContent, '已应用');
-  const toggle = byId('enhancedTranslation');
+  function toggleTranslation() {
+    picker.value = picker.value === 'en' ? 'zh-CN' : 'en';
+    picker.dispatchEvent(new Event('change'));
+  }
   const picker = byId('translationLocale');
   const pending = byId('changeSummary');
-  toggle.click();
+  toggleTranslation();
   check('toggling on previews both languages', pending.textContent, '跟随 Antigravity → 简体中文');
-  toggle.click();
+  toggleTranslation();
   check('toggling back off clears the preview', pending.textContent, '');
-  toggle.click();
+  toggleTranslation();
   apply.click();
   await settle();
-  check('successful apply keeps enhanced translation checked and language selected', toggle.checked && picker.value === 'zh-CN', true);
+  check('successful apply keeps enhanced translation checked and language selected', picker.value === 'zh-CN', true);
   check('applied changes no longer show a preview', pending.textContent, '');
-  toggle.click();
+  toggleTranslation();
   apply.click();
   await settle();
   check('following Antigravity preserves session metrics', installed.CurrentLanguage === 'en' && installed.SessionMetrics, true);
