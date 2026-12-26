@@ -809,17 +809,6 @@ func appendToBlock(dst *string, fragment string) {
 	*dst = strings.Replace(*dst, end, fragment+"\n"+end, 1)
 }
 
-const orbitCursorMarker = "/* regravity:orbit-cursor */"
-
-func (s *LocaleStore) addOrbitCursor(patch *patchFragments) error {
-	view, err := fs.ReadFile(s.patchesFS, s.patchDir+"/orbit-cursor.jsfrag")
-	if err != nil {
-		return fmt.Errorf("cannot read the orbit cursor: %w", err)
-	}
-	appendToBlock(&patch.preload, orbitCursorMarker+"\n"+string(view))
-	return nil
-}
-
 const effortSliderMarker = "function agMountEffortSliders("
 
 func (s *LocaleStore) addEffortSlider(patch *patchFragments, loc *Locale) error {

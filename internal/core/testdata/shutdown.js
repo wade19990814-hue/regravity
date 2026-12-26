@@ -20,16 +20,16 @@ window.go = {app: {App: {
     {code: 'en', name: 'English', coverage: 100},
     {code: 'zh-CN', name: '简体中文', coverage: 100},
   ],
-  ApplyCustomization: async (locale, metrics, slider, hud, pins, accountModels, confirmed, force) => {
+  ApplyCustomization: async (locale, metrics, slider, hud, pins, accountModels, confirmed, force, cursor) => {
     calls.push(['apply', locale, metrics, slider, hud, pins, accountModels, confirmed, force]);
     failIfRequested();
-    Object.assign(installed, {CurrentLanguage: locale, SessionMetrics: metrics, EffortSlider: slider, FloatingHud: hud, MessagePins: pins, AccountModels: accountModels});
+    Object.assign(installed, {CurrentLanguage: locale, SessionMetrics: metrics, EffortSlider: slider, FloatingHud: hud, MessagePins: pins, CursorStyle: cursor, AccountModels: accountModels});
     return {LocaleName: 'English', Relaunched: true};
   },
   RestoreLocale: async (confirmed, force) => {
     calls.push(['restore', confirmed, force]);
     failIfRequested();
-    Object.assign(installed, {CurrentLanguage: 'en', SessionMetrics: false, EffortSlider: false, FloatingHud: false, MessagePins: false, AccountModels: false});
+    Object.assign(installed, {CurrentLanguage: 'en', CursorStyle: '', SessionMetrics: false, EffortSlider: false, FloatingHud: false, MessagePins: false, AccountModels: false});
     return {Relaunched: true};
   },
 }}};
@@ -103,6 +103,30 @@ verify(async () => {
     ['restore', true, false],
     ['restore', true, true],
   ]));
+
+  const pointer = byId('cursorEnabled');
+  const styles = byId('cursorPicker');
+  check('cursor gallery collapsed by default', styles.getClientRects().length, 0);
+  pointer.click();
+  check('cursor defaults to Orbit', styles.querySelector(':checked').value, 'orbit');
+  check('ten preview cursors', styles.elements.length, 10);
+  const hotspots = ['6 2','2 2','2 2','2 2','2 2','2 2','2 2','4 2','8 2','11 4'];
+  Array.from(styles.elements).forEach((radio, i) => {
+    check('preview hotspot ' + radio.value, getComputedStyle(radio).cursor.endsWith(hotspots[i] + ', pointer'), true);
+  });
+  styles.elements[8].click();
+  apply.click();
+  check('picker locked during apply', styles.disabled, true);
+  await settle();
+  check('pointer alone applies without reverting to stock', installed.CursorStyle === 'gemini' && apply.textContent === '重新应用', true);
+  styles.elements[1].click();
+  check('changing only the style is pending', byId('changeSummary').textContent.includes('新叶'), true);
+  byId('btnDiscardMain').click();
+  check('discard restores the installed style', styles.querySelector(':checked').value, 'gemini');
+  pointer.click();
+  apply.click();
+  await settle();
+  check('last feature off restores stock', calls.at(-1)[0] === 'restore' && installed.CursorStyle === '', true);
 
   const slider = byId('effortSlider');
   check('slider starts off', slider.checked, false);

@@ -111,12 +111,12 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.SessionMetrics = new(true)
 			opts.FloatingHud = new(true)
 			opts.MessagePins = new(true)
-			opts.OrbitCursor = new(true)
+			opts.CursorStyle = new("gemini")
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err := svc.GetStatus(p.AppDir)
-			if err != nil || status.CurrentLanguage != "ja" || status.AppVersion != identity.Version || !status.SessionMetrics || !status.EffortSlider || !status.FloatingHud || !status.MessagePins || !status.OrbitCursor {
+			if err != nil || status.CurrentLanguage != "ja" || status.AppVersion != identity.Version || !status.SessionMetrics || !status.EffortSlider || !status.FloatingHud || !status.MessagePins || status.CursorStyle != "gemini" {
 				t.Fatalf("status after switching locale: %+v, %v", status, err)
 			}
 			patched, err := ReadArchive(p.AsarPath)
@@ -147,8 +147,8 @@ func TestApplySwitchAndRestore(t *testing.T) {
 				if strings.Contains(string(preload), messagePinsMarker) != (rel == "dist/preload.js") {
 					t.Fatalf("unexpected message pins marker state in %s", rel)
 				}
-				if strings.Contains(string(preload), orbitCursorMarker) != (rel == "dist/preload.js") {
-					t.Fatalf("unexpected orbit cursor marker in %s", rel)
+				if strings.Contains(string(preload), cursorMarker+"gemini */") != (rel == "dist/preload.js") {
+					t.Fatalf("unexpected cursor marker in %s", rel)
 				}
 				if rel == "dist/preload.js" {
 					origPreload, err := original.ReadFile(rel)
@@ -171,7 +171,7 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.SessionMetrics = nil
 			opts.FloatingHud = nil
 			opts.MessagePins = nil
-			opts.OrbitCursor = nil
+			opts.CursorStyle = nil
 			if repeated, err := svc.ApplyLocale(opts); err != nil || repeated.BackupPath != "" || fileHash(t, p.AsarPath) != first {
 				t.Fatalf("re-applying the locale was not byte-stable: %v", err)
 			}
@@ -180,12 +180,12 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.SessionMetrics = new(true)
 			opts.FloatingHud = new(false)
 			opts.MessagePins = new(false)
-			opts.OrbitCursor = new(false)
+			opts.CursorStyle = new("")
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err = svc.GetStatus(p.AppDir)
-			if err != nil || status.CurrentLanguage != EnglishLocale || !status.SessionMetrics || status.EffortSlider || status.FloatingHud || status.MessagePins || status.OrbitCursor {
+			if err != nil || status.CurrentLanguage != EnglishLocale || !status.SessionMetrics || status.EffortSlider || status.FloatingHud || status.MessagePins || status.CursorStyle != "" {
 				t.Fatalf("status with metrics alone: %+v, %v", status, err)
 			}
 			english, err := ReadArchive(p.AsarPath)
@@ -511,6 +511,22 @@ func TestPruneSafetyBackups(t *testing.T) {
 	}
 }
 
+func TestCursorSelection(t *testing.T) {
+	if installedCursor([]byte(orbitCursorMarker)) != "orbit" {
+		t.Fatal("legacy Orbit marker not recognized")
+	}
+	store := newTestService(t).store
+	for _, id := range strings.Fields("arc leaf dusk sail flare pearl wisp prism gemini orbit") {
+		patch := patchFragments{preload: "/* regravity:begin */\n/* regravity:end */"}
+		if err := store.addCursor(&patch, id); err != nil || installedCursor([]byte(patch.preload)) != id {
+			t.Fatalf("round-trip cursor %q: %v", id, err)
+		}
+	}
+	if err := store.addCursor(&patchFragments{}, "unknown"); err == nil {
+		t.Fatal("unknown cursor accepted")
+	}
+}
+
 func TestStatusDetectsUpdateAndFeatureReset(t *testing.T) {
 	p := fixtureInstall(t, syntheticAsar)
 	svc := newTestService(t)
@@ -522,6 +538,7 @@ func TestStatusDetectsUpdateAndFeatureReset(t *testing.T) {
 		Locale:         EnglishLocale,
 		SessionMetrics: new(true),
 		FloatingHud:    new(true),
+		CursorStyle:    new("prism"),
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -551,7 +568,7 @@ func TestStatusDetectsUpdateAndFeatureReset(t *testing.T) {
 	if afterUpdate.AppVersion != "10.0.0" || afterUpdate.CleanBackupStatus != cleanBackupVersionDiff {
 		t.Fatalf("unexpected version/backup status after update: %+v", afterUpdate)
 	}
-	if afterUpdate.PreviousSetup == nil || afterUpdate.PreviousSetup.AppVersion == "" || afterUpdate.PreviousSetup.AppVersion == "10.0.0" || !afterUpdate.PreviousSetup.SessionMetrics || !afterUpdate.PreviousSetup.FloatingHud {
+	if afterUpdate.PreviousSetup == nil || afterUpdate.PreviousSetup.AppVersion == "" || afterUpdate.PreviousSetup.AppVersion == "10.0.0" || !afterUpdate.PreviousSetup.SessionMetrics || !afterUpdate.PreviousSetup.FloatingHud || afterUpdate.PreviousSetup.CursorStyle != "prism" {
 		t.Fatalf("expected PreviousSetup to record pre-update setup, got %+v", afterUpdate.PreviousSetup)
 	}
 

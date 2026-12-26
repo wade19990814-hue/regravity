@@ -78,6 +78,7 @@ verify(async () => {
   byId('effortSlider').click();
   byId('floatingHud').click();
   byId('messagePins').click();
+  byId('cursorEnabled').click();
   byId('compactRehydrate').click();
   await settle(20);
   check('compact rehydrate toggles immediately', byId('compactRehydrate').checked, true);
@@ -88,6 +89,7 @@ verify(async () => {
   await settle(20);
   check('safety guardrails toggle immediately without redundant label', byId('guardSensitiveFiles').checked && byId('guardSensitiveFilesDetail').textContent === '', true);
   selectLanguage('en');
+  check('English pointer name', byId('cursorPicker').lastElementChild.textContent, 'Orbit');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
   check('independent pending language', byId('changeSummary').textContent.startsWith('Follow Antigravity → Tiếng Việt'), true);
@@ -118,6 +120,7 @@ verify(async () => {
         ['effortSlider', 'Thinking effort slider'],
         ['floatingHud', 'Floating status bar'],
         ['messagePins', 'In-chat message pins'],
+        ['cursorEnabled', 'Mouse pointer'],
         ['compactRehydrate', 'Post-compact memory aid'],
         ['guardDangerousCmd', 'Confirm destructive shell commands'],
         ['guardSensitiveFiles', 'Protect sensitive files'],

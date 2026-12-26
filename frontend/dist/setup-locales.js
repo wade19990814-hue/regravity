@@ -1,6 +1,8 @@
 // Compact language table materialized into setupMessages[lang][enKey] at load time.
 const setupMessages = {
   "de": {
+    "Mouse pointer": "Mauszeiger",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Zum Ausprobieren darüberfahren. Nur in Antigravity aktiv. In Textfeldern und beim Ändern der Größe bleibt der gewohnte Zeiger erhalten.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Installiere das Regravity Skill- & MCP-Plugin, damit Antigravity diese Notizen direkt im Chat suchen und lesen kann.",
     "Install Skill & MCP": "Skill & MCP installieren",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Regravity Skill- & MCP-Plugin installiert — in Antigravity unter Plugins aktivieren",
@@ -706,6 +708,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Ermöglicht Antigravity, Pins und Notizen direkt im Chat zu suchen und zu speichern. Unveränderte Dateien werden mit Regravity aktualisiert; lokale Änderungen fragen vorab nach und sichern in den Papierkorb."
   },
   "es": {
+    "Mouse pointer": "Puntero del ratón",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Pasa el ratón para probarlo. Solo se aplica en Antigravity. Los campos de texto y los controles de tamaño conservan sus cursores habituales.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Instala el plugin Skill y MCP de Regravity para que Antigravity pueda buscar y leer estas notas desde el chat.",
     "Install Skill & MCP": "Instalar Skill y MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Plugin Skill y MCP de Regravity instalado: actívalo en Plugins de Antigravity",
@@ -1411,6 +1415,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Permite a Antigravity buscar y guardar pines y notas en el chat. Los archivos sin cambios se actualizan con Regravity; las ediciones locales piden confirmación y se respaldan en la Papelera."
   },
   "fr": {
+    "Mouse pointer": "Pointeur de souris",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Survolez un pointeur pour l’essayer. Uniquement dans Antigravity. Le curseur habituel reste actif dans les champs de texte et pour le redimensionnement.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Installez le plugin Skill et MCP Regravity pour qu’Antigravity puisse rechercher et lire ces notes dans le chat.",
     "Install Skill & MCP": "Installer Skill et MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Plugin Skill et MCP Regravity installé — activez-le dans Plugins d’Antigravity",
@@ -2116,6 +2122,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Permet à Antigravity de rechercher et d’enregistrer des épingles et des notes dans le chat. Les fichiers non modifiés suivent les mises à jour de Regravity ; les modifications locales demandent confirmation avec sauvegarde dans la Corbeille."
   },
   "ja": {
+    "Mouse pointer": "マウスポインター",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "各デザインにマウスを合わせて試せます。Antigravity 内でのみ有効です。テキスト入力時とサイズ変更時は通常のカーソルを使います。",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Regravity Skill ＆ MCP プラグインをインストールすると、Antigravity のチャットからこれらのノートを直接検索・参照できます。",
     "Install Skill & MCP": "Skill ＆ MCP をインストール",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Regravity Skill ＆ MCP プラグインをインストールしました。Antigravity のプラグイン画面で有効にしてください",
@@ -2821,6 +2829,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Antigravity がチャット内でピンとメモを検索・保存できるようにします。未変更ファイルは Regravity に合わせて更新され、ローカル編集がある場合はごみ箱へバックアップしたうえで確認を求めます。"
   },
   "ko": {
+    "Mouse pointer": "마우스 포인터",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "마우스를 올려 포인터를 미리 보세요. Antigravity 안에서만 적용되며 텍스트 입력과 크기 조절 시에는 기존 커서를 유지합니다.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Regravity Skill 및 MCP 플러그인을 설치하면 Antigravity 채팅에서 이 노트를 바로 검색하고 읽을 수 있습니다.",
     "Install Skill & MCP": "Skill 및 MCP 설치",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Regravity Skill 및 MCP 플러그인이 설치되었습니다 — Antigravity 플러그인 페이지에서 활성화하세요",
@@ -3526,6 +3536,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Antigravity가 채팅에서 핀과 메모를 검색하고 저장할 수 있게 합니다. 수정되지 않은 파일은 Regravity와 함께 업데이트되며, 로컬 수정 파일은 휴지통 백업 후 덮어쓰기 확인을 요청합니다."
   },
   "pt-BR": {
+    "Mouse pointer": "Ponteiro do mouse",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Passe o mouse para experimentar. Só se aplica ao Antigravity. Os campos de texto e os controles de redimensionamento mantêm os cursores habituais.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Instale o plugin Skill e MCP do Regravity para que o Antigravity possa pesquisar e ler estas notas direto no chat.",
     "Install Skill & MCP": "Instalar Skill e MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Plugin Skill e MCP do Regravity instalado — ative-o em Plugins do Antigravity",
@@ -4231,6 +4243,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Permite ao Antigravity pesquisar e salvar pins e notas no chat. Arquivos não modificados atualizam com o Regravity; edições locais pedem confirmação com backup na Lixeira."
   },
   "ru": {
+    "Mouse pointer": "Указатель мыши",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Наведите мышь на вариант, чтобы опробовать его. Действует только в Antigravity. При вводе текста и изменении размера сохраняются обычные указатели.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Установите плагин Regravity Skill и MCP, чтобы Antigravity мог искать и читать эти заметки прямо в чате.",
     "Install Skill & MCP": "Установить Skill и MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Плагин Regravity Skill и MCP установлен — включите его в разделе Plugins Antigravity",
@@ -4936,6 +4950,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Позволяет Antigravity искать и сохранять закрепы и заметки в чате. Неизменённые файлы обновляются вместе с Regravity; локальные правки запрашивают подтверждение с резервной копией в Корзину."
   },
   "tr": {
+    "Mouse pointer": "Fare işaretçisi",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Denemek için üzerine gelin. Yalnızca Antigravity içinde geçerlidir. Metin alanlarında ve boyutlandırma sırasında normal imleçler korunur.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Antigravity’nin bu notları sohbette doğrudan arayıp okuyabilmesi için Regravity Skill ve MCP eklentisini kurun.",
     "Install Skill & MCP": "Skill ve MCP Kur",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Regravity Skill ve MCP eklentisi kuruldu — Antigravity Eklentiler sayfasında etkinleştirin",
@@ -5641,6 +5657,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Antigravity’nin sohbette pinleri ve notları arayıp kaydetmesini sağlar. Değiştirilmemiş dosyalar Regravity ile güncellenir; yerel düzenlemeler Geri Dönüşüm Kutusu yedeğiyle onay ister."
   },
   "vi": {
+    "Mouse pointer": "Con trỏ chuột",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Di chuột qua để thử. Chỉ áp dụng trong Antigravity. Con trỏ mặc định được giữ nguyên khi nhập văn bản và thay đổi kích thước.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Cài đặt plugin Regravity Skill & MCP để Antigravity có thể tìm kiếm và đọc trực tiếp các ghi chú này trong chat.",
     "Install Skill & MCP": "Cài Skill & MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Đã cài plugin Regravity Skill & MCP — hãy bật trong trang Plugins của Antigravity",
@@ -6346,6 +6364,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Cho phép Antigravity tìm kiếm và lưu ghim cùng ghi chú trong cuộc trò chuyện. Tệp chưa sửa sẽ cập nhật cùng Regravity; tệp đã sửa cục bộ sẽ hỏi xác nhận và sao lưu vào Thùng rác."
   },
   "zh-Hant": {
+    "Mouse pointer": "滑鼠指標",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "將滑鼠移到樣式上即可試用。僅在 Antigravity 內生效，輸入文字及調整大小時保留原有指標。",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "安裝 Regravity Skill 與 MCP 外掛後，即可在 Antigravity 對話中直接按需檢索與讀取這些筆記。",
     "Install Skill & MCP": "安裝 Skill 與 MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "已安裝 Regravity Skill 與 MCP 外掛，請在 Antigravity 外掛頁啟用",
@@ -7051,6 +7071,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "安裝後可在對話中尋找和儲存圖釘、筆記。未修改的檔案隨 Regravity 更新，覆蓋本地修改前會請你確認並備份到資源回收桶。"
   },
   "it": {
+    "Mouse pointer": "Puntatore del mouse",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Passa il mouse per provare un puntatore. Solo in Antigravity. I campi di testo e i controlli di ridimensionamento mantengono i cursori abituali.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Installa il plugin Regravity Skill e MCP per permettere ad Antigravity di cercare e leggere queste note in chat.",
     "Install Skill & MCP": "Installa Skill e MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Plugin Regravity Skill e MCP installato — abilitalo nei Plugin di Antigravity",
@@ -7756,6 +7778,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Consente ad Antigravity di cercare e salvare pin e note in chat. I file non modificati si aggiornano con Regravity; le modifiche locali chiedono conferma con backup nel Cestino."
   },
   "ar": {
+    "Mouse pointer": "مؤشر الماوس",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "مرّر الماوس لتجربة المؤشر. ينطبق فقط داخل Antigravity. تبقى المؤشرات المعتادة عند إدخال النص وتغيير الحجم.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "ثبّت إضافة Regravity Skill وMCP ليتمكن Antigravity من البحث عن هذه الملاحظات وقراءتها مباشرة في المحادثة.",
     "Install Skill & MCP": "تثبيت Skill وMCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "تم تثبيت إضافة Regravity Skill وMCP — فعّلها من صفحة الإضافات في Antigravity",
@@ -8461,6 +8485,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "يتيح لـ Antigravity البحث عن الدبابيس والملاحظات وحفظها في المحادثة. تتحدث الملفات غير المعدلة مع Regravity؛ وتطلب التعديلات المحلية تأكيدًا مع نسخ احتياطي إلى سلة المحذوفات."
   },
   "id": {
+    "Mouse pointer": "Penunjuk mouse",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Arahkan mouse untuk mencoba. Hanya berlaku di Antigravity. Kolom teks dan kontrol pengubahan ukuran tetap menggunakan kursor biasa.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Pasang plugin Regravity Skill & MCP agar Antigravity dapat mencari dan membaca catatan ini langsung di obrolan.",
     "Install Skill & MCP": "Pasang Skill & MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Plugin Regravity Skill & MCP terpasang — aktifkan di halaman Plugins Antigravity",
@@ -9166,6 +9192,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Memungkinkan Antigravity mencari dan menyimpan pin serta catatan di obrolan. File yang tidak diubah diperbarui bersama Regravity; suntingan lokal meminta konfirmasi dengan cadangan ke Recycle Bin."
   },
   "pl": {
+    "Mouse pointer": "Wskaźnik myszy",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Najedź na wskaźnik, aby go wypróbować. Działa tylko w Antigravity. Pola tekstowe i uchwyty zmiany rozmiaru zachowują zwykłe kursory.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Zainstaluj wtyczkę Regravity Skill i MCP, aby Antigravity mógł wyszukiwać i odczytywać te notatki bezpośrednio w czacie.",
     "Install Skill & MCP": "Zainstaluj Skill i MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Wtyczka Regravity Skill i MCP zainstalowana — włącz ją w sekcji Plugins Antigravity",
@@ -9871,6 +9899,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Pozwala Antigravity wyszukiwać i zapisywać przypięcia oraz notatki na czacie. Niezmienione pliki aktualizują się z Regravity; lokalne zmiany wymagają potwierdzenia z kopią w Koszu."
   },
   "cs": {
+    "Mouse pointer": "Ukazatel myši",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Přejetím myší si ukazatel vyzkoušíte. Platí jen v Antigravity. V textových polích a při změně velikosti zůstanou běžné kurzory.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Nainstalujte plugin Regravity Skill a MCP, aby mohl Antigravity tyto poznámky vyhledávat a číst přímo v chatu.",
     "Install Skill & MCP": "Nainstalovat Skill a MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Plugin Regravity Skill a MCP nainstalován — zapněte jej v Plugins v Antigravity",
@@ -10576,6 +10606,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Umožňuje Antigravity v chatu vyhledávat a ukládat připnutí a poznámky. Neupravené soubory se aktualizují s Regravity; místní úpravy vyžadují potvrzení se zálohou do Koše."
   },
   "hu": {
+    "Mouse pointer": "Egérmutató",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Húzza fölé az egeret a kipróbáláshoz. Csak az Antigravity felületén érvényes. Szövegbevitelkor és átméretezéskor megmarad a megszokott mutató.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Telepítsd a Regravity Skill és MCP bővítményt, hogy az Antigravity közvetlenül a chatben kereshesse és olvashassa ezeket a jegyzeteket.",
     "Install Skill & MCP": "Skill és MCP telepítése",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "A Regravity Skill és MCP bővítmény telepítve — engedélyezd az Antigravity Plugins oldalon",
@@ -11281,6 +11313,8 @@ const setupMessages = {
     "Lets Antigravity search and save pins and notes in chat. Unmodified files update with Regravity; local edits prompt for confirmation with Recycle Bin backup.": "Lehetővé teszi, hogy az Antigravity a csevegésben keresse és mentse a kitűzéseket és jegyzeteket. A nem módosított fájlok a Regravityvel együtt frissülnek; a helyi módosításoknál a Lomtárba mentve kér megerősítést."
   },
   "bg": {
+    "Mouse pointer": "Показалец на мишката",
+    "Hover to try a pointer. Applies only in Antigravity. Text fields and resize handles keep their usual cursors.": "Посочете вариант, за да го изпробвате. Важи само в Antigravity. При въвеждане на текст и преоразмеряване се запазват обичайните показалци.",
     "Install the Regravity Skill & MCP plugin so Antigravity can search and read these notes directly in chat.": "Инсталирайте плъгина Regravity Skill и MCP, за да може Antigravity да търси и чете тези бележки директно в чата.",
     "Install Skill & MCP": "Инсталирай Skill и MCP",
     "Regravity Skill & MCP plugin installed — enable it in Antigravity Plugins": "Плъгинът Regravity Skill и MCP е инсталиран — активирайте го в Plugins на Antigravity",

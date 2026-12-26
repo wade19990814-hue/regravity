@@ -50,8 +50,9 @@ try {
     if ($OrbitCursor) {
         $applyArgs += '--orbit-cursor'
         $before['Orbit cursor'] = 'enabled'
+        $before['Cursor style'] = 'orbit'
     }
-    $stock = $before['Orbit cursor'] -ne 'enabled' -and $language -eq 'en' -and $before['Accounts/models'] -eq 'false' -and
+    $stock = !$before['Cursor style'] -and $language -eq 'en' -and $before['Accounts/models'] -eq 'false' -and
         $before['Session metrics'] -eq 'disabled' -and $before['Effort slider'] -eq 'disabled' -and
         $before['Floating HUD'] -eq 'disabled' -and $before['Message pins'] -ne 'enabled'
     if ($stock) {
@@ -95,7 +96,7 @@ try {
 
     $after = Get-Status
     if ($after['Clean backup'] -notlike 'valid (*') { throw 'Expected a valid clean backup after apply.' }
-    $changed = foreach ($key in 'Language', 'Session metrics', 'Accounts/models', 'Effort slider', 'Floating HUD', 'Message pins', 'Orbit cursor', 'Context hook') {
+    $changed = foreach ($key in 'Language', 'Session metrics', 'Accounts/models', 'Effort slider', 'Floating HUD', 'Message pins', 'Cursor style', 'Context hook') {
         if ($before[$key] -ne $after[$key]) { "$key : '$($before[$key])' -> '$($after[$key])'" }
     }
     if ($changed) { throw "Status changed after reapply:`n$($changed -join "`n")" }

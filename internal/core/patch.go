@@ -22,6 +22,7 @@ var patchMarkers = []string{
 	floatingHudMarker,
 	messagePinsMarker,
 	orbitCursorMarker,
+	cursorMarker,
 	models.Marker,
 }
 

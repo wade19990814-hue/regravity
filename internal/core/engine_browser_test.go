@@ -236,11 +236,36 @@ func TestSessionMetricsInBrowser(t *testing.T) {
 func TestOrbitCursorInBrowser(t *testing.T) {
 	store := newTestService(t).store
 	patch := patchFragments{preload: "/* regravity:begin */\n/* regravity:end */"}
-	if err := store.addOrbitCursor(&patch); err != nil {
+	if err := store.addCursor(&patch, "orbit"); err != nil {
 		t.Fatal(err)
 	}
 	html := readTestFile(t, "testdata/orbit-cursor.html")
 	runBrowserChecks(t, strings.Replace(html, "<!-- ENGINE -->", "<script>"+patch.preload+"</script>", 1))
+}
+
+func TestStaticCursorInBrowser(t *testing.T) {
+	store := newTestService(t).store
+	patch := patchFragments{preload: "/* regravity:begin */\n/* regravity:end */"}
+	if err := store.addCursor(&patch, "arc"); err != nil {
+		t.Fatal(err)
+	}
+	runBrowserChecks(t, `<!DOCTYPE html><html><head></head><body class="theme-standalone dark">
+<button style="cursor:pointer">Try</button>
+<script>`+patch.preload+`</script>
+<script>
+verify(async () => {
+  const el = document.querySelector('button');
+  const cursor = () => getComputedStyle(el).cursor;
+  el.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }));
+  const dark = cursor();
+  check('Arc hotspot', dark.endsWith('6 2, auto'), true);
+  await settle(250);
+  check('static pointer unchanged while moving', cursor() === dark, true);
+  document.body.classList.remove('dark');
+  await settle();
+  check('light artwork replaces the dark variant', cursor() !== dark && cursor().endsWith('6 2, auto'), true);
+});
+</script></body></html>`)
 }
 
 func TestMessagePinsInBrowser(t *testing.T) {
@@ -345,7 +370,7 @@ func runSetupBrowserChecks(t *testing.T, script string, setup ...string) {
 	if strings.Contains(html, `<!-- LAZY_SETUP_LOCALES -->`) {
 		html = strings.Replace(html, `<!-- LAZY_SETUP_LOCALES -->`, "<script>"+readTestFile(t, "../../frontend/dist/setup-locales.js")+"</script>", 1)
 	}
-	for _, jsFile := range []string{"shared-ui.js", "provider-diagnostics.js", "setup-locales.js", "accounts.js", "usage.js", "sessions.js", "netcheck.js"} {
+	for _, jsFile := range []string{"shared-ui.js", "cursor-art.js", "provider-diagnostics.js", "setup-locales.js", "accounts.js", "usage.js", "sessions.js", "netcheck.js"} {
 		tag := `<script src="` + jsFile + `"></script>`
 		if strings.Contains(html, tag) {
 			html = strings.Replace(html, tag, "<script>"+readTestFile(t, "../../frontend/dist/"+jsFile)+"</script>", 1)

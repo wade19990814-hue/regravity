@@ -41,6 +41,7 @@
     "会话指标": "Session metrics",
     "思考强度滑块": "Thinking effort slider",
     "悬浮状态条": "Floating status bar",
+    "鼠标指针": "Mouse pointer",
     "对话消息图钉": "In-chat message pins",
     "账号与外部模型": "Accounts & external models",
     "应用后会重启 Antigravity": "Applying changes restarts Antigravity",
@@ -248,6 +249,40 @@
   var elSessionMetrics = document.getElementById('sessionMetrics');
   var elEffortSlider = document.getElementById('effortSlider');
   var elFloatingHud = document.getElementById('floatingHud');
+  var elCursor = document.getElementById('cursorEnabled');
+  var cursorPicker = document.getElementById('cursorPicker');
+  var cursorDetail = document.getElementById('cursorDetail');
+  var cursors = regravityCursors();
+  cursors.forEach(function (item) {
+    var label = document.createElement('label');
+    label.className = 'cursor-option';
+    label.style.setProperty('--hotspot', item.x + ' ' + item.y);
+    label.style.setProperty('--light-art', 'url("data:image/svg+xml;base64,' + btoa(item.svg(false)) + '")');
+    label.style.setProperty('--dark-art', 'url("data:image/svg+xml;base64,' + btoa(item.svg(true)) + '")');
+    var input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'cursorStyle';
+    input.value = item.id;
+    input.checked = item.id === 'orbit';
+    label.append(input, document.createElement('span'));
+    cursorPicker.append(label);
+  });
+
+  function cursorName(id) {
+    var item = cursors.find(c => c.id === id);
+    return item ? (setupLanguage.startsWith('zh') ? item.zh : item.name) : '';
+  }
+
+  function selectedCursor() {
+    return elCursor.checked ? cursorPicker.querySelector(':checked').value : '';
+  }
+
+  function setCursor(id) {
+    elCursor.checked = Boolean(id);
+    var options = Array.from(cursorPicker.elements);
+    (options.find(option => option.value === id) || options.find(option => option.value === 'orbit')).checked = true;
+  }
+
   var elMessagePins = document.getElementById('messagePins');
   var elAccountModelsFeature = document.getElementById('accountModelsFeature');
   var elEffortSliderDetail = document.getElementById('effortSliderDetail');
@@ -435,6 +470,9 @@
     staticLabels.forEach(function (label) {
       label.element[label.attribute] = setupLanguage === 'zh-CN' ? label.chinese : fromEnglish(label.english);
     });
+    Array.from(cursorPicker.elements).forEach(function (radio) {
+      radio.nextElementSibling.textContent = cursorName(radio.value);
+    });
     accountsPanel.languageChanged();
     usagePanel.languageChanged();
     sessionsPanel.languageChanged();
@@ -525,6 +563,7 @@
       Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked ||
       Boolean(currentStatus.EffortSlider) !== elEffortSlider.checked ||
       Boolean(currentStatus.FloatingHud) !== elFloatingHud.checked ||
+      (currentStatus.CursorStyle || '') !== selectedCursor() ||
       (elMessagePins ? Boolean(currentStatus.MessagePins) !== elMessagePins.checked : false)
     );
   }
@@ -540,14 +579,16 @@
     var slider = elEffortSlider.checked;
     var hud = elFloatingHud.checked;
     var pins = elMessagePins ? elMessagePins.checked : Boolean(currentStatus?.MessagePins);
+    var cursor = selectedCursor();
     try {
       setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
       appendLog('apply-start', t('[操作] 应用 ') + localeLabel(code) + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
         t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
         t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
         t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
+        ' · ' + t('鼠标指针') + ' ' + (cursorName(cursor) || t('关闭')) +
         t(' · 账号与外部模型') + (enabled ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
-      var result = await app.ApplyCustomization(code, metrics, slider, hud, pins, Boolean(enabled), true, Boolean(force));
+      var result = await app.ApplyCustomization(code, metrics, slider, hud, pins, Boolean(enabled), true, Boolean(force), cursor);
       appendLog('apply-complete', t('[完成] 已应用 ') + localeLabel(code));
       return result;
     } catch (err) {
@@ -684,13 +725,13 @@
   }
 
   function isCustomized(st) {
-    return !!(st && (st.AccountModels || st.SessionMetrics || st.EffortSlider || st.FloatingHud || st.MessagePins || st.CurrentLanguage && st.CurrentLanguage !== 'en'));
+    return !!(st && (st.AccountModels || st.SessionMetrics || st.EffortSlider || st.FloatingHud || st.MessagePins || st.CursorStyle || st.CurrentLanguage && st.CurrentLanguage !== 'en'));
   }
 
   function hasSavedCustomization(prev) {
     if (!prev) return false;
     if (prev.Language && prev.Language !== 'en' && prev.Language !== 'unknown') return true;
-    return Boolean(prev.HasFeatures && (prev.SessionMetrics || prev.EffortSlider || prev.FloatingHud || prev.MessagePins || prev.AccountModels));
+    return Boolean(prev.HasFeatures && (prev.SessionMetrics || prev.EffortSlider || prev.FloatingHud || prev.MessagePins || prev.CursorStyle || prev.AccountModels));
   }
 
   function getRestorablePreviousItems(prev, st) {
@@ -705,6 +746,7 @@
       if (prev.EffortSlider) items.push(t('思考强度滑块'));
       if (prev.FloatingHud) items.push(t('悬浮状态条'));
       if (prev.MessagePins) items.push(t('对话消息图钉'));
+      if (prev.CursorStyle) items.push(t('鼠标指针') + ' · ' + cursorName(prev.CursorStyle));
       if (prev.AccountModels && st?.AccountModelsSupported !== false) items.push(t('账号与外部模型'));
     }
     return items;
@@ -720,6 +762,7 @@
       elEffortSlider.checked = Boolean(prev.EffortSlider);
       elFloatingHud.checked = Boolean(prev.FloatingHud);
       if (elMessagePins) elMessagePins.checked = Boolean(prev.MessagePins);
+      setCursor(prev.CursorStyle);
       if (elAccountModelsFeature) {
         elAccountModelsFeature.checked = Boolean(prev.AccountModels && currentStatus?.AccountModelsSupported !== false);
       }
@@ -734,6 +777,7 @@
       if (Boolean(prev.SessionMetrics) !== elSessionMetrics.checked) return false;
       if (Boolean(prev.EffortSlider) !== elEffortSlider.checked) return false;
       if (Boolean(prev.FloatingHud) !== elFloatingHud.checked) return false;
+      if ((prev.CursorStyle || '') !== selectedCursor()) return false;
       if (elMessagePins && Boolean(prev.MessagePins) !== elMessagePins.checked) return false;
       if (elAccountModelsFeature) {
         const expectedModels = Boolean(prev.AccountModels && st?.AccountModelsSupported !== false);
@@ -795,6 +839,7 @@
       elEffortSlider.checked = Boolean(st.EffortSlider);
       elFloatingHud.checked = Boolean(st.FloatingHud);
       if (elMessagePins) elMessagePins.checked = Boolean(st.MessagePins);
+      setCursor(st.CursorStyle);
       if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(st.AccountModels);
     } else if (elAccountModelsFeature && prevInstalled && Boolean(prevInstalled.AccountModels) !== Boolean(st.AccountModels)) {
       elAccountModelsFeature.checked = Boolean(st.AccountModels);
@@ -1029,6 +1074,10 @@
     var requiresEnglishHost = translationOn && (selectedLocale === 'ar' || selectedLocale === 'bg' || selectedLocale === 'hu');
     elTranslationHint.classList.toggle('hidden', !currentStatus || !requiresEnglishHost);
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
+    elCursor.disabled = isOperating || !currentStatus;
+    cursorPicker.disabled = elCursor.disabled || !elCursor.checked;
+    cursorPicker.classList.toggle('hidden', !currentStatus || !elCursor.checked);
+    cursorDetail.textContent = '';
     if (elMessagePins) elMessagePins.disabled = isOperating || !currentStatus;
     var modelsSupported = currentStatus ? currentStatus.AccountModelsSupported !== false : false;
     if (elAccountModelsFeature) {
@@ -1069,15 +1118,17 @@
     var metricsChanged = Boolean(currentStatus.SessionMetrics) !== elSessionMetrics.checked;
     var sliderChanged = Boolean(currentStatus.EffortSlider) !== elEffortSlider.checked;
     var hudChanged = Boolean(currentStatus.FloatingHud) !== elFloatingHud.checked;
+    var cursor = selectedCursor();
+    var cursorChanged = (currentStatus.CursorStyle || '') !== cursor;
     var pinsChanged = elMessagePins ? (Boolean(currentStatus.MessagePins) !== elMessagePins.checked) : false;
     var accountModelsChanged = elAccountModelsFeature ? (Boolean(currentStatus.AccountModels) !== elAccountModelsFeature.checked) : false;
-    var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || pinsChanged || accountModelsChanged;
+    var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || pinsChanged || cursorChanged || accountModelsChanged;
     var canReapply = !hasChanges && isCustomized(currentStatus);
 
     elNavFeaturesDot.classList.toggle('hidden', !hasChanges);
 
     if (elBtnToggleAllClientFeatures) {
-      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud];
+      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud, elCursor];
       if (elMessagePins) toggleable.push(elMessagePins);
       if (elAccountModelsFeature && (modelsSupported || currentStatus.AccountModels)) toggleable.push(elAccountModelsFeature);
       var allEnabled = toggleable.every(function (sw) { return sw.checked; });
@@ -1139,6 +1190,11 @@
         elAccountModelsFeatureDetail.textContent = '';
         elAccountModelsFeatureDetail.dataset.state = '';
       }
+    }
+    cursorDetail.dataset.state = cursorChanged ? 'pending' : '';
+    if (cursorChanged) {
+      cursorDetail.textContent = cursor ? cursorName(cursor) : t('应用后关闭');
+      changes.push(t('鼠标指针') + ' · ' + cursorDetail.textContent);
     }
     elChangeSummary.textContent = changes.join('  •  ');
     renderRehydrateDetail(elCompactRehydrate.checked);
@@ -1254,11 +1310,12 @@
     var hud = elFloatingHud.checked;
     var pins = elMessagePins ? elMessagePins.checked : Boolean(currentStatus?.MessagePins);
     var accountModels = elAccountModelsFeature ? elAccountModelsFeature.checked : Boolean(currentStatus?.AccountModels);
-    if (code === 'en' && !metrics && !slider && !hud && !pins && !accountModels) {
+    var cursor = selectedCursor();
+    if (code === 'en' && !metrics && !slider && !hud && !pins && !accountModels && !cursor) {
       doRestore(false);
       return;
     }
-    runApply(app, code, metrics, slider, hud, pins, accountModels, false);
+    runApply(app, code, metrics, slider, hud, pins, accountModels, cursor, false);
   }
 
   function showOperationError(title, err, retry, maskedDetail) {
@@ -1273,7 +1330,7 @@
     showMessage(title, maskedDetail ?? msg, true);
   }
 
-  async function runApply(app, code, metrics, slider, hud, pins, accountModels, force) {
+  async function runApply(app, code, metrics, slider, hud, pins, accountModels, cursor, force) {
     let result, failure;
     try {
       setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
@@ -1281,8 +1338,9 @@
         t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
         t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
         t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
+        ' · ' + t('鼠标指针') + ' ' + (cursorName(cursor) || t('关闭')) +
         t(' · 账号与外部模型') + (accountModels ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
-      result = await app.ApplyCustomization(code, metrics, slider, hud, Boolean(pins), Boolean(accountModels), true, force);
+      result = await app.ApplyCustomization(code, metrics, slider, hud, Boolean(pins), Boolean(accountModels), true, force, cursor);
       appendLog('apply-complete', t('[完成] 已应用 ') + localeLabel(code));
     } catch (err) {
       failure = err;
@@ -1290,7 +1348,7 @@
       await refreshStatus().catch(function () {});
       setOperatingState(false);
     }
-    if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, hud, pins, accountModels, true));
+    if (failure) showOperationError(t('应用失败'), failure, force ? null : () => runApply(app, code, metrics, slider, hud, pins, accountModels, cursor, true));
     else if (!result?.Relaunched) showMessage(t('已应用'), t('请手动打开 Antigravity。'));
   }
 
@@ -1308,6 +1366,7 @@
       elSessionMetrics.checked = false;
       elEffortSlider.checked = false;
       elFloatingHud.checked = false;
+      setCursor('');
       if (elMessagePins) elMessagePins.checked = false;
       if (elAccountModelsFeature) elAccountModelsFeature.checked = false;
       appendLog('restore-complete', t('已还原'));
@@ -1370,6 +1429,7 @@
     elEffortSlider.checked = Boolean(currentStatus.EffortSlider);
     elFloatingHud.checked = Boolean(currentStatus.FloatingHud);
     if (elMessagePins) elMessagePins.checked = Boolean(currentStatus.MessagePins);
+    setCursor(currentStatus.CursorStyle);
     if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(currentStatus.AccountModels);
     renderTranslationLocale();
   });
@@ -1423,7 +1483,7 @@
     elBtnToggleAllClientFeatures.addEventListener('click', function () {
       if (!currentStatus || isOperating) return;
       var modelsSupported = currentStatus.AccountModelsSupported !== false;
-      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud];
+      var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud, elCursor];
       if (elMessagePins) toggleable.push(elMessagePins);
       if (elAccountModelsFeature && (modelsSupported || currentStatus.AccountModels)) toggleable.push(elAccountModelsFeature);
       var target = !toggleable.every(function (sw) { return sw.checked; });
@@ -1437,6 +1497,11 @@
   elSessionMetrics.addEventListener('change', renderPrimaryLabel);
   elEffortSlider.addEventListener('change', renderPrimaryLabel);
   elFloatingHud.addEventListener('change', renderPrimaryLabel);
+  elCursor.addEventListener('change', function () {
+    renderPrimaryLabel();
+    if (elCursor.checked) cursorPicker.scrollIntoView({ block: 'nearest' });
+  });
+  cursorPicker.addEventListener('change', renderPrimaryLabel);
   if (elMessagePins) elMessagePins.addEventListener('change', renderPrimaryLabel);
   if (elAccountModelsFeature) elAccountModelsFeature.addEventListener('change', renderPrimaryLabel);
   elCompactRehydrate.addEventListener('change', async function () {

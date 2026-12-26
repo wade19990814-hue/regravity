@@ -23,11 +23,11 @@ type Options struct {
 	Force            bool
 	RequireClosed    bool // check for a running app before proceeding unless Force is set
 	TimeoutMs        int
-	EffortSlider     *bool // nil keeps the setting in the installed archive
-	FloatingHud      *bool // nil keeps the setting in the installed archive
-	MessagePins      *bool // nil keeps the setting in the installed archive
-	OrbitCursor      *bool // nil keeps the setting in the installed archive
-	SessionMetrics   *bool // nil keeps the setting in the installed archive
+	EffortSlider     *bool   // nil keeps the setting in the installed archive
+	FloatingHud      *bool   // nil keeps the setting in the installed archive
+	MessagePins      *bool   // nil keeps the setting in the installed archive
+	CursorStyle      *string // nil keeps the setting in the installed archive
+	SessionMetrics   *bool   // nil keeps the setting in the installed archive
 }
 
 // EnglishLocale uses Antigravity's built-in language.

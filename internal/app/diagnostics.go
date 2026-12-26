@@ -29,7 +29,7 @@ func diagnostics(ctx context.Context, svc *core.Service, dir string) string {
 			report["antigravityVersion"] = st.AppVersion
 		}
 		report["archive"] = map[string]any{"localized": st.CurrentLanguage != core.EnglishLocale,
-			"providers": st.AccountModels, "metrics": st.SessionMetrics, "effortSlider": st.EffortSlider, "floatingHud": st.FloatingHud, "messagePins": st.MessagePins, "orbitCursor": st.OrbitCursor,
+			"providers": st.AccountModels, "metrics": st.SessionMetrics, "effortSlider": st.EffortSlider, "floatingHud": st.FloatingHud, "messagePins": st.MessagePins, "cursorStyle": st.CursorStyle,
 			"cleanBackup": st.CleanBackupStatus, "stateStale": st.StateIsStale}
 	} else if resolved, err := core.ResolveAppDir(dir); err == nil {
 		dir = resolved

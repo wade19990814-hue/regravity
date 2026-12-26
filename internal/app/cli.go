@@ -229,7 +229,11 @@ func parseArgs(args []string) (*parsedArgs, error) {
 			if err != nil {
 				return nil, err
 			}
-			out.opts.OrbitCursor = b
+			style := ""
+			if *b {
+				style = "orbit"
+			}
+			out.opts.CursorStyle = &style
 		case "--no-restart":
 			if hasEq {
 				return nil, fmt.Errorf("unknown option %q", arg)
@@ -311,7 +315,7 @@ func parseArgs(args []string) (*parsedArgs, error) {
 	if out.opts.MessagePins != nil && cmd != "apply" {
 		return nil, errors.New("--message-pins requires the apply command")
 	}
-	if out.opts.OrbitCursor != nil && cmd != "apply" {
+	if out.opts.CursorStyle != nil && cmd != "apply" {
 		return nil, errors.New("--orbit-cursor requires the apply command")
 	}
 	if out.opts.AccountModels != nil && cmd != "apply" {
@@ -457,7 +461,8 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 	fmt.Printf("Effort slider  : %s\n", enabledLabel(status.EffortSlider))
 	fmt.Printf("Floating HUD   : %s\n", enabledLabel(status.FloatingHud))
 	fmt.Printf("Message pins   : %s\n", enabledLabel(status.MessagePins))
-	fmt.Printf("Orbit cursor   : %s\n", enabledLabel(status.OrbitCursor))
+	fmt.Printf("Orbit cursor   : %s\n", enabledLabel(status.CursorStyle == "orbit"))
+	fmt.Printf("Cursor style   : %s\n", status.CursorStyle)
 	if status.CompactRehydrate && status.CompactRehydrateRuntime != "" {
 		fmt.Printf("Context hook   : enabled (%s)\n", status.CompactRehydrateRuntime)
 	} else {

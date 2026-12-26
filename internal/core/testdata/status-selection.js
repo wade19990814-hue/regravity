@@ -37,6 +37,7 @@ window.go = {app: {App: {
           EffortSlider: false,
           FloatingHud: true,
           MessagePins: true,
+          CursorStyle: 'prism',
           AccountModels: true,
           HasFeatures: true,
         },
@@ -53,6 +54,7 @@ window.go = {app: {App: {
           EffortSlider: true,
           FloatingHud: true,
           MessagePins: true,
+          CursorStyle: 'prism',
           AccountModels: true,
           HasFeatures: true,
         },
@@ -62,8 +64,8 @@ window.go = {app: {App: {
     }
     return {...activeStatus};
   },
-  ApplyCustomization: async (locale, metrics, slider, hud, pins, accountModels, confirmed, force) => {
-    applyCalls.push({locale, metrics, slider, hud, pins, accountModels, confirmed, force});
+  ApplyCustomization: async (locale, metrics, slider, hud, pins, accountModels, confirmed, force, cursor) => {
+    applyCalls.push({locale, metrics, slider, hud, pins, accountModels, confirmed, force, cursor});
     activeStatus = {
       ...activeStatus,
       CurrentLanguage: locale,
@@ -72,6 +74,7 @@ window.go = {app: {App: {
       EffortSlider: slider,
       FloatingHud: hud,
       MessagePins: pins,
+      CursorStyle: cursor,
       AccountModels: accountModels,
       StateIsStale: false,
     };
@@ -141,7 +144,7 @@ verify(async () => {
     applyCalls[0].metrics === true &&
     applyCalls[0].slider === true &&
     applyCalls[0].hud === true &&
-    applyCalls[0].pins === true &&
+    applyCalls[0].pins === true && applyCalls[0].cursor === 'prism' &&
     applyCalls[0].accountModels === true &&
     setModelCalls.length === 0 &&
     box.classList.contains('hidden'), true);
@@ -162,6 +165,7 @@ verify(async () => {
     document.getElementById('effortSlider').checked &&
     document.getElementById('floatingHud').checked &&
     document.getElementById('messagePins').checked &&
+    document.getElementById('cursorEnabled').checked &&
     document.getElementById('accountModelsFeature').checked &&
     toggleAllBtn.textContent === '全部关闭', true);
   // Turn accountModels back off so gate button can test unified single-restart apply with pending features.
@@ -178,7 +182,7 @@ verify(async () => {
     applyCalls[1].metrics === true &&
     applyCalls[1].slider === true &&
     applyCalls[1].hud === true &&
-    applyCalls[1].pins === true &&
+    applyCalls[1].pins === true && applyCalls[1].cursor === 'orbit' &&
     applyCalls[1].accountModels === true &&
     setModelCalls.length === 0, true);
 });

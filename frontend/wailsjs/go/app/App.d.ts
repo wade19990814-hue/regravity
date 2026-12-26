@@ -6,7 +6,7 @@ import {sessions} from '../models';
 import {netcheck} from '../models';
 import {usage} from '../models';
 
-export function ApplyCustomization(arg1:string,arg2:boolean,arg3:boolean,arg4:boolean,arg5:boolean,arg6:boolean,arg7:boolean,arg8:boolean):Promise<core.ApplyResult>;
+export function ApplyCustomization(arg1:string,arg2:boolean,arg3:boolean,arg4:boolean,arg5:boolean,arg6:boolean,arg7:boolean,arg8:boolean,arg9:string):Promise<core.ApplyResult>;
 
 export function CancelSpeedTest():Promise<void>;
 

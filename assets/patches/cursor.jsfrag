@@ -1,0 +1,126 @@
+;(function installCursor() {
+    if (window.top !== window) return;
+
+    /* CURSOR_ART */
+    const cursorStyle = regravityCursors().find(item => item.id === 'CURSOR_ID');
+    const animated = cursorStyle.id === 'orbit';
+    const holdMs = 1000, traceMs = 600, fadeMs = 150;
+    const steps = 36, fadeSteps = 9;
+    function mount() {
+        const sheet = new CSSStyleSheet();
+        const marker = 'data-regravity-orbit';
+        sheet.replaceSync('body.theme-standalone[' + marker + '],body.theme-standalone [' + marker + '] {}');
+        document.adoptedStyleSheets.push(sheet);
+        const style = sheet.cssRules[0].style;
+        const cache = new Map();
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let target, raf, idle, lastX, lastY;
+        let frame = steps, fade = 0, fading = false, dark = document.body.classList.contains('dark');
+
+        function paint() {
+            const id = frame + ':' + fade;
+            let cursor = cache.get(id);
+            if (!cursor) {
+                cursor = 'url("data:image/svg+xml;base64,' + btoa(cursorStyle.svg(dark, frame / steps, fade / fadeSteps)) + '") ' + cursorStyle.x + ' ' + cursorStyle.y + ', auto';
+                // An interrupted trace fades in place. Do not retain every possible partial fade.
+                if (!fade || frame === steps) cache.set(id, cursor);
+            }
+            // Inline cursor:pointer is common on controls. Override only the checked target.
+            style.setProperty('cursor', cursor, 'important');
+        }
+
+        function animate(ms, count, render) {
+            const start = performance.now();
+            let last = 0;
+            function tick(now) {
+                const step = Math.min(count, Math.round((now - start) * count / ms));
+                if (step > last) {
+                    last = step;
+                    render(step);
+                    paint();
+                }
+                if (step < count) raf = requestAnimationFrame(tick);
+            }
+            raf = requestAnimationFrame(tick);
+        }
+
+        function reset() {
+            clearTimeout(idle);
+            cancelAnimationFrame(raf);
+            target?.removeAttribute(marker);
+            target = lastX = lastY = undefined;
+            fading = false;
+            frame = steps;
+            fade = 0;
+        }
+
+        function canUseOrbit(el) {
+            if (!document.body.classList.contains('theme-standalone')) return false;
+            // Keep editing, embedded documents and specialized affordances native.
+            if (el.closest('textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"],.monaco-editor,.xterm,iframe,webview')) return false;
+            if (el.matches('input') && !['button', 'submit', 'reset', 'image', 'checkbox', 'radio'].includes(el.type)) return false;
+            return ['auto', 'default', 'pointer'].includes(getComputedStyle(el).cursor);
+        }
+
+        function move(event) {
+            const el = event.target;
+            if (event.pointerType === 'touch' || !(el instanceof Element)) {
+                reset();
+                return;
+            }
+            if (el !== target) {
+                // Remove the inherited cursor before checking a nested span or SVG.
+                target?.removeAttribute(marker);
+                if (!canUseOrbit(el)) {
+                    reset();
+                    // Crossing a text field mid-motion must not flash the resting ring.
+                    if (animated && !reduced.matches) frame = 0;
+                    return;
+                }
+                if (!target) paint();
+                target = el;
+                el.setAttribute(marker, '');
+            }
+            if (!animated || reduced.matches || (lastX === event.clientX && lastY === event.clientY)) return;
+            lastX = event.clientX;
+            lastY = event.clientY;
+            clearTimeout(idle);
+            if (frame && !fading) {
+                cancelAnimationFrame(raf);
+                fading = true;
+                animate(fadeMs, fadeSteps, step => {
+                    fade = step;
+                    if (step === fadeSteps) {
+                        frame = fade = 0;
+                        fading = false;
+                    }
+                });
+            }
+            idle = setTimeout(() => {
+                cancelAnimationFrame(raf);
+                fading = false;
+                fade = 0;
+                animate(traceMs, steps, step => { frame = step; });
+            }, holdMs);
+        }
+
+        new MutationObserver(() => {
+            const next = document.body.classList.contains('dark');
+            if (next === dark) return;
+            dark = next;
+            cache.clear();
+            if (target) paint();
+        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        // Scrolling or opening a menu can change the hit target under a stationary mouse.
+        document.addEventListener('pointerover', move, { capture: true, passive: true });
+        document.addEventListener('pointermove', move, { capture: true, passive: true });
+        document.addEventListener('dragstart', reset, true);
+        document.addEventListener('pointerout', event => { if (!event.relatedTarget) reset(); }, true);
+        document.addEventListener('pointercancel', reset, true);
+        document.addEventListener('visibilitychange', reset);
+        reduced.addEventListener('change', reset);
+        window.addEventListener('blur', reset);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+})();

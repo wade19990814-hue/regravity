@@ -152,12 +152,13 @@ func fileExists(p string) bool {
 
 // stateFeatures records which optional archive features were enabled at apply time.
 type stateFeatures struct {
-	SessionMetrics bool `json:"sessionMetrics,omitempty"`
-	EffortSlider   bool `json:"effortSlider,omitempty"`
-	FloatingHud    bool `json:"floatingHud,omitempty"`
-	MessagePins    bool `json:"messagePins,omitempty"`
-	OrbitCursor    bool `json:"orbitCursor,omitempty"`
-	AccountModels  bool `json:"accountModels,omitempty"`
+	SessionMetrics bool   `json:"sessionMetrics,omitempty"`
+	EffortSlider   bool   `json:"effortSlider,omitempty"`
+	FloatingHud    bool   `json:"floatingHud,omitempty"`
+	MessagePins    bool   `json:"messagePins,omitempty"`
+	CursorStyle    string `json:"cursorStyle,omitempty"`
+	OrbitCursor    bool   `json:"orbitCursor,omitempty"`
+	AccountModels  bool   `json:"accountModels,omitempty"`
 }
 
 // statePayload is what the marker records. asarSize is a staleness hint, not the
@@ -306,7 +307,7 @@ func writeState(p *paths, language, appVersion string, features archiveFeatures)
 			EffortSlider:   features.effortSlider,
 			FloatingHud:    features.floatingHud,
 			MessagePins:    features.messagePins,
-			OrbitCursor:    features.orbitCursor,
+			CursorStyle:    features.cursorStyle,
 			AccountModels:  features.accountModels,
 		},
 		PatchedAt:   time.Now().UTC().Format(time.RFC3339),
