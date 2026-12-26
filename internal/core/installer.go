@@ -75,6 +75,7 @@ type archiveFeatures struct {
 	effortSlider   bool
 	floatingHud    bool
 	messagePins    bool
+	orbitCursor    bool
 }
 
 type archiveState struct {
@@ -119,6 +120,7 @@ func readArchiveLocale(arc *Archive, file *os.File) (code, name string, features
 	features.effortSlider = bytes.Contains(preload, []byte(effortSliderMarker))
 	features.floatingHud = bytes.Contains(preload, []byte(floatingHudMarker))
 	features.messagePins = bytes.Contains(preload, []byte(messagePinsMarker))
+	features.orbitCursor = bytes.Contains(preload, []byte(orbitCursorMarker))
 	m := archiveLocaleRe.FindSubmatch(preload)
 	if m == nil {
 		if features != (archiveFeatures{}) {
@@ -191,11 +193,13 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 			prevSetup.EffortSlider = state.Features.EffortSlider
 			prevSetup.FloatingHud = state.Features.FloatingHud
 			prevSetup.MessagePins = state.Features.MessagePins
+			prevSetup.OrbitCursor = state.Features.OrbitCursor
 			prevSetup.AccountModels = state.Features.AccountModels
 			if state.Features.SessionMetrics != installed.features.sessionMetrics ||
 				state.Features.EffortSlider != installed.features.effortSlider ||
 				state.Features.FloatingHud != installed.features.floatingHud ||
 				state.Features.MessagePins != installed.features.messagePins ||
+				state.Features.OrbitCursor != installed.features.orbitCursor ||
 				state.Features.AccountModels != installed.features.accountModels {
 				stale = true
 			}
@@ -225,6 +229,7 @@ func (s *Service) GetStatus(appDir string) (*Status, error) {
 		EffortSlider:            installed.features.effortSlider,
 		FloatingHud:             installed.features.floatingHud,
 		MessagePins:             installed.features.messagePins,
+		OrbitCursor:             installed.features.orbitCursor,
 		CompactRehydrate:        rehydrateEnabled,
 		CompactRehydrateRuntime: rehydrateRuntime,
 		HookExtras:              hookExtras,

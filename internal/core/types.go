@@ -24,6 +24,7 @@ type SavedSetup struct {
 	EffortSlider   bool
 	FloatingHud    bool
 	MessagePins    bool
+	OrbitCursor    bool
 	AccountModels  bool
 	HasFeatures    bool
 }
@@ -50,6 +51,7 @@ type Status struct {
 	EffortSlider            bool
 	FloatingHud             bool
 	MessagePins             bool
+	OrbitCursor             bool
 	CompactRehydrate        bool
 	CompactRehydrateRuntime string
 	HookExtras              *HookExtrasStatus

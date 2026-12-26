@@ -56,6 +56,9 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	if opts.MessagePins != nil {
 		features.messagePins = *opts.MessagePins
 	}
+	if opts.OrbitCursor != nil {
+		features.orbitCursor = *opts.OrbitCursor
+	}
 	if opts.AccountModels != nil {
 		features.accountModels = *opts.AccountModels
 	}
@@ -102,6 +105,11 @@ func (s *Service) ApplyLocale(opts Options) (*ApplyResult, error) {
 	}
 	if features.messagePins {
 		if err := s.store.addMessagePins(&patch, locale); err != nil {
+			return nil, err
+		}
+	}
+	if features.orbitCursor {
+		if err := s.store.addOrbitCursor(&patch); err != nil {
 			return nil, err
 		}
 	}

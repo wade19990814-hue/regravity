@@ -26,6 +26,7 @@ type Options struct {
 	EffortSlider     *bool // nil keeps the setting in the installed archive
 	FloatingHud      *bool // nil keeps the setting in the installed archive
 	MessagePins      *bool // nil keeps the setting in the installed archive
+	OrbitCursor      *bool // nil keeps the setting in the installed archive
 	SessionMetrics   *bool // nil keeps the setting in the installed archive
 }
 

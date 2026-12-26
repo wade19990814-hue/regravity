@@ -111,11 +111,12 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.SessionMetrics = new(true)
 			opts.FloatingHud = new(true)
 			opts.MessagePins = new(true)
+			opts.OrbitCursor = new(true)
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err := svc.GetStatus(p.AppDir)
-			if err != nil || status.CurrentLanguage != "ja" || status.AppVersion != identity.Version || !status.SessionMetrics || !status.EffortSlider || !status.FloatingHud || !status.MessagePins {
+			if err != nil || status.CurrentLanguage != "ja" || status.AppVersion != identity.Version || !status.SessionMetrics || !status.EffortSlider || !status.FloatingHud || !status.MessagePins || !status.OrbitCursor {
 				t.Fatalf("status after switching locale: %+v, %v", status, err)
 			}
 			patched, err := ReadArchive(p.AsarPath)
@@ -146,6 +147,9 @@ func TestApplySwitchAndRestore(t *testing.T) {
 				if strings.Contains(string(preload), messagePinsMarker) != (rel == "dist/preload.js") {
 					t.Fatalf("unexpected message pins marker state in %s", rel)
 				}
+				if strings.Contains(string(preload), orbitCursorMarker) != (rel == "dist/preload.js") {
+					t.Fatalf("unexpected orbit cursor marker in %s", rel)
+				}
 				if rel == "dist/preload.js" {
 					origPreload, err := original.ReadFile(rel)
 					if err != nil {
@@ -167,6 +171,7 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.SessionMetrics = nil
 			opts.FloatingHud = nil
 			opts.MessagePins = nil
+			opts.OrbitCursor = nil
 			if repeated, err := svc.ApplyLocale(opts); err != nil || repeated.BackupPath != "" || fileHash(t, p.AsarPath) != first {
 				t.Fatalf("re-applying the locale was not byte-stable: %v", err)
 			}
@@ -175,11 +180,12 @@ func TestApplySwitchAndRestore(t *testing.T) {
 			opts.SessionMetrics = new(true)
 			opts.FloatingHud = new(false)
 			opts.MessagePins = new(false)
+			opts.OrbitCursor = new(false)
 			if _, err := svc.ApplyLocale(opts); err != nil {
 				t.Fatal(err)
 			}
 			status, err = svc.GetStatus(p.AppDir)
-			if err != nil || status.CurrentLanguage != EnglishLocale || !status.SessionMetrics || status.EffortSlider || status.FloatingHud || status.MessagePins {
+			if err != nil || status.CurrentLanguage != EnglishLocale || !status.SessionMetrics || status.EffortSlider || status.FloatingHud || status.MessagePins || status.OrbitCursor {
 				t.Fatalf("status with metrics alone: %+v, %v", status, err)
 			}
 			english, err := ReadArchive(p.AsarPath)

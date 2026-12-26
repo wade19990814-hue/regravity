@@ -3,6 +3,7 @@ param(
     [string]$AppDir = (Join-Path $env:LOCALAPPDATA 'Programs/antigravity'),
     [switch]$Force,
     [string]$TestProfile,
+    [switch]$OrbitCursor,
     [int]$LaunchTimeoutSeconds = 60
 )
 
@@ -46,7 +47,11 @@ try {
         Get-Process -Name Antigravity -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $appExe }
     }
     $oldIds = @(Get-AppProcesses | ForEach-Object Id)
-    $stock = $language -eq 'en' -and $before['Accounts/models'] -eq 'false' -and
+    if ($OrbitCursor) {
+        $applyArgs += '--orbit-cursor'
+        $before['Orbit cursor'] = 'enabled'
+    }
+    $stock = $before['Orbit cursor'] -ne 'enabled' -and $language -eq 'en' -and $before['Accounts/models'] -eq 'false' -and
         $before['Session metrics'] -eq 'disabled' -and $before['Effort slider'] -eq 'disabled' -and
         $before['Floating HUD'] -eq 'disabled' -and $before['Message pins'] -ne 'enabled'
     if ($stock) {
@@ -90,7 +95,7 @@ try {
 
     $after = Get-Status
     if ($after['Clean backup'] -notlike 'valid (*') { throw 'Expected a valid clean backup after apply.' }
-    $changed = foreach ($key in 'Language', 'Session metrics', 'Accounts/models', 'Effort slider', 'Floating HUD', 'Message pins', 'Context hook') {
+    $changed = foreach ($key in 'Language', 'Session metrics', 'Accounts/models', 'Effort slider', 'Floating HUD', 'Message pins', 'Orbit cursor', 'Context hook') {
         if ($before[$key] -ne $after[$key]) { "$key : '$($before[$key])' -> '$($after[$key])'" }
     }
     if ($changed) { throw "Status changed after reapply:`n$($changed -join "`n")" }

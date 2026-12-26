@@ -233,6 +233,16 @@ func TestSessionMetricsInBrowser(t *testing.T) {
 	}
 }
 
+func TestOrbitCursorInBrowser(t *testing.T) {
+	store := newTestService(t).store
+	patch := patchFragments{preload: "/* regravity:begin */\n/* regravity:end */"}
+	if err := store.addOrbitCursor(&patch); err != nil {
+		t.Fatal(err)
+	}
+	html := readTestFile(t, "testdata/orbit-cursor.html")
+	runBrowserChecks(t, strings.Replace(html, "<!-- ENGINE -->", "<script>"+patch.preload+"</script>", 1))
+}
+
 func TestMessagePinsInBrowser(t *testing.T) {
 	store := newTestService(t).store
 	for _, code := range []string{DefaultLocale, "ar"} {

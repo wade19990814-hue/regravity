@@ -196,6 +196,7 @@ export namespace core {
 	    EffortSlider: boolean;
 	    FloatingHud: boolean;
 	    MessagePins: boolean;
+	    OrbitCursor: boolean;
 	    AccountModels: boolean;
 	    HasFeatures: boolean;
 	
@@ -211,6 +212,7 @@ export namespace core {
 	        this.EffortSlider = source["EffortSlider"];
 	        this.FloatingHud = source["FloatingHud"];
 	        this.MessagePins = source["MessagePins"];
+	        this.OrbitCursor = source["OrbitCursor"];
 	        this.AccountModels = source["AccountModels"];
 	        this.HasFeatures = source["HasFeatures"];
 	    }
@@ -230,6 +232,7 @@ export namespace core {
 	    EffortSlider: boolean;
 	    FloatingHud: boolean;
 	    MessagePins: boolean;
+	    OrbitCursor: boolean;
 	    CompactRehydrate: boolean;
 	    CompactRehydrateRuntime: string;
 	    HookExtras?: HookExtrasStatus;
@@ -259,6 +262,7 @@ export namespace core {
 	        this.EffortSlider = source["EffortSlider"];
 	        this.FloatingHud = source["FloatingHud"];
 	        this.MessagePins = source["MessagePins"];
+	        this.OrbitCursor = source["OrbitCursor"];
 	        this.CompactRehydrate = source["CompactRehydrate"];
 	        this.CompactRehydrateRuntime = source["CompactRehydrateRuntime"];
 	        this.HookExtras = this.convertValues(source["HookExtras"], HookExtrasStatus);

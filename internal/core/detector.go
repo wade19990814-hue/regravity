@@ -156,6 +156,7 @@ type stateFeatures struct {
 	EffortSlider   bool `json:"effortSlider,omitempty"`
 	FloatingHud    bool `json:"floatingHud,omitempty"`
 	MessagePins    bool `json:"messagePins,omitempty"`
+	OrbitCursor    bool `json:"orbitCursor,omitempty"`
 	AccountModels  bool `json:"accountModels,omitempty"`
 }
 
@@ -305,6 +306,7 @@ func writeState(p *paths, language, appVersion string, features archiveFeatures)
 			EffortSlider:   features.effortSlider,
 			FloatingHud:    features.floatingHud,
 			MessagePins:    features.messagePins,
+			OrbitCursor:    features.orbitCursor,
 			AccountModels:  features.accountModels,
 		},
 		PatchedAt:   time.Now().UTC().Format(time.RFC3339),

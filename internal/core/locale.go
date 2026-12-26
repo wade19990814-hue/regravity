@@ -90,11 +90,11 @@ const (
 // large, and validation needs to see them deterministically ordered so error
 // messages are stable across runs.
 type Locale struct {
-	Language     string `json:"language,omitempty"`
-	Name         string `json:"name,omitempty"`
-	EnglishName  string `json:"englishName,omitempty"`
-	HTMLLang     string `json:"htmlLang,omitempty"`
-	ChromiumLang string `json:"chromiumLang,omitempty"`
+	Language          string `json:"language,omitempty"`
+	Name              string `json:"name,omitempty"`
+	EnglishName       string `json:"englishName,omitempty"`
+	HTMLLang          string `json:"htmlLang,omitempty"`
+	ChromiumLang      string `json:"chromiumLang,omitempty"`
 	Dir               string `json:"dir,omitempty"`
 	PluralLocale      string `json:"pluralLocale,omitempty"`
 	OfficialSupported bool   `json:"officialSupported,omitempty"`
@@ -807,6 +807,17 @@ func renderTemplate(tmpl []byte, placeholder, data, label string) (string, error
 func appendToBlock(dst *string, fragment string) {
 	end := blockSentinels[0][1]
 	*dst = strings.Replace(*dst, end, fragment+"\n"+end, 1)
+}
+
+const orbitCursorMarker = "/* regravity:orbit-cursor */"
+
+func (s *LocaleStore) addOrbitCursor(patch *patchFragments) error {
+	view, err := fs.ReadFile(s.patchesFS, s.patchDir+"/orbit-cursor.jsfrag")
+	if err != nil {
+		return fmt.Errorf("cannot read the orbit cursor: %w", err)
+	}
+	appendToBlock(&patch.preload, orbitCursorMarker+"\n"+string(view))
+	return nil
 }
 
 const effortSliderMarker = "function agMountEffortSliders("

@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>.cursor-pointer { cursor: pointer } .cursor-grab { cursor: grab }</style>
+</head>
+<body class="theme-standalone dark theme-dark">
+<div id="root">
+  <nav>
+    <button id="nav" class="cursor-pointer"><svg width="16" height="16"><path id="icon" d="M0 0h16v16H0Z"/></svg></button>
+  </nav>
+  <div data-testid="conversation-view">
+    <p id="surface">Conversation</p>
+    <div contenteditable="true"><span id="edit">Text</span></div>
+    <input type="text" id="input">
+    <input type="checkbox" id="checkbox">
+    <a id="link" href="#">Link</a>
+    <div id="resize" style="cursor: col-resize"></div>
+    <div class="cursor-grab" id="drag">Drag</div>
+    <button disabled id="disabled" style="cursor:not-allowed">Unavailable</button>
+    <div class="agy-composer-footer"><button style="cursor:pointer" id="button">Send</button></div>
+  </div>
+</div>
+<script>
+// Advance animation frames with the headless browser's virtual clock.
+window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
+window.cancelAnimationFrame = clearTimeout;
+</script>
+<!-- ENGINE -->
+<script>
+verify(async () => {
+  const area = document.getElementById('surface');
+  const cursor = () => getComputedStyle(area).cursor;
+  const move = (el, x = 0, buttons = 0) => el.dispatchEvent(new PointerEvent('pointermove', {bubbles:true, clientX:x, buttons, pointerType:'mouse'}));
+  const svg = () => atob(cursor().split('base64,')[1].split('"')[0]);
+  move(area);
+  const full = cursor();
+  check('hotspot', full.endsWith('11 4, auto'), true);
+  check('dark surface', svg().includes('#F7FBFF'), true);
+  await settle(200);
+  const bare = cursor();
+  check('moving', bare !== full, true);
+  await settle(700);
+  check('idle delay', cursor() === bare, true);
+  await settle(370);
+  check('reveal in progress', cursor() !== bare && cursor() !== full, true);
+  move(area, 2);
+  await settle(200);
+  check('interrupted fade', cursor() === bare, true);
+  for (const id of ['nav','icon','link','button','checkbox']) {
+    const el = document.getElementById(id);
+    move(el, 3);
+    check('same moving frame on ' + id, getComputedStyle(el).cursor === bare, true);
+    check('only one target on ' + id, document.querySelectorAll('[data-regravity-orbit]').length, 1);
+  }
+  move(area, 4, 1);
+  check('held mouse button', cursor() === bare, true);
+  move(document.getElementById('input'), 5);
+  move(area, 6);
+  check('no ring flash after crossing a text field', cursor() === bare, true);
+  await settle(1700);
+  check('resting', cursor() === full, true);
+  document.body.className = 'theme-standalone theme-light';
+  await settle();
+  check('light surface', svg().includes('#425982'), true);
+  const replaced = document.getElementById('nav').cloneNode(true);
+  document.getElementById('nav').replaceWith(replaced);
+  const resting = cursor();
+  replaced.dispatchEvent(new PointerEvent('pointerover', {clientX:6, pointerType:'mouse'}));
+  check('pointer over new content without motion', getComputedStyle(replaced).cursor === resting, true);
+  for (const id of ['edit','input','resize','drag','disabled']) {
+    const control = document.getElementById(id);
+    const native = getComputedStyle(control).cursor;
+    move(control);
+    check('native ' + id, getComputedStyle(control).cursor === native, true);
+  }
+  move(area);
+  area.dispatchEvent(new Event('dragstart', {bubbles:true}));
+  check('release on drag', cursor(), 'auto');
+  move(area);
+  window.dispatchEvent(new Event('blur'));
+  check('release on blur', cursor(), 'auto');
+});
+</script></body></html>
