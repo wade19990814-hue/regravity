@@ -163,10 +163,7 @@ func trimLeadingSpace(s string) string {
 	return strings.TrimLeft(s, " \t\r\n\v\f")
 }
 
-// langSwitchRe matches the Chromium language switch block. It is rewritten in
-// place: pointing --lang at the locale is what makes native dialogs, spell
-// checking and date formatting follow the chosen language. The guard lets an
-// explicit command-line --lang take precedence.
+// langSwitchRe matches the Chromium language switch added by older patches.
 var langSwitchRe = regexp.MustCompile(`if \(!electron_1\.app\.commandLine\.hasSwitch\('lang'\)\) \{\s*electron_1\.app\.commandLine\.appendSwitch\('lang', '[^']*'\);\s*\}`)
 
 // A fresh install injects dialogs after importing Electron, before app
@@ -181,13 +178,19 @@ var chromiumLangRe = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
 // legacy Chromium --lang switch so Regravity never overrides Antigravity's
 // own language selector.
 func patchMain(source string, locale *Locale, dialogFragment string) (string, error) {
-	out := langSwitchRe.ReplaceAllString(source, "")
+	// Older builds could place the block before the import. Reusing that
+	// position would read electron_1 while it is still uninitialized.
+	sp := splitAtInjectedBlock(source, nil)
+	out := sp.head
+	if sp.replaced && sp.tail != "" {
+		out += "\n" + sp.tail
+	}
+	out = langSwitchRe.ReplaceAllString(out, "")
 	loc := electronImportRe.FindStringIndex(out)
 	if loc == nil {
 		return "", fmt.Errorf("could not patch main.js: the Electron import was not found")
 	}
-	anchor := out[loc[0]:loc[1]]
-	return injectFragment(out, dialogFragment, nil, anchor), nil
+	return out[:loc[1]] + "\n\n" + dialogFragment + out[loc[1]:], nil
 }
 
 // reapplyMenuRe anchors the call that re-applies the translated menu.

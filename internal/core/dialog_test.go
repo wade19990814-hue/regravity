@@ -1,10 +1,46 @@
 package core
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/dop251/goja"
 )
+
+func TestPatchMainInitializesElectronBeforeDialogs(t *testing.T) {
+	store := newTestService(t).store
+	loc, err := store.LoadLocale(DefaultLocale)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fragment, err := store.buildDialogFragment(loc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const source = `function showMessageBox() {}
+function require() { return {dialog: {showMessageBox}, ipcMain: {on() {}}}; }
+const electron_1 = require("electron");
+if (electron_1.dialog.showMessageBox === showMessageBox) throw Error("dialogs missing");
+`
+	for name, input := range map[string]string{
+		"fresh":     source,
+		"misplaced": injectFragment(source, fragment, nil, "const electron_1 ="),
+	} {
+		t.Run(name, func(t *testing.T) {
+			main, err := patchMain(input, loc, fragment)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := goja.New().RunString(main); err != nil {
+				t.Fatal(err)
+			}
+			again, err := patchMain(main, loc, fragment)
+			if err != nil || again != main || strings.Count(main, "installLocaleDialogs") != 1 {
+				t.Fatalf("reapplying dialogs must preserve a single stable block: %v", err)
+			}
+		})
+	}
+}
 
 func TestNativeDialogTranslationPreservesOptions(t *testing.T) {
 	store := newTestService(t).store
