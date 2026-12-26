@@ -798,7 +798,10 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
   line-height: 1.5;
 }
 .translation-locale {
-  max-inline-size: 54%;
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--fs-sm);
+  max-inline-size: 168px;
   text-overflow: ellipsis;
 }
 

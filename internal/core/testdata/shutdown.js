@@ -42,8 +42,8 @@ verify(async () => {
   const retry = byId('btnForceRetry');
   const restoreConfirm = byId('restoreConfirmModal');
   await settle(200);
-  check('the installed language is the default selection',
-    byId('translationLocale').value, 'en');
+  check('enhanced translation starts off when installed language is en',
+    byId('enhancedTranslation').checked, false);
   metrics.click();
   check('English can be combined with metrics', metrics.checked && !metrics.disabled, true);
   check('unapplied preference is visible', byId('sessionMetricsDetail').textContent, '应用后开启');
@@ -121,23 +121,19 @@ verify(async () => {
   await settle();
   check('disabling the slider keeps metrics', !installed.EffortSlider && installed.SessionMetrics, true);
   check('status pill shows applied state cleanly', byId('statusLabel').textContent, '已应用');
-  byId('navSettings').click();
+  const toggle = byId('enhancedTranslation');
   const picker = byId('translationLocale');
   const pending = byId('changeSummary');
-  function choose(code) {
-    picker.value = code;
-    picker.dispatchEvent(new Event('change'));
-  }
-  choose('zh-CN');
-  check('selection previews both languages', pending.textContent, '跟随 Antigravity → 简体中文');
-  choose('en');
-  check('reselecting the installed language clears the preview', pending.textContent, '');
-  choose('zh-CN');
+  toggle.click();
+  check('toggling on previews both languages', pending.textContent, '跟随 Antigravity → 简体中文');
+  toggle.click();
+  check('toggling back off clears the preview', pending.textContent, '');
+  toggle.click();
   apply.click();
   await settle();
-  check('successful apply keeps the new language checked', picker.value, 'zh-CN');
+  check('successful apply keeps enhanced translation checked and language selected', toggle.checked && picker.value === 'zh-CN', true);
   check('applied changes no longer show a preview', pending.textContent, '');
-  choose('en');
+  toggle.click();
   apply.click();
   await settle();
   check('following Antigravity preserves session metrics', installed.CurrentLanguage === 'en' && installed.SessionMetrics, true);

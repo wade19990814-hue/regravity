@@ -883,6 +883,11 @@ function installLocalePatch() {
         agFloatingComposerObserver.disconnect();
         const target = AG_LOCALE.htmlLang || AG_LOCALE.language;
         const rawLang = root.lang;
+        try {
+            if (typeof require === 'function') {
+                require('electron')?.ipcRenderer?.send?.('regravity:ui-locale', rawLang || '');
+            }
+        } catch {}
         const matchesTarget = Boolean(rawLang) && agLocaleFamily(rawLang) === agLocaleFamily(target);
         if (AG_LOCALE.officialSupported) {
             // Supplement mode: run alongside Antigravity's matching official language

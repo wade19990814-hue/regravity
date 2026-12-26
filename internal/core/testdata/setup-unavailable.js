@@ -34,12 +34,12 @@ verify(async () => {
   check('reconnecting acknowledges the update window once', readyCalls, 1);
   check('reconnecting subscribes to progress once', progressSubscriptions, 1);
   check('missing installation is reported in the setup language', byId('appPathDisplay').textContent, '未检测到 Antigravity 安装位置');
-  check('language cannot be applied before selecting an installation', byId('translationLocale').disabled, true);
+  check('enhanced translation cannot be toggled before selecting an installation', byId('enhancedTranslation').disabled, true);
   check('primary action offers a directory picker', primary.textContent, '选择目录');
   primary.click();
   chooseDirectory(selected);
   await settle();
-  check('valid selection unlocks language and launch controls', !byId('translationLocale').disabled && visible(byId('btnSecondaryAction')), true);
+  check('valid selection unlocks enhanced translation and launch controls', !byId('enhancedTranslation').disabled && visible(byId('btnSecondaryAction')), true);
   check('backup verification failure is translated', byId('statusDesc').textContent.includes('校验失败'), true);
 
   window.go.app.App.GetStatus = () => new Promise((_, reject) => { rejectRefresh = reject; });

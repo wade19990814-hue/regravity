@@ -201,7 +201,6 @@
   var elSessionsPanel = document.getElementById('sessionsPanel');
   var elNetcheckPanel = document.getElementById('netcheckPanel');
   var elSettingsPanel = document.getElementById('settingsPanel');
-  var elNavLanguageDot = document.getElementById('navLanguageDot');
   var elNavFeaturesDot = document.getElementById('navFeaturesDot');
   var elNavUpdateDot = document.getElementById('navUpdateDot');
   var elRestoreRow = document.getElementById('restoreRow');
@@ -241,8 +240,11 @@
   var elBtnPrimaryAction = document.getElementById('btnPrimaryAction');
   var elBtnSecondaryAction = document.getElementById('btnSecondaryAction');
   var elBtnRestore = document.getElementById('btnRestore');
+  var elEnhancedTranslation = document.getElementById('enhancedTranslation');
+  var elEnhancedTranslationDetail = document.getElementById('enhancedTranslationDetail');
   var elTranslationLocale = document.getElementById('translationLocale');
   var elTranslationHint = document.getElementById('translationHint');
+  var lastEnhancedLocale = '';
   var elSessionMetrics = document.getElementById('sessionMetrics');
   var elEffortSlider = document.getElementById('effortSlider');
   var elFloatingHud = document.getElementById('floatingHud');
@@ -1016,8 +1018,15 @@
 
   function renderPrimaryLabel() {
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
-    elTranslationLocale.disabled = isOperating || !currentStatus || !locales.length;
-    var requiresEnglishHost = selectedLocale === 'ar' || selectedLocale === 'bg' || selectedLocale === 'hu';
+    var hasEnhancementPacks = locales.some(function (loc) { return loc.code !== 'en'; });
+    var translationOn = Boolean(selectedLocale && selectedLocale !== 'en');
+    if (elEnhancedTranslation) {
+      elEnhancedTranslation.checked = translationOn;
+      elEnhancedTranslation.disabled = isOperating || !currentStatus || !hasEnhancementPacks;
+    }
+    elTranslationLocale.classList.toggle('hidden', !currentStatus || !translationOn || !hasEnhancementPacks);
+    elTranslationLocale.disabled = isOperating || !currentStatus || !translationOn || !hasEnhancementPacks;
+    var requiresEnglishHost = translationOn && (selectedLocale === 'ar' || selectedLocale === 'bg' || selectedLocale === 'hu');
     elTranslationHint.classList.toggle('hidden', !currentStatus || !requiresEnglishHost);
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     if (elMessagePins) elMessagePins.disabled = isOperating || !currentStatus;
@@ -1035,6 +1044,10 @@
     if (!currentStatus) {
       elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
       elEffortSliderDetail.dataset.state = elFloatingHudDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
+      if (elEnhancedTranslationDetail) {
+        elEnhancedTranslationDetail.textContent = '';
+        elEnhancedTranslationDetail.dataset.state = '';
+      }
       if (elMessagePinsDetail) {
         elMessagePinsDetail.textContent = '';
         elMessagePinsDetail.dataset.state = '';
@@ -1046,7 +1059,6 @@
       if (elBtnToggleAllClientFeatures) elBtnToggleAllClientFeatures.classList.add('hidden');
       elChangeSummary.textContent = '';
       elActionHint.textContent = '';
-      elNavLanguageDot.classList.add('hidden');
       elNavFeaturesDot.classList.add('hidden');
       elBtnDiscardMain.classList.add('hidden');
       elBtnPrimaryAction.className = 'btn btn-primary';
@@ -1062,8 +1074,7 @@
     var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || pinsChanged || accountModelsChanged;
     var canReapply = !hasChanges && isCustomized(currentStatus);
 
-    elNavLanguageDot.classList.toggle('hidden', !languageChanged);
-    elNavFeaturesDot.classList.toggle('hidden', !(metricsChanged || sliderChanged || hudChanged || pinsChanged || accountModelsChanged));
+    elNavFeaturesDot.classList.toggle('hidden', !hasChanges);
 
     if (elBtnToggleAllClientFeatures) {
       var toggleable = [elSessionMetrics, elEffortSlider, elFloatingHud];
@@ -1095,6 +1106,12 @@
     elActionHint.textContent = hasChanges ? t('应用后会重启 Antigravity') : '';
 
     const changes = languageChanged ? [localeLabel(currentStatus.CurrentLanguage) + ' → ' + localeLabel(selectedLocale)] : [];
+    if (elEnhancedTranslationDetail) {
+      elEnhancedTranslationDetail.textContent = languageChanged
+        ? (translationOn ? t('应用后开启') : t('应用后关闭'))
+        : '';
+      elEnhancedTranslationDetail.dataset.state = languageChanged ? 'pending' : '';
+    }
     [
       [elEffortSliderDetail, sliderChanged, elEffortSlider.checked],
       [elFloatingHudDetail, hudChanged, elFloatingHud.checked],
@@ -1129,27 +1146,86 @@
     if (accountsPanel.pendingSetupChanged) accountsPanel.pendingSetupChanged();
   }
 
+  function matchNonEnglishLocale(code) {
+    var raw = String(code || '').trim().replace(/_/g, '-');
+    if (!raw || /^en(?:-|$)/i.test(raw)) return '';
+    var lower = raw.toLowerCase();
+    var nonEn = locales.filter(function (loc) { return loc.code !== 'en'; });
+    if (lower.startsWith('zh')) {
+      var zhKey = /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-Hant' : 'zh-CN';
+      if (nonEn.some(function (loc) { return loc.code === zhKey; })) return zhKey;
+    }
+    if (lower.startsWith('pt') && nonEn.some(function (loc) { return loc.code === 'pt-BR'; })) return 'pt-BR';
+    var exact = nonEn.find(function (loc) { return loc.code.toLowerCase() === lower; });
+    if (exact) return exact.code;
+    var base = lower.split('-')[0];
+    var byBase = nonEn.find(function (loc) { return loc.code.toLowerCase() === base; });
+    return byBase ? byBase.code : '';
+  }
+
+  function defaultEnhancedLocale() {
+    var nonEn = locales.filter(function (loc) { return loc.code !== 'en'; });
+    if (!nonEn.length) return 'en';
+    if (lastEnhancedLocale && nonEn.some(function (loc) { return loc.code === lastEnhancedLocale; })) {
+      return lastEnhancedLocale;
+    }
+    if (currentStatus && currentStatus.CurrentLanguage && currentStatus.CurrentLanguage !== 'en' &&
+        nonEn.some(function (loc) { return loc.code === currentStatus.CurrentLanguage; })) {
+      return currentStatus.CurrentLanguage;
+    }
+    var fromSetup = matchNonEnglishLocale(setupLanguage);
+    if (fromSetup) return fromSetup;
+    var fromNav = matchNonEnglishLocale(typeof navigator !== 'undefined' ? navigator.language : '');
+    if (fromNav) return fromNav;
+    if (nonEn.some(function (loc) { return loc.code === 'zh-CN'; })) return 'zh-CN';
+    return nonEn[0].code;
+  }
+
   // The stored 'en' value means no translation patch. The host owns its display language.
   function localeLabel(code) {
     return code === 'en' ? t('跟随 Antigravity') : locales.find(loc => loc.code === code)?.name || code;
   }
 
+  if (elEnhancedTranslation) {
+    elEnhancedTranslation.addEventListener('change', function () {
+      if (elEnhancedTranslation.checked) {
+        selectedLocale = defaultEnhancedLocale();
+        if (selectedLocale && selectedLocale !== 'en') {
+          lastEnhancedLocale = selectedLocale;
+          elTranslationLocale.value = selectedLocale;
+        }
+      } else {
+        if (selectedLocale && selectedLocale !== 'en') lastEnhancedLocale = selectedLocale;
+        selectedLocale = 'en';
+      }
+      renderPrimaryLabel();
+    });
+  }
+
   elTranslationLocale.addEventListener('change', function () {
-    selectedLocale = elTranslationLocale.value;
+    selectedLocale = elTranslationLocale.value || 'en';
+    if (selectedLocale !== 'en') lastEnhancedLocale = selectedLocale;
+    if (elEnhancedTranslation) elEnhancedTranslation.checked = selectedLocale !== 'en';
     renderPrimaryLabel();
   });
 
   function renderTranslationLocale() {
     elTranslationLocale.replaceChildren();
-    if (!locales.length) elTranslationLocale.add(new Option(t(localeNote), ''));
-    locales.forEach(function (loc) {
+    var nonEn = locales.filter(function (loc) { return loc.code !== 'en'; });
+    if (!nonEn.length) elTranslationLocale.add(new Option(t(localeNote), ''));
+    nonEn.forEach(function (loc) {
       const coverage = loc.coverage < 100 ? ' (' + loc.coverage + '%)' : '';
       const option = new Option(localeLabel(loc.code) + coverage, loc.code);
-      option.lang = loc.code === 'en' ? setupLanguage : loc.code;
+      option.lang = loc.code;
       option.dir = 'auto';
       elTranslationLocale.add(option);
     });
-    if (locales.length) elTranslationLocale.value = selectedLocale || 'en';
+    if (selectedLocale && selectedLocale !== 'en') {
+      lastEnhancedLocale = selectedLocale;
+      if (nonEn.some(function (loc) { return loc.code === selectedLocale; })) {
+        elTranslationLocale.value = selectedLocale;
+      }
+    }
     renderPrimaryLabel();
   }
 

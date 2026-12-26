@@ -6,12 +6,47 @@
  * Delimited by regravity:begin/end so a re-run replaces the whole block
  * rather than appending another copy of this comment.
  */
-const agMenuLabels = new Map(Object.entries(MENU_DATA_PLACEHOLDER));
+const agMenuRaw = MENU_DATA_PLACEHOLDER || {};
+const agMenuMeta = agMenuRaw.__meta && typeof agMenuRaw.__meta === 'object' ? agMenuRaw.__meta : null;
+const agMenuLabels = new Map(Object.entries(agMenuRaw).filter(([k, v]) => k !== '__meta' && typeof v === 'string'));
+let agMenuActive = true;
+let agLastAppMenu = null;
+function agMenuLocaleFamily(code) {
+    const lower = String(code || '').trim().replace(/_/g, '-').toLowerCase();
+    if (!lower) return '';
+    if (lower.startsWith('zh')) {
+        return /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-hant' : 'zh-cn';
+    }
+    if (lower.startsWith('pt')) return 'pt-br';
+    return lower.split('-')[0];
+}
+function agSyncMenuLocale(rawLang) {
+    if (!agMenuMeta || !agMenuMeta.target) return;
+    const matches = Boolean(rawLang) && agMenuLocaleFamily(rawLang) === agMenuLocaleFamily(agMenuMeta.target);
+    const next = agMenuMeta.officialSupported
+        ? (!rawLang || matches)
+        : (!rawLang || /^en(?:-|$)/i.test(rawLang) || matches);
+    if (next === agMenuActive) return;
+    agMenuActive = next;
+    if (agLastAppMenu) {
+        translateMenu(agLastAppMenu);
+        try {
+            const mod = typeof electron_1 !== 'undefined' ? electron_1 : require('electron');
+            mod?.Menu?.setApplicationMenu?.(agLastAppMenu);
+        } catch {}
+    }
+}
+try {
+    const mod = typeof electron_1 !== 'undefined' ? electron_1 : (typeof require === 'function' ? require('electron') : null);
+    if (agMenuMeta && mod?.ipcMain?.on) {
+        mod.ipcMain.on('regravity:ui-locale', (_ev, nextLang) => agSyncMenuLocale(nextLang));
+    }
+} catch {}
 function menuLabelMatches(actual, source) {
     return actual === source || actual === agMenuLabels.get(source);
 }
 function translateMenuLabel(label) {
-    if (typeof label !== 'string' || !label) {
+    if (!agMenuActive || typeof label !== 'string' || !label) {
         return label;
     }
     if (agMenuLabels.has(label)) {
@@ -31,9 +66,14 @@ function translateMenuLabel(label) {
     return label;
 }
 function translateMenu(menu) {
+    if (!menu || !Array.isArray(menu.items)) return;
+    agLastAppMenu = menu;
     const visit = (item) => {
         if (item.label) {
-            item.label = translateMenuLabel(item.label);
+            if (item.__agOrigLabel === undefined) {
+                item.__agOrigLabel = item.label;
+            }
+            item.label = agMenuActive ? translateMenuLabel(item.__agOrigLabel) : item.__agOrigLabel;
         }
         item.submenu?.items.forEach(visit);
     };

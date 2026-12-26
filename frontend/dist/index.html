@@ -102,7 +102,6 @@
             <path d="M16.4 10a6.4 6.4 0 0 0-.1-1.1l1.5-1.1-1.4-2.4-1.8.6a6.4 6.4 0 0 0-1.9-1.1L12.3 3h-2.8l-.4 1.9a6.4 6.4 0 0 0-1.9 1.1l-1.8-.6L4 7.8l1.5 1.1a6.4 6.4 0 0 0 0 2.2L4 12.2l1.4 2.4 1.8-.6a6.4 6.4 0 0 0 1.9 1.1l.4 1.9h2.8l.4-1.9a6.4 6.4 0 0 0 1.9-1.1l1.8.6 1.4-2.4-1.5-1.1c.1-.4.1-.7.1-1.1Z"/>
           </svg>
           <span class="nav-label" data-en="Settings">设置</span>
-          <span class="pending-dot hidden" id="navLanguageDot" aria-hidden="true"></span>
           <span class="update-dot hidden" id="navUpdateDot" aria-hidden="true"></span>
         </button>
       </nav>
@@ -274,6 +273,27 @@
                   <input class="setting-switch" type="checkbox" role="switch" id="accountModelsFeature"
                     aria-describedby="accountModelsFeatureDetail" disabled>
                 </label>
+
+                <div class="feature-setting" id="enhancedTranslationRow">
+                  <span class="feature-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3.5 5.5h8"/>
+                      <path d="M7.5 3.5v2"/>
+                      <path d="M9.8 5.5c-.7 2.8-2.6 5.2-5.8 6.8"/>
+                      <path d="M5.5 7.5c.9 1.6 2.3 3.1 4.1 4.2"/>
+                      <path d="M11 16.5l2.7-7 2.8 7"/>
+                      <path d="M12 14.2h3.5"/>
+                    </svg>
+                  </span>
+                  <label class="feature-copy" for="enhancedTranslation">
+                    <span class="feature-title" data-en="Enhanced translation">增强翻译</span>
+                  </label>
+                  <select id="translationLocale" class="translation-locale hidden" aria-describedby="translationHint" disabled></select>
+                  <span class="setting-detail" id="enhancedTranslationDetail"></span>
+                  <input class="setting-switch" type="checkbox" role="switch" id="enhancedTranslation"
+                    aria-describedby="enhancedTranslationDetail translationHint" disabled>
+                </div>
+                <div class="feature-subrow hidden" id="translationHint" role="status" data-en="In Antigravity, choose English under Settings → Appearance → Language to use enhanced translation.">使用增强翻译时，请先将 Antigravity「设置 → 外观 → 语言」设为 English。</div>
               </div>
             </div>
           </section>
@@ -1013,24 +1033,6 @@
                     <button type="button" data-theme-value="dark" aria-pressed="false" data-en="Dark">深色</button>
                   </div>
                 </div>
-
-                <div class="feature-setting static-row">
-                  <span class="feature-symbol" aria-hidden="true">
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M3.5 5.5h8"/>
-                      <path d="M7.5 3.5v2"/>
-                      <path d="M9.8 5.5c-.7 2.8-2.6 5.2-5.8 6.8"/>
-                      <path d="M5.5 7.5c.9 1.6 2.3 3.1 4.1 4.2"/>
-                      <path d="M11 16.5l2.7-7 2.8 7"/>
-                      <path d="M12 14.2h3.5"/>
-                    </svg>
-                  </span>
-                  <label class="feature-copy" for="translationLocale">
-                    <span class="feature-title" data-en="Enhanced translation">增强翻译</span>
-                  </label>
-                  <select id="translationLocale" class="translation-locale" aria-describedby="translationHint" disabled></select>
-                </div>
-                <div class="feature-subrow hidden" id="translationHint" role="status" data-en="In Antigravity, choose English under Settings → Appearance → Language to use enhanced translation.">使用增强翻译时，请先将 Antigravity「设置 → 外观 → 语言」设为 English。</div>
 
                 <label class="feature-setting">
                   <span class="feature-symbol" aria-hidden="true">

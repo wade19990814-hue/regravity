@@ -1,10 +1,30 @@
 /* regravity:begin */
 // These dialogs are owned by the main process, outside the DOM.
 (function installLocaleDialogs() {
-    const labels = new Map(Object.entries(DIALOG_DATA_PLACEHOLDER || {}));
+    const raw = DIALOG_DATA_PLACEHOLDER || {};
+    const meta = raw.__meta && typeof raw.__meta === 'object' ? raw.__meta : null;
+    const labels = new Map(Object.entries(raw).filter(([k, v]) => k !== '__meta' && typeof v === 'string'));
     if (labels.size === 0) return;
+    let active = true;
+    const localeFamily = (code) => {
+        const lower = String(code || '').trim().replace(/_/g, '-').toLowerCase();
+        if (!lower) return '';
+        if (lower.startsWith('zh')) {
+            return /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-hant' : 'zh-cn';
+        }
+        if (lower.startsWith('pt')) return 'pt-br';
+        return lower.split('-')[0];
+    };
+    if (meta && meta.target && electron_1?.ipcMain?.on) {
+        electron_1.ipcMain.on('regravity:ui-locale', (_ev, rawLang) => {
+            const matches = Boolean(rawLang) && localeFamily(rawLang) === localeFamily(meta.target);
+            active = meta.officialSupported
+                ? (!rawLang || matches)
+                : (!rawLang || /^en(?:-|$)/i.test(rawLang) || matches);
+        });
+    }
     const dialog = electron_1.dialog;
-    const translate = (value) => labels.has(value) ? labels.get(value) : value;
+    const translate = (value) => (active && labels.has(value)) ? labels.get(value) : value;
     const format = (template, ...values) => translate(template).replace(/\{(\d+)\}/g, (match, n) => {
         const idx = Number(n) - 1;
         return idx >= 0 && idx < values.length ? values[idx] : match;

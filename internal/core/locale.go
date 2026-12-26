@@ -850,18 +850,34 @@ func (s *LocaleStore) addEffortSlider(patch *patchFragments, loc *Locale) error 
 	return nil
 }
 
-func (s *LocaleStore) buildMenuFragment(loc *Locale) (string, error) {
-	data, err := json.Marshal(loc.Menu)
+func marshalNativeMapWithMeta(entries map[string]string, loc *Locale) (string, error) {
+	payload := make(map[string]any, len(entries)+1)
+	for k, v := range entries {
+		payload[k] = v
+	}
+	payload["__meta"] = map[string]any{
+		"target":            cmp.Or(loc.HTMLLang, loc.Language),
+		"officialSupported": officialAntigravityLocales[loc.Language],
+	}
+	data, err := json.Marshal(payload)
 	if err != nil {
 		return "", err
 	}
-	return renderTemplate(s.menuFragment, menuDataPlaceholder, string(data), "the menu template")
+	return string(data), nil
+}
+
+func (s *LocaleStore) buildMenuFragment(loc *Locale) (string, error) {
+	data, err := marshalNativeMapWithMeta(loc.Menu, loc)
+	if err != nil {
+		return "", err
+	}
+	return renderTemplate(s.menuFragment, menuDataPlaceholder, data, "the menu template")
 }
 
 func (s *LocaleStore) buildDialogFragment(loc *Locale) (string, error) {
-	data, err := json.Marshal(loc.Dialogs)
+	data, err := marshalNativeMapWithMeta(loc.Dialogs, loc)
 	if err != nil {
 		return "", err
 	}
-	return renderTemplate(s.dialogFragment, dialogDataPlaceholder, string(data), "the dialog template")
+	return renderTemplate(s.dialogFragment, dialogDataPlaceholder, data, "the dialog template")
 }

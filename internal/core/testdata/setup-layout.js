@@ -59,7 +59,7 @@ verify(async () => {
   check('same-file update conflict prompts on startup', document.getElementById('msgModal').open, true);
   check('the notice alone does not update files', pluginUpdateCalls.length, 0);
   document.getElementById('btnMsgOk').click();
-  check('all translation packs are displayed', document.getElementById('translationLocale').options.length, 19);
+  check('all 18 enhanced translation packs are displayed', document.getElementById('translationLocale').options.length, 18);
   check('backup status adds a visible line', document.getElementById('statusDesc').textContent.includes('尚未创建'), true);
 
   // Measure the rendered app at client-area sizes, excluding the Windows title
@@ -92,18 +92,18 @@ verify(async () => {
   fits('default window with backup status', 824, 580);
   fits('slightly shorter client area', 816, 568);
   fits('minimum window with backup status', 664, 480, true);
-  document.getElementById('navSettings').click();
+  const toggle = document.getElementById('enhancedTranslation');
   const picker = document.getElementById('translationLocale');
+  toggle.click();
+  check('enabling enhanced translation auto-selects matching language', picker.value, 'zh-CN');
   picker.focus();
   picker.value = 'zh-CN';
   picker.dispatchEvent(new Event('change'));
   check('selecting a translation preserves focus', document.activeElement, picker);
-  check('settings exposes the apply action', document.getElementById('actionRow').getClientRects().length > 0, true);
+  check('features exposes the apply action', document.getElementById('actionRow').getClientRects().length > 0, true);
   snapshot();
   fits('pending language at default size', 824, 580, false, 'btnPrimaryAction');
   fits('pending language at minimum size', 664, 480, true, 'btnPrimaryAction');
-
-  document.getElementById('navFeatures').click();
   const metricTip = document.querySelector('#featuresPanel .info-tip');
   const pop = document.querySelector('.info-tip-pop');
   const metrics = document.getElementById('sessionMetrics');
@@ -134,8 +134,8 @@ verify(async () => {
     summary.textContent.includes('会话指标') && summary.textContent.includes('应用后开启'), true);
   check('launch hidden while editing', launch.hidden || !launch.getClientRects().length, true);
   document.getElementById('btnDiscardMain').click();
-  check('discard clears both pages', !summary.textContent && !document.getElementById('sessionMetrics').checked &&
-    picker.value === 'en' && document.getElementById('translationHint').classList.contains('hidden'), true);
+  check('discard clears pending changes', !summary.textContent && !document.getElementById('sessionMetrics').checked &&
+    !toggle.checked && picker.classList.contains('hidden') && document.getElementById('translationHint').classList.contains('hidden'), true);
   check('launch returns after discard', launch.getClientRects().length > 0, true);
 
   document.getElementById('navSettings').click();

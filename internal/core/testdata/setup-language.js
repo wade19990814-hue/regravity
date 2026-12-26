@@ -54,23 +54,26 @@ verify(async () => {
     }
   }
   const placeholdersOf = text => [...new Set(String(text || '').match(/\$\d+/g) || [])].sort().join(',');
+  const toggle = byId('enhancedTranslation');
   const picker = byId('translationLocale');
   function choose(code) {
+    if (!toggle.checked) toggle.click();
     picker.value = code;
     picker.dispatchEvent(new Event('change'));
   }
   check('features is the home page', byId('navFeatures').getAttribute('aria-selected'), 'true');
-  check('translation lives under Settings', byId('settingsPanel').contains(picker), true);
-  byId('navSettings').click();
-  check('default follows Antigravity', picker.value, 'en');
+  check('translation switch lives on Features home page', byId('featuresPanel').contains(toggle), true);
+  check('enhanced translation starts off by default', toggle.checked, false);
+  check('locale picker is hidden while enhanced translation is off', picker.classList.contains('hidden'), true);
   check('no English prerequisite for native mode', byId('translationHint').classList.contains('hidden'), true);
+  toggle.click();
+  check('turning on enhanced translation reveals locale picker', !picker.classList.contains('hidden'), true);
   choose('vi');
   check('no English prerequisite for official-supported locale', byId('translationHint').classList.contains('hidden'), true);
   choose('hu');
   check('English prerequisite is visible for non-native locale', byId('translationHint').getClientRects().length > 0, true);
   choose('vi');
-  check('settings marks pending translation', byId('navLanguageDot').classList.contains('hidden'), false);
-  byId('navFeatures').click();
+  check('features marks pending translation', byId('navFeaturesDot').classList.contains('hidden'), false);
   byId('sessionMetrics').click();
   byId('effortSlider').click();
   byId('floatingHud').click();
@@ -93,7 +96,7 @@ verify(async () => {
   check('updates unaffected', localStorage.getItem('autoCheckUpdates'), 'off');
   byId('navSettings').click();
   check('Settings panel translated', byId('btnOpenLogs').textContent, 'View activity log');
-  check('follow label is localized', picker.options[0].textContent, 'Follow Antigravity');
+  check('change summary localizes follow label', byId('changeSummary').textContent.startsWith('Follow Antigravity → Tiếng Việt'), true);
   for (const option of byId('setupLanguage').options) {
     selectLanguage(option.value);
     check('window direction', document.documentElement.dir, option.value === 'ar' ? 'rtl' : 'ltr');
@@ -104,7 +107,7 @@ verify(async () => {
     check('pending selection survives', byId('changeSummary').textContent.includes('Tiếng Việt'), true);
     if (option.value !== 'zh-CN' && option.value !== 'en') {
       const dictionary = setupMessages[option.value];
-      check('localized native language option', picker.options[0].textContent, dictionary['Follow Antigravity']);
+      check('localized native language label in summary', byId('changeSummary').textContent.startsWith(dictionary['Follow Antigravity'] + ' → '), true);
       check('localized translation requirement', byId('translationHint').textContent, dictionary[byId('translationHint').dataset.en]);
       check('setup strings missing in ' + option.value, [...allUiKeys].filter(key => !dictionary[key]?.trim()).join(', '), '');
       check('placeholder mismatches in ' + option.value,
