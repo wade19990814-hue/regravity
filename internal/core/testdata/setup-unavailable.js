@@ -8,7 +8,7 @@ const bridge = {app: {App: {
   GetVersion: async () => 'test',
   UpdateWindowReady: () => { readyCalls++; },
   GetStatus: async () => { throw new Error('antigravity_not_found'); },
-  GetLocales: async () => [{code:'en', name:'English', coverage:100}],
+  GetLocales: async () => [{code:'en', name:'English', coverage:100},{code:'zh-CN', name:'简体中文', coverage:100}],
   SelectAppDir: () => new Promise(resolve => { chooseDirectory = resolve; }),
   SetAppDir: async path => ({
     AppDir: path, AppVersion: '2.36.0', CurrentLanguage: 'zh-CN', SessionMetrics: true,
@@ -34,12 +34,12 @@ verify(async () => {
   check('reconnecting acknowledges the update window once', readyCalls, 1);
   check('reconnecting subscribes to progress once', progressSubscriptions, 1);
   check('missing installation is reported in the setup language', byId('appPathDisplay').textContent, '未检测到 Antigravity 安装位置');
-  check('language cannot be applied before selecting an installation', byId('localeChips').firstElementChild.disabled, true);
+  check('language cannot be applied before selecting an installation', byId('translationLocale').disabled, true);
   check('primary action offers a directory picker', primary.textContent, '选择目录');
   primary.click();
   chooseDirectory(selected);
   await settle();
-  check('valid selection unlocks language and launch controls', !byId('localeChips').firstElementChild.disabled && visible(byId('btnSecondaryAction')), true);
+  check('valid selection unlocks language and launch controls', !byId('translationLocale').disabled && visible(byId('btnSecondaryAction')), true);
   check('backup verification failure is translated', byId('statusDesc').textContent.includes('校验失败'), true);
 
   window.go.app.App.GetStatus = () => new Promise((_, reject) => { rejectRefresh = reject; });

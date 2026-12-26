@@ -18,8 +18,8 @@ Usage:
   regravity [command] [options]
 
 Commands:
-  apply      Install a language pack into Antigravity
-  restore    Restore the official English version
+  apply      Apply client features and optional enhanced translation
+  restore    Restore the unmodified Antigravity client
   rehydrate  Enable, disable, or inspect the post-compact context recovery hook
   plugin     Inspect, install, update, or remove the optional Antigravity companion plugin
   doctor     Print shareable diagnostics as JSON
@@ -32,7 +32,7 @@ Shorthands:
 
 Options:
   --app-dir <path>   Antigravity installation directory
-  --locale <code>    Language pack to install (default: zh-CN)
+  --locale <code>    Keep the current translation unless specified. Use en to follow Antigravity.
   --session-metrics[=false] Enable or disable the session metrics indicator on apply
   --effort-slider[=false] Enable or disable the thinking effort slider on apply
   --floating-hud[=false] Enable or disable the floating status bar on apply
@@ -307,6 +307,7 @@ func parseArgs(args []string) (*parsedArgs, error) {
 	if out.opts.AccountModels != nil && cmd != "apply" {
 		return nil, errors.New("--account-models requires apply")
 	}
+	out.opts.PreserveLanguage = cmd == "apply" && out.opts.Locale == ""
 	out.cmd = cmd
 	return out, nil
 }
@@ -365,7 +366,7 @@ func RunCLI(svc *core.Service, args []string) int {
 
 func cliApply(svc *core.Service, opts core.Options, confirmed bool) int {
 	if !confirmed {
-		if !confirmShutdown("Apply the language pack to the selected installation?", opts.Force) {
+		if !confirmShutdown("Apply changes to the selected installation?", opts.Force) {
 			return 1
 		}
 	}
@@ -377,10 +378,14 @@ func cliApply(svc *core.Service, opts core.Options, confirmed bool) int {
 		return fail(err.Error())
 	}
 	if result.AlreadyEnglish {
-		fmt.Println("Antigravity is already using the official English archive.")
+		fmt.Println("Antigravity is already using the official archive.")
 		return 0
 	}
-	fmt.Printf("Successfully switched to %s (%s)\n", result.LocaleName, result.Locale)
+	if result.Locale == core.EnglishLocale {
+		fmt.Println("Changes applied. Display language follows Antigravity.")
+	} else {
+		fmt.Printf("Enhanced translation: %s (%s). Set Antigravity’s display language to English.\n", result.LocaleName, result.Locale)
+	}
 	if result.BackupPath != "" {
 		fmt.Printf("  Backup saved at: %s\n", result.BackupPath)
 	}
@@ -396,7 +401,7 @@ func cliApply(svc *core.Service, opts core.Options, confirmed bool) int {
 
 func cliRestore(svc *core.Service, opts core.Options, confirmed bool) int {
 	if !confirmed {
-		if !confirmShutdown("Restore English in the selected installation?", opts.Force) {
+		if !confirmShutdown("Restore the original client in the selected installation?", opts.Force) {
 			return 1
 		}
 	}
@@ -408,10 +413,10 @@ func cliRestore(svc *core.Service, opts core.Options, confirmed bool) int {
 		return fail(err.Error())
 	}
 	if result.AlreadyEnglish {
-		fmt.Println("Antigravity is already using the official English archive.")
+		fmt.Println("Antigravity is already using the official archive.")
 		return 0
 	}
-	fmt.Println("Successfully switched back to the official English version.")
+	fmt.Println("Successfully switched back to the official version.")
 	if result.BackupPath != "" {
 		fmt.Printf("  A copy of the localized build was saved at: %s\n", result.BackupPath)
 	}
@@ -432,11 +437,11 @@ func cliStatus(svc *core.Service, opts core.Options) int {
 	}
 	fmt.Printf("App directory : %s\n", status.AppDir)
 	fmt.Printf("Archive       : %s\n", status.AsarPath)
-	fmt.Printf("Language      : %s", status.CurrentLanguage)
-	if status.LocaleName != "" {
-		fmt.Printf(" (%s)", status.LocaleName)
+	if status.CurrentLanguage == core.EnglishLocale {
+		fmt.Println("Language      : Follow Antigravity (en)")
+	} else {
+		fmt.Printf("Language      : %s (%s)\n", status.CurrentLanguage, status.LocaleName)
 	}
-	fmt.Println()
 	fmt.Printf("Session metrics: %s\n", enabledLabel(status.SessionMetrics))
 	fmt.Printf("Accounts/models: %t\n", status.AccountModels)
 	fmt.Printf("Effort slider  : %s\n", enabledLabel(status.EffortSlider))
@@ -569,6 +574,12 @@ func displayLocales(svc *core.Service) []core.LocaleInfo {
 	locales, err := svc.DescribeLocales()
 	if err != nil {
 		return nil
+	}
+	for i := range locales {
+		if locales[i].Code == core.EnglishLocale {
+			locales[i].Name = "Follow Antigravity"
+			locales[i].EnglishName = ""
+		}
 	}
 	return locales
 }

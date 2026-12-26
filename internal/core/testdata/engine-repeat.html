@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head><meta charset="utf-8"><!-- ENGINE --></head>
 <body>
   <script>
@@ -9,6 +9,14 @@
       label.title = 'Test label';
       document.body.append(label);
       await settle();
+      check('native language is preserved', document.documentElement.lang, 'fr');
+      check('native English fallback stays untouched', label.textContent, 'Test label');
+      check('native attributes stay untouched', label.title, 'Test label');
+      const menu = [{ label: 'Run' }];
+      check('native context menu is untouched', translateContextMenuItems(menu)[0].label, 'Run');
+      document.documentElement.lang = 'en';
+      await settle();
+      check('context menu translation resumes', translateContextMenuItems(menu)[0].label, 'Ausführen');
       check('translated text is not translated again', label.textContent, 'Shared label');
       check('translated title is not translated again', label.title, 'Shared label');
 
@@ -22,6 +30,15 @@
       await settle();
       check('the same text from the app still translates', label.textContent, 'Final label');
       check('the same title from the app still translates', label.title, 'Final label');
+      label.textContent = 'Run';
+      label.title = 'Run';
+      document.documentElement.lang = 'zh-CN';
+      await settle();
+      check('live switch stops text translation', label.textContent, 'Run');
+      check('live switch stops attribute translation', label.title, 'Run');
+      document.documentElement.lang = 'en-US';
+      await settle();
+      check('return to English resumes translation', label.textContent, 'Ausführen');
     });
   </script>
 </body>

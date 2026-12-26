@@ -59,7 +59,7 @@ verify(async () => {
   check('same-file update conflict prompts on startup', document.getElementById('msgModal').open, true);
   check('the notice alone does not update files', pluginUpdateCalls.length, 0);
   document.getElementById('btnMsgOk').click();
-  check('all translation packs are displayed', document.querySelectorAll('.chip').length, 19);
+  check('all translation packs are displayed', document.getElementById('translationLocale').options.length, 19);
   check('backup status adds a visible line', document.getElementById('statusDesc').textContent.includes('尚未创建'), true);
 
   // Measure the rendered app at client-area sizes, excluding the Windows title
@@ -92,14 +92,13 @@ verify(async () => {
   fits('default window with backup status', 824, 580);
   fits('slightly shorter client area', 816, 568);
   fits('minimum window with backup status', 664, 480, true);
-  const chips = document.querySelectorAll('.chip');
-  chips[0].focus();
-  chips[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-  check('arrow moves to the next language row', document.activeElement.offsetTop > chips[0].offsetTop, true);
-  check('navigation alone keeps installed language', chips[0].getAttribute('aria-pressed'), 'true');
-  chips[17].click();
-  check('one tab stop for language selection', document.querySelectorAll('.chip[tabindex="0"]').length, 1);
-  check('selected language is the tab stop', chips[17].tabIndex, 0);
+  document.getElementById('navSettings').click();
+  const picker = document.getElementById('translationLocale');
+  picker.focus();
+  picker.value = 'zh-CN';
+  picker.dispatchEvent(new Event('change'));
+  check('selecting a translation preserves focus', document.activeElement, picker);
+  check('settings exposes the apply action', document.getElementById('actionRow').getClientRects().length > 0, true);
   snapshot();
   fits('pending language at default size', 824, 580, false, 'btnPrimaryAction');
   fits('pending language at minimum size', 664, 480, true, 'btnPrimaryAction');
@@ -136,7 +135,7 @@ verify(async () => {
   check('launch hidden while editing', launch.hidden || !launch.getClientRects().length, true);
   document.getElementById('btnDiscardMain').click();
   check('discard clears both pages', !summary.textContent && !document.getElementById('sessionMetrics').checked &&
-    document.querySelector('.chip[aria-pressed="true"]').textContent === 'English', true);
+    picker.value === 'en' && document.getElementById('translationHint').classList.contains('hidden'), true);
   check('launch returns after discard', launch.getClientRects().length > 0, true);
 
   document.getElementById('navSettings').click();
@@ -182,7 +181,7 @@ verify(async () => {
   fits('update progress with backup status', 824, 580, false, 'btnCancelDownload');
   document.getElementById('btnCancelDownload').click();
   await settle();
-  document.getElementById('navGeneral').click();
+  document.getElementById('navFeatures').click();
   snapshot();
   fits('after cancelling update', 824, 580);
 });

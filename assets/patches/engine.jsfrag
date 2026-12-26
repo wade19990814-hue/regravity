@@ -607,8 +607,9 @@ function translateContextMenuLabel(label) {
     return label;
 }
 
+let agTranslationActive = false;
 function translateContextMenuItems(items) {
-    if (!Array.isArray(items)) {
+    if (!agTranslationActive || !Array.isArray(items)) {
         return items;
     }
     return items.map((item) => {
@@ -837,14 +838,15 @@ function translateNode(root) {
     }
 }
 function installLocalePatch() {
-    document.documentElement.setAttribute('lang', AG_LOCALE.htmlLang || AG_LOCALE.language);
-    // Right-to-left scripts need the document direction as well; without it a
-    // fully translated RTL UI still lays out left-to-right.
-    if (AG_LOCALE.dir) {
-        document.documentElement.setAttribute('dir', AG_LOCALE.dir);
-    }
-    translateNode(document.documentElement);
+    const root = document.documentElement;
+    // Antigravity sets <html lang> at boot and again when its catalog changes.
+    // An empty value is the legacy English renderer.
+    const languageObserver = new MutationObserver(syncLanguage);
     const observer = new MutationObserver((mutations) => {
+        if (languageObserver.takeRecords().length) {
+            syncLanguage();
+            return;
+        }
         for (const mutation of mutations) {
             if (mutation.type === 'characterData') {
                 translateNode(mutation.target);
@@ -862,13 +864,41 @@ function installLocalePatch() {
             }
         }
     });
-    observer.observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-        attributes: true,
-        attributeFilter: agAttributeNames,
-    });
+    let appliedDir = false;
+    let prevDir = null;
+    function syncLanguage() {
+        observer.disconnect();
+        agFloatingComposerObserver.disconnect();
+        agTranslationActive = !root.lang || /^en(?:-|$)/i.test(root.lang);
+        if (!agTranslationActive) {
+            if (appliedDir) {
+                if (prevDir === null) root.removeAttribute('dir');
+                else root.setAttribute('dir', prevDir);
+                appliedDir = false;
+                prevDir = null;
+            }
+            return;
+        }
+        root.lang = AG_LOCALE.htmlLang || AG_LOCALE.language;
+        if (AG_LOCALE.dir) {
+            if (!appliedDir) {
+                prevDir = root.getAttribute('dir');
+                appliedDir = true;
+            }
+            root.dir = AG_LOCALE.dir;
+        }
+        languageObserver.takeRecords(); // Ignore our own language label.
+        translateNode(root);
+        observer.observe(root, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: agAttributeNames,
+        });
+    }
+    languageObserver.observe(root, { attributes: true, attributeFilter: ['lang'] });
+    syncLanguage();
 }
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', installLocalePatch, { once: true });

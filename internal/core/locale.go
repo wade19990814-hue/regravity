@@ -738,15 +738,32 @@ func (s *LocaleStore) loadFeatureLabels(file, feature string, loc *Locale, inclu
 	if selected == nil {
 		return "", fmt.Errorf("no %s labels for %s", feature, loc.Language)
 	}
-	selected["language"] = cmp.Or(loc.HTMLLang, loc.Language)
-	if includeDir {
-		if loc.Dir == "rtl" {
-			selected["dir"] = "rtl"
-		} else {
-			selected["dir"] = "ltr"
+	allPacks := make(map[string]map[string]string, len(labels))
+	for code, pack := range labels {
+		cp := make(map[string]string, len(pack)+2)
+		for k, v := range pack {
+			cp[k] = v
 		}
+		if code == loc.Language {
+			cp["language"] = cmp.Or(loc.HTMLLang, code)
+		} else {
+			cp["language"] = code
+		}
+		if includeDir {
+			if (code == loc.Language && loc.Dir == "rtl") || code == "ar" {
+				cp["dir"] = "rtl"
+			} else {
+				cp["dir"] = "ltr"
+			}
+		}
+		allPacks[code] = cp
 	}
-	data, err := json.Marshal(selected)
+	payload := make(map[string]any, len(allPacks[loc.Language])+1)
+	for k, v := range allPacks[loc.Language] {
+		payload[k] = v
+	}
+	payload["__all"] = allPacks
+	data, err := json.Marshal(payload)
 	if err != nil {
 		return "", err
 	}
@@ -770,11 +787,33 @@ func appendToBlock(dst *string, fragment string) {
 const effortSliderMarker = "function agMountEffortSliders("
 
 func (s *LocaleStore) addEffortSlider(patch *patchFragments, loc *Locale) error {
-	labels := make(map[string]string)
-	for _, key := range []string{"Thinking effort", "Minimal", "Low", "Medium", "High", "Extra High", "Max"} {
-		labels[key] = cmp.Or(loc.Text[key], key)
+	keys := []string{"Thinking effort", "Minimal", "Low", "Medium", "High", "Extra High", "Max"}
+	buildMap := func(text map[string]string) map[string]string {
+		m := make(map[string]string, len(keys))
+		for _, key := range keys {
+			m[key] = cmp.Or(text[key], key)
+		}
+		return m
 	}
-	data, err := json.Marshal(labels)
+	allPacks := map[string]map[string]string{
+		EnglishLocale: buildMap(nil),
+	}
+	for _, code := range s.ListLocales() {
+		if code == "" || code == EnglishLocale {
+			continue
+		}
+		if other, lerr := s.LoadLocale(code); lerr == nil && other != nil {
+			allPacks[code] = buildMap(other.Text)
+		}
+	}
+	selected := buildMap(loc.Text)
+	allPacks[loc.Language] = selected
+	payload := make(map[string]any, len(selected)+1)
+	for k, v := range selected {
+		payload[k] = v
+	}
+	payload["__all"] = allPacks
+	data, err := json.Marshal(payload)
 	if err != nil {
 		return err
 	}

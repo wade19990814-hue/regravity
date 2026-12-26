@@ -195,7 +195,7 @@ verify(async () => {
   check('entry and page share the provider name', el('openModels').querySelector('[data-en]').textContent === '供应商和模型' && el('modelsTitle').textContent === '供应商和模型',true);
   check('providers mode hides the Google section', el('modelsPanel').dataset.mode === 'providers' && hidden('googleSection') && !hidden('chatSection') && !hidden('customSection'), true);
   check('account panel opens in the same window', hidden('modelsPanel'), false);
-  check('installation overview is out of the way', hidden('generalPanel') && el('statusCard').getClientRects().length === 0, true);
+  check('installation overview is out of the way', hidden('featuresPanel') && el('statusCard').getClientRects().length === 0, true);
   check('integration offers enable before any account action', hidden('modelFields'), true);
   await click('modelEnable');
   await click('addService');
@@ -248,7 +248,7 @@ verify(async () => {
   await click('btnMsgOk'); await click('btnCloseLogs');
   delete navigator.clipboard;
   window.go.app.App.SetAccountModels = setFeature;
-  await click('navGeneral'); await click('openModels');
+  await click('navFeatures'); await click('openModels');
   check('reopening keeps the mask', el('accountPrivacy').checked && localStorage.getItem('hideAccountDetails') === 'on', true);
   await click('accountPrivacy');
   check('revealing restores actual addresses', googleRow().textContent.includes(googleAccount.identity.email) && el('serviceCatalogues').textContent.includes('127.0.0.1'), true);
@@ -281,7 +281,7 @@ verify(async () => {
     state.googleRecovery?.adding === true && hidden('googleAdd') && !hidden('googleRollback') && el('googleRecoveryMessage').textContent.includes('登录新账号'), true);
   check('adding does not falsely mark providers out of sync while signed out', hidden('modelApply') && !subscriptionSwitch().indeterminate, true);
   check('adding hides the manual save button', hidden('googleCreate'), true);
-  await click('navGeneral');
+  await click('navFeatures');
   state.googleIdentityState = 'signed-in';
   state.google.push({id:'work', saved:false, active:true, identity:{email:'work@example.test'}});
   state.googleRecovery.ready = true;
@@ -499,7 +499,7 @@ verify(async () => {
     el('customExecutorStatus').textContent === '尚未生效', true);
   state.runningCustomExecutor = true;
   state.runningModels = []; state.catalogueError = 'registration failed';
-  await click('navGeneral'); await click('openModels');
+  await click('navFeatures'); await click('openModels');
   check('saved but missing models show an unconfirmed switch',localSwitch().indeterminate && el('serviceCatalogues').textContent.includes('尚未生效'),true);
   check('saved selections can be retried without another edit',!hidden('modelApply') && !el('modelSave').disabled && el('modelSave').textContent === '重试并重启',true);
   await click('modelSave'); await settle(1200);
@@ -723,7 +723,7 @@ verify(async () => {
   await click('openModels');
   check('switching back to providers tab keeps routing nav badge active',
     el('modelsPanel').dataset.mode === 'providers' && el('routingNavBadge').textContent === '已开启', true);
-  await click('navGeneral');
+  await click('navFeatures');
   await click('openModels');
   check('reopening providers expands enabled providers and collapses disabled ones by default',
     el('subscriptionModels').open === true &&
@@ -745,6 +745,6 @@ verify(async () => {
   window.go.app.App.ModelAccountAction = accountAction;
   await click('modelDisable');
   check('disabling hides management controls', hidden('modelFields'), true);
-  await click('navGeneral');
+  await click('navFeatures');
   check('back returns to setup', el('openModels').getAttribute('aria-expanded'), 'false');
 });

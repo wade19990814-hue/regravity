@@ -1,6 +1,28 @@
 (function installMessagePinsView() {
     const { ipcRenderer, contextBridge } = require('electron');
-    const labels = PINS_LOCALE_PLACEHOLDER;
+    const rawLabels = PINS_LOCALE_PLACEHOLDER;
+    function resolveLocalePack(raw, lang) {
+        const packs = raw && raw.__all && typeof raw.__all === 'object' ? raw.__all : null;
+        if (!packs) return raw;
+        const code = String(lang || '').trim().replace(/_/g, '-');
+        if (!code) return raw;
+        const lower = code.toLowerCase();
+        if (lower.startsWith('zh')) {
+            const key = /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-Hant' : 'zh-CN';
+            if (packs[key]) return packs[key];
+        }
+        if (lower.startsWith('pt') && packs['pt-BR']) return packs['pt-BR'];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === lower) return packs[k];
+        }
+        const base = lower.split('-')[0];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === base) return packs[k];
+        }
+        return raw;
+    }
+    const currentDocLang = () => (typeof document !== 'undefined' && document.documentElement?.lang) || '';
+    let labels = resolveLocalePack(rawLabels, currentDocLang());
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const validId = candidate => (typeof candidate === 'string' && idPattern.test(candidate.trim()) ? candidate.trim().toLowerCase() : '');
 
@@ -1757,8 +1779,15 @@
 
     function parseBarTurnCount(btn) {
         const label = String(btn?.getAttribute?.('aria-label') || '');
-        const m = label.match(/(\d+)\s+turns?\b/i);
-        return m ? Number(m[1]) : 0;
+        if (!label) return 0;
+        const m = label.match(/(?:^|[^\d])(\d+)\s*(?:turns?\b|轮次?|輪次?|ターン|턴|tours?\b|Runden?\b|turnos?\b|turni\b|ходов|хода|ход|lượt|tur\b)/i);
+        if (m) return Number(m[1]);
+        const groupKey = String(btn?.getAttribute?.('data-group-key') || '');
+        if (groupKey.startsWith('chapter:')) {
+            const fallback = label.match(/(?:^|[^\d])(\d{1,4})(?:[^\d]|$)/);
+            if (fallback) return Number(fallback[1]);
+        }
+        return 0;
     }
 
     function describeNavItems(root, nav, bridge) {
@@ -2582,6 +2611,19 @@
             attributes: true,
             attributeFilter: ['class', 'aria-hidden', 'data-cascade-id', 'data-turn-count', 'data-mode'],
         });
+        const syncLocale = () => {
+            const next = resolveLocalePack(rawLabels, currentDocLang());
+            if (!next || next === labels) return;
+            labels = next;
+            document.querySelectorAll('.rg-pin-nav-btn, .rg-pin-msg-btn, .rg-pin-sel-btn').forEach(el => {
+                delete el.dataset.rgSig;
+            });
+            if (popoverEl) popoverEl.setAttribute('aria-label', labels.pinsTitle);
+            if (state.open) renderPopover();
+            scheduleSync();
+        };
+        new MutationObserver(syncLocale).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+        syncLocale();
         window.addEventListener('popstate', scheduleSync);
         window.addEventListener('resize', () => { if (state.open) positionPopover(state.lastTrigger); });
         sync();

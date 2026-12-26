@@ -169,52 +169,25 @@ func trimLeadingSpace(s string) string {
 // explicit command-line --lang take precedence.
 var langSwitchRe = regexp.MustCompile(`if \(!electron_1\.app\.commandLine\.hasSwitch\('lang'\)\) \{\s*electron_1\.app\.commandLine\.appendSwitch\('lang', '[^']*'\);\s*\}`)
 
-// A fresh install sets the language after importing Electron, before app
+// A fresh install injects dialogs after importing Electron, before app
 // readiness. Antigravity 2.33 no longer opens a debugging port at startup.
 var electronImportRe = regexp.MustCompile(`(?m)^const electron_1 = require\((?:"electron"|'electron')\);[\t ]*\r?$`)
-
-// applyLanguageSwitch points Chromium's --lang switch at the locale being
-// installed.
-//
-// An earlier version only inserted the switch when absent, which meant that
-// switching from one language to another left the previous code in place and
-// Chromium kept formatting dates and spell checking in the old language. The
-// block is therefore rewritten every run rather than merely created once.
-func applyLanguageSwitch(source string, locale *Locale) (string, error) {
-	chromiumLang := locale.ChromiumLang
-	if chromiumLang == "" {
-		chromiumLang = locale.Language
-	}
-	if !chromiumLangRe.MatchString(chromiumLang) {
-		return "", fmt.Errorf("locale '%s' has an unusable Chromium language code", locale.Language)
-	}
-	block := strings.Join([]string{
-		"if (!electron_1.app.commandLine.hasSwitch('lang')) {",
-		fmt.Sprintf("    electron_1.app.commandLine.appendSwitch('lang', '%s');", chromiumLang),
-		"}",
-	}, "\n")
-
-	if langSwitchRe.MatchString(source) {
-		return langSwitchRe.ReplaceAllStringFunc(source, func(string) string { return block }), nil
-	}
-	if loc := electronImportRe.FindStringIndex(source); loc != nil {
-		return source[:loc[1]] + "\n" + block + source[loc[1]:], nil
-	}
-	return "", fmt.Errorf("could not apply the language switch to main.js: the Electron import was not found")
-}
 
 // chromiumLangRe restricts the language code to characters safe to place in
 // generated source.
 var chromiumLangRe = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
 
-// patchMain rewrites main.js: the language switch plus the native dialog patch.
+// patchMain rewrites main.js with the native dialog patch while removing any
+// legacy Chromium --lang switch so Regravity never overrides Antigravity's
+// own language selector.
 func patchMain(source string, locale *Locale, dialogFragment string) (string, error) {
-	out, err := applyLanguageSwitch(source, locale)
-	if err != nil {
-		return "", err
+	out := langSwitchRe.ReplaceAllString(source, "")
+	loc := electronImportRe.FindStringIndex(out)
+	if loc == nil {
+		return "", fmt.Errorf("could not patch main.js: the Electron import was not found")
 	}
-	out = injectFragment(out, dialogFragment, nil, "if (!electron_1.app.commandLine.hasSwitch('lang')) {")
-	return out, nil
+	anchor := out[loc[0]:loc[1]]
+	return injectFragment(out, dialogFragment, nil, anchor), nil
 }
 
 // reapplyMenuRe anchors the call that re-applies the translated menu.

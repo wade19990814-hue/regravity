@@ -117,7 +117,7 @@ verify(async () => {
 
   loadBtn.click();
   await settle();
-  check('loading previous setup selects saved language', document.getElementById('pendingLanguage').textContent, 'English → 简体中文');
+  check('loading previous setup selects saved language', document.getElementById('changeSummary').textContent.startsWith('跟随 Antigravity → 简体中文'), true);
   check('loading previous setup turns on saved metrics', document.getElementById('sessionMetrics').checked, true);
   check('loading previous setup turns on saved HUD', document.getElementById('floatingHud').checked, true);
   check('loading previous setup turns on saved message pins', document.getElementById('messagePins').checked, true);

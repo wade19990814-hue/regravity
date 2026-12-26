@@ -177,7 +177,7 @@ func (a *App) operationOptions(force bool) core.Options {
 	}
 }
 
-// RestoreLocale puts the official English build back. Restore stops the process
+// RestoreLocale puts the unmodified official build back. Restore stops the process
 // exactly like apply does, so it demands the same confirmation.
 func (a *App) RestoreLocale(confirmed, force bool) (*core.RestoreResult, error) {
 	if !confirmed {

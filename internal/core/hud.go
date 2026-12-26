@@ -24,6 +24,19 @@ func (s *LocaleStore) addFloatingHud(patch *patchFragments, loc *Locale) error {
 	// Keep the module and preload detection marker inside the sentinel block so
 	// switching languages or toggling features off replaces the whole block.
 	appendToBlock(&patch.main, script)
-	appendToBlock(&patch.preload, floatingHudMarker)
+	const hudLocaleReporter = `(() => {
+  if (typeof window === 'undefined' || window.top !== window) return;
+  try {
+    const { ipcRenderer } = require('electron');
+    const report = () => { const l = document.documentElement?.lang || ''; if (l) ipcRenderer.send('regravity:ui-locale', l); };
+    const start = () => {
+      report();
+      new MutationObserver(report).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  } catch {}
+})();`
+	appendToBlock(&patch.preload, floatingHudMarker+"\n"+hudLocaleReporter)
 	return nil
 }

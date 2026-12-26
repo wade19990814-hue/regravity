@@ -43,7 +43,7 @@ verify(async () => {
   const restoreConfirm = byId('restoreConfirmModal');
   await settle(200);
   check('the installed language is the default selection',
-    byId('localeChips').firstElementChild.getAttribute('aria-pressed'), 'true');
+    byId('translationLocale').value, 'en');
   metrics.click();
   check('English can be combined with metrics', metrics.checked && !metrics.disabled, true);
   check('unapplied preference is visible', byId('sessionMetricsDetail').textContent, '应用后开启');
@@ -86,7 +86,7 @@ verify(async () => {
   byId('btnRestore').click();
   check('explicit restore has a simple confirmation', restoreConfirm.open && restoreConfirm.querySelector('input') === null, true);
   byId('btnCancelRestore').click();
-  byId('navGeneral').click();
+  byId('navFeatures').click();
   metrics.click();
   nextError = running;
   apply.click();
@@ -120,19 +120,26 @@ verify(async () => {
   apply.click();
   await settle();
   check('disabling the slider keeps metrics', !installed.EffortSlider && installed.SessionMetrics, true);
-  const picker = byId('localeChips');
-  const pending = byId('pendingLanguage');
   check('status pill shows applied state cleanly', byId('statusLabel').textContent, '已应用');
-  check('preview is next to the language heading', pending.previousElementSibling, byId('localeTitle'));
-  picker.lastElementChild.focus();
-  picker.lastElementChild.click();
-  check('selecting a language preserves keyboard focus', document.activeElement, picker.lastElementChild);
-  check('selection previews both languages', pending.textContent, 'English → 简体中文');
-  picker.firstElementChild.click();
+  byId('navSettings').click();
+  const picker = byId('translationLocale');
+  const pending = byId('changeSummary');
+  function choose(code) {
+    picker.value = code;
+    picker.dispatchEvent(new Event('change'));
+  }
+  choose('zh-CN');
+  check('selection previews both languages', pending.textContent, '跟随 Antigravity → 简体中文');
+  choose('en');
   check('reselecting the installed language clears the preview', pending.textContent, '');
-  picker.lastElementChild.click();
+  choose('zh-CN');
   apply.click();
   await settle();
-  check('successful apply keeps the new language checked', picker.lastElementChild.getAttribute('aria-pressed'), 'true');
+  check('successful apply keeps the new language checked', picker.value, 'zh-CN');
   check('applied changes no longer show a preview', pending.textContent, '');
+  choose('en');
+  apply.click();
+  await settle();
+  check('following Antigravity preserves session metrics', installed.CurrentLanguage === 'en' && installed.SessionMetrics, true);
+  check('no translation hint after returning to native', byId('translationHint').classList.contains('hidden'), true);
 });

@@ -4,10 +4,17 @@
   if (window.top !== window || !/^https?:\/\/127\.0\.0\.1:\d+$/.test(location.origin)) return;
   const { ipcRenderer, contextBridge } = require('electron');
   const selector = 'button[data-testid="model-selector-trigger"]';
-  const locale = __REGRAVITY_LOCALE__;
-  const text = locale === 'zh-CN' ? ['快速模式', ' 倍速度', '用量更多', '切换失败，点击重试']
-    : locale === 'zh-Hant' ? ['快速模式', ' 倍速度', '用量更多', '切換失敗，點選重試']
-    : ['Fast mode', '× speed', 'More usage', 'Could not switch. Click to retry.'];
+  const defaultLocale = __REGRAVITY_LOCALE__;
+  function currentText() {
+    const lang = String((typeof document !== 'undefined' && document.documentElement?.lang) || defaultLocale || 'en').toLowerCase();
+    if (lang.startsWith('zh')) {
+      return /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lang)
+        ? ['快速模式', ' 倍速度', '用量更多', '切換失敗，點選重試']
+        : ['快速模式', ' 倍速度', '用量更多', '切换失败，点击重试'];
+    }
+    return ['Fast mode', '× speed', 'More usage', 'Could not switch. Click to retry.'];
+  }
+  let text = currentText();
   let serial = 0;
   let options = {}, revision = 0;
   const controls = new Map();
@@ -64,9 +71,11 @@
       }
       if (trigger.nextElementSibling !== button) trigger.after(button);
       button.dataset.group = group;
+      button.setAttribute('aria-label', text[0]);
       const {enabled, multiplier} = options[group];
       button.setAttribute('aria-pressed', String(enabled));
       button.lastChild.firstChild.textContent = multiplier ? multiplier + text[1] : text[0];
+      button.lastChild.lastChild.textContent = text[2];
     });
   }
   async function refresh() {
@@ -96,6 +105,10 @@
       if (records.some(r => r.type === 'attributes' || [...r.addedNodes, ...r.removedNodes].some(n =>
         n.nodeType === 1 && (n.matches(selector + ',[data-regravity-fast]') || n.querySelector(selector))))) sync();
     }).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:['data-model-label']});
+    new MutationObserver(() => {
+      const next = currentText();
+      if (next[0] !== text[0] || next[3] !== text[3]) { text = next; sync(); }
+    }).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
     update();
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start, {once:true});

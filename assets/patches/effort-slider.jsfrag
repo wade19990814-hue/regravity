@@ -1,7 +1,27 @@
 // The desktop picker mounts its effort submenu only on hover. The selected
 // group's React children already describe its native choices.
 // Read that group in the renderer world; no Electron API is exposed to the page.
-function agMountEffortSliders(labels) {
+function agMountEffortSliders(rawLabels) {
+    function activeLabels() {
+        const packs = rawLabels && rawLabels.__all && typeof rawLabels.__all === 'object' ? rawLabels.__all : null;
+        if (!packs) return rawLabels;
+        const code = String((typeof document !== 'undefined' && document.documentElement?.lang) || '').trim().replace(/_/g, '-');
+        if (!code) return rawLabels;
+        const lower = code.toLowerCase();
+        if (lower.startsWith('zh')) {
+            const key = /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-Hant' : 'zh-CN';
+            if (packs[key]) return packs[key];
+        }
+        if (lower.startsWith('pt') && packs['pt-BR']) return packs['pt-BR'];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === lower) return packs[k];
+        }
+        const base = lower.split('-')[0];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === base) return packs[k];
+        }
+        return rawLabels;
+    }
     const groupSelector = '[data-testid="model-selector-effort-group"]';
     const panelSelector = '[data-testid="model-selector-panel"]';
     function modelSelection(path, activeId) {
@@ -98,7 +118,8 @@ function agMountEffortSliders(labels) {
                         if (!label || typeof label.children !== 'string') return null;
                         if (p?.disabled) continue;
                         const id = label['data-effort'];
-                        levels.push({id, label: labels[label.children] || label.children,
+                        const curLabels = activeLabels();
+                        levels.push({id, label: curLabels[label.children] || label.children,
                             active: radio ? radio.value === id : Boolean(p?.selected)});
                     }
                     const index = levels.findIndex(level => level.active);
@@ -240,7 +261,7 @@ function agMountEffortSliders(labels) {
             </style><div class="control"><header><label for="effort"></label><output for="effort"></output></header>
               <div class="rail"><div class="track" aria-hidden="true"><div class="travel"><div class="fill"><div class="aurora"></div></div><div class="marks"></div><div class="handle"></div></div></div>
               <input id="effort" type="range" min="0" step="1"></div></div>`;
-            shadow.querySelector('label').textContent = labels['Thinking effort'];
+            shadow.querySelector('label').textContent = activeLabels()['Thinking effort'];
             value = shadow.querySelector('output');
             scale = shadow.querySelector('.travel');
             slider = shadow.querySelector('input');

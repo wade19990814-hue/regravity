@@ -17,7 +17,8 @@
     "[错误] 读取状态失败: ": "[Error] Could not read status: ",
     "未检测到 Antigravity 安装位置": "Antigravity installation not found",
     "版本未知": "Unknown version",
-    "官方英文": "Original English",
+    "跟随 Antigravity": "Follow Antigravity",
+    "未修改": "Unmodified",
     "打开 Antigravity": "Open Antigravity",
     " 干净备份状态：": " Backup status: ",
     "尚未创建": "Not created yet",
@@ -94,8 +95,6 @@
     "应用失败": "Could not apply changes",
     "正在还原官方版本": "Restoring original app",
     "正在恢复干净备份并重算校验...": "Restoring and verifying the backup…",
-    "[操作] 还原为官方英文": "[Action] Restore original English",
-    "[完成] 已还原为官方英文": "[Done] Restored original English",
     "已还原": "Original app restored",
     "还原失败": "Could not restore the original app",
     "[操作] 已启动 Antigravity": "[Action] Opened Antigravity",
@@ -138,7 +137,6 @@
     "已创建安全备份": "Safety backup created",
     "正在写回 app.asar": "Writing app.asar",
     "正在定位干净备份": "Finding the original backup",
-    "已经是官方英文版本": "Already using original English",
     "正在校验版本": "Verifying version",
     "正在执行另一项操作。": "Another operation is in progress.",
     "请先检查并确认更新版本。": "Check for updates and confirm the version first.",
@@ -190,7 +188,6 @@
 
   var elAppVersionBadge = document.getElementById('appVersionBadge');
   var elSidebarVersion = document.getElementById('sidebarVersion');
-  var elNavGeneral = document.getElementById('navGeneral');
   var elNavFeatures = document.getElementById('navFeatures');
   var elNavGoogle = document.getElementById('navGoogle');
   var elOpenModels = document.getElementById('openModels');
@@ -199,13 +196,12 @@
   var elNavSessions = document.getElementById('navSessions');
   var elNavNetcheck = document.getElementById('navNetcheck');
   var elNavSettings = document.getElementById('navSettings');
-  var elGeneralPanel = document.getElementById('generalPanel');
   var elFeaturesPanel = document.getElementById('featuresPanel');
   var elUsagePanel = document.getElementById('usagePanel');
   var elSessionsPanel = document.getElementById('sessionsPanel');
   var elNetcheckPanel = document.getElementById('netcheckPanel');
   var elSettingsPanel = document.getElementById('settingsPanel');
-  var elNavGeneralDot = document.getElementById('navGeneralDot');
+  var elNavLanguageDot = document.getElementById('navLanguageDot');
   var elNavFeaturesDot = document.getElementById('navFeaturesDot');
   var elNavUpdateDot = document.getElementById('navUpdateDot');
   var elRestoreRow = document.getElementById('restoreRow');
@@ -226,7 +222,7 @@
   var hour = 60 * 60 * 1000;
   var updateCache = {};
   var toolVersion = '';
-  var activeView = 'general';
+  var activeView = 'features';
   var pendingView = null;
   var elAppVersion = document.getElementById('appVersion');
   var elAppPathDisplay = document.getElementById('appPathDisplay');
@@ -243,11 +239,10 @@
   var elProgressStage = document.getElementById('progressStage');
   var elProgressDetail = document.getElementById('progressDetail');
   var elBtnPrimaryAction = document.getElementById('btnPrimaryAction');
-  var elPendingLanguage = document.getElementById('pendingLanguage');
   var elBtnSecondaryAction = document.getElementById('btnSecondaryAction');
   var elBtnRestore = document.getElementById('btnRestore');
-  var elLocaleChips = document.getElementById('localeChips');
-  var elLocaleNote = document.getElementById('localeNote');
+  var elTranslationLocale = document.getElementById('translationLocale');
+  var elTranslationHint = document.getElementById('translationHint');
   var elSessionMetrics = document.getElementById('sessionMetrics');
   var elEffortSlider = document.getElementById('effortSlider');
   var elFloatingHud = document.getElementById('floatingHud');
@@ -423,7 +418,9 @@
 
   function renderSetupLanguage() {
     if (setupLanguage !== 'zh-CN' && setupLanguage !== 'en' && typeof setupMessages === 'undefined' && typeof window.setupMessages === 'undefined') {
-      ensureSetupLocalesLoaded().then(renderSetupLanguage);
+      ensureSetupLocalesLoaded().then(function () {
+        if (typeof setupMessages !== 'undefined' || typeof window.setupMessages !== 'undefined') renderSetupLanguage();
+      });
       return;
     }
     document.documentElement.lang = setupLanguage;
@@ -442,14 +439,14 @@
     netcheckPanel.languageChanged();
     renderUpdateNotice();
     renderLogs();
+    renderStatus();
+    renderTranslationLocale();
   }
 
   languageSelect.addEventListener('change', function () {
     setupLanguage = languageSelect.value;
     try { localStorage.setItem('setupLanguage', setupLanguage); } catch (err) { /* Session only. */ }
     renderSetupLanguage();
-    renderStatus();
-    renderChips();
   });
 
   function backend() {
@@ -457,11 +454,10 @@
   }
 
   function syncActionRowVisibility() {
-    elActionRow.classList.toggle('hidden', activeView !== 'general' && activeView !== 'features' && !isOperating);
+    elActionRow.classList.toggle('hidden', activeView !== 'features' && activeView !== 'settings' && !isOperating);
   }
 
   var navViews = [
-    ['general', elNavGeneral, elGeneralPanel],
     ['features', elNavFeatures, elFeaturesPanel],
     ['google', elNavGoogle, null],
     ['models', elOpenModels, null],
@@ -537,20 +533,20 @@
     if (isOperating) throw new Error(t('正在执行另一项操作。'));
     var prevChecked = elAccountModelsFeature ? elAccountModelsFeature.checked : Boolean(currentStatus?.AccountModels);
     if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(enabled);
-    var code = selectedLocale || currentStatus?.CurrentLanguage || 'zh-CN';
+    var code = selectedLocale || currentStatus?.CurrentLanguage || 'en';
     var metrics = elSessionMetrics.checked;
     var slider = elEffortSlider.checked;
     var hud = elFloatingHud.checked;
     var pins = elMessagePins ? elMessagePins.checked : Boolean(currentStatus?.MessagePins);
     try {
       setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
-      appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
+      appendLog('apply-start', t('[操作] 应用 ') + localeLabel(code) + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
         t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
         t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
         t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
         t(' · 账号与外部模型') + (enabled ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
       var result = await app.ApplyCustomization(code, metrics, slider, hud, pins, Boolean(enabled), true, Boolean(force));
-      appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
+      appendLog('apply-complete', t('[完成] 已应用 ') + localeLabel(code));
       return result;
     } catch (err) {
       if (elAccountModelsFeature) elAccountModelsFeature.checked = prevChecked;
@@ -567,7 +563,7 @@
     hasPendingSetup: hasPendingNonModelChanges,
     applyWithModels: applyUnifiedWithModels,
     onToggle(open) {
-      if (!open && (activeView === 'models' || activeView === 'google' || activeView === 'routing')) applyNavState('general');
+      if (!open && (activeView === 'models' || activeView === 'google' || activeView === 'routing')) applyNavState('features');
     }
   });
   function formatShortTime(ms) {
@@ -668,7 +664,7 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
-    [elNavGeneral, elNavFeatures, elNavGoogle, elOpenModels, elNavRouting, elNavUsage, elNavSessions, elNavNetcheck, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
+    [elNavFeatures, elNavGoogle, elOpenModels, elNavRouting, elNavUsage, elNavSessions, elNavNetcheck, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
       btn.disabled = operating;
     });
     if (operating) {
@@ -680,9 +676,6 @@
     }
     [elBtnPrimaryAction, elBtnSecondaryAction, elBtnRestore, elBtnChangePath, elBtnLoadPreviousSetup, elBtnApplyPreviousSetup, elBtnToggleAllClientFeatures, elCheckUpdate, languageSelect].forEach(function (btn) {
       if (btn) btn.disabled = operating;
-    });
-    Array.prototype.forEach.call(elLocaleChips.querySelectorAll('.chip'), function (chip) {
-      chip.disabled = operating || !currentStatus;
     });
     syncActionRowVisibility();
     renderPrimaryLabel();
@@ -795,7 +788,7 @@
     statusFailure = null;
     accountsPanel.statusChanged(st);
     if (selectInstalled || !selectedLocale) {
-      selectedLocale = st.CurrentLanguage;
+      selectedLocale = st.CurrentLanguage || 'en';
       elSessionMetrics.checked = Boolean(st.SessionMetrics);
       elEffortSlider.checked = Boolean(st.EffortSlider);
       elFloatingHud.checked = Boolean(st.FloatingHud);
@@ -815,7 +808,7 @@
     }
     refreshCompanionPlugin();
     renderStatus();
-    renderChips();
+    renderTranslationLocale();
   }
 
   function setStatusFailure(kind, err) {
@@ -824,7 +817,7 @@
     accountsPanel.statusChanged(null);
     refreshCompanionPlugin();
     renderStatus();
-    renderChips();
+    renderTranslationLocale();
   }
 
   function refreshStatus() {
@@ -1023,9 +1016,8 @@
 
   function renderPrimaryLabel() {
     var languageChanged = currentStatus && selectedLocale && currentStatus.CurrentLanguage !== selectedLocale;
-    var pending = languageChanged && locales.find(function (loc) { return loc.code === selectedLocale; });
-    const installed = pending && locales.find(loc => loc.code === currentStatus.CurrentLanguage);
-    elPendingLanguage.textContent = pending ? (installed?.name || currentStatus.LocaleName || currentStatus.CurrentLanguage) + ' → ' + pending.name : '';
+    elTranslationLocale.disabled = isOperating || !currentStatus || !locales.length;
+    elTranslationHint.classList.toggle('hidden', !currentStatus || !selectedLocale || selectedLocale === 'en');
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     if (elMessagePins) elMessagePins.disabled = isOperating || !currentStatus;
     var modelsSupported = currentStatus ? currentStatus.AccountModelsSupported !== false : false;
@@ -1053,7 +1045,7 @@
       if (elBtnToggleAllClientFeatures) elBtnToggleAllClientFeatures.classList.add('hidden');
       elChangeSummary.textContent = '';
       elActionHint.textContent = '';
-      elNavGeneralDot.classList.add('hidden');
+      elNavLanguageDot.classList.add('hidden');
       elNavFeaturesDot.classList.add('hidden');
       elBtnDiscardMain.classList.add('hidden');
       elBtnPrimaryAction.className = 'btn btn-primary';
@@ -1069,7 +1061,7 @@
     var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || pinsChanged || accountModelsChanged;
     var canReapply = !hasChanges && isCustomized(currentStatus);
 
-    elNavGeneralDot.classList.toggle('hidden', !languageChanged);
+    elNavLanguageDot.classList.toggle('hidden', !languageChanged);
     elNavFeaturesDot.classList.toggle('hidden', !(metricsChanged || sliderChanged || hudChanged || pinsChanged || accountModelsChanged));
 
     if (elBtnToggleAllClientFeatures) {
@@ -1090,7 +1082,7 @@
       elStatusLabel.textContent = t('已应用');
     } else {
       elStatusPill.className = 'status-pill';
-      elStatusLabel.textContent = t('官方英文');
+      elStatusLabel.textContent = t('未修改');
     }
 
     elBtnDiscardMain.classList.toggle('hidden', !hasChanges);
@@ -1101,7 +1093,7 @@
     elBtnSecondaryAction.classList.toggle('hidden', Boolean(hasChanges));
     elActionHint.textContent = hasChanges ? t('应用后会重启 Antigravity') : '';
 
-    const changes = pending ? [elPendingLanguage.textContent] : [];
+    const changes = languageChanged ? [localeLabel(currentStatus.CurrentLanguage) + ' → ' + localeLabel(selectedLocale)] : [];
     [
       [elEffortSliderDetail, sliderChanged, elEffortSlider.checked],
       [elFloatingHudDetail, hudChanged, elFloatingHud.checked],
@@ -1136,72 +1128,27 @@
     if (accountsPanel.pendingSetupChanged) accountsPanel.pendingSetupChanged();
   }
 
-  // Arrow keys move focus within the responsive grid. Enter or Space selects.
-  elLocaleChips.addEventListener('keydown', function (event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || !event.target.matches('.chip')) return;
-    const grid = getComputedStyle(elLocaleChips);
-    const columns = grid.gridTemplateColumns.split(' ').length;
-    const forward = grid.direction === 'rtl' ? -1 : 1;
-    const chips = elLocaleChips.children;
-    const index = Array.prototype.indexOf.call(chips, event.target);
-    let next;
-    switch (event.key) {
-      case 'ArrowRight': next = index + forward; break;
-      case 'ArrowLeft': next = index - forward; break;
-      case 'ArrowDown': next = index + columns; break;
-      case 'ArrowUp': next = index - columns; break;
-      case 'Home': next = 0; break;
-      case 'End': next = chips.length - 1; break;
-      default: return;
-    }
-    event.preventDefault();
-    chips[next]?.focus();
+  // The stored 'en' value means no translation patch. The host owns its display language.
+  function localeLabel(code) {
+    return code === 'en' ? t('跟随 Antigravity') : locales.find(loc => loc.code === code)?.name || code;
+  }
+
+  elTranslationLocale.addEventListener('change', function () {
+    selectedLocale = elTranslationLocale.value;
+    renderPrimaryLabel();
   });
 
-  function renderChips() {
-    elLocaleChips.innerHTML = '';
-    if (!locales.length) {
-      elLocaleNote.textContent = t(localeNote);
-      renderPrimaryLabel();
-      return;
-    }
+  function renderTranslationLocale() {
+    elTranslationLocale.replaceChildren();
+    if (!locales.length) elTranslationLocale.add(new Option(t(localeNote), ''));
     locales.forEach(function (loc) {
-      var chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip' + (loc.coverage < 100 ? ' partial' : '');
-      chip.setAttribute('aria-pressed', String(loc.code === selectedLocale));
-      chip.tabIndex = loc.code === selectedLocale ? 0 : -1;
-      chip.disabled = isOperating || !currentStatus;
-      chip.title = loc.englishName || loc.name;
-      chip.dataset.code = loc.code;
-      chip.lang = loc.code;
-
-      var name = document.createElement('span');
-      name.dir = 'auto';
-      name.textContent = loc.name;
-      chip.appendChild(name);
-      if (loc.coverage < 100) {
-        var cov = document.createElement('span');
-        cov.className = 'cov';
-        cov.textContent = loc.coverage + '%';
-        chip.appendChild(cov);
-      }
-
-      chip.addEventListener('click', function () {
-        selectedLocale = loc.code;
-        const previous = elLocaleChips.querySelector('[tabindex="0"]');
-        if (previous) {
-          previous.setAttribute('aria-pressed', 'false');
-          previous.tabIndex = -1;
-        }
-        chip.setAttribute('aria-pressed', 'true');
-        chip.tabIndex = 0;
-        renderPrimaryLabel();
-      });
-      elLocaleChips.appendChild(chip);
+      const coverage = loc.coverage < 100 ? ' (' + loc.coverage + '%)' : '';
+      const option = new Option(localeLabel(loc.code) + coverage, loc.code);
+      option.lang = loc.code === 'en' ? setupLanguage : loc.code;
+      option.dir = 'auto';
+      elTranslationLocale.add(option);
     });
-    if (!elLocaleChips.querySelector('[tabindex="0"]')) elLocaleChips.firstElementChild.tabIndex = 0;
-    elLocaleNote.textContent = '';
+    if (locales.length) elTranslationLocale.value = selectedLocale || 'en';
     renderPrimaryLabel();
   }
 
@@ -1211,10 +1158,10 @@
     return app.GetLocales().then(function (list) {
       locales = list || [];
       localeNote = '没有可用的语言包';
-      renderChips();
+      renderTranslationLocale();
     }).catch(function (err) {
       localeNote = '读取语言列表失败';
-      renderChips();
+      renderTranslationLocale();
       appendLog('locales-error', t('[错误] 读取语言列表失败: ') + errorText(err));
     });
   }
@@ -1223,7 +1170,7 @@
     if (isOperating) return;
     var app = backend();
     if (!app) return;
-    var code = selectedLocale || 'zh-CN';
+    var code = selectedLocale || 'en';
 
     var metrics = elSessionMetrics.checked;
     var slider = elEffortSlider.checked;
@@ -1253,13 +1200,13 @@
     let result, failure;
     try {
       setOperatingState(true, t('正在应用更改'), t('正在准备补丁...'));
-      appendLog('apply-start', t('[操作] 应用 ') + code + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
+      appendLog('apply-start', t('[操作] 应用 ') + localeLabel(code) + t(' · 会话指标') + (metrics ? t('开启') : t('关闭')) +
         t(' · 思考强度滑块') + (slider ? t('开启') : t('关闭')) +
         t(' · 悬浮状态条') + (hud ? t('开启') : t('关闭')) +
         t(' · 对话消息图钉') + (pins ? t('开启') : t('关闭')) +
         t(' · 账号与外部模型') + (accountModels ? t('开启') : t('关闭')) + (force ? t(' · 强制退出') : ''));
       result = await app.ApplyCustomization(code, metrics, slider, hud, Boolean(pins), Boolean(accountModels), true, force);
-      appendLog('apply-complete', t('[完成] 已应用 ') + (result?.LocaleName || code));
+      appendLog('apply-complete', t('[完成] 已应用 ') + localeLabel(code));
     } catch (err) {
       failure = err;
     } finally {
@@ -1278,7 +1225,7 @@
     let result, failure;
     try {
       setOperatingState(true, t('正在还原官方版本'), t('正在恢复干净备份并重算校验...'));
-      appendLog('restore-start', t('[操作] 还原为官方英文'));
+      appendLog('restore-start', t('正在还原官方版本'));
       result = await app.RestoreLocale(true, force);
       selectedLocale = 'en';
       elSessionMetrics.checked = false;
@@ -1286,7 +1233,7 @@
       elFloatingHud.checked = false;
       if (elMessagePins) elMessagePins.checked = false;
       if (elAccountModelsFeature) elAccountModelsFeature.checked = false;
-      appendLog('restore-complete', t('[完成] 已还原为官方英文'));
+      appendLog('restore-complete', t('已还原'));
     } catch (err) {
       failure = err;
     } finally {
@@ -1347,7 +1294,7 @@
     elFloatingHud.checked = Boolean(currentStatus.FloatingHud);
     if (elMessagePins) elMessagePins.checked = Boolean(currentStatus.MessagePins);
     if (elAccountModelsFeature) elAccountModelsFeature.checked = Boolean(currentStatus.AccountModels);
-    renderChips();
+    renderTranslationLocale();
   });
   navViews.forEach(function ([name, item], idx) {
     item.tabIndex = name === activeView ? 0 : -1;
@@ -1383,7 +1330,7 @@
       const prev = currentStatus?.PreviousSetup;
       if (!prev || isOperating) return;
       loadPreviousSetup(prev);
-      renderChips();
+      renderTranslationLocale();
     });
   }
   if (elBtnApplyPreviousSetup) {
@@ -1391,7 +1338,7 @@
       const prev = currentStatus?.PreviousSetup;
       if (!prev || isOperating) return;
       loadPreviousSetup(prev);
-      renderChips();
+      renderTranslationLocale();
       doApply();
     });
   }

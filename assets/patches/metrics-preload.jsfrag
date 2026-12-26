@@ -2,7 +2,29 @@
     const { ipcRenderer, contextBridge } = require('electron');
     const selectedIds = COMPOSER_MODEL_READER_PLACEHOLDER;
     const emptyMatch = { group: null, windows: [] };
-    const labels = METRICS_LOCALE_PLACEHOLDER;
+    const rawLabels = METRICS_LOCALE_PLACEHOLDER;
+    function resolveLocalePack(raw, lang) {
+        const packs = raw && raw.__all && typeof raw.__all === 'object' ? raw.__all : null;
+        if (!packs) return raw;
+        const code = String(lang || '').trim().replace(/_/g, '-');
+        if (!code) return raw;
+        const lower = code.toLowerCase();
+        if (lower.startsWith('zh')) {
+            const key = /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-Hant' : 'zh-CN';
+            if (packs[key]) return packs[key];
+        }
+        if (lower.startsWith('pt') && packs['pt-BR']) return packs['pt-BR'];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === lower) return packs[k];
+        }
+        const base = lower.split('-')[0];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === base) return packs[k];
+        }
+        return raw;
+    }
+    const currentDocLang = () => (typeof document !== 'undefined' && document.documentElement?.lang) || '';
+    let labels = resolveLocalePack(rawLabels, currentDocLang());
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const footerSelector = '.agy-composer-footer';
     const modelSelector = '[data-testid="model-selector-trigger"]';
@@ -18,25 +40,29 @@
     const anchorVisibility = new Map();
     let lastPath = '';
     const requests = new Map();
-    const count = new Intl.NumberFormat(labels.language);
-    const thousands = new Intl.NumberFormat(labels.language, { maximumFractionDigits: 1 });
+    let count, thousands, decimal, compactSpeed, percent, compactPercent, resetDate, hours, unitDay, unitHour, unitMinute, relativeTime;
     const tokenCount = value => value < 1000 ? count.format(value) : thousands.format(value / 1000) + 'k';
-    const decimal = new Intl.NumberFormat(labels.language, { maximumFractionDigits: 2 });
-    const compactSpeed = new Intl.NumberFormat(labels.language, { maximumFractionDigits: 1 });
-    const percent = new Intl.NumberFormat(labels.language, { style: 'percent', maximumFractionDigits: 1 });
-    const compactPercent = new Intl.NumberFormat(labels.language, { style: 'percent', maximumFractionDigits: 0 });
-    const resetDate = new Intl.DateTimeFormat(labels.language, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const hours = new Intl.NumberFormat(labels.language, { style: 'unit', unit: 'hour', unitDisplay: 'short' });
-    const unitStyle = labels.language === 'ja' ? 'short' : 'narrow';
-    const unitDay = new Intl.NumberFormat(labels.language, { style: 'unit', unit: 'day', unitDisplay: unitStyle });
-    const unitHour = new Intl.NumberFormat(labels.language, { style: 'unit', unit: 'hour', unitDisplay: unitStyle });
-    const unitMinute = new Intl.NumberFormat(labels.language, { style: 'unit', unit: 'minute', unitDisplay: unitStyle });
-    let relativeTime = null;
-    try {
-        relativeTime = new Intl.RelativeTimeFormat(labels.language, { numeric: 'auto', style: 'short' });
-    } catch {
-        relativeTime = null;
+    function rebuildFormatters() {
+        const lang = labels.language || 'en';
+        count = new Intl.NumberFormat(lang);
+        thousands = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+        decimal = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+        compactSpeed = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+        percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 });
+        compactPercent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 });
+        resetDate = new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        hours = new Intl.NumberFormat(lang, { style: 'unit', unit: 'hour', unitDisplay: 'short' });
+        const unitStyle = lang === 'ja' ? 'short' : 'narrow';
+        unitDay = new Intl.NumberFormat(lang, { style: 'unit', unit: 'day', unitDisplay: unitStyle });
+        unitHour = new Intl.NumberFormat(lang, { style: 'unit', unit: 'hour', unitDisplay: unitStyle });
+        unitMinute = new Intl.NumberFormat(lang, { style: 'unit', unit: 'minute', unitDisplay: unitStyle });
+        try {
+            relativeTime = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
+        } catch {
+            relativeTime = null;
+        }
     }
+    rebuildFormatters();
     let panelNumber = 0;
     let refreshTimer = 0;
     let layoutFrame = 0;
@@ -145,7 +171,7 @@
         if (/(?:^|[:_-])5h$/.test(id)) return '5h';
         if (/(?:^|[:_-])weekly$/.test(id)) return 'weekly';
         if (/(?:^|[:_-])daily$/.test(id)) return 'daily';
-        if (/^five[ -]hour limit remaining$/i.test(bucket?.name || '')) return '5h';
+        if (/^five[ -]hour limit remaining$/i.test(bucket?.name || '') || /(?:5\s*(?:h|hr|hour|小时|小時|時間|시간)|five[- ]hour)/i.test(bucket?.name || '')) return '5h';
         return String(bucket?.name || '').trim().toLowerCase();
     }
 
@@ -814,7 +840,8 @@
             setPillMode(pillMode === 'compact' ? 'auto' : 'compact');
             void ipcRenderer.invoke(pillModeChannel, pillMode).catch(() => {});
         });
-        const head = el('div', 'ai18n-usage-head', null, el('p', 'ai18n-usage-kicker', labels.context), pillToggle);
+        const contextKicker = el('p', 'ai18n-usage-kicker', labels.context);
+        const head = el('div', 'ai18n-usage-head', null, contextKicker, pillToggle);
 
         const ctxPct = el('span', 'ai18n-ctx-pct');
         ctxPct.dir = 'ltr';
@@ -834,8 +861,9 @@
         sysCaret.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.75L7.75 6L4.5 9.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const mkCtxVal = () => { const v = el('span', 'ai18n-ctx-val'); v.dir = 'ltr'; return v; };
         const sysVal = mkCtxVal();
+        const sysLabelSpan = el('span', '', labels.ctxSystem || 'System & tools');
         const sysBtn = el('button', 'ai18n-ctx-sys-btn', null,
-            el('span', 'ai18n-ctx-label', null, el('span', 'ai18n-ctx-dot is-sys'), el('span', '', labels.ctxSystem || 'System & tools'), sysCaret),
+            el('span', 'ai18n-ctx-label', null, el('span', 'ai18n-ctx-dot is-sys'), sysLabelSpan, sysCaret),
             sysVal);
         sysBtn.type = 'button';
         sysBtn.setAttribute('aria-expanded', 'false');
@@ -844,10 +872,11 @@
         subList.hidden = true;
         const mkCtxRow = (rowCls, dotCls, lbl) => {
             const val = mkCtxVal();
-            return [el('div', rowCls, null, el('span', 'ai18n-ctx-label', null, el('span', 'ai18n-ctx-dot ' + dotCls), el('span', '', lbl)), val), val];
+            const textSpan = el('span', '', lbl);
+            return [el('div', rowCls, null, el('span', 'ai18n-ctx-label', null, el('span', 'ai18n-ctx-dot ' + dotCls), textSpan), val), val, textSpan];
         };
-        const [chatItem, chatVal] = mkCtxRow('ai18n-ctx-row', 'is-chat', labels.ctxChat || 'Chat');
-        const [freeItem, freeVal] = mkCtxRow('ai18n-ctx-row is-muted', 'is-free', labels.ctxFree || 'Free');
+        const [chatItem, chatVal, chatLabelSpan] = mkCtxRow('ai18n-ctx-row', 'is-chat', labels.ctxChat || 'Chat');
+        const [freeItem, freeVal, freeLabelSpan] = mkCtxRow('ai18n-ctx-row is-muted', 'is-free', labels.ctxFree || 'Free');
         const breakdown = el('div', 'ai18n-ctx-breakdown', null, sysBtn, subList, chatItem, freeItem);
         breakdown.hidden = true;
         const contextSection = el('section', 'ai18n-usage-section ai18n-ctx-section', null, head, ctxSummary, meter, breakdown);
@@ -871,7 +900,8 @@
         }
         const perfSection = el('section', 'ai18n-usage-section is-compact ai18n-perf-section', null, perfGrid);
 
-        const quotaHeadRow = el('div', 'ai18n-quota-head-row', null, el('p', 'ai18n-quota-head', labels.quota));
+        const quotaHeadEl = el('p', 'ai18n-quota-head', labels.quota);
+        const quotaHeadRow = el('div', 'ai18n-quota-head-row', null, quotaHeadEl);
         const quotaBody = el('div', 'ai18n-quota-body');
         const quota = el('section', 'ai18n-usage-section is-compact ai18n-quota', null, quotaHeadRow, quotaBody);
         quota.setAttribute('aria-label', labels.quota);
@@ -906,6 +936,7 @@
             button,
             detail,
             contextSection,
+            contextKicker,
             head,
             ctxSummary,
             ctxPct,
@@ -915,15 +946,20 @@
             fill,
             breakdown,
             sysBtn,
+            sysLabelSpan,
             sysVal,
             sysCaret,
+            chatLabelSpan,
             chatVal,
+            freeLabelSpan,
             freeVal,
             subList,
             breakdownSig: '',
             perfSection,
             perfGrid,
             rows,
+            quota,
+            quotaHeadEl,
             quotaHeadRow,
             quotaBody,
             quotaPill,
@@ -1361,6 +1397,37 @@
                 }
             }
         }, sampleInterval);
+        const applyLocaleToViews = () => {
+            const next = resolveLocalePack(rawLabels, currentDocLang());
+            if (!next || next === labels) return;
+            labels = next;
+            rebuildFormatters();
+            for (const view of views.values()) {
+                view.detail.setAttribute('aria-label', labels.title);
+                view.contextKicker.textContent = labels.context;
+                view.pillToggle.textContent = pillMode === 'compact' ? labels.pillCompact : labels.pillAuto;
+                view.ctxTokens.dir = labels.language === 'ar' ? 'ltr' : '';
+                view.sysLabelSpan.textContent = labels.ctxSystem || 'System & tools';
+                view.chatLabelSpan.textContent = labels.ctxChat || 'Chat';
+                view.freeLabelSpan.textContent = labels.ctxFree || 'Free';
+                view.quotaHeadEl.textContent = labels.quota;
+                view.quota.setAttribute('aria-label', labels.quota);
+                for (const key of ['speed', 'streamingSpeed', 'overallSpeed', 'cache', 'firstToken']) {
+                    if (view.rows[key]) {
+                        view.rows[key].dt.textContent = labels[key];
+                        view.rows[key].dd.dir = labels.language === 'ar' ? 'ltr' : '';
+                    }
+                }
+                view.breakdownSig = '';
+                view.inlineQuotaSig = '';
+                render(view, view.sample);
+                if (sharedQuota.data) renderQuota(view.quotaBody, sharedQuota.data, view.modelLabel, view.modelId);
+                updateInlineQuota(view);
+                fitInlinePill(view.anchor, view);
+            }
+        };
+        new MutationObserver(applyLocaleToViews).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+        applyLocaleToViews();
         scheduleRefresh();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

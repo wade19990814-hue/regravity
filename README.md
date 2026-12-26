@@ -49,7 +49,7 @@ Pick the setup that fits your platform — both share the same local pins and no
 **On Windows (`regravity.exe`)**: [Download regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) and run it directly:
 
 1. **Check the install folder.** If Antigravity is in a custom path, click **Change location**.
-2. **Pick language & features.** Select a UI language under **Language** (or keep English) and toggle what you need under **Features**. Translations only cover UI labels and never alter your prompts or chat history.
+2. **Choose features.** Open **Features** and turn on the controls you want. **Settings → Enhanced translation** defaults to **Follow Antigravity**. To use one of the 18 translation packs, first choose **English** in Antigravity under **Settings → Appearance → Language**, then select a pack in Regravity. With another native language selected, page translation pauses. Your prompts and chat history stay unchanged.
 3. **Quit Antigravity & apply.** Exit Antigravity completely (including the system tray), then click **Apply changes**. Reopen Antigravity and close Regravity.
 
 **Continue work from another coding tool (all platforms)**: Install the [zero-patch plugin](#antigravity-plugin), turn on **External sessions** under **Features**, and open **External** to browse local Codex, Claude Code, Cursor, or OpenCode sessions read-only. Click **Attach to chat** (or open **`•••`** for **Copy to continue** / **New chat** / **Export**; hosts without attach show **Copy to continue** directly) to bring a clean handoff summary into Antigravity.
@@ -163,7 +163,7 @@ Once enabled, you can ask Antigravity directly in chat: *"Search my local notes 
 <details>
 <summary>CLI commands, build from source &amp; troubleshooting</summary>
 
-Replace `en` with any language code from `.\regravity.exe locales`:
+Omit `--locale` to keep the current translation setting. Use `--locale en` to follow Antigravity or choose a pack from `.\regravity.exe locales`.
 
 | Task | Command |
 | --- | --- |

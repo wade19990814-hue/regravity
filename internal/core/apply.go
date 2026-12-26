@@ -480,7 +480,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 	}
 	txn := &fileTxn{}
 	if err := s.ensureCleanBackup(p, currentPatched, expectedIdentity, initialHash, txn); err != nil {
-		return nil, txn.failWithRollback("locating a clean English archive", err)
+		return nil, txn.failWithRollback("locating an unmodified archive", err)
 	}
 	if !currentPatched {
 		if err := assertArchiveUnchanged(p.AsarPath, initialHash); err != nil {
@@ -492,7 +492,7 @@ func (s *Service) restoreOfficial(p *paths, opts Options, currentPatched bool, e
 		}
 		writeState(p, EnglishLocale, version, archiveFeatures{})
 		pruneModelRuntimeDynamic(p.AppDir)
-		s.progress("已经是官方英文版本", "")
+		s.progress("已还原", "")
 		return &RestoreResult{AlreadyEnglish: true}, nil
 	}
 
@@ -586,7 +586,7 @@ func (s *Service) ensureCleanBackup(p *paths, patched bool, identity *Identity, 
 			return err
 		}
 		if source == "" {
-			return fmt.Errorf("no verified pristine English app.asar was found. Reinstall or update Antigravity, then try again")
+			return fmt.Errorf("no verified pristine app.asar was found. Reinstall or update Antigravity, then try again")
 		}
 	} else if state == cleanBackupValid {
 		if hash, err := hashArchive(p.CleanBackupPath); err == nil && hash == initialHash {

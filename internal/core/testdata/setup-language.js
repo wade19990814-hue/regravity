@@ -54,7 +54,20 @@ verify(async () => {
     }
   }
   const placeholdersOf = text => [...new Set(String(text || '').match(/\$\d+/g) || [])].sort().join(',');
-  byId('localeChips').querySelectorAll('button')[1].click();
+  const picker = byId('translationLocale');
+  function choose(code) {
+    picker.value = code;
+    picker.dispatchEvent(new Event('change'));
+  }
+  check('features is the home page', byId('navFeatures').getAttribute('aria-selected'), 'true');
+  check('translation lives under Settings', byId('settingsPanel').contains(picker), true);
+  byId('navSettings').click();
+  check('default follows Antigravity', picker.value, 'en');
+  check('no English prerequisite for native mode', byId('translationHint').classList.contains('hidden'), true);
+  choose('vi');
+  check('English prerequisite is visible', byId('translationHint').getClientRects().length > 0, true);
+  check('settings marks pending translation', byId('navLanguageDot').classList.contains('hidden'), false);
+  byId('navFeatures').click();
   byId('sessionMetrics').click();
   byId('effortSlider').click();
   byId('floatingHud').click();
@@ -71,13 +84,13 @@ verify(async () => {
   selectLanguage('en');
   check('English document', document.documentElement.lang, 'en');
   check('English action', byId('btnPrimaryAction').textContent, 'Apply changes');
-  check('independent pending language', byId('pendingLanguage').textContent, 'English → Tiếng Việt');
+  check('independent pending language', byId('changeSummary').textContent.startsWith('Follow Antigravity → Tiếng Việt'), true);
   check('feature selection survives', byId('sessionMetrics').checked, true);
   check('English saved', localStorage.getItem('setupLanguage'), 'en');
   check('updates unaffected', localStorage.getItem('autoCheckUpdates'), 'off');
   byId('navSettings').click();
   check('Settings panel translated', byId('btnOpenLogs').textContent, 'View activity log');
-  byId('navGeneral').click();
+  check('follow label is localized', picker.options[0].textContent, 'Follow Antigravity');
   for (const option of byId('setupLanguage').options) {
     selectLanguage(option.value);
     check('window direction', document.documentElement.dir, option.value === 'ar' ? 'rtl' : 'ltr');
@@ -85,9 +98,11 @@ verify(async () => {
     check('sidebar keeps the tool version', byId('sidebarVersion').textContent, 'vtest');
     check('document language', document.documentElement.lang, option.value);
     check('saved language', localStorage.getItem('setupLanguage'), option.value);
-    check('pending selection survives', byId('pendingLanguage').textContent.includes('Tiếng Việt'), true);
+    check('pending selection survives', byId('changeSummary').textContent.includes('Tiếng Việt'), true);
     if (option.value !== 'zh-CN' && option.value !== 'en') {
       const dictionary = setupMessages[option.value];
+      check('localized native language option', picker.options[0].textContent, dictionary['Follow Antigravity']);
+      check('localized translation requirement', byId('translationHint').textContent, dictionary[byId('translationHint').dataset.en]);
       check('setup strings missing in ' + option.value, [...allUiKeys].filter(key => !dictionary[key]?.trim()).join(', '), '');
       check('placeholder mismatches in ' + option.value,
         Object.entries(dictionary).filter(([key, val]) => placeholdersOf(key) !== placeholdersOf(val)).map(([key]) => key).join(', '), '');
@@ -110,14 +125,14 @@ verify(async () => {
   }
   for (const [code, name] of [['cs', 'Čeština'], ['hu', 'Magyar'], ['bg', 'Български']]) {
     selectLanguage(code);
-    const chip = [...byId('localeChips').querySelectorAll('button')].find(el => el.textContent === name);
-    chip.click();
-    check('pending Antigravity language ' + code, byId('pendingLanguage').textContent.includes(name), true);
+    choose(code);
+    check('language name ' + code, picker.selectedOptions[0].textContent, name);
+    check('pending Antigravity language ' + code, byId('changeSummary').textContent.includes(name), true);
   }
-  [...byId('localeChips').querySelectorAll('button')].find(el => el.textContent === 'Tiếng Việt').click();
+  choose('vi');
   check('all setup languages', byId('setupLanguage').options.length, 19);
   selectLanguage('zh-CN');
   check('Chinese document', document.documentElement.lang, 'zh-CN');
   check('Chinese action', byId('btnPrimaryAction').textContent, '应用更改');
-  check('pending language retained', byId('pendingLanguage').textContent, 'English → Tiếng Việt');
+  check('pending language retained', byId('changeSummary').textContent.startsWith('跟随 Antigravity → Tiếng Việt'), true);
 });

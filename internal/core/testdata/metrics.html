@@ -408,6 +408,17 @@
       right.hidden = true;
       await settle(100);
       check('hidden panes release their ring', Boolean(control('right')), false);
+
+      // Live <html lang> switch to a native non-English language lets engine yield
+      // and switches session metrics labels live, then returning to English resumes zh-CN.
+      document.documentElement.lang = 'fr';
+      await settle(40);
+      check('live switch to French updates metrics heading', detailFor('left').querySelector('.ai18n-usage-kicker').textContent, 'Contexte utilisé');
+      check('live switch to French updates quota heading', detailFor('left').querySelector('.ai18n-quota-head').textContent, 'Quota restant par modèle');
+      document.documentElement.lang = 'en';
+      await settle(40);
+      check('return to English resumes zh-CN metrics heading', detailFor('left').querySelector('.ai18n-usage-kicker').textContent, '上下文已用');
+      check('return to English resumes zh-CN quota heading', detailFor('left').querySelector('.ai18n-quota-head').textContent, '模型剩余额度');
     });
   </script>
 </body>

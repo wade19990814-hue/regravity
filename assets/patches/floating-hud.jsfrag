@@ -26,7 +26,7 @@
     } = utils ?? {};
     const { getLsBaseUrl, getLsCsrfToken } = languageServer ?? {};
     const { registerAuxWindow } = hubWindows ?? {};
-    const { app, BrowserWindow, BaseWindow, screen, nativeTheme, session } = electron ?? {};
+    const { app, BrowserWindow, BaseWindow, screen, nativeTheme, session, ipcMain } = electron ?? {};
 
     if (
         typeof getLocalHubWindows !== 'function' ||
@@ -42,7 +42,34 @@
         return;
     }
 
-    const labels = HUD_LABELS_PLACEHOLDER;
+    const rawLabels = HUD_LABELS_PLACEHOLDER;
+    function resolveHudLabels(raw, lang) {
+        const packs = raw && raw.__all && typeof raw.__all === 'object' ? raw.__all : null;
+        if (!packs) return raw;
+        const code = String(lang || '').trim().replace(/_/g, '-');
+        if (!code) return raw;
+        const lower = code.toLowerCase();
+        if (lower.startsWith('zh')) {
+            const key = /(?:^|-)hant(?:$|-)|(?:^|-)(?:tw|hk|mo)(?:$|-)/.test(lower) ? 'zh-Hant' : 'zh-CN';
+            if (packs[key]) return packs[key];
+        }
+        if (lower.startsWith('pt') && packs['pt-BR']) return packs['pt-BR'];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === lower) return packs[k];
+        }
+        const base = lower.split('-')[0];
+        for (const k of Object.keys(packs)) {
+            if (k.toLowerCase() === base) return packs[k];
+        }
+        return raw;
+    }
+    let labels = rawLabels;
+    if (rawLabels && rawLabels.__all && (!rawLabels.language || rawLabels.language === 'en')) {
+        try {
+            const sysLang = typeof app?.getLocale === 'function' ? app.getLocale() : '';
+            if (sysLang) labels = resolveHudLabels(rawLabels, sysLang);
+        } catch {}
+    }
     const HUD_ORIGIN = 'https://regravity.invalid';
     const idPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
     const BOOL_PREFS = ['alwaysVisible', 'soundEnabled', 'collapsed'];
@@ -1948,6 +1975,19 @@
         if (started) return;
         started = true;
         try {
+            if (ipcMain && typeof ipcMain.on === 'function' && rawLabels && rawLabels.__all) {
+                ipcMain.on('regravity:ui-locale', (_ev, nextLang) => {
+                    const next = resolveHudLabels(rawLabels, nextLang);
+                    if (!next || next === labels) return;
+                    labels = next;
+                    if (hud && !hud.isDestroyed()) {
+                        try {
+                            hudReady = false;
+                            hud.loadURL(HUD_ORIGIN + '/hud.html');
+                        } catch {}
+                    }
+                });
+            }
             if (typeof onHubWindowFocusChange === 'function') {
                 unsubscribeHubFocus = onHubWindowFocusChange(() => { syncVisibility(); });
             }

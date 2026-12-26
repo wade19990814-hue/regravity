@@ -39,14 +39,14 @@ func TestCLIApplyStockEnglishDoesNotReportFailedRestart(t *testing.T) {
 	old := os.Stdout
 	t.Cleanup(func() { os.Stdout = old; _ = w.Close() })
 	os.Stdout = w
-	code := RunCLI(svc, []string{"apply", "--app-dir", appDir, "--locale", "en", "--yes"})
+	code := RunCLI(svc, []string{"apply", "--app-dir", appDir, "--yes"})
 	os.Stdout = old
 	_ = w.Close()
 	output, err := io.ReadAll(r)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if code != 0 || !strings.Contains(string(output), "already using the official English archive") ||
+	if code != 0 || !strings.Contains(string(output), "already using the official archive") ||
 		strings.Contains(string(output), "Could not relaunch Antigravity") {
 		t.Fatalf("code=%d, output=%s", code, output)
 	}
