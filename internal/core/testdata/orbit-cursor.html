@@ -23,6 +23,11 @@
 // Advance animation frames with the headless browser's virtual clock.
 window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
 window.cancelAnimationFrame = clearTimeout;
+// Exercise both preferences independently of the runner's desktop settings.
+const motionPreference = Object.assign(new EventTarget(), {matches: false});
+const nativeMatchMedia = window.matchMedia.bind(window);
+window.matchMedia = query => query === '(prefers-reduced-motion: reduce)'
+  ? motionPreference : nativeMatchMedia(query);
 </script>
 <!-- ENGINE -->
 <script>
@@ -78,5 +83,11 @@ verify(async () => {
   move(area);
   window.dispatchEvent(new Event('blur'));
   check('release on blur', cursor(), 'auto');
+  motionPreference.matches = true;
+  motionPreference.dispatchEvent(new Event('change'));
+  move(area, 7);
+  check('reduced motion keeps the resting pointer', cursor(), resting);
+  await settle(200);
+  check('reduced motion skips the fade', cursor(), resting);
 });
 </script></body></html>
