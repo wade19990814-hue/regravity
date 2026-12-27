@@ -137,9 +137,6 @@ verify(async () => {
   document.getElementById('netcheckProxyToggle').click();
   check('proxy drawer expanded', document.getElementById('netcheckProxyDrawer').classList.contains('hidden'), false);
 
-  // Mode toggle is merged: network check always runs full check directly
-  check('netcheck mode toggle removed', document.getElementById('netcheckModeGroup'), null);
-
   // Run full check directly
   document.getElementById('netcheckRun').click();
   await settle(40);

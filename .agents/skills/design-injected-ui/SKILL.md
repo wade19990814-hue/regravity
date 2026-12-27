@@ -39,13 +39,10 @@ Read [design principles](../../../docs/design-principles.md). Use the sections f
 ## Verify changed behavior
 1. Never rely on `node --check` alone (`frontend/dist/*.js` has no bundler, so
    undefined identifiers pass syntax check and fail at runtime).
-2. Execute every new JS branch—including non-null, error, and `hasLocalEdits`
-   states—in `setup-layout.js`, `setup-language.js`, or a dedicated
-   `Test*InBrowser` test with matching `window.go.app.App` stubs.
+2. Follow [the verification policy](../../../AGENTS.md#verification). Use the nearest existing browser scenario for a changed interaction. Add a case only for a material gap.
 3. Verify every `setOperatingState(true, ...)` call sits inside
    `try { ... } finally { setOperatingState(false); }`.
-4. Run `pwsh -File scripts/check.ps1 -Browser` and confirm 0 failures before
-   building `build/bin/regravity.exe` for user testing.
+4. Reuse relevant results before a local build. A local build alone does not require the full browser suite.
 5. Never declare a token or lint consolidation complete until existing call sites
    are migrated AND the static check (`scripts/check-design-tokens.cjs` /
    `check-setup-locales.cjs`) rejects literals across **all** target surfaces

@@ -51,7 +51,11 @@ verify(async () => {
     const arabic = document.documentElement.lang === 'ar';
     const labels = arabic ? ['مستوى الاستدلال','متوسط','عالٍ جدًا'] : ['思考强度','中','极高'];
     check('localized slider title', host.shadowRoot.querySelector('label').textContent, labels[0]);
-    if (arabic) check('effort increases from left to right', getComputedStyle(input).direction, 'ltr');
+    if (arabic) {
+        check('effort increases from left to right', getComputedStyle(input).direction, 'ltr');
+        check('localized accessible value',input.getAttribute('aria-valuetext'),labels[1]);
+        return;
+    }
     input.focus();
     check('focus never outlines the full track',getComputedStyle(host.shadowRoot.querySelector('.track')).outlineStyle,'none');
     const focusLabel = host.shadowRoot.querySelector('header label');

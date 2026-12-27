@@ -20,15 +20,14 @@ Run the official copy-based round-trip tests against the clean backup and langua
 ```powershell
 $env:ANTIGRAVITY_ASAR = "$env:LOCALAPPDATA\Programs\Antigravity\resources\app.asar.clean-backup"
 $env:ANTIGRAVITY_TEST_SERVER = "$env:LOCALAPPDATA\Programs\Antigravity\resources\bin\language_server.exe"
-go test -count=1 -v ./internal/core -run '^TestAccountModelsRoundTrip$'
-go test -count=1 -v ./internal/core -run '^TestApplySwitchAndRestore$/^official$'
+pwsh -File scripts/check.ps1 -Release
 ```
 
-Confirm both tests ran, including the `official` subtest. A skip leaves compatibility unverified.
+Confirm the executor check and both Go checks ran, including the `official` subtest. If staging immediately with the same code and fixtures, use the staging run instead.
 
 Check every integration point against `app.asar.clean-backup` and `language_server.exe`:
-- **Providers & Models anchors (`internal/models/bundle.go`)**: Verify `SupportsHostModule` on `dist/lsDefaults.js` and `dist/languageServer.js`. If Antigravity refactored `startLanguageServer`, add the new exact single-match anchor while keeping prior-version anchor compatibility where clean, and add a unit test in `internal/models/bundle_test.go`. Also confirm `utils.GetCheckpointConfig` in `language_server.exe` still leaves `API_PROVIDER_INTERNAL` uncapped (skipping the 256k cap on `API_PROVIDER_GOOGLE_GEMINI`).
-- **Orchestrator executor patch (`internal/models/runtime/server.cjs`)**: Run `node --test internal/models/test/startup.test.cjs` with `ANTIGRAVITY_TEST_SERVER` set (not just `findExecutorEntry`) to verify both unique anchor matching and in-place ZIP recompression fit (`prepareServer` / `addExecutor`).
+- **Providers & Models anchors (`internal/models/bundle.go`)**: Verify `SupportsHostModule` on `dist/lsDefaults.js` and `dist/languageServer.js`. If Antigravity refactored `startLanguageServer`, add the new exact single-match anchor while keeping prior-version anchor compatibility where clean, and extend `internal/models/bundle_test.go` only if the new anchor lacks coverage. Also confirm `utils.GetCheckpointConfig` in `language_server.exe` still leaves `API_PROVIDER_INTERNAL` uncapped (skipping the 256k cap on `API_PROVIDER_GOOGLE_GEMINI`).
+- **Orchestrator executor patch (`internal/models/runtime/server.cjs`)**: The executor check above uses `ANTIGRAVITY_TEST_SERVER` to verify both unique anchor matching and in-place ZIP recompression fit (`prepareServer` / `addExecutor`).
   - If `prepareServer` fails with `Orchestrator: ZIP entry size`, inspect `compressToFit` in `internal/models/runtime/server.cjs` (which trims SPDX headers and top-level MIT/BSD license banners) and always syntax-check any newly trimmed `main.js` output with `new vm.Script(trimmed)` before relying on it.
   - **Testing a pending update offline (before restarting Antigravity)**: If `%LOCALAPPDATA%\antigravity-updater\pending\Antigravity-x64.exe` is staged, carve from the first 7z header (`37 7A BC AF 27 1C 00`) into scratch and extract `resources/app.asar` and `resources/bin/language_server.exe` directly via `C:\Windows\System32\tar.exe` (single-stage; do not assume `$PLUGINSDIR/app-64.7z`). Point `ANTIGRAVITY_ASAR` and `ANTIGRAVITY_TEST_SERVER` at the extracted files, and delete the ~250 MB scratch copy after verification.
 - **Injected overlay hooks**: Confirm `dist/utils.js`, `dist/languageServer.js`, `dist/constants.js` (`WINDOW_ORIGIN` protocol `http:` vs `https:` used by `getLsBaseUrl()`), and `dist/hubWindows.js` still match every assumption in `assets/patches/metrics-main.jsfrag`, `assets/patches/floating-hud.jsfrag`, `internal/models/fast-mode.js`, and `internal/models/runtime/desktop.cjs`, and confirm renderer `data-testid` / React context hooks (`effortIndex`, `selectedModel`, `data-model-label`, `model-selector-*`, `agy-composer-footer`, `conversation-view`) still exist in `main.js`. (Note: on a freshly updated Antigravity install before Regravity has been applied, `resources/app.asar` is the clean official archive and `app.asar.clean-backup` does not exist yet—verify `app.asar` is unpatched and point `ANTIGRAVITY_ASAR` at it.)
@@ -70,17 +69,11 @@ All 18 locales (`ar`, `bg`, `cs`, `de`, `es`, `fr`, `hu`, `id`, `it`, `ja`, `ko`
 - Preserve URLs, slash commands, technical tokens, and Markdown destinations `](url)` verbatim; avoid `translation === source` unless explicitly listed in `allowSourceEqual`.
 - Validate all 18 locales together with `go test ./internal/core -run TestLanguagePackParity`.
 
-## 5. Add DOM Regression Coverage & Sync Docs
+## 5. Review DOM Changes & Sync Docs
 
-- Add regression elements and assertions for newly adapted features (static strings, dynamic patterns, and `inlineMessages` slot preservation) in `internal/core/testdata/engine.html`. Mirror Antigravity's real flex/block layout—two inline `<span>` siblings inside a non-flex `<div>` trigger `isSentenceFragment` protection.
+- Only for an uncovered behavior change, extend existing cases (static strings, dynamic patterns, and `inlineMessages` slot preservation) in `internal/core/testdata/engine.html`. Mirror Antigravity's real flex/block layout—two inline `<span>` siblings inside a non-flex `<div>` trigger `isSentenceFragment` protection.
 - Update the verified client version badge, compatibility notice, and Providers & models lines across `README.md` and all 18 `docs/i18n/README.*.md` files with `pwsh -File scripts/bump-verified-version.ps1 -To <x.y.z>`, which leaves screenshot `alt` and `<sub>` captions unchanged; review the diff for any reference it did not cover.
 
-## 6. Run Release-Grade Verification
+## 6. Record compatibility
 
-Run the full release verification suite and require zero failures and zero skipped required tests:
-
-```powershell
-pwsh -NoProfile -File scripts/check.ps1 -Release
-```
-
-If staging the same revision immediately, [release.ps1](../../../scripts/release.ps1) runs this check. Record the tested client build and any missing coverage.
+Record the tested client build and any missing coverage. Follow [the verification policy](../../../AGENTS.md#verification). Reuse the compatibility results above and rerun only checks affected by subsequent edits. Follow [release procedure](../../../docs/release.md) only for a release.

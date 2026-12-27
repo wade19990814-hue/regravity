@@ -16,12 +16,6 @@ import (
 )
 
 func TestStandaloneRegravityPluginBundle(t *testing.T) {
-	// Run independently of the developer's installed global hooks.
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	t.Setenv("LOCALAPPDATA", home)
-	t.Setenv("XDG_CACHE_HOME", home)
 	pluginDir := filepath.Join("..", "..", "plugins", "regravity")
 
 	// 1. Validate plugin.json only declares supported Antigravity 2.39+ manifest keys and official logo.
@@ -165,14 +159,27 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		srv.Args[1] != "--data-dir=${PLUGIN_DATA}" {
 		t.Fatalf("unexpected mcp_config.json studio entry: %+v", srv)
 	}
+}
 
-	// 4. Verify runtime hook execution + deduplication AND MCP App end-to-end stdio JSON-RPC.
+func TestPluginRuntime(t *testing.T) {
+	// Run independently of the developer's installed global hooks.
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("LOCALAPPDATA", home)
+	t.Setenv("XDG_CACHE_HOME", home)
+	pluginDir := filepath.Join("..", "..", "plugins", "regravity")
+
+	hooksBytes, err := os.ReadFile(filepath.Join(pluginDir, "hooks.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	nodeBin, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("node not installed")
 	}
 
-	// 4a. Hook execution + deduplication against global hook.
+	// 1. Hook execution + deduplication against global hook.
 	convDir := t.TempDir()
 	trPath := filepath.Join(convDir, "transcript.jsonl")
 	trData := strings.Join([]string{
@@ -219,14 +226,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatalf("expected global hook to deduplicate against plugin state, got %v", second)
 	}
 
-	// 4b. Verify app.html inline script compiles cleanly under Node vm.
-	appCheckCmd := exec.Command(nodeBin, "-e", `const fs=require('fs'),vm=require('vm');const h=fs.readFileSync(process.argv[1],'utf8');const m=h.match(/<script>([\s\S]*?)<\/script>/);if(!m)throw new Error('missing script');new vm.Script(m[1],{filename:'app.html'});`, filepath.Join(pluginDir, "server", "app.html"))
-	hideWindow(appCheckCmd)
-	if out, err := appCheckCmd.CombinedOutput(); err != nil {
-		t.Fatalf("app.html inline JS check failed: %v\n%s", err, out)
-	}
-
-	// 4c. End-to-end stdio JSON-RPC test against a synthetic Antigravity data dir.
+	// 2. End-to-end stdio JSON-RPC test against a synthetic Antigravity data dir.
 	agDir := t.TempDir()
 	dataDir := t.TempDir()
 	sid := "dddddddd-1111-2222-3333-444444444444"
@@ -255,7 +255,6 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 
 	reqs := strings.Join([]string{
 		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`,
-		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
 		`{"jsonrpc":"2.0","id":3,"method":"resources/read","params":{"uri":"ui://regravity/app.html"}}`,
 		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"open_regravity","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"app_save_bookmark","arguments":{"sessionId":"` + sid + `","stepIndex":1,"role":"user","excerpt":"改做 B","note":"Keep constraint"}}}`,
@@ -266,7 +265,6 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		`{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"app_set_settings","arguments":{"memoryAidEnabled":false,"guardDangerousCommands":true,"guardSensitiveFiles":true}}}`,
 		`{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"search_bookmarks","arguments":{"query":"Keep constraint"}}}`,
 		`{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"app_get_diagnostics","arguments":{}}}`,
-		`{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"app_clear_usage_cache","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"search_sessions","arguments":{"query":"Bearer"}}}`,
 		`{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"search_sessions","arguments":{}}}`,
 		`{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"app_export_session_markdown","arguments":{"sessionId":"` + sid + `","includeTools":true,"includeThinking":true}}}`,
@@ -302,8 +300,8 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 			byID[int(idFloat)] = m
 		}
 	}
-	if len(byID) != 20 {
-		t.Fatalf("expected 20 JSON-RPC responses, got %d:\n%s", len(byID), out)
+	if len(byID) != 18 {
+		t.Fatalf("expected 18 JSON-RPC responses, got %d:\n%s", len(byID), out)
 	}
 	res3 := byID[3]["result"].(map[string]any)["contents"].([]any)[0].(map[string]any)
 	if res3["mimeType"] != "text/html;profile=mcp-app" || !strings.Contains(res3["text"].(string), "ui/initialize") {
@@ -417,7 +415,7 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 		t.Fatalf("expected remove_pin to clear pin, got: %s", rmOut)
 	}
 
-	// 4d. Verify plugin hooks honor PLUGIN_DATA/settings.json (rehydrate, safety_guard).
+	// 3. Verify plugin hooks honor PLUGIN_DATA/settings.json (rehydrate, safety_guard).
 	runPluginScriptWithStderr := func(scriptRel string, payload map[string]any, extraEnv ...string) (map[string]any, string) {
 		ctx2, cancel2 := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel2()

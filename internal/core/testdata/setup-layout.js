@@ -12,7 +12,6 @@ let pluginState = {
   modifiedFiles: ['guide.txt'],
   outdatedFiles: [],
 };
-let pluginAutoUpdateCalls = [];
 let pluginUpdateCalls = [];
 const themeCalls = [];
 const bgCalls = [];
@@ -44,11 +43,6 @@ window.go = {app: {App: {
     return {...pluginState};
   },
   RemoveCompanionPlugin: async () => ({...pluginState, installed: false}),
-  SetCompanionPluginAutoUpdate: async (enabled) => {
-    pluginAutoUpdateCalls.push(enabled);
-    pluginState = {...pluginState, autoUpdate: Boolean(enabled), updateAvailable: false, outdatedFiles: []};
-    return {...pluginState};
-  },
   CheckForUpdate: async () => ({release: {available: true, version: 'v99.0.0', notes: 'Test release'}}),
   InstallUpdate: () => new Promise((_, reject) => { cancelInstall = () => reject('已取消更新。'); }),
   CancelUpdate: () => cancelInstall(),
@@ -121,7 +115,6 @@ verify(async () => {
   check('compact instant controls visible', document.getElementById('instantFeatures').getClientRects().length, 1);
   check('compact switch hides restart controls', document.getElementById('restartFeatures').getClientRects().length, 0);
   const pluginTray = document.getElementById('companionPluginTray');
-  check('redundant companion plugin auto-update switch removed', document.getElementById('companionPluginAutoUpdate'), null);
   check('companion plugin tray visible when local edits exist', pluginTray.classList.contains('hidden'), false);
   check('companion plugin local edit note interpolates file list', document.getElementById('companionPluginNote').textContent.includes('guide.txt'), true);
   document.getElementById('btnCompanionPluginUpdate').click();

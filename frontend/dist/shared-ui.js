@@ -3,7 +3,7 @@
 // Shared host-agnostic UI helpers reused by both the desktop setup window
 // (frontend/dist/shared-ui.js) and the standalone MCP App plugin
 // (plugins/regravity/server/shared-ui.js). Kept byte-identical by
-// scripts/check-design-tokens.cjs.
+// TestStandaloneRegravityPluginBundle.
 (function (global) {
   function escapeHtml(value) {
     return String(value == null ? '' : value)

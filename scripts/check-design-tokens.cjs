@@ -7,8 +7,6 @@ const repoRoot = path.resolve(__dirname, '..');
 const setupDistDir = path.join(repoRoot, 'frontend', 'dist');
 const setupCssPath = path.join(setupDistDir, 'style.css');
 const pluginHtmlPath = path.join(repoRoot, 'plugins', 'regravity', 'server', 'app.html');
-const setupSharedUiPath = path.join(setupDistDir, 'shared-ui.js');
-const pluginSharedUiPath = path.join(repoRoot, 'plugins', 'regravity', 'server', 'shared-ui.js');
 
 function extractRuleBlock(css, selector) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -136,17 +134,6 @@ for (const [fileName, cssText] of setupCssContents) {
     : [];
   scanCssLiterals(`frontend/dist/${fileName}`, cssText, rootRanges, true);
   scanUndefinedVars(`frontend/dist/${fileName}`, cssText, setupDefinedVars);
-}
-
-// 1b. Verify shared-ui.js stays byte-identical between setup window and standalone plugin.
-if (!fs.existsSync(setupSharedUiPath) || !fs.existsSync(pluginSharedUiPath)) {
-  errors.push('Missing shared-ui.js in frontend/dist or plugins/regravity/server');
-} else {
-  const setupShared = fs.readFileSync(setupSharedUiPath);
-  const pluginShared = fs.readFileSync(pluginSharedUiPath);
-  if (!setupShared.equals(pluginShared)) {
-    errors.push('frontend/dist/shared-ui.js and plugins/regravity/server/shared-ui.js have drifted; keep them byte-identical');
-  }
 }
 
 // 2. Verify shared design tokens and scale literals in standalone plugin app.html.

@@ -464,7 +464,9 @@ func TestPruneSafetyBackups(t *testing.T) {
 	// backups created below.
 	oldApply := filepath.Join(p.ResourcesDir, "app.asar.bak-20260101-010101")
 	oldRestore := filepath.Join(p.ResourcesDir, "app.asar.bak-before-restore-20260102-020202")
-	for _, old := range []string{oldApply, oldRestore} {
+	manual := filepath.Join(p.ResourcesDir, "app.asar.bak-manual")
+	manualStamp := filepath.Join(p.ResourcesDir, "app.asar.bak-20260101-010101-manual")
+	for _, old := range []string{oldApply, oldRestore, manual, manualStamp} {
 		if err := os.WriteFile(old, []byte("old"), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -491,10 +493,10 @@ func TestPruneSafetyBackups(t *testing.T) {
 		t.Fatalf("expected older backups to be recycled, got %v", recycled)
 	}
 	remaining, err := filepath.Glob(filepath.Join(p.ResourcesDir, "app.asar.bak-*"))
-	if err != nil || len(remaining) != keepSafetyBackups {
-		t.Fatalf("expected %d safety backups remaining, got %v (err=%v)", keepSafetyBackups, remaining, err)
+	if err != nil || len(remaining) != keepSafetyBackups+2 {
+		t.Fatalf("expected %d managed backups plus two manual copies, got %v (err=%v)", keepSafetyBackups, remaining, err)
 	}
-	for _, want := range []string{first.BackupPath, second.BackupPath, restored.BackupPath, p.CleanBackupPath} {
+	for _, want := range []string{first.BackupPath, second.BackupPath, restored.BackupPath, p.CleanBackupPath, manual, manualStamp} {
 		if !fileExists(want) {
 			t.Fatalf("expected %s to remain on disk", want)
 		}
