@@ -922,6 +922,22 @@ export namespace usage {
 	        this.issues = source["issues"];
 	    }
 	}
+	export class ResponseModelUsage {
+	    id: string;
+	    turns: number;
+	    total: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new ResponseModelUsage(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.turns = source["turns"];
+	        this.total = source["total"];
+	    }
+	}
 	export class ModelUsage {
 	    model: string;
 	    input: number;
@@ -933,6 +949,7 @@ export namespace usage {
 	    total: number;
 	    turns: number;
 	    estimatedCostUsd: number;
+	    responseModels?: ResponseModelUsage[];
 	
 	    static createFrom(source: any = {}) {
 	        return new ModelUsage(source);
@@ -950,7 +967,26 @@ export namespace usage {
 	        this.total = source["total"];
 	        this.turns = source["turns"];
 	        this.estimatedCostUsd = source["estimatedCostUsd"];
+	        this.responseModels = this.convertValues(source["responseModels"], ResponseModelUsage);
 	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
 	}
 	export class ConversationUsage {
 	    id: string;
@@ -1185,10 +1221,12 @@ export namespace usage {
 	
 	
 	
+	
 	export class TurnUsage {
 	    index: number;
 	    timestampMs: number;
 	    model: string;
+	    responseModel?: string;
 	    input: number;
 	    thinking: number;
 	    output: number;
@@ -1206,6 +1244,7 @@ export namespace usage {
 	        this.index = source["index"];
 	        this.timestampMs = source["timestampMs"];
 	        this.model = source["model"];
+	        this.responseModel = source["responseModel"];
 	        this.input = source["input"];
 	        this.thinking = source["thinking"];
 	        this.output = source["output"];
