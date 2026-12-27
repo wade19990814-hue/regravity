@@ -297,9 +297,13 @@
     cursorChoices.append(button);
   });
 
+  const cursorNamesHant = {leaf: '新葉', sail: '飛帆', wisp: '流雲', orbit: '星軌'};
+
   function cursorName(id) {
     const item = cursors.find(c => c.id === id);
-    return item ? (setupLanguage.startsWith('zh') ? item.zh : item.name) : '';
+    if (!item) return '';
+    if (setupLanguage === 'zh-Hant' && Object.hasOwn(cursorNamesHant, id)) return cursorNamesHant[id];
+    return setupLanguage.startsWith('zh') ? item.zh : item.name;
   }
 
   function selectedCursor() {
