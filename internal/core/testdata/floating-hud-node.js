@@ -146,7 +146,9 @@ async function test() {
             this.showInactiveCount = 0;
             this.hideCount = 0;
             this.destroyCount = 0;
+            this.alwaysOnTop = Boolean(options.alwaysOnTop);
             this.alwaysOnTopCalls = [];
+            this.dropTopOnResize = false;
             this.opacityCalls = [];
             this.resizable = Boolean(options.resizable);
             this.resizableCalls = [];
@@ -199,9 +201,14 @@ async function test() {
             this.pageResponse = hudRequestHandler(new Request(url));
             this.emitWc('did-finish-load');
         }
-        setAlwaysOnTop(flag, level) { this.alwaysOnTopCalls.push([flag, level]); }
+        setAlwaysOnTop(flag, level) { this.alwaysOnTop = Boolean(flag); this.alwaysOnTopCalls.push([flag, level]); }
+        isAlwaysOnTop() { return this.alwaysOnTop; }
         setOpacity(v) { this.opacityCalls.push(v); }
-        setResizable(flag) { this.resizable = Boolean(flag); this.resizableCalls.push(Boolean(flag)); }
+        setResizable(flag) {
+            this.resizable = Boolean(flag);
+            this.resizableCalls.push(Boolean(flag));
+            if (this.dropTopOnResize) this.alwaysOnTop = false;
+        }
         setMinimumSize() {}
         setPosition(x, y) {
             this.setPositionCalls = (this.setPositionCalls || 0) + 1;
@@ -512,17 +519,33 @@ async function test() {
         await advance(600);
         assert.equal(hud.isVisible(), true, 'alwaysVisible keeps HUD shown while focused');
 
-        // Same-preference renders must not re-assert topmost (no native window churn).
+        // Same-size renders must not re-assert topmost while it stays intact (no native window churn).
         const onTopCallsBefore = hud.alwaysOnTopCalls.length;
+        sendAction('/pref?opacity=0.85');
+        sendAction('/pref?opacity=0.80');
+        assert.equal(hud.alwaysOnTopCalls.length, onTopCallsBefore, 'same-size renders do not re-apply unchanged alwaysOnTop');
+
+        // Programmatic resizes re-assert alwaysOnTop after setResizable(false) so Windows cannot strand the HUD behind normal windows.
+        hud.dropTopOnResize = true;
         sendAction('/settings/toggle');
+        assert.equal(hud.isAlwaysOnTop(), true, 'resize restores alwaysOnTop if setResizable drops WS_EX_TOPMOST');
+        assert.deepEqual(hud.alwaysOnTopCalls.at(-1), [true, 'floating']);
+        assert.equal(hud.alwaysOnTopCalls.length, onTopCallsBefore + 1);
+        hud.dropTopOnResize = false;
         sendAction('/settings/toggle');
-        assert.equal(hud.alwaysOnTopCalls.length, onTopCallsBefore, 'renders do not re-apply unchanged alwaysOnTop');
+        assert.equal(hud.alwaysOnTopCalls.length, onTopCallsBefore + 2, 'resize re-asserts alwaysOnTop even when cached state looks true');
+
+        // If the OS clears WS_EX_TOPMOST without resizing, the visibility tick restores it.
+        hud.alwaysOnTop = false;
+        await advance(500);
+        assert.equal(hud.isAlwaysOnTop(), true, 'syncVisibility restores alwaysOnTop when window reports false');
+        assert.equal(hud.alwaysOnTopCalls.length, onTopCallsBefore + 3);
 
         // Fractional DPI rounding (+1px on getBounds) must not drift position on same-size renders.
         const posBeforeDpi = { x: hud.getBounds().x, y: hud.getBounds().y };
         hud.bounds = { ...hud.bounds, width: hud.bounds.width + 1, height: hud.bounds.height + 1 };
         lightTheme = true;
-        await advance(3000);
+        await advance(2500);
         assert.equal(hud.renders.at(-1).dark, false, 'HUD theme follows Antigravity isLightTheme()');
         assert.equal(hud.getBounds().x, posBeforeDpi.x, 'fractional DPI rounding must not drift x');
         assert.equal(hud.getBounds().y, posBeforeDpi.y, 'fractional DPI rounding must not drift y');

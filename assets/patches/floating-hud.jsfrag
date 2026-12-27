@@ -503,10 +503,20 @@
 
     // Opacity is applied by the page (CSS) only. BrowserWindow.setOpacity() turns the
     // transparent HUD into a WS_EX_LAYERED window on Windows and used to be re-applied
-    // on every hover. Topmost is re-asserted only when it changes or the HUD is shown.
+    // on every hover. Topmost is re-asserted when shown, after programmatic resizes
+    // (setResizable/setBounds can drop WS_EX_TOPMOST on Windows), or if the window
+    // reports it is no longer always-on-top.
     function applyWindowPrefs(win, force = false) {
         if (!win || win.isDestroyed?.()) return;
-        if (!force && appliedOnTop === true) return;
+        let onTop = appliedOnTop === true;
+        if (!force && onTop) {
+            try {
+                if (typeof win.isAlwaysOnTop === 'function' && win.isAlwaysOnTop() === false) {
+                    onTop = false;
+                }
+            } catch {}
+        }
+        if (!force && onTop) return;
         try {
             win.setAlwaysOnTop?.(true, 'floating');
             appliedOnTop = true;
@@ -1435,7 +1445,7 @@
                 ignoreMoved = false;
             }
         }
-        applyWindowPrefs(hud);
+        applyWindowPrefs(hud, resized);
         if (payload.alertSeq > deliveredAlertSeq) deliveredAlertSeq = payload.alertSeq;
         try {
             Promise.resolve(
@@ -1866,6 +1876,8 @@
                 win.showInactive?.();
                 applyWindowPrefs(win, true);
                 pushRender(true);
+            } else {
+                applyWindowPrefs(win);
             }
         } catch {}
     }
