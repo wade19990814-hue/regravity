@@ -472,6 +472,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
 
   function syncChoice() {
     const d = computeDraftState();
+    syncPendingDots();
     const executor = el('executor');
     executor.disabled = busy || !d.chosen.size || !providerEnabled('chatgpt');
     executor.checked = d.executorChecked;
@@ -509,7 +510,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       el('goToModels').onclick = () => {
         const card = serviceCard(needsModel.id);
         card.querySelector('details').open = true;
-        card.querySelector('.model-chip input, .service-manual input').focus();
+        card.querySelector('.model-chip input, .service-manual-toggle:not(.hidden), .service-manual input').focus();
       };
     }
     hide(el('goToModels'), !needsModel);
@@ -543,7 +544,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       });
       container.append(button);
     }
-    hide(container, !list.children.length);
+    hide(container, list.children.length < 2);
   }
   function drawModels() {
     drawServiceModels();
@@ -776,7 +777,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   }
   function drawServiceModels() {
     const previous = new Map([...el('serviceCatalogues').querySelectorAll('.provider-card')].map(card => [card.serviceId, card]));
-    const sections = state.customServices.map(s => {
+    const sections = state.customServices.map((s, index) => {
       const section = element('section','card provider-card');
       section.serviceId = s.id;
       const head = element('div','provider-card-head');
@@ -797,7 +798,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
 
       const previousCard = previous.get(s.id);
       const details = element('details','provider-models');
-      details.open = previousCard?.querySelector('details').open ?? providerEnabled(s.id);
+      details.open = previousCard?.querySelector('details').open ?? (providerEnabled(s.id) && (state.customServices.length < 3 || index === 0));
       const summary = element('summary','',label('模型','Models'));
       const count = element('span','list-count');
       summary.append(count);
@@ -828,7 +829,19 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       input.placeholder = s.protocol === 'anthropic' ? 'claude-sonnet-4-6' : modelPlaceholder;
       input.setAttribute('aria-label',modelPlaceholder); input.required = true;
       const add = element('button','row-action',label('手动添加','Add manually')); add.type = 'submit';
+      const previousInput = previousCard?.querySelector('.service-manual input');
+      input.value = previousInput?.value || '';
+      const reveal = actionButton(add.textContent, () => {
+        hide(reveal, true);
+        hide(form, false);
+        input.focus();
+      });
+      reveal.classList.add('service-manual-toggle');
+      const expanded = !!previousInput && !previousInput.form.classList.contains('hidden');
+      hide(form, !expanded);
+      hide(reveal, expanded);
       form.append(input,add);
+      input.addEventListener('input', syncPendingDots);
       form.onsubmit = e => {
         e.preventDefault();
         run('service-model', JSON.stringify({id:s.id,model:input.value}));
@@ -842,8 +855,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
         fetchBtn.before(settingsBtn, testSelectedBtn);
       }
       syncSelection();
-      input.value = previousCard?.querySelector('.service-manual input').value || '';
-      body.append(headActions,list,form);
+      body.append(headActions,list,reveal,form);
       const results = renderServiceTestResults(s);
       if (results) body.append(results);
       details.append(summary,body);
@@ -1282,6 +1294,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     if (!online() || !el('routingSection')) return;
     const r = currentRouting();
     const dirty = routingDirty();
+    hide(el('routingPendingDot'), !dirty);
     const targets = availableRoutingTargets();
     const targetMap = new Map(targets.map(t => [t.key, t.label]));
 
@@ -1775,7 +1788,10 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     }
     for (const id of ['googleResume','googleRollback','googleAbandon']) el(id).disabled = busy;
     hide(el('managerMenu'), !enabled);
-    hide(el('modelRefresh'), !enabled);
+    const refreshBtn = el('modelRefresh');
+    const refreshText = mode === 'google' ? label('刷新全部额度','Refresh all quotas') : label('刷新状态','Refresh');
+    refreshBtn.querySelector('span').textContent = refreshBtn.title = refreshText;
+    hide(refreshBtn, !enabled);
     hide(el('modelEnable'), (enabled && !needsUpdate()) || !supported);
     el('modelEnable').textContent = needsUpdate() ? label('重新应用','Reapply') : label('为此安装启用','Enable on this installation');
     hide(el('modelLaunch'), !enabled || !state?.offline || !!googleRecovery);
@@ -2147,21 +2163,24 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     badge.dataset.state = st?.AccountModels ? 'on' : 'off';
     updateRoutingNavBadge();
   }
-  function hasUnsavedDrafts() {
-    if (!visible() || !online()) return false;
-    if (mode === 'routing') return routingDirty();
-    if (mode === 'providers') return computeDraftState().draftChanged;
-    return false;
+  function providersDirty() {
+    return computeDraftState().draftChanged ||
+      [...el('serviceCatalogues').querySelectorAll('.service-manual input')].some(input => input.value.trim());
   }
-  function toggle(open, nextMode = 'providers', resetDrafts = false) {
+  function syncPendingDots() {
+    hide(el('modelsPendingDot'), !online() || !providersDirty());
+    hide(el('routingPendingDot'), !online() || !routingDirty());
+  }
+  function pendingPages() {
+    const pages = [];
+    if (providersDirty()) pages.push(el('openModels').querySelector('.nav-label').textContent);
+    if (routingDirty()) pages.push(el('navRouting').querySelector('.nav-label').textContent);
+    return pages;
+  }
+  function toggle(open, nextMode = 'providers') {
     const wasVisible = visible();
-    const modeChanged = mode !== nextMode;
-    if (open && wasVisible && !modeChanged) return;
-    if (open && wasVisible && modeChanged && state && !busy) {
-      if (resetDrafts) {
-        providerChanges.clear();
-        draft = null; customDraft = null; executorDraft = null; customExecutorDraft = null; routingDraft = null; routingSavedMode = '';
-      }
+    if (open && wasVisible) {
+      if (mode === nextMode) return;
       mode = nextMode;
       panel.dataset.mode = mode;
       el('openModels').setAttribute('aria-expanded', String(mode === 'providers'));
@@ -2170,9 +2189,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
       if (mode === 'google') {
         refreshGoogleAccount();
         if (online() && googleManaged()) drawGoogleAccounts();
-      } else if (mode === 'routing' && online()) {
-        drawRouting();
-      } else if (resetDrafts && online()) { drawAccounts(); drawModels(); }
+      }
       controls();
       panel.querySelector('.manager-scroll').scrollTop = 0;
       el('modelsTitle').focus();
@@ -2192,6 +2209,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
     el('modelFilter').value = '';
     el('managerMenu').open = false;
     hide(panel, !open);
+    if (!open) syncPendingDots();
     panel.closest('.window-container').classList.toggle('managing-models', open);
     el('openModels').setAttribute('aria-expanded', String(open && mode === 'providers'));
     el('navGoogle').setAttribute('aria-expanded', String(open && mode === 'google'));
@@ -2312,7 +2330,7 @@ function createAccountsPanel({backend, status, refresh, label, errorText, showOp
   el('modelSave').onclick = () => run('select-models', JSON.stringify({models:[...(draft || state.selectedModels)], custom:state.customError ? undefined : [...(customDraft || state.selectedCustom)], executor:el('executor').checked, customExecutor:state.customError || typeof state.customExecutor !== 'boolean' ? undefined : el('customExecutor').checked, providerChanges:Object.fromEntries(providerChanges)}));
   return {
     toggle,
-    hasUnsavedDrafts,
+    pendingPages,
     statusChanged(st) {
       const changed = installation !== st?.AppDir;
       installation = st?.AppDir;

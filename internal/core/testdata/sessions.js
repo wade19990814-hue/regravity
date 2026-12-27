@@ -585,6 +585,9 @@ verify(async () => {
   check('session note editor opens before privacy mask',
     Boolean(byId('sessionBookmarkBar').querySelector('.session-note-input')), true);
   const privacyToggle = byId('accountPrivacy');
+  const remark = byId('sessionBookmarkBar').querySelector('.session-note-input');
+  remark.value = 'Unfinished remark';
+  remark.dispatchEvent(new Event('input'));
   privacyToggle.checked = true;
   privacyToggle.dispatchEvent(new Event('change'));
   await settle(40);
@@ -592,7 +595,7 @@ verify(async () => {
     byId('sessionsCleanToggle').classList.contains('hidden') && byId('sessionRecycleOne').classList.contains('hidden'), true);
   check('privacy mask hides export filename in status bar',
     byId('sessionsStatus').textContent.includes('auth-refactor.md'), false);
-  check('privacy mask closes whole-session note editor',
+  check('privacy mask hides whole-session note editor',
     Boolean(byId('sessionBookmarkBar').querySelector('.session-note-input')), false);
   check('privacy mask disables whole-session bookmark button',
     byId('sessionBookmarkBtn').disabled, true);
@@ -616,8 +619,7 @@ verify(async () => {
   // Switching session while a bookmark save is in flight must not revert detail back to session A
   let releaseSave;
   saveBookmarkGate = new Promise(resolve => { releaseSave = resolve; });
-  byId('sessionBookmarkBtn').click();
-  await settle(30);
+  check('unmask restores the unsaved remark', byId('sessionBookmarkBar').querySelector('.session-note-input')?.value, 'Unfinished remark');
   byId('sessionBookmarkBar').querySelector('.session-note-input').value = 'Delayed note';
   byId('sessionBookmarkBar').querySelector('.btn-primary').click();
   await settle(20);
@@ -687,6 +689,22 @@ verify(async () => {
   await settle(20);
   check('non-matching title search shows empty filter state',
     byId('usageConversations').querySelectorAll('.usage-conv-item').length, 0);
+
+  privacyToggle.click();
+  check('masked search keeps the current filter', !byId('usageConvSearch').value &&
+    !byId('usageConversations').querySelector('.usage-conv-item') &&
+    !byId('usageConvWorkspace').textContent.includes('regravity'), true);
+  privacyToggle.click();
+  check('unmask restores search text', byId('usageConvSearch').value, 'no-such-title');
+
+  const dashboard = window.go.app.App.GetUsageDashboard;
+  window.go.app.App.GetUsageDashboard = async () => { throw new Error('Range failed'); };
+  document.querySelector('#usageRangeGroup [data-range="today"]').click();
+  await settle(30);
+  check('failed range keeps previous data and reports near controls',
+    document.querySelector('#usageRangeGroup [aria-pressed="true"]').dataset.range === '30d' &&
+    byId('usageStatus').textContent.includes('Range failed'), true);
+  window.go.app.App.GetUsageDashboard = dashboard;
 
   // Reset usage filters via Reset button before testing Open session jump
   check('usage reset filters button reveals when filters are active',
@@ -882,7 +900,14 @@ verify(async () => {
   await settle(30);
   check('failed save keeps the draft and reports the error',
     noteBody.isConnected && noteBody.value === 'failed draft' && !noteSave.disabled && byId('sessionsStatus').textContent.includes('Notes unavailable'), true);
-  noteBody.value = 'Local reusable note body';
+  noteBody.dispatchEvent(new Event('input'));
+  byId('sessionsRefresh').click();
+  await settle(50);
+  privacyToggle.click();
+  privacyToggle.click();
+  const restored = byId('notesEditorHost').querySelector('textarea');
+  check('refresh and masking preserve the unsaved note', restored.value, 'failed draft');
+  restored.value = 'Local reusable note body';
   byId('notesEditorHost').querySelector('.btn-primary').click();
   await settle(80);
   check('creating standalone note updates list to 2 notes',

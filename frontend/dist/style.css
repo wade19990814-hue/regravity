@@ -1661,6 +1661,7 @@ dialog.model-settings { width: min(720px, 94vw); }
 
 #serviceCatalogues { display: grid; gap: 16px; }
 #serviceCatalogues:empty { display: none; }
+.service-manual-toggle { margin-top: 7px; }
 .service-manual { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
 .service-manual input { flex: 0 1 16em; min-width: 0; }
 
@@ -2066,6 +2067,7 @@ dialog.model-settings { width: min(720px, 94vw); }
   color: var(--ink);
 }
 .routing-chain-btn.danger-action {
+  margin-inline-start: 12px;
   color: var(--danger);
 }
 .routing-chain-btn.danger-action:hover:enabled {

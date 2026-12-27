@@ -1192,6 +1192,9 @@
     gap: 12px; flex-wrap: wrap;
   }
   .usage-title { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -.015em; color: var(--ink); }
+  #usageStatus { color: var(--secondary); font-size: var(--fs-sm); }
+  #usageStatus:empty { display: none; }
+  #usageStatus.is-error { color: var(--danger); }
   .usage-summary-card { padding: 0; overflow: hidden; }
   .usage-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .usage-kpi {
@@ -1831,20 +1834,9 @@
           </div>
         </div>
 
+        <div id="usageStatus" role="status"></div>
         <section class="card usage-summary-card">
           <div class="usage-kpi-grid" id="kpiGrid"></div>
-        </section>
-
-        <section class="card usage-card">
-          <div class="usage-card-head">
-            <h3 class="usage-card-title" id="activityTitle"></h3>
-            <div class="usage-mode-tabs" id="activityModes" role="group">
-              <button type="button" data-mode="daily" aria-pressed="true"></button>
-              <button type="button" data-mode="weekly" aria-pressed="false"></button>
-              <button type="button" data-mode="cumulative" aria-pressed="false"></button>
-            </div>
-          </div>
-          <div class="usage-card-body" id="activityBody"></div>
         </section>
 
         <section class="card usage-card">
@@ -1853,14 +1845,6 @@
             <div class="usage-legend" id="trendLegend"></div>
           </div>
           <div class="usage-card-body" id="trendBody"></div>
-        </section>
-
-        <section class="card usage-card hidden" id="cacheAlertsCard">
-          <div class="usage-card-head">
-            <h3 class="usage-card-title" id="cacheAlertsTitle"></h3>
-            <span class="summary-pill" id="cacheAlertsBadge"></span>
-          </div>
-          <div class="cache-alert-list" id="cacheAlertsList"></div>
         </section>
 
         <section class="card usage-card">
@@ -1876,16 +1860,12 @@
           <p class="empty-row hidden" id="modelsEmpty"></p>
         </section>
 
-        <section class="card usage-card hidden" id="workspacesCard">
+        <section class="card usage-card hidden" id="cacheAlertsCard">
           <div class="usage-card-head">
-            <h3 class="usage-card-title" id="workspacesTitle"></h3>
+            <h3 class="usage-card-title" id="cacheAlertsTitle"></h3>
+            <span class="summary-pill" id="cacheAlertsBadge"></span>
           </div>
-          <div class="usage-table-wrap">
-            <table class="usage-table">
-              <thead><tr id="workspacesHeadRow"></tr></thead>
-              <tbody id="workspacesBody"></tbody>
-            </table>
-          </div>
+          <div class="cache-alert-list" id="cacheAlertsList"></div>
         </section>
 
         <section class="card usage-card">
@@ -1945,6 +1925,30 @@
             </div>
           </div>
           <ul class="usage-conv-list" id="usageConvs"></ul>
+        </section>
+
+        <section class="card usage-card hidden" id="workspacesCard">
+          <div class="usage-card-head">
+            <h3 class="usage-card-title" id="workspacesTitle"></h3>
+          </div>
+          <div class="usage-table-wrap">
+            <table class="usage-table">
+              <thead><tr id="workspacesHeadRow"></tr></thead>
+              <tbody id="workspacesBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card usage-card">
+          <div class="usage-card-head">
+            <h3 class="usage-card-title" id="activityTitle"></h3>
+            <div class="usage-mode-tabs" id="activityModes" role="group">
+              <button type="button" data-mode="daily" aria-pressed="true"></button>
+              <button type="button" data-mode="weekly" aria-pressed="false"></button>
+              <button type="button" data-mode="cumulative" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div class="usage-card-body" id="activityBody"></div>
         </section>
       </div>
     </div>
@@ -2398,7 +2402,7 @@
       today: 'Today', d7: '7 days', d30: '30 days', month: 'This month', rangeAll: 'All',
       input: 'Input', thinkingTok: 'Thinking', output: 'Output', cache: 'Cache', total: 'Total', turns: 'Turns',
       cacheHitPct: '$1% hit',
-      activityTitle: 'Token activity', daily: 'Daily', weekly: 'Weekly', cumulative: 'Cumulative',
+      activityTitle: 'Yearly activity', daily: 'Daily', weekly: 'Weekly', cumulative: 'Cumulative',
       trendTitle: 'Daily trend', modelsTitle: 'By model', convsTitle: 'Recent conversations',
       modelCol: 'Model', searchConvs: 'Search conversation titles…', allModels: 'All models',
       sortMostTokens: 'Most tokens', sortMostTurns: 'Most turns',
@@ -2549,7 +2553,7 @@
       today: '今日', d7: '近 7 天', d30: '近 30 天', month: '本月', rangeAll: '全部',
       input: '输入', thinkingTok: '思考', output: '输出', cache: '缓存', total: '合计', turns: '轮次',
       cacheHitPct: '命中 $1%',
-      activityTitle: 'Token 活动', daily: '每天', weekly: '每周', cumulative: '累计总量',
+      activityTitle: '全年活动', daily: '每天', weekly: '每周', cumulative: '累计总量',
       trendTitle: '每日趋势', modelsTitle: '按模型统计', convsTitle: '近期会话',
       modelCol: '模型', searchConvs: '搜索会话标题…', allModels: '全部模型',
       sortMostTokens: '用量最高', sortMostTurns: '轮次最多',
@@ -4465,10 +4469,30 @@
     state.noteWorkspace = sel.value;
   }
 
+  const noteDrafts = new Map();
+  function restoreNoteDraft(key, title, content, workspace) {
+    const draft = noteDrafts.get(key);
+    if (draft) {
+      title.value = draft.title;
+      content.value = draft.content;
+      workspace.value = draft.workspace;
+    }
+  }
+  function bindNoteDraft(key, title, content, workspace) {
+    restoreNoteDraft(key, title, content, workspace);
+    const remember = () => noteDrafts.set(key, {
+      title: title.value, content: content.value, workspace: workspace.value,
+    });
+    for (const field of [title, content, workspace]) field.addEventListener('input', remember);
+  }
+
   function renderNotesView() {
     const list = el('notesList');
     const createForm = el('noteCreateForm');
     if (createForm) createForm.classList.toggle('hidden', !state.creatingNote || state.privacy);
+    if (state.creatingNote && !state.privacy) {
+      restoreNoteDraft('', el('noteCreateTitle'), el('noteCreateContent'), el('noteCreateWorkspace'));
+    }
     el('btnNewNote').disabled = state.privacy;
     renderNoteWorkspaceSelect();
     const items = state.notes || [];
@@ -4543,11 +4567,13 @@
         wInput.type = 'text';
         wInput.value = n.workspace || '';
         wInput.placeholder = tr('noteWorkspacePlaceholder');
+        bindNoteDraft(n.id, tInput, cInput, wInput);
         const saveBtn = mk('button', 'btn btn-xs btn-primary', tr('saveNote'));
         saveBtn.type = 'button';
         saveBtn.addEventListener('click', async () => {
           saveBtn.disabled = true;
           try {
+            const submitted = noteDrafts.get(n.id);
             await callServerTool('app_save_note', {
               id: n.id,
               title: tInput.value,
@@ -4556,7 +4582,10 @@
               sessionId: n.sessionId || '',
               sessionTitle: n.sessionTitle || '',
             });
-            state.editingNoteId = null;
+            if (submitted === noteDrafts.get(n.id)) {
+              noteDrafts.delete(n.id);
+              if (state.editingNoteId === n.id) state.editingNoteId = null;
+            }
             await loadNotes();
           } catch (err) {
             showToast(err.message, 'error');
@@ -4566,7 +4595,7 @@
         });
         const cancelBtn = mk('button', 'btn btn-xs btn-ghost', tr('cancel'));
         cancelBtn.type = 'button';
-        cancelBtn.addEventListener('click', () => { state.editingNoteId = null; renderNotesView(); });
+        cancelBtn.addEventListener('click', () => { noteDrafts.delete(n.id); state.editingNoteId = null; renderNotesView(); });
         card.append(
           tInput,
           cInput,
@@ -5037,8 +5066,6 @@
       fill.style.width = `${Math.max(2, Math.round((w.total / maxTotal) * 100))}%`;
       bar.append(fill);
       nameTd.append(bar);
-      const fps = buildFingerprintChips(m.responseModels);
-      if (fps) nameTd.append(fps);
       trEl.append(nameTd);
       for (const [text, title, cls] of [
         [formatExact(w.conversations), '', 'usage-col-num'],
@@ -5095,7 +5122,7 @@
     const rawItems = state.usage?.conversations || [];
     el('usageShowSubagents').closest('label').classList.toggle('hidden', !state.usageShowSubagents && !rawItems.some(c => c.isSubagent));
     const baseItems = state.usageShowSubagents ? rawItems : rawItems.filter(c => !c.isSubagent);
-    const needle = state.privacy ? '' : state.usageConvQuery.trim().toLowerCase();
+    const needle = state.usageConvQuery.trim().toLowerCase();
     const convModelEntry = (c, m) => m ? (c.models || []).find(x => x.model === m) : null;
     const metricTotal = c => state.usageConvModel ? (convModelEntry(c, state.usageConvModel)?.total || 0) : (c.total || 0);
     const metricTurns = c => state.usageConvModel ? (convModelEntry(c, state.usageConvModel)?.turns || 0) : (c.turns || 0);
@@ -5251,12 +5278,12 @@
     if (state.usage.sqliteAvailable === false) setStatus(tr('sqliteWarn'), '', 'error');
     else updateFooterSummary();
     renderUsageSummary();
-    renderActivity();
     renderDailyTrend();
-    renderCacheAlerts();
     renderModelsTable();
-    renderWorkspacesTable();
+    renderCacheAlerts();
     renderUsageConvs();
+    renderWorkspacesTable();
+    renderActivity();
   }
 
   // -------------------------------------------------------------------------
@@ -5760,17 +5787,34 @@
     }
   }
 
-  async function loadUsage(forceRefresh = false) {
+  function selectRange(range) {
+    state.range = range;
+    for (const btn of el('rangeGroup').querySelectorAll('button')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.range === range));
+    }
+  }
+
+  async function loadUsage(forceRefresh = false, nextRange = state.range) {
+    const prevRange = state.range;
+    const status = el('usageStatus');
+    status.classList.remove('is-error');
+    status.textContent = tr('loading');
     const seq = ++state.usageReqSeq;
     el('btnRefreshTop').classList.add('is-spinning');
     setStatus(tr('loading'), '');
     try {
-      const usage = await callServerTool('app_get_usage_dashboard', { range: state.range, forceRefresh });
+      const usage = await callServerTool('app_get_usage_dashboard', { range: nextRange, forceRefresh });
       if (seq !== state.usageReqSeq) return;
+      selectRange(nextRange);
       state.usage = usage;
+      status.textContent = '';
       renderUsageAll();
     } catch (err) {
-      if (seq === state.usageReqSeq) setStatus(err.message, '', 'error');
+      if (seq !== state.usageReqSeq) return;
+      selectRange(prevRange);
+      status.textContent = err.message;
+      status.classList.add('is-error');
+      updateFooterSummary();
     } finally {
       if (seq === state.usageReqSeq) el('btnRefreshTop').classList.remove('is-spinning');
     }
@@ -6135,7 +6179,7 @@
     }
   }
 
-  function switchTab(tab) {
+  function switchTab(tab, range = state.range) {
     state.tab = tab;
     el('tabSessions').setAttribute('aria-selected', String(tab === 'sessions'));
     el('tabImport').setAttribute('aria-selected', String(tab === 'import'));
@@ -6153,7 +6197,7 @@
       if (!state.impData) loadExternalImportSessions();
       else { renderExternalImportList(); renderExternalImportDetail(); updateFooterSummary(); }
     } else if (tab === 'usage') {
-      if (!state.usage) loadUsage(false);
+      if (!state.usage || range !== state.range) loadUsage(false, range);
       else renderUsageAll();
     } else if (tab === 'network') {
       renderNetworkCheck();
@@ -6320,12 +6364,28 @@
 
   el('btnPrivacy').addEventListener('click', () => {
     state.privacy = !state.privacy;
+    hideTooltip();
+    for (const [id, term] of [
+      ['searchInput', state.query], ['bmSearchInput', state.bmQuery],
+      ['noteSearchInput', state.noteQuery], ['usageConvSearch', state.usageConvQuery],
+    ]) {
+      const input = el(id);
+      input.readOnly = state.privacy;
+      input.value = state.privacy ? '' : term;
+    }
     if (state.privacy && state.cleanMode) {
       state.cleanMode = false;
       state.checkedSessionIds.clear();
     }
     renderLabels();
-    renderAllActive();
+    // Cached panels must also be safe before their next asynchronous refresh.
+    renderWorkspaceSelect();
+    renderSessionsList();
+    renderSessionDetail();
+    renderBookmarksView();
+    renderNotesView();
+    if (state.tab !== 'sessions') renderAllActive();
+    else updateFooterSummary();
   });
 
   el('btnLang').addEventListener('click', () => {
@@ -6419,6 +6479,7 @@
     state.noteWorkspace = e.target.value;
     loadNotes();
   });
+  bindNoteDraft('', el('noteCreateTitle'), el('noteCreateContent'), el('noteCreateWorkspace'));
   const validateNewNote = window.RegravitySharedUI.bindNoteLimit(el('noteCreateContent'), el('btnSaveNewNote'));
   el('btnNewNote').addEventListener('click', () => {
     if (state.privacy) return;
@@ -6426,14 +6487,16 @@
     renderNotesView();
     if (state.creatingNote) el('noteCreateTitle')?.focus();
   });
-  el('btnCancelNewNote').addEventListener('click', () => {
+  function clearNewNote() {
+    noteDrafts.delete('');
     state.creatingNote = false;
     el('noteCreateTitle').value = '';
     el('noteCreateContent').value = '';
     el('noteCreateWorkspace').value = '';
     validateNewNote();
     renderNotesView();
-  });
+  }
+  el('btnCancelNewNote').addEventListener('click', clearNewNote);
   el('btnSaveNewNote').addEventListener('click', async () => {
     const title = el('noteCreateTitle').value;
     const content = el('noteCreateContent').value;
@@ -6442,11 +6505,9 @@
     const btn = el('btnSaveNewNote');
     btn.disabled = true;
     try {
+      const submitted = noteDrafts.get('');
       await callServerTool('app_save_note', { title, content, workspace });
-      state.creatingNote = false;
-      el('noteCreateTitle').value = '';
-      el('noteCreateContent').value = '';
-      el('noteCreateWorkspace').value = '';
+      if (submitted === noteDrafts.get('')) clearNewNote();
       await loadNotes();
     } catch (err) {
       showToast(err.message, 'error');
@@ -6696,9 +6757,7 @@
 
   for (const btn of el('rangeGroup').querySelectorAll('button')) {
     btn.addEventListener('click', () => {
-      state.range = btn.dataset.range;
-      for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn));
-      loadUsage(false);
+      loadUsage(false, btn.dataset.range);
     });
   }
   for (const btn of el('activityModes').querySelectorAll('button')) {
@@ -6783,11 +6842,8 @@
   };
   handlers.onToolInput = (params) => {
     const a = params?.arguments || {};
-    if (typeof a.query === 'string' && a.query) { state.query = a.query; el('searchInput').value = a.query; }
-    if (a.range) {
-      state.range = a.range;
-      for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
-    }
+    if (typeof a.query === 'string' && a.query) { state.query = a.query; el('searchInput').value = state.privacy ? '' : a.query; }
+    if (a.range && !state.usage) selectRange(a.range);
     if (['sessions', 'import', 'usage', 'network', 'features'].includes(a.tab)) state.tab = a.tab;
   };
   handlers.onToolResult = (params) => {
@@ -6805,12 +6861,9 @@
       renderSessionsList();
       updateFooterSummary();
     }
-    if (sc.range) {
-      state.range = sc.range;
-      for (const b of el('rangeGroup').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.range === state.range));
-    }
+    if (sc.range && !state.usage) selectRange(sc.range);
     const wantTab = ['sessions', 'import', 'usage', 'network', 'features'].includes(sc.tab) ? sc.tab : state.tab;
-    switchTab(wantTab === 'import' && !isExternalSessionsVisible() ? 'sessions' : wantTab);
+    switchTab(wantTab === 'import' && !isExternalSessionsVisible() ? 'sessions' : wantTab, sc.range || state.range);
   };
 
   (async function boot() {

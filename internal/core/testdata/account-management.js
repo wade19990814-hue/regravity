@@ -211,7 +211,7 @@ verify(async () => {
   await click(localSwitch());
   check('enabling expands that service in place', customModels.open, true);
   await click('goToModels');
-  check('missing model action focuses manual entry', document.activeElement === customModels.querySelector('form input'), true);
+  check('missing model action focuses manual entry toggle', document.activeElement === customModels.querySelector('.service-manual-toggle'), true);
   check('activation before selecting a model is visibly pending and cannot be applied',el('serviceCatalogues').textContent.includes('待启用') && el('modelSave').disabled,true);
   check('switches are staged alongside model choices',el('modelSave').getClientRects().length > 0 && !actions.includes('select-models'),true);
   await click('modelRefresh');
@@ -449,11 +449,15 @@ verify(async () => {
   check('custom model choices share the wrapping layout',getComputedStyle(el('serviceCatalogues').querySelector('.model-chips')).flexWrap,'wrap');
   const filter = el('modelFilter');
   const entry = el('serviceCatalogues').querySelector('.service-manual input');
+  check('manual entry starts collapsed', entry.form.classList.contains('hidden'), true);
+  await click(el('serviceCatalogues').querySelector('.service-manual-toggle'));
+  check('manual entry opens on demand', entry.form.classList.contains('hidden'), false);
   entry.value = 'unfinished-model';
   filter.value = 'MODEL-6'; filter.dispatchEvent(new Event('input'));
   check('subscription search leaves custom input intact', entry.isConnected && entry.value === 'unfinished-model', true);
   check('search filters the individual model rows', el('modelChoices').children.length, 1);
-  await click(el('subscriptionBulk').querySelector('button'));
+  check('single result hides bulk operations', hidden('subscriptionBulk'), true);
+  await click(el('modelChoices').querySelector('input'));
   check('selection keeps earlier model hidden by filter and selected custom model', el('pendingModel').textContent.includes('3'), true);
   check('choosing alone does not apply', actions.includes('select-models'), false);
   await click('executor');
@@ -462,6 +466,7 @@ verify(async () => {
     !hidden('customExecutorContextNote'), true);
   await click('modelList');
   check('refresh keeps unfinished custom input', el('serviceCatalogues').querySelector('.service-manual input').value, 'unfinished-model');
+  el('serviceCatalogues').querySelector('.service-manual input').value = '';
   check('refresh preserves both pending executor choices', el('executor').checked && el('customExecutor').checked, true);
   check('first model selected marks the new provider as pending',localSwitch().checked && el('serviceCatalogues').textContent.includes('待启用'),true);
   await click(localSwitch());
@@ -682,6 +687,22 @@ verify(async () => {
   check('picking the first smart-routing target auto-enables the switch and clears paused styling',
     el('routingSmartEnabled').checked && !el('routingSmartControls').classList.contains('is-paused') &&
     hidden('routingSmartWarn') && !el('routingSave').disabled && !hidden('routingDiscard'), true);
+  await click('openModels');
+  await click(subscriptionSwitch());
+  await click('navGoogle');
+  check('account tabs share drafts and Google names the refresh action',
+    !hidden('modelsPendingDot') && !hidden('routingPendingDot') && !el('unsavedModal').open &&
+    el('modelRefresh').textContent.trim() === '刷新全部额度', true);
+  await click('navFeatures');
+  check('leaving Google names both drafts', el('unsavedModal').open &&
+    el('unsavedPages').textContent === '供应商和模型 · 模型调度', true);
+  await click('btnUnsavedStay');
+  await click('openModels');
+  await click('modelDiscard');
+  await click('navRouting');
+  await click('navFeatures');
+  check('routing-only prompt names routing', el('unsavedPages').textContent, '模型调度');
+  await click('btnUnsavedStay');
   await click('routingDiscard');
   check('discard restores applied smart routing state',
     !el('routingSmartEnabled').checked && el('routingSmartControls').classList.contains('is-paused') && hidden('routingFooter'), true);

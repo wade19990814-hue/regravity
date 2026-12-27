@@ -563,9 +563,13 @@
     syncActionRowVisibility();
   }
 
+  const accountViews = ['models', 'routing', 'google'];
   function switchView(target, forceLeave) {
     if (isOperating || target === activeView) return;
-    if ((activeView === 'models' || activeView === 'routing') && !forceLeave && accountsPanel.hasUnsavedDrafts()) {
+    const leavingAccounts = accountViews.includes(activeView) && !accountViews.includes(target);
+    const pending = leavingAccounts && !forceLeave ? accountsPanel.pendingPages() : [];
+    if (pending.length) {
+      document.getElementById('unsavedPages').textContent = pending.join(' · ');
       pendingView = target;
       elUnsavedModal.showModal();
       document.getElementById('btnUnsavedStay').focus();
@@ -582,12 +586,12 @@
     if (prev === 'netcheck' && target !== 'netcheck') {
       netcheckPanel.toggle(false);
     }
-    if (target === 'models' || target === 'google' || target === 'routing') {
+    if (accountViews.includes(target)) {
       applyNavState(target);
-      accountsPanel.toggle(true, target === 'google' ? 'google' : target === 'routing' ? 'routing' : 'providers', Boolean(forceLeave));
+      accountsPanel.toggle(true, target === 'google' ? 'google' : target === 'routing' ? 'routing' : 'providers');
       return;
     }
-    if (prev === 'models' || prev === 'google' || prev === 'routing') {
+    if (leavingAccounts) {
       accountsPanel.toggle(false);
     }
     applyNavState(target);

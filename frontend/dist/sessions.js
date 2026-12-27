@@ -59,6 +59,8 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   let noteSearchTimer = null;
   let editingNoteId = null;
   let creatingNote = false;
+  const noteDrafts = new Map();
+  const bookmarkDrafts = new Map();
   let selectedId = '';
   let detailData = null;
   let query = '';
@@ -127,18 +129,19 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     }).format(d);
   }
 
-  function createNoteEditor({ value, placeholder, saveText, onSave, onCancel, onRemove, showMemoryToggle, pinnedToMemory }) {
+  function createNoteEditor({ key, value, placeholder, saveText, onSave, onCancel, onRemove, showMemoryToggle, pinnedToMemory }) {
     const editor = mk('div', 'session-note-editor');
     const input = mk('input', 'session-note-input');
     input.type = 'text';
-    input.value = value || '';
+    const draft = bookmarkDrafts.get(key);
+    input.value = draft?.value ?? value ?? '';
     if (placeholder) input.placeholder = placeholder;
     let memCheck = null;
     if (showMemoryToggle) {
       const memWrap = mk('label', 'session-memory-opt');
       memCheck = document.createElement('input');
       memCheck.type = 'checkbox';
-      memCheck.checked = Boolean(pinnedToMemory);
+      memCheck.checked = draft?.checked ?? Boolean(pinnedToMemory);
       memWrap.append(memCheck, document.createTextNode(label('压缩必留', 'Keep after /compact')));
       editor.append(input, memWrap);
     } else {
@@ -151,7 +154,13 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       return b;
     };
     const saveBtn = mkBtn('btn-xs btn-primary', saveText, () => onSave(input.value, memCheck ? memCheck.checked : Boolean(pinnedToMemory)));
-    const cancelBtn = mkBtn('btn-xs btn-ghost', label('取消', 'Cancel'), onCancel);
+    const remember = () => bookmarkDrafts.set(key, { value: input.value, checked: memCheck?.checked });
+    input.addEventListener('input', remember);
+    memCheck?.addEventListener('change', remember);
+    const cancelBtn = mkBtn('btn-xs btn-ghost', label('取消', 'Cancel'), () => {
+      bookmarkDrafts.delete(key);
+      onCancel();
+    });
     editor.append(saveBtn, cancelBtn);
     if (onRemove) editor.append(mkBtn('btn-xs btn-danger-ghost', label('取消收藏', 'Remove'), onRemove));
     input.addEventListener('keydown', e => {
@@ -1160,6 +1169,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
       const barNodes = [];
       if (editingSessionNote && !isMasked()) {
         barNodes.push(createNoteEditor({
+          key: 'session:' + detailData.id,
           value: detailData.sessionNote,
           placeholder: label('为这个会话添加备注（可选）…', 'Add an optional note for this session…'),
           saveText: label('保存收藏', 'Save'),
@@ -1423,6 +1433,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
       if (editingStep === msg.stepIndex) {
         card.append(createNoteEditor({
+          key: 'step:' + detailData.id + ':' + msg.stepIndex,
           value: msg.note,
           placeholder: label('添加收藏备注（可选），方便以后搜索…', 'Add an optional note for quick search later…'),
           saveText: label('保存收藏', 'Save'),
@@ -1581,6 +1592,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
       if (editingBookmarkId === bm.id && !isMasked()) {
         card.append(createNoteEditor({
+          key: bm.id,
           value: bm.note,
           saveText: label('保存', 'Save'),
           showMemoryToggle: true,
@@ -1596,6 +1608,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
                 pinnedToMemory: Boolean(memVal), role: bm.role,
                 excerpt: bm.excerpt, note: val,
               });
+              bookmarkDrafts.delete(bm.id);
               editingBookmarkId = null;
               await loadBookmarks();
               if (selectedId === bm.sessionId && detailData && detailData.id === bm.sessionId) loadDetail(bm.sessionId);
@@ -1634,28 +1647,37 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
   }
 
   function buildNoteEditorForm(initial, onSave, onCancel) {
+    const key = initial?.id || '';
+    const draft = noteDrafts.get(key) || initial;
     const form = mk('form', 'note-editor-card');
     const titleInp = mk('input', 'note-editor-input');
     titleInp.type = 'text';
-    titleInp.value = initial?.title || '';
+    titleInp.value = draft?.title || '';
     titleInp.placeholder = label('笔记标题（可留空自动提取）', 'Note title (optional)');
 
     const bodyArea = mk('textarea', 'note-editor-textarea');
-    bodyArea.value = initial?.content || '';
+    bodyArea.value = draft?.content || '';
     bodyArea.placeholder = label('输入笔记内容（支持 Markdown）…', 'Write note content (Markdown supported)…');
 
     const row = mk('div', 'note-editor-row');
     const metaInputs = mk('div', 'note-editor-meta-inputs');
     const wsInp = mk('input', 'note-editor-input');
     wsInp.type = 'text';
-    wsInp.value = initial?.workspace || '';
+    wsInp.value = draft?.workspace || '';
     wsInp.placeholder = label('关联项目（可选）', 'Project (optional)');
     metaInputs.append(wsInp);
 
     const acts = mk('div', 'note-editor-actions');
     const cancelBtn = mk('button', 'btn-xs btn-ghost', label('取消', 'Cancel'));
     cancelBtn.type = 'button';
-    cancelBtn.addEventListener('click', onCancel);
+    const remember = () => noteDrafts.set(key, {
+      title: titleInp.value, content: bodyArea.value, workspace: wsInp.value,
+    });
+    for (const field of [titleInp, bodyArea, wsInp]) field.addEventListener('input', remember);
+    cancelBtn.addEventListener('click', () => {
+      noteDrafts.delete(key);
+      onCancel();
+    });
     const saveBtn = mk('button', 'btn-xs btn-primary', label('保存', 'Save'));
     saveBtn.type = 'submit';
     acts.append(cancelBtn, saveBtn);
@@ -1695,6 +1717,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
 
   function renderNotes() {
     renderNotesBadge();
+    el('notesCreateBtn').disabled = isMasked();
     const editorHost = el('notesEditorHost');
     if (editorHost) {
       editorHost.classList.toggle('hidden', !creatingNote || isMasked());
@@ -1704,8 +1727,12 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           async payload => {
             const app = backend();
             if (!app?.SaveNote) return;
+            const submitted = noteDrafts.get('');
             await app.SaveNote(payload);
-            creatingNote = false;
+            if (submitted === noteDrafts.get('')) {
+              noteDrafts.delete('');
+              creatingNote = false;
+            }
             await loadNotes();
             setStatus(label('已保存笔记', 'Note saved'));
           },
@@ -1734,8 +1761,12 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           async payload => {
             const app = backend();
             if (!app?.SaveNote) return;
+            const submitted = noteDrafts.get(n.id);
             await app.SaveNote(payload);
-            editingNoteId = null;
+            if (submitted === noteDrafts.get(n.id)) {
+              noteDrafts.delete(n.id);
+              if (editingNoteId === n.id) editingNoteId = null;
+            }
             await loadNotes();
             setStatus(label('已更新笔记', 'Note updated'));
           },
@@ -2014,6 +2045,7 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         workspace: detailData.workspace,
         ...fields,
       });
+      bookmarkDrafts.delete(fields.role === 'session' ? 'session:' + targetId : 'step:' + targetId + ':' + fields.stepIndex);
       if (selectedId === targetId) onClear();
       setStatus(label('已保存收藏', 'Bookmark saved'), false);
       const tasks = [loadList(false)];
@@ -2371,22 +2403,24 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     renderBookmarks();
   });
 
-  privacy?.addEventListener('change', () => {
+  function syncPrivacy() {
     if (isMasked()) {
       cleanMode = false;
       checkedIds.clear();
-      editingStep = null;
-      editingSessionNote = false;
-      editingBookmarkId = null;
-      editingNoteId = null;
-      creatingNote = false;
+    }
+    for (const [id, term] of [['sessionsSearch', query], ['bookmarksSearch', bookmarkQuery], ['notesSearch', noteQuery]]) {
+      const field = el(id);
+      field.readOnly = isMasked();
+      field.value = isMasked() ? '' : term;
     }
     renderStatus();
     renderList();
     renderDetail();
-    if (subView === 'bookmarks') renderBookmarks();
-    if (subView === 'notes') renderNotes();
-  });
+    renderBookmarks();
+    renderNotes();
+  }
+  privacy?.addEventListener('change', syncPrivacy);
+  if (isMasked()) syncPrivacy();
 
   syncStaticPlaceholders();
 

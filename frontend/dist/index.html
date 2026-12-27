@@ -56,6 +56,7 @@
           </svg>
           <span class="nav-label" data-en="Providers and models">供应商和模型</span>
           <span class="nav-badge" id="accountsDetail"></span>
+          <span class="pending-dot hidden" id="modelsPendingDot" aria-hidden="true"></span>
         </button>
 
         <button type="button" class="nav-item" id="navRouting" role="tab" aria-selected="false" aria-controls="modelsPanel" aria-expanded="false">
@@ -68,6 +69,7 @@
           </svg>
           <span class="nav-label" data-en="Model routing">模型调度</span>
           <span class="nav-badge" id="routingNavBadge"></span>
+          <span class="pending-dot hidden" id="routingPendingDot" aria-hidden="true"></span>
         </button>
 
         <button type="button" class="nav-item" id="navUsage" role="tab" aria-selected="false" aria-controls="usagePanel">
@@ -683,6 +685,7 @@
             </div>
           </div>
 
+          <p id="usageStatus" class="manager-notice usage-status-line" role="status"></p>
           <section class="card usage-summary-card">
             <div class="usage-kpi-grid">
               <div class="usage-kpi"><span class="usage-kpi-label" data-en="Input">输入</span><bdi class="usage-kpi-val" id="usageInput" dir="ltr">0</bdi></div>
@@ -696,18 +699,6 @@
 
           <section class="card usage-card">
             <div class="usage-card-head">
-              <h3 class="usage-card-title" data-en="Token activity">Token 活动</h3>
-              <div class="usage-mode-tabs" id="usageActivityModes" role="group">
-                <button type="button" data-mode="daily" aria-pressed="true" data-en="Daily">每天</button>
-                <button type="button" data-mode="weekly" aria-pressed="false" data-en="Weekly">每周</button>
-                <button type="button" data-mode="cumulative" aria-pressed="false" data-en="Cumulative">累计总量</button>
-              </div>
-            </div>
-            <div class="usage-card-body" id="usageActivityBody"></div>
-          </section>
-
-          <section class="card usage-card">
-            <div class="usage-card-head">
               <h3 class="usage-card-title" data-en="Daily trend">每日趋势</h3>
               <div class="usage-legend">
                 <span class="usage-legend-item"><i class="legend-dot seg-input"></i><span data-en="Input">输入</span></span>
@@ -717,14 +708,6 @@
               </div>
             </div>
             <div class="usage-card-body" id="usageTrendBody"></div>
-          </section>
-
-          <section class="card usage-card hidden" id="usageCacheAlertsCard">
-            <div class="usage-card-head">
-              <span class="title-with-tip"><h3 class="usage-card-title" data-en="Cache health check">缓存健康体检</h3><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.">扫描当前时间范围内的多轮会话，自动标出平均缓存命中偏低、单轮缓存骤降或中途频繁切换模型的对话，方便排查额外额度消耗。</span></span></span>
-              <span class="usage-conv-summary" id="usageCacheAlertsBadge"></span>
-            </div>
-            <div class="usage-cache-alert-list" id="usageCacheAlertsList"></div>
           </section>
 
           <section class="card usage-card">
@@ -751,24 +734,12 @@
             <p class="empty-row hidden" id="usageModelsEmpty"></p>
           </section>
 
-          <section class="card usage-card hidden" id="usageWorkspacesCard">
+          <section class="card usage-card hidden" id="usageCacheAlertsCard">
             <div class="usage-card-head">
-              <h3 class="usage-card-title" data-en="By workspace">按工作区统计</h3>
+              <span class="title-with-tip"><h3 class="usage-card-title" data-en="Cache health check">缓存健康体检</h3><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Scans multi-turn chats in the selected range to flag low cache hit rates, sharp cache drops, or frequent mid-chat model switches.">扫描当前时间范围内的多轮会话，自动标出平均缓存命中偏低、单轮缓存骤降或中途频繁切换模型的对话，方便排查额外额度消耗。</span></span></span>
+              <span class="usage-conv-summary" id="usageCacheAlertsBadge"></span>
             </div>
-            <div class="usage-table-wrap">
-              <table class="usage-table">
-                <thead>
-                  <tr>
-                    <th class="usage-col-name" data-en="Workspace">工作区</th>
-                    <th class="usage-col-num" data-en="Sessions">会话</th>
-                    <th class="usage-col-num" data-en="Turns">轮次</th>
-                    <th class="usage-col-num" data-en="Total">合计</th>
-                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
-                  </tr>
-                </thead>
-                <tbody id="usageWorkspacesBody"></tbody>
-              </table>
-            </div>
+            <div class="usage-cache-alert-list" id="usageCacheAlertsList"></div>
           </section>
 
           <section class="card usage-card">
@@ -804,7 +775,37 @@
             <ul class="usage-conv-list" id="usageConversations"></ul>
           </section>
 
-          <p id="usageStatus" class="manager-notice usage-status-line" role="status"></p>
+          <section class="card usage-card hidden" id="usageWorkspacesCard">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="By workspace">按工作区统计</h3>
+            </div>
+            <div class="usage-table-wrap">
+              <table class="usage-table">
+                <thead>
+                  <tr>
+                    <th class="usage-col-name" data-en="Workspace">工作区</th>
+                    <th class="usage-col-num" data-en="Sessions">会话</th>
+                    <th class="usage-col-num" data-en="Turns">轮次</th>
+                    <th class="usage-col-num" data-en="Total">合计</th>
+                    <th class="usage-col-num"><span class="title-with-tip title-with-tip-end"><span data-en="Est. API">等效费用</span><span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" data-en="Estimated equivalent cost based on public API list prices (including cache-read discounts) for reference only; not your subscription bill.">按各模型主流公开 API 牌价估算的参考费用（已计入缓存命中折扣），仅用于衡量消耗量级，并非订阅账单扣费。</span></span></span></th>
+                  </tr>
+                </thead>
+                <tbody id="usageWorkspacesBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card usage-card">
+            <div class="usage-card-head">
+              <h3 class="usage-card-title" data-en="Yearly activity">全年活动</h3>
+              <div class="usage-mode-tabs" id="usageActivityModes" role="group">
+                <button type="button" data-mode="daily" aria-pressed="true" data-en="Daily">每天</button>
+                <button type="button" data-mode="weekly" aria-pressed="false" data-en="Weekly">每周</button>
+                <button type="button" data-mode="cumulative" aria-pressed="false" data-en="Cumulative">累计总量</button>
+              </div>
+            </div>
+            <div class="usage-card-body" id="usageActivityBody"></div>
+          </section>
         </div>
       </section>
 
@@ -1222,7 +1223,7 @@
 
   <dialog class="modal-box" id="unsavedModal" aria-labelledby="unsavedTitle" aria-describedby="unsavedBody">
     <h3 id="unsavedTitle" data-en="Discard unsaved changes?">放弃未应用的更改？</h3>
-    <p class="modal-desc" id="unsavedBody" data-en="Switching tabs will discard your pending provider and model changes.">切换页面将放弃当前未应用的供应商和模型更改。</p>
+    <p class="modal-desc" id="unsavedBody"><span data-en="Leaving will discard unsaved changes on these pages.">离开将放弃以下页面的未保存更改。</span> <strong id="unsavedPages"></strong></p>
     <div class="modal-actions">
       <button type="button" class="btn btn-ghost" id="btnUnsavedStay" autofocus data-en="Stay">留在此页</button>
       <button type="button" class="btn btn-danger" id="btnUnsavedLeave" data-en="Discard and leave">放弃并离开</button>

@@ -12,6 +12,9 @@ window.addEventListener('message', ({ data }) => {
     result = { notes: [{id: 'n', title: 'Example', content: 'draft'}] };
   } else if (name === 'app_save_note') {
     check('oversized notes never reach the server', true, false);
+  } else if (name === 'app_get_usage_dashboard') {
+    result = args.range === 'today' ? { isError: true, content: [{text: 'Range failed'}] } :
+      {summary: {}, workspaces: [{workspace: 'Example', total: 12}]};
   } else if (name === 'app_get_settings') {
     result = { externalSessionsEnabled: true };
   } else if (name === 'app_list_external_sessions') {
@@ -61,6 +64,17 @@ verify(async () => {
   editBody.value = 'x'.repeat(16001);
   editBody.dispatchEvent(new Event('input'));
   check('oversized edit cannot be saved', document.querySelector('#notesList .btn-primary').disabled, true);
+  get('btnPrivacy').click();
+  check('privacy hides the editor', document.querySelector('#notesList textarea'), null);
+  get('btnPrivacy').click();
+  check('unmask restores the edit', document.querySelector('#notesList textarea').value, editBody.value);
+  get('tabUsage').click();
+  await settle(80);
+  check('workspace usage renders', get('workspacesBody').rows.length, 1);
+  document.querySelector('#rangeGroup [data-range="today"]').click();
+  await settle(80);
+  check('usage failure preserves selected range', get('usageStatus').textContent === 'Range failed' &&
+    document.querySelector('#rangeGroup [aria-pressed="true"]').dataset.range === '30d', true);
   get('tabImport').click();
   await settle(80);
   check('one external source needs no selector', !get('impSourceGroup').offsetWidth && get('impSummaryPill').textContent.includes('Codex'), true);

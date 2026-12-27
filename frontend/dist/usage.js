@@ -716,8 +716,6 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       fill.style.width = Math.max(2, Math.round(((w.total || 0) / maxTotal) * 100)) + '%';
       bar.append(fill);
       nameTd.append(bar);
-      const fps = buildFingerprintChips(m.responseModels, true);
-      if (fps) nameTd.append(fps);
       tr.append(nameTd);
 
       const cells = [
@@ -747,7 +745,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     const masked = !!privacy?.checked;
     el('usageShowSubagents').closest('label').classList.toggle('hidden', !convShowSubagents && !rawItems.some(c => c.isSubagent));
     const baseItems = convShowSubagents ? rawItems : rawItems.filter(c => !c.isSubagent);
-    const needle = masked ? '' : convQuery.trim().toLowerCase();
+    const needle = convQuery.trim().toLowerCase();
     const isFiltered = Boolean(needle || convWorkspace || convModel);
 
     let items = baseItems;
@@ -1019,15 +1017,23 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
 
   function renderAll() {
     renderSummary();
-    renderActivity();
     renderDailyTrend();
-    renderCacheAlerts();
     renderModels();
-    renderWorkspaces();
+    renderCacheAlerts();
     renderConversations();
+    renderWorkspaces();
+    renderActivity();
   }
 
-  async function load(forceRefresh = false) {
+  function selectRange(range) {
+    rangeKey = range;
+    document.querySelectorAll('#usageRangeGroup button[data-range]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.range === range));
+    });
+  }
+
+  async function load(forceRefresh = false, nextRange = rangeKey) {
+    const prevRange = rangeKey;
     const app = backend();
     const statusEl = el('usageStatus');
     const refreshBtn = el('usageRefresh');
@@ -1047,8 +1053,9 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       statusEl.dataset.state = '';
     }
     try {
-      const result = await app.GetUsageDashboard(rangeKey, forceRefresh);
+      const result = await app.GetUsageDashboard(nextRange, forceRefresh);
       if (seq !== reqSeq) return;
+      selectRange(nextRange);
       data = result;
       renderAll();
       if (statusEl) {
@@ -1063,6 +1070,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       }
     } catch (err) {
       if (seq !== reqSeq) return;
+      selectRange(prevRange);
       if (statusEl) {
         statusEl.textContent = errorText(err);
         statusEl.dataset.state = 'error';
@@ -1079,12 +1087,8 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
   document.querySelectorAll('#usageRangeGroup button[data-range]').forEach(btn => {
     btn.addEventListener('click', () => {
       const next = btn.dataset.range;
-      if (next === rangeKey && data) return;
-      rangeKey = next;
-      document.querySelectorAll('#usageRangeGroup button[data-range]').forEach(b => {
-        b.setAttribute('aria-pressed', String(b.dataset.range === rangeKey));
-      });
-      if (active) load(false);
+      if (next === rangeKey && data && !loading) return;
+      if (active) load(false, next);
     });
   });
 
@@ -1138,13 +1142,19 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     if (!loading) load(true);
   });
 
-  privacy?.addEventListener('change', () => {
-    if (active && data) {
+  function syncPrivacy() {
+    const search = el('usageConvSearch');
+    search.readOnly = !!privacy?.checked;
+    search.value = search.readOnly ? '' : convQuery;
+    hideTooltip();
+    if (data) {
       renderCacheAlerts();
       renderWorkspaces();
       renderConversations();
     }
-  });
+  }
+  privacy?.addEventListener('change', syncPrivacy);
+  syncPrivacy();
 
   syncConvPlaceholders();
 
