@@ -67,6 +67,12 @@ verify(async () => {
     const track = host.shadowRoot.querySelector('.track');
     const fill = host.shadowRoot.querySelector('.fill');
     const handle = host.shadowRoot.querySelector('.handle');
+    document.documentElement.style.colorScheme = 'dark';
+    document.documentElement.style.setProperty('--vscode-foreground', '#ffffff');
+    check('dark mode fill stays distinct from white handle even with white host foreground',
+        getComputedStyle(fill).backgroundColor !== getComputedStyle(handle).backgroundColor, true);
+    document.documentElement.style.removeProperty('color-scheme');
+    document.documentElement.style.removeProperty('--vscode-foreground');
     host.style.setProperty('--travel-time','0ms');
     for (const width of ['190px','233.5px','272px']) {
         rail.style.width = width;
