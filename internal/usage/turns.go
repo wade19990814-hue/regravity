@@ -15,16 +15,17 @@ var validConversationIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 
 // TurnUsage describes token consumption and cache hit rate for one model turn.
 type TurnUsage struct {
-	Index       int     `json:"index"`
-	TimestampMs int64   `json:"timestampMs"`
-	Model       string  `json:"model"`
-	Input       uint64  `json:"input"`
-	Thinking    uint64  `json:"thinking"`
-	Output      uint64  `json:"output"`
-	CacheRead   uint64  `json:"cacheRead"`
-	CacheWrite  uint64  `json:"cacheWrite"`
-	Total       uint64  `json:"total"`
-	CacheRate   float64 `json:"cacheRate"` // -1 when no input tokens were reported
+	Index         int     `json:"index"`
+	TimestampMs   int64   `json:"timestampMs"`
+	Model         string  `json:"model"`
+	ResponseModel string  `json:"responseModel,omitempty"`
+	Input         uint64  `json:"input"`
+	Thinking      uint64  `json:"thinking"`
+	Output        uint64  `json:"output"`
+	CacheRead     uint64  `json:"cacheRead"`
+	CacheWrite    uint64  `json:"cacheWrite"`
+	Total         uint64  `json:"total"`
+	CacheRate     float64 `json:"cacheRate"` // -1 when no input tokens were reported
 }
 
 // GetConversationTurns reads a single conversation's SQLite database read-only
@@ -81,7 +82,7 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 	// Keep the source step until both tables have been merged. Generations
 	// without a linked step keep their position relative to the preceding row.
 	stepIndex := 0
-	appendTurn := func(tsMs int64, model string, u *parsedUsage) {
+	appendTurn := func(tsMs int64, model, responseModel string, u *parsedUsage) {
 		if u == nil || !u.HasUsageData {
 			return
 		}
@@ -94,16 +95,17 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 			cacheRate = float64(u.CacheRead) / float64(totalInput)
 		}
 		turns = append(turns, TurnUsage{
-			Index:       stepIndex,
-			TimestampMs: tsMs,
-			Model:       model,
-			Input:       u.Input,
-			Thinking:    u.Thinking,
-			Output:      u.Output,
-			CacheRead:   u.CacheRead,
-			CacheWrite:  u.CacheWrite,
-			Total:       u.Total,
-			CacheRate:   cacheRate,
+			Index:         stepIndex,
+			TimestampMs:   tsMs,
+			Model:         model,
+			ResponseModel: responseModel,
+			Input:         u.Input,
+			Thinking:      u.Thinking,
+			Output:        u.Output,
+			CacheRead:     u.CacheRead,
+			CacheWrite:    u.CacheWrite,
+			Total:         u.Total,
+			CacheRate:     cacheRate,
 		})
 	}
 
@@ -126,13 +128,14 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 					}
 				}
 			}
+			rm := formatResponseModel(gm.ResponseModel)
 			if gm.Usage != nil && gm.Usage.HasUsageData {
 				enumNum := cmp.Or(gm.ModelEnumNumeric, gm.Usage.ModelEnum, stepFallbackEnum)
 				model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
 				if len(gm.StepIndices) > 0 {
 					stepIndex = gm.StepIndices[0]
 				}
-				appendTurn(tsMs, model, gm.Usage)
+				appendTurn(tsMs, model, rm, gm.Usage)
 				for _, idx := range gm.StepIndices {
 					if st, ok := steps[idx]; ok {
 						st.consumed = true
@@ -144,7 +147,7 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 						enumNum := cmp.Or(gm.ModelEnumNumeric, st.usage.ModelEnum, st.fallbackEnum)
 						model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
 						stepIndex = idx
-						appendTurn(st.tsMs, model, st.usage)
+						appendTurn(st.tsMs, model, rm, st.usage)
 						st.consumed = true
 					}
 				}
@@ -159,7 +162,7 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 		}
 		model := resolveModelName("", "", cmp.Or(st.usage.ModelEnum, st.fallbackEnum))
 		stepIndex = idx
-		appendTurn(st.tsMs, model, st.usage)
+		appendTurn(st.tsMs, model, "", st.usage)
 	}
 
 	sort.SliceStable(turns, func(i, j int) bool { return turns[i].Index < turns[j].Index })

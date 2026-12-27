@@ -556,3 +556,65 @@ func TestScannerOrdersFallbackStepsDeterministically(t *testing.T) {
 		}
 	}
 }
+
+func TestResponseModelFingerprints(t *testing.T) {
+	root := t.TempDir()
+	convDir := filepath.Join(root, "conversations")
+	if err := os.MkdirAll(convDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Date(2026, 12, 28, 2, 0, 0, 0, time.Local)
+	dbPath := filepath.Join(convDir, "conv-fp.db")
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`CREATE TABLE steps (idx INTEGER PRIMARY KEY, step_type INTEGER, metadata BLOB);
+		CREATE TABLE gen_metadata (id INTEGER PRIMARY KEY, data BLOB);`); err != nil {
+		t.Fatal(err)
+	}
+
+	makeGM := func(stepIdx uint64, enumVal uint64, respModel string, input uint64) []byte {
+		u := makeUsageProto(enumVal, input, 200, 0, 1000, 50, 150, true)
+		inner := append(encodeVarintField(3, enumVal), encodeBytesField(4, u)...)
+		inner = append(inner, encodeBytesField(19, []byte(respModel))...)
+		blob := encodeBytesField(1, inner)
+		return append(blob, encodeVarintField(2, stepIdx)...)
+	}
+
+	stepMeta := encodeBytesField(1, makeTimestampProto(now))
+	if _, err := db.Exec(`INSERT INTO steps VALUES (1, 15, ?), (2, 15, ?), (3, 15, ?)`, stepMeta, stepMeta, stepMeta); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO gen_metadata VALUES (1, ?), (2, ?), (3, ?)`,
+		makeGM(1, 1533, "models/gemini-4-neon", 500),
+		makeGM(2, 1533, "gemini-4-neon-s", 600),
+		makeGM(3, 1533, "gemini-4-neon-s", 700),
+	); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.Close()
+
+	svc := NewService(root, filepath.Join(root, "cache.json"))
+	svc.now = func() time.Time { return now }
+
+	dash, err := svc.Query("7d", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(dash.Models) != 1 || dash.Models[0].Model != "Gemini 4 Neon" {
+		t.Fatalf("expected single Gemini 4 Neon model, got %+v", dash.Models)
+	}
+	rms := dash.Models[0].ResponseModels
+	if len(rms) != 2 || rms[0].ID != "gemini-4-neon-s" || rms[0].Turns != 2 || rms[1].ID != "gemini-4-neon" || rms[1].Turns != 1 {
+		t.Fatalf("unexpected responseModels: %+v", rms)
+	}
+
+	turns, err := svc.GetConversationTurns("conv-fp", 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(turns) != 3 || turns[0].ResponseModel != "gemini-4-neon" || turns[1].ResponseModel != "gemini-4-neon-s" {
+		t.Fatalf("unexpected turns responseModel: %+v", turns)
+	}
+}

@@ -43,6 +43,7 @@
     const metricsByID = {
       1: {
         used: 1000, limit: 10000, speed: 11, streamingSpeed: 28.5, overallSpeed: 19, cacheRate: 0.5, firstToken: 0.35,
+        responseModel: 'gemini-4-neon-s',
         contextBreakdown: { system: 300, conversation: 700, items: [{ name: 'Tools', tokens: 200 }, { name: 'System Prompt', tokens: 100 }] },
       },
       2: { used: 2000, limit: null, speed: 22, streamingSpeed: null, overallSpeed: null, cacheRate: 0.1, firstToken: null },
@@ -145,7 +146,7 @@
         check('isolated percentage', weeklyBalance.tagName, 'BDI');
         check('percentage direction', getComputedStyle(weeklyBalance).direction, 'ltr');
         check('percentage uses the Arabic number format', weeklyBalance.textContent,
-          new Intl.NumberFormat('ar', { style: 'percent', maximumFractionDigits: 1 }).format(0.934));
+          new Intl.NumberFormat('ar', { style: 'percent', maximumFractionDigits: 0 }).format(0.934));
         return;
       }
 
@@ -171,8 +172,6 @@
 
       check('left pane usage', progress('left'), '10%');
       check('right pane missing a context limit', contextText('right') + '|' + visibleValues('right')[0], '≈2k tokens|22 tok/s');
-      check('three-item performance grid uses three columns',
-        detailFor('right').querySelector('.ai18n-perf-grid').getAttribute('data-cols'), '3');
       check('side question uses its own data', progress('side'), '30%');
       check('read-only subagent uses its own data', progress('subagent'), '40%');
       check('read-only subagent ring stays in its toolbar', control('subagent').parentElement.tagName, 'NAV');
@@ -184,7 +183,7 @@
       check('wide pill is expanded', control('left').hasAttribute('data-compact'), false);
       check('wide pill shows active Claude quota', control('left').querySelector('.ai18n-pill-quota').hidden, false);
       check('wide pill marks critical 0% quota tone', control('left').querySelector('.ai18n-pill-quota-item').dataset.tone, 'critical');
-      check('wide pill shows streaming speed', control('left').querySelector('.ai18n-pill-speed').textContent, '28.5 tok/s');
+      check('wide pill shows streaming speed', control('left').querySelector('.ai18n-pill-speed').textContent, '29 tok/s');
 
       // A flex-1 left model-group spans to the right controls, leaving whitespace after the pill itself.
       const leftGroup = document.querySelector('#left .model-group');
@@ -252,7 +251,7 @@
       check('Gemini group name and periods sort 5h before weekly',
         groups[0].querySelector('.ai18n-quota-group-name').textContent + '|' +
         geminiRows.map(r => r.querySelector('.ai18n-quota-label').textContent.replace(/\s/g, '') + ':' + r.querySelector('bdi').textContent).join('|'),
-        'Gemini|5小时:100%|每周:93.4%');
+        'Gemini|5小时:100%|每周:93%');
       check('100% quota row omits inline countdown', Boolean(geminiRows[0].querySelector('.ai18n-quota-reset')), false);
       check('Claude group shows depleted 5h quota with localized reset countdown and missing weekly dash',
         groups[1].querySelector('.ai18n-quota-group-name').textContent + '|' +
@@ -288,12 +287,13 @@
       check('all context breakdown numbers align on the right edge', valRights.every(r => Math.abs(r - valRights[0]) <= 1), true);
       sysBtn.click();
       check('clicking again collapses static sub-items', subBox.hidden, true);
-      check('left pane shows streaming and overall speed rows without redundant average speed', visibleLabels('left').join('|'),
-        '流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
-      check('left pane context and performance values reflect streaming and overall speeds and cache',
+      check('left pane shows response model plus streaming and overall speed rows', visibleLabels('left').join('|'),
+        '响应模型|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
+      check('left pane context and performance values reflect response model, integer speeds, 1-decimal cache and TTFT',
         contextText('left') + '|' + visibleValues('left').join('|'),
-        '≈10% · 1k / 10k tokens|28.5 tok/s|19 tok/s|50%|0.35 s');
-      check('medium pane also shows streaming and overall speed rows', visibleLabels('medium').join('|'),
+        '≈10% · 1k / 10k tokens|gemini-4-neon-s|29 tok/s|19 tok/s|50%|0.4 s');
+      check('variant response model is highlighted', detail.querySelector('.ai18n-perf-item.is-model dd').getAttribute('data-variant'), 'true');
+      check('medium pane omits response model row when absent', visibleLabels('medium').join('|'),
         '流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
 
       const leftPicker = document.querySelector('#left [data-testid="model-selector-trigger"]');
@@ -347,7 +347,7 @@
       const quotaCallsBeforeTurnEnd = quotaCalls;
       document.querySelector('[data-testid="input-cancel-button"]').remove();
       await settle(4100);
-      check('generation end refreshes speed', visibleValues('left')[0], '42 tok/s');
+      check('generation end refreshes speed', visibleValues('left')[1], '42 tok/s');
       check('generation end triggers live quota refresh without waiting for 60s TTL',
         quotaCalls > quotaCallsBeforeTurnEnd && lastQuotaForce === true, true);
       check('inline quota pill updates immediately when turn consumes quota',
@@ -404,7 +404,7 @@
       await settle(30);
       check('a late response does not overwrite the active panel', detailFor('right').querySelector('.ai18n-quota-empty').textContent,
         '暂无额度数据');
-      check('quota failure preserves conversation metrics', visibleValues('left')[0], '42 tok/s');
+      check('quota failure preserves conversation metrics', visibleValues('left')[1], '42 tok/s');
       right.hidden = true;
       await settle(100);
       check('hidden panes release their ring', Boolean(control('right')), false);

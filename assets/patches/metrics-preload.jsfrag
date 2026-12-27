@@ -40,14 +40,16 @@
     const anchorVisibility = new Map();
     let lastPath = '';
     const requests = new Map();
-    let count, thousands, decimal, compactSpeed, percent, compactPercent, resetDate, hours, unitDay, unitHour, unitMinute, relativeTime;
+    let count, thousands, speedFmt, oneDecimal, percent, compactPercent, resetDate, hours, unitDay, unitHour, unitMinute, relativeTime;
     const tokenCount = value => value < 1000 ? count.format(value) : thousands.format(value / 1000) + 'k';
+    const formatSpeed = value => (Math.abs(value) >= 1 ? speedFmt.format(value) : oneDecimal.format(value)) + ' tok/s';
+    const isVariantModel = id => typeof id === 'string' && /(?:-[a-z]|-(?:trial|tiered(?:-[a-z]+)?|exp|canary))$/i.test(id);
     function rebuildFormatters() {
         const lang = labels.language || 'en';
         count = new Intl.NumberFormat(lang);
         thousands = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-        decimal = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
-        compactSpeed = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+        speedFmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
+        oneDecimal = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
         percent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 });
         compactPercent = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 });
         resetDate = new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -465,11 +467,13 @@
             '.ai18n-ctx-sub-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; color: var(--ai18n-muted); }',
             '.ai18n-ctx-sub-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
             '.ai18n-ctx-sub-val { flex: none; text-align: end; }',
-            '.ai18n-perf-grid { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; text-align: center; }',
-            '.ai18n-perf-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; }',
-            '.ai18n-perf-item { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }',
-            '.ai18n-perf-item dt { font-size: 11.5px; line-height: 1.35; color: var(--ai18n-muted); }',
-            '.ai18n-perf-item dd { margin: 0; font-size: 13px; line-height: 1.35; font-weight: 500; font-variant-numeric: tabular-nums; }',
+            '.ai18n-perf-grid { margin: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.45; }',
+            '.ai18n-perf-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }',
+            '.ai18n-perf-item[hidden] { display: none; }',
+            '.ai18n-perf-item dt { color: var(--ai18n-muted); flex: none; }',
+            '.ai18n-perf-item dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; text-align: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+            '.ai18n-perf-item.is-model dd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 400; color: var(--ai18n-muted); }',
+            '.ai18n-perf-item.is-model dd[data-variant="true"] { color: light-dark(#0969da, #58a6ff); font-weight: 500; }',
             '.ai18n-quota-empty { font-size: 12px; }',
             '.ai18n-quota-groups { display: flex; flex-direction: column; gap: 11px; }',
             '.ai18n-quota-group-name { display: flex; align-items: center; margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.35; }',
@@ -561,7 +565,7 @@
                 ring.setAttribute('aria-hidden', 'true');
                 if (Number.isFinite(bucket.fraction)) {
                     const clamped = Math.max(0, Math.min(1, bucket.fraction));
-                    balance.textContent = percent.format(bucket.fraction);
+                    balance.textContent = compactPercent.format(bucket.fraction);
                     const tone = quotaTone(bucket.fraction);
                     if (tone) {
                         balance.setAttribute('data-tone', tone);
@@ -613,7 +617,7 @@
         const displayRate = Number.isFinite(metrics?.streamingSpeed)
             ? metrics.streamingSpeed
             : (Number.isFinite(metrics?.speed) ? metrics.speed : null);
-        const text = displayRate !== null ? compactSpeed.format(displayRate) + ' tok/s' : '';
+        const text = displayRate !== null ? formatSpeed(displayRate) : '';
         if (view.speedPill.textContent !== text) view.speedPill.textContent = text;
     }
 
@@ -883,17 +887,18 @@
 
         const perfGrid = el('dl', 'ai18n-perf-grid');
         const rows = {};
-        for (const [key, lbl, optional] of [
-            ['speed', labels.speed, false],
-            ['streamingSpeed', labels.streamingSpeed, true],
-            ['overallSpeed', labels.overallSpeed, true],
-            ['cache', labels.cache, false],
-            ['firstToken', labels.firstToken, false],
+        for (const [key, lbl, optional, cls] of [
+            ['responseModel', labels.responseModel || 'Response model', true, 'is-model'],
+            ['speed', labels.speed, false, ''],
+            ['streamingSpeed', labels.streamingSpeed, true, ''],
+            ['overallSpeed', labels.overallSpeed, true, ''],
+            ['cache', labels.cache, false, ''],
+            ['firstToken', labels.firstToken, false, ''],
         ]) {
             const dt = el('dt', '', lbl);
             const dd = el('dd');
-            if (labels.language === 'ar') dd.dir = 'ltr';
-            const item = el('div', 'ai18n-perf-item', null, dt, dd);
+            if (key === 'responseModel' || labels.language === 'ar') dd.dir = 'ltr';
+            const item = el('div', cls ? 'ai18n-perf-item ' + cls : 'ai18n-perf-item', null, dt, dd);
             if (optional) item.hidden = dt.hidden = dd.hidden = true;
             perfGrid.append(item);
             rows[key] = { item, dt, dd };
@@ -1069,7 +1074,7 @@
         const limit = metrics?.limit;
         const knownLimit = Number.isFinite(used) && Number.isFinite(limit) && limit > 0;
         const usedRatio = knownLimit ? used / limit : 0;
-        const speedText = Number.isFinite(metrics?.speed) ? decimal.format(metrics.speed) + ' tok/s' : '—';
+        const speedText = Number.isFinite(metrics?.speed) ? formatSpeed(metrics.speed) : '—';
         const progress = Math.max(0, Math.min(1, usedRatio)) * 100 + '%';
         view.button.style.setProperty('--ai18n-context-used', progress);
         if (view.meter.hidden !== !knownLimit) view.meter.hidden = !knownLimit;
@@ -1159,29 +1164,36 @@
         const description = labels.title + ' · ' + labels.quota + (metrics ? ' · ' + labels.context + ' ' + context : '');
         if (view.button.getAttribute('aria-label') !== description) view.button.setAttribute('aria-label', description);
 
+        const responseModel = typeof metrics?.responseModel === 'string' ? metrics.responseModel.trim() : '';
+        const hasResponseModel = responseModel.length > 0;
         const hasStreaming = Number.isFinite(metrics?.streamingSpeed);
-        const streamingText = hasStreaming ? decimal.format(metrics.streamingSpeed) + ' tok/s' : '—';
+        const streamingText = hasStreaming ? formatSpeed(metrics.streamingSpeed) : '—';
         const hasOverall = Number.isFinite(metrics?.overallSpeed);
-        const overallText = hasOverall ? decimal.format(metrics.overallSpeed) + ' tok/s' : '—';
+        const overallText = hasOverall ? formatSpeed(metrics.overallSpeed) : '—';
         const hasFallbackSpeed = Number.isFinite(metrics?.speed);
         const hasCache = Number.isFinite(metrics?.cacheRate);
         const hasFirstToken = Number.isFinite(metrics?.firstToken);
-        const hasPerf = hasStreaming || hasOverall || hasFallbackSpeed || hasCache || hasFirstToken;
+        const hasPerf = hasResponseModel || hasStreaming || hasOverall || hasFallbackSpeed || hasCache || hasFirstToken;
         if (view.perfSection.hidden !== !hasPerf) view.perfSection.hidden = !hasPerf;
 
         const showFallbackSpeed = !hasStreaming && !hasOverall;
         const cache = hasCache ? percent.format(metrics.cacheRate) : '—';
-        const firstToken = hasFirstToken ? decimal.format(metrics.firstToken) + ' s' : '—';
+        const firstToken = hasFirstToken ? oneDecimal.format(metrics.firstToken) + ' s' : '—';
 
+        setRowValue(view.rows.responseModel, responseModel, hasResponseModel);
+        if (hasResponseModel) {
+            if (view.rows.responseModel.dd.title !== responseModel) view.rows.responseModel.dd.title = responseModel;
+            if (isVariantModel(responseModel)) view.rows.responseModel.dd.setAttribute('data-variant', 'true');
+            else view.rows.responseModel.dd.removeAttribute('data-variant');
+        } else {
+            view.rows.responseModel.dd.removeAttribute('data-variant');
+            view.rows.responseModel.dd.title = '';
+        }
         setRowValue(view.rows.speed, speedText, showFallbackSpeed);
         setRowValue(view.rows.streamingSpeed, streamingText, hasStreaming);
         setRowValue(view.rows.overallSpeed, overallText, hasOverall);
         setRowValue(view.rows.cache, cache, true);
         setRowValue(view.rows.firstToken, firstToken, true);
-
-        const visiblePerfCount = Object.values(view.rows).filter(r => !r.item.hidden).length;
-        if (visiblePerfCount === 3) view.perfGrid.setAttribute('data-cols', '3');
-        else view.perfGrid.removeAttribute('data-cols');
 
         if (activeDetail === view) view.position();
 
@@ -1412,10 +1424,10 @@
                 view.freeLabelSpan.textContent = labels.ctxFree || 'Free';
                 view.quotaHeadEl.textContent = labels.quota;
                 view.quota.setAttribute('aria-label', labels.quota);
-                for (const key of ['speed', 'streamingSpeed', 'overallSpeed', 'cache', 'firstToken']) {
+                for (const key of ['responseModel', 'speed', 'streamingSpeed', 'overallSpeed', 'cache', 'firstToken']) {
                     if (view.rows[key]) {
-                        view.rows[key].dt.textContent = labels[key];
-                        view.rows[key].dd.dir = labels.language === 'ar' ? 'ltr' : '';
+                        view.rows[key].dt.textContent = labels[key] || (key === 'responseModel' ? 'Response model' : '');
+                        view.rows[key].dd.dir = (key === 'responseModel' || labels.language === 'ar') ? 'ltr' : '';
                     }
                 }
                 view.breakdownSig = '';

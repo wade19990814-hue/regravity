@@ -261,6 +261,34 @@
 .usage-tip-title { font-weight: 600; margin-bottom: 2px; }
 .usage-tip-line { color: var(--tooltip-muted); }
 
+.usage-model-fps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.usage-fp-chip,
+.usage-turn-fp {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--secondary);
+  background: var(--fill);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.usage-fp-chip.is-variant,
+.usage-turn-fp.is-variant {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 500;
+}
+
 @media (max-width: 960px) {
   .usage-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

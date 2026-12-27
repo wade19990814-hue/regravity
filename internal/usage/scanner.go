@@ -15,7 +15,7 @@ import (
 	"regravity/internal/agdata"
 )
 
-const cacheSchemaVersion = 2
+const cacheSchemaVersion = 3
 
 type TokenTotals struct {
 	Input      uint64 `json:"input"`
@@ -56,10 +56,17 @@ type DailyTrend struct {
 	TokenTotals
 }
 
+type ResponseModelUsage struct {
+	ID    string `json:"id"`
+	Turns int    `json:"turns"`
+	Total uint64 `json:"total"`
+}
+
 type ModelUsage struct {
 	Model string `json:"model"`
 	TokenTotals
-	EstimatedCostUSD float64 `json:"estimatedCostUsd"`
+	EstimatedCostUSD float64              `json:"estimatedCostUsd"`
+	ResponseModels   []ResponseModelUsage `json:"responseModels,omitempty"`
 }
 
 type WorkspaceUsage struct {
@@ -120,15 +127,17 @@ type fileFingerprint struct {
 }
 
 type cachedBucket struct {
-	Day   string `json:"day"`
-	Model string `json:"model"`
+	Day           string `json:"day"`
+	Model         string `json:"model"`
+	ResponseModel string `json:"rm,omitempty"`
 	TokenTotals
 }
 
 type cachedExactTurn struct {
-	Day   string `json:"d"`
-	Model string `json:"m"`
-	MsgID string `json:"id"`
+	Day           string `json:"d"`
+	Model         string `json:"m"`
+	ResponseModel string `json:"rm,omitempty"`
+	MsgID         string `json:"id"`
 	TokenTotals
 }
 
@@ -407,12 +416,13 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 	}
 
 	type bucketKey struct {
-		day   string
-		model string
+		day           string
+		model         string
+		responseModel string
 	}
 	buckets := make(map[bucketKey]*TokenTotals)
 	seenLocalMsg := make(map[string]struct{})
-	addTurn := func(tsMs int64, model string, u *parsedUsage) {
+	addTurn := func(tsMs int64, model, responseModel string, u *parsedUsage) {
 		if u == nil || !u.HasUsageData {
 			return
 		}
@@ -450,14 +460,15 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 		}
 		if u.MessageIDHash != "" {
 			result.ExactTurns = append(result.ExactTurns, cachedExactTurn{
-				Day:         day,
-				Model:       model,
-				MsgID:       u.MessageIDHash,
-				TokenTotals: totals,
+				Day:           day,
+				Model:         model,
+				ResponseModel: responseModel,
+				MsgID:         u.MessageIDHash,
+				TokenTotals:   totals,
 			})
 			return
 		}
-		addTotals(buckets, bucketKey{day: day, model: model}, totals)
+		addTotals(buckets, bucketKey{day: day, model: model, responseModel: responseModel}, totals)
 	}
 
 	// Prefer gen_metadata when it carries usage so we get full responseModel and avoid double-counting.
@@ -485,10 +496,11 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 					}
 				}
 			}
+			rm := formatResponseModel(gm.ResponseModel)
 			if gm.Usage != nil && gm.Usage.HasUsageData {
 				enumNum := cmp.Or(gm.ModelEnumNumeric, gm.Usage.ModelEnum, stepFallbackEnum)
 				model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
-				addTurn(tsMs, model, gm.Usage)
+				addTurn(tsMs, model, rm, gm.Usage)
 				for _, idx := range gm.StepIndices {
 					if st, ok := steps[idx]; ok {
 						st.consumed = true
@@ -499,7 +511,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 					if st, ok := steps[idx]; ok && !st.consumed && st.usage != nil && st.usage.HasUsageData {
 						enumNum := cmp.Or(gm.ModelEnumNumeric, st.usage.ModelEnum, st.fallbackEnum)
 						model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
-						addTurn(st.tsMs, model, st.usage)
+						addTurn(st.tsMs, model, rm, st.usage)
 						st.consumed = true
 					}
 				}
@@ -525,7 +537,7 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 				continue
 			}
 			model := resolveModelName("", "", cmp.Or(st.usage.ModelEnum, st.fallbackEnum))
-			addTurn(st.tsMs, model, st.usage)
+			addTurn(st.tsMs, model, "", st.usage)
 		}
 	}
 
@@ -533,16 +545,20 @@ func scanConversationDB(dbPath string, fp fileFingerprint, fallbackMetaMs int64)
 		result.Buckets = make([]cachedBucket, 0, len(buckets))
 		for k, v := range buckets {
 			result.Buckets = append(result.Buckets, cachedBucket{
-				Day:         k.day,
-				Model:       k.model,
-				TokenTotals: *v,
+				Day:           k.day,
+				Model:         k.model,
+				ResponseModel: k.responseModel,
+				TokenTotals:   *v,
 			})
 		}
 		sort.Slice(result.Buckets, func(i, j int) bool {
 			if result.Buckets[i].Day != result.Buckets[j].Day {
 				return result.Buckets[i].Day < result.Buckets[j].Day
 			}
-			return result.Buckets[i].Model < result.Buckets[j].Model
+			if result.Buckets[i].Model != result.Buckets[j].Model {
+				return result.Buckets[i].Model < result.Buckets[j].Model
+			}
+			return result.Buckets[i].ResponseModel < result.Buckets[j].ResponseModel
 		})
 	}
 	return result, true
@@ -598,13 +614,48 @@ func roundUSD(v float64) float64 {
 	return math.Round(v*100) / 100
 }
 
-func sortedModelUsage(m map[string]*TokenTotals, costs map[string]float64) []ModelUsage {
+func addResponseModelUsage(byModel map[string]map[string]*ResponseModelUsage, model, responseModel string, totals TokenTotals) {
+	if responseModel == "" {
+		return
+	}
+	sub := byModel[model]
+	if sub == nil {
+		sub = make(map[string]*ResponseModelUsage)
+		byModel[model] = sub
+	}
+	acc := sub[responseModel]
+	if acc == nil {
+		acc = &ResponseModelUsage{ID: responseModel}
+		sub[responseModel] = acc
+	}
+	acc.Turns += totals.Turns
+	acc.Total += totals.Total
+}
+
+func sortedModelUsage(m map[string]*TokenTotals, costs map[string]float64, respModels map[string]map[string]*ResponseModelUsage) []ModelUsage {
 	out := make([]ModelUsage, 0, len(m))
 	for model, totals := range m {
+		var rms []ResponseModelUsage
+		if sub := respModels[model]; len(sub) > 0 {
+			rms = make([]ResponseModelUsage, 0, len(sub))
+			for _, rm := range sub {
+				rms = append(rms, *rm)
+			}
+			sort.Slice(rms, func(i, j int) bool {
+				if rms[i].Turns != rms[j].Turns {
+					return rms[i].Turns > rms[j].Turns
+				}
+				if rms[i].Total != rms[j].Total {
+					return rms[i].Total > rms[j].Total
+				}
+				return rms[i].ID < rms[j].ID
+			})
+		}
 		out = append(out, ModelUsage{
 			Model:            model,
 			TokenTotals:      *totals,
 			EstimatedCostUSD: roundUSD(costs[model]),
+			ResponseModels:   rms,
 		})
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -720,6 +771,7 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 	trendByDay := make(map[string]*TokenTotals)
 	modelMap := make(map[string]*TokenTotals)
 	modelCosts := make(map[string]float64)
+	modelRespMap := make(map[string]map[string]*ResponseModelUsage)
 	workspaceMap := make(map[string]*WorkspaceUsage)
 	var conversations []ConversationUsage
 	var summary SummaryStats
@@ -748,10 +800,11 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 		var convTotals TokenTotals
 		convModels := make(map[string]*TokenTotals)
 		convModelCosts := make(map[string]float64)
+		convModelResp := make(map[string]map[string]*ResponseModelUsage)
 		var convCostUSD float64
 		matched := false
 
-		fold := func(day, model string, totals TokenTotals) {
+		fold := func(day, model, responseModel string, totals TokenTotals) {
 			// Full activity heatmap always spans all recorded days.
 			act := activityByDay[day]
 			if act == nil {
@@ -780,10 +833,12 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 			addTotals(trendByDay, day, totals)
 			addTotals(modelMap, model, totals)
 			addTotals(convModels, model, totals)
+			addResponseModelUsage(modelRespMap, model, responseModel, totals)
+			addResponseModelUsage(convModelResp, model, responseModel, totals)
 		}
 
 		for _, b := range entry.Buckets {
-			fold(b.Day, b.Model, b.TokenTotals)
+			fold(b.Day, b.Model, b.ResponseModel, b.TokenTotals)
 		}
 		for _, t := range entry.ExactTurns {
 			if t.MsgID != "" {
@@ -792,7 +847,7 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 				}
 				seenMsgIDs[t.MsgID] = struct{}{}
 			}
-			fold(t.Day, t.Model, t.TokenTotals)
+			fold(t.Day, t.Model, t.ResponseModel, t.TokenTotals)
 		}
 
 		if !matched {
@@ -827,7 +882,7 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 			AgentName:        meta.AgentName,
 			EstimatedCostUSD: roundUSD(convCostUSD),
 			TokenTotals:      convTotals,
-			Models:           sortedModelUsage(convModels, convModelCosts),
+			Models:           sortedModelUsage(convModels, convModelCosts, convModelResp),
 		})
 	}
 	summary.EstimatedCostUSD = roundUSD(totalCostUSD)
@@ -843,7 +898,7 @@ func (s *Service) aggregateLocked(rangeKey string) *Dashboard {
 		conversations = conversations[:200]
 	}
 
-	models := sortedModelUsage(modelMap, modelCosts)
+	models := sortedModelUsage(modelMap, modelCosts, modelRespMap)
 	workspaces := make([]WorkspaceUsage, 0, len(workspaceMap))
 	for _, w := range workspaceMap {
 		w.EstimatedCostUSD = roundUSD(w.EstimatedCostUSD)

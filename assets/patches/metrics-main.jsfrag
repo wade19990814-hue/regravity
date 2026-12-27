@@ -212,11 +212,22 @@
         return keys;
     }
 
+    function cleanResponseModel(raw) {
+        if (typeof raw !== 'string') return '';
+        let s = raw.trim();
+        if (!s) return '';
+        const slash = s.lastIndexOf('/');
+        if (slash >= 0 && slash < s.length - 1) s = s.slice(slash + 1);
+        return s;
+    }
+
     function decodeSqliteMetrics(data) {
         // Decode usage, context window and timing fields from one generation record.
         const call = readFields(readFields(data).get(1));
         const usage = readFields(call.get(4));
         const window = readFields(readFields(call.get(9)).get(10));
+        const rawModel = call.get(19);
+        const responseModel = rawModel instanceof Uint8Array ? cleanResponseModel(utf8Decoder.decode(rawModel)) : '';
         const cached = usage.get(5);
         const output = usage.get(3);
         const inputCounts = [usage.get(2), usage.get(4), cached].filter(Number.isSafeInteger);
@@ -243,6 +254,7 @@
             firstToken,
         };
         if (contextBreakdown) result.contextBreakdown = contextBreakdown;
+        if (responseModel) result.responseModel = responseModel;
         return result;
     }
 
@@ -363,6 +375,8 @@
         let matchedTextSpeed = null;
         let matchedToolSpeed = null;
         let fallbackSpeed = null;
+        let matchedResponseModel = '';
+        let fallbackResponseModel = '';
 
         for (let i = rows.length - 1; i >= 0; i--) {
             const row = rows[i];
@@ -388,6 +402,8 @@
             const completed = !inFlight && (streamSec !== null || Boolean(meta.finishReason) || row.done === true);
             const speedSample = completed ? measureRpcTurnSpeed(meta, retry) : null;
 
+            const rm = cleanResponseModel(meta.responseModel);
+            if (rm && !fallbackResponseModel) fallbackResponseModel = rm;
             if (contextSample && !fallbackContext) fallbackContext = contextSample;
             if (speedSample && !fallbackSpeed) fallbackSpeed = speedSample;
 
@@ -402,6 +418,7 @@
             const matchesHint = !hintKeys.size || !rowNames.length || rowNames.some(key => hintKeys.has(key));
             if (!matchesHint) continue;
 
+            if (rm && !matchedResponseModel) matchedResponseModel = rm;
             if (contextSample && !matchedContext) matchedContext = contextSample;
             if (speedSample) {
                 if (speedSample.producedText && !matchedTextSpeed) matchedTextSpeed = speedSample;
@@ -412,7 +429,8 @@
 
         const context = matchedContext ?? fallbackContext;
         const timing = matchedTextSpeed ?? matchedToolSpeed ?? fallbackSpeed;
-        if (!context && !timing) return null;
+        const responseModel = matchedResponseModel || fallbackResponseModel;
+        if (!context && !timing && !responseModel) return null;
         const result = {
             used: context?.used ?? null,
             limit: context?.limit ?? null,
@@ -423,6 +441,7 @@
             firstToken: timing?.firstToken ?? null,
         };
         if (context?.contextBreakdown) result.contextBreakdown = context.contextBreakdown;
+        if (responseModel) result.responseModel = responseModel;
         return result;
     }
 
@@ -462,6 +481,8 @@
             firstToken: primary.firstToken ?? fallback.firstToken,
         };
         if (context.contextBreakdown) merged.contextBreakdown = context.contextBreakdown;
+        const responseModel = primary.responseModel || fallback.responseModel || '';
+        if (responseModel) merged.responseModel = responseModel;
         return merged;
     }
 

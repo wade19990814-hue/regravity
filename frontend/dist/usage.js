@@ -613,6 +613,33 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     }));
   }
 
+  const isVariantFp = id => typeof id === 'string' && /(?:-[a-z]|-(?:trial|tiered(?:-[a-z]+)?|exp|canary))$/i.test(id);
+
+  function buildFingerprintChips(list, showCount = true) {
+    if (!Array.isArray(list) || !list.length) return null;
+    const wrap = document.createElement('div');
+    wrap.className = 'usage-model-fps';
+    const multi = list.length > 1;
+    const visible = list.slice(0, 6);
+    for (const rm of visible) {
+      if (!rm?.id) continue;
+      const chip = document.createElement('span');
+      chip.className = 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : '');
+      chip.textContent = (showCount && multi) ? (rm.id + ' ×' + formatExact(rm.turns || 0)) : rm.id;
+      chip.title = rm.id + ' · ' + formatExact(rm.turns || 0) + ' ' + label('轮', 'turns') +
+        (rm.total ? (' · ' + formatExact(rm.total) + ' tokens') : '');
+      wrap.append(chip);
+    }
+    if (list.length > visible.length) {
+      const more = document.createElement('span');
+      more.className = 'usage-fp-chip';
+      more.textContent = '+' + (list.length - visible.length);
+      more.title = list.slice(visible.length).map(rm => rm.id).join(', ');
+      wrap.append(more);
+    }
+    return wrap.childElementCount ? wrap : null;
+  }
+
   function renderModels() {
     const tbody = el('usageModelsBody');
     const empty = el('usageModelsEmpty');
@@ -641,6 +668,8 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       fill.style.width = Math.max(2, Math.round(((m.total || 0) / maxTotal) * 100)) + '%';
       bar.append(fill);
       nameTd.append(bar);
+      const fps = buildFingerprintChips(m.responseModels, true);
+      if (fps) nameTd.append(fps);
       tr.append(nameTd);
 
       const cells = [
@@ -687,6 +716,8 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       fill.style.width = Math.max(2, Math.round(((w.total || 0) / maxTotal) * 100)) + '%';
       bar.append(fill);
       nameTd.append(bar);
+      const fps = buildFingerprintChips(m.responseModels, true);
+      if (fps) nameTd.append(fps);
       tr.append(nameTd);
 
       const cells = [
@@ -828,6 +859,15 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
           const name = document.createElement('span');
           name.className = 'usage-conv-model-name';
           name.textContent = m.model + ' · ' + formatExact(m.turns) + ' ' + label('轮', 'turns');
+          if (Array.isArray(m.responseModels) && m.responseModels.length) {
+            for (const rm of m.responseModels.slice(0, 4)) {
+              if (!rm?.id || rm.id === m.model) continue;
+              const chip = document.createElement('span');
+              chip.className = 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : '');
+              chip.textContent = m.responseModels.length > 1 ? (rm.id + ' ×' + formatExact(rm.turns || 0)) : rm.id;
+              name.append(' ', chip);
+            }
+          }
           const stats = document.createElement('span');
           stats.className = 'usage-conv-model-stats';
           stats.textContent =
@@ -849,6 +889,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
           const turnsList = document.createElement('div');
           turnsList.className = 'usage-turns-list';
           let prevModel = '';
+          let prevRespModel = '';
           let prevCacheRate = -1;
           let prevTotalIn = 0;
           let prevTsMs = 0;
@@ -870,7 +911,10 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             tr.className = 'usage-turn-row';
             const totalIn = (turn.input || 0) + (turn.cacheRead || 0) + (turn.cacheWrite || 0);
             const totalOut = (turn.output || 0) + (turn.thinking || 0);
-            const switched = Boolean(prevModel && turn.model !== prevModel);
+            const switched = Boolean(
+              (prevModel && turn.model !== prevModel) ||
+              (prevRespModel && turn.responseModel && turn.responseModel !== prevRespModel)
+            );
             const compacted = prevTotalIn >= 30000 && totalIn > 0 && totalIn <= prevTotalIn * 0.65;
             const isDrop = prevCacheRate >= 0.6 && turn.cacheRate >= 0 && turn.cacheRate < 0.3;
             const idleGapMs = (prevTsMs > 0 && turn.timestampMs > prevTsMs) ? (turn.timestampMs - prevTsMs) : 0;
@@ -882,6 +926,9 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             const modelEl = document.createElement('span');
             modelEl.className = 'usage-turn-model';
             modelEl.textContent = turn.model;
+            if (turn.responseModel && turn.responseModel !== turn.model) {
+              appendTag(modelEl, 'usage-turn-fp' + (isVariantFp(turn.responseModel) ? ' is-variant' : ''), turn.responseModel);
+            }
             if (switched) appendTag(modelEl, 'usage-turn-switch', label('切换', 'Switched'));
             if (compacted) appendTag(modelEl, 'usage-turn-tag is-compact', label('压缩', 'Compacted'));
             else if (isIdleDrop) appendTag(modelEl, 'usage-turn-tag is-idle', label('间隔 $1', 'Idle $1').replace('$1', formatIdleGap(idleGapMs)));
@@ -903,6 +950,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             outEl.textContent = label('输出', 'Out') + ' ' + formatCompact(totalOut);
             const tipParts = [];
             if (turn.timestampMs) tipParts.push(formatTimestamp(turn.timestampMs));
+            if (turn.responseModel) tipParts.push(turn.responseModel);
             tipParts.push(
               label('输入', 'In') + ' ' + formatExact(totalIn) + ' · ' +
               label('缓存', 'Cache') + ' ' + formatExact(turn.cacheRead || 0) + ' · ' +
@@ -912,6 +960,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             tr.append(idxEl, modelEl, inEl, cacheEl, outEl);
             turnsList.append(tr);
             prevModel = turn.model;
+            if (turn.responseModel) prevRespModel = turn.responseModel;
             if (turn.cacheRate >= 0) prevCacheRate = turn.cacheRate;
             if (totalIn > 0) prevTotalIn = totalIn;
             if (turn.timestampMs > 0) prevTsMs = turn.timestampMs;

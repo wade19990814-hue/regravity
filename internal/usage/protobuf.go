@@ -313,6 +313,8 @@ var builtinModelEnums = map[uint64]string{
 	1437: "Gemini 4 Neon", 1438: "Gemini 4 Neon",
 	1525: "Gemini 4 Hydrogen", 1526: "Gemini 4 Hydrogen", 1527: "Gemini 4 Hydrogen", 1528: "Gemini 4 Hydrogen",
 	1530: "Gemini 4 Hydrogen", 1531: "Gemini 4 Hydrogen", 1578: "Gemini 4 Hydrogen",
+	1532: "Gemini 4 Neon", 1533: "Gemini 4 Neon", 1534: "Gemini 4 Neon", 1535: "Gemini 4 Neon",
+	1556: "Gemini 4 Helium", 1557: "Gemini 4 Helium", 1558: "Gemini 4 Helium", 1559: "Gemini 4 Helium",
 	1667: "Gemini Pro Orchestrator",
 	1668: "Gemini Argon Orchestrator", 1681: "Gemini Argon Orchestrator",
 	1669: "Gemini Flash Worker",
@@ -364,6 +366,9 @@ func resolveModelName(responseModel, placeholder string, numericEnum uint64) str
 
 func formatResponseModel(raw string) string {
 	s := strings.TrimSpace(raw)
+	if s == "" || strings.HasPrefix(s, "MODEL_PLACEHOLDER_") {
+		return ""
+	}
 	if idx := strings.LastIndex(s, "/"); idx >= 0 && idx < len(s)-1 {
 		s = s[idx+1:]
 	}

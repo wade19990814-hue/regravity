@@ -371,6 +371,8 @@ const BUILTIN_MODEL_ENUMS = {
   1437: 'Gemini 4 Neon', 1438: 'Gemini 4 Neon',
   1525: 'Gemini 4 Hydrogen', 1526: 'Gemini 4 Hydrogen', 1527: 'Gemini 4 Hydrogen', 1528: 'Gemini 4 Hydrogen',
   1530: 'Gemini 4 Hydrogen', 1531: 'Gemini 4 Hydrogen', 1578: 'Gemini 4 Hydrogen',
+  1532: 'Gemini 4 Neon', 1533: 'Gemini 4 Neon', 1534: 'Gemini 4 Neon', 1535: 'Gemini 4 Neon',
+  1556: 'Gemini 4 Helium', 1557: 'Gemini 4 Helium', 1558: 'Gemini 4 Helium', 1559: 'Gemini 4 Helium',
   1667: 'Gemini Pro Orchestrator',
   1668: 'Gemini Argon Orchestrator', 1681: 'Gemini Argon Orchestrator',
   1669: 'Gemini Flash Worker',
@@ -540,6 +542,13 @@ function lookupModelEnum(raw) {
   return '';
 }
 
+function formatResponseModel(raw) {
+  const s = String(raw || '').trim();
+  if (!s || s.startsWith('MODEL_PLACEHOLDER_')) return '';
+  const idx = s.lastIndexOf('/');
+  return idx >= 0 && idx < s.length - 1 ? s.slice(idx + 1) : s;
+}
+
 function resolveModelName(responseModel, placeholder, numericEnum) {
   const fromPlaceholder = lookupModelEnum(placeholder);
   if (fromPlaceholder) return fromPlaceholder;
@@ -547,9 +556,8 @@ function resolveModelName(responseModel, placeholder, numericEnum) {
   if (responseModel) {
     const fromResp = lookupModelEnum(responseModel);
     if (fromResp) return fromResp;
-    const s = responseModel.trim();
-    const idx = s.lastIndexOf('/');
-    return idx >= 0 && idx < s.length - 1 ? s.slice(idx + 1) : s;
+    const formatted = formatResponseModel(responseModel);
+    if (formatted) return formatted;
   }
   if (placeholder) return placeholder;
   if (numericEnum > 0) return `Model #${numericEnum}`;
@@ -2356,7 +2364,7 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
 
     const buckets = new Map();
     const seenLocalMsg = new Set();
-    const recordTurn = (tsMs, model, u) => {
+    const recordTurn = (tsMs, model, responseModel, u) => {
       if (!u || !u.hasUsageData) return;
       if (u.messageIdHash) {
         if (seenLocalMsg.has(u.messageIdHash)) return;
@@ -2372,12 +2380,12 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
         total: u.total, turns: 1,
       };
       if (u.messageIdHash) {
-        result.exactTurns.push({ day, model, msgId: u.messageIdHash, ...totals });
+        result.exactTurns.push({ day, model, ...(responseModel ? { rm: responseModel } : {}), msgId: u.messageIdHash, ...totals });
         return;
       }
-      const key = `${day}\0${model}`;
+      const key = `${day}\0${model}\0${responseModel}`;
       let agg = buckets.get(key);
-      if (!agg) { agg = { day, model, ...emptyTotals() }; buckets.set(key, agg); }
+      if (!agg) { agg = { day, model, ...(responseModel ? { rm: responseModel } : {}), ...emptyTotals() }; buckets.set(key, agg); }
       addTotals(agg, totals);
     };
 
@@ -2393,16 +2401,17 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
             if (!stepFallback && st.fallbackEnum > 0) stepFallback = st.fallbackEnum;
           }
         }
+        const rm = formatResponseModel(gm.responseModel);
         if (gm.usage?.hasUsageData) {
           const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || gm.usage.modelEnum || stepFallback);
-          recordTurn(tsMs, model, gm.usage);
+          recordTurn(tsMs, model, rm, gm.usage);
           for (const idx of gm.stepIndices) { const st = steps.get(idx); if (st) st.consumed = true; }
         } else {
           for (const idx of gm.stepIndices) {
             const st = steps.get(idx);
             if (st && !st.consumed && st.usage?.hasUsageData) {
               const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || st.usage.modelEnum || st.fallbackEnum);
-              recordTurn(st.tsMs, model, st.usage);
+              recordTurn(st.tsMs, model, rm, st.usage);
               st.consumed = true;
             }
           }
@@ -2416,10 +2425,12 @@ function scanConversationDb(dbPath, fp, fallbackMs) {
     for (const idx of stepIndices) {
       const st = steps.get(idx);
       if (!st || st.consumed || !st.usage?.hasUsageData) continue;
-      recordTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), st.usage);
+      recordTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), '', st.usage);
     }
 
-    result.buckets = Array.from(buckets.values()).sort((a, b) => (a.day !== b.day ? a.day.localeCompare(b.day) : a.model.localeCompare(b.model)));
+    result.buckets = Array.from(buckets.values()).sort((a, b) =>
+      (a.day !== b.day ? a.day.localeCompare(b.day)
+        : (a.model !== b.model ? a.model.localeCompare(b.model) : (a.rm || '').localeCompare(b.rm || ''))));
   } finally {
     try { db.close(); } catch {}
   }
@@ -2451,10 +2462,10 @@ function getConversationTurns(sessionId, limit = 12) {
     const turns = [];
     // Order by source step across both tables before assigning display indices.
     let stepIndex = 0;
-    const pushTurn = (tsMs, model, u) => {
+    const pushTurn = (tsMs, model, responseModel, u) => {
       if (!u?.hasUsageData) return;
       const totalIn = u.input + u.cacheRead + u.cacheWrite;
-      turns.push({
+      const turn = {
         index: stepIndex,
         timestampMs: tsMs || createdAtMs,
         model,
@@ -2465,7 +2476,9 @@ function getConversationTurns(sessionId, limit = 12) {
         cacheWrite: u.cacheWrite,
         total: u.total,
         cacheRate: totalIn > 0 ? u.cacheRead / totalIn : -1,
-      });
+      };
+      if (responseModel) turn.responseModel = responseModel;
+      turns.push(turn);
     };
 
     try {
@@ -2480,10 +2493,11 @@ function getConversationTurns(sessionId, limit = 12) {
             if (!stepFallback && st.fallbackEnum > 0) stepFallback = st.fallbackEnum;
           }
         }
+        const rm = formatResponseModel(gm.responseModel);
         if (gm.usage?.hasUsageData) {
           const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || gm.usage.modelEnum || stepFallback);
           stepIndex = gm.stepIndices[0] ?? stepIndex;
-          pushTurn(tsMs, model, gm.usage);
+          pushTurn(tsMs, model, rm, gm.usage);
           for (const idx of gm.stepIndices) { const st = steps.get(idx); if (st) st.consumed = true; }
         } else {
           for (const idx of gm.stepIndices) {
@@ -2491,7 +2505,7 @@ function getConversationTurns(sessionId, limit = 12) {
             if (st && !st.consumed && st.usage?.hasUsageData) {
               const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || st.usage.modelEnum || st.fallbackEnum);
               stepIndex = idx;
-              pushTurn(st.tsMs, model, st.usage);
+              pushTurn(st.tsMs, model, rm, st.usage);
               st.consumed = true;
             }
           }
@@ -2502,7 +2516,7 @@ function getConversationTurns(sessionId, limit = 12) {
     for (const [idx, st] of steps) {
       stepIndex = idx;
       if (!st || st.consumed || !st.usage?.hasUsageData) continue;
-      pushTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), st.usage);
+      pushTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), '', st.usage);
     }
 
     turns.sort((a, b) => a.index - b.index);
@@ -2516,7 +2530,7 @@ function getConversationTurns(sessionId, limit = 12) {
 function loadUsageDiskCache() {
   try {
     const parsed = JSON.parse(fs.readFileSync(USAGE_CACHE_PATH, 'utf8'));
-    if (parsed?.version === 2 && parsed.entries && typeof parsed.entries === 'object') return parsed.entries;
+    if (parsed?.version === 3 && parsed.entries && typeof parsed.entries === 'object') return parsed.entries;
   } catch {}
   return {};
 }
@@ -2640,7 +2654,7 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
       if (!present.has(id)) { delete entries[id]; dirty = true; }
     }
     if (dirty) {
-      try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 2, entries }); } catch {}
+      try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 3, entries }); } catch {}
     }
   }
 
@@ -2672,6 +2686,22 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
     return a < b ? -1 : a > b ? 1 : 0;
   });
 
+  const addRespModel = (target, rm, b) => {
+    if (!rm) return;
+    let acc = target.respMap.get(rm);
+    if (!acc) { acc = { id: rm, turns: 0, total: 0 }; target.respMap.set(rm, acc); }
+    acc.turns += b.turns || 0;
+    acc.total += b.total || 0;
+  };
+  const finalizeModels = (map) => Array.from(map.values()).map(({ respMap, ...m }) => {
+    const item = { ...m, estimatedCostUsd: Math.round(m.estimatedCostUsd * 100) / 100 };
+    if (respMap && respMap.size > 0) {
+      item.responseModels = Array.from(respMap.values()).sort((a, b) =>
+        (b.turns - a.turns) || (b.total - a.total) || a.id.localeCompare(b.id));
+    }
+    return item;
+  }).sort((a, b) => b.total - a.total);
+
   const seenMsgIDs = new Set();
   for (const id of orderedIDs) {
     const entry = entries[id];
@@ -2693,13 +2723,15 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
       if (!dayAgg) { dayAgg = { date: b.day, ...emptyTotals() }; trendMap.set(b.day, dayAgg); }
       addTotals(dayAgg, b);
       let mAgg = modelMap.get(b.model);
-      if (!mAgg) { mAgg = { model: b.model, ...emptyTotals(), estimatedCostUsd: 0 }; modelMap.set(b.model, mAgg); }
+      if (!mAgg) { mAgg = { model: b.model, ...emptyTotals(), estimatedCostUsd: 0, respMap: new Map() }; modelMap.set(b.model, mAgg); }
       addTotals(mAgg, b);
       mAgg.estimatedCostUsd += bucketCost;
+      addRespModel(mAgg, b.rm || '', b);
       let cm = convModels.get(b.model);
-      if (!cm) { cm = { model: b.model, ...emptyTotals(), estimatedCostUsd: 0 }; convModels.set(b.model, cm); }
+      if (!cm) { cm = { model: b.model, ...emptyTotals(), estimatedCostUsd: 0, respMap: new Map() }; convModels.set(b.model, cm); }
       addTotals(cm, b);
       cm.estimatedCostUsd += bucketCost;
+      addRespModel(cm, b.rm || '', b);
     };
     for (const b of entry.buckets || []) {
       fold(b);
@@ -2732,15 +2764,13 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
       agentName: meta.agentName,
       estimatedCostUsd: Math.round(convCostUsd * 100) / 100,
       ...convTotals,
-      models: Array.from(convModels.values()).map(m => ({ ...m, estimatedCostUsd: Math.round(m.estimatedCostUsd * 100) / 100 })).sort((a, b) => b.total - a.total),
+      models: finalizeModels(convModels),
     });
   }
 
   summary.estimatedCostUsd = Math.round(summary.estimatedCostUsd * 100) / 100;
   conversations.sort((a, b) => (b.lastActiveMs - a.lastActiveMs) || (b.total - a.total));
-  const models = Array.from(modelMap.values())
-    .map(m => ({ ...m, estimatedCostUsd: Math.round(m.estimatedCostUsd * 100) / 100 }))
-    .sort((a, b) => b.total - a.total);
+  const models = finalizeModels(modelMap);
   const workspaces = Array.from(workspaceMap.values())
     .map(w => ({ ...w, estimatedCostUsd: Math.round(w.estimatedCostUsd * 100) / 100 }))
     .sort((a, b) => b.total - a.total);

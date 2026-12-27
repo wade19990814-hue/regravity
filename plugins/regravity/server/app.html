@@ -1329,6 +1329,16 @@
   }
   .usage-turn-tag.is-compact { background: var(--warn-soft); color: var(--warn); }
   .usage-turn-tag.is-idle { background: var(--fill); color: var(--secondary); }
+  .usage-model-fps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .usage-fp-chip, .usage-turn-fp {
+    display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--r-xs);
+    font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.4;
+    color: var(--secondary); background: var(--fill); border: 1px solid var(--line); white-space: nowrap;
+  }
+  .usage-fp-chip.is-variant, .usage-turn-fp.is-variant {
+    color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); font-weight: 500;
+  }
+  .usage-turn-fp { margin-inline-start: 4px; }
   .usage-turn-metric { color: var(--secondary); white-space: nowrap; }
   .usage-turn-delta { color: var(--warn); font-size: var(--fs-xs); font-weight: 600; margin-inline-start: 3px; }
   .usage-turn-metric.is-cache-drop { color: var(--danger); font-weight: 650; }
@@ -4907,6 +4917,29 @@
     host.replaceChildren(svg);
   }
 
+  const isVariantFp = id => typeof id === 'string' && /(?:-[a-z]|-(?:trial|tiered(?:-[a-z]+)?|exp|canary))$/i.test(id);
+
+  function buildFingerprintChips(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    const wrap = mk('div', 'usage-model-fps');
+    const multi = list.length > 1;
+    const visible = list.slice(0, 6);
+    for (const rm of visible) {
+      if (!rm?.id) continue;
+      const chip = mk('span', 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : ''),
+        multi ? `${rm.id} ×${formatExact(rm.turns || 0)}` : rm.id);
+      chip.title = `${rm.id} · ${formatExact(rm.turns || 0)} ${tr('unitTurns')}` +
+        (rm.total ? ` · ${formatExact(rm.total)} tokens` : '');
+      wrap.append(chip);
+    }
+    if (list.length > visible.length) {
+      const more = mk('span', 'usage-fp-chip', `+${list.length - visible.length}`);
+      more.title = list.slice(visible.length).map(rm => rm.id).join(', ');
+      wrap.append(more);
+    }
+    return wrap.childElementCount ? wrap : null;
+  }
+
   function renderModelsTable() {
     const rows = state.usage?.models || [];
     el('modelsWrap').classList.toggle('hidden', !rows.length);
@@ -4925,6 +4958,8 @@
       fill.style.width = `${Math.max(2, Math.round((m.total / maxTotal) * 100))}%`;
       bar.append(fill);
       nameTd.append(bar);
+      const fps = buildFingerprintChips(m.responseModels);
+      if (fps) nameTd.append(fps);
       trEl.append(nameTd);
       for (const [text, title, cls] of [
         [formatExact(m.turns), '', 'usage-col-num'],
@@ -5002,6 +5037,8 @@
       fill.style.width = `${Math.max(2, Math.round((w.total / maxTotal) * 100))}%`;
       bar.append(fill);
       nameTd.append(bar);
+      const fps = buildFingerprintChips(m.responseModels);
+      if (fps) nameTd.append(fps);
       trEl.append(nameTd);
       for (const [text, title, cls] of [
         [formatExact(w.conversations), '', 'usage-col-num'],
@@ -5120,8 +5157,16 @@
       if (expanded) {
         const det = mk('div', 'usage-conv-detail');
         for (const m of (c.models || [])) {
+          const nameEl = mk('span', 'usage-conv-model-name', `${m.model} · ${formatExact(m.turns)} ${tr('unitTurns')}`);
+          if (Array.isArray(m.responseModels) && m.responseModels.length) {
+            for (const rm of m.responseModels.slice(0, 4)) {
+              if (!rm?.id || rm.id === m.model) continue;
+              nameEl.append(' ', mk('span', 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : ''),
+                m.responseModels.length > 1 ? `${rm.id} ×${formatExact(rm.turns || 0)}` : rm.id));
+            }
+          }
           det.append(mk('div', 'usage-conv-model-row' + (state.usageConvModel && m.model === state.usageConvModel ? ' is-matched' : ''), null,
-            mk('span', 'usage-conv-model-name', `${m.model} · ${formatExact(m.turns)} ${tr('unitTurns')}`),
+            nameEl,
             mk('span', 'usage-conv-model-stats',
               `${tr('inShort')} ${formatCompact(m.input)} · ${tr('thinkShort')} ${formatCompact(m.thinking)} · ${tr('outShort')} ${formatCompact(m.output)} · ${tr('cacheShort')} ${formatCompact(m.cache)}`),
           ));
@@ -5133,7 +5178,7 @@
         } else if (tState?.items?.length) {
           const tBox = mk('div', 'usage-turns-box', null, mk('div', 'usage-turns-head', tr('recentTurns')));
           const tList = mk('div', 'usage-turns-list');
-          let prevModel = '', prevRate = -1, prevIn = 0, prevTs = 0;
+          let prevModel = '', prevRespModel = '', prevRate = -1, prevIn = 0, prevTs = 0;
           const fmtGap = ms => {
             const mins = Math.floor(ms / 60000);
             if (mins < 60) return `${mins}m`;
@@ -5143,7 +5188,10 @@
           for (const turn of tState.items) {
             const totalIn = (turn.input || 0) + (turn.cacheRead || 0) + (turn.cacheWrite || 0);
             const totalOut = (turn.output || 0) + (turn.thinking || 0);
-            const switched = Boolean(prevModel && turn.model !== prevModel);
+            const switched = Boolean(
+              (prevModel && turn.model !== prevModel) ||
+              (prevRespModel && turn.responseModel && turn.responseModel !== prevRespModel)
+            );
             const compacted = prevIn >= 30000 && totalIn > 0 && totalIn <= prevIn * 0.65;
             const isDrop = prevRate >= 0.6 && turn.cacheRate >= 0 && turn.cacheRate < 0.3;
             const gapMs = (prevTs > 0 && turn.timestampMs > prevTs) ? (turn.timestampMs - prevTs) : 0;
@@ -5151,6 +5199,9 @@
 
             const row = mk('div', 'usage-turn-row');
             const modelEl = mk('span', 'usage-turn-model', turn.model);
+            if (turn.responseModel && turn.responseModel !== turn.model) {
+              modelEl.append(mk('span', 'usage-turn-fp' + (isVariantFp(turn.responseModel) ? ' is-variant' : ''), turn.responseModel));
+            }
             if (switched) modelEl.append(mk('span', 'usage-turn-tag', tr('switched')));
             if (compacted) modelEl.append(mk('span', 'usage-turn-tag is-compact', tr('compacted')));
             else if (isIdle) modelEl.append(mk('span', 'usage-turn-tag is-idle', tr('idleGap', fmtGap(gapMs))));
@@ -5163,12 +5214,14 @@
 
             row.title = [
               turn.timestampMs ? formatShortTime(turn.timestampMs) : '',
+              turn.responseModel || '',
               `${tr('inShort')} ${formatExact(totalIn)} · ${tr('cacheShort')} ${formatExact(turn.cacheRead || 0)} · ${tr('outShort')} ${formatExact(totalOut)}`,
             ].filter(Boolean).join(' — ');
             row.append(mk('span', 'usage-turn-idx', '#' + turn.index), modelEl, inEl, cacheEl, outEl);
             tList.append(row);
 
             prevModel = turn.model;
+            if (turn.responseModel) prevRespModel = turn.responseModel;
             if (turn.cacheRate >= 0) prevRate = turn.cacheRate;
             if (totalIn > 0) prevIn = totalIn;
             if (turn.timestampMs > 0) prevTs = turn.timestampMs;
