@@ -44,6 +44,8 @@ During each Antigravity version adaptation, review features against three trigge
 ## 2. Design Principles
 
 ### Product & Interaction
+**Preserve native functionality.** An optional Regravity feature must not reduce the availability or capabilities of an official Antigravity feature. Users who enable additional providers must still be able to use native models with their existing history, attachments and tools. Treat a regression on the native path as a release blocker.
+
 1. **Native first, minimal intrusion**
    Extend native Antigravity affordances (`.agy-selection-pill`, left navigator rail, native popovers) rather than bolting on duplicate buttons or hijacking core controls like the send button. Prefer zero-patch mechanisms (plugin, hooks) over `app.asar` patches whenever feasible.
 2. **Subtraction by default**

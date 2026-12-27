@@ -1401,6 +1401,7 @@ test('Plan B decoupling: research falls back to original model before main fallb
     body: researchBody,
   });
   assert.equal(r3.status, 400);
+  assert.equal((await r3.json()).error.message, 'Native HTTP 400');
   assert.deepEqual(callLog, ['smart', 'native:gemini-4-neon-medium']);
 
   // 4. Smart-routed auxiliary fails (402) AND original native fails (429) -> NEVER touches main fallback chain (backupRow).
@@ -1411,7 +1412,8 @@ test('Plan B decoupling: research falls back to original model before main fallb
     headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
     body: auxiliaryBody,
   });
-  assert.equal(r4.status, 400);
+  assert.equal(r4.status, 429);
+  assert.equal((await r4.json()).error.message, 'Native HTTP 429');
   assert.deepEqual(callLog, ['smart', 'native:gemini-3.5-flash-lite']);
 
   // 5. Unrouted auxiliary (smartRouting disabled) hitting 429 -> NEVER touches main fallback chain (backupRow).

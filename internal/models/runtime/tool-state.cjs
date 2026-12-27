@@ -13,13 +13,40 @@ function protect(parts, owner, encryption) {
     }
   }
 }
+function replayBytes(part) {
+  if (typeof part.thoughtSignature !== 'string') return;
+  const bytes = Buffer.from(part.thoughtSignature, 'base64');
+  if (bytes.subarray(0, prefix.length).equals(prefix)) return bytes;
+}
+
+// Keep native history byte-for-byte reusable, including on retry. Copy only
+// branches containing Regravity replay data so external retries keep their state.
+function nativeContents(contents) {
+  let result = contents;
+  for (const [i, entry] of (contents || []).entries()) {
+    let parts = entry.parts;
+    for (const [j, part] of (entry.parts || []).entries()) {
+      if (!replayBytes(part)) continue;
+      if (result === contents) result = contents.slice();
+      if (parts === entry.parts) {
+        parts = entry.parts.slice();
+        result[i] = { ...entry, parts };
+      }
+      const copy = { ...part };
+      if (part.functionCall) copy.thoughtSignature = foreignCall;
+      else delete copy.thoughtSignature;
+      parts[j] = copy;
+    }
+  }
+  return result;
+}
+
 function restore(contents, owner, encryption) {
   let changed = false;
   for (const entry of contents || []) {
     for (const part of entry.parts || []) {
-      if (typeof part.thoughtSignature !== 'string') continue;
-      const bytes = Buffer.from(part.thoughtSignature, 'base64');
-      if (!bytes.subarray(0, prefix.length).equals(prefix)) continue;
+      const bytes = replayBytes(part);
+      if (!bytes) continue;
       delete part.thoughtSignature;
       changed = true;
       if (encryption) {
@@ -51,4 +78,4 @@ function toolAccount(contents, encryption) {
     if (parts.some(p => p.functionCall)) break;
   }
 }
-module.exports = { protect, restore, toolAccount };
+module.exports = { protect, restore, nativeContents, toolAccount };

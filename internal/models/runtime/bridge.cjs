@@ -179,6 +179,7 @@ async function startBridge({
   }
   const server = http.createServer(async (req, res) => {
     const controller = new AbortController();
+    let originalNativeError;
     res.on('close', () => { if (!res.writableFinished) controller.abort(); });
     try {
       const path = req.url.slice(prefix.length);
@@ -191,7 +192,9 @@ async function startBridge({
         res.writeHead(404).end();
         return;
       }
-      let body = await readBody(req, 64 * 1024 * 1024, 'Request exceeds 64 MiB');
+      // The authenticated language server also sends native multimodal history
+      // through this endpoint. Provider and control limits do not apply here.
+      const body = await readBody(req, Infinity);
       if (pathname === generation || pathname === nonStreamGeneration) {
         const isStreaming = pathname === generation;
         const envelope = JSON.parse(body);
@@ -231,21 +234,15 @@ async function startBridge({
           if (res.headersSent) throw Object.assign(new Error('Response headers already sent'), { status: 400 });
           const effectiveModel = targetModel || model;
           let nativeBody = body;
-          if (targetModel || canRetry || isFallback) {
-            const nativeEnvelope = {
-              ...envelope,
-              ...(envelope.request ? { request: structuredClone(envelope.request) } : {}),
-            };
-            if (targetModel) {
-              nativeEnvelope.model = targetModel;
-              if (nativeEnvelope.request && Object.hasOwn(nativeEnvelope.request, 'model')) {
-                nativeEnvelope.request.model = targetModel;
-              }
+          const contents = toolState.nativeContents(envelope.request?.contents);
+          if ((targetModel && targetModel !== model) || contents !== envelope.request?.contents) {
+            const nativeEnvelope = { ...envelope };
+            if (targetModel) nativeEnvelope.model = targetModel;
+            if (envelope.request) {
+              nativeEnvelope.request = { ...envelope.request, contents };
+              if (targetModel && Object.hasOwn(envelope.request, 'model')) nativeEnvelope.request.model = targetModel;
             }
-            toolState.restore(nativeEnvelope.request?.contents);
             nativeBody = Buffer.from(JSON.stringify(nativeEnvelope));
-          } else if (toolState.restore(envelope.request?.contents)) {
-            nativeBody = Buffer.from(JSON.stringify(envelope));
           }
           const headers = {};
           for (const [key, value] of Object.entries(req.headers)) {
@@ -268,7 +265,13 @@ async function startBridge({
           if (!response.ok) {
             const retryAfter = response.headers.get('retry-after');
             if (isFallback) {
-              await response.body?.cancel?.().catch(() => {});
+              if (isSmartRouted && effectiveModel === model) {
+                // The smart route failed and the original model also rejected
+                // the call. Preserve its actual error if no further route works.
+                originalNativeError = { status: response.status, headers: outgoing, body: Buffer.from(await response.arrayBuffer()) };
+              } else {
+                await response.body?.cancel?.().catch(() => {});
+              }
               throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status, retryAfter });
             }
             if (canRetry && (fallbackOnAnyError || isRetryableStatus(response.status))) {
@@ -590,8 +593,9 @@ async function startBridge({
       else res.end();
     } catch (error) {
       if (controller.signal.aborted) return;
-      if (!res.headersSent && error.upstreamResponse) {
-        res.writeHead(error.upstreamResponse.status, error.upstreamResponse.headers).end(error.upstreamResponse.body);
+      const upstream = originalNativeError || error.upstreamResponse;
+      if (!res.headersSent && upstream) {
+        res.writeHead(upstream.status, upstream.headers).end(upstream.body);
         return;
       }
       record('request-failed', Number.isInteger(error.status) ? error.status : undefined);

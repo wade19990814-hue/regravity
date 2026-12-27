@@ -64,15 +64,36 @@ test('merge the catalogue, stream a function call and return its result to the s
 });
 
 
+test('large native requests pass through unchanged with a backup model configured', async t => {
+  const path = '/v1internal:streamGenerateContent?alt=sse';
+  const body = Buffer.alloc(64 * 1024 * 1024 + 1, 'A');
+  body.write('{"model": "gemini-4-neon-medium", "request":{"contents":[{"parts":[{"inlineData":{"data":"');
+  const end = '"}}]}]}}';
+  body.write(end, body.length - end.length);
+  const bridge = await startBridge({
+    official: 'https://google.example', authorize: async () => true, connections: () => [], record() {},
+    getRouting: () => ({ fallbackEnabled: true, fallbackChain: ['native:another-model'] }),
+    send: async (url, init) => {
+      assert.equal(url, 'https://google.example' + path);
+      assert.ok(body.equals(init.body));
+      return new Response('data: ok\n\n', { headers: { 'content-type': 'text/event-stream' } });
+    },
+  });
+  t.after(() => bridge.close());
+  const response = await fetch(bridge.endpoint + path, { method: 'POST', body });
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'data: ok\n\n');
+});
+
 test('host can decode the entire tool signature as protobuf bytes and replay it', () => {
-  const { protect, restore } = require('../runtime/tool-state.cjs');
+  const { protect, restore, nativeContents } = require('../runtime/tool-state.cjs');
   const encryption = { encryptString: s => Buffer.from(s), decryptString: b => b.toString() };
   const parts = [{ functionCall: { name: 'read_file' }, thoughtSignature: 'provider replay data' }];
   protect(parts, 'fixture-owner', encryption);
   const encoded = parts[0].thoughtSignature;
   assert.equal(Buffer.from(encoded, 'base64').toString('base64'), encoded);
-  const native = [{ parts: [{ ...parts[0] }, { functionCall: { name: 'native' }, thoughtSignature: 'native-signature' }] }];
-  assert.ok(restore(native));
+  const native = nativeContents([{ parts: [parts[0], { functionCall: { name: 'native' }, thoughtSignature: 'native-signature' }] }]);
+  assert.equal(parts[0].thoughtSignature, encoded);
   assert.equal(Buffer.from(native[0].parts[0].thoughtSignature, 'base64').toString(), 'skip_thought_signature_validator');
   assert.equal(native[0].parts[1].thoughtSignature, 'native-signature');
   assert.ok(restore([{ parts }], 'fixture-owner', encryption));

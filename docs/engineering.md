@@ -32,6 +32,8 @@ Use the sections that apply to your change. Commands and review policy live in [
 
 ## Accounts and model routing
 
+- **Native compatibility**. Keep the official endpoint when no bridge is needed. After authenticating the language server, preserve original request bytes unless an explicit routing or tool-state change requires rewriting. Never impose a provider's payload, token or timeout limits on native calls. Preserve upstream status, error body and retry headers when routing is exhausted. Keep socket ownership, destination and route checks in place. Use synthetic data for regressions and never log request bodies.
+
 - **Host & runtime**: exact anchors in `internal/models/bundle.go` + dynamic Orchestrator matching in `server.cjs` (`findExecutorEntry`). Edit only the runtime copy of `languageServer.js`. External catalogue entries in `native-models.cjs` use `API_PROVIDER_INTERNAL` (not `API_PROVIDER_GOOGLE_GEMINI`) so `utils.GetCheckpointConfig` does not cap context at 256k; keep `DEFAULT_CONTEXT_TOKENS` conservative (256k) when subscription metadata omits `context_window`, and re-check `ccpa.BuildMediaCapabilities` if `supportsImages` is ever enabled.
 - **Google**: Google add/switch saves active account via user-scoped DPAPI and confirms only after the new process verifies native auth + identity.
 - **ChatGPT** switches apply live; route pending tool results to the originating account; keep pending state separate from applied.
