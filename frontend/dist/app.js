@@ -218,7 +218,6 @@
   var offeredVersion = '';
   var elAutoCheck = document.getElementById('autoCheckUpdates');
   var checkInFlight = null;
-  var latestRelease = null;
   var hour = 60 * 60 * 1000;
   var updateCache = {};
   var toolVersion = '';
@@ -1721,7 +1720,7 @@
         updateCache.pageRetryAt = result.retryAt || 0;
         throw new Error(result.error);
       }
-      latestRelease = result.release;
+      const latestRelease = result.release;
       updateCache = {
         current: toolVersion,
         available: latestRelease.available ? latestRelease.version : '',
@@ -1792,8 +1791,7 @@
     elUpdateStatus.textContent = '';
     try {
       setOperatingState(true, t('正在检查更新'), t('正在查询 GitHub 发布记录…'));
-      var release = !elNavUpdateDot.classList.contains('hidden') && latestRelease && latestRelease.available
-        ? latestRelease : await queryUpdate();
+      var release = await queryUpdate();
       if (!release.available) {
         var currentVersion = elAppVersionBadge.textContent.trim();
         showMessage(t('已是最新版本'), currentVersion ? t('当前版本为 ') + currentVersion + t('。') : t('当前工具已是最新版本。'));

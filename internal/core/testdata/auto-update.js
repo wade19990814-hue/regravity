@@ -2,7 +2,7 @@ const hour = 3600000;
 const start = Date.now();
 const cached = { current: '4.2.1', available: 'v4.2.2', nextCheck: start + 6 * hour };
 let calls = 0, installs = 0, finish, cancelInstall, onProgress;
-let publicOnly;
+let publicOnly, installedVersion;
 window.runtime = { EventsOn(event, handler) { if (event === 'progress') onProgress = handler; } };
 if (scenario === 'cached') {
   localStorage.setItem('updateCheck', JSON.stringify(cached));
@@ -19,7 +19,8 @@ window.go = { app: { App: {
     ? Array.from(document.querySelectorAll('#setupLanguage option'), option => ({code:option.value, name:option.textContent, coverage:100}))
     : [{code:'en', name:'English', coverage:100}],
   CheckForUpdate: (skipAPI) => { publicOnly = skipAPI; calls++; return new Promise(resolve => { finish = resolve; }); },
-  InstallUpdate: async () => {
+  InstallUpdate: async version => {
+    installedVersion = version;
     installs++;
     if (scenario === 'installing') await new Promise((_, reject) => { cancelInstall = () => reject('已取消更新。'); });
   },
@@ -66,6 +67,8 @@ verify(async () => {
     await settle(20);
     manual();
     await settle();
+    finish({release:{available:true, version:'v4.2.2', notes}});
+    await settle();
     check('English UI renders English release notes section only',
       byId('updateNotes').querySelector('.md-h3')?.textContent === 'New Features' &&
       byId('updateNotes').textContent.includes('滑块修复') === false, true);
@@ -85,10 +88,13 @@ verify(async () => {
     await settle();
     manual();
     await settle();
+    finish({release:{available:true, version:'v4.2.3', notes:'Updated release notes'}});
+    await settle();
     byId('btnInstallUpdate').click();
     await settle();
     onProgress({stage:'正在下载更新', detail:'2.2 / 14.6 MB (15%)'});
     check('one installation started', installs, 1);
+    check('install the refreshed version', installedVersion, 'v4.2.3');
     check('download does not increase page height', overflow(), 0);
     check('progress footer appears while downloading', visible(byId('actionRow')), true);
     check('download detail stays visible', visible(byId('progressDetail')), true);
@@ -124,8 +130,10 @@ verify(async () => {
   check('next check is 6 hours later', Math.abs(snapshot().nextCheck - Date.now() - 6 * hour) < 1000, true);
   manual();
   await settle();
+  finish({release:{available:true, version:'v4.2.3', notes:'Updated release notes'}});
+  await settle();
   check('manual opens release notes', byId('updateModal').open, true);
-  check('notes reuse the verified response', calls, 1);
+  check('manual check shows the newer release', byId('updateTitle').textContent, '发现新版本 v4.2.3');
   check('no automatic install', installs, 0);
   byId('btnLater').click();
   toggle();
@@ -133,5 +141,5 @@ verify(async () => {
   check('off is saved', localStorage.getItem('autoCheckUpdates'), 'off');
   toggle();
   check('turning on restores the cached dot', dot(), true);
-  check('preferences keep daily interval', calls, 1);
+  check('preferences keep the automatic check interval', calls, 2);
 });
