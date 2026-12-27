@@ -8,6 +8,10 @@ window.addEventListener('message', ({ data }) => {
     result = { hostCapabilities: { updateModelContext: {}, message: {} }, hostContext: { locale: 'zh-CN' } };
   } else if (name === 'app_list_sessions') {
     result = { archivedCount: 1, sessions: args.archiveFilter === 'archived' ? sessions.slice(1) : sessions };
+  } else if (name === 'app_list_notes') {
+    result = { notes: [{id: 'n', title: 'Example', content: 'draft'}] };
+  } else if (name === 'app_save_note') {
+    check('oversized notes never reach the server', true, false);
   } else if (name === 'app_get_settings') {
     result = { externalSessionsEnabled: true };
   } else if (name === 'app_list_external_sessions') {
@@ -42,6 +46,21 @@ verify(async () => {
   await settle(80);
   check('menu offers copy, new chat and export', ['btnCopyHandoff', 'btnNewChatHandoff', 'btnExportMd'].every(id => get(id).offsetWidth > 0), true);
   get('sessionMenu').hidePopover();
+  get('subNotes').click();
+  await settle(80);
+  get('btnNewNote').click();
+  const newBody = get('noteCreateContent');
+  newBody.value = 'a'.repeat(16001);
+  newBody.dispatchEvent(new Event('input'));
+  get('btnSaveNewNote').click();
+  check('oversized new draft retained', newBody.value.length === 16001 && get('btnSaveNewNote').disabled, true);
+  get('btnCancelNewNote').click();
+  check('cancel clears the length error', get('btnSaveNewNote').disabled, false);
+  document.querySelector('#notesList .bookmark-actions button:nth-child(2)').click();
+  const editBody = document.querySelector('#notesList textarea');
+  editBody.value = 'x'.repeat(16001);
+  editBody.dispatchEvent(new Event('input'));
+  check('oversized edit cannot be saved', document.querySelector('#notesList .btn-primary').disabled, true);
   get('tabImport').click();
   await settle(80);
   check('one external source needs no selector', !get('impSourceGroup').offsetWidth && get('impSummaryPill').textContent.includes('Codex'), true);

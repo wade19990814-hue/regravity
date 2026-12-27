@@ -1620,7 +1620,7 @@
         });
         return;
       }
-      runCompanionPluginAction(function () { return app.UpdateCompanionPlugin(true); }, t('更新插件'));
+      runCompanionPluginAction(function () { return app.UpdateCompanionPlugin(false); }, t('更新插件'));
     });
   }
   document.getElementById('btnCancelRestore').addEventListener('click', function () {

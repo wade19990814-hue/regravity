@@ -3,10 +3,27 @@ package sessions
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 )
+
+func TestNoteBodyLimit(t *testing.T) {
+	dir, path := seedTestSessionsDir(t)
+	s := NewService(dir, path)
+	body := strings.Repeat("🌱", 16000)
+	n, err := s.SaveNote(SaveNoteRequest{Content: body})
+	if err != nil || n.Content != body {
+		t.Fatal("valid note was truncated", err)
+	}
+	if _, err = s.SaveNote(SaveNoteRequest{ID: n.ID, Content: body + "x"}); err == nil {
+		t.Fatal("accepted an oversized note")
+	}
+	if all, err := NewService(dir, path).ListNotes(""); err != nil || len(all) != 1 || all[0].Content != body {
+		t.Fatal("rejected edit changed the saved note", err)
+	}
+}
 
 func TestNotesCRUDAndConvertBookmark(t *testing.T) {
 	dataDir, bmPath := seedTestSessionsDir(t)
@@ -70,13 +87,17 @@ func TestNotesCRUDAndConvertBookmark(t *testing.T) {
 		t.Fatalf("converted note lost session metadata: %+v", converted)
 	}
 
-	// Converting the same bookmark again must update idempotently rather than duplicate.
+	// Re-conversion must not replace edits or create a duplicate.
+	edited, err := svc.SaveNote(SaveNoteRequest{ID: converted.ID, Title: "Edited invariant", Content: "My additions"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	convertedAgain, err := svc.ConvertBookmarkToNote(bm.ID)
 	if err != nil {
 		t.Fatalf("ConvertBookmarkToNote second call: %v", err)
 	}
-	if convertedAgain.ID != converted.ID {
-		t.Fatalf("expected idempotent update ID %q, got %q", converted.ID, convertedAgain.ID)
+	if *convertedAgain != *edited {
+		t.Fatalf("conversion replaced edits: %+v", convertedAgain)
 	}
 
 	// Verify persistence in a fresh Service reading notes.json beside bookmarks.json.

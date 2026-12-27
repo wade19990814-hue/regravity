@@ -59,7 +59,6 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 		consumed     bool
 	}
 	steps := make(map[int]*stepInfo)
-	var stepOrder []int
 	if rows, err := db.Query("SELECT idx, metadata FROM steps WHERE step_type = 15 ORDER BY idx ASC"); err == nil {
 		for rows.Next() {
 			var idx int
@@ -74,12 +73,14 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 				usage:        parsed.Usage,
 				fallbackEnum: parsed.FallbackModelEnum,
 			}
-			stepOrder = append(stepOrder, idx)
 		}
 		rows.Close()
 	}
 
 	var turns []TurnUsage
+	// Keep the source step until both tables have been merged. Generations
+	// without a linked step keep their position relative to the preceding row.
+	stepIndex := 0
 	appendTurn := func(tsMs int64, model string, u *parsedUsage) {
 		if u == nil || !u.HasUsageData {
 			return
@@ -93,7 +94,7 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 			cacheRate = float64(u.CacheRead) / float64(totalInput)
 		}
 		turns = append(turns, TurnUsage{
-			Index:       len(turns) + 1,
+			Index:       stepIndex,
 			TimestampMs: tsMs,
 			Model:       model,
 			Input:       u.Input,
@@ -128,6 +129,9 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 			if gm.Usage != nil && gm.Usage.HasUsageData {
 				enumNum := cmp.Or(gm.ModelEnumNumeric, gm.Usage.ModelEnum, stepFallbackEnum)
 				model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
+				if len(gm.StepIndices) > 0 {
+					stepIndex = gm.StepIndices[0]
+				}
 				appendTurn(tsMs, model, gm.Usage)
 				for _, idx := range gm.StepIndices {
 					if st, ok := steps[idx]; ok {
@@ -139,6 +143,7 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 					if st, ok := steps[idx]; ok && !st.consumed && st.usage != nil && st.usage.HasUsageData {
 						enumNum := cmp.Or(gm.ModelEnumNumeric, st.usage.ModelEnum, st.fallbackEnum)
 						model := resolveModelName(gm.ResponseModel, gm.ModelEnumPlaceholder, enumNum)
+						stepIndex = idx
 						appendTurn(st.tsMs, model, st.usage)
 						st.consumed = true
 					}
@@ -148,16 +153,19 @@ func (s *Service) GetConversationTurns(sessionID string, limit int) ([]TurnUsage
 		rows.Close()
 	}
 
-	sort.Ints(stepOrder)
-	for _, idx := range stepOrder {
-		st := steps[idx]
+	for idx, st := range steps {
 		if st == nil || st.consumed || st.usage == nil || !st.usage.HasUsageData {
 			continue
 		}
 		model := resolveModelName("", "", cmp.Or(st.usage.ModelEnum, st.fallbackEnum))
+		stepIndex = idx
 		appendTurn(st.tsMs, model, st.usage)
 	}
 
+	sort.SliceStable(turns, func(i, j int) bool { return turns[i].Index < turns[j].Index })
+	for i := range turns {
+		turns[i].Index = i + 1
+	}
 	if len(turns) > limit {
 		turns = turns[len(turns)-limit:]
 	}

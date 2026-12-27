@@ -1661,12 +1661,13 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
     acts.append(cancelBtn, saveBtn);
     row.append(metaInputs, acts);
     form.append(titleInp, bodyArea, row);
+    const validateBody = window.RegravitySharedUI.bindNoteLimit(bodyArea, saveBtn);
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const titleVal = titleInp.value.trim();
       const contentVal = bodyArea.value.trim();
-      if (!titleVal && !contentVal) return;
+      if ((!titleVal && !contentVal) || !validateBody()) return;
       saveBtn.disabled = true;
       try {
         await onSave({
@@ -1678,8 +1679,10 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
           sessionTitle: initial?.sessionTitle || '',
           sourcePinId: initial?.sourcePinId || '',
         });
+      } catch (err) {
+        setStatus(errorText(err), true);
       } finally {
-        saveBtn.disabled = false;
+        validateBody();
       }
     });
     return form;

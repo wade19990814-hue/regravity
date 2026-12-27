@@ -161,8 +161,8 @@ func (s *Service) SaveNote(req SaveNoteRequest) (*Note, error) {
 	if title == "" && content == "" {
 		return nil, errors.New("note title or content is required")
 	}
-	if runes := []rune(content); len(runes) > 16000 {
-		content = strings.TrimSpace(string(runes[:15999])) + "…"
+	if len([]rune(content)) > 16000 {
+		return nil, errors.New("note content exceeds 16000 characters")
 	}
 	title = deriveNoteTitle(title, content)
 
@@ -209,8 +209,9 @@ func (s *Service) SaveNote(req SaveNoteRequest) (*Note, error) {
 				break
 			}
 			if req.ID == "" && sourcePinID != "" && existing.SourcePinID == sourcePinID {
-				idx = i
-				break
+				// A conversion creates a note once. Only an explicit note edit may replace it.
+				saved = existing
+				return nil
 			}
 		}
 

@@ -342,6 +342,56 @@ func TestCompanionPluginUpdateRecoversPartialDirMissingPluginJSON(t *testing.T) 
 	}
 }
 
+func TestCompanionPluginRefreshRetiredFiles(t *testing.T) {
+	for _, edited := range []bool{false, true} {
+		svc := newTestService(t)
+		svc.HooksDir, svc.PluginRoot = t.TempDir(), "plugins/regravity"
+		bundle := samplePluginFS("mcp", "skill", "{}")
+		const rel = "themes/old.json"
+		bundle[svc.PluginRoot+"/"+rel] = &fstest.MapFile{Data: []byte("old")}
+		svc.PluginFS = bundle
+		st, err := svc.InstallCompanionPlugin()
+		if err != nil {
+			t.Fatal(err)
+		}
+		file := filepath.Join(st.InstallDir, rel)
+		delete(bundle, svc.PluginRoot+"/"+rel)
+		if edited {
+			if err := os.WriteFile(file, []byte("custom"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			svc.PluginFS = samplePluginFS("new mcp", "skill", "{}")
+		}
+		var recycled []string
+		svc.recycleFiles = func(paths []string) error {
+			recycled = append(recycled, paths...)
+			for _, p := range paths {
+				if err := os.Remove(p); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		st, err = svc.RefreshCompanionPluginIfAutoUpdate()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if edited {
+			if !st.UpdateConflict || !slices.Equal(st.ModifiedFiles, []string{rel}) || len(recycled) != 0 {
+				t.Fatalf("missing retirement conflict: %+v, recycled %v", st, recycled)
+			}
+			st, err = svc.UpdateCompanionPlugin(false)
+			if err != nil || !st.HasLocalEdits || len(recycled) != 0 {
+				t.Fatalf("non-overwrite lost conflict: %+v, %v", st, err)
+			}
+			st, err = svc.UpdateCompanionPlugin(true)
+		}
+		if err != nil || !st.UpToDate || !slices.Equal(recycled, []string{file}) {
+			t.Fatalf("retirement: %+v, %v, recycled %v", st, err, recycled)
+		}
+	}
+}
+
 func TestCompanionPluginPrunesRetiredManagedFiles(t *testing.T) {
 	hooks := `{"regravity-compact-rehydrate":{"enabled":true}}` + "\n"
 	fsV1 := samplePluginFS("// mcp v1\n", "# Skill v1\n", hooks)

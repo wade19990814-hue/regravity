@@ -1,6 +1,7 @@
 package core
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -497,6 +498,111 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	}
 	if enabledRes := runPluginScript("./scripts/rehydrate.cjs", map[string]any{"transcriptPath": toggleTr}); len(enabledRes["injectSteps"].([]any)) != 1 {
 		t.Fatalf("expected injection once memoryAidEnabled=true again, got %v", enabledRes)
+	}
+}
+
+func TestPluginMigratesLiveStandaloneStores(t *testing.T) {
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not installed")
+	}
+	home, data := t.TempDir(), t.TempDir()
+	for _, name := range []string{"HOME", "USERPROFILE", "LOCALAPPDATA", "XDG_CACHE_HOME"} {
+		t.Setenv(name, home)
+	}
+	t.Setenv("PLUGIN_DATA", data)
+	t.Setenv("REGRAVITY_BOOKMARKS_PATH", "")
+	cache, err := os.UserCacheDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	desktop := filepath.Join(cache, "Regravity")
+	plugin := filepath.Join("..", "..", "plugins", "regravity")
+	write := func(dir, file, raw string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, file), []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(data, "bookmarks.json", `{"version":1,"bookmarks":[
+		{"id":"a","sessionId":"conv-test","injectMode":"always","note":"old rule"},
+		{"id":"b","sessionId":"conv-test","injectMode":"once","note":"new rule"}]}`)
+	write(data, "notes.json", `{"version":1,"notes":[{"id":"x","content":"old"},{"id":"y","content":"keep me"}]}`)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, node, filepath.Join(plugin, "server", "mcp.mjs"), "--data-dir="+data)
+	hideWindow(cmd)
+	in, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = in.Close(); _ = cmd.Wait() }()
+	reader := bufio.NewReader(out)
+	list := func(key string) map[string]map[string]any {
+		t.Helper()
+		fmt.Fprintf(in, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"app_list_%s","arguments":{}}}`+"\n", key)
+		line, err := reader.ReadBytes('\n')
+		var resp mcpRPCResponse
+		var payload map[string][]map[string]any
+		if err != nil || json.Unmarshal(line, &resp) != nil || json.Unmarshal(resp.Result.StructuredContent, &payload) != nil {
+			t.Fatalf("list %s: %s, %v", key, line, err)
+		}
+		items := map[string]map[string]any{}
+		for _, item := range payload[key] {
+			items[item["id"].(string)] = item
+		}
+		if len(payload[key]) != len(items) {
+			t.Fatal("duplicate IDs after migration")
+		}
+		return items
+	}
+	if len(list("bookmarks")) != 2 || len(list("notes")) != 2 {
+		t.Fatal("standalone records not visible")
+	}
+	if err := os.MkdirAll(desktop, 0700); err != nil {
+		t.Fatal(err)
+	}
+	// Never replace a broken store with just the incoming records. After
+	// repair the same MCP process should retry, with both lock files released.
+	write(desktop, "session-bookmarks.json", "broken")
+	fmt.Fprintln(in, `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"app_list_bookmarks","arguments":{}}}`)
+	line, err := reader.ReadBytes('\n')
+	var failed mcpRPCResponse
+	if err != nil || json.Unmarshal(line, &failed) != nil || !failed.Result.IsError {
+		t.Fatalf("expected migration error: %s %v", line, err)
+	}
+	if raw, err := os.ReadFile(filepath.Join(desktop, "session-bookmarks.json")); err != nil || string(raw) != "broken" {
+		t.Fatal("overwrote unreadable target")
+	}
+	write(desktop, "session-bookmarks.json", `{"version":1,"bookmarks":[{"id":"a","sessionId":"conv-test","injectMode":"off"}]}`)
+	write(desktop, "notes.json", `{"version":1,"notes":[{"id":"x","content":"edited"}]}`)
+	pins, notes := list("bookmarks"), list("notes")
+	if pins["a"]["injectMode"] != "off" || pins["b"]["injectMode"] != "once" || notes["x"]["content"] != "edited" || notes["y"]["content"] != "keep me" {
+		t.Fatalf("migration lost records: %v %v", pins, notes)
+	}
+	for _, file := range []string{"bookmarks.json", "notes.json"} {
+		backups, _ := filepath.Glob(filepath.Join(data, file+".migrated-*"))
+		if _, err := os.Stat(filepath.Join(data, file)); !os.IsNotExist(err) || len(backups) != 1 {
+			t.Fatalf("expected a single inactive backup for %s", file)
+		}
+	}
+	// Even if a legacy process recreates the old file it must not override off.
+	write(data, "bookmarks.json", `{"version":1,"bookmarks":[{"id":"a","sessionId":"conv-test","injectMode":"always","note":"old rule"}]}`)
+	write(home, "transcript.jsonl", "{}\n")
+	hook := exec.CommandContext(ctx, node, filepath.Join(plugin, "scripts", "rehydrate.cjs"))
+	hideWindow(hook)
+	input, _ := json.Marshal(map[string]string{"conversationId": "conv-test", "transcriptPath": filepath.Join(home, "transcript.jsonl")})
+	hook.Stdin = bytes.NewReader(input)
+	result, err := hook.Output()
+	if err != nil || bytes.Contains(result, []byte("old rule")) || !bytes.Contains(result, []byte("new rule")) || list("bookmarks")["b"]["injectMode"] != "off" {
+		t.Fatalf("unexpected injection after migration: %s, %v", result, err)
 	}
 }
 

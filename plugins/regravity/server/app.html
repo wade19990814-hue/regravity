@@ -4562,6 +4562,7 @@
           cInput,
           mk('div', 'notes-compose-meta', null, wInput, mk('div', 'notes-compose-actions', null, cancelBtn, saveBtn)),
         );
+        window.RegravitySharedUI.bindNoteLimit(cInput, saveBtn);
       } else if (n.content && !state.privacy) {
         const body = mk('div', 'note-card-body');
         renderRichContent(body, n.content, state.noteQuery);
@@ -6365,6 +6366,7 @@
     state.noteWorkspace = e.target.value;
     loadNotes();
   });
+  const validateNewNote = window.RegravitySharedUI.bindNoteLimit(el('noteCreateContent'), el('btnSaveNewNote'));
   el('btnNewNote').addEventListener('click', () => {
     if (state.privacy) return;
     state.creatingNote = !state.creatingNote;
@@ -6376,6 +6378,7 @@
     el('noteCreateTitle').value = '';
     el('noteCreateContent').value = '';
     el('noteCreateWorkspace').value = '';
+    validateNewNote();
     renderNotesView();
   });
   el('btnSaveNewNote').addEventListener('click', async () => {
@@ -6395,7 +6398,7 @@
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
-      btn.disabled = false;
+      validateNewNote();
     }
   });
 

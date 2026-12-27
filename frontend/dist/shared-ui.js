@@ -148,7 +148,27 @@
     thinking.closest('label').classList.toggle('hidden', !messages.some(function (m) { return m.thinking; }));
   }
 
+  // Match the backends' Unicode code-point limit, including emoji.
+  function bindNoteLimit(body, save) {
+    const count = document.createElement('small');
+    count.dir = 'ltr';
+    save.parentElement.prepend(count);
+    function validate() {
+      const size = Array.from(body.value.trim()).length;
+      const over = size > 16000;
+      count.textContent = size + ' / 16000';
+      count.style.color = over ? 'var(--danger)' : '';
+      body.setAttribute('aria-invalid', String(over));
+      save.disabled = over;
+      return !over;
+    }
+    body.addEventListener('input', validate);
+    validate();
+    return validate;
+  }
+
   global.RegravitySharedUI = {
+    bindNoteLimit: bindNoteLimit,
     initSessionMenus: initSessionMenus,
     syncMessageFilters: syncMessageFilters,
     escapeHtml: escapeHtml,

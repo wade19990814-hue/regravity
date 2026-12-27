@@ -342,6 +342,7 @@ window.go = {
         return savedNotes.filter(n => !q || (n.title + n.content + (n.sessionTitle || '') + (n.workspace || '') + (n.sessionId || '')).toLowerCase().includes(q));
       },
       SaveNote: async (req) => {
+        if (req.content === 'failed draft') throw new Error('Notes unavailable');
         const existingIdx = savedNotes.findIndex(n => (req.id && n.id === req.id) || (!req.id && req.sourcePinId && n.sourcePinId === req.sourcePinId));
         const now = Date.now();
         if (existingIdx >= 0) {
@@ -370,12 +371,7 @@ window.go = {
         if (!bm) throw new Error('bookmark not found');
         const existing = savedNotes.find(n => n.sourcePinId === bm.id);
         const now = Date.now();
-        if (existing) {
-          existing.title = bm.note || bm.excerpt;
-          existing.content = bm.excerpt || bm.note;
-          existing.updatedAtMs = now;
-          return existing;
-        }
+        if (existing) return existing;
         const note = {
           id: 'note-' + (savedNotes.length + 1),
           title: bm.note || bm.excerpt,
@@ -872,7 +868,21 @@ verify(async () => {
   byId('notesCreateBtn').click();
   await settle(30);
   byId('notesEditorHost').querySelector('.note-editor-input').value = 'Standalone Note';
-  byId('notesEditorHost').querySelector('.note-editor-textarea').value = 'Local reusable note body';
+  const noteBody = byId('notesEditorHost').querySelector('.note-editor-textarea');
+  const noteSave = byId('notesEditorHost').querySelector('.btn-primary');
+  noteBody.value = '🌱'.repeat(16000) + 'x';
+  noteBody.dispatchEvent(new Event('input'));
+  noteSave.click();
+  check('oversized note stays in the editor', noteSave.disabled && noteBody.value.endsWith('x') && savedNotes.length === 1, true);
+  noteBody.value = '🌱'.repeat(16000);
+  noteBody.dispatchEvent(new Event('input'));
+  check('limit counts Unicode characters', !noteSave.disabled && byId('notesEditorHost').querySelector('small').textContent === '16000 / 16000', true);
+  noteBody.value = 'failed draft';
+  noteSave.click();
+  await settle(30);
+  check('failed save keeps the draft and reports the error',
+    noteBody.isConnected && noteBody.value === 'failed draft' && !noteSave.disabled && byId('sessionsStatus').textContent.includes('Notes unavailable'), true);
+  noteBody.value = 'Local reusable note body';
   byId('notesEditorHost').querySelector('.btn-primary').click();
   await settle(80);
   check('creating standalone note updates list to 2 notes',

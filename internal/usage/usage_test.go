@@ -276,9 +276,18 @@ func TestGetConversationTurns(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// Only the last step also has generation metadata. Merge before limiting.
+	gm := append(encodeBytesField(1, encodeBytesField(4, u3)), encodeVarintField(2, 3)...)
+	if _, err := db.Exec("INSERT INTO gen_metadata VALUES (1, ?)", gm); err != nil {
+		t.Fatal(err)
+	}
 	_ = db.Close()
 
 	svc := NewService(root, filepath.Join(t.TempDir(), "usage-cache.json"))
+	recent, err := svc.GetConversationTurns("turn-test-1", 2)
+	if err != nil || len(recent) != 2 || recent[0].Index != 2 || recent[0].Input != 400 || recent[1].Index != 3 || recent[1].Input != 1800 {
+		t.Fatalf("wrong recent turns: %+v, %v", recent, err)
+	}
 	turns, err := svc.GetConversationTurns("turn-test-1", 10)
 	if err != nil {
 		t.Fatalf("GetConversationTurns: %v", err)

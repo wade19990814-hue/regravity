@@ -285,6 +285,30 @@ func inspectCompanionPlugin(dir string, bundled map[string][]byte) *CompanionPlu
 		}
 	}
 
+	// A retirement is an update too. Include conflicts in the same confirmation
+	// as edits to files still present in the new bundle.
+	if hasManifest {
+		for rel, hash := range manifest.Files {
+			if _, bundledNow := bundled[rel]; bundledNow || !managedPluginPath(dir, rel) {
+				continue
+			}
+			full := filepath.Join(dir, filepath.FromSlash(rel))
+			info, err := os.Lstat(full)
+			if err != nil || !info.Mode().IsRegular() {
+				continue
+			}
+			data, err := os.ReadFile(full)
+			if err != nil || !contentMatchesRecordedHash(rel, data, hash) {
+				st.ModifiedFiles = append(st.ModifiedFiles, rel)
+				st.UpdateConflict = true
+			} else {
+				st.OutdatedFiles = append(st.OutdatedFiles, rel)
+			}
+		}
+		sort.Strings(st.ModifiedFiles)
+		sort.Strings(st.OutdatedFiles)
+	}
+
 	st.HasLocalEdits = len(st.ModifiedFiles) > 0
 	st.UpdateAvailable = len(st.OutdatedFiles) > 0
 	st.UpToDate = !st.HasLocalEdits && !st.UpdateAvailable
@@ -303,6 +327,10 @@ func (s *Service) GetCompanionPluginStatus() (*CompanionPluginStatus, error) {
 		return nil, err
 	}
 	return inspectCompanionPlugin(dir, bundled), nil
+}
+
+func managedPluginPath(dir, rel string) bool {
+	return fs.ValidPath(rel) && !strings.Contains(rel, "\\") && filepath.IsLocal(filepath.FromSlash(rel)) && ensureNoSymlinkSegments(dir, rel) == nil
 }
 
 func ensureNoSymlinkSegments(baseDir, rel string) error {
@@ -508,7 +536,14 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 			if _, stillBundled := bundled[rel]; stillBundled {
 				continue
 			}
-			if err := ensureNoSymlinkSegments(dir, rel); err != nil {
+			if !managedPluginPath(dir, rel) {
+				continue
+			}
+			if modifiedSet[rel] {
+				// Confirmed edits were already recycled with the other modified files.
+				if !overwriteModified {
+					nextManifest.Files[rel] = recordedHash
+				}
 				continue
 			}
 			full := filepath.Join(dir, filepath.FromSlash(rel))
@@ -517,11 +552,9 @@ func (s *Service) UpdateCompanionPlugin(overwriteModified bool) (*CompanionPlugi
 				continue
 			}
 			diskData, rerr := os.ReadFile(full)
-			if rerr != nil {
-				continue
-			}
-			if !overwriteModified && !contentMatchesRecordedHash(rel, diskData, recordedHash) {
-				// Preserve user-edited retired files unless overwriteModified was confirmed.
+			if rerr != nil || !contentMatchesRecordedHash(rel, diskData, recordedHash) {
+				// Never discard an edit made after inspection.
+				nextManifest.Files[rel] = recordedHash
 				continue
 			}
 			retired = append(retired, full)
@@ -601,7 +634,7 @@ func (s *Service) SetCompanionPluginAutoUpdate(enabled bool) (*CompanionPluginSt
 		return nil, err
 	}
 	if enabled && cur.UpdateAvailable && !cur.HasLocalEdits {
-		return s.UpdateCompanionPlugin(true)
+		return s.UpdateCompanionPlugin(false)
 	}
 	return inspectCompanionPlugin(dir, bundled), nil
 }
@@ -615,7 +648,7 @@ func (s *Service) RefreshCompanionPluginIfAutoUpdate() (*CompanionPluginStatus, 
 	if err != nil || !st.Installed || st.UnmanagedInstall || !st.UpdateAvailable || st.HasLocalEdits {
 		return st, err
 	}
-	return s.UpdateCompanionPlugin(true)
+	return s.UpdateCompanionPlugin(false)
 }
 
 // RemoveCompanionPlugin moves ~/.gemini/config/plugins/regravity to the Recycle

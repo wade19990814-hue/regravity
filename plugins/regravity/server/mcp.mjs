@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regravity — zero-dependency cross-platform MCP Server + MCP App.
-// Read-only on Antigravity conversation data (~/.gemini/antigravity); stores
-// bookmarks and incremental usage cache strictly inside --data-dir (PLUGIN_DATA).
+// Pins and notes share desktop storage when available. Incremental usage
+// caches stay inside --data-dir (PLUGIN_DATA).
 
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -77,7 +77,7 @@ const HOOKS_JSON_PATH = cliArgs.hooksPath
   ? path.resolve(cliArgs.hooksPath)
   : path.resolve(process.env.PLUGIN_ROOT || path.join(__dirname, '..'), 'hooks.json');
 
-function resolveBookmarksPath() {
+function preferredBookmarksPath() {
   if (typeof process.env.REGRAVITY_BOOKMARKS_PATH === 'string' && process.env.REGRAVITY_BOOKMARKS_PATH.trim()) {
     return path.resolve(process.env.REGRAVITY_BOOKMARKS_PATH.trim());
   }
@@ -101,6 +101,69 @@ function resolveBookmarksPath() {
     } catch {}
   }
   return path.join(PLUGIN_DATA_DIR, 'bookmarks.json');
+}
+
+const standalonePins = path.join(PLUGIN_DATA_DIR, 'bookmarks.json');
+let bookmarksPath = standalonePins;
+let migration;
+
+function readStore(file, key) {
+  const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!stat) return null;
+  if (!stat.isFile()) throw new Error(`Expected a regular ${key} file`);
+  const raw = fs.readFileSync(file, 'utf8');
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error(`Invalid ${key} JSON. Migration stopped.`);
+  }
+  if (!Array.isArray(data?.[key]) || data[key].some(item => typeof item?.id !== 'string' || !item.id)) {
+    throw new Error(`Invalid ${key} data`);
+  }
+  return data;
+}
+
+async function migrateStore(source, target, key) {
+  if (!path.relative(source, target) || !fs.existsSync(source)) return;
+  await withFileLock(source, () => withFileLock(target, () => {
+    const old = readStore(source, key);
+    if (!old) return; // Another MCP server already finished.
+    const current = readStore(target, key) || { version: 1, [key]: [] };
+    const ids = new Set(current[key].map(item => item.id));
+    for (const item of old[key]) {
+      // Desktop edits and consumed once-pins win, including on interrupted retries.
+      if (ids.has(item.id)) continue;
+      ids.add(item.id);
+      current[key].push(item);
+    }
+    writeJsonAtomic(target, current);
+    // Keep the original recoverable, outside the hook's active file names.
+    fs.renameSync(source, source + '.migrated-' + crypto.randomUUID());
+  }));
+}
+
+// Recheck at request boundaries so installing the desktop app while MCP is
+// running cannot change the file between taking a lock and saving a record.
+function prepareSharedStores() {
+  if (migration) return migration;
+  const target = preferredBookmarksPath();
+  if (bookmarksPath === target) return;
+  if (target === standalonePins || process.env.REGRAVITY_BOOKMARKS_PATH?.trim()) {
+    bookmarksPath = target;
+    return;
+  }
+  const standaloneNotes = path.join(PLUGIN_DATA_DIR, 'notes.json');
+  if (!fs.existsSync(standalonePins) && !fs.existsSync(standaloneNotes)) {
+    bookmarksPath = target;
+    return;
+  }
+  migration = (async () => {
+    await migrateStore(standalonePins, target, 'bookmarks');
+    await migrateStore(standaloneNotes, path.join(path.dirname(target), 'notes.json'), 'notes');
+    bookmarksPath = target;
+  })().finally(() => { migration = null; });
+  return migration;
 }
 
 const USAGE_CACHE_PATH = path.join(PLUGIN_DATA_DIR, 'usage-cache-v1.json');
@@ -922,7 +985,7 @@ function getDiagnosticsPayload() {
     agDirExists: fs.existsSync(AG_DIR),
     pluginDataDir: PLUGIN_DATA_DIR,
     usageCacheBytes: fileSizeSafe(USAGE_CACHE_PATH),
-    bookmarksBytes: fileSizeSafe(resolveBookmarksPath()),
+    bookmarksBytes: fileSizeSafe(bookmarksPath),
     settingsBytes: fileSizeSafe(SETTINGS_PATH),
     bookmarkCount: bookmarks.length,
     globalHookActive: isAnyGlobalDesktopHookActive(),
@@ -939,7 +1002,7 @@ function clearUsageCache() {
 }
 
 function loadBookmarksStrict() {
-  const filePath = resolveBookmarksPath();
+  const filePath = bookmarksPath;
   if (!fs.existsSync(filePath)) return [];
   const st = fs.lstatSync(filePath);
   if (!st.isFile() || st.isSymbolicLink()) {
@@ -961,11 +1024,11 @@ function loadBookmarks() {
 }
 
 function saveBookmarksList(list) {
-  writeJsonAtomic(resolveBookmarksPath(), { version: 1, bookmarks: list });
+  writeJsonAtomic(bookmarksPath, { version: 1, bookmarks: list });
 }
 
 function resolveNotesPath() {
-  return path.join(path.dirname(resolveBookmarksPath()), 'notes.json');
+  return path.join(path.dirname(bookmarksPath), 'notes.json');
 }
 
 async function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, pollMs = 15, busyMessage = 'File is locked by another process' } = {}) {
@@ -1024,8 +1087,15 @@ async function withFileLock(targetPath, fn, { waitMs = 3000, staleMs = 10000, po
   }
 }
 
-function withNotesFileLock(notesPath, fn, opts = {}) {
-  return withFileLock(notesPath, fn, { busyMessage: 'Notes file is locked by another process', ...opts });
+function withStoreLock(file, fn) {
+  const original = bookmarksPath;
+  return withFileLock(file, () => {
+    // A queued standalone writer may have waited behind a migration.
+    if (preferredBookmarksPath() !== original || bookmarksPath !== original) {
+      throw new Error('Storage changed while saving. Please retry.');
+    }
+    return fn();
+  });
 }
 
 function loadNotes({ strict = false } = {}) {
@@ -1069,7 +1139,9 @@ function deriveNoteTitle(title, content) {
 
 async function saveLocalNote(req) {
   const titleRaw = redactSecrets(String(req.title || '').trim());
-  const contentRaw = truncateRunes(redactSecrets(String(req.content || '').trim()), 16000);
+  const content = String(req.content || '').trim();
+  if (Array.from(content).length > 16000) throw new Error('Note content exceeds 16000 characters');
+  const contentRaw = redactSecrets(content);
   if (!titleRaw && !contentRaw) throw new Error('Note title or content is required');
   const title = deriveNoteTitle(titleRaw, contentRaw);
   const rawSid = String(req.sessionId || '').trim().toLowerCase();
@@ -1079,7 +1151,7 @@ async function saveLocalNote(req) {
   const sourcePinId = String(req.sourcePinId || '').trim().slice(0, 64);
   const reqId = String(req.id || '').trim();
 
-  return withNotesFileLock(resolveNotesPath(), () => {
+  return withStoreLock(resolveNotesPath(), () => {
     const list = loadNotes({ strict: true });
     const nowMs = Date.now();
     let idx = -1;
@@ -1087,7 +1159,7 @@ async function saveLocalNote(req) {
       const cur = list[i];
       if (!cur || typeof cur !== 'object') continue;
       if (reqId && cur.id === reqId) { idx = i; break; }
-      if (!reqId && sourcePinId && cur.sourcePinId === sourcePinId) { idx = i; break; }
+      if (!reqId && sourcePinId && cur.sourcePinId === sourcePinId) return cur;
     }
     let saved;
     if (idx >= 0) {
@@ -1125,7 +1197,7 @@ async function saveLocalNote(req) {
 async function deleteLocalNote(id) {
   const target = String(id || '').trim();
   if (!target) throw new Error('id is required');
-  return withNotesFileLock(resolveNotesPath(), () => {
+  return withStoreLock(resolveNotesPath(), () => {
     const list = loadNotes({ strict: true });
     const next = list.filter(n => n && n.id !== target);
     saveNotesList(next);
@@ -1205,7 +1277,7 @@ async function saveBookmark(req) {
     : (excerpt ? fnv1aHex(excerpt) : '');
   const targetSid = sessionId.toLowerCase();
 
-  return withFileLock(resolveBookmarksPath(), () => {
+  return withStoreLock(bookmarksPath, () => {
     const list = loadBookmarksStrict();
     const nowMs = Date.now();
     let idx = -1;
@@ -1281,7 +1353,7 @@ async function saveBookmark(req) {
 async function deleteBookmark(id) {
   const target = String(id || '').trim();
   if (!target) throw new Error('Bookmark ID is required');
-  return withFileLock(resolveBookmarksPath(), () => {
+  return withStoreLock(bookmarksPath, () => {
     const list = loadBookmarksStrict();
     const next = list.filter(b => b.id !== target);
     if (next.length !== list.length) {
@@ -2368,22 +2440,22 @@ function getConversationTurns(sessionId, limit = 12) {
     } catch {}
 
     const steps = new Map();
-    const stepOrder = [];
     try {
       for (const r of db.prepare('SELECT idx, metadata FROM steps WHERE step_type = 15 ORDER BY idx ASC').all()) {
         if (!r?.metadata) continue;
         const p = parseStepMetadataProto(r.metadata);
         steps.set(r.idx, { tsMs: p.timestampMs, usage: p.usage, fallbackEnum: p.fallbackModelEnum, consumed: false });
-        stepOrder.push(r.idx);
       }
     } catch {}
 
     const turns = [];
+    // Order by source step across both tables before assigning display indices.
+    let stepIndex = 0;
     const pushTurn = (tsMs, model, u) => {
       if (!u?.hasUsageData) return;
       const totalIn = u.input + u.cacheRead + u.cacheWrite;
       turns.push({
-        index: turns.length + 1,
+        index: stepIndex,
         timestampMs: tsMs || createdAtMs,
         model,
         input: u.input,
@@ -2410,6 +2482,7 @@ function getConversationTurns(sessionId, limit = 12) {
         }
         if (gm.usage?.hasUsageData) {
           const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || gm.usage.modelEnum || stepFallback);
+          stepIndex = gm.stepIndices[0] ?? stepIndex;
           pushTurn(tsMs, model, gm.usage);
           for (const idx of gm.stepIndices) { const st = steps.get(idx); if (st) st.consumed = true; }
         } else {
@@ -2417,6 +2490,7 @@ function getConversationTurns(sessionId, limit = 12) {
             const st = steps.get(idx);
             if (st && !st.consumed && st.usage?.hasUsageData) {
               const model = resolveModelName(gm.responseModel, gm.modelEnumPlaceholder, gm.modelEnumNumeric || st.usage.modelEnum || st.fallbackEnum);
+              stepIndex = idx;
               pushTurn(st.tsMs, model, st.usage);
               st.consumed = true;
             }
@@ -2425,12 +2499,14 @@ function getConversationTurns(sessionId, limit = 12) {
       }
     } catch {}
 
-    for (const idx of stepOrder) {
-      const st = steps.get(idx);
+    for (const [idx, st] of steps) {
+      stepIndex = idx;
       if (!st || st.consumed || !st.usage?.hasUsageData) continue;
       pushTurn(st.tsMs, resolveModelName('', '', st.usage.modelEnum || st.fallbackEnum), st.usage);
     }
 
+    turns.sort((a, b) => a.index - b.index);
+    turns.forEach((turn, i) => { turn.index = i + 1; });
     return turns.slice(-Math.max(1, Math.min(50, limit)));
   } finally {
     try { db.close(); } catch {}
@@ -3517,7 +3593,8 @@ async function handleToolCall(name, args = {}) {
     }
     case 'save_note': {
       const saved = await saveLocalNote(args);
-      return toolResult(`Saved note \`${saved.id}\`: **${saved.title}**`, { note: saved });
+      const safe = redactNoteForModel(saved);
+      return toolResult(`Saved note \`${safe.id}\`: **${safe.title}**`, { note: safe });
     }
     case 'delete_note': {
       const res = await deleteLocalNote(args.id);
@@ -3788,6 +3865,10 @@ async function handleMessage(msg) {
       if (hasId) send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
       return;
     }
+    if (method === 'resources/list' || method === 'resources/read') {
+      const pending = prepareSharedStores();
+      if (pending) await pending;
+    }
     if (method === 'resources/list') {
       if (hasId) {
         const resources = [
@@ -3900,6 +3981,13 @@ async function handleMessage(msg) {
     if (method === 'tools/call') {
       if (!hasId) return;
       try {
+        // Keep back-to-back settings reads and writes in dispatch order. Yield
+        // only during a real migration, and share that barrier across calls.
+        const usesStores = /bookmark|note|pin|session|diagnostics|clear_usage_cache/.test(params?.name);
+        const pending = usesStores ? prepareSharedStores() : migration;
+        if (pending) {
+          try { await pending; } catch (err) { if (usesStores) throw err; }
+        }
         const result = await handleToolCall(params?.name, params?.arguments || {});
         send({ jsonrpc: '2.0', id, result });
       } catch (err) {

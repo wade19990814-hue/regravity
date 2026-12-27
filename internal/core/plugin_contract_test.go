@@ -509,6 +509,25 @@ func TestPluginReadOnlyContract(t *testing.T) {
 	if delNoteResp.Result.IsError {
 		t.Fatalf("app_delete_note failed: %+v", delNoteResp)
 	}
+
+	convert := func() sessions.Note {
+		t.Helper()
+		resp := callRPC("tools/call", map[string]any{
+			"name": "app_convert_bookmark_to_note", "arguments": map[string]any{"id": "bm-pin-1"},
+		})
+		var result struct{ Note sessions.Note }
+		if err := json.Unmarshal(resp.Result.StructuredContent, &result); err != nil || result.Note.ID == "" {
+			t.Fatalf("convert pin: %v", err)
+		}
+		return result.Note
+	}
+	n := convert()
+	callRPC("tools/call", map[string]any{
+		"name": "app_save_note", "arguments": map[string]any{"id": n.ID, "title": "Revised", "content": "Human edit"},
+	})
+	if again := convert(); again.ID != n.ID || again.Title != "Revised" || again.Content != "Human edit" {
+		t.Fatalf("re-conversion overwrote an edited note: %+v", again)
+	}
 }
 
 func TestPluginNotesConcurrentLockAndCorruptionGuard(t *testing.T) {
@@ -636,6 +655,19 @@ func TestPluginNotesConcurrentLockAndCorruptionGuard(t *testing.T) {
 	}
 	if len(all) != perWriter*2 {
 		t.Fatalf("expected %d notes after concurrent Go + MCP writes, got %d", perWriter*2, len(all))
+	}
+
+	before, err := os.ReadFile(notesPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	long := callRPC("tools/call", map[string]any{
+		"name":      "app_save_note",
+		"arguments": map[string]any{"id": all[0].ID, "content": strings.Repeat("🌱", 16001)},
+	})
+	after, err := os.ReadFile(notesPath)
+	if !long.Result.IsError || err != nil || string(before) != string(after) {
+		t.Fatalf("oversized note edit was not rejected safely: err=%v", err)
 	}
 
 	// 2. Corrupt notes.json must cause MCP save_note to fail loudly instead of wiping existing data.
@@ -887,6 +919,9 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 			if _, err := db.Exec(`INSERT INTO steps VALUES (?, 15, ?)`, i+1, stepMeta); err != nil {
 				t.Fatal(err)
 			}
+			if id == "conv-fork" && i == 0 {
+				continue // step-only usage precedes the matched generations
+			}
 			inner := append(encodeVarintField(3, 1437), encodeBytesField(4, u)...)
 			gm := append(encodeBytesField(1, inner), encodeVarintField(2, uint64(i+1))...)
 			if _, err := db.Exec(`INSERT INTO gen_metadata VALUES (?, ?)`, i+1, gm); err != nil {
@@ -1105,7 +1140,7 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 	if err := json.Unmarshal(turnsResp.Result.StructuredContent, &turnsPayload); err != nil {
 		t.Fatalf("unmarshal app_get_conversation_turns: %v", err)
 	}
-	if len(turnsPayload.Turns) != len(goTurns) {
+	if len(goTurns) != 3 || goTurns[2].Input != 3000 || len(turnsPayload.Turns) != len(goTurns) {
 		t.Fatalf("conversation turns length mismatch: go=%d mcp=%d", len(goTurns), len(turnsPayload.Turns))
 	}
 	for i := range goTurns {

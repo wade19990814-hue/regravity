@@ -353,22 +353,23 @@ function resolveConversationId(payload, transcriptPath) {
 }
 
 function bookmarkFileCandidates() {
-    const candidates = [];
-    if (process.env.REGRAVITY_BOOKMARKS_PATH) {
-        candidates.push(process.env.REGRAVITY_BOOKMARKS_PATH);
-    }
+    // Match MCP's active store. Never inject a shadow copy of a disabled or
+    // consumed pin while the plugin is migrating its standalone data.
+    const override = process.env.REGRAVITY_BOOKMARKS_PATH?.trim();
+    if (override) return [path.resolve(override)];
+    let cache;
     if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
-        candidates.push(path.join(process.env.LOCALAPPDATA, 'Regravity', 'session-bookmarks.json'));
+        cache = process.env.LOCALAPPDATA;
     } else if (process.platform === 'darwin') {
-        candidates.push(path.join(os.homedir(), 'Library', 'Caches', 'Regravity', 'session-bookmarks.json'));
+        cache = path.join(os.homedir(), 'Library', 'Caches');
     } else {
-        const xdg = process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
-        candidates.push(path.join(xdg, 'Regravity', 'session-bookmarks.json'));
+        cache = process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
     }
-    if (process.env.PLUGIN_DATA) {
-        candidates.push(path.join(process.env.PLUGIN_DATA, 'bookmarks.json'));
+    const desktop = path.join(cache, 'Regravity');
+    if (!isRealDirectory(desktop) && process.env.PLUGIN_DATA) {
+        return [path.join(process.env.PLUGIN_DATA, 'bookmarks.json')];
     }
-    return candidates;
+    return [path.join(desktop, 'session-bookmarks.json')];
 }
 
 function bookmarkFilesSignature(candidates) {
