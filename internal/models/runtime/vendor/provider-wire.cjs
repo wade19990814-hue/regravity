@@ -202,10 +202,13 @@ function usageMetadata(input, output, total, cached, reasoning) {
   };
 }
 
-function responseChunk(parts, finishReason) {
+function responseChunk(parts, finishReason, model) {
   const candidate = { index: 0, content: { role: 'model', parts } };
   if (finishReason) candidate.finishReason = finishReason;
-  return { candidates: [candidate] };
+  const chunk = { candidates: [candidate] };
+  // Only report the provider's own ID. The requested model may be a routing alias.
+  if (typeof model === 'string' && model.trim()) chunk.modelVersion = model.trim();
+  return chunk;
 }
 
 function validateRequest(connection, request) {

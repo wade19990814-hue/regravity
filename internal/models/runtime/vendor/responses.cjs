@@ -196,7 +196,7 @@ function toolParts(output) {
   return parts;
 }
 
-async function emitCompleted(response, onChunk) {
+async function emitCompleted(response, onChunk, model) {
   let parts = [];
   let reason;
   if (response.status === 'completed') {
@@ -209,7 +209,7 @@ async function emitCompleted(response, onChunk) {
   } else {
     throw new Error(`OpenAI response did not complete: ${response.incomplete_details?.reason || response.status}`);
   }
-  const chunk = responseChunk(parts, reason);
+  const chunk = responseChunk(parts, reason, model);
   const usage = response.usage;
   if (usage) chunk.usageMetadata = usageMetadata(usage.input_tokens, usage.output_tokens, usage.total_tokens,
     usage.input_tokens_details?.cached_tokens, usage.output_tokens_details?.reasoning_tokens);
@@ -236,7 +236,7 @@ async function generateResponses({ connection, request, signal, onChunk, reasoni
   if (!response.body) throw new Error('The model provider returned an empty response');
 
   let finished = false;
-  let completed;
+  let completed, model;
   for await (const data of sseData(response.body)) {
     if (data === '[DONE]') break;
     let event;
@@ -245,13 +245,14 @@ async function generateResponses({ connection, request, signal, onChunk, reasoni
     } catch {
       throw new Error('The model provider returned invalid stream data');
     }
+    if (typeof event.response?.model === 'string' && event.response.model.trim()) model = event.response.model;
     if (event.type === 'response.output_text.delta' || event.type === 'response.refusal.delta') {
       await onChunk(responseChunk([{ text: event.delta }]));
     } else if (event.type === 'response.reasoning_summary_text.delta') {
       await onChunk(responseChunk([{ text: event.delta, thought: true }]));
     } else if (event.type === 'response.completed' || event.type === 'response.incomplete') {
       if (finished) throw new Error('OpenAI returned multiple finish events');
-      await emitCompleted(event.response, onChunk);
+      await emitCompleted(event.response, onChunk, model);
       completed = event.response;
       finished = true;
     } else if (event.type === 'response.failed' || event.type === 'error') {

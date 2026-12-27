@@ -923,6 +923,8 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 				continue // step-only usage precedes the matched generations
 			}
 			inner := append(encodeVarintField(3, 1437), encodeBytesField(4, u)...)
+			inner = append(inner, encodeBytesField(19, []byte("short"))...)
+			inner = append(inner, encodeBytesField(22, []byte("vendor/full"))...)
 			gm := append(encodeBytesField(1, inner), encodeVarintField(2, uint64(i+1))...)
 			if _, err := db.Exec(`INSERT INTO gen_metadata VALUES (?, ?)`, i+1, gm); err != nil {
 				t.Fatal(err)
@@ -1026,12 +1028,7 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 				Conversations    int     `json:"conversations"`
 				EstimatedCostUSD float64 `json:"estimatedCostUsd"`
 			} `json:"summary"`
-			Models []struct {
-				Model            string  `json:"model"`
-				Total            uint64  `json:"total"`
-				Turns            int     `json:"turns"`
-				EstimatedCostUSD float64 `json:"estimatedCostUsd"`
-			} `json:"models"`
+			Models        []usage.ModelUsage `json:"models"`
 			Conversations []struct {
 				ID               string  `json:"id"`
 				Turns            int     `json:"turns"`
@@ -1060,6 +1057,9 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 		}
 		for i := range goUsage.Models {
 			gm, mm := goUsage.Models[i], dash.Models[i]
+			if len(gm.ResponseModels) != 1 || len(mm.ResponseModels) != 1 || mm.ResponseModels[0].ID != "vendor/full" || mm.ResponseModels[0] != gm.ResponseModels[0] {
+				t.Fatalf("%s: response model mismatch go=%+v mcp=%+v", label, gm.ResponseModels, mm.ResponseModels)
+			}
 			if gm.Model != mm.Model || gm.Total != mm.Total || gm.Turns != mm.Turns || gm.EstimatedCostUSD != mm.EstimatedCostUSD {
 				t.Fatalf("%s: model[%d] mismatch go=%+v mcp=%+v", label, i, gm, mm)
 			}
@@ -1129,13 +1129,7 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 		t.Fatalf("app_get_conversation_turns failed: err=%+v isErr=%v content=%+v", turnsResp.Error, turnsResp.Result.IsError, turnsResp.Result.Content)
 	}
 	var turnsPayload struct {
-		Turns []struct {
-			Model     string `json:"model"`
-			Input     uint64 `json:"input"`
-			Output    uint64 `json:"output"`
-			CacheRead uint64 `json:"cacheRead"`
-			Total     uint64 `json:"total"`
-		} `json:"turns"`
+		Turns []usage.TurnUsage `json:"turns"`
 	}
 	if err := json.Unmarshal(turnsResp.Result.StructuredContent, &turnsPayload); err != nil {
 		t.Fatalf("unmarshal app_get_conversation_turns: %v", err)
@@ -1145,7 +1139,7 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 	}
 	for i := range goTurns {
 		gt, mt := goTurns[i], turnsPayload.Turns[i]
-		if gt.Model != mt.Model || gt.Input != mt.Input || gt.Output != mt.Output || gt.CacheRead != mt.CacheRead || gt.Total != mt.Total {
+		if gt.Model != mt.Model || gt.ResponseModel != mt.ResponseModel || gt.Input != mt.Input || gt.Output != mt.Output || gt.CacheRead != mt.CacheRead || gt.Total != mt.Total {
 			t.Fatalf("turn[%d] mismatch: go=%+v mcp=%+v", i, gt, mt)
 		}
 	}
@@ -1167,8 +1161,8 @@ func TestPluginUsageForkDedupParity(t *testing.T) {
 	if err := json.Unmarshal(cacheRaw, &cacheDoc); err != nil {
 		t.Fatalf("unmarshal MCP usage cache: %v", err)
 	}
-	if cacheDoc.Version != 2 {
-		t.Fatalf("expected cache version 2, got %d", cacheDoc.Version)
+	if cacheDoc.Version != 4 {
+		t.Fatalf("expected cache version 4, got %d", cacheDoc.Version)
 	}
 	if _, poisoned := cacheDoc.Entries["conv-corrupt"]; poisoned {
 		t.Fatalf("corrupt SQLite DB poisoned MCP usage cache: %+v", cacheDoc.Entries["conv-corrupt"])

@@ -43,7 +43,7 @@
     const metricsByID = {
       1: {
         used: 1000, limit: 10000, speed: 11, streamingSpeed: 28.5, overallSpeed: 19, cacheRate: 0.5, firstToken: 0.35,
-        responseModel: 'gemini-4-neon-s',
+        responseModel: 'vendor/gemini-4-neon-s',
         contextBreakdown: { system: 300, conversation: 700, items: [{ name: 'Tools', tokens: 200 }, { name: 'System Prompt', tokens: 100 }] },
       },
       2: { used: 2000, limit: null, speed: 22, streamingSpeed: null, overallSpeed: null, cacheRate: 0.1, firstToken: null },
@@ -171,7 +171,7 @@
       check('unrelated visibility changes do not sample metrics', metricCalls, calls);
 
       check('left pane usage', progress('left'), '10%');
-      check('right pane missing a context limit', contextText('right') + '|' + visibleValues('right')[0], '≈2k tokens|22 tok/s');
+      check('right pane missing a context limit', contextText('right') + '|' + visibleValues('right')[1], '≈2k tokens|22 tok/s');
       check('side question uses its own data', progress('side'), '30%');
       check('read-only subagent uses its own data', progress('subagent'), '40%');
       check('read-only subagent ring stays in its toolbar', control('subagent').parentElement.tagName, 'NAV');
@@ -291,10 +291,9 @@
         '响应模型|流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
       check('left pane context and performance values reflect response model, integer speeds, 1-decimal cache and TTFT',
         contextText('left') + '|' + visibleValues('left').join('|'),
-        '≈10% · 1k / 10k tokens|gemini-4-neon-s|29 tok/s|19 tok/s|50%|0.4 s');
-      check('variant response model is highlighted', detail.querySelector('.ai18n-perf-item.is-model dd').getAttribute('data-variant'), 'true');
-      check('medium pane omits response model row when absent', visibleLabels('medium').join('|'),
-        '流式输出速度|含思考总速度|缓存命中率|首 token 延迟');
+        '≈10% · 1k / 10k tokens|vendor/gemini-4-neon-s|29 tok/s|19 tok/s|50%|0.4 s');
+      check('full model ID is available in the tooltip', detail.querySelector('.ai18n-perf-item.is-model dd').title, 'vendor/gemini-4-neon-s');
+      check('medium pane marks an unreported model', visibleValues('medium')[0], '—');
 
       const leftPicker = document.querySelector('#left [data-testid="model-selector-trigger"]');
       leftPicker.setAttribute('data-model-label', 'Claude Sonnet 5.5');

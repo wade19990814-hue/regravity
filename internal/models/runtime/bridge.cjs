@@ -54,9 +54,10 @@ function languagePeer(languageProcess) {
 function mergeExternalChunks(chunks) {
   const parts = [];
   let finishReason;
-  let usageMetadata;
+  let usageMetadata, modelVersion;
   for (const chunk of chunks || []) {
     if (!chunk || typeof chunk !== 'object') continue;
+    if (chunk.modelVersion) modelVersion = chunk.modelVersion;
     if (chunk.usageMetadata) usageMetadata = chunk.usageMetadata;
     const cand = chunk.candidates?.[0];
     if (!cand) continue;
@@ -75,6 +76,7 @@ function mergeExternalChunks(chunks) {
   const candidate = { index: 0, content: { role: 'model', parts } };
   if (finishReason) candidate.finishReason = finishReason;
   const response = { candidates: [candidate] };
+  if (modelVersion) response.modelVersion = modelVersion;
   if (usageMetadata) response.usageMetadata = usageMetadata;
   return { response };
 }

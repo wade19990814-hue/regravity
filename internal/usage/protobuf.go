@@ -245,6 +245,7 @@ func parseStepMetadataProto(buf []byte) parsedStepMetadata {
 
 func parseGenMetadataProto(buf []byte) parsedGenMetadata {
 	var out parsedGenMetadata
+	var full string
 	visitProtoFields(buf, func(fieldNum uint32, wireType byte, v uint64, b []byte) {
 		switch {
 		case fieldNum == 2 && wireType == 2:
@@ -268,6 +269,8 @@ func parseGenMetadataProto(buf []byte) parsedGenMetadata {
 					if s := strings.TrimSpace(string(ib)); s != "" {
 						out.ResponseModel = s
 					}
+				case innerField == 22 && innerWire == 2:
+					full = formatResponseModel(string(ib))
 				case innerField == 20 && innerWire == 2:
 					var key, val string
 					visitProtoFields(ib, func(kvField uint32, kvWire byte, _ uint64, kvb []byte) {
@@ -287,6 +290,9 @@ func parseGenMetadataProto(buf []byte) parsedGenMetadata {
 			})
 		}
 	})
+	if full != "" {
+		out.ResponseModel = full
+	}
 	return out
 }
 
@@ -368,9 +374,6 @@ func formatResponseModel(raw string) string {
 	s := strings.TrimSpace(raw)
 	if s == "" || strings.HasPrefix(s, "MODEL_PLACEHOLDER_") {
 		return ""
-	}
-	if idx := strings.LastIndex(s, "/"); idx >= 0 && idx < len(s)-1 {
-		s = s[idx+1:]
 	}
 	return s
 }

@@ -124,16 +124,17 @@ test('report usage with the terminal chunk and count reasoning once across all e
     const chunks = [];
     const send = async (_, {body}) => {
       const events = route === 'chat' ? [
-        {choices:[{delta:{content:'OK'},finish_reason:'stop'}]},
+        {model:'vendor/reported',choices:[{delta:{content:'OK'},finish_reason:'stop'}]},
         {choices:[],usage:{prompt_tokens:80,completion_tokens:20,total_tokens:100,
           prompt_tokens_details:{cached_tokens:24},completion_tokens_details:{reasoning_tokens:8}}}
-      ] : [{type:'response.completed',response:{output:[],status:'completed',usage}}];
+      ] : [{type:'response.completed',response:{model:'vendor/reported',output:[],status:'completed',usage}}];
       if (route === 'chat') assert.equal(JSON.parse(body).stream_options.include_usage,true);
       return new Response(events.map(e => 'data: '+JSON.stringify(e)+'\n\n').join('')+'data: [DONE]\n\n');
     };
     await (route === 'chat' ? generateChat : generateResponses)({connection:{model:'fixture',authType:route,baseUrl:'http://localhost/v1'},
       request:{},send,onChunk:chunk => chunks.push(chunk)});
     assert.equal(chunks.at(-1).candidates[0].finishReason,'STOP');
+    assert.equal(chunks.at(-1).modelVersion,'vendor/reported');
     assert.deepEqual(chunks.at(-1).usageMetadata,{promptTokenCount:80,candidatesTokenCount:12,
       totalTokenCount:100,cachedContentTokenCount:24,thoughtsTokenCount:8});
   }

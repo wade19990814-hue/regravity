@@ -43,7 +43,6 @@
     let count, thousands, speedFmt, oneDecimal, percent, compactPercent, resetDate, hours, unitDay, unitHour, unitMinute, relativeTime;
     const tokenCount = value => value < 1000 ? count.format(value) : thousands.format(value / 1000) + 'k';
     const formatSpeed = value => (Math.abs(value) >= 1 ? speedFmt.format(value) : oneDecimal.format(value)) + ' tok/s';
-    const isVariantModel = id => typeof id === 'string' && /(?:-[a-z]|-(?:trial|tiered(?:-[a-z]+)?|exp|canary))$/i.test(id);
     function rebuildFormatters() {
         const lang = labels.language || 'en';
         count = new Intl.NumberFormat(lang);
@@ -473,7 +472,6 @@
             '.ai18n-perf-item dt { color: var(--ai18n-muted); flex: none; }',
             '.ai18n-perf-item dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; text-align: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
             '.ai18n-perf-item.is-model dd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; font-weight: 400; color: var(--ai18n-muted); }',
-            '.ai18n-perf-item.is-model dd[data-variant="true"] { color: light-dark(#0969da, #58a6ff); font-weight: 500; }',
             '.ai18n-quota-empty { font-size: 12px; }',
             '.ai18n-quota-groups { display: flex; flex-direction: column; gap: 11px; }',
             '.ai18n-quota-group-name { display: flex; align-items: center; margin: 0 0 5px; font-size: 13px; font-weight: 500; line-height: 1.35; }',
@@ -1180,15 +1178,8 @@
         const cache = hasCache ? percent.format(metrics.cacheRate) : '—';
         const firstToken = hasFirstToken ? oneDecimal.format(metrics.firstToken) + ' s' : '—';
 
-        setRowValue(view.rows.responseModel, responseModel, hasResponseModel);
-        if (hasResponseModel) {
-            if (view.rows.responseModel.dd.title !== responseModel) view.rows.responseModel.dd.title = responseModel;
-            if (isVariantModel(responseModel)) view.rows.responseModel.dd.setAttribute('data-variant', 'true');
-            else view.rows.responseModel.dd.removeAttribute('data-variant');
-        } else {
-            view.rows.responseModel.dd.removeAttribute('data-variant');
-            view.rows.responseModel.dd.title = '';
-        }
+        setRowValue(view.rows.responseModel, responseModel || '—', hasPerf);
+        if (view.rows.responseModel.dd.title !== responseModel) view.rows.responseModel.dd.title = responseModel;
         setRowValue(view.rows.speed, speedText, showFallbackSpeed);
         setRowValue(view.rows.streamingSpeed, streamingText, hasStreaming);
         setRowValue(view.rows.overallSpeed, overallText, hasOverall);
@@ -1238,7 +1229,7 @@
         view.pending = true;
         entry.result.then((metrics) => {
             view.pending = false;
-            if (metrics && views.get(anchor) === view && view.button.isConnected) setMetrics(view, metrics);
+            if (views.get(anchor) === view && view.button.isConnected) setMetrics(view, metrics);
         });
     }
 

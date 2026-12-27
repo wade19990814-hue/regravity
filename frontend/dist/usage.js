@@ -613,19 +613,16 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
     }));
   }
 
-  const isVariantFp = id => typeof id === 'string' && /(?:-[a-z]|-(?:trial|tiered(?:-[a-z]+)?|exp|canary))$/i.test(id);
-
-  function buildFingerprintChips(list, showCount = true) {
+  function buildFingerprintChips(list, turns) {
     if (!Array.isArray(list) || !list.length) return null;
     const wrap = document.createElement('div');
     wrap.className = 'usage-model-fps';
-    const multi = list.length > 1;
     const visible = list.slice(0, 6);
     for (const rm of visible) {
       if (!rm?.id) continue;
       const chip = document.createElement('span');
-      chip.className = 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : '');
-      chip.textContent = (showCount && multi) ? (rm.id + ' ×' + formatExact(rm.turns || 0)) : rm.id;
+      chip.className = 'usage-fp-chip';
+      chip.textContent = rm.turns < turns ? (rm.id + ' ×' + formatExact(rm.turns || 0)) : rm.id;
       chip.title = rm.id + ' · ' + formatExact(rm.turns || 0) + ' ' + label('轮', 'turns') +
         (rm.total ? (' · ' + formatExact(rm.total) + ' tokens') : '');
       wrap.append(chip);
@@ -668,7 +665,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
       fill.style.width = Math.max(2, Math.round(((m.total || 0) / maxTotal) * 100)) + '%';
       bar.append(fill);
       nameTd.append(bar);
-      const fps = buildFingerprintChips(m.responseModels, true);
+      const fps = buildFingerprintChips(m.responseModels, m.turns);
       if (fps) nameTd.append(fps);
       tr.append(nameTd);
 
@@ -861,8 +858,8 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             for (const rm of m.responseModels.slice(0, 4)) {
               if (!rm?.id || rm.id === m.model) continue;
               const chip = document.createElement('span');
-              chip.className = 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : '');
-              chip.textContent = m.responseModels.length > 1 ? (rm.id + ' ×' + formatExact(rm.turns || 0)) : rm.id;
+              chip.className = 'usage-fp-chip';
+              chip.textContent = rm.turns < m.turns ? (rm.id + ' ×' + formatExact(rm.turns || 0)) : rm.id;
               name.append(' ', chip);
             }
           }
@@ -924,8 +921,8 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             const modelEl = document.createElement('span');
             modelEl.className = 'usage-turn-model';
             modelEl.textContent = turn.model;
-            if (turn.responseModel && turn.responseModel !== turn.model) {
-              appendTag(modelEl, 'usage-turn-fp' + (isVariantFp(turn.responseModel) ? ' is-variant' : ''), turn.responseModel);
+            if (turn.responseModel !== turn.model) {
+              appendTag(modelEl, 'usage-turn-fp', turn.responseModel || '—');
             }
             if (switched) appendTag(modelEl, 'usage-turn-switch', label('切换', 'Switched'));
             if (compacted) appendTag(modelEl, 'usage-turn-tag is-compact', label('压缩', 'Compacted'));
@@ -958,7 +955,7 @@ function createUsagePanel({ backend, label, getLanguage, formatShortTime, errorT
             tr.append(idxEl, modelEl, inEl, cacheEl, outEl);
             turnsList.append(tr);
             prevModel = turn.model;
-            if (turn.responseModel) prevRespModel = turn.responseModel;
+            prevRespModel = turn.responseModel || '';
             if (turn.cacheRate >= 0) prevCacheRate = turn.cacheRate;
             if (totalIn > 0) prevTotalIn = totalIn;
             if (turn.timestampMs > 0) prevTsMs = turn.timestampMs;

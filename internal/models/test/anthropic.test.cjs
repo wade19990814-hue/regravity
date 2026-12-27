@@ -91,6 +91,7 @@ test('generateAnthropic streams text, sends Anthropic headers, normalizes URL, a
   assert.equal(chunks[0].candidates[0].content.parts[0].text, 'Hello ');
   assert.equal(chunks[1].candidates[0].content.parts[0].text, 'Claude!');
   assert.equal(chunks[2].candidates[0].finishReason, 'STOP');
+  assert.equal(chunks[2].modelVersion, 'claude-sonnet-4-6');
   assert.deepEqual(chunks[2].usageMetadata, {
     promptTokenCount: 360,
     totalTokenCount: 378,

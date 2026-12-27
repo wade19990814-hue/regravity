@@ -356,7 +356,7 @@ async function generateAnthropic({ connection, request, signal, onChunk, reasoni
   const activeBlocks = new Map();
   let pendingThinking = [];
   const completedToolCalls = [];
-  let stopReason;
+  let stopReason, model;
   let usage;
   let finished = false;
 
@@ -379,6 +379,7 @@ async function generateAnthropic({ connection, request, signal, onChunk, reasoni
     }
 
     if (event.type === 'message_start') {
+      model = event.message?.model;
       if (event.message?.usage) usage = { ...event.message.usage };
       continue;
     }
@@ -489,7 +490,7 @@ async function generateAnthropic({ connection, request, signal, onChunk, reasoni
             return part;
           })
         : [];
-      const terminal = responseChunk(parts, finishReasonFor(stopReason));
+      const terminal = responseChunk(parts, finishReasonFor(stopReason), model);
       const meta = buildUsageMetadata(usage);
       if (meta) terminal.usageMetadata = meta;
       await onChunk(terminal);

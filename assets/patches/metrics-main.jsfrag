@@ -17,7 +17,7 @@
     const pendingMetrics = new Map();
     const readStat = (file) => stat(file).catch(() => null);
     // Skip oversized records inside SQLite before copying their blobs into JS.
-    const recentGenerations = 'SELECT CASE WHEN length(data) <= 16777216 THEN data END AS data '
+    const recentGenerations = 'SELECT idx, CASE WHEN length(data) <= 16777216 THEN data END AS data '
         + 'FROM gen_metadata ORDER BY idx DESC LIMIT 12';
     const minStreamingSeconds = 0.05;
     const rpcMetadataWindow = 12;
@@ -214,20 +214,18 @@
 
     function cleanResponseModel(raw) {
         if (typeof raw !== 'string') return '';
-        let s = raw.trim();
-        if (!s) return '';
-        const slash = s.lastIndexOf('/');
-        if (slash >= 0 && slash < s.length - 1) s = s.slice(slash + 1);
-        return s;
+        const id = raw.trim();
+        return id.startsWith('MODEL_PLACEHOLDER_') ? '' : id;
     }
 
     function decodeSqliteMetrics(data) {
         // Decode usage, context window and timing fields from one generation record.
-        const call = readFields(readFields(data).get(1));
+        const generation = readFields(data);
+        const call = readFields(generation.get(1));
         const usage = readFields(call.get(4));
         const window = readFields(readFields(call.get(9)).get(10));
-        const rawModel = call.get(19);
-        const responseModel = rawModel instanceof Uint8Array ? cleanResponseModel(utf8Decoder.decode(rawModel)) : '';
+        const modelField = n => call.get(n) instanceof Uint8Array ? cleanResponseModel(utf8Decoder.decode(call.get(n))) : '';
+        const responseModel = generation.has(5) ? '' : modelField(22) || modelField(19);
         const cached = usage.get(5);
         const output = usage.get(3);
         const inputCounts = [usage.get(2), usage.get(4), cached].filter(Number.isSafeInteger);
@@ -239,7 +237,7 @@
         const stream = protobufSeconds(call.get(12));
         const firstToken = protobufSeconds(call.get(11));
         const elapsed = firstToken !== null && stream !== null ? firstToken + stream : null;
-        if (!Number.isSafeInteger(used) && typeof output !== 'number') return null;
+        if (!responseModel && !Number.isSafeInteger(used) && typeof output !== 'number') return null;
         const validOutput = typeof output === 'number' && output > 0;
         const speed = validOutput && elapsed !== null && elapsed > 0 ? output / elapsed : null;
         const streamingSpeed = validOutput && stream !== null && stream >= minStreamingSeconds ? output / stream : null;
@@ -264,27 +262,34 @@
         if (!dbStat?.isFile()) return null;
         const signature = [dbStat.mtimeMs, dbStat.size, walStat?.mtimeMs, walStat?.size].join(':');
         const previous = sqliteCache.get(id);
-        if (previous?.signature === signature) return previous.metrics;
+        if (previous?.signature === signature) return previous;
 
         const db = new DatabaseSync(databasePath, { readOnly: true });
         let metrics = null;
+        let latestIndex = null;
         try {
             for (const row of db.prepare(recentGenerations).iterate()) {
+                latestIndex ??= row.idx;
                 try {
                     metrics = decodeSqliteMetrics(row.data);
                 } catch {
                     // A malformed record can precede a readable older call.
                     continue;
                 }
-                if (metrics) break;
+                if (metrics) {
+                    // Older rows can supply performance samples, never the current model.
+                    if (row.idx !== latestIndex) delete metrics.responseModel;
+                    break;
+                }
             }
         } finally {
             db.close();
         }
         sqliteCache.delete(id);
         if (sqliteCache.size === 32) sqliteCache.delete(sqliteCache.keys().next().value);
-        sqliteCache.set(id, { signature, metrics });
-        return metrics;
+        const snapshot = { signature, metrics, latestIndex };
+        sqliteCache.set(id, snapshot);
+        return snapshot;
     }
 
     function resolveLsConnection(event) {
@@ -375,8 +380,12 @@
         let matchedTextSpeed = null;
         let matchedToolSpeed = null;
         let fallbackSpeed = null;
-        let matchedResponseModel = '';
-        let fallbackResponseModel = '';
+        // The composer selection and the last text-speed sample may both differ
+        // from the latest generation. Only its own metadata identifies the response.
+        const latest = rows.at(-1);
+        const chat = latest?.chatModel;
+        const responseModel = !chat || latest.error || chat.error || chat.retryInfos?.at(-1)?.error
+            ? '' : cleanResponseModel(chat.responseModelFull) || cleanResponseModel(chat.responseModel);
 
         for (let i = rows.length - 1; i >= 0; i--) {
             const row = rows[i];
@@ -402,8 +411,6 @@
             const completed = !inFlight && (streamSec !== null || Boolean(meta.finishReason) || row.done === true);
             const speedSample = completed ? measureRpcTurnSpeed(meta, retry) : null;
 
-            const rm = cleanResponseModel(meta.responseModel);
-            if (rm && !fallbackResponseModel) fallbackResponseModel = rm;
             if (contextSample && !fallbackContext) fallbackContext = contextSample;
             if (speedSample && !fallbackSpeed) fallbackSpeed = speedSample;
 
@@ -418,7 +425,6 @@
             const matchesHint = !hintKeys.size || !rowNames.length || rowNames.some(key => hintKeys.has(key));
             if (!matchesHint) continue;
 
-            if (rm && !matchedResponseModel) matchedResponseModel = rm;
             if (contextSample && !matchedContext) matchedContext = contextSample;
             if (speedSample) {
                 if (speedSample.producedText && !matchedTextSpeed) matchedTextSpeed = speedSample;
@@ -429,8 +435,7 @@
 
         const context = matchedContext ?? fallbackContext;
         const timing = matchedTextSpeed ?? matchedToolSpeed ?? fallbackSpeed;
-        const responseModel = matchedResponseModel || fallbackResponseModel;
-        if (!context && !timing && !responseModel) return null;
+        if (!context && !timing && !latest) return null;
         const result = {
             used: context?.used ?? null,
             limit: context?.limit ?? null,
@@ -445,25 +450,22 @@
         return result;
     }
 
-    async function fetchRpcMetrics(conn, id, modelHint) {
+    async function fetchRpcMetrics(conn, id, modelHint, readSnapshot) {
         const trajectory = await callLsRpc(conn, 'GetCascadeTrajectory', { cascadeId: id }, 2500);
-        if (!trajectory || typeof trajectory !== 'object') return null;
-        const totalMeta = parseWholeNumber(trajectory.numTotalGeneratorMetadata);
-        let rows = null;
-        if (totalMeta !== null && totalMeta > 0) {
-            const offset = Math.max(0, totalMeta - rpcMetadataWindow);
-            const batch = await callLsRpc(
-                conn,
-                'GetCascadeTrajectoryGeneratorMetadata',
-                { cascadeId: id, generatorMetadataOffset: offset },
-                2500,
-            );
-            if (Array.isArray(batch?.generatorMetadata)) rows = batch.generatorMetadata;
-        } else if (Array.isArray(trajectory.trajectory?.generatorMetadata)) {
-            rows = trajectory.trajectory.generatorMetadata.slice(-rpcMetadataWindow);
+        const total = parseWholeNumber(trajectory?.numTotalGeneratorMetadata);
+        const inline = trajectory?.trajectory?.generatorMetadata;
+        if (!total && Array.isArray(inline) && inline.length) {
+            return summarizeRpcMetadata(inline.slice(-rpcMetadataWindow), modelHint);
         }
-        if (!rows || !rows.length) return null;
-        return summarizeRpcMetadata(rows, modelHint);
+        // Some builds omit the count and inline rows even when the metadata RPC
+        // is populated. Use the persisted index to avoid fetching long histories.
+        const count = total || ((await readSnapshot())?.latestIndex ?? -1) + 1;
+        if (!trajectory && !count) return null;
+        const batch = await callLsRpc(conn, 'GetCascadeTrajectoryGeneratorMetadata', {
+            cascadeId: id, generatorMetadataOffset: Math.max(0, count - rpcMetadataWindow), includeMessages: false,
+        }, 2500);
+        const rows = batch?.generatorMetadata;
+        return Array.isArray(rows) ? summarizeRpcMetadata(rows.slice(-rpcMetadataWindow), modelHint) : null;
     }
 
     function mergeMetricSources(primary, fallback) {
@@ -481,8 +483,7 @@
             firstToken: primary.firstToken ?? fallback.firstToken,
         };
         if (context.contextBreakdown) merged.contextBreakdown = context.contextBreakdown;
-        const responseModel = primary.responseModel || fallback.responseModel || '';
-        if (responseModel) merged.responseModel = responseModel;
+        if (primary.responseModel) merged.responseModel = primary.responseModel;
         return merged;
     }
 
@@ -494,17 +495,12 @@
         if (pendingMetrics.has(inflightKey)) return pendingMetrics.get(inflightKey);
         const task = (async () => {
             const conn = resolveLsConnection(event);
-            const rpcResult = conn ? await fetchRpcMetrics(conn, normalizedId, hint) : null;
+            // The language server can replace or temporarily lock the database.
+            let snapshot;
+            const readSnapshot = () => snapshot ??= latestSqliteMetrics(normalizedId).catch(() => null);
+            const rpcResult = conn ? await fetchRpcMetrics(conn, normalizedId, hint, readSnapshot) : null;
             const needSqlite = !rpcResult || Object.values(rpcResult).some(value => value === null);
-            let sqliteResult = null;
-            if (needSqlite) {
-                try {
-                    sqliteResult = await latestSqliteMetrics(normalizedId);
-                } catch {
-                    // The language server can replace or temporarily lock its database.
-                    sqliteResult = null;
-                }
-            }
+            const sqliteResult = needSqlite ? (await readSnapshot())?.metrics ?? null : null;
             return mergeMetricSources(rpcResult, sqliteResult);
         })();
         pendingMetrics.set(inflightKey, task);

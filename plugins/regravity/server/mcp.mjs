@@ -506,6 +506,7 @@ function parseStepMetadataProto(buf) {
 }
 
 function parseGenMetadataProto(buf) {
+  let full = '';
   const out = { stepIndices: [], modelEnumNumeric: 0, modelEnumPlaceholder: '', responseModel: '', usage: null };
   visitProtoFields(buf, (f, w, v, b) => {
     if (f === 2 && w === 2) out.stepIndices.push(...parsePackedVarints(b));
@@ -515,6 +516,7 @@ function parseGenMetadataProto(buf) {
         if (inf === 3 && inw === 0) out.modelEnumNumeric = safeTokenNum(iv);
         else if (inf === 4 && inw === 2) { const u = parseUsageProto(ib); if (u) out.usage = u; }
         else if (inf === 19 && inw === 2) { const s = Buffer.from(ib).toString('utf8').trim(); if (s) out.responseModel = s; }
+        else if (inf === 22 && inw === 2) full = formatResponseModel(Buffer.from(ib).toString('utf8'));
         else if (inf === 20 && inw === 2) {
           let key = '', val = '';
           visitProtoFields(ib, (kf, kw, _, kb) => {
@@ -527,6 +529,7 @@ function parseGenMetadataProto(buf) {
       });
     }
   });
+  if (full) out.responseModel = full;
   return out;
 }
 
@@ -545,8 +548,7 @@ function lookupModelEnum(raw) {
 function formatResponseModel(raw) {
   const s = String(raw || '').trim();
   if (!s || s.startsWith('MODEL_PLACEHOLDER_')) return '';
-  const idx = s.lastIndexOf('/');
-  return idx >= 0 && idx < s.length - 1 ? s.slice(idx + 1) : s;
+  return s;
 }
 
 function resolveModelName(responseModel, placeholder, numericEnum) {
@@ -2530,7 +2532,7 @@ function getConversationTurns(sessionId, limit = 12) {
 function loadUsageDiskCache() {
   try {
     const parsed = JSON.parse(fs.readFileSync(USAGE_CACHE_PATH, 'utf8'));
-    if (parsed?.version === 3 && parsed.entries && typeof parsed.entries === 'object') return parsed.entries;
+    if (parsed?.version === 4 && parsed.entries && typeof parsed.entries === 'object') return parsed.entries;
   } catch {}
   return {};
 }
@@ -2654,7 +2656,7 @@ function queryUsageDashboard(rangeKey = '30d', forceRefresh = false) {
       if (!present.has(id)) { delete entries[id]; dirty = true; }
     }
     if (dirty) {
-      try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 3, entries }); } catch {}
+      try { writeJsonAtomic(USAGE_CACHE_PATH, { version: 4, entries }); } catch {}
     }
   }
 

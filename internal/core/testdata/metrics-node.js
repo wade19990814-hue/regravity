@@ -26,7 +26,7 @@ function stringField(field, value) {
     return Buffer.concat([varint(field * 8 + 2), varint(body.length), body]);
 }
 
-function generation(output, { estimatedUsed, includeFirstToken = true, breakdown, responseModel } = {}) {
+function generation(output, { estimatedUsed, includeFirstToken = true, breakdown, responseModel, responseModelFull } = {}) {
     const window = [scalar(4, 10000)];
     if (estimatedUsed !== undefined) window.push(scalar(1, estimatedUsed));
     if (Array.isArray(breakdown) && breakdown.length) {
@@ -43,6 +43,7 @@ function generation(output, { estimatedUsed, includeFirstToken = true, breakdown
         message(12, scalar(1, 5)),
     ];
     if (includeFirstToken) call.push(message(11, scalar(1, 1), scalar(2, 250000000)));
+    if (responseModelFull) call.push(stringField(22, responseModelFull));
     if (responseModel) call.push(stringField(19, responseModel));
     return message(1, ...call);
 }
@@ -56,7 +57,7 @@ async function test() {
     try {
         db.exec('PRAGMA journal_mode = WAL; CREATE TABLE gen_metadata (idx INTEGER PRIMARY KEY, data BLOB)');
         const insert = db.prepare('INSERT INTO gen_metadata VALUES (?, ?)');
-        insert.run(1, generation(1200));
+        insert.run(1, generation(1200, { responseModel: 'previous' }));
         insert.run(2, Buffer.from([10, 5, 1]));
         const handlers = new Map();
         const origin = 'http://127.0.0.1:50000';
@@ -318,7 +319,6 @@ async function test() {
             overallSpeed: 100,
             cacheRate: 0.5,
             firstToken: 1,
-            responseModel: 'gemini-4-neon-s',
         });
 
         insert.run(5, generation(1400, { estimatedUsed: 2500 }));
@@ -358,7 +358,7 @@ async function test() {
         // 5. SQLite context window breakdown + responseModel decoding.
         insert.run(6, generation(1400, {
             estimatedUsed: 4200,
-            responseModel: 'gemini-4-neon-r',
+            responseModel: 'short', responseModelFull: 'vendor/gemini-4-neon-r',
             breakdown: [
                 { name: 'System Prompt', category: 1, isStatic: true, tokens: 300 },
                 { name: 'Tools', category: 2, isStatic: true, tokens: 900 },
@@ -367,7 +367,16 @@ async function test() {
             ],
         }));
         const withBreakdown = await handle(event, id);
-        assert.equal(withBreakdown.responseModel, 'gemini-4-neon-r');
+        assert.equal(withBreakdown.responseModel, 'vendor/gemini-4-neon-r');
+        assert.equal((await handle(streamingHub, id)).responseModel, undefined, 'do not inherit an older SQLite model');
+        const reported = { ...rpcHub, sender: { session: { async fetch(url) {
+            if (url.endsWith('/GetCascadeTrajectory')) return {ok: true, json: async () => ({trajectory: {}})};
+            return {ok: true, json: async () => ({generatorMetadata: [
+                {chatModel: {responseModel: 'previous', modelDisplayName: 'Selected'}},
+                {chatModel: {responseModel: 'short', responseModelFull: 'vendor/model-v2'}},
+            ]})};
+        } } } };
+        assert.equal((await handle(reported, id, 'Selected')).responseModel, 'vendor/model-v2');
         assert.deepEqual(withBreakdown.contextBreakdown, {
             system: 1600,
             conversation: 2600,

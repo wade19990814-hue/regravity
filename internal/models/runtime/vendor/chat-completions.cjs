@@ -81,7 +81,7 @@ async function generateChat({ connection, request, signal, onChunk, reasoningEff
   if (!response.body) throw new Error('The model provider returned an empty response');
 
   const calls = new Map();
-  let terminal, usage;
+  let terminal, usage, model;
   for await (const data of sseData(response.body)) {
     if (data === '[DONE]') break;
     let event;
@@ -100,6 +100,7 @@ async function generateChat({ connection, request, signal, onChunk, reasoningEff
       if (code) err.code = code;
       throw err;
     }
+    if (typeof event.model === 'string' && event.model.trim()) model = event.model.trim();
     const choice = event.choices?.find((item) => item.index === 0 || item.index == null);
     if (choice) {
       const delta = choice.delta || {};
@@ -135,6 +136,7 @@ async function generateChat({ connection, request, signal, onChunk, reasoningEff
     if (event.usage) usage = event.usage;
   }
   if (!terminal) throw new Error('The model stream ended before a finish event');
+  if (model) terminal.modelVersion = model;
   if (usage) terminal.usageMetadata = usageMetadata(usage.prompt_tokens, usage.completion_tokens,
     usage.total_tokens, usage.prompt_tokens_details?.cached_tokens, usage.completion_tokens_details?.reasoning_tokens);
   await onChunk(terminal);

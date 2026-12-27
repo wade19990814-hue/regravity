@@ -279,14 +279,9 @@
   color: var(--secondary);
   background: var(--fill);
   border: 1px solid var(--line);
-  white-space: nowrap;
-}
-.usage-fp-chip.is-variant,
-.usage-turn-fp.is-variant {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  font-weight: 500;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 960px) {

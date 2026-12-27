@@ -14,7 +14,8 @@ window.addEventListener('message', ({ data }) => {
     check('oversized notes never reach the server', true, false);
   } else if (name === 'app_get_usage_dashboard') {
     result = args.range === 'today' ? { isError: true, content: [{text: 'Range failed'}] } :
-      {summary: {}, workspaces: [{workspace: 'Example', total: 12}]};
+      {summary: {}, workspaces: [{workspace: 'Example', total: 12}],
+        models: [{model: 'Selected', turns: 3, total: 12, responseModels: [{id: 'vendor/full', turns: 2}]}]};
   } else if (name === 'app_get_settings') {
     result = { externalSessionsEnabled: true };
   } else if (name === 'app_list_external_sessions') {
@@ -70,6 +71,7 @@ verify(async () => {
   check('unmask restores the edit', document.querySelector('#notesList textarea').value, editBody.value);
   get('tabUsage').click();
   await settle(80);
+  check('only count turns reporting this model ID', document.querySelector('.usage-fp-chip')?.textContent, 'vendor/full ×2');
   check('workspace usage renders', get('workspacesBody').rows.length, 1);
   document.querySelector('#rangeGroup [data-range="today"]').click();
   await settle(80);

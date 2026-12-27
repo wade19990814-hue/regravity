@@ -577,6 +577,9 @@ func TestResponseModelFingerprints(t *testing.T) {
 	makeGM := func(stepIdx uint64, enumVal uint64, respModel string, input uint64) []byte {
 		u := makeUsageProto(enumVal, input, 200, 0, 1000, 50, 150, true)
 		inner := append(encodeVarintField(3, enumVal), encodeBytesField(4, u)...)
+		if stepIdx == 2 {
+			inner = append(inner, encodeBytesField(22, []byte("vendor/gemini-4-neon-s"))...)
+		}
 		inner = append(inner, encodeBytesField(19, []byte(respModel))...)
 		blob := encodeBytesField(1, inner)
 		return append(blob, encodeVarintField(2, stepIdx)...)
@@ -588,8 +591,8 @@ func TestResponseModelFingerprints(t *testing.T) {
 	}
 	if _, err := db.Exec(`INSERT INTO gen_metadata VALUES (1, ?), (2, ?), (3, ?)`,
 		makeGM(1, 1533, "models/gemini-4-neon", 500),
-		makeGM(2, 1533, "gemini-4-neon-s", 600),
-		makeGM(3, 1533, "gemini-4-neon-s", 700),
+		makeGM(2, 1533, "gemini-4-neon", 600),
+		makeGM(3, 1533, "vendor/gemini-4-neon-s", 700),
 	); err != nil {
 		t.Fatal(err)
 	}
@@ -606,7 +609,7 @@ func TestResponseModelFingerprints(t *testing.T) {
 		t.Fatalf("expected single Gemini 4 Neon model, got %+v", dash.Models)
 	}
 	rms := dash.Models[0].ResponseModels
-	if len(rms) != 2 || rms[0].ID != "gemini-4-neon-s" || rms[0].Turns != 2 || rms[1].ID != "gemini-4-neon" || rms[1].Turns != 1 {
+	if len(rms) != 2 || rms[0].ID != "vendor/gemini-4-neon-s" || rms[0].Turns != 2 || rms[1].ID != "models/gemini-4-neon" || rms[1].Turns != 1 {
 		t.Fatalf("unexpected responseModels: %+v", rms)
 	}
 
@@ -614,7 +617,7 @@ func TestResponseModelFingerprints(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(turns) != 3 || turns[0].ResponseModel != "gemini-4-neon" || turns[1].ResponseModel != "gemini-4-neon-s" {
+	if len(turns) != 3 || turns[0].ResponseModel != "models/gemini-4-neon" || turns[1].ResponseModel != "vendor/gemini-4-neon-s" {
 		t.Fatalf("unexpected turns responseModel: %+v", turns)
 	}
 }

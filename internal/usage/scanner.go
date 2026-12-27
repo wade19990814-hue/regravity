@@ -15,7 +15,7 @@ import (
 	"regravity/internal/agdata"
 )
 
-const cacheSchemaVersion = 3
+const cacheSchemaVersion = 4
 
 type TokenTotals struct {
 	Input      uint64 `json:"input"`

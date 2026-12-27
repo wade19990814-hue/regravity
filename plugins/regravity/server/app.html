@@ -1336,10 +1336,8 @@
   .usage-fp-chip, .usage-turn-fp {
     display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--r-xs);
     font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.4;
-    color: var(--secondary); background: var(--fill); border: 1px solid var(--line); white-space: nowrap;
-  }
-  .usage-fp-chip.is-variant, .usage-turn-fp.is-variant {
-    color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); font-weight: 500;
+    color: var(--secondary); background: var(--fill); border: 1px solid var(--line);
+    max-width: 100%; white-space: normal; overflow-wrap: anywhere;
   }
   .usage-turn-fp { margin-inline-start: 4px; }
   .usage-turn-metric { color: var(--secondary); white-space: nowrap; }
@@ -4946,17 +4944,14 @@
     host.replaceChildren(svg);
   }
 
-  const isVariantFp = id => typeof id === 'string' && /(?:-[a-z]|-(?:trial|tiered(?:-[a-z]+)?|exp|canary))$/i.test(id);
-
-  function buildFingerprintChips(list) {
+  function buildFingerprintChips(list, turns) {
     if (!Array.isArray(list) || !list.length) return null;
     const wrap = mk('div', 'usage-model-fps');
-    const multi = list.length > 1;
     const visible = list.slice(0, 6);
     for (const rm of visible) {
       if (!rm?.id) continue;
-      const chip = mk('span', 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : ''),
-        multi ? `${rm.id} ×${formatExact(rm.turns || 0)}` : rm.id);
+      const chip = mk('span', 'usage-fp-chip',
+        rm.turns < turns ? `${rm.id} ×${formatExact(rm.turns || 0)}` : rm.id);
       chip.title = `${rm.id} · ${formatExact(rm.turns || 0)} ${tr('unitTurns')}` +
         (rm.total ? ` · ${formatExact(rm.total)} tokens` : '');
       wrap.append(chip);
@@ -4987,7 +4982,7 @@
       fill.style.width = `${Math.max(2, Math.round((m.total / maxTotal) * 100))}%`;
       bar.append(fill);
       nameTd.append(bar);
-      const fps = buildFingerprintChips(m.responseModels);
+      const fps = buildFingerprintChips(m.responseModels, m.turns);
       if (fps) nameTd.append(fps);
       trEl.append(nameTd);
       for (const [text, title, cls] of [
@@ -5188,8 +5183,8 @@
           if (Array.isArray(m.responseModels) && m.responseModels.length) {
             for (const rm of m.responseModels.slice(0, 4)) {
               if (!rm?.id || rm.id === m.model) continue;
-              nameEl.append(' ', mk('span', 'usage-fp-chip' + (isVariantFp(rm.id) ? ' is-variant' : ''),
-                m.responseModels.length > 1 ? `${rm.id} ×${formatExact(rm.turns || 0)}` : rm.id));
+              nameEl.append(' ', mk('span', 'usage-fp-chip',
+                rm.turns < m.turns ? `${rm.id} ×${formatExact(rm.turns || 0)}` : rm.id));
             }
           }
           det.append(mk('div', 'usage-conv-model-row' + (state.usageConvModel && m.model === state.usageConvModel ? ' is-matched' : ''), null,
@@ -5226,8 +5221,8 @@
 
             const row = mk('div', 'usage-turn-row');
             const modelEl = mk('span', 'usage-turn-model', turn.model);
-            if (turn.responseModel && turn.responseModel !== turn.model) {
-              modelEl.append(mk('span', 'usage-turn-fp' + (isVariantFp(turn.responseModel) ? ' is-variant' : ''), turn.responseModel));
+            if (turn.responseModel !== turn.model) {
+              modelEl.append(mk('span', 'usage-turn-fp', turn.responseModel || '—'));
             }
             if (switched) modelEl.append(mk('span', 'usage-turn-tag', tr('switched')));
             if (compacted) modelEl.append(mk('span', 'usage-turn-tag is-compact', tr('compacted')));
@@ -5248,7 +5243,7 @@
             tList.append(row);
 
             prevModel = turn.model;
-            if (turn.responseModel) prevRespModel = turn.responseModel;
+            prevRespModel = turn.responseModel || '';
             if (turn.cacheRate >= 0) prevRate = turn.cacheRate;
             if (totalIn > 0) prevIn = totalIn;
             if (turn.timestampMs > 0) prevTs = turn.timestampMs;
