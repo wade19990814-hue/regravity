@@ -49,17 +49,17 @@ Pilih pengaturan yang sesuai dengan platform Anda — keduanya berbagi sematan d
 **Di Windows (`regravity.exe`)**: [Unduh regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) dan jalankan langsung:
 
 1. **Periksa folder instalasi.** Jika Antigravity terpasang di lokasi kustom, klik **Ubah lokasi**.
-2. **Pilih bahasa & fitur.** Pilih bahasa antarmuka di bawah **Bahasa** (atau tetap gunakan bahasa Inggris) dan aktifkan fitur yang Anda perlukan di bawah **Fitur**. Terjemahan hanya mencakup label antarmuka dan tidak pernah mengubah perintah maupun riwayat obrolan Anda.
-3. **Keluar dari Antigravity & terapkan.** Keluar dari Antigravity sepenuhnya (termasuk dari baki sistem), lalu klik **Terapkan perubahan**. Buka kembali Antigravity dan tutup Regravity.
+2. Buka **Fitur**. Tombol **Aktifkan semua** hanya berlaku untuk **Model dan sesi**. Di **Preferensi antarmuka**, pilih penunjuk tetikus atau gunakan bawaan sistem. Pilih bahasa di **Terjemahan lanjutan** untuk mengaktifkannya. Untuk 15 bahasa bawaan, Regravity melengkapi terjemahan menu, baki sistem, dialog sistem, dan teks yang terlewat serta memperbaiki redaksi selama bahasanya sama dengan bahasa Antigravity. Untuk `ar`, `bg`, `hu`, biarkan Antigravity dalam **English**. Panel mengambang tetap mengikuti bahasa antarmuka saat terjemahan dinonaktifkan. Masukan dan riwayat percakapan tidak berubah.
+3. Tutup Antigravity sepenuhnya, termasuk di baki sistem, lalu klik **Terapkan dan mulai ulang**. Setelah Antigravity terbuka kembali, Anda dapat menutup Regravity. Pengaturan di **Berlaku langsung** tidak memerlukan mulai ulang.
 
 **Lanjutkan pekerjaan dari alat pemrograman lain (semua platform)**: Pasang [plugin tanpa tambalan](#plugin-antigravity), aktifkan **Sesi eksternal** di bawah **Fitur**, lalu buka **Eksternal** untuk menelusuri sesi lokal Codex, Claude Code, Cursor, atau OpenCode secara baca-saja. Klik **Lampirkan ke obrolan** (atau buka menu **`•••`** untuk **Salin untuk melanjutkan** / **Obrolan baru** / **Ekspor**; host tanpa fitur lampirkan menampilkan **Salin untuk melanjutkan** secara langsung) untuk membawa ringkasan serah terima yang rapi ke Antigravity.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Jendela pengaturan Regravity menampilkan Antigravity v2.42.0, navigasi bilah sisi, dan bahasa Mandarin Sederhana terpilih"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · Fitur menurut kebutuhan mulai ulang, terjemahan yang disempurnakan, dan penunjuk tetikus"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel metrik sesi dan sisa kuota model di atas cincin di samping pemilih model"></a>
 </p>
 
-<p align="center"><sub>Jendela pengaturan pada Antigravity 2.42.0 · Metrik sesi &amp; cincin kuota model</sub></p>
+<p align="center"><sub>Jendela pengaturan pada Antigravity 2.43.0 · Metrik sesi &amp; cincin kuota model</sub></p>
 
 ## Kontrol obrolan
 
@@ -163,7 +163,7 @@ Setelah diaktifkan, Anda dapat meminta Antigravity langsung di dalam obrolan: *"
 <details>
 <summary>Perintah CLI, bangun dari sumber &amp; pemecahan masalah</summary>
 
-Ganti `en` dengan kode bahasa mana pun dari `.\regravity.exe locales`:
+Abaikan `--locale` untuk mempertahankan pengaturan terjemahan. Gunakan `--locale en` untuk mengikuti bahasa Antigravity atau pilih paket dari daftar yang ditampilkan oleh `.\regravity.exe locales`.
 
 | Tugas | Perintah |
 | --- | --- |

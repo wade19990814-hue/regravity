@@ -49,17 +49,17 @@ Válassza ki a platformjához illő megoldást — mindkettő ugyanazokat a hely
 **Windows rendszeren (`regravity.exe`)**: [Töltse le a regravity.exe fájlt](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe), és futtassa közvetlenül:
 
 1. **Ellenőrizze a telepítési mappát.** Ha az Antigravity egyéni útvonalon van, kattintson a **Hely módosítása** gombra.
-2. **Válasszon nyelvet és funkciókat.** Válasszon felületnyelvet a **Nyelv** alatt (vagy maradjon az angolnál), majd kapcsolja be a szükséges opciókat a **Funkciók** alatt. A fordítás kizárólag a felület feliratait érinti, a promptokat és a csevegési előzményeket soha nem módosítja.
-3. **Lépjen ki az Antigravityből, majd alkalmazza a módosításokat.** Zárja be teljesen az Antigravityt (a rendszertálcát is beleértve), majd kattintson a **Módosítások alkalmazása** gombra. Nyissa meg újra az Antigravityt, a Regravityt pedig bezárhatja.
+2. Nyissa meg a **Funkciók** részt. Az **Összes bekapcsolása** gomb csak a **Modellek és munkamenetek** csoportra vonatkozik. A **Felület beállításai** alatt válasszon egérmutatót, vagy hagyja meg a rendszer alapértelmezését. A **Bővített fordítás** menüben válasszon nyelvet. A 15 beépített nyelvnél a Regravity kiegészíti a menük, az értesítési terület, a párbeszédablakok és a kimaradt szövegek fordítását, és javítja a megfogalmazást, amíg a nyelv megegyezik az Antigravity nyelvével. Az arab (`ar`), bolgár (`bg`) és magyar (`hu`) fordításhoz hagyja az Antigravity nyelvét **English** értéken. A lebegő panelek kikapcsolt fordítás mellett is követik a felület nyelvét. A beírt szöveg és a beszélgetési előzmények változatlanok maradnak.
+3. Lépjen ki teljesen az Antigravityből a tálca értesítési területén is, majd kattintson az **Alkalmazás és újraindítás** gombra. Az újraindítás után bezárhatja a Regravityt. Az **Azonnal életbe lép** rész beállításaihoz nem kell újraindítás.
 
 **Munka folytatása egy másik fejlesztői eszközből (minden platformon)**: Telepítse a [módosításmentes bővítményt](#antigravity-bővítmény), kapcsolja be a **Külső munkamenetek** opciót a **Funkciók** alatt, majd nyissa meg a **Külső** lapot a helyi Codex, Claude Code, Cursor vagy OpenCode munkamenetek csak olvasható böngészéséhez. Kattintson a **Csatolás a csevegéshez** gombra (vagy nyissa meg a **`•••`** menüt a **Másolás folytatáshoz** / **Új csevegés** / **Exportálás** műveletekhez; ahol a csatolás nem támogatott, ott közvetlenül a **Másolás folytatáshoz** jelenik meg), hogy tiszta átadási összefoglalót vigyen át az Antigravitybe.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="A Regravity beállítóablaka az Antigravity v2.42.0 verzióval, az oldalsávval és a kiválasztott egyszerűsített kínai nyelvvel"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · Funkciók újraindítási igény szerint, fordítás és egérmutató"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Munkamenet-mutatók és fennmaradó modellkeretek panelje a modellválasztó melletti gyűrű fölött"></a>
 </p>
 
-<p align="center"><sub>Beállítóablak Antigravity 2.42.0 verzión · Munkamenet-mutatók és modellkvóta-gyűrű</sub></p>
+<p align="center"><sub>Beállítóablak Antigravity 2.43.0 verzión · Munkamenet-mutatók és modellkvóta-gyűrű</sub></p>
 
 ## Csevegésvezérlők
 
@@ -163,7 +163,7 @@ Bekapcsolás után közvetlenül a csevegésben kérheti az Antigravityt: *„Ke
 <details>
 <summary>CLI-parancsok, forrásból fordítás és hibaelhárítás</summary>
 
-Cserélje le az `en` kódot bármelyik nyelvkódra a `.\regravity.exe locales` listájából:
+A `--locale` elhagyásával megmarad a fordítási beállítás. Az Antigravity nyelvének követéséhez használja a `--locale en` kapcsolót, vagy válasszon csomagot a `.\regravity.exe locales` által felsoroltak közül.
 
 | Feladat | Parancs |
 | --- | --- |

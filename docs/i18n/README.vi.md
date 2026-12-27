@@ -49,17 +49,17 @@ Chọn cách cài đặt phù hợp với nền tảng của bạn — cả hai 
 **Trên Windows (`regravity.exe`)**: [Tải regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) và chạy trực tiếp:
 
 1. **Kiểm tra thư mục cài đặt.** Nếu Antigravity nằm ở đường dẫn tùy chỉnh, nhấn **Thay đổi vị trí**.
-2. **Chọn ngôn ngữ và tính năng.** Chọn ngôn ngữ giao diện trong **Ngôn ngữ** (hoặc giữ tiếng Anh) và bật các mục cần dùng trong **Tính năng**. Bản dịch chỉ đổi nhãn giao diện và không bao giờ thay đổi câu lệnh hay lịch sử trò chuyện.
-3. **Thoát Antigravity và áp dụng.** Thoát hẳn Antigravity (kể cả trong khay hệ thống), rồi nhấn **Áp dụng thay đổi**. Mở lại Antigravity và đóng Regravity.
+2. Mở **Tính năng**. Nút **Bật tất cả** chỉ áp dụng cho **Mô hình và phiên**. Trong **Tùy chọn giao diện**, chọn con trỏ chuột hoặc giữ mặc định của hệ thống. Chọn ngôn ngữ trong **Bản dịch nâng cao** để bật tính năng này. Với 15 ngôn ngữ tích hợp sẵn, Regravity bổ sung bản dịch cho menu, khay hệ thống, hộp thoại và các phần còn thiếu, đồng thời chỉnh lại câu chữ khi ngôn ngữ khớp với Antigravity. Với `ar`, `bg`, `hu`, hãy giữ Antigravity ở **English**. Các lớp phủ vẫn theo ngôn ngữ giao diện hiện tại khi tắt bản dịch. Nội dung nhập và lịch sử trò chuyện không thay đổi.
+3. Thoát hẳn Antigravity, kể cả ở khay hệ thống, rồi nhấn **Áp dụng và khởi động lại**. Khi Antigravity mở lại, bạn có thể đóng Regravity. Các thiết lập trong **Có hiệu lực ngay** không cần khởi động lại.
 
 **Tiếp tục công việc từ công cụ lập trình khác (mọi nền tảng)**: Cài đặt [plugin không vá ứng dụng](#plugin-antigravity), bật **Phiên bên ngoài** trong **Tính năng**, rồi mở mục **Bên ngoài** để duyệt ở chế độ chỉ đọc các phiên cục bộ từ Codex, Claude Code, Cursor hoặc OpenCode. Nhấn **Đính kèm vào chat** (hoặc mở **`•••`** để chọn **Sao chép để tiếp tục** / **Chat mới** / **Xuất**; môi trường không hỗ trợ đính kèm sẽ hiển thị trực tiếp nút **Sao chép để tiếp tục**) để mang bản tóm tắt bàn giao gọn gàng vào Antigravity.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Cửa sổ cài đặt Regravity hiển thị Antigravity v2.42.0, thanh điều hướng bên trái và tiếng Trung giản thể đã chọn"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · Các tính năng được nhóm theo yêu cầu khởi động lại, bản dịch nâng cao và con trỏ chuột"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Bảng chỉ số phiên và hạn mức mô hình còn lại mở phía trên vòng tròn cạnh bộ chọn mô hình"></a>
 </p>
 
-<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.42.0 · Chỉ số phiên và vòng hạn mức mô hình</sub></p>
+<p align="center"><sub>Cửa sổ cài đặt trên Antigravity 2.43.0 · Chỉ số phiên và vòng hạn mức mô hình</sub></p>
 
 ## Điều khiển trò chuyện
 
@@ -163,7 +163,7 @@ Sau khi bật, bạn có thể yêu cầu Antigravity ngay trong chat: *"Tìm th
 <details>
 <summary>Lệnh CLI, biên dịch từ mã nguồn và khắc phục sự cố</summary>
 
-Thay `en` bằng bất kỳ mã ngôn ngữ nào trong danh sách `.\regravity.exe locales`:
+Bỏ qua `--locale` để giữ thiết lập dịch hiện tại. Dùng `--locale en` để theo ngôn ngữ của Antigravity hoặc chọn gói trong danh sách do `.\regravity.exe locales` hiển thị.
 
 | Tác vụ | Lệnh |
 | --- | --- |

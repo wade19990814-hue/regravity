@@ -49,17 +49,17 @@
 **Windows 桌面工具（`regravity.exe`）**：[下載 regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 並直接執行：
 
 1. **確認安裝資料夾。** 若 Antigravity 安裝在自訂路徑，點選 **更改位置** 選擇含有 `Antigravity.exe` 的資料夾。
-2. **選擇語言與功能。** 在 **介面語言** 挑選需要的語言（或保留英文），在 **功能增強** 開啟需要的開關。翻譯僅涵蓋介面文字，不會更動輸入內容與對話紀錄。
-3. **結束 Antigravity 並套用。** 完全結束 Antigravity（包含系統匣），然後點選 **套用變更**。重新開啟 Antigravity 後即可關閉 Regravity。
+2. 開啟 **功能增強**。 **全部開啟** 只套用至 **模型與工作階段**。在 **介面偏好** 中選擇滑鼠指標，或保留系統預設值。在 **增強翻譯** 中選取語言即可啟用。針對內建的 15 種語言，只有在 Antigravity 顯示語言相符時，才會補齊原生選單、系統匣、對話方塊及其他漏譯內容，並潤飾譯文。使用 `ar`、`bg`、`hu` 時，請將 Antigravity 保持為 **English**。即使關閉翻譯，浮動元件仍會跟隨目前的顯示語言。輸入內容與對話紀錄維持不變。
+3. 完全結束 Antigravity（包含系統匣），再按一下 **套用並重新啟動**。重新開啟後即可關閉 Regravity。 **開關即時生效** 區域的設定無須重新啟動。
 
 **跨工具接續外部工作階段（全平台）**：安裝[免補丁外掛](#獨立外掛)，在 **功能增強** 中開啟 **外部工作階段**，接著開啟 **外部工作階段** 頁面即可唯讀瀏覽本機 Codex、Claude Code、Cursor 或 OpenCode 紀錄。點選 **附加到目前對話**（或開啟 **`•••`** 選單選擇 **複製以繼續** / **開啟新對話** / **匯出**；不支援附加的宿主會直接顯示 **複製以繼續**），將精簡的交接摘要帶入 Antigravity 繼續工作。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 設定視窗，顯示 Antigravity v2.42.0、左側導覽列以及已選取簡體中文"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · 依是否需要重新啟動分組的功能、增強翻譯與滑鼠指標設定"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="模型選擇器右側圓環上方展開的會話指標與模型剩餘額度面板"></a>
 </p>
 
-<p align="center"><sub>設定視窗（Antigravity 2.42.0） · 對話指標與模型剩餘額度</sub></p>
+<p align="center"><sub>設定視窗（Antigravity 2.43.0） · 對話指標與模型剩餘額度</sub></p>
 
 ## 對話增強
 
@@ -163,7 +163,7 @@
 <details>
 <summary>PowerShell 命令列、從原始碼建置與常見問題</summary>
 
-可將 `en` 換成 `.\regravity.exe locales` 列出的任一語言代碼：
+省略 `--locale` 會保留目前的翻譯設定。使用 `--locale en` 跟隨 Antigravity 的語言，或從 `.\regravity.exe locales` 列出的語言套件中選擇。
 
 | 操作 | 指令 |
 | --- | --- |

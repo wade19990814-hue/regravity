@@ -49,17 +49,17 @@
 **Windows (`regravity.exe`)에서 시작하기**: [regravity.exe 다운로드](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) 후 바로 실행하세요.
 
 1. **설치 폴더를 확인합니다.** Antigravity가 사용자 지정 경로에 설치되어 있다면 **위치 변경**을 클릭하세요.
-2. **언어와 기능을 선택합니다.** **언어**에서 UI 언어를 고르거나 영어를 유지하고, **기능 확장**에서 필요한 기능을 켭니다. 번역은 UI 레이블만 다루며 프롬프트나 대화 기록은 절대 변경하지 않습니다.
-3. **Antigravity를 종료하고 적용합니다.** 시스템 트레이를 포함해 Antigravity를 완전히 종료한 뒤 **변경사항 적용**을 클릭하세요. Antigravity를 다시 열고 Regravity를 닫으면 됩니다.
+2. **기능 확장** 메뉴를 엽니다. **모두 켜기** 버튼은 **모델 및 세션** 항목에만 적용됩니다. **인터페이스 설정** 메뉴에서 마우스 포인터를 선택하거나 시스템 기본값을 유지하세요. **향상된 번역** 메뉴에서 언어를 선택하면 번역이 켜집니다. 기본 제공 언어 15개는 Antigravity의 표시 언어와 일치하는 동안에만 메뉴, 시스템 트레이, 대화 상자 등의 미번역 문구를 보완하고 표현을 다듬습니다. `ar`, `bg`, `hu` 사용 시 Antigravity를 **English**로 유지하세요. 번역을 꺼도 오버레이는 현재 표시 언어를 따릅니다. 입력 내용과 대화 기록은 변경되지 않습니다.
+3. 시스템 트레이에서도 Antigravity를 완전히 종료한 뒤 **적용 후 다시 시작** 버튼을 누르세요. 다시 열리면 Regravity를 닫아도 됩니다. **즉시 적용** 항목은 재시작할 필요가 없습니다.
 
 **다른 코딩 도구에서 작업 이어가기 (모든 플랫폼)**: [패치 없는 플러그인](#antigravity-플러그인)을 설치하고 **기능 확장**에서 **외부 세션**을 켠 뒤 **외부 세션** 탭을 열면 로컬 Codex, Claude Code, Cursor, OpenCode 세션을 읽기 전용으로 탐색할 수 있습니다. **채팅에 첨부**를 클릭하거나 **`•••`** 메뉴에서 **복사하여 이어가기** / **새 채팅** / **내보내기**를 선택해(첨부를 지원하지 않는 호스트에서는 **복사하여 이어가기**가 바로 표시됨) 깔끔한 인계 요약을 Antigravity로 가져오세요.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, 왼쪽 사이드바 탐색 및 중국어 간체가 선택된 Regravity 설정 창"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · 재시작 필요 여부에 따라 구분한 기능과 향상된 번역 및 마우스 포인터 설정"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="모델 선택기 옆 원형 표시기 위에 열린 세션 지표 및 모델 잔여 한도 패널"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.42.0 설정 창 · 대화 지표 및 모델 남은 한도</sub></p>
+<p align="center"><sub>Antigravity 2.43.0 설정 창 · 대화 지표 및 모델 남은 한도</sub></p>
 
 ## 채팅 기능
 
@@ -163,7 +163,7 @@ Regravity 플러그인을 설치(또는 업데이트)해 주세요: Node.js 22.5
 <details>
 <summary>CLI 명령, 소스 빌드 및 문제 해결</summary>
 
-`en` 자리에 `.\regravity.exe locales`가 출력하는 언어 코드를 넣어 사용할 수 있습니다.
+`--locale` 옵션을 생략하면 현재 번역 설정을 유지합니다. Antigravity의 언어를 따르려면 `--locale en` 옵션을 사용하거나 `.\regravity.exe locales` 명령으로 표시되는 목록에서 언어 팩을 선택하세요.
 
 | 작업 | 명령 |
 | --- | --- |

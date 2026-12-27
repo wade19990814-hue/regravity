@@ -55,11 +55,11 @@
 **跨工具接续外部会话（全平台）**：安装[免补丁插件](#独立插件)，在插件的 **功能增强** 中开启 **外部会话**，即可在 **外部会话** 页只读浏览本机 Codex、Claude Code、Cursor 或 OpenCode 历史。点击 **附加到当前对话**（或在 **`•••`** 菜单中选择 **复制以继续** / **新开对话** / **导出**；宿主不支持附加时会直接显示 **复制以继续**），将精简交接摘要带入 Antigravity 继续工作。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity 设置窗口，显示 Antigravity v2.42.0、左侧导航栏以及已选简体中文"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · 按生效时间分组的功能、增强翻译和鼠标指针设置"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="模型选择器右侧圆环上方展开的会话指标与模型剩余额度面板"></a>
 </p>
 
-<p align="center"><sub>设置窗口（Antigravity 2.42.0） · 会话指标与模型剩余额度</sub></p>
+<p align="center"><sub>设置窗口（Antigravity 2.43.0） · 会话指标与模型剩余额度</sub></p>
 
 ## 对话内增强
 

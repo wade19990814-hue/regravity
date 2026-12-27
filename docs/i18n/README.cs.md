@@ -49,17 +49,17 @@ Zvolte variantu podle své platformy — obě sdílejí stejné místní piny a 
 **Ve Windows (`regravity.exe`)**: [Stáhněte regravity.exe](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) a rovnou jej spusťte:
 
 1. **Zkontrolujte instalační složku.** Pokud je Antigravity v jiné cestě, klikněte na **Změnit umístění**.
-2. **Vyberte jazyk a funkce.** Zvolte jazyk rozhraní v části **Jazyk** (nebo ponechte angličtinu) a v části **Funkce** zapněte potřebné volby. Překlady se týkají pouze popisků rozhraní a nikdy nemění vaše prompty ani historii chatu.
-3. **Ukončete Antigravity a použijte změny.** Zcela ukončete Antigravity (včetně oznamovací oblasti systému) a klikněte na **Použít změny**. Znovu otevřete Antigravity a zavřete Regravity.
+2. Otevřete **Funkce**. Tlačítko **Zapnout vše** se vztahuje jen na oddíl **Modely a relace**. V části **Předvolby rozhraní** vyberte ukazatel myši nebo ponechte systémový. V části **Rozšířený překlad** zvolte jazyk. U 15 vestavěných jazyků Regravity doplňuje překlady nabídek, oznamovací oblasti, dialogů a vynechaných textů a upravuje formulace, dokud se jazyk shoduje s jazykem Antigravity. Pro `ar`, `bg`, `hu` ponechte v Antigravity **English**. Plovoucí prvky se řídí jazykem rozhraní i při vypnutém překladu. Vstup ani historie chatu se nemění.
+3. Ukončete Antigravity i v oznamovací oblasti a klikněte na **Použít a restartovat**. Po opětovném spuštění můžete Regravity zavřít. Nastavení v části **Projeví se okamžitě** nevyžadují restart.
 
 **Pokračujte v práci z jiného vývojářského nástroje (všechny platformy)**: Nainstalujte [plugin bez úprav klienta](#plugin-pro-antigravity), zapněte **Externí relace** v části **Funkce** a otevřete **Externí**, kde můžete v režimu jen pro čtení procházet místní relace Codex, Claude Code, Cursor nebo OpenCode. Klikněte na **Připojit k chatu** (nebo otevřete nabídku **`•••`** pro **Kopírovat k pokračování** / **Nový chat** / **Exportovat**; hostitelé bez funkce připojení zobrazí přímo **Kopírovat k pokračování**) a přeneste čisté předávací shrnutí do Antigravity.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Okno nastavení Regravity zobrazující Antigravity v2.42.0, postranní navigaci a vybranou zjednodušenou čínštinu"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · Funkce podle nutnosti restartu, rozšířený překlad a ukazatel myši"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Panel metrik relace a zbývajících kvót modelů nad kroužkem vedle výběru modelu"></a>
 </p>
 
-<p align="center"><sub>Okno nastavení pro Antigravity 2.42.0 · Metriky relace a kroužek kvót modelů</sub></p>
+<p align="center"><sub>Okno nastavení pro Antigravity 2.43.0 · Metriky relace a kroužek kvót modelů</sub></p>
 
 ## Ovládání chatu
 
@@ -163,7 +163,7 @@ Po zapnutí můžete Antigravity žádat přímo v chatu: *„Vyhledej v mých m
 <details>
 <summary>Příkazy CLI, sestavení ze zdrojů a řešení potíží</summary>
 
-Místo `en` použijte libovolný kód jazyka z `.\regravity.exe locales`:
+Vynecháním `--locale` zachováte stávající nastavení překladu. Pomocí `--locale en` převezmete jazyk Antigravity. Jazykový balíček můžete také vybrat ze seznamu příkazu `.\regravity.exe locales`.
 
 | Úloha | Příkaz |
 | --- | --- |

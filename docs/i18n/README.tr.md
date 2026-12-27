@@ -49,17 +49,17 @@ Platformunuza uyan kurulumu seçin — ikisi de aynı yerel pinleri ve notları 
 **Windows’ta (`regravity.exe`)**: [regravity.exe dosyasını indirin](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) ve doğrudan çalıştırın:
 
 1. **Kurulum klasörünü doğrulayın.** Antigravity özel bir yola kuruluysa **Konumu değiştir** düğmesine tıklayın.
-2. **Dil ve özellikleri seçin.** **Dil** altında bir arayüz dili seçin (veya İngilizceyi koruyun) ve **Özellikler** altında ihtiyacınız olanları açın. Çeviriler yalnızca arayüz etiketlerini kapsar; istemlerinizi ya da sohbet geçmişinizi asla değiştirmez.
-3. **Antigravity’den çıkın ve uygulayın.** Antigravity’yi (sistem tepsisi dâhil) tamamen kapatın, ardından **Değişiklikleri uygula** düğmesine tıklayın. Antigravity’yi yeniden açıp Regravity’yi kapatabilirsiniz.
+2. **Özellikler** bölümünü açın. **Tümünü aç** yalnızca **Modeller ve oturumlar** bölümünü etkiler. **Arayüz tercihleri** altında bir fare işaretçisi seçin veya sistem varsayılanını koruyun. **Gelişmiş çeviri** altında bir dil seçin. Regravity, yerleşik 15 dilde seçim Antigravity diliyle eşleştiği sürece menülerdeki, sistem tepsisindeki ve iletişim kutularındaki eksik çevirileri tamamlar, çevrilmemiş metinleri çevirir ve ifadeleri iyileştirir. `ar`, `bg`, `hu` için Antigravity dilini **English** olarak bırakın. Çeviri kapalıyken bile kayan paneller güncel arayüz dilini izler. Girdileriniz ve sohbet geçmişiniz değişmez.
+3. Antigravity’yi sistem tepsisi dahil tamamen kapatıp **Uygula ve yeniden başlat** düğmesine tıklayın. Antigravity yeniden açılınca Regravity’yi kapatabilirsiniz. **Anında etkinleşir** bölümündeki ayarlar yeniden başlatma gerektirmez.
 
 **Başka bir kodlama aracından devam edin (tüm platformlar)**: [Yamasız eklentiyi](#antigravity-eklentisi) kurun, **Özellikler** altında **Harici oturumlar** seçeneğini açın ve yerel Codex, Claude Code, Cursor veya OpenCode oturumlarına salt okunur göz atmak için **Harici** sekmesini açın. Antigravity’ye temiz bir devir özeti taşımak için **Sohbete ekle** düğmesine tıklayın (veya **Devam etmek için kopyala** / **Yeni sohbet** / **Dışa aktar** için **`•••`** menüsünü açın; eklemeyi desteklemeyen ortamlarda doğrudan **Devam etmek için kopyala** görünür).
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0, kenar çubuğu gezintisi ve Basitleştirilmiş Çince seçimiyle Regravity kurulum penceresi"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · Yeniden başlatma gereksinimine göre gruplandırılmış özellikler, gelişmiş çeviri ve fare işaretçisi"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Model seçicinin yanındaki halkanın üzerinde açılan oturum ölçümleri ve kalan model kotası paneli"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.42.0 kurulum penceresi · Oturum ölçümleri ve model kota halkası</sub></p>
+<p align="center"><sub>Antigravity 2.43.0 kurulum penceresi · Oturum ölçümleri ve model kota halkası</sub></p>
 
 ## Sohbet denetimleri
 
@@ -163,7 +163,7 @@ Etkinleştirildikten sonra doğrudan Antigravity sohbetinde sorabilirsiniz: *"Ye
 <details>
 <summary>CLI komutları, kaynaktan derleme ve sorun giderme</summary>
 
-`en` yerine `.\regravity.exe locales` çıktısındaki herhangi bir dil kodunu yazabilirsiniz:
+Geçerli çeviri ayarını korumak için `--locale` seçeneğini atlayın. Antigravity dilini izlemek için `--locale en` kullanın veya `.\regravity.exe locales` komutunun listelediği paketlerden birini seçin.
 
 | Görev | Komut |
 | --- | --- |

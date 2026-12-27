@@ -49,17 +49,17 @@ Wählen Sie das passende Setup für Ihre Plattform — beide teilen sich dieselb
 **Unter Windows (`regravity.exe`)**: [regravity.exe herunterladen](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) und direkt starten:
 
 1. **Installationsordner prüfen.** Liegt Antigravity in einem benutzerdefinierten Pfad, klicken Sie auf **Standort ändern**.
-2. **Sprache & Funktionen wählen.** Wählen Sie unter **Sprache** die gewünschte UI-Sprache (oder behalten Sie Englisch) und aktivieren Sie unter **Funktionen** die gewünschten Optionen. Übersetzt werden nur Oberflächentexte — Ihre Prompts und Chatverläufe bleiben unberührt.
-3. **Antigravity beenden & anwenden.** Beenden Sie Antigravity vollständig (einschließlich Infobereich) und klicken Sie auf **Änderungen übernehmen**. Öffnen Sie Antigravity erneut und schließen Sie Regravity.
+2. Öffnen Sie **Funktionen**. **Alle aktivieren** gilt nur für **Modelle und Sitzungen**. Wählen Sie unter **Oberfläche** einen Mauszeiger oder behalten Sie den Systemstandard bei. Wählen Sie unter **Erweiterte Übersetzung** eine Sprache. Für die 15 integrierten Sprachen ergänzt Regravity fehlende Texte, Menüs, Infobereich und Systemdialoge und verbessert Formulierungen, solange Antigravity dieselbe Sprache verwendet. Für `ar`, `bg`, `hu` lassen Sie Antigravity auf **English**. Die eingeblendeten Bedienelemente folgen auch ohne Übersetzung der aktuellen Sprache. Eingaben und Chatverlauf bleiben unverändert.
+3. Beenden Sie Antigravity auch im Infobereich und klicken Sie auf **Übernehmen und neu starten**. Nach dem Neustart können Sie Regravity schließen. Einstellungen unter **Wirkt sofort** benötigen keinen Neustart.
 
 **Arbeit aus einem anderen Coding-Tool fortsetzen (alle Plattformen)**: Installieren Sie das [Zero-Patch-Plugin](#antigravity-plugin), aktivieren Sie **Externe Sitzungen** unter **Funktionen** und öffnen Sie **Extern**, um lokale Codex-, Claude-Code-, Cursor- oder OpenCode-Sitzungen schreibgeschützt zu durchsuchen. Klicken Sie auf **An Chat anhängen** (oder öffnen Sie **`•••`** für **Zum Fortsetzen kopieren** / **Neuer Chat** / **Exportieren**; Hosts ohne Anhang-Funktion zeigen **Zum Fortsetzen kopieren** direkt an), um eine kompakte Übergabe-Zusammenfassung in Antigravity zu übernehmen.
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity-Einstellungsfenster mit Antigravity v2.42.0, Seitenleisten-Navigation und ausgewähltem vereinfachtem Chinesisch"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · Funktionen nach Neustartbedarf, erweiterte Übersetzung und Mauszeiger"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="Sitzungsmetrik- und Modellkontingent-Panel über dem Ring neben der Modellauswahl"></a>
 </p>
 
-<p align="center"><sub>Einrichtung unter Antigravity 2.42.0 · Sitzungsmetriken &amp; Modellkontingentring</sub></p>
+<p align="center"><sub>Einrichtung unter Antigravity 2.43.0 · Sitzungsmetriken &amp; Modellkontingentring</sub></p>
 
 ## Chat-Funktionen
 
@@ -163,7 +163,7 @@ Nach der Aktivierung können Sie Antigravity direkt im Chat fragen: *„Durchsuc
 <details>
 <summary>CLI-Befehle, aus dem Quellcode bauen &amp; Fehlerbehebung</summary>
 
-Ersetzen Sie `en` durch einen beliebigen Sprachcode aus `.\regravity.exe locales`:
+Ohne `--locale` bleibt die Übersetzung unverändert. Mit `--locale en` folgen Sie der Sprache von Antigravity. Verfügbare Sprachpakete zeigt `.\regravity.exe locales` an.
 
 | Aufgabe | Befehl |
 | --- | --- |

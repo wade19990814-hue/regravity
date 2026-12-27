@@ -55,11 +55,11 @@ Pick the setup that fits your platform — both share the same local pins and no
 **Continue work from another coding tool (all platforms)**: Install the [zero-patch plugin](#antigravity-plugin), turn on **External sessions** under **Features**, and open **External** to browse local Codex, Claude Code, Cursor, or OpenCode sessions read-only. Click **Attach to chat** (or open **`•••`** for **Copy to continue** / **New chat** / **Export**; hosts without attach show **Copy to continue** directly) to bring a clean handoff summary into Antigravity.
 
 <p align="center">
-  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity setup window showing Antigravity v2.42.0, sidebar navigation, and Simplified Chinese selected"></a>
+  <a href="./docs/images/language-settings.webp"><img src="./docs/images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · Features grouped by restart requirements, enhanced translation and mouse pointer settings"></a>
   <a href="./docs/images/session-quota-before-first-call.webp"><img src="./docs/images/session-quota-before-first-call.webp" width="35%" alt="Session metrics and model quota remaining panel above the ring beside the model selector"></a>
 </p>
 
-<p align="center"><sub>Setup window on Antigravity 2.42.0 · Session metrics &amp; model quota ring</sub></p>
+<p align="center"><sub>Setup window on Antigravity 2.43.0 · Session metrics &amp; model quota ring</sub></p>
 
 ## Chat controls
 

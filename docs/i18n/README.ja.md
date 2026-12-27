@@ -49,17 +49,17 @@
 **Windows（`regravity.exe`）の場合**：[regravity.exe をダウンロード](https://github.com/wadewu-ml/regravity/releases/latest/download/regravity.exe) してそのまま起動します。
 
 1. **インストール先を確認する。** Antigravity がカスタムフォルダーにある場合は **場所を変更する** をクリックして指定します。
-2. **言語と機能を選ぶ。** **表示言語** で UI 言語を選択（または英語のまま）し、**機能拡張** で必要な機能をオンにします。翻訳の対象は UI ラベルのみで、プロンプトや会話履歴には一切触れません。
-3. **Antigravity を終了して適用する。** Antigravity を完全に終了（システムトレイを含む）してから **変更を適用する** をクリックします。Antigravity を開き直したら Regravity は閉じて構いません。
+2. **機能拡張** を開きます。**すべて有効化** の対象は **モデルとセッション** のみです。**表示設定** でマウスポインターを選ぶか、システムの既定値を使います。**拡張翻訳** で言語を選ぶと有効になります。内蔵の 15 言語では、Antigravity の表示言語と一致する間だけ、メニュー、通知領域、システムダイアログなどの未翻訳箇所を補い、表現を整えます。`ar`、`bg`、`hu` を使う場合は Antigravity を **English** のままにしてください。翻訳がオフでもオーバーレイは表示言語の変更に追従します。入力内容や会話履歴は変更されません。
+3. システムトレイも含めて Antigravity を完全に終了し、**適用して再起動** をクリックします。再起動後は Regravity を閉じて構いません。**即時に反映** の設定に再起動は不要です。
 
 **別のコーディングツールの作業を引き継ぐ（全プラットフォーム対応）**：[パッチ不要のプラグイン](#antigravity-プラグイン) を導入し、**機能拡張** で **外部セッション** をオンにして **外部セッション** タブを開くと、ローカルの Codex、Claude Code、Cursor、OpenCode の履歴を読み取り専用で閲覧できます。**チャットに添付** をクリックする（または **`•••`** メニューから **コピーして続ける** / **新しいチャット** / **エクスポート** を選択。添付未対応のホストでは **コピーして続ける** を直接表示）だけで、整理された引き継ぎ要約を Antigravity へ持ち込めます。
 
 <p align="center">
-  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Antigravity v2.42.0、左サイドバーのナビゲーション、および簡体字中国語が選択された Regravity 設定画面"></a>
+  <a href="../images/language-settings.webp"><img src="../images/language-settings.webp" width="63%" alt="Regravity · Antigravity 2.43.0 · 再起動の要否で分けた機能、拡張翻訳、マウスポインターの設定"></a>
   <a href="../images/session-quota-before-first-call.webp"><img src="../images/session-quota-before-first-call.webp" width="35%" alt="モデル選択メニュー横のリング上に開いたセッション指標とモデルの残り利用枠パネル"></a>
 </p>
 
-<p align="center"><sub>Antigravity 2.42.0 での設定画面 · 会話メトリクスとモデル残り利用枠</sub></p>
+<p align="center"><sub>Antigravity 2.43.0 での設定画面 · 会話メトリクスとモデル残り利用枠</sub></p>
 
 ## チャット拡張
 
@@ -163,7 +163,7 @@ Regravity プラグインをインストール（または更新）してくだ�
 <details>
 <summary>CLI コマンド・ソースからのビルド・トラブルシューティング</summary>
 
-`en` の部分は `.\regravity.exe locales` に表示される任意の言語コードに置き換えられます。
+`--locale` を省略すると現在の翻訳設定が維持されます。Antigravity の表示言語に合わせるには `--locale en` を指定します。言語パックの一覧は `.\regravity.exe locales` で確認できます。
 
 | 操作 | コマンド |
 | --- | --- |
