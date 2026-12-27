@@ -333,6 +333,15 @@
       check('click pins details', detail.matches(':popover-open'), true);
       document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       check('outside click closes details', detail.matches(':popover-open'), false);
+      const nativeControl = document.querySelector('[data-testid="input-cancel-button"]');
+      nativeControl.focus();
+      let receivedEscape = false;
+      nativeControl.addEventListener('keydown', e => { receivedEscape = e.key === 'Escape'; }, { once: true });
+      control('left').dispatchEvent(new PointerEvent('pointerenter'));
+      await settle(270);
+      check('hover with focus elsewhere opens details', detail.matches(':popover-open'), true);
+      nativeControl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      check('hovered details leave Escape to the native control', receivedEscape && !detail.matches(':popover-open'), true);
       control('left').focus();
       pillToggle.focus();
       await settle(200);

@@ -1262,12 +1262,18 @@ test('smart-routed subtask forwards configured effort and falls back to original
 
   // 3. Subsequent turn skips the cooling custom model immediately and goes straight to original native model
   const customBefore = customRequests.length;
+  const continuation = JSON.parse(makePayload());
+  continuation.request.contents.push(
+    { role: 'model', parts: [{ functionCall: { name: 'read_file', args: {} } }] },
+    { role: 'user', parts: [{ functionResponse: { name: 'read_file', response: { result: 'ok' } } }] },
+  );
   const r3 = await fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: 'Bearer google-tok' },
-    body: makePayload(),
+    body: JSON.stringify(continuation),
   });
   assert.equal(r3.status, 200);
+  assert.equal(r3.headers.get('content-type'), 'text/event-stream');
   assert.match(await r3.text(), /Native fallback ok/);
   assert.equal(customRequests.length, customBefore);
   assert.ok(routingEvents.some(e => e.type === 'cooldown-skip' && e.toKey === 'native:gemini-4-neon-medium'));

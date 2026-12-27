@@ -283,13 +283,11 @@ async function startBridge({
               throw err;
             }
           }
-          const isSse = (response.headers.get('content-type') || '').includes('text/event-stream');
-          if (isFallback) {
-            if (isStreaming && isSse) await emit(NATIVE_STREAM_PASSTHROUGH);
-            else res.writeHead(response.status, outgoing);
-          } else {
+          // A tool continuation can suppress the fallback notice. The native
+          // stream still needs its own headers before any notice or body bytes.
+          res.writeHead(response.status, outgoing);
+          if (!isFallback || (isStreaming && outgoing['content-type']?.includes('text/event-stream'))) {
             await emit?.(NATIVE_STREAM_PASSTHROUGH);
-            res.writeHead(response.status, outgoing);
           }
           if (response.body) await pipeline(Readable.fromWeb(response.body), res);
           else res.end();

@@ -1342,9 +1342,10 @@
         document.addEventListener('keydown', (event) => {
             const view = activeDetail;
             if (view && event.key === 'Escape') {
+                const ownsKey = view.button.contains(event.target) || view.detail.contains(event.target);
                 if (view.detail.contains(document.activeElement)) view.button.focus();
                 view.close();
-                event.stopPropagation();
+                if (ownsKey) event.stopPropagation();
             }
         }, true);
         const touchesControls = node => node.nodeType === 1 &&
