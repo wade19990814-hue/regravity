@@ -1,0 +1,1063 @@
+#netcheckPanel .panel-scroll { gap: 12px; }
+
+.netcheck-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+}
+
+#netcheckRun,
+#netcheckSpeedStart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Card 1: Verdict + Exit Identity */
+.netcheck-hero-card {
+  padding: 16px 20px;
+  background: linear-gradient(112deg, color-mix(in srgb, var(--accent) 6%, var(--surface)), var(--surface) 64%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Centered Launch Hero when idle (no results yet) */
+.netcheck-panel.is-idle .netcheck-hero-actions:empty { display: none; }
+
+.netcheck-panel.is-idle .netcheck-hero-card {
+  padding: 46px 28px 30px;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  background: radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 64%), var(--surface);
+}
+
+.netcheck-panel.is-idle .netcheck-hero-top {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.netcheck-panel.is-idle .netcheck-radar {
+  width: 76px;
+  height: 76px;
+}
+
+.netcheck-panel.is-idle .netcheck-overview {
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.netcheck-panel.is-idle .netcheck-verdict-wrap {
+  justify-content: center;
+}
+
+.netcheck-panel.is-idle .netcheck-verdict-dot {
+  display: none;
+}
+
+.netcheck-panel.is-idle .netcheck-verdict-text {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.netcheck-env-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.netcheck-panel.is-idle .netcheck-env-line {
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+  border: 1px solid var(--line-subtle);
+}
+
+.netcheck-panel.is-idle .netcheck-meta-items {
+  padding-inline-start: 0;
+}
+
+.netcheck-panel.is-idle .netcheck-proxy-toggle {
+  padding: 0;
+}
+
+.netcheck-panel.is-idle .netcheck-proxy-toggle::before {
+  content: "·";
+  margin-inline-end: 6px;
+  color: var(--secondary);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.netcheck-idle-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.netcheck-idle-actions .btn-xs {
+  padding: 8px 18px;
+  font-size: var(--fs-base);
+}
+
+.netcheck-panel.is-idle .netcheck-proxy-drawer {
+  justify-content: center;
+  max-width: 520px;
+}
+
+.netcheck-idle-caps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  width: 100%;
+  max-width: 640px;
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-subtle);
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+}
+
+.netcheck-idle-caps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.netcheck-idle-caps span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-border);
+}
+
+.netcheck-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.netcheck-overview {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.netcheck-gauge {
+  width: 58px;
+  height: 58px;
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  color: var(--secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  flex: none;
+}
+
+.netcheck-gauge svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--fill);
+  stroke-width: 4;
+  transform: rotate(-90deg);
+}
+
+.netcheck-gauge.incomplete svg { stroke: var(--warn-soft); }
+.netcheck-hero-top:has(.blocked) .netcheck-gauge.incomplete svg,
+.netcheck-hero-top:has(.error) .netcheck-gauge.incomplete svg { stroke: var(--danger-soft); }
+
+.netcheck-gauge > span {
+  max-width: 44px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.netcheck-radar {
+  width: 58px;
+  height: 58px;
+  color: var(--accent-ink);
+  flex: none;
+}
+
+.netcheck-gauge:not(.hidden) + .netcheck-radar { display: none; }
+
+#netcheckArc {
+  stroke: var(--ok);
+  stroke-linecap: round;
+}
+
+.netcheck-hero-top:has(.warn) #netcheckArc { stroke: var(--warn); }
+.netcheck-hero-top:has(.blocked) #netcheckArc,
+.netcheck-hero-top:has(.error) #netcheckArc { stroke: var(--danger); }
+
+#netcheckCount {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.netcheck-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.netcheck-verdict-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.netcheck-verdict-dot,
+.netcheck-status-dot {
+  border-radius: 50%;
+  flex: none;
+}
+
+.netcheck-verdict-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--line);
+}
+
+.netcheck-status-dot {
+  width: 7px;
+  height: 7px;
+}
+
+:is(.netcheck-verdict-dot, .netcheck-status-dot).ok {
+  background: var(--ok);
+  --dot-halo: var(--ok-halo);
+}
+
+:is(.netcheck-verdict-dot, .netcheck-status-dot).warn {
+  background: var(--warn);
+  --dot-halo: var(--warn-halo);
+}
+
+:is(.netcheck-verdict-dot, .netcheck-status-dot):is(.blocked, .error) {
+  background: var(--danger);
+  --dot-halo: var(--danger-halo);
+}
+
+.netcheck-verdict-dot:is(.ok, .warn, .blocked, .error) {
+  box-shadow: 0 0 0 3px var(--dot-halo);
+}
+
+.netcheck-verdict-dot.busy {
+  background: var(--info);
+  box-shadow: 0 0 0 3px var(--info-halo);
+}
+
+.netcheck-verdict-text {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.netcheck-meta-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-inline-start: 17px;
+}
+
+.netcheck-meta-items:empty { display: none; }
+
+.netcheck-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+
+.netcheck-meta-pill + .netcheck-meta-pill::before {
+  content: "·";
+  margin-inline-end: 6px;
+  color: var(--secondary);
+}
+
+.netcheck-meta-pill.blocked { color: var(--danger); }
+
+/* 4-column Exit Identity Bar inside Hero (matches speed card hairline grammar) */
+.netcheck-identity-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 0.85fr;
+  gap: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.netcheck-id-tile {
+  padding: 2px 16px 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.netcheck-id-tile + .netcheck-id-tile {
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--line-subtle);
+}
+
+.netcheck-id-tile:last-child {
+  padding-inline-end: 0;
+}
+
+.netcheck-id-tile.is-warn {
+  border-radius: var(--r-sm);
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--warn-soft) 55%, transparent);
+}
+
+.netcheck-id-tile.is-danger {
+  border-radius: var(--r-sm);
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--danger-soft) 55%, transparent);
+}
+
+.netcheck-id-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.netcheck-id-value {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.netcheck-id-value.is-muted { color: var(--secondary); font-weight: 500; }
+.netcheck-id-value.is-warn { color: var(--warn); }
+.netcheck-id-value.is-danger { color: var(--danger); }
+
+.netcheck-id-sub {
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.netcheck-id-sub.is-warn { color: var(--warn); }
+.netcheck-id-sub.is-danger { color: var(--danger); }
+
+.netcheck-proxy-toggle {
+  font-size: var(--fs-sm);
+  flex: none;
+}
+
+.netcheck-proxy-drawer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--canvas);
+  border: 1px solid var(--line-subtle);
+}
+
+.netcheck-proxy-input {
+  height: 30px;
+  min-width: 210px;
+  flex: 1 1 210px;
+  max-width: 340px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-base);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.netcheck-proxy-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.netcheck-panel .info-tip svg { transform: rotate(180deg); }
+
+body:has(#netcheckPanel:not(.hidden)) .info-tip-pop {
+  white-space: pre-line;
+}
+
+/* Card 2: Services + Reference Strip */
+.netcheck-services-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.netcheck-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.netcheck-custom {
+  grid-column: 1 / -1;
+}
+
+.netcheck-group {
+  padding: 14px 16px 10px;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.netcheck-group-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.netcheck-group-title .netcheck-icon,
+.netcheck-diagnostics summary .netcheck-icon,
+.netcheck-speed-title-wrap .netcheck-icon {
+  color: var(--accent-ink);
+}
+
+.netcheck-tally {
+  margin-inline-start: auto;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.netcheck-time-bar {
+  width: 56px;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(to right, color-mix(in srgb, var(--accent-ink) 62%, var(--accent-border)) var(--length), var(--fill) var(--length));
+}
+
+.netcheck-group .netcheck-row-latency {
+  min-width: 54px;
+  text-align: end;
+}
+
+@container (max-width: 325px) {
+  .netcheck-time-bar { display: none; }
+}
+
+.netcheck-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
+  gap: 2px 24px;
+}
+
+.netcheck-ref-strip {
+  padding: 8px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 2px 18px;
+}
+
+.netcheck-ref-strip .netcheck-row {
+  padding: 4px 4px;
+}
+
+.netcheck-ref-strip .netcheck-row-name {
+  font-size: var(--fs-sm);
+  color: var(--secondary);
+}
+
+.netcheck-row {
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  border-radius: var(--r-sm);
+  transition: background-color var(--dur-fast);
+}
+
+.netcheck-row:hover,
+.netcheck-row:focus-within {
+  background: var(--fill);
+}
+
+.netcheck-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.netcheck-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.netcheck-row-name {
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.netcheck-region-tag {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--fill);
+  color: var(--secondary);
+  flex: none;
+}
+
+.netcheck-row-right {
+  display: flex;
+  margin-inline-start: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.netcheck-row-detail {
+  font-size: var(--fs-sm);
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.netcheck-row-detail.warn { color: var(--warn); font-weight: 500; }
+.netcheck-row-detail.blocked,
+.netcheck-row-detail.error { color: var(--danger); font-weight: 500; }
+
+.netcheck-row-latency {
+  font-size: var(--fs-sm);
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.netcheck-row-retest {
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font-size: var(--fs-base);
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.netcheck-row:hover .netcheck-row-retest,
+.netcheck-row-retest:focus-visible,
+.netcheck-row-retest:disabled {
+  opacity: 1;
+}
+
+.netcheck-row-retest:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Card 3: Routing & Leak Check (Clean 2-column layout, no negative margins) */
+.netcheck-diagnostics {
+  padding: 0 18px;
+  font-size: var(--fs-sm);
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.netcheck-diagnostics summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 0;
+  font-size: var(--fs-md);
+  color: var(--ink);
+  font-weight: 600;
+  list-style: none;
+}
+
+.netcheck-diagnostics summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid var(--secondary);
+  border-width: 0 1.5px 1.5px 0;
+  margin-inline-start: auto;
+  transform: rotate(45deg);
+  transition: transform var(--dur-fast);
+}
+
+.netcheck-diagnostics[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.netcheck-diagnostics summary:hover {
+  color: var(--accent-ink);
+}
+
+.netcheck-diag-badge {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--secondary);
+}
+
+.netcheck-diag-badge.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.netcheck-diag-badge.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.netcheck-diag-badge.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.netcheck-diag-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 12px;
+}
+
+.netcheck-diag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+  align-items: start;
+}
+
+.netcheck-diag-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.netcheck-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.netcheck-site {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) minmax(0, 1fr) minmax(52px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.netcheck-site:last-child { border-bottom: 0; }
+
+.netcheck-site-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.netcheck-site-exit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.netcheck-exit-pill {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.netcheck-exit-pill.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.netcheck-exit-pill.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.netcheck-exit-pill.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.netcheck-site-meta {
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.netcheck-site-time {
+  text-align: end;
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.netcheck-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.netcheck-fact-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line-subtle);
+  overflow-wrap: anywhere;
+}
+
+.netcheck-fact-row:last-child { border-bottom: 0; }
+
+.netcheck-fact-val {
+  color: var(--ink);
+  font-weight: 500;
+  text-align: end;
+}
+
+.netcheck-fact-val.ok { color: var(--ok); }
+.netcheck-fact-val.warn { color: var(--warn); }
+.netcheck-fact-val.danger { color: var(--danger); }
+.netcheck-fact-val.muted { color: var(--secondary); font-weight: 400; }
+
+.netcheck-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.netcheck-note-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--warn);
+}
+
+.netcheck-note-item.danger { color: var(--danger); }
+
+.netcheck-diff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-subtle);
+  font-size: var(--fs-xs);
+}
+
+.netcheck-diff-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.netcheck-diff-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--canvas);
+  border: 1px solid var(--line-subtle);
+  color: var(--secondary);
+}
+
+.netcheck-diff-chip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Card 4: On-Demand Speed Test Card (revealed when running or after test) */
+.netcheck-speed-card {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.netcheck-speed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.netcheck-speed-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.netcheck-speed-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.netcheck-speed-sub {
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+}
+
+.netcheck-speed-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1.25fr 0.85fr 0.85fr;
+  gap: 0;
+  padding-top: 2px;
+}
+
+.netcheck-speed-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 18px 2px 0;
+}
+
+.netcheck-speed-metric + .netcheck-speed-metric {
+  padding-inline-start: 18px;
+  border-inline-start: 1px solid var(--line-subtle);
+}
+
+.netcheck-speed-metric:last-child {
+  padding-inline-end: 0;
+}
+
+.netcheck-speed-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.netcheck-speed-arrow {
+  font-weight: 700;
+  line-height: 1;
+}
+
+.netcheck-speed-metric.is-down .netcheck-speed-arrow { color: var(--accent-ink); }
+.netcheck-speed-metric.is-up .netcheck-speed-arrow { color: var(--usage-thinking); }
+
+.netcheck-speed-stat-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--fs-2xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.netcheck-speed-unit {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--secondary);
+}
+
+.netcheck-speed-meter {
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  overflow: hidden;
+  max-width: 150px;
+}
+
+.netcheck-speed-meter-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: var(--r-pill);
+  transition: width var(--dur-base) var(--ease);
+}
+
+.netcheck-speed-metric.is-down .netcheck-speed-meter-fill { background: var(--accent-ink); }
+.netcheck-speed-metric.is-up .netcheck-speed-meter-fill { background: var(--usage-thinking); }
+
+.netcheck-speed-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.netcheck-speed-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.netcheck-speed-track {
+  flex: 1;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.netcheck-speed-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: var(--r-pill);
+  transition: width var(--dur-base) ease;
+}
+
+.netcheck-speed-stage {
+  font-size: var(--fs-sm);
+  color: var(--secondary);
+  white-space: nowrap;
+}
+
+.netcheck-speed-msg {
+  font-size: var(--fs-sm);
+  color: var(--warn);
+}
+
+.netcheck-footer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 2px 4px;
+  font-size: var(--fs-sm);
+  color: var(--secondary);
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.netcheck-clock-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  opacity: 0.78;
+}
+
+.netcheck-status-line {
+  min-height: 18px;
+}
+
+@media (max-width: 960px) {
+  .netcheck-identity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+  }
+  .netcheck-id-tile,
+  .netcheck-id-tile + .netcheck-id-tile {
+    padding: 0;
+    border-inline-start: 0;
+  }
+  .netcheck-speed-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+  }
+  .netcheck-speed-metric,
+  .netcheck-speed-metric + .netcheck-speed-metric {
+    padding: 0;
+    border-inline-start: 0;
+  }
+  .netcheck-diag-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .netcheck-groups,
+  .netcheck-list-grid {
+    grid-template-columns: 1fr;
+  }
+}

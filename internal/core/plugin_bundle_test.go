@@ -114,16 +114,20 @@ func TestStandaloneRegravityPluginBundle(t *testing.T) {
 	if !bytes.Equal(pluginGuardScript, safetyGuardNodeScript) {
 		t.Fatal("plugins/regravity/scripts/safety_guard.cjs drifted from internal/core/safety_guard_hook.cjs")
 	}
-	pluginSharedUI, err := os.ReadFile(filepath.Join(pluginDir, "server", "shared-ui.js"))
-	if err != nil {
-		t.Fatalf("read plugin server/shared-ui.js: %v", err)
-	}
-	desktopSharedUI, err := os.ReadFile(filepath.Join("..", "..", "frontend", "dist", "shared-ui.js"))
-	if err != nil {
-		t.Fatalf("read frontend/dist/shared-ui.js: %v", err)
-	}
-	if !bytes.Equal(pluginSharedUI, desktopSharedUI) {
-		t.Fatal("plugins/regravity/server/shared-ui.js drifted from frontend/dist/shared-ui.js")
+	for pluginName, desktopName := range map[string]string{
+		"shared-ui.js": "shared-ui.js", "netcheck-panel.js": "netcheck.js", "netcheck.css": "netcheck.css",
+	} {
+		pluginUI, err := os.ReadFile(filepath.Join(pluginDir, "server", pluginName))
+		if err != nil {
+			t.Fatal(err)
+		}
+		desktopUI, err := os.ReadFile(filepath.Join("..", "..", "frontend", "dist", desktopName))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(pluginUI, desktopUI) {
+			t.Fatalf("plugins/regravity/server/%s drifted from frontend/dist/%s", pluginName, desktopName)
+		}
 	}
 	trashBytes, err := os.ReadFile(filepath.Join(pluginDir, "server", "trash.mjs"))
 	if err != nil {

@@ -20,7 +20,7 @@ func (a *App) GetNetworkEnv() (*netcheck.ProxyEnvInfo, error) {
 	return &info, nil
 }
 
-// RunNetworkCheck runs an on-demand network diagnostic in minimal (AI-only) or full mode.
+// RunNetworkCheck runs an on-demand network diagnostic with UDP/DNS leak checks in privacy mode.
 func (a *App) RunNetworkCheck(mode, proxyURL string) (*netcheck.CheckReport, error) {
 	base := a.ctx
 	if base == nil {

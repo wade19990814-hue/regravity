@@ -16,6 +16,26 @@ window.addEventListener('message', ({ data }) => {
     result = args.range === 'today' ? { isError: true, content: [{text: 'Range failed'}] } :
       {summary: {}, workspaces: [{workspace: 'Example', total: 12}],
         models: [{model: 'Selected', turns: 3, total: 12, responseModels: [{id: 'vendor/full', turns: 2}]}]};
+  } else if (name === 'app_get_network_env') {
+    result = { env: { effectiveMode: 'tun', tunActive: true, tunAdapters: ['Mihomo'] } };
+  } else if (name === 'app_run_network_check') {
+    const explicit = !!args.customProxy;
+    result = {
+      mode: args.mode, proxyMode: explicit ? 'custom' : 'auto', proxyUsed: args.customProxy,
+      ipv4: { available: true, ip: '203.0.113.42', countryCode: 'JP' },
+      ipv6: { available: false, error: 'Timeout' },
+      probes: [{ id: 'cloud_prod', name: 'Cloud Code', category: 'core', status: 'ok', latencyMs: 123 }],
+      diagnostics: {
+        explicit, route4: 'tun', route6: 'tun',
+        exits: ['ChatGPT', 'Claude', 'Cloudflare'].map(name => ({ name, label: 'A', family: 'IPv4', sameAsMain: true })),
+        leak: explicit ? { state: 'skipped' } : args.mode === 'privacy' ?
+          { state: 'checked', udpState: 'unknown', dnsIp: '1.1.1.1', ecsState: 'none' } : { state: 'idle' },
+      },
+    };
+  } else if (name === 'app_run_speed_stage') {
+    result = { stage: args.stage, proxyUsed: args.customProxy, ...({
+      latency: { latencyMs: 42, jitterMs: 5 }, download: { downloadMbps: 32 }, upload: { uploadMbps: 10 }
+    })[args.stage] };
   } else if (name === 'app_get_settings') {
     result = { externalSessionsEnabled: true };
   } else if (name === 'app_list_external_sessions') {
@@ -86,7 +106,22 @@ verify(async () => {
   get('btnLang').click();
   check('single-source summary uses the session count once', get('impSummaryPill').textContent, 'Codex · 1 session');
   get('tabNetwork').click();
-  check('one network check entry', !get('btnRefreshTop').offsetWidth && get('btnNetRun').offsetWidth > 0, true);
+  check('one network check entry', !get('btnRefreshTop').offsetWidth && get('netcheckRun').offsetWidth > 0, true);
+  get('netcheckRun').click();
+  await settle(80);
+  check('network overview and expanded diagnostics', get('netcheckCount').textContent === '1/1' && get('netcheckDiagnostics').open, true);
+  get('netcheckPrivacyRun').click();
+  await settle(80);
+  check('inconclusive UDP cannot confirm matched exits', get('netcheckDiagBadge').textContent, 'Unverified');
+  get('netcheckSpeedStart').click();
+  await settle(150);
+  check('staged speed test preserves both transfers', get('netcheckSpeedDown').textContent + '/' + get('netcheckSpeedUp').textContent, '32.00 Mbps/10.00 Mbps');
+  get('netcheckProxyToggle').click();
+  document.querySelector('#netcheckProxyMode [data-proxy-mode="custom"]').click();
+  get('netcheckProxyInput').value = 'http://127.0.0.1:7890';
+  get('netcheckRun').click();
+  await settle(80);
+  check('explicit proxy hides leak action and old speed', !get('netcheckPrivacyRun').offsetWidth && !get('netcheckSpeedCard').offsetWidth, true);
   get('tabFeatures').click();
   check('refresh returns on other tabs', get('btnRefreshTop').offsetWidth > 0, true);
   document.querySelector('#rowMemoryAid .info-tip').focus();

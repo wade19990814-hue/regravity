@@ -274,36 +274,19 @@
   .alert-tag.is-info::before { background: var(--accent); }
   .cache-alert-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 
-  /* Network Check & Speed Test (calm 3-card minimal style) */
-  .netcheck-inner {
-    width: 100%; max-width: 820px; margin: 0 auto;
-    display: flex; flex-direction: column; gap: 16px;
+  /* Network panel host controls */
+  #netcheckPanel .panel-scroll {
+    display: flex; flex-direction: column; width: 100%; max-width: 920px; margin: 0 auto;
   }
-  .netcheck-hero-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
-  .netcheck-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .netcheck-hero-actions { display: flex; align-items: center; gap: 6px; flex: none; }
-  .netcheck-verdict-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-  .netcheck-verdict-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tertiary); flex: none; }
-  .netcheck-verdict-dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-halo); }
-  .netcheck-verdict-dot.warn { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-halo); }
-  .netcheck-verdict-dot.blocked { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-halo); }
-  .netcheck-verdict-dot.busy { background: var(--accent); box-shadow: 0 0 0 3px var(--info-halo); }
-  .netcheck-verdict-text { font-size: var(--fs-md); font-weight: 600; color: var(--ink); line-height: 1.45; }
-  .netcheck-meta-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
-  .netcheck-meta-items { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .netcheck-meta-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--r-pill);
-    font-size: var(--fs-sm); font-weight: 500; background: var(--fill); color: var(--secondary);
-    font-variant-numeric: tabular-nums;
-  }
-  .netcheck-meta-pill.is-strong { color: var(--ink); }
-  .netcheck-proxy-drawer {
-    display: flex; flex-direction: column; gap: 10px;
-    padding: 10px 12px; border-radius: var(--r-md); background: var(--canvas); border: 1px solid var(--line-subtle);
-  }
-  .netcheck-proxy-row {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-  }
+  #netcheckPanel .manager-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  #netcheckPanel .netcheck-proxy-toggle { font-weight: 400; }
+  #netcheckPanel .netcheck-custom-section { flex-basis: 100%; min-width: 0; }
+  #netcheckPanel .netcheck-status-line:empty { display: none; }
+  #netcheckPanel .netcheck-status-line { margin: 0; }
+  #netcheckPanel .netcheck-hero-actions { flex-wrap: wrap; max-width: 100%; }
+  #netcheckPanel .segmented { max-width: 100%; flex-wrap: wrap; }
+  #netcheckPanel .netcheck-idle-actions .btn-xs { height: auto; }
+  #netcheckPanel .netcheck-proxy-drawer { width: 100%; }
   .netcheck-custom-section {
     display: flex; flex-direction: column; gap: 8px;
     padding-top: 10px; border-top: 1px solid var(--line-subtle);
@@ -334,89 +317,11 @@
   }
   .netcheck-custom-name:focus, .netcheck-custom-url:focus { outline: none; border-color: var(--ring-primary); }
   .netcheck-custom-err { font-size: var(--fs-xs); color: var(--danger); }
-  .netcheck-timestamps {
-    font-size: var(--fs-xs); color: var(--tertiary); text-align: end;
-    font-variant-numeric: tabular-nums; padding-inline: 4px;
-  }
-  .netcheck-proxy-input {
-    height: 30px; min-width: 210px; flex: 1 1 210px; max-width: 340px; padding: 0 10px;
-    border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface);
-    color: var(--ink); font-family: var(--mono); font-size: var(--fs-sm);
-  }
-  .netcheck-proxy-input:focus { outline: none; border-color: var(--accent); }
-  .netcheck-warnings {
-    padding: 8px 12px; border-radius: var(--r-md); background: var(--warn-soft);
-    border: 1px solid color-mix(in srgb, var(--warn) 24%, transparent);
-    display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-sm); color: var(--warn); font-weight: 500;
-  }
-  .netcheck-services-card { padding: 16px 18px; }
-  .netcheck-groups { display: flex; flex-direction: column; gap: 16px; }
-  .netcheck-group { display: flex; flex-direction: column; gap: 4px; }
-  .netcheck-group-title { font-size: var(--fs-sm); font-weight: 600; color: var(--secondary); letter-spacing: 0.01em; padding-inline: 4px; }
-  .netcheck-list-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
-  .netcheck-row {
-    padding: 9px 6px; border-bottom: 1px solid var(--line-subtle);
-    display: flex; flex-direction: column; gap: 4px;
-    min-width: 0; border-radius: var(--r-sm); transition: background-color var(--dur-fast);
-  }
-  .netcheck-row-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-  .netcheck-row-hint { font-size: var(--fs-xs); color: var(--secondary); padding-inline-start: 15px; line-height: 1.42; }
-  .netcheck-row:hover { background: color-mix(in srgb, var(--fill) 42%, transparent); }
-  .netcheck-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .netcheck-status-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-  .netcheck-status-dot.ok { background: var(--ok); }
-  .netcheck-status-dot.warn { background: var(--warn); }
-  .netcheck-status-dot.blocked, .netcheck-status-dot.error { background: var(--danger); }
-  .netcheck-row-name { font-size: var(--fs-base); font-weight: 550; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .netcheck-region-tag { font-size: var(--fs-xs); font-weight: 600; padding: 1px 5px; border-radius: var(--r-xs); background: var(--fill); color: var(--secondary); flex: none; }
-  .netcheck-row-right { display: flex; align-items: center; gap: 8px; flex: none; }
-  .netcheck-row-detail { font-size: var(--fs-sm); color: var(--secondary); white-space: nowrap; }
-  .netcheck-row-detail.warn { color: var(--warn); font-weight: 500; }
-  .netcheck-row-detail.blocked, .netcheck-row-detail.error { color: var(--danger); font-weight: 500; }
-  .netcheck-row-latency { font-family: var(--mono); font-size: var(--fs-sm); color: var(--secondary); font-variant-numeric: tabular-nums; }
-  .netcheck-row-retest {
-    border: 0; background: transparent; color: var(--secondary); font-size: var(--fs-base); line-height: 1;
-    padding: 3px 5px; border-radius: var(--r-xs); opacity: 0; transition: opacity var(--dur-fast), background-color var(--dur-fast), color var(--dur-fast);
-  }
-  .netcheck-row:hover .netcheck-row-retest, .netcheck-row-retest:focus-visible { opacity: 1; }
-  .netcheck-row-retest:hover { background: var(--surface); color: var(--ink); }
-
-  /* Speed Test Card */
-  .speed-card { padding: 0; overflow: hidden; }
-  .speed-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding: 14px 18px; border-bottom: 1px solid var(--line-subtle);
-  }
-  .speed-head-copy { display: flex; align-items: center; gap: 5px; min-width: 0; }
-  .speed-title { font-size: var(--fs-md); font-weight: 600; color: var(--ink); }
-  .speed-progress {
-    padding: 10px 18px 2px; display: flex; flex-direction: column; gap: 6px;
-  }
-  .speed-bar-track {
-    width: 100%; height: 4px; border-radius: var(--r-pill); background: var(--fill); overflow: hidden;
-  }
-  .speed-bar-fill {
-    height: 100%; width: 0%; border-radius: var(--r-pill); background: var(--accent);
-    transition: width var(--dur-base) ease;
-  }
-  .speed-stage-line { font-size: var(--fs-sm); color: var(--secondary); }
-  .speed-msg { padding: 8px 18px 0; font-size: var(--fs-sm); color: var(--warn); }
-  .speed-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .speed-cell { padding: 15px 18px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .speed-cell + .speed-cell { border-left: 1px solid var(--line-subtle); }
-  .speed-label { font-size: var(--fs-xs); color: var(--secondary); }
-  .speed-val {
-    font-size: var(--fs-xl); font-weight: 650; color: var(--ink);
-    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .speed-unit { font-size: var(--fs-sm); font-weight: 500; color: var(--secondary); margin-inline-start: 3px; }
-
   @media (max-width: 700px) {
     .features-scroll { padding: 14px 12px 18px; }
-    .netcheck-list-grid { grid-template-columns: 1fr; }
-    .diag-strip, .speed-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .diag-cell:nth-child(3), .speed-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--line-subtle); }
-    .diag-cell:nth-child(4), .speed-cell:nth-child(4) { border-top: 1px solid var(--line-subtle); }
+    .diag-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .diag-cell:nth-child(3) { border-left: 0; border-top: 1px solid var(--line-subtle); }
+    .diag-cell:nth-child(4) { border-top: 1px solid var(--line-subtle); }
     .feature-setting { align-items: center; gap: 11px; padding: 13px 14px; }
     .feature-subrow, .feature-notice { margin-left: 14px; margin-right: 14px; padding-left: 14px; padding-right: 14px; }
   }
@@ -435,6 +340,7 @@
   }
   .seg-btn svg { width: 15px; height: 15px; flex: none; opacity: .82; }
   .seg-btn:hover { color: var(--ink); }
+  .seg-btn[aria-checked="true"],
   .seg-btn[aria-selected="true"],
   .seg-btn[aria-pressed="true"] {
     background: var(--surface); color: var(--accent-ink); font-weight: 600;
@@ -1412,6 +1318,7 @@
     .detail-back-btn { display: inline-flex; }
     .status-bar { padding: 0 12px; }
   }
+  /* REGRAVITY_NETWORK_CSS */
 </style>
 </head>
 <body>
@@ -1955,39 +1862,56 @@
   <!-- View 3: Network Check -->
   <section class="view" id="viewNetwork">
     <div class="usage-scroll">
-      <div class="netcheck-inner">
-        <div class="usage-head">
-          <div class="features-page-head">
-            <h2 class="usage-title" id="netcheckTitle"></h2>
-            <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="netcheckSubtitle"></span></span>
-          </div>
-        </div>
-
-        <section class="card netcheck-hero-card">
-          <div class="netcheck-hero-top">
-            <div class="netcheck-verdict-wrap">
-              <span class="netcheck-verdict-dot" id="netVerdictDot" aria-hidden="true"></span>
-              <div class="netcheck-verdict-text" id="netVerdictText"></div>
-            </div>
-            <div class="netcheck-hero-actions">
-              <button type="button" class="btn btn-xs btn-ghost hidden" id="btnNetCopyReport"></button>
-              <button type="button" class="btn btn-xs btn-primary" id="btnNetRun"></button>
+      <div class="netcheck-panel" id="netcheckPanel">
+        <div class="panel-scroll">
+          <div class="manager-heading usage-heading">
+            <h2 class="usage-title" id="netcheckTitle" data-en="Network check" tabindex="-1">网络检测</h2>
+            <div class="netcheck-hero-actions" id="netcheckHeaderActions">
+              <button type="button" class="btn btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
+              <button type="button" class="btn btn-xs btn-outline" id="netcheckSpeedStart"><svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0 M12 14l5-5 M6 12h1 M12 7v1 M17 12h1"/></svg><span data-en="Speed test">带宽测速</span></button>
+              <button type="button" class="btn btn-xs btn-danger-ghost hidden" id="netcheckSpeedStop" data-en="Stop">停止</button>
+              <button type="button" class="btn btn-xs btn-outline" id="netcheckRun"><svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span data-en="Connectivity check">连通检测</span></button>
             </div>
           </div>
 
-          <div class="netcheck-meta-row">
-            <div class="netcheck-meta-items" id="netMetaItems"></div>
-            <button type="button" class="btn btn-xs btn-ghost" id="btnNetProxyToggle"></button>
-          </div>
-
-          <div class="netcheck-proxy-drawer hidden" id="netProxyDrawer">
-            <div class="netcheck-proxy-row">
-              <div class="segmented is-compact" id="netProxyModeGroup" role="group">
-                <button type="button" class="seg-btn" data-proxymode="auto" aria-pressed="true"></button>
-                <button type="button" class="seg-btn" data-proxymode="custom" aria-pressed="false"></button>
+          <section class="card netcheck-hero-card" id="netcheckHeroCard">
+            <div class="netcheck-hero-top" id="netcheckHeroTop">
+              <div class="netcheck-gauge hidden" id="netcheckGauge">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29"/>
+                  <circle cx="32" cy="32" r="29" pathLength="100" id="netcheckArc"/>
+                </svg>
+                <strong id="netcheckCount"></strong>
+                <span data-en="Services">服务</span>
               </div>
-              <input type="text" class="netcheck-proxy-input hidden" id="netProxyInput" placeholder="http://127.0.0.1:7890">
+              <svg class="netcheck-radar" viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" opacity=".26"/><circle cx="32" cy="32" r="19" opacity=".4"/>
+                <circle cx="32" cy="32" r="9" opacity=".55"/>
+                <path d="M32 32V3a29 29 0 0 1 24 13Z" fill="currentColor" opacity=".12"/>
+                <path d="m32 32 24-16" stroke-width="2"/>
+                <g fill="currentColor"><circle cx="32" cy="32" r="2"/><circle cx="19" cy="46" r="2.5"/><circle cx="40" cy="15" r="2.5"/></g>
+              </svg>
+              <div class="netcheck-overview">
+                <div class="netcheck-verdict-wrap">
+                  <span class="netcheck-verdict-dot" id="netcheckVerdictDot" aria-hidden="true"></span>
+                  <div class="netcheck-verdict-text" id="netcheckVerdictText" role="status" data-en="Not checked yet">尚未检测</div>
+                  <span id="netcheckVerdictTip" class="info-tip hidden" tabindex="0" role="note"></span>
+                </div>
+
+                <div class="netcheck-env-line" id="netcheckEnvLine">
+                  <div class="netcheck-meta-items" id="netcheckMetaItems"></div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs text-link netcheck-proxy-toggle" id="netcheckProxyToggle" aria-expanded="false" data-en="Custom proxy">指定代理</button>
             </div>
+            <div class="netcheck-idle-actions hidden" id="netcheckIdleActions"></div>
+            <div class="netcheck-identity-grid hidden" id="netcheckIdentityGrid"></div>
+            <div class="netcheck-proxy-drawer hidden" id="netcheckProxyDrawer">
+              <div class="segmented usage-segmented" id="netcheckProxyMode" role="radiogroup" aria-label="代理模式">
+                <button type="button" class="seg-btn usage-seg-btn is-active" data-proxy-mode="auto" role="radio" aria-checked="true" data-en="Follow system / env">跟随当前环境</button>
+                <button type="button" class="seg-btn usage-seg-btn" data-proxy-mode="custom" role="radio" aria-checked="false" data-en="Custom proxy">指定本地代理</button>
+              </div>
+              <input type="text" autocomplete="off" spellcheck="false" id="netcheckProxyInput" class="netcheck-proxy-input hidden" dir="ltr" placeholder="http://127.0.0.1:7890" aria-label="自定义代理地址" />
             <div class="netcheck-custom-section">
               <div class="netcheck-custom-head">
                 <span id="netCustomTitle"></span>
@@ -2000,35 +1924,92 @@
               </div>
               <div class="netcheck-custom-err hidden" id="netCustomError"></div>
             </div>
-          </div>
-
-          <div class="netcheck-warnings hidden" id="netWarnings"></div>
-        </section>
-
-        <section class="card netcheck-services-card hidden" id="netServicesCard">
-          <div class="netcheck-groups" id="netGroups"></div>
-        </section>
-
-        <section class="card speed-card" id="netSpeedCard">
-          <div class="speed-head">
-            <div class="speed-head-copy">
-              <h3 class="speed-title" id="speedTitle"></h3>
-              <span class="info-tip" tabindex="0" role="note"><span class="info-tip-text" id="speedSubtitle"></span></span>
             </div>
-            <div style="display:flex;align-items:center;gap:6px">
-              <button type="button" class="btn btn-xs" id="btnSpeedStart"></button>
-              <button type="button" class="btn btn-xs btn-danger-ghost hidden" id="btnSpeedStop"></button>
+            <div class="netcheck-idle-caps hidden" id="netcheckIdleCaps">
+              <span data-en="Exit &amp; route">出口与路由</span>
+              <span data-en="Antigravity core">Antigravity 核心</span>
+              <span data-en="Model services">模型服务</span>
+              <span data-en="Website exit routing">站点出口分流</span>
             </div>
-          </div>
-          <div class="speed-progress hidden" id="speedProgress">
-            <div class="speed-bar-track"><div class="speed-bar-fill" id="speedFill"></div></div>
-            <div class="speed-stage-line" id="speedStageText"></div>
-          </div>
-          <div class="speed-msg hidden" id="speedMsg"></div>
-          <div class="speed-strip" id="speedStrip"></div>
-        </section>
+          </section>
 
-        <div class="netcheck-timestamps hidden" id="netTimestamps"></div>
+          <section class="netcheck-services-card hidden" id="netcheckServicesCard">
+            <div class="netcheck-groups" id="netcheckGroups"></div>
+            <div class="card netcheck-ref-strip hidden" id="netcheckReferences"></div>
+          </section>
+
+          <details class="card netcheck-diagnostics hidden" id="netcheckDiagnostics">
+            <summary>
+              <svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
+              <span data-en="Routing &amp; leak check">分流与防泄漏</span>
+              <span class="netcheck-diag-badge hidden" id="netcheckDiagBadge"></span>
+            </summary>
+            <div class="netcheck-diag-body">
+              <div class="netcheck-diag-grid">
+                <div class="netcheck-diag-col" id="netcheckExitCol"></div>
+                <div class="netcheck-diag-col">
+                  <div class="netcheck-col-head">
+                    <span class="title-with-tip">
+                      <span data-en="Leak check">防泄漏检测</span>
+                      <span id="netcheckScopeTip" class="info-tip" tabindex="0" role="note"></span>
+                    </span>
+                    <button type="button" class="btn btn-xs btn-outline" id="netcheckPrivacyRun" data-en="Start check">开始检测</button>
+                  </div>
+                  <div id="netcheckLeakFacts" class="netcheck-facts"></div>
+                </div>
+              </div>
+              <div id="netcheckNotes" class="netcheck-notes hidden"></div>
+              <div id="netcheckDiff" class="netcheck-diff hidden"></div>
+            </div>
+          </details>
+
+          <!-- Independent On-Demand Speed Test Card (revealed when started) -->
+          <section class="card netcheck-speed-card hidden" id="netcheckSpeedCard">
+            <div class="netcheck-speed-head">
+              <div class="netcheck-speed-title-wrap">
+                <svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0 M12 14l5-5 M6 12h1 M12 7v1 M17 12h1"/></svg>
+                <span class="netcheck-speed-title" data-en="Speed test">带宽测速</span>
+                <span class="netcheck-speed-sub" id="netcheckSpeedSub" data-en="~8 MB">约 8 MB</span>
+              </div>
+              <span class="netcheck-diag-badge hidden" id="netcheckSpeedBadge"></span>
+            </div>
+            <div class="netcheck-speed-progress hidden" id="netcheckSpeedProgress">
+              <div class="netcheck-speed-track"><div class="netcheck-speed-fill" id="netcheckSpeedFill"></div></div>
+              <span class="netcheck-speed-stage" id="netcheckSpeedStage"></span>
+            </div>
+            <div class="netcheck-speed-grid">
+              <div class="netcheck-speed-metric is-down">
+                <span class="netcheck-speed-stat-label"><span class="netcheck-speed-arrow" aria-hidden="true">↓</span><span data-en="Download">下行</span></span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedDown">—</strong>
+                <span class="netcheck-speed-meter" aria-hidden="true"><span class="netcheck-speed-meter-fill" id="netcheckSpeedDownBar"></span></span>
+              </div>
+              <div class="netcheck-speed-metric is-up">
+                <span class="netcheck-speed-stat-label"><span class="netcheck-speed-arrow" aria-hidden="true">↑</span><span data-en="Upload">上行</span></span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedUp">—</strong>
+                <span class="netcheck-speed-meter" aria-hidden="true"><span class="netcheck-speed-meter-fill" id="netcheckSpeedUpBar"></span></span>
+              </div>
+              <div class="netcheck-speed-metric">
+                <span class="netcheck-speed-stat-label" data-en="Latency">延迟</span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedLatency">—</strong>
+              </div>
+              <div class="netcheck-speed-metric">
+                <span class="netcheck-speed-stat-label" data-en="Jitter">抖动</span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedJitter">—</strong>
+              </div>
+            </div>
+            <div class="netcheck-speed-msg hidden" id="netcheckSpeedMsg" role="status"></div>
+          </section>
+
+          <div class="netcheck-footer-meta hidden" id="netcheckFooterMeta">
+            <svg class="netcheck-clock-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/>
+              <path d="M8 4.8V8l2.2 1.4"/>
+            </svg>
+            <span class="netcheck-footer-text" id="netcheckFooterText"></span>
+          </div>
+
+          <p id="netcheckStatus" class="manager-notice netcheck-status-line" role="status"></p>
+        </div>
       </div>
     </div>
   </section>
@@ -2163,6 +2144,7 @@
 </dialog>
 
 <!-- REGRAVITY_SHARED_UI -->
+<!-- REGRAVITY_NETWORK_PANEL -->
 <script>
 (() => {
   'use strict';
@@ -2292,30 +2274,9 @@
       memoryAidOffGlobalToast: 'Plugin memory aid paused (note: Regravity desktop global hook is still enabled).',
       memoryAidGlobalNotice: 'Note: The Regravity desktop global hook is also enabled on this machine. Turning off this switch pauses only this plugin hook.',
       // Network check i18n
-      netcheckTitle: 'Network check', netcheckSubtitle: 'Diagnose exit region, AI service reachability, and node throughput.',
-      netStart: 'Start check', netChecking: 'Checking…', netCopyReport: 'Copy redacted report', netCopiedReport: 'Redacted network report copied.',
-      netIdleVerdict: 'Not checked yet',
-      netBusyVerdict: 'Testing exit IP and AI service connectivity…',
-      netVerdictOk: 'AI services are reachable with no region blocks detected.',
-      netVerdictWarn: 'Reachable with partial warnings — inspect highlighted rows below.',
-      netVerdictBlocked: 'Core AI service or exit region is restricted.',
-      netProxyToggle: 'Proxy & probes', netProxyAuto: 'Auto (env / system)', netProxyCustom: 'Custom proxy',
       netCustomTitle: 'Custom probe endpoints', netCustomNamePlaceholder: 'Name (optional)', netCustomAdd: 'Add',
       netCustomRemove: 'Remove', netCustomEmpty: 'No custom probe endpoints configured.',
       netCustomInvalidUrl: 'Enter a valid http:// or https:// URL.', netCustomSaved: 'Custom probe endpoints saved.',
-      netLastCheck: 'Last check', netLastSpeed: 'Last speed test',
-      netExitPill: 'IPv4', netIspLabel: 'ISP', netV6Unavailable: 'IPv6: unavailable', netProxyPill: 'Proxy', netDirect: 'Direct', netEnvProxy: 'Env proxy', netSystemProxy: 'System proxy',
-      netWarnNoV4: 'IPv4 exit lookup failed — verify your proxy or network connection.',
-      netWarnDualStack: 'IPv4 and IPv6 exit regions differ — align both stacks or disable IPv6 on your proxy to avoid Gemini/Antigravity region errors.',
-      netWarnRestricted: 'Current exit region is restricted for Google / OpenAI services.',
-      netGroupCore: 'Core services', netGroupAi: 'AI services', netGroupCustom: 'Custom services', netGroupStreaming: 'Web & streaming',
-      netGoogleConn: 'Google connectivity',
-      netRetestTip: 'Retest this service',
-      speedTitle: 'Speed test', speedSubtitle: 'Cloudflare edge · download, upload, latency, and jitter',
-      speedStart: 'Start speed test', speedStop: 'Stop',
-      speedDown: 'Download', speedUp: 'Upload', speedLatency: 'Latency', speedJitter: 'Jitter',
-      speedStageLatency: 'Measuring latency & jitter…', speedStageDownload: 'Testing download throughput…', speedStageUpload: 'Testing upload throughput…',
-      speedCanceled: 'Speed test stopped.', speedDone: 'Speed test finished.',
       // Usage extras
       usageSubtitle: 'Local SQLite token breakdown, cache efficiency, and reference API cost.',
       estCostCol: 'Est. API', estCostBadge: '≈ $$1', estCostTip: 'Approximate equivalent public API cost for reference',
@@ -2443,30 +2404,9 @@
       memoryAidOffGlobalToast: '插件压缩防遗忘已关闭（提示：桌面端全局 Hook 仍处于开启状态）。',
       memoryAidGlobalNotice: '提示：本机同时启用了 Regravity 桌面端全局钩子。关闭此处开关仅暂停插件内置钩子，桌面端全局钩子仍会继续生效。',
       // Network check i18n
-      netcheckTitle: '网络检测', netcheckSubtitle: '诊断出口地区、AI 服务连通性与当前节点带宽速度。',
-      netStart: '开始检测', netChecking: '检测中…', netCopyReport: '复制脱敏报告', netCopiedReport: '已复制脱敏网络诊断报告。',
-      netIdleVerdict: '尚未检测',
-      netBusyVerdict: '正在检测出口 IP 与各 AI 服务连通性…',
-      netVerdictOk: '核心 AI 服务全部连通，未检测到地区受限。',
-      netVerdictWarn: '部分服务存在延迟或异常提醒，请查看下方标亮项。',
-      netVerdictBlocked: '核心 AI 服务或当前出口地区受限，建议切换节点。',
-      netProxyToggle: '代理与自定义探针', netProxyAuto: '自动（系统 / 环境变量）', netProxyCustom: '指定本地代理',
       netCustomTitle: '自定义探测地址', netCustomNamePlaceholder: '名称（可选）', netCustomAdd: '添加',
       netCustomRemove: '移除', netCustomEmpty: '暂未配置自定义探测地址。',
       netCustomInvalidUrl: '请输入有效的 http:// 或 https:// 地址。', netCustomSaved: '已保存自定义探测地址。',
-      netLastCheck: '上次检测', netLastSpeed: '上次测速',
-      netExitPill: 'IPv4', netIspLabel: '运营商', netV6Unavailable: 'IPv6: 未连通', netProxyPill: '代理', netDirect: '直连', netEnvProxy: '环境变量代理', netSystemProxy: '系统代理',
-      netWarnNoV4: 'IPv4 出口探测失败，请检查代理或网络连接。',
-      netWarnDualStack: 'IPv4 与 IPv6 出口地区不一致，可能导致 Gemini / Antigravity 报地区不支持，建议统一出口或在代理中关闭 IPv6。',
-      netWarnRestricted: '当前出口地区位于 Google / OpenAI 受限列表，可能导致服务不可用。',
-      netGroupCore: '核心基础', netGroupAi: 'AI 服务', netGroupCustom: '已启用的自定义服务', netGroupStreaming: '流媒体与搜索',
-      netGoogleConn: 'Google 连通性',
-      netRetestTip: '单独重测该服务',
-      speedTitle: '网速测试', speedSubtitle: 'Cloudflare 测速节点 · 下行 / 上行带宽与延迟抖动',
-      speedStart: '开始测速', speedStop: '停止',
-      speedDown: '下行速度', speedUp: '上行速度', speedLatency: '延迟', speedJitter: '抖动',
-      speedStageLatency: '正在测量延迟与抖动…', speedStageDownload: '正在测试下行带宽…', speedStageUpload: '正在测试上行带宽…',
-      speedCanceled: '测速已停止。', speedDone: '测速完成。',
       // Usage extras
       usageSubtitle: '基于本地会话库只读统计 Token 消耗、缓存命中与参考等效费用。',
       estCostCol: '等效费用', estCostBadge: '≈ $$1', estCostTip: '按主流公开 API 牌价折算的参考等效费用',
@@ -2591,25 +2531,10 @@
     globalHookActive: false,
     savingSettings: false,
     diagnostics: null,
-    netProxyMode: 'auto',
-    netCustomProxy: '',
-    netProxyOpen: false,
-    netBusy: false,
-    netEnv: null,
-    netReport: null,
-    netCheckedAtMs: 0,
     customServices: [],
     customServicesLoaded: false,
     savingCustomServices: false,
     customServiceError: '',
-    speedBusy: false,
-    speedSeq: 0,
-    speedRunId: '',
-    speedAtMs: 0,
-    speedPercent: 0,
-    speedStageText: '',
-    speedError: '',
-    speedData: null,
     sessionsData: null,
     cleanMode: false,
     checkedSessionIds: new Set(),
@@ -2814,12 +2739,7 @@
       return;
     }
     if (state.tab === 'network') {
-      if (state.netReport) {
-        const okCnt = (state.netReport.probes || []).filter(p => p.status === 'ok').length;
-        setStatus(`${tr('netcheckTitle')} · ${okCnt} / ${(state.netReport.probes || []).length} OK`, `${state.netReport.durationMs || 0}ms`);
-      } else {
-        setStatus('');
-      }
+      setStatus('');
       return;
     }
     if (state.tab === 'usage' && state.usage) {
@@ -3608,25 +3528,17 @@
     renderFeatureSwitches();
     renderDiagnostics();
 
-    // Network labels
-    el('netcheckTitle').textContent = tr('netcheckTitle');
-    el('netcheckSubtitle').textContent = tr('netcheckSubtitle');
-    el('btnNetRun').textContent = state.netBusy ? tr('netChecking') : tr('netStart');
-    el('btnNetCopyReport').textContent = tr('netCopyReport');
-    el('btnNetProxyToggle').textContent = tr('netProxyToggle');
-    for (const b of el('netProxyModeGroup').querySelectorAll('button')) {
-      b.textContent = b.dataset.proxymode === 'custom' ? tr('netProxyCustom') : tr('netProxyAuto');
-      b.setAttribute('aria-pressed', String(b.dataset.proxymode === state.netProxyMode));
+    for (const node of el('netcheckPanel').querySelectorAll('[data-en]')) {
+      node.dataset.zh ??= node.textContent;
+      node.textContent = isZh() ? node.dataset.zh : node.dataset.en;
     }
+    el('netcheckProxyInput').setAttribute('aria-label', isZh() ? '自定义代理地址' : 'Custom proxy URL');
+    el('netcheckProxyMode').setAttribute('aria-label', isZh() ? '代理模式' : 'Proxy mode');
     el('netCustomTitle').textContent = tr('netCustomTitle');
     el('netCustomName').placeholder = tr('netCustomNamePlaceholder');
     el('btnNetCustomAdd').textContent = tr('netCustomAdd');
-    el('speedTitle').textContent = tr('speedTitle');
-    el('speedSubtitle').textContent = tr('speedSubtitle');
-    el('btnSpeedStart').textContent = tr('speedStart');
-    el('btnSpeedStop').textContent = tr('speedStop');
-    renderNetworkCheck();
-    renderSpeedTest();
+    networkPanel.languageChanged();
+    renderCustomServices();
     el('btnPrivacyLabel').textContent = state.privacy ? tr('detailsHidden') : tr('hideDetails');
     el('btnPrivacy').classList.toggle('is-active', state.privacy);
     el('btnRefreshTop').title = tr('refresh');
@@ -5284,151 +5196,57 @@
   // -------------------------------------------------------------------------
   // Network Check View
   // -------------------------------------------------------------------------
-  async function loadNetworkEnv() {
-    try {
-      state.netEnv = await callServerTool('app_get_network_env', {
-        customProxy: state.netProxyMode === 'custom' ? state.netCustomProxy : '',
-      });
-      renderNetworkCheck();
-    } catch {}
-  }
-
-  const NET_HINT_MESSAGES = {
-    hint_proxy_unreachable: ['请检查代理客户端是否正在运行以及本地端口是否可达。', 'Check that your proxy is running and the local port is reachable.'],
-    hint_high_latency: ['当前延迟或抖动偏高，流式响应可能出现卡顿。', 'High latency or jitter detected; streaming responses may stutter.'],
-    hint_google_auth: ['无法连接 Google OAuth，账号登录或令牌刷新可能失败。', 'Google OAuth could not be reached. Account sign-in or token refresh may fail.'],
-    hint_antigravity_api: ['当前节点无法正常访问 Antigravity / Gemini API，请尝试切换节点。', 'Antigravity / Gemini API endpoint is unreachable or blocked on this node.'],
-    hint_region_blocked: ['当前出口地区受服务商限制，请切换至受支持的地区节点。', 'This exit region is restricted by the provider. Switch to a supported region.'],
-    hint_gemini_unverified: ['Gemini 页面可打开，但未确认地区支持标记，建议结合出口地区判断。', 'Gemini page loaded, but region flag was not verified.'],
-    hint_openai_blocked: ['当前出口 IP 或地区被 OpenAI / ChatGPT 拦截，建议更换更纯净的节点。', 'OpenAI / ChatGPT blocked this exit IP or region. Try a cleaner node.'],
-    hint_github_api: ['无法访问 GitHub API，检查更新可能会失败。', 'GitHub API is unreachable. Update checks may fail.'],
-    hint_github_ratelimit: ['当前共享节点暂时用完 GitHub 匿名额度（不影响 AI 服务使用）。', 'Shared exit IP hit GitHub anonymous rate limit (does not affect AI services).'],
-    hint_custom_service: ['无法连接该自定义服务，请检查 Base URL 及代理分流规则。', 'Custom service endpoint could not be reached. Verify Base URL and network routing.'],
-    hint_google_captcha: ['Google 搜索触发人机验证，说明当前节点 IP 风险评分偏高。', 'Google Search triggered CAPTCHA on this IP (lower IP cleanliness).'],
-    hint_exit_restricted_unlock: ['主出口在受限地区，即使部分网页经中转解锁，Antigravity 仍可能报地区不支持。', 'Primary exit is in a restricted region; even if web apps are DNS-unlocked, Antigravity may still fail region checks.'],
+  let speedProgress;
+  let speedRun;
+  const networkBackend = {
+    async GetNetworkEnv() {
+      return (await callServerTool('app_get_network_env', {})).env;
+    },
+    RunNetworkCheck(mode, customProxy) {
+      return callServerTool('app_run_network_check', { mode, customProxy }, 60000);
+    },
+    async RunSingleNetworkProbe(probeId, customProxy) {
+      return (await callServerTool('app_retest_network_service', { probeId, customProxy }, 20000)).probe;
+    },
+    async StartSpeedTest(customProxy) {
+      const runId = crypto.getRandomValues(new Uint32Array(4)).join('-');
+      speedRun = runId;
+      const result = {};
+      try {
+        for (const [stage, percent] of [['latency', 5], ['download', 42], ['upload', 76]]) {
+          speedProgress?.({ ...result, stage, percent });
+          const part = await callServerTool('app_run_speed_stage', { stage, customProxy, runId }, 45000);
+          if (speedRun !== runId || part.aborted) return { canceled: true };
+          if (stage !== 'latency' && part.proxyUsed !== result.proxyUsed) {
+            throw new Error(isZh() ? '测速期间代理已切换，请重新测速。' : 'Proxy changed during the test. Run it again.');
+          }
+          const { error, ...metrics } = part;
+          Object.assign(result, metrics);
+          if (error && stage !== 'latency') {
+            result.error = error;
+            break;
+          }
+        }
+        return result;
+      } catch (err) {
+        if (speedRun !== runId) return { canceled: true };
+        throw err;
+      } finally {
+        speedRun = null;
+      }
+    },
+    CancelSpeedTest() {
+      if (!speedRun) return;
+      const runId = speedRun;
+      speedRun = null;
+      callServerTool('app_cancel_speed_stage', { runId }, 5000).catch(() => {});
+    }
   };
-
-  const NET_DETAIL_MESSAGES = {
-    'HTTP 204': ['连通正常', 'Connected'],
-    'Reachable': ['连通正常', 'Connected'],
-    'API reachable': ['接口可达', 'API reachable'],
-    'API reachable (exit restricted)': ['主出口受限', 'Restricted exit'],
-    'API & Web reachable': ['网页与接口均可用', 'Web & API available'],
-    'Supported': ['当前地区支持', 'Region supported'],
-    'Page loaded (region unverified)': ['地区未确认', 'Region unverified'],
-    'Region restricted': ['地区受限', 'Region not supported'],
-    'Region not supported': ['地区不支持', 'Region not supported'],
-    'Region unsupported': ['地区不支持', 'Region not supported'],
-    'Location not supported': ['地区不支持', 'Region not supported'],
-    'Region unavailable': ['地区不可用', 'Region unavailable'],
-    'Available': ['可正常访问', 'Available'],
-    'Full unlock': ['完整解锁', 'Full unlock'],
-    'Originals only': ['仅自制剧', 'Originals only'],
-    'Premium available': ['支持 Premium', 'Premium available'],
-    'Premium unavailable': ['不支持 Premium', 'Premium unavailable'],
-    'Clean (no CAPTCHA)': ['无验证码', 'No CAPTCHA'],
-    'CAPTCHA / risk challenge': ['触发人机验证', 'CAPTCHA triggered'],
-    'Redirected to CN': ['重定向至 CN', 'Redirected to CN'],
-    'DNS lookup failed': ['无法解析', 'DNS failed'],
-    'TLS handshake failed': ['TLS 握手失败', 'TLS handshake failed'],
-    'Timeout': ['连接超时', 'Timed out'],
-    'Connection refused': ['连接被拒绝', 'Connection refused'],
-    'Connection reset': ['连接被重置', 'Connection reset'],
-    'Blocked (HTTP 403)': ['已拦截 (403)', 'Blocked (403)'],
-    'Rate limited (HTTP 403)': ['频率受限 (403)', 'Rate limited (403)'],
-    'IP banned (HTTP 403)': ['IP 封禁 (403)', 'IP banned (403)'],
-  };
-
-  function localizeNetDetail(raw) {
-    if (!raw) return '';
-    if (Object.hasOwn(NET_DETAIL_MESSAGES, raw)) {
-      const pair = NET_DETAIL_MESSAGES[raw];
-      return isZh() ? pair[0] : pair[1];
-    }
-    if (raw.startsWith('Premium available · CDN ')) {
-      return (isZh() ? '支持 Premium' : 'Premium available') + raw.slice('Premium available'.length);
-    }
-    if (raw.startsWith('Premium unavailable · CDN ')) {
-      return (isZh() ? '不支持 Premium' : 'Premium unavailable') + raw.slice('Premium unavailable'.length);
-    }
-    if (raw.startsWith('Reachable (HTTP ')) {
-      return raw.slice('Reachable '.length);
-    }
-    return raw;
-  }
-
-  function renderProxyPillText(mode, used, env) {
-    const tunSuffix = env?.tunActive
-      ? (' + TUN' + (!state.privacy && env.tunAdapters?.length ? ` (${env.tunAdapters.join(', ')})` : ''))
-      : '';
-    if (mode === 'custom') return state.privacy ? tr('netProxyCustom') : (used || tr('netProxyCustom'));
-    if (mode === 'env') return tr('netEnvProxy') + (!state.privacy && used ? ` · ${used}` : '') + tunSuffix;
-    if (mode === 'system') return tr('netSystemProxy') + (!state.privacy && used ? ` · ${used}` : '') + tunSuffix;
-    if (env?.tunActive) return 'TUN' + (!state.privacy && env.tunAdapters?.length ? ` (${env.tunAdapters.join(', ')})` : '');
-    return tr('netDirect');
-  }
-
-  function recomputeNetReport(r) {
-    if (!r || !Array.isArray(r.probes)) return;
-    const coreFailed = r.probes.filter(p => p.category === 'core' && (p.status === 'blocked' || p.status === 'error'));
-    const aiBlocked = r.probes.filter(p => p.category === 'ai' && (p.status === 'blocked' || p.status === 'error'));
-    const anyWarn = r.probes.some(p => p.status === 'warn');
-    if (r.restrictedRegion || r.dualStackMismatch || coreFailed.some(p => p.id === 'antigravity_api' || p.id === 'google_oauth')) {
-      r.verdict = 'blocked';
-    } else if (coreFailed.length > 0 || aiBlocked.length > 0 || anyWarn || (r.warnings && r.warnings.length > 0)) {
-      r.verdict = 'warn';
-    } else {
-      r.verdict = 'ok';
-    }
-    const lines = [
-      '# Regravity Network check (Redacted)',
-      `- **Mode**: ${r.mode}`,
-      `- **Verdict**: ${r.verdict}`,
-      `- **Proxy**: ${r.proxyMode}${r.proxyUsed ? ` (${r.proxyUsed})` : ''}`,
-    ];
-    if (r.ipv4?.available) {
-      lines.push(`- **IPv4 Exit**: ${r.ipv4.countryCode || '??'}${r.ipv4.country ? ` (${r.ipv4.country})` : ''} · ${r.ipv4.ipRedacted || '[redacted]'}${r.ipv4.asn ? ` · ${r.ipv4.asn}` : ''}`);
-    } else {
-      lines.push(`- **IPv4 Exit**: unavailable (${r.ipv4?.error || 'unknown'})`);
-    }
-    if (r.ipv6?.available) {
-      lines.push(`- **IPv6 Exit**: ${r.ipv6.countryCode || '??'}${r.ipv6.country ? ` (${r.ipv6.country})` : ''} · ${r.ipv6.ipRedacted || '[redacted]'}`);
-    }
-    if (r.warnings?.length) lines.push(`- **Warnings**: ${r.warnings.join(', ')}`);
-    lines.push('', '## Services');
-    for (const p of r.probes) {
-      const pName = p.category === 'custom' ? 'Custom service [REDACTED]' : p.name;
-      lines.push(`- [${p.status}] ${pName}${p.region ? ` (${p.region})` : ''}: ${p.detail || ''}${p.latencyMs ? ` (${p.latencyMs}ms)` : ''}`);
-    }
-    r.redactedReport = lines.join('\n') + '\n';
-  }
-
-  function formatTimeToSecond(ms) {
-    if (!ms) return '';
-    const d = new Date(ms);
-    const pad = n => String(n).padStart(2, '0');
-    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  }
-
-  function formatProbeTiming(t) {
-    if (!t || typeof t !== 'object') return '';
-    const parts = [];
-    if (t.dnsMs > 0) parts.push(`DNS ${t.dnsMs}ms`);
-    if (t.tcpMs > 0) parts.push(`TCP ${t.tcpMs}ms`);
-    if (t.tlsMs > 0) parts.push(`TLS ${t.tlsMs}ms`);
-    if (t.ttfbMs > 0) parts.push(`TTFB ${t.ttfbMs}ms`);
-    return parts.join(' · ');
-  }
-
-  function renderNetTimestamps() {
-    const box = el('netTimestamps');
-    if (!box) return;
-    const parts = [];
-    if (state.netCheckedAtMs) parts.push(`${tr('netLastCheck')} ${formatTimeToSecond(state.netCheckedAtMs)}`);
-    if (state.speedAtMs) parts.push(`${tr('netLastSpeed')} ${formatTimeToSecond(state.speedAtMs)}`);
-    box.textContent = parts.join(' · ');
-    box.classList.toggle('hidden', parts.length === 0);
-  }
+  const networkPanel = createNetcheckPanel({
+    backend: () => networkBackend, label: (zh, en) => isZh() ? zh : en,
+    isPrivacyOn: () => state.privacy, copyText, errorText: err => err.message || String(err),
+    onSpeedProgress: handler => { speedProgress = handler; },
+  });
 
   function renderCustomServices() {
     const listEl = el('netCustomList');
@@ -5443,6 +5261,8 @@
     if (el('netCustomName')) el('netCustomName').disabled = state.savingCustomServices || state.privacy;
     if (el('netCustomUrl')) el('netCustomUrl').disabled = state.savingCustomServices || state.privacy;
 
+    el('netCustomName').type = state.privacy ? 'password' : 'text';
+    el('netCustomUrl').type = state.privacy ? 'password' : 'url';
     const items = state.customServices || [];
     if (!items.length) {
       listEl.replaceChildren(mk('div', 'diag-sub', tr('netCustomEmpty')));
@@ -5498,290 +5318,6 @@
     }
   }
 
-  function renderNetworkCheck() {
-    const dot = el('netVerdictDot');
-    const txt = el('netVerdictText');
-    const copyBtn = el('btnNetCopyReport');
-    const metaItems = el('netMetaItems');
-    const warnBox = el('netWarnings');
-    const svcCard = el('netServicesCard');
-    const groupsEl = el('netGroups');
-    const runBtn = el('btnNetRun');
-    if (!dot || !txt) return;
-
-    runBtn.disabled = state.netBusy;
-    runBtn.textContent = state.netBusy ? tr('netChecking') : tr('netStart');
-    el('netProxyDrawer').classList.toggle('hidden', !state.netProxyOpen);
-    el('netProxyInput').classList.toggle('hidden', state.netProxyMode !== 'custom');
-    el('netProxyInput').type = state.privacy ? 'password' : 'text';
-    renderCustomServices();
-    renderNetTimestamps();
-
-    if (state.netBusy) {
-      dot.className = 'netcheck-verdict-dot busy';
-      txt.textContent = tr('netBusyVerdict');
-      return;
-    }
-
-    const r = state.netReport;
-    if (!r) {
-      dot.className = 'netcheck-verdict-dot';
-      txt.textContent = tr('netIdleVerdict');
-      copyBtn.classList.add('hidden');
-      const idlePills = [];
-      if (state.netProxyMode === 'custom' && state.netCustomProxy) {
-        idlePills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText('custom', state.netCustomProxy, state.netEnv?.env)}`));
-      } else if (state.netEnv) {
-        idlePills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText(state.netEnv.proxyMode, state.netEnv.proxyUsed, state.netEnv.env)}`));
-      }
-      metaItems.replaceChildren(...idlePills);
-      warnBox.classList.add('hidden');
-      svcCard.classList.add('hidden');
-      return;
-    }
-
-    dot.className = 'netcheck-verdict-dot ' + (r.verdict || 'warn');
-    txt.textContent = r.verdict === 'ok' ? tr('netVerdictOk') : r.verdict === 'blocked' ? tr('netVerdictBlocked') : tr('netVerdictWarn');
-    copyBtn.classList.remove('hidden');
-
-    const pills = [];
-    if (r.ipv4?.available) {
-      const ipDisplay = state.privacy ? (r.ipv4.ipRedacted || '[hidden]') : r.ipv4.ip;
-      const loc = [r.ipv4.countryCode, r.ipv4.country].filter(Boolean).join(' ');
-      const v4Pill = mk('span', 'netcheck-meta-pill is-strong', null,
-        mk('span', 'diag-dot ' + (r.restrictedRegion ? 'is-warn' : 'is-ok')),
-        document.createTextNode(`${tr('netExitPill')}: ${loc || '—'} · ${ipDisplay}`),
-      );
-      if (!state.privacy && (r.ipv4.isp || r.ipv4.asn)) {
-        const ispDetail = r.ipv4.isp && r.ipv4.asn ? `${r.ipv4.isp} (${r.ipv4.asn})` : (r.ipv4.isp || r.ipv4.asn);
-        v4Pill.title = `${tr('netIspLabel')}: ${ispDetail}`;
-      }
-      pills.push(v4Pill);
-    }
-    if (r.ipv6?.available) {
-      const v6Display = r.ipv6.countryCode || (state.privacy ? (r.ipv6.ipRedacted || '[hidden]') : r.ipv6.ip);
-      pills.push(mk('span', 'netcheck-meta-pill', null,
-        mk('span', 'diag-dot ' + (r.dualStackMismatch ? 'is-warn' : 'is-ok')),
-        document.createTextNode(`IPv6: ${v6Display}`),
-      ));
-    } else if (r.ipv6) {
-      pills.push(mk('span', 'netcheck-meta-pill', tr('netV6Unavailable')));
-    }
-    pills.push(mk('span', 'netcheck-meta-pill', `${tr('netProxyPill')}: ${renderProxyPillText(r.proxyMode, r.proxyUsed, r.env)}`));
-    metaItems.replaceChildren(...pills);
-
-    const warnLines = [];
-    if ((r.warnings || []).includes('no_ipv4_exit')) warnLines.push(tr('netWarnNoV4'));
-    if ((r.warnings || []).includes('dual_stack_mismatch')) warnLines.push(tr('netWarnDualStack'));
-    if ((r.warnings || []).includes('restricted_region')) warnLines.push(tr('netWarnRestricted'));
-    warnBox.classList.toggle('hidden', !warnLines.length);
-    warnBox.replaceChildren(...warnLines.map(w => mk('div', '', w)));
-
-    const redundantOk = new Set(['HTTP 204', 'HTTP 200', 'Reachable', 'Reachable (400)', 'Reachable (401)', 'Reachable (403)', 'API reachable', 'API & Web reachable', 'Available', 'Supported']);
-    const groupDefs = [
-      ['core', tr('netGroupCore')],
-      ['ai', tr('netGroupAi')],
-      ['custom', tr('netGroupCustom')],
-      ['streaming', tr('netGroupStreaming')],
-    ];
-    const frag = document.createDocumentFragment();
-    for (const [cat, title] of groupDefs) {
-      const list = (r.probes || []).filter(p => p.category === cat);
-      if (!list.length) continue;
-      const sec = mk('div', 'netcheck-group', null, mk('h4', 'netcheck-group-title', title));
-      const grid = mk('div', 'netcheck-list-grid');
-      for (const p of list) {
-        const row = mk('div', 'netcheck-row');
-        const main = mk('div', 'netcheck-row-main');
-        const dispName = (p.category === 'custom' && state.privacy)
-          ? tr('detailsHidden')
-          : (p.id === 'google_204' ? tr('netGoogleConn') : p.name);
-        const left = mk('div', 'netcheck-row-left', null,
-          mk('span', 'netcheck-status-dot ' + p.status),
-          mk('span', 'netcheck-row-name', dispName),
-        );
-        if (p.region) left.append(mk('span', 'netcheck-region-tag', p.region));
-
-        const right = mk('div', 'netcheck-row-right');
-        const showDetail = p.detail && !(p.status === 'ok' && redundantOk.has(p.detail));
-        if (showDetail) right.append(mk('span', 'netcheck-row-detail ' + (p.status !== 'ok' ? p.status : ''), localizeNetDetail(p.detail)));
-        if (p.latencyMs > 0) {
-          const latEl = mk('span', 'netcheck-row-latency', `${p.latencyMs} ms`);
-          const tipParts = [];
-          const timingText = formatProbeTiming(p.timing);
-          if (timingText) tipParts.push(timingText);
-          if (p.jitterMs > 0) tipParts.push(`${tr('speedJitter')}: ${p.jitterMs} ms`);
-          if (tipParts.length) latEl.title = tipParts.join('\n');
-          right.append(latEl);
-        }
-        const retest = mk('button', 'netcheck-row-retest', '↻');
-        retest.type = 'button';
-        retest.title = tr('netRetestTip');
-        retest.addEventListener('click', async () => {
-          retest.disabled = true;
-          try {
-            const res = await callServerTool('app_retest_network_service', {
-              probeId: p.id,
-              customProxy: state.netProxyMode === 'custom' ? state.netCustomProxy : '',
-            });
-            if (res?.probe && state.netReport?.probes) {
-              if (res.probe.id === 'antigravity_api' && res.probe.status === 'ok' && state.netReport.restrictedRegion) {
-                res.probe.status = 'warn';
-                res.probe.detail = 'API reachable (exit restricted)';
-                res.probe.hintKey = 'hint_exit_restricted_unlock';
-              }
-              const idx = state.netReport.probes.findIndex(x => x.id === p.id);
-              if (idx >= 0) state.netReport.probes[idx] = res.probe;
-              state.netCheckedAtMs = Date.now();
-              recomputeNetReport(state.netReport);
-              renderNetworkCheck();
-              updateFooterSummary();
-            }
-          } catch (err) {
-            showToast(err.message, 'error');
-          } finally {
-            retest.disabled = false;
-          }
-        });
-        right.append(retest);
-        main.append(left, right);
-        row.append(main);
-        if (p.hintKey && NET_HINT_MESSAGES[p.hintKey]) {
-          const pair = NET_HINT_MESSAGES[p.hintKey];
-          row.append(mk('div', 'netcheck-row-hint', isZh() ? pair[0] : pair[1]));
-        }
-        grid.append(row);
-      }
-      sec.append(grid);
-      frag.append(sec);
-    }
-    groupsEl.replaceChildren(frag);
-    svcCard.classList.remove('hidden');
-  }
-
-  function localizeSpeedError(raw) {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    const zh = isZh();
-    if (/^Timed out waiting for /i.test(s)) return zh ? '请求超时，请稍后重试' : 'Request timed out';
-    if (/^Timeout$/i.test(s)) return zh ? '连接超时' : 'Timed out';
-    if (/^DNS lookup failed$/i.test(s)) return zh ? '无法解析测速节点' : 'DNS lookup failed';
-    if (/^Connection refused$/i.test(s)) return zh ? '连接被拒绝' : 'Connection refused';
-    if (/^Connection reset$/i.test(s)) return zh ? '连接被重置' : 'Connection reset';
-    if (/^TLS/i.test(s)) return zh ? 'TLS 握手失败' : s;
-    if (/^Cancelled$/i.test(s)) return tr('speedCanceled');
-    return s;
-  }
-
-  function renderSpeedTest() {
-    const strip = el('speedStrip');
-    if (!strip) return;
-    el('btnSpeedStart').classList.toggle('hidden', state.speedBusy);
-    el('btnSpeedStop').classList.toggle('hidden', !state.speedBusy);
-    el('speedProgress').classList.toggle('hidden', !state.speedBusy);
-    el('speedFill').style.width = `${Math.max(0, Math.min(100, state.speedPercent || 0))}%`;
-    el('speedStageText').textContent = state.speedStageText || '';
-    const msg = el('speedMsg');
-    const localizedErr = localizeSpeedError(state.speedError);
-    msg.textContent = localizedErr;
-    msg.classList.toggle('hidden', !localizedErr);
-
-    const d = state.speedData || {};
-    const cells = [
-      { label: tr('speedDown'), val: d.downloadMbps > 0 ? d.downloadMbps.toFixed(2) : '—', unit: d.downloadMbps > 0 ? 'Mbps' : '' },
-      { label: tr('speedUp'), val: d.uploadMbps > 0 ? d.uploadMbps.toFixed(2) : '—', unit: d.uploadMbps > 0 ? 'Mbps' : '' },
-      { label: tr('speedLatency'), val: d.latencyMs > 0 ? String(d.latencyMs) : '—', unit: d.latencyMs > 0 ? 'ms' : '' },
-      { label: tr('speedJitter'), val: d.jitterMs > 0 ? String(d.jitterMs) : '—', unit: d.jitterMs > 0 ? 'ms' : '' },
-    ];
-    strip.replaceChildren(...cells.map(c => {
-      const v = mk('div', 'speed-val', c.val);
-      if (c.unit) v.append(mk('span', 'speed-unit', c.unit));
-      return mk('div', 'speed-cell', null, mk('div', 'speed-label', c.label), v);
-    }));
-  }
-
-  async function runSpeedTestUi() {
-    if (state.speedBusy) return;
-    const seq = ++state.speedSeq;
-    const runId = `speed-${Date.now()}-${seq}`;
-    state.speedRunId = runId;
-    const customProxy = state.netProxyMode === 'custom' ? state.netCustomProxy : '';
-    state.speedBusy = true;
-    state.speedError = '';
-    state.speedData = { latencyMs: 0, jitterMs: 0, downloadMbps: 0, uploadMbps: 0 };
-    state.speedPercent = 12;
-    state.speedStageText = tr('speedStageLatency');
-    renderSpeedTest();
-
-    try {
-      const lat = await callServerTool('app_run_speed_stage', { stage: 'latency', customProxy, runId }, 45000);
-      if (seq !== state.speedSeq || lat?.aborted) return;
-      state.speedData.latencyMs = lat?.latencyMs || 0;
-      state.speedData.jitterMs = lat?.jitterMs || 0;
-      const latErr = (lat?.error && !lat.latencyMs) ? lat.error : '';
-
-      state.speedPercent = 42;
-      state.speedStageText = tr('speedStageDownload');
-      renderSpeedTest();
-
-      const dl = await callServerTool('app_run_speed_stage', { stage: 'download', customProxy, runId }, 45000);
-      if (seq !== state.speedSeq || dl?.aborted) return;
-      state.speedData.downloadMbps = dl?.downloadMbps || 0;
-      if (dl?.error && !dl.downloadMbps) {
-        state.speedError = dl.error;
-        return;
-      }
-
-      state.speedPercent = 76;
-      state.speedStageText = tr('speedStageUpload');
-      renderSpeedTest();
-
-      const ul = await callServerTool('app_run_speed_stage', { stage: 'upload', customProxy, runId }, 45000);
-      if (seq !== state.speedSeq || ul?.aborted) return;
-      state.speedData.uploadMbps = ul?.uploadMbps || 0;
-      if (ul?.error && !ul.uploadMbps) {
-        state.speedError = ul.error;
-        return;
-      }
-      if (latErr) state.speedError = latErr;
-
-      state.speedPercent = 100;
-      state.speedAtMs = Date.now();
-      renderNetTimestamps();
-      showToast(tr('speedDone'), 'ok');
-    } catch (err) {
-      if (seq === state.speedSeq) state.speedError = err.message;
-    } finally {
-      if (seq === state.speedSeq) {
-        state.speedBusy = false;
-        state.speedRunId = '';
-        renderSpeedTest();
-      }
-    }
-  }
-
-  async function runNetworkCheckUi() {
-    if (state.netBusy) return;
-    state.netBusy = true;
-    el('btnRefreshTop').classList.add('is-spinning');
-    renderNetworkCheck();
-    setStatus(tr('netBusyVerdict'), '');
-    try {
-      state.netReport = await callServerTool('app_run_network_check', {
-        mode: 'full',
-        customProxy: state.netProxyMode === 'custom' ? state.netCustomProxy : '',
-      }, 45000);
-      state.netCheckedAtMs = state.netReport?.checkedAt || Date.now();
-    } catch (err) {
-      showToast(err.message, 'error');
-    } finally {
-      state.netBusy = false;
-      el('btnRefreshTop').classList.remove('is-spinning');
-      renderNetworkCheck();
-      updateFooterSummary();
-    }
-  }
-
   function selectRange(range) {
     state.range = range;
     for (const btn of el('rangeGroup').querySelectorAll('button')) {
@@ -5832,8 +5368,8 @@
     } else if (state.tab === 'usage') {
       renderUsageAll();
     } else if (state.tab === 'network') {
-      renderNetworkCheck();
-      renderSpeedTest();
+      networkPanel.privacyChanged();
+      renderCustomServices();
     } else {
       renderFeatureSwitches();
       renderDiagnostics();
@@ -6195,9 +5731,7 @@
       if (!state.usage || range !== state.range) loadUsage(false, range);
       else renderUsageAll();
     } else if (tab === 'network') {
-      renderNetworkCheck();
-      renderSpeedTest();
-      if (!state.netEnv) loadNetworkEnv();
+      networkPanel.toggle(true);
       updateFooterSummary();
     } else if (tab === 'features') {
       renderFeatureSwitches();
@@ -6289,11 +5823,8 @@
   });
 
   // Network Check events
-  el('btnNetRun').addEventListener('click', () => runNetworkCheckUi());
-  el('btnNetProxyToggle').addEventListener('click', () => {
-    state.netProxyOpen = !state.netProxyOpen;
-    if (state.netProxyOpen && !state.customServicesLoaded) loadCustomServices();
-    renderNetworkCheck();
+  el('netcheckProxyToggle').addEventListener('click', () => {
+    if (!state.customServicesLoaded && !el('netcheckProxyDrawer').classList.contains('hidden')) loadCustomServices();
   });
   el('btnNetCustomAdd').addEventListener('click', async () => {
     const name = el('netCustomName').value.trim();
@@ -6322,39 +5853,6 @@
   });
   el('netCustomUrl').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); el('btnNetCustomAdd').click(); }
-  });
-  for (const b of el('netProxyModeGroup').querySelectorAll('button')) {
-    b.addEventListener('click', () => {
-      state.netProxyMode = b.dataset.proxymode;
-      for (const x of el('netProxyModeGroup').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
-      renderNetworkCheck();
-      if (state.netProxyMode === 'custom') el('netProxyInput').focus();
-    });
-  }
-  el('netProxyInput').addEventListener('input', e => { state.netCustomProxy = e.target.value.trim(); });
-  el('btnSpeedStart').addEventListener('click', () => runSpeedTestUi());
-  el('btnSpeedStop').addEventListener('click', () => {
-    const activeRunId = state.speedRunId;
-    state.speedRunId = '';
-    state.speedSeq++;
-    state.speedBusy = false;
-    state.speedError = tr('speedCanceled');
-    renderSpeedTest();
-    if (connected && activeRunId) {
-      callServerTool('app_cancel_speed_stage', { runId: activeRunId }, 5000).catch(() => {});
-    }
-  });
-  el('btnNetCopyReport').addEventListener('click', async () => {
-    if (!state.netReport?.redactedReport) return;
-    let text = state.netReport.redactedReport;
-    const sd = state.speedData;
-    if (sd && (sd.downloadMbps > 0 || sd.uploadMbps > 0 || sd.latencyMs > 0)) {
-      text += `\n## Speed\n- Down: ${sd.downloadMbps || 0} Mbps | Up: ${sd.uploadMbps || 0} Mbps | RTT: ${sd.latencyMs || 0} ms (jitter ${sd.jitterMs || 0} ms)\n`;
-    }
-    if (await copyText(text)) {
-      flashButton(el('btnNetCopyReport'), tr('copied'));
-      showToast(tr('netCopiedReport'), 'ok');
-    }
   });
 
   el('btnPrivacy').addEventListener('click', () => {
@@ -6822,17 +6320,7 @@
   handlers.onHostContextChanged = applyHostContext;
   handlers.onToolCancelled = () => {
     el('btnRefreshTop')?.classList.remove('is-spinning');
-    if (state.netBusy) {
-      state.netBusy = false;
-      renderNetworkCheck();
-    }
-    if (state.speedBusy) {
-      state.speedRunId = '';
-      state.speedSeq++;
-      state.speedBusy = false;
-      state.speedError = tr('speedCanceled');
-      renderSpeedTest();
-    }
+    networkBackend.CancelSpeedTest();
     showToast(tr('operationCancelled'), 'error');
   };
   handlers.onToolInput = (params) => {

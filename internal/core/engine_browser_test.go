@@ -349,6 +349,10 @@ func TestFloatingHudInBrowser(t *testing.T) {
 func TestPluginAppInBrowser(t *testing.T) {
 	html := readTestFile(t, "../../plugins/regravity/server/app.html")
 	shared := readTestFile(t, "../../plugins/regravity/server/shared-ui.js")
+	network := readTestFile(t, "../../plugins/regravity/server/netcheck-panel.js")
+	styles := readTestFile(t, "../../plugins/regravity/server/netcheck.css")
+	html = strings.Replace(html, "<!-- REGRAVITY_NETWORK_PANEL -->", "<script>"+network+"</script>", 1)
+	html = strings.Replace(html, "/* REGRAVITY_NETWORK_CSS */", styles, 1)
 	checks := readTestFile(t, "testdata/plugin-app.js")
 	html = strings.Replace(html, "<!-- REGRAVITY_SHARED_UI -->", "<script>"+shared+"</script><script>"+checks+"</script>", 1)
 	runBrowserChecks(t, html, "--window-size=960,740")

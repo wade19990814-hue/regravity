@@ -128,7 +128,7 @@
 - **会话管理**：全文检索本地历史对话、折叠思考与工具调用、复制交接摘要、导出 Markdown，或将旧会话安全移入系统回收站。
 - **本地笔记**：切换到独立的 **笔记** 子页可新建、搜索、编辑和复制可复用的 Markdown 笔记（自动记录时间、来源会话与所属项目），在「我的收藏」中可将任意图钉一键 **转为笔记**，并通过 Regravity Skill 在对话中让 Antigravity 直接读取或保存。
 - **会话用量**：查看 token 总量、缓存命中率、参考 API 费用、每日活跃热力图、按模型/工作区统计以及缓存健康提醒。
-- **网络检测**：检测代理/TUN 与 **IPv4 / IPv6** 出口地区（悬停查看运营商）、主流 AI 服务连通性、按需测速并复制脱敏报告。
+- **网络检测**：查看代理/TUN 路由与 **IPv4 / IPv6** 出口身份（地区、运营商与 ASN），检测 Antigravity 核心与主流 AI 服务连通性，对比 ChatGPT、Claude、Cloudflare 实际出口分流，按需运行轻量 **UDP/STUN 与上游 DNS/ECS** 防泄漏检测及带宽测速，并一键复制脱敏报告。使用显式代理时跳过系统 DNS 与 UDP 探测。按需运行的 IPv4 STUN 检测可能暴露公网地址，无法验证浏览器 WebRTC。未收到响应时显示未验证。
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="深色模式下的会话管理：收藏、笔记标签页、思考过程与工具调用开关"></a>

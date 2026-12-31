@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -46,7 +47,7 @@ func DetectProxyEnv() ProxyEnvInfo {
 	case rawAll != "":
 		info.EffectiveMode = "env"
 		info.rawEffectiveProxy = normalizeProxyString(rawAll)
-	case info.SystemProxyEnabled && rawSysServer != "":
+	case info.SystemProxyEnabled:
 		info.EffectiveMode = "system"
 		info.rawEffectiveProxy = normalizeProxyString(rawSysServer)
 	case info.TunActive:
@@ -121,6 +122,18 @@ func hasTunIPRange(iface net.Interface) bool {
 	return false
 }
 
+func isProxyList(raw string) bool {
+	key, _, ok := strings.Cut(raw, "=")
+	if !ok {
+		return false
+	}
+	switch strings.ToLower(strings.TrimSpace(key)) {
+	case "http", "https", "socks", "ftp":
+		return true
+	}
+	return false
+}
+
 // normalizeProxyString converts Windows ProxyServer values such as
 // "127.0.0.1:7892" or "http=127.0.0.1:7892;https=127.0.0.1:7892" into a URL string.
 func normalizeProxyString(raw string) string {
@@ -128,7 +141,7 @@ func normalizeProxyString(raw string) string {
 	if s == "" {
 		return ""
 	}
-	if strings.Contains(s, "=") && !strings.Contains(s, "://") {
+	if isProxyList(s) {
 		var fallback string
 		for _, part := range strings.Split(s, ";") {
 			part = strings.TrimSpace(part)
@@ -173,7 +186,7 @@ func ParseProxyURL(raw string) (*url.URL, error) {
 	}
 	u, err := url.Parse(s)
 	if err != nil {
-		return nil, fmt.Errorf("invalid proxy URL: %w", err)
+		return nil, fmt.Errorf("invalid proxy URL")
 	}
 	scheme := strings.ToLower(u.Scheme)
 	switch scheme {
@@ -181,7 +194,12 @@ func ParseProxyURL(raw string) (*url.URL, error) {
 	default:
 		return nil, fmt.Errorf("unsupported proxy scheme %q", u.Scheme)
 	}
-	if u.Host == "" {
+	if port := u.Port(); port != "" {
+		if n, err := strconv.ParseUint(port, 10, 16); err != nil || n == 0 {
+			return nil, fmt.Errorf("invalid proxy port")
+		}
+	}
+	if u.Hostname() == "" || strings.ContainsAny(u.Host, ";=") || strings.HasSuffix(u.Host, ":") {
 		return nil, fmt.Errorf("proxy URL is missing host")
 	}
 	return u, nil
@@ -201,7 +219,7 @@ func redactProxyString(raw string) string {
 	if s == "" {
 		return ""
 	}
-	if strings.Contains(s, "=") && !strings.Contains(s, "://") {
+	if isProxyList(s) {
 		parts := strings.Split(s, ";")
 		out := make([]string, 0, len(parts))
 		for _, part := range parts {
@@ -211,10 +229,12 @@ func redactProxyString(raw string) string {
 			}
 			kv := strings.SplitN(part, "=", 2)
 			if len(kv) != 2 {
-				out = append(out, stripProxyCredentialsFallback(part))
+				out = append(out, "[invalid]")
 				continue
 			}
-			out = append(out, strings.TrimSpace(kv[0])+"="+stripProxyCredentialsFallback(strings.TrimSpace(kv[1])))
+			if isProxyList(part) {
+				out = append(out, strings.TrimSpace(kv[0])+"="+stripProxyCredentialsFallback(strings.TrimSpace(kv[1])))
+			}
 		}
 		return strings.Join(out, ";")
 	}
@@ -235,13 +255,7 @@ func stripProxyCredentialsFallback(raw string) string {
 		}
 		return u.Host
 	}
-	if idx := strings.LastIndex(s, "@"); idx >= 0 {
-		if sep := strings.Index(s, "://"); sep >= 0 && sep < idx {
-			return s[:sep+3] + s[idx+1:]
-		}
-		return s[idx+1:]
-	}
-	return s
+	return "[invalid]"
 }
 
 // resolveProxy picks the effective proxy URL for a check run.
@@ -249,7 +263,7 @@ func resolveProxy(customProxy string, env ProxyEnvInfo) (*url.URL, string, strin
 	if strings.TrimSpace(customProxy) != "" {
 		u, err := ParseProxyURL(customProxy)
 		if err != nil {
-			return nil, "custom", "", err
+			return nil, "custom", "", fmt.Errorf("invalid proxy configuration")
 		}
 		return u, "custom", redactProxyURL(u), nil
 	}
@@ -259,9 +273,13 @@ func resolveProxy(customProxy string, env ProxyEnvInfo) (*url.URL, string, strin
 	}
 	if effective != "" {
 		u, err := ParseProxyURL(effective)
-		if err == nil && u != nil {
-			return u, "auto", redactProxyURL(u), nil
+		if err != nil || u == nil {
+			return nil, "auto", "", fmt.Errorf("invalid proxy configuration")
 		}
+		return u, "auto", redactProxyURL(u), nil
+	}
+	if env.EffectiveMode == "system" || env.EffectiveMode == "env" {
+		return nil, "auto", "", fmt.Errorf("invalid proxy configuration")
 	}
 	return nil, "auto", "", nil
 }

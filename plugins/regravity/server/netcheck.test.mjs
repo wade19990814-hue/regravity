@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import http from 'node:http';
+import net from 'node:net';
+import { finishDiagnostics, parseEcho, parseStun, publicIP } from './network-diagnostics.mjs';
 import https from 'node:https';
 import test from 'node:test';
 
@@ -10,6 +12,7 @@ import {
   parseGsettingsProxy,
   probeCustomService,
   probeHttp,
+  runNetworkCheck,
   runSingleProbe,
   runSpeedStage,
   sanitizeReportForModel,
@@ -133,6 +136,11 @@ test('redacted report and model sanitizer hide custom service names, URLs, and I
       country: 'United States',
     },
     warnings: [],
+    env: { systemProxyServer: '127.0.0.1:7890', envHttpsProxy: 'http://secret.local' },
+    diagnostics: {
+      dns: [], exits: [{ name: 'Claude', label: 'A', ip: '203.0.113.42', family: 'IPv4' }],
+      leak: { state: 'checked', udpIp: '192.0.2.10', dnsIp: '198.51.100.1', ecsPrefix: '192.0.2.0/24' },
+    },
     probes: [
       {
         id: 'google_204',
@@ -167,6 +175,7 @@ test('redacted report and model sanitizer hide custom service names, URLs, and I
   assert.ok(md.includes('2001:db8:abcd::*'));
 
   const sanitized = sanitizeReportForModel(report);
+  assert.doesNotMatch(md + JSON.stringify(sanitized), /127\.0\.0\.1|secret\.local|203\.0\.113\.42|192\.0\.2\.|198\.51\.100\.1/);
   assert.equal(sanitized.ipv4.ip, '203.0.*.*');
   assert.equal(sanitized.ipv6.ip, '2001:db8:abcd::*');
   assert.equal(sanitized.probes[0].targetUrl, 'https://www.google.com/generate_204');
@@ -316,4 +325,78 @@ test('runSpeedStage latency retries past 2 cold TLS failures before succeeding',
   assert.equal(res.stage, 'latency');
   assert.equal(res.error, '');
   assert.ok(attempt >= 3, `expected retry past 2 failures, got ${attempt}`);
+});
+
+test('diagnostic samples require a matching STUN transaction and same-family baselines', () => {
+  const transaction = Buffer.from('00112233445566778899aabb', 'hex');
+  const packet = Buffer.concat([Buffer.from('0101000c2112a442', 'hex'), transaction,
+    Buffer.from('0020000800010000ea12d568', 'hex')]);
+  assert.equal(parseStun(packet, transaction), '203.0.113.42');
+  assert.equal(parseStun(packet, Buffer.alloc(12)), '');
+  assert.equal(parseStun(packet.subarray(0, 30), transaction), '');
+  assert.equal(publicIP('198.18.0.1'), '');
+  const echo = parseEcho(['ns 1.1.1.1', 'ecs 203.0.113.32/27/24']);
+  assert.deepEqual(echo, { dnsIp: '1.1.1.1', ecsPrefix: '203.0.113.32/27' });
+  const testResult = (ipv4, udpIp) => finishDiagnostics(
+    { leak: { state: 'checked', udpIp, ...echo } },
+    [{ name: 'Claude', ip: '203.0.113.42' }, { name: 'ChatGPT', ip: '2001:db8::1' }],
+    { ip: ipv4 }, { ip: '2001:db8::1' }, { tunActive: false });
+  const matched = testResult('203.0.113.42', '');
+  assert.equal(matched.leak.udpState, 'unknown');
+  assert.equal(matched.leak.ecsState, 'match');
+  assert.deepEqual(matched.exits.map(x => x.sameAsMain), [true, true]);
+  const unknown = testResult('', '203.0.113.42');
+  assert.equal(unknown.leak.udpState, 'unknown');
+  assert.equal(unknown.leak.ecsState, 'unknown');
+  const different = testResult('192.0.2.1', '203.0.113.42');
+  assert.equal(different.leak.udpState, 'different');
+  assert.equal(different.leak.ecsState, 'different');
+});
+
+test('explicit proxy confines full diagnostics to HTTPS and skips active probes even in privacy mode', async t => {
+  const targets = new Set();
+  const proxy = http.createServer();
+  proxy.on('connect', (req, socket) => {
+    targets.add(req.url);
+    socket.end('HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n');
+  });
+  await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
+  t.after(() => proxy.close());
+  // Keep auto-discovery away from local provider settings.
+  const prev = process.env.LOCALAPPDATA;
+  process.env.LOCALAPPDATA = import.meta.filename || import.meta.url;
+  t.after(() => {
+    if (prev == null) delete process.env.LOCALAPPDATA;
+    else process.env.LOCALAPPDATA = prev;
+  });
+  const report = await runNetworkCheck({ mode: 'privacy', customProxy: 'http://127.0.0.1:' + proxy.address().port });
+  assert.equal(report.diagnostics.leak.state, 'skipped');
+  assert.ok(!report.probes.some(p => p.hintKey === 'hint_region_blocked'), 'transport errors do not prove a region block');
+  assert.equal(report.diagnostics.dns.length, 0);
+  assert.equal(report.diagnostics.exits.length, 3);
+  assert.deepEqual(report.probes.map(p => p.category), [...Array(4).fill('core'), ...Array(4).fill('ai'), ...Array(3).fill('reference')]);
+  for (const host of ['api.openai.com', 'api.anthropic.com', 'chatgpt.com', 'claude.ai', 'www.cloudflare.com', 'github.com']) {
+    assert.ok(targets.has(host + ':443'), host);
+  }
+  assert.ok(!targets.has('www.baidu.com:443'));
+  await assert.rejects(runNetworkCheck({ customProxy: 'bad://invalid' }), /invalid proxy configuration/);
+});
+
+test('SOCKS5 keeps hostname resolution at the proxy', async t => {
+  const proxy = net.createServer(socket => {
+    socket.once('data', () => {
+      socket.write(Buffer.from([5, 0]));
+      socket.once('data', req => {
+        assert.equal(req[3], 3);
+        assert.equal(req.subarray(5, 5 + req[4]).toString(), 'sample.invalid');
+        socket.write(Buffer.from([5, 0, 0, 1, 127, 0, 0, 1, 0, 0]));
+        socket.once('data', () => socket.end('HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n'));
+      });
+    });
+  });
+  await new Promise(resolve => proxy.listen(0, '127.0.0.1', resolve));
+  t.after(() => proxy.close());
+  const proxyUrl = new URL('socks5h://127.0.0.1:' + proxy.address().port);
+  const r = await probeHttp('http://sample.invalid/', { proxyUrl, timeoutMs: 5000 });
+  assert.equal(r.statusCode, 204);
 });

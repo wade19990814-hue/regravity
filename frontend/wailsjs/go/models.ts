@@ -296,6 +296,34 @@ export namespace core {
 
 export namespace netcheck {
 	
+	export class LeakObservation {
+	    state: string;
+	    udpState?: string;
+	    udpIp?: string;
+	    udpRegion?: string;
+	    dnsResolver?: string;
+	    dnsRegion?: string;
+	    dnsIp?: string;
+	    ecsState?: string;
+	    ecsPrefix?: string;
+
+	    static createFrom(source: any = {}) {
+	        return new LeakObservation(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.state = source["state"];
+	        this.udpState = source["udpState"];
+	        this.udpIp = source["udpIp"];
+	        this.udpRegion = source["udpRegion"];
+	        this.dnsResolver = source["dnsResolver"];
+	        this.dnsRegion = source["dnsRegion"];
+	        this.dnsIp = source["dnsIp"];
+	        this.ecsState = source["ecsState"];
+	        this.ecsPrefix = source["ecsPrefix"];
+	    }
+	}
 	export class StageTiming {
 	    dnsMs: number;
 	    tcpMs: number;
@@ -426,7 +454,106 @@ export namespace netcheck {
 	        this.effectiveProxy = source["effectiveProxy"];
 	    }
 	}
+	export class ExitObservation {
+	    name: string;
+	    ip?: string;
+	    label?: string;
+	    sameAsMain?: boolean;
+	    family?: string;
+	    region?: string;
+	    latencyMs?: number;
+	    statusCode?: number;
+	    error?: string;
+
+	    static createFrom(source: any = {}) {
+	        return new ExitObservation(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.ip = source["ip"];
+	        this.label = source["label"];
+	        this.sameAsMain = source["sameAsMain"];
+	        this.family = source["family"];
+	        this.region = source["region"];
+	        this.latencyMs = source["latencyMs"];
+	        this.statusCode = source["statusCode"];
+	        this.error = source["error"];
+	    }
+	}
+	export class DNSObservation {
+	    host: string;
+	    family: string;
+	    state: string;
+	    ms: number;
+	    repeat: number;
+	    route?: string;
+	    virtual?: boolean;
+
+	    static createFrom(source: any = {}) {
+	        return new DNSObservation(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.host = source["host"];
+	        this.family = source["family"];
+	        this.state = source["state"];
+	        this.ms = source["ms"];
+	        this.repeat = source["repeat"];
+	        this.route = source["route"];
+	        this.virtual = source["virtual"];
+	    }
+	}
+	export class Diagnostics {
+	    dns?: DNSObservation[];
+	    exits?: ExitObservation[];
+	    leak: LeakObservation;
+	    referenceMs?: number;
+	    route4?: string;
+	    route6?: string;
+	    fakeIp?: boolean;
+	    explicit: boolean;
+	    localMatch?: boolean;
+
+	    static createFrom(source: any = {}) {
+	        return new Diagnostics(source);
+	    }
+
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.dns = this.convertValues(source["dns"], DNSObservation);
+	        this.exits = this.convertValues(source["exits"], ExitObservation);
+	        this.leak = this.convertValues(source["leak"], LeakObservation);
+	        this.referenceMs = source["referenceMs"];
+	        this.route4 = source["route4"];
+	        this.route6 = source["route6"];
+	        this.fakeIp = source["fakeIp"];
+	        this.explicit = source["explicit"];
+	        this.localMatch = source["localMatch"];
+	    }
+
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class CheckReport {
+	    diagnostics: Diagnostics;
 	    mode: string;
 	    proxyMode: string;
 	    proxyUsed?: string;
@@ -446,6 +573,7 @@ export namespace netcheck {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.diagnostics = this.convertValues(source["diagnostics"], Diagnostics);
 	        this.mode = source["mode"];
 	        this.proxyMode = source["proxyMode"];
 	        this.proxyUsed = source["proxyUsed"];
@@ -481,6 +609,9 @@ export namespace netcheck {
 	
 	
 	
+
+
+
 	export class SpeedTestResult {
 	    downloadMbps: number;
 	    uploadMbps: number;

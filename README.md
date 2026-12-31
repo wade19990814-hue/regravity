@@ -128,7 +128,7 @@ These tools work without patching Antigravity — inside `regravity.exe` or dire
 - **Sessions**: Full-text search local conversations, toggle thinking and tool blocks, copy handoff summaries, export Markdown, or safely move old sessions to the OS Recycle Bin.
 - **Local Notes**: Switch to the **Notes** sub-page to create, search, edit, and copy reusable Markdown notes (with timestamp, source session, and project), convert any pinned item into a note in one click (**Save as note**), and let Antigravity read or save notes in chat via the Regravity Skill.
 - **Session usage**: Inspect token totals, cache hit rate, estimated API cost, daily activity heatmap, model/workspace breakdowns, and cache health alerts.
-- **Network check**: Check proxy/TUN routing and **IPv4 / IPv6** exit regions (hover for ISP info), test AI service reachability, run an on-demand speed test, and copy a redacted report.
+- **Network check**: Check proxy/TUN routing and **IPv4 / IPv6** exit identity (region, ISP, ASN), test Antigravity and AI service reachability, compare website exit routing across ChatGPT, Claude, and Cloudflare, run lightweight on-demand **UDP/STUN & upstream DNS/ECS** leak checks or bandwidth speed tests, and copy a redacted report. An explicit proxy skips system DNS and UDP probes. The optional IPv4 STUN check may expose your public IP and does not test browser WebRTC. An unanswered probe is inconclusive.
 
 <p align="center">
   <a href="./docs/images/sessions-archive.webp"><img src="./docs/images/sessions-archive.webp" width="49%" alt="Local sessions archive in dark mode with bookmarks, Notes tab, thinking block, and tool-call toggle"></a>

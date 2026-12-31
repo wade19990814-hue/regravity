@@ -8,13 +8,16 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net"
 	"net/http"
 	"net/http/httptrace"
+	"net/netip"
 	"net/url"
 	"regexp"
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 )
 
@@ -47,76 +50,51 @@ var iso3ToISO2 = map[string]string{
 }
 
 var (
-	reGeminiRegion   = regexp.MustCompile(`,2,1,200,"([A-Z]{3})"`)
-	reNetflixCountry = regexp.MustCompile(`"(?:country|countryCode)"\s*:\s*"([A-Z]{2})"`)
-	reNetflixReqCtry = regexp.MustCompile(`"requestCountry"\s*:\s*\{\s*"id"\s*:\s*"([A-Z]{2})"`)
-	reYTCountry      = regexp.MustCompile(`"INNERTUBE_CONTEXT_GL"\s*:\s*"([A-Z]{2})"`)
-	reYTCDN          = regexp.MustCompile(`=>\s*([a-z0-9-]+)`)
-	reYTCDNAirport   = regexp.MustCompile(`([a-z]{3})\d`)
-	reIPInfoOrg      = regexp.MustCompile(`(?i)^(AS\d+)\s*(.*)$`)
+	reGeminiRegion = regexp.MustCompile(`,2,1,200,"([A-Z]{3})"`)
+	reIPInfoOrg    = regexp.MustCompile(`(?i)^(AS\d+)\s*(.*)$`)
 )
 
 type probeEndpoints struct {
-	IPv4Echo        string
-	IPv6Echo        string
-	GeoIPTemplate   string // e.g. "https://ipwho.is/%s"
-	Google204       string
-	GoogleOAuth     string
-	AntigravityAPI  string
-	GeminiWeb       string
-	ChatGPTTrace    string
-	OpenAIModels    string
-	ChatGPTWeb      string
-	ClaudeTrace     string
-	AnthropicAPI    string
-	GrokTrace       string
-	GrokAPI         string
-	MetaAIWeb       string
-	PerplexityTrace string
-	PerplexityAPI   string
-	GitHubAPI       string
-	YouTubePremium  string
-	YouTubeCDN      string
-	NetflixTitle1   string
-	NetflixTitle2   string
-	NetflixOrig     string
-	DisneyPlus      string
-	Spotify         string
-	TikTok          string
-	GoogleSearch    string
+	IPv4Echo       string
+	IPv6Echo       string
+	GeoIPTemplate  string // e.g. "https://ipwho.is/%s"
+	Google204      string
+	GoogleOAuth    string
+	AntigravityAPI string
+	CloudDaily     string
+	CloudProd      string
+	AICode         string
+	Diagnostics    bool
+	GeminiWeb      string
+	ChatGPTTrace   string
+	OpenAIModels   string
+	ClaudeTrace    string
+	AnthropicAPI   string
+	GitHubAPI      string
+	Releases       string
 }
 
 var defaultEndpoints = probeEndpoints{
-	IPv4Echo:        "https://api4.ipify.org?format=json",
-	IPv6Echo:        "https://api6.ipify.org?format=json",
-	GeoIPTemplate:   "https://ipwho.is/%s",
-	Google204:       "https://www.google.com/generate_204",
-	GoogleOAuth:     "https://oauth2.googleapis.com/tokeninfo",
-	AntigravityAPI:  "https://generativelanguage.googleapis.com/v1beta/models",
-	GeminiWeb:       "https://gemini.google.com",
-	ChatGPTTrace:    "https://chatgpt.com/cdn-cgi/trace",
-	OpenAIModels:    "https://api.openai.com/v1/models",
-	ChatGPTWeb:      "https://chatgpt.com",
-	ClaudeTrace:     "https://claude.ai/cdn-cgi/trace",
-	AnthropicAPI:    "https://api.anthropic.com/v1/models",
-	GrokTrace:       "https://grok.com/cdn-cgi/trace",
-	GrokAPI:         "https://api.x.ai/v1/models",
-	MetaAIWeb:       "https://www.meta.ai/",
-	PerplexityTrace: "https://www.perplexity.ai/cdn-cgi/trace",
-	PerplexityAPI:   "https://api.perplexity.ai/chat/completions",
-	GitHubAPI:       "https://api.github.com/zen",
-	YouTubePremium:  "https://www.youtube.com/premium",
-	YouTubeCDN:      "https://redirector.googlevideo.com/report_mapping",
-	NetflixTitle1:   "https://www.netflix.com/title/70143836",
-	NetflixTitle2:   "https://www.netflix.com/title/81280792",
-	NetflixOrig:     "https://www.netflix.com/title/80018499",
-	DisneyPlus:      "https://www.disneyplus.com",
-	Spotify:         "https://open.spotify.com",
-	TikTok:          "https://www.tiktok.com",
-	GoogleSearch:    "https://www.google.com/search?q=regravity&hl=en",
+	Diagnostics:    true,
+	IPv4Echo:       "https://api4.ipify.org?format=json",
+	IPv6Echo:       "https://api6.ipify.org?format=json",
+	GeoIPTemplate:  "https://ipwho.is/%s",
+	Google204:      "https://www.google.com/generate_204",
+	GoogleOAuth:    "https://oauth2.googleapis.com/tokeninfo",
+	CloudDaily:     "https://daily-cloudcode-pa.googleapis.com/",
+	CloudProd:      "https://cloudcode-pa.googleapis.com/",
+	AICode:         "https://aicode.googleapis.com/",
+	AntigravityAPI: "https://generativelanguage.googleapis.com/v1beta/models",
+	GeminiWeb:      "https://gemini.google.com",
+	ChatGPTTrace:   "https://chatgpt.com/cdn-cgi/trace",
+	OpenAIModels:   "https://api.openai.com/v1/models",
+	ClaudeTrace:    "https://claude.ai/cdn-cgi/trace",
+	AnthropicAPI:   "https://api.anthropic.com/v1/models",
+	GitHubAPI:      "https://api.github.com/zen",
+	Releases:       "https://github.com/wadewu-ml/regravity/releases/latest",
 }
 
-// RunCheck executes a full or minimal diagnostic check.
+// RunCheck runs connectivity probes and passive diagnostics, adding UDP/DNS leak checks in ModePrivacy.
 func RunCheck(ctx context.Context, opts CheckOptions) (*CheckReport, error) {
 	return runCheckWithEndpoints(ctx, opts, defaultEndpoints)
 }
@@ -124,7 +102,7 @@ func RunCheck(ctx context.Context, opts CheckOptions) (*CheckReport, error) {
 func runCheckWithEndpoints(ctx context.Context, opts CheckOptions, ep probeEndpoints) (*CheckReport, error) {
 	started := time.Now()
 	mode := opts.Mode
-	if mode != ModeMinimal {
+	if mode != ModeMinimal && mode != ModePrivacy {
 		mode = ModeFull
 	}
 
@@ -134,19 +112,32 @@ func runCheckWithEndpoints(ctx context.Context, opts CheckOptions, ep probeEndpo
 		return nil, err
 	}
 
-	probeIDs := minimalProbeIDs()
-	if mode == ModeFull {
-		probeIDs = append(probeIDs, streamingProbeIDs()...)
+	probeIDs := []string{
+		"google_oauth", "cloud_prod", "cloud_daily", "ai_code",
+		"antigravity_api", "gemini", "chatgpt", "claude",
+	}
+	if mode != ModeMinimal {
+		probeIDs = append(probeIDs, "google_204", "github_api", "releases")
 	}
 
 	totalProbes := len(probeIDs) + len(opts.CustomServices)
 	results := make([]ProbeResult, totalProbes)
 
 	var ipv4, ipv6 ExitInfo
+	var diagnostics Diagnostics
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, maxConc)
 	acquire := func() { sem <- struct{}{} }
 	release := func() { <-sem }
+
+	// Only production endpoints opt into the extra, bounded system measurements.
+	if ep.Diagnostics {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			diagnostics = collectDiagnostics(ctx, env, proxyURL, ep.GeoIPTemplate, mode == ModePrivacy)
+		}()
+	}
 
 	// Dual-stack exits in parallel (outside probe semaphore so they start immediately)
 	wg.Add(2)
@@ -194,6 +185,8 @@ func runCheckWithEndpoints(ctx context.Context, opts CheckOptions, ep probeEndpo
 		CheckedAt:  time.Now().UnixMilli(),
 		DurationMs: time.Since(started).Milliseconds(),
 	}
+	report.Diagnostics = diagnostics
+	report.Diagnostics.finish(report)
 	evaluateExitWarnings(report)
 	return report, nil
 }
@@ -219,34 +212,10 @@ func runSingleProbeWithEndpoints(ctx context.Context, probeID, customProxy strin
 		}
 		return nil, fmt.Errorf("custom service %q not found", id)
 	}
+	// Single retries update the API only. Exit labels belong to one full run.
+	ep.ClaudeTrace, ep.ChatGPTTrace = "", ""
 	res := runBuiltinProbe(ctx, probeID, proxyURL, ep)
 	return &res, nil
-}
-
-func minimalProbeIDs() []string {
-	return []string{
-		"google_204",
-		"google_oauth",
-		"antigravity_api",
-		"gemini",
-		"chatgpt",
-		"claude",
-		"grok",
-		"meta_ai",
-		"perplexity",
-		"github_api",
-	}
-}
-
-func streamingProbeIDs() []string {
-	return []string{
-		"youtube",
-		"netflix",
-		"disney",
-		"spotify",
-		"tiktok",
-		"google_search",
-	}
 }
 
 func evaluateExitWarnings(report *CheckReport) {
@@ -268,19 +237,16 @@ func evaluateExitWarnings(report *CheckReport) {
 		report.RestrictedRegion = true
 		report.Warnings = append(report.Warnings, "restricted_region_v6")
 	}
-	if report.RestrictedRegion {
-		for i := range report.Probes {
-			if report.Probes[i].ID == "antigravity_api" && report.Probes[i].Status == StatusOK {
-				report.Probes[i].Status = StatusWarn
-				report.Probes[i].Detail = "API reachable (exit restricted)"
-				report.Probes[i].HintKey = "hint_exit_restricted_unlock"
-			}
-		}
-	}
 }
 
 func runBuiltinProbe(ctx context.Context, id string, proxyURL *url.URL, ep probeEndpoints) ProbeResult {
 	switch id {
+	case "cloud_daily":
+		return probeHTTPSEndpoint(ctx, id, "Cloud Code · Daily", proxyURL, ep.CloudDaily)
+	case "cloud_prod":
+		return probeHTTPSEndpoint(ctx, id, "Cloud Code", proxyURL, ep.CloudProd)
+	case "ai_code":
+		return probeHTTPSEndpoint(ctx, id, "AI Code", proxyURL, ep.AICode)
 	case "google_204":
 		return probeGoogle204(ctx, proxyURL, ep.Google204)
 	case "google_oauth":
@@ -290,29 +256,19 @@ func runBuiltinProbe(ctx context.Context, id string, proxyURL *url.URL, ep probe
 	case "gemini":
 		return probeGemini(ctx, proxyURL, ep.GeminiWeb)
 	case "chatgpt":
-		return probeChatGPT(ctx, proxyURL, ep)
+		return probeAI(ctx, id, "ChatGPT / OpenAI", proxyURL, ep.OpenAIModels, ep.ChatGPTTrace)
 	case "claude":
-		return probeClaude(ctx, proxyURL, ep)
-	case "grok":
-		return probeGrok(ctx, proxyURL, ep)
-	case "meta_ai":
-		return probeMetaAI(ctx, proxyURL, ep.MetaAIWeb)
-	case "perplexity":
-		return probePerplexity(ctx, proxyURL, ep)
+		return probeAI(ctx, id, "Claude", proxyURL, ep.AnthropicAPI, ep.ClaudeTrace)
+	case "releases":
+		res := probeHTTPSEndpoint(ctx, id, "Regravity · Releases", proxyURL, ep.Releases)
+		res.Category = CategoryReference
+		if res.StatusCode >= 400 {
+			res.Status = StatusWarn
+			res.Detail = fmt.Sprintf("HTTP %d", res.StatusCode)
+		}
+		return res
 	case "github_api":
 		return probeGitHubAPI(ctx, proxyURL, ep.GitHubAPI)
-	case "youtube":
-		return probeYouTube(ctx, proxyURL, ep)
-	case "netflix":
-		return probeNetflix(ctx, proxyURL, ep)
-	case "disney":
-		return probeDisney(ctx, proxyURL, ep.DisneyPlus)
-	case "spotify":
-		return probeSpotify(ctx, proxyURL, ep.Spotify)
-	case "tiktok":
-		return probeTikTok(ctx, proxyURL, ep.TikTok)
-	case "google_search":
-		return probeGoogleSearch(ctx, proxyURL, ep.GoogleSearch)
 	default:
 		return ProbeResult{
 			ID:     id,
@@ -428,10 +384,11 @@ func probeExit(ctx context.Context, proxyURL *url.URL, network, echoURL, geoTemp
 	}
 
 	ip := parseEchoIP(body)
-	if ip == "" {
+	addr, parseErr := netip.ParseAddr(ip)
+	if parseErr != nil || addr.Zone() != "" || (network == "tcp4" && !addr.Unmap().Is4()) {
 		return ExitInfo{Error: "empty IP response"}
 	}
-	if network == "tcp6" && !strings.Contains(ip, ":") {
+	if network == "tcp6" && !addr.Unmap().Is6() {
 		return ExitInfo{Error: "no IPv6 exit"}
 	}
 
@@ -442,25 +399,36 @@ func probeExit(ctx context.Context, proxyURL *url.URL, network, echoURL, geoTemp
 	}
 
 	if geoTemplate != "" {
-		geoTemplates := []string{geoTemplate}
-		if geoTemplate == defaultEndpoints.GeoIPTemplate {
-			geoTemplates = append(geoTemplates, "https://ipinfo.io/%s/json")
+		geo := lookupGeoIP(ctx, proxyURL, ip, geoTemplate, geoTimeout)
+		info.CountryCode = geo.CountryCode
+		info.Country = geo.Country
+		info.City = geo.City
+		info.ASN = geo.ASN
+		info.ISP = geo.ISP
+	}
+	return info
+}
+
+func lookupGeoIP(ctx context.Context, proxyURL *url.URL, ip, geoTemplate string, timeout time.Duration) ExitInfo {
+	var info ExitInfo
+	geoTemplates := []string{geoTemplate}
+	if geoTemplate == defaultEndpoints.GeoIPTemplate {
+		geoTemplates = append(geoTemplates, "https://ipinfo.io/%s/json")
+	}
+	for _, tmpl := range geoTemplates {
+		gctx, gcancel := context.WithTimeout(ctx, timeout)
+		geoURL := fmt.Sprintf(tmpl, url.PathEscape(ip))
+		greq, gerr := http.NewRequestWithContext(gctx, http.MethodGet, geoURL, nil)
+		if gerr == nil {
+			geoClient := newHTTPClient(proxyURL, "", timeout, true)
+			gresp, gbody, _, gdoErr := traceDo(gctx, geoClient, greq)
+			if gdoErr == nil && gresp != nil && gresp.StatusCode == http.StatusOK {
+				populateGeoIP(&info, gbody)
+			}
 		}
-		for _, tmpl := range geoTemplates {
-			gctx, gcancel := context.WithTimeout(ctx, geoTimeout)
-			geoURL := fmt.Sprintf(tmpl, url.PathEscape(ip))
-			greq, gerr := http.NewRequestWithContext(gctx, http.MethodGet, geoURL, nil)
-			if gerr == nil {
-				geoClient := newHTTPClient(proxyURL, "", geoTimeout, true)
-				gresp, gbody, _, gdoErr := traceDo(gctx, geoClient, greq)
-				if gdoErr == nil && gresp != nil && gresp.StatusCode == http.StatusOK {
-					populateGeoIP(&info, gbody)
-				}
-			}
-			gcancel()
-			if info.CountryCode != "" {
-				break
-			}
+		gcancel()
+		if info.CountryCode != "" || info.ISP != "" || info.ASN != "" {
+			break
 		}
 	}
 	return info
@@ -496,7 +464,7 @@ func populateGeoIP(info *ExitInfo, body []byte) {
 	if who.Success != nil && !*who.Success {
 		return
 	}
-	if who.CountryCode != "" {
+	if len(who.CountryCode) == 2 {
 		info.CountryCode = strings.ToUpper(strings.TrimSpace(who.CountryCode))
 	} else if len(who.Country) == 2 {
 		// ipinfo.io puts the 2-letter ISO code in "country"
@@ -531,7 +499,7 @@ func probeGoogle204(ctx context.Context, proxyURL *url.URL, target string) Probe
 	res := ProbeResult{
 		ID:        "google_204",
 		Name:      "Google 204",
-		Category:  CategoryCore,
+		Category:  CategoryReference,
 		TargetURL: target,
 	}
 	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
@@ -551,8 +519,8 @@ func probeGoogle204(ctx context.Context, proxyURL *url.URL, target string) Probe
 		if err != nil {
 			if i == 0 {
 				res.Status = StatusError
+				res.Timing, res.LatencyMs = &timing, timing.TotalMs
 				res.Detail = compactNetError(err)
-				res.HintKey = "hint_proxy_unreachable"
 				return res
 			}
 			break
@@ -562,15 +530,15 @@ func probeGoogle204(ctx context.Context, proxyURL *url.URL, target string) Probe
 			firstTiming = &t
 			res.StatusCode = resp.StatusCode
 		}
-		if resp.StatusCode == http.StatusNoContent || resp.StatusCode == http.StatusOK {
+		if resp.StatusCode == http.StatusNoContent {
 			latencies = append(latencies, timing.TotalMs)
 		}
 	}
 
 	if len(latencies) == 0 {
-		res.Status = StatusBlocked
+		res.Timing = firstTiming
+		res.Status = StatusWarn
 		res.Detail = fmt.Sprintf("HTTP %d", res.StatusCode)
-		res.HintKey = "hint_proxy_unreachable"
 		return res
 	}
 
@@ -606,6 +574,7 @@ func probeGoogleOAuth(ctx context.Context, proxyURL *url.URL, target string) Pro
 	resp, _, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
+		res.Timing, res.LatencyMs = &timing, timing.TotalMs
 		res.Detail = compactNetError(err)
 		res.HintKey = "hint_google_auth"
 		return res
@@ -622,15 +591,14 @@ func probeGoogleOAuth(ctx context.Context, proxyURL *url.URL, target string) Pro
 	}
 	res.Status = StatusBlocked
 	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	res.HintKey = "hint_google_auth"
 	return res
 }
 
 func probeAntigravityAPI(ctx context.Context, proxyURL *url.URL, target string) ProbeResult {
 	res := ProbeResult{
 		ID:        "antigravity_api",
-		Name:      "Antigravity / Gemini API",
-		Category:  CategoryCore,
+		Name:      "Gemini API",
+		Category:  CategoryAI,
 		TargetURL: target,
 	}
 	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
@@ -641,6 +609,7 @@ func probeAntigravityAPI(ctx context.Context, proxyURL *url.URL, target string) 
 	resp, body, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
+		res.Timing, res.LatencyMs = &timing, timing.TotalMs
 		res.Detail = compactNetError(err)
 		res.HintKey = "hint_antigravity_api"
 		return res
@@ -650,7 +619,7 @@ func probeAntigravityAPI(ctx context.Context, proxyURL *url.URL, target string) 
 	res.Timing = &timing
 
 	lower := strings.ToLower(string(body))
-	if strings.Contains(lower, "user location is not supported") || resp.StatusCode == http.StatusUnavailableForLegalReasons {
+	if strings.Contains(lower, "location is not supported") {
 		res.Status = StatusBlocked
 		res.Detail = "Location not supported"
 		res.HintKey = "hint_region_blocked"
@@ -662,22 +631,23 @@ func probeAntigravityAPI(ctx context.Context, proxyURL *url.URL, target string) 
 		resp.StatusCode == http.StatusBadRequest ||
 		(resp.StatusCode == http.StatusForbidden && (strings.Contains(lower, "api key") ||
 			strings.Contains(lower, "unregistered callers") ||
+			strings.Contains(lower, "api_key_invalid") ||
 			strings.Contains(lower, "permission_denied") ||
-			strings.Contains(lower, "googleapis.com"))) {
+			strings.Contains(lower, "permission denied on the service") ||
+			strings.Contains(lower, "access_denied"))) {
 		res.Status = StatusOK
 		res.Detail = "API reachable"
 		return res
 	}
-	res.Status = StatusBlocked
+	res.Status = StatusWarn
 	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	res.HintKey = "hint_antigravity_api"
 	return res
 }
 
 func probeGemini(ctx context.Context, proxyURL *url.URL, target string) ProbeResult {
 	res := ProbeResult{
 		ID:        "gemini",
-		Name:      "Gemini",
+		Name:      "Gemini Web",
 		Category:  CategoryAI,
 		TargetURL: target,
 	}
@@ -689,8 +659,8 @@ func probeGemini(ctx context.Context, proxyURL *url.URL, target string) ProbeRes
 	resp, body, timing, err := traceDoWithBodyLimit(pctx, client, req, geminiMaxBodyBytes)
 	if err != nil {
 		res.Status = StatusError
+		res.Timing, res.LatencyMs = &timing, timing.TotalMs
 		res.Detail = compactNetError(err)
-		res.HintKey = "hint_region_blocked"
 		return res
 	}
 	res.StatusCode = resp.StatusCode
@@ -717,16 +687,12 @@ func parseGeminiResponse(statusCode int, body string) (status, region, detail, h
 
 	hasOKFlag := strings.Contains(body, "45631641,null,true") || strings.Contains(body, "45617354,null,true")
 	if statusCode == http.StatusOK && hasOKFlag {
-		if region != "" && restrictedCountryCodes[region] {
-			return StatusBlocked, region, "Region restricted", "hint_region_blocked"
-		}
 		return StatusOK, region, "Supported", ""
 	}
 
 	lower := strings.ToLower(body)
 	if strings.Contains(lower, "not available in your country") ||
-		strings.Contains(lower, "unsupported") ||
-		(region != "" && restrictedCountryCodes[region]) {
+		strings.Contains(lower, "location is not supported") {
 		return StatusBlocked, region, "Region not supported", "hint_region_blocked"
 	}
 
@@ -737,340 +703,48 @@ func parseGeminiResponse(statusCode int, body string) (status, region, detail, h
 		return StatusWarn, region, "Page loaded (region unverified)", "hint_gemini_unverified"
 	}
 
-	return StatusBlocked, region, fmt.Sprintf("HTTP %d", statusCode), "hint_region_blocked"
+	return StatusWarn, region, fmt.Sprintf("HTTP %d", statusCode), ""
 }
 
-func probeChatGPT(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) ProbeResult {
-	res := ProbeResult{
-		ID:        "chatgpt",
-		Name:      "ChatGPT / OpenAI",
-		Category:  CategoryAI,
-		TargetURL: ep.OpenAIModels,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
+func probeAI(ctx context.Context, id, name string, proxyURL *url.URL, api, trace string) ProbeResult {
+	res := ProbeResult{ID: id, Name: name, Category: CategoryAI, TargetURL: api}
+	ctx, cancel := context.WithTimeout(ctx, probeTimeout)
 	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-
-	// Run Cloudflare trace (for region) and OpenAI API models endpoint in parallel.
-	var (
-		traceRegion string
-		resp        *http.Response
-		body        []byte
-		timing      StageTiming
-		err         error
-		wg          sync.WaitGroup
-	)
-	wg.Add(2)
-	go func() {
-		defer wg.Done()
-		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.ChatGPTTrace, nil); rerr == nil {
-			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
-			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
-				traceRegion = parseCloudflareTraceLoc(string(tbody))
-			}
-		}
-	}()
-	go func() {
-		defer wg.Done()
-		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.OpenAIModels, nil)
-		resp, body, timing, err = traceDo(pctx, client, req)
-	}()
-	wg.Wait()
-	res.Region = traceRegion
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		res.HintKey = "hint_openai_blocked"
-		return res
+	var sample exitSample
+	var wg sync.WaitGroup
+	if trace != "" {
+		wg.Go(func() { sample = fetchTrace(ctx, proxyURL, trace, "") })
 	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	lower := strings.ToLower(string(body))
-	if strings.Contains(lower, "unsupported_country_region_territory") ||
-		(traceRegion != "" && restrictedCountryCodes[traceRegion]) {
-		res.Status = StatusBlocked
-		res.Detail = "Region unsupported"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Detail = "API & Web reachable"
-		return res
-	}
-	if resp.StatusCode == http.StatusForbidden {
-		res.Status = StatusBlocked
-		res.Detail = "Blocked (HTTP 403)"
-		res.HintKey = "hint_openai_blocked"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	res.HintKey = "hint_openai_blocked"
-	return res
-}
-
-func probeClaude(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) ProbeResult {
-	res := ProbeResult{
-		ID:        "claude",
-		Name:      "Claude",
-		Category:  CategoryAI,
-		TargetURL: ep.AnthropicAPI,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-
-	var (
-		traceRegion string
-		resp        *http.Response
-		body        []byte
-		timing      StageTiming
-		err         error
-		wg          sync.WaitGroup
-	)
-	wg.Add(2)
-	go func() {
-		defer wg.Done()
-		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.ClaudeTrace, nil); rerr == nil {
-			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
-			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
-				traceRegion = parseCloudflareTraceLoc(string(tbody))
-			}
-		}
-	}()
-	go func() {
-		defer wg.Done()
-		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.AnthropicAPI, nil)
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, api, nil)
+	if id == "claude" {
 		req.Header.Set("anthropic-version", "2023-06-01")
-		resp, body, timing, err = traceDo(pctx, client, req)
-	}()
+	}
+	resp, body, timing, err := traceDo(ctx, newHTTPClient(proxyURL, "", probeTimeout, false), req)
 	wg.Wait()
-	res.Region = traceRegion
+	res.web = sample
+	res.Timing, res.LatencyMs = &timing, timing.TotalMs
 	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		res.HintKey = "hint_region_blocked"
+		res.Status, res.Detail = StatusError, compactNetError(err)
 		return res
 	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
+	code := resp.StatusCode
+	res.StatusCode = code
 	lower := strings.ToLower(string(body))
-	if resp.StatusCode == http.StatusUnavailableForLegalReasons ||
-		strings.Contains(lower, "not available in your region") ||
-		(traceRegion != "" && restrictedCountryCodes[traceRegion]) {
-		res.Status = StatusBlocked
-		res.Detail = "Region unsupported"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Detail = "Reachable"
-		return res
-	}
-	if resp.StatusCode == http.StatusForbidden {
-		res.Status = StatusBlocked
-		res.Detail = "Blocked (HTTP 403)"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	return res
-}
-
-func probeGrok(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) ProbeResult {
-	res := ProbeResult{
-		ID:        "grok",
-		Name:      "Grok (xAI)",
-		Category:  CategoryAI,
-		TargetURL: ep.GrokAPI,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	var (
-		traceRegion string
-		resp        *http.Response
-		timing      StageTiming
-		err         error
-		wg          sync.WaitGroup
-	)
-	wg.Add(2)
-	go func() {
-		defer wg.Done()
-		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.GrokTrace, nil); rerr == nil {
-			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
-			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
-				traceRegion = parseCloudflareTraceLoc(string(tbody))
-			}
-		}
-	}()
-	go func() {
-		defer wg.Done()
-		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.GrokAPI, nil)
-		resp, _, timing, err = traceDo(pctx, client, req)
-	}()
-	wg.Wait()
-	res.Region = traceRegion
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	if resp.StatusCode == http.StatusUnavailableForLegalReasons || (traceRegion != "" && restrictedCountryCodes[traceRegion]) {
-		res.Status = StatusBlocked
-		res.Detail = "Region unsupported"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Detail = "API & Web reachable"
-		return res
-	}
-	if resp.StatusCode == http.StatusForbidden {
-		res.Status = StatusBlocked
-		res.Detail = "Blocked (HTTP 403)"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	return res
-}
-
-func probeMetaAI(ctx context.Context, proxyURL *url.URL, target string) ProbeResult {
-	res := ProbeResult{
-		ID:        "meta_ai",
-		Name:      "Meta AI",
-		Category:  CategoryAI,
-		TargetURL: target,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, target, nil)
-	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-	req.Header.Set("Sec-Fetch-Mode", "navigate")
-	req.Header.Set("Sec-Fetch-Site", "none")
-	req.Header.Set("Sec-Fetch-Dest", "document")
-	resp, body, timing, err := traceDo(pctx, client, req)
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	text := string(body)
 	switch {
-	case resp.StatusCode == http.StatusUnavailableForLegalReasons || strings.Contains(text, "GeoBlockedErrorRoot"):
-		res.Status = StatusBlocked
-		res.Detail = "Region unavailable"
-		res.HintKey = "hint_region_blocked"
-	case resp.StatusCode == http.StatusTooManyRequests || strings.Contains(text, "AbraRateLimitedErrorRoot"):
-		res.Status = StatusWarn
-		res.Detail = fmt.Sprintf("Rate limited (HTTP %d)", resp.StatusCode)
-	case strings.Contains(text, "__rd_verify_") && strings.Contains(text, "executeChallenge"):
-		res.Status = StatusWarn
-		res.Detail = "CAPTCHA / risk challenge"
-	case resp.StatusCode == http.StatusOK &&
-		(strings.Contains(text, "AbraHomeRoot") || strings.Contains(text, "KadabraRootContainer") || strings.Contains(strings.ToLower(text), "meta ai")):
-		res.Status = StatusOK
-		res.Detail = "Available"
-	case resp.StatusCode == http.StatusForbidden:
-		res.Status = StatusBlocked
-		res.Detail = "Blocked (HTTP 403)"
-		res.HintKey = "hint_region_blocked"
-	default:
-		res.Status = StatusWarn
-		res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	}
-	return res
-}
-
-func probePerplexity(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) ProbeResult {
-	res := ProbeResult{
-		ID:        "perplexity",
-		Name:      "Perplexity",
-		Category:  CategoryAI,
-		TargetURL: ep.PerplexityAPI,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	var (
-		traceRegion string
-		resp        *http.Response
-		timing      StageTiming
-		err         error
-		wg          sync.WaitGroup
-	)
-	wg.Add(2)
-	go func() {
-		defer wg.Done()
-		if treq, rerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.PerplexityTrace, nil); rerr == nil {
-			tclient := newHTTPClient(proxyURL, "", probeTimeout, true)
-			if tresp, tbody, _, terr := traceDo(pctx, tclient, treq); terr == nil && tresp.StatusCode == http.StatusOK {
-				traceRegion = parseCloudflareTraceLoc(string(tbody))
-			}
+	case strings.Contains(lower, "unsupported_country_region_territory") || strings.Contains(lower, "not available in your region") || strings.Contains(lower, "not available in your country"):
+		res.Status, res.Detail, res.HintKey = StatusBlocked, "Region unsupported", "hint_region_blocked"
+	case code == 200 || code == 401:
+		res.Status, res.Detail = StatusOK, "API reachable"
+		if code == 401 {
+			res.Detail = "Authentication required"
 		}
-	}()
-	go func() {
-		defer wg.Done()
-		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.PerplexityAPI, nil)
-		resp, _, timing, err = traceDo(pctx, client, req)
-	}()
-	wg.Wait()
-	res.Region = traceRegion
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		res.HintKey = "hint_region_blocked"
-		return res
+	case code == 429:
+		res.Status, res.Detail = StatusWarn, "Rate limited"
+	case code == 403 && (resp.Header.Get("cf-mitigated") == "challenge" || strings.Contains(lower, "<title>just a moment")):
+		res.Status, res.Detail = StatusWarn, "CAPTCHA / risk challenge"
+	default:
+		res.Status, res.Detail = StatusWarn, fmt.Sprintf("HTTP %d", code)
 	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	if resp.StatusCode == http.StatusUnavailableForLegalReasons || (traceRegion != "" && restrictedCountryCodes[traceRegion]) {
-		res.Status = StatusBlocked
-		res.Detail = "Region unsupported"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusMethodNotAllowed || resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Detail = "API & Web reachable"
-		return res
-	}
-	if resp.StatusCode == http.StatusForbidden {
-		res.Status = StatusBlocked
-		res.Detail = "Blocked (HTTP 403)"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
 	return res
 }
 
@@ -1078,7 +752,7 @@ func probeGitHubAPI(ctx context.Context, proxyURL *url.URL, target string) Probe
 	res := ProbeResult{
 		ID:        "github_api",
 		Name:      "GitHub API",
-		Category:  CategoryCore,
+		Category:  CategoryReference,
 		TargetURL: target,
 	}
 	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
@@ -1089,6 +763,7 @@ func probeGitHubAPI(ctx context.Context, proxyURL *url.URL, target string) Probe
 	resp, _, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
+		res.Timing, res.LatencyMs = &timing, timing.TotalMs
 		res.Detail = compactNetError(err)
 		res.HintKey = "hint_github_api"
 		return res
@@ -1102,7 +777,7 @@ func probeGitHubAPI(ctx context.Context, proxyURL *url.URL, target string) Probe
 		res.Detail = "Reachable"
 		return res
 	}
-	if resp.StatusCode == http.StatusForbidden {
+	if resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0" {
 		res.Status = StatusWarn
 		res.Detail = "Rate limited (HTTP 403)"
 		res.HintKey = "hint_github_ratelimit"
@@ -1174,12 +849,13 @@ func probeCustomService(ctx context.Context, proxyURL *url.URL, target CustomSer
 	req, err := http.NewRequestWithContext(pctx, http.MethodGet, probeURL, nil)
 	if err != nil {
 		res.Status = StatusError
-		res.Detail = err.Error()
+		res.Detail = "Invalid target"
 		return res
 	}
 	resp, _, timing, err := traceDo(pctx, client, req)
 	if err != nil {
 		res.Status = StatusError
+		res.Timing, res.LatencyMs = &timing, timing.TotalMs
 		res.Detail = compactNetError(err)
 		res.HintKey = "hint_custom_service"
 		return res
@@ -1200,324 +876,9 @@ func probeCustomService(ctx context.Context, proxyURL *url.URL, target CustomSer
 	return res
 }
 
-func probeYouTube(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) ProbeResult {
-	res := ProbeResult{
-		ID:        "youtube",
-		Name:      "YouTube",
-		Category:  CategoryStreaming,
-		TargetURL: ep.YouTubePremium,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	var (
-		resp    *http.Response
-		body    []byte
-		timing  StageTiming
-		err     error
-		cdnCode string
-		wg      sync.WaitGroup
-	)
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.YouTubePremium, nil)
-		req.Header.Set("Cookie", "CONSENT=YES+cb.20230531-04-p0.en+FX+908")
-		resp, body, timing, err = traceDo(pctx, client, req)
-	}()
-	if ep.YouTubeCDN != "" {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			if creq, cerr := http.NewRequestWithContext(pctx, http.MethodGet, ep.YouTubeCDN, nil); cerr == nil {
-				cclient := newHTTPClient(proxyURL, "", probeTimeout, true)
-				if cresp, cbody, _, cdoErr := traceDo(pctx, cclient, creq); cdoErr == nil && cresp.StatusCode == http.StatusOK {
-					cdnCode = parseYouTubeCDN(string(cbody))
-				}
-			}
-		}()
-	}
-	wg.Wait()
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	status, region, detail := parseYouTubePremium(resp.StatusCode, string(body))
-	if cdnCode != "" {
-		detail = detail + " · CDN " + cdnCode
-	}
-
-	res.Status = status
-	res.Region = region
-	res.Detail = detail
-	return res
-}
-
-func parseYouTubePremium(statusCode int, body string) (status, region, detail string) {
-	if m := reYTCountry.FindStringSubmatch(body); len(m) > 1 {
-		region = m[1]
-	}
-	if statusCode != http.StatusOK {
-		return StatusBlocked, region, fmt.Sprintf("HTTP %d", statusCode)
-	}
-	if strings.Contains(body, "Premium is not available in your country") {
-		return StatusWarn, region, "Premium unavailable"
-	}
-	if strings.Contains(body, "YouTube Premium") || region != "" {
-		return StatusOK, region, "Premium available"
-	}
-	return StatusWarn, region, "Reachable"
-}
-
-func parseYouTubeCDN(body string) string {
-	if m := reYTCDN.FindStringSubmatch(strings.ToLower(body)); len(m) > 1 {
-		if ap := reYTCDNAirport.FindStringSubmatch(m[1]); len(ap) > 1 {
-			return strings.ToUpper(ap[1])
-		}
-	}
-	return ""
-}
-
-func probeNetflix(ctx context.Context, proxyURL *url.URL, ep probeEndpoints) ProbeResult {
-	res := ProbeResult{
-		ID:        "netflix",
-		Name:      "Netflix",
-		Category:  CategoryStreaming,
-		TargetURL: ep.NetflixTitle1,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.NetflixTitle1, nil)
-	resp, body, timing, err := traceDo(pctx, client, req)
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	region := parseNetflixRegion(string(body))
-	if resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Region = region
-		res.Detail = "Full unlock"
-		return res
-	}
-	if resp.StatusCode == http.StatusForbidden {
-		res.Status = StatusBlocked
-		res.Detail = "IP banned (HTTP 403)"
-		return res
-	}
-
-	// Fallback: check Originals-only title
-	if ep.NetflixOrig != "" {
-		oreq, _ := http.NewRequestWithContext(pctx, http.MethodGet, ep.NetflixOrig, nil)
-		if oresp, obody, _, oerr := traceDo(pctx, client, oreq); oerr == nil && oresp.StatusCode == http.StatusOK {
-			if region == "" {
-				region = parseNetflixRegion(string(obody))
-			}
-			res.Status = StatusWarn
-			res.Region = region
-			res.Detail = "Originals only"
-			return res
-		}
-	}
-
-	res.Status = StatusBlocked
-	res.Region = region
-	res.Detail = fmt.Sprintf("Unavailable (HTTP %d)", resp.StatusCode)
-	return res
-}
-
-func parseNetflixRegion(body string) string {
-	if m := reNetflixReqCtry.FindStringSubmatch(body); len(m) > 1 {
-		return m[1]
-	}
-	if m := reNetflixCountry.FindStringSubmatch(body); len(m) > 1 {
-		return m[1]
-	}
-	return ""
-}
-
-func probeDisney(ctx context.Context, proxyURL *url.URL, target string) ProbeResult {
-	res := ProbeResult{
-		ID:        "disney",
-		Name:      "Disney+",
-		Category:  CategoryStreaming,
-		TargetURL: target,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, target, nil)
-	resp, body, timing, err := traceDo(pctx, client, req)
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	lower := strings.ToLower(string(body))
-	finalURL := ""
-	if resp.Request != nil && resp.Request.URL != nil {
-		finalURL = strings.ToLower(resp.Request.URL.String())
-	}
-	if strings.Contains(finalURL, "unavailable") || strings.Contains(lower, "not available in your region") || resp.StatusCode == http.StatusForbidden {
-		res.Status = StatusBlocked
-		res.Detail = "Region unavailable"
-		return res
-	}
-	if resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Detail = "Available"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	return res
-}
-
-func probeSpotify(ctx context.Context, proxyURL *url.URL, target string) ProbeResult {
-	res := ProbeResult{
-		ID:        "spotify",
-		Name:      "Spotify",
-		Category:  CategoryStreaming,
-		TargetURL: target,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, target, nil)
-	resp, body, timing, err := traceDo(pctx, client, req)
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	lower := strings.ToLower(string(body))
-	if resp.StatusCode == http.StatusForbidden || strings.Contains(lower, "not available in your country") {
-		res.Status = StatusBlocked
-		res.Detail = "Region unavailable"
-		return res
-	}
-	if resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Detail = "Available"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	return res
-}
-
-func probeTikTok(ctx context.Context, proxyURL *url.URL, target string) ProbeResult {
-	res := ProbeResult{
-		ID:        "tiktok",
-		Name:      "TikTok",
-		Category:  CategoryStreaming,
-		TargetURL: target,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, true)
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, target, nil)
-	resp, body, timing, err := traceDo(pctx, client, req)
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnavailableForLegalReasons {
-		res.Status = StatusBlocked
-		res.Detail = fmt.Sprintf("Blocked (HTTP %d)", resp.StatusCode)
-		return res
-	}
-	reRegion := regexp.MustCompile(`"region"\s*:\s*"([A-Z]{2})"`)
-	if m := reRegion.FindStringSubmatch(string(body)); len(m) > 1 {
-		res.Region = m[1]
-	}
-	if resp.StatusCode == http.StatusOK {
-		res.Status = StatusOK
-		res.Detail = "Available"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	return res
-}
-
-func probeGoogleSearch(ctx context.Context, proxyURL *url.URL, target string) ProbeResult {
-	res := ProbeResult{
-		ID:        "google_search",
-		Name:      "Google Search",
-		Category:  CategoryStreaming,
-		TargetURL: target,
-	}
-	pctx, cancel := context.WithTimeout(ctx, probeTimeout)
-	defer cancel()
-
-	client := newHTTPClient(proxyURL, "", probeTimeout, false)
-	req, _ := http.NewRequestWithContext(pctx, http.MethodGet, target, nil)
-	resp, _, timing, err := traceDo(pctx, client, req)
-	if err != nil {
-		res.Status = StatusError
-		res.Detail = compactNetError(err)
-		return res
-	}
-	res.StatusCode = resp.StatusCode
-	res.LatencyMs = timing.TotalMs
-	res.Timing = &timing
-
-	loc := strings.ToLower(resp.Header.Get("Location"))
-	if resp.StatusCode == http.StatusTooManyRequests || strings.Contains(loc, "/sorry/") {
-		res.Status = StatusWarn
-		res.Detail = "CAPTCHA / risk challenge"
-		res.HintKey = "hint_google_captcha"
-		return res
-	}
-	if strings.Contains(loc, "google.cn") {
-		res.Status = StatusBlocked
-		res.Detail = "Redirected to CN"
-		res.HintKey = "hint_region_blocked"
-		return res
-	}
-	if resp.StatusCode >= 200 && resp.StatusCode < 400 {
-		res.Status = StatusOK
-		res.Detail = "Clean (no CAPTCHA)"
-		return res
-	}
-	res.Status = StatusWarn
-	res.Detail = fmt.Sprintf("HTTP %d", resp.StatusCode)
-	return res
-}
-
 func parseCloudflareTraceLoc(body string) string {
 	for _, line := range strings.Split(body, "\n") {
-		if strings.HasPrefix(line, "loc=") {
+		if strings.HasPrefix(line, "loc=") && len(strings.TrimSpace(line)) == 6 {
 			return strings.ToUpper(strings.TrimSpace(strings.TrimPrefix(line, "loc=")))
 		}
 	}
@@ -1572,8 +933,22 @@ func compactNetError(err error) string {
 	if err == nil {
 		return ""
 	}
-	if errors.Is(err, context.DeadlineExceeded) {
+	var netErr net.Error
+	if errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &netErr) && netErr.Timeout()) {
 		return "Timeout"
+	}
+	var dnsErr *net.DNSError
+	if errors.As(err, &dnsErr) {
+		return "DNS lookup failed"
+	}
+	if errors.Is(err, syscall.EAFNOSUPPORT) {
+		return "Address family unsupported"
+	}
+	if errors.Is(err, syscall.ENETUNREACH) || errors.Is(err, syscall.EHOSTUNREACH) {
+		return "No route"
+	}
+	if reason := platformSocketError(err); reason != "" {
+		return reason
 	}
 	if errors.Is(err, context.Canceled) {
 		return "Canceled"
@@ -1594,8 +969,8 @@ func compactNetError(err error) string {
 	if strings.Contains(msg, "EOF") || strings.Contains(msg, "connection reset") || strings.Contains(msg, "aborted") {
 		return "Connection reset"
 	}
-	if len(msg) > 96 {
-		return msg[:96] + "…"
+	if strings.Contains(msg, "tls:") || strings.Contains(msg, "x509:") {
+		return "TLS handshake failed"
 	}
-	return msg
+	return "Connection failed"
 }

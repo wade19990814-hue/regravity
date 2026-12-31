@@ -3036,12 +3036,12 @@ const TOOLS = [
   {
     name: 'run_network_check',
     title: 'Run AI network connectivity check',
-    description: 'Check connectivity, region availability, and latency for Google/Antigravity, OpenAI, Anthropic, GitHub, and optional web services. Returns a secret-redacted diagnostic report.',
+    description: 'Check connectivity, region availability, and latency for Google/Antigravity, OpenAI, Anthropic, GitHub, and web exits. Returns a secret-redacted diagnostic report.',
     inputSchema: {
       type: 'object',
       properties: {
-        mode: { type: 'string', enum: ['full', 'minimal'], description: 'full (AI, core, and web/streaming checks; default) or minimal (AI & core only).' },
-        customProxy: { type: 'string', description: 'Optional HTTP proxy URL (e.g. http://127.0.0.1:7890).' },
+        mode: { type: 'string', enum: ['full', 'minimal'], description: 'full (core, model APIs, web exits, DNS and reference checks) or minimal (AI & core).' },
+        customProxy: { type: 'string', description: 'Optional HTTP, HTTPS or SOCKS5 proxy URL.' },
       },
     },
   },
@@ -3193,7 +3193,7 @@ const TOOLS = [
   {
     name: 'app_run_network_check',
     description: 'App-only: run network connectivity diagnostics.',
-    inputSchema: { type: 'object', properties: { mode: { type: 'string' }, customProxy: { type: 'string' } } },
+    inputSchema: { type: 'object', properties: { mode: { type: 'string', enum: ['full', 'privacy'] }, customProxy: { type: 'string' } } },
     _meta: { ui: { visibility: ['app'] } },
   },
   {
@@ -3674,7 +3674,7 @@ async function handleToolCall(name, args = {}) {
     }
     case 'run_network_check': {
       const customServices = loadSettings().customServices;
-      const report = await runNetworkCheck({ mode: args.mode || 'full', customProxy: args.customProxy || '', customServices });
+      const report = await runNetworkCheck({ mode: args.mode === 'minimal' ? 'minimal' : 'full', customProxy: args.customProxy || '', customServices });
       return toolResult(report.redactedReport, sanitizeReportForModel(report));
     }
     case 'app_list_sessions': {
@@ -3949,6 +3949,8 @@ async function handleMessage(msg) {
       const uri = String(params?.uri || '');
       if (uri === APP_URI) {
         let html = fs.readFileSync(APP_HTML_PATH, 'utf8');
+        html = html.replace('/* REGRAVITY_NETWORK_CSS */', () => fs.readFileSync(path.join(__dirname, 'netcheck.css'), 'utf8'))
+          .replace('<!-- REGRAVITY_NETWORK_PANEL -->', () => '<script>' + fs.readFileSync(path.join(__dirname, 'netcheck-panel.js'), 'utf8') + '</script>');
         const sharedUiPath = path.join(__dirname, 'shared-ui.js');
         if (html.includes('<!-- REGRAVITY_SHARED_UI -->') && fs.existsSync(sharedUiPath)) {
           const sharedUi = fs.readFileSync(sharedUiPath, 'utf8');

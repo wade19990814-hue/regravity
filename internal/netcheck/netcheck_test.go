@@ -2,14 +2,17 @@ package netcheck
 
 import (
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -57,23 +60,13 @@ func TestParseGeminiResponse(t *testing.T) {
 	}
 
 	status, region, _, hint := parseGeminiResponse(200, `...45631641,null,true...,2,1,200,"HKG"...`)
-	if status != StatusBlocked || region != "HK" || hint != "hint_region_blocked" {
-		t.Fatalf("HKG got (%s, %s, %s), want (blocked, HK, hint_region_blocked)", status, region, hint)
+	if status != StatusOK || region != "HK" || hint != "" {
+		t.Fatalf("HKG got (%s, %s, %s), want no restriction inferred from HK alone", status, region, hint)
 	}
 
 	status, _, _, _ = parseGeminiResponse(200, `Sorry, Gemini is not available in your country`)
 	if status != StatusBlocked {
 		t.Fatalf("unsupported country got %s, want blocked", status)
-	}
-}
-
-func TestParseYouTubeHelpers(t *testing.T) {
-	status, region, detail := parseYouTubePremium(200, `"INNERTUBE_CONTEXT_GL":"JP" YouTube Premium`)
-	if status != StatusOK || region != "JP" || detail != "Premium available" {
-		t.Fatalf("got (%s, %s, %s)", status, region, detail)
-	}
-	if cdn := parseYouTubeCDN("1.2.3.4 => nrt12s34"); cdn != "NRT" {
-		t.Fatalf("parseYouTubeCDN got %q, want NRT", cdn)
 	}
 }
 
@@ -98,45 +91,18 @@ func TestRunCheckMinimalAndFullWithMockServer(t *testing.T) {
 		case r.URL.Path == "/gemini":
 			_, _ = w.Write([]byte(`<html>45631641,null,true ,2,1,200,"USA"</html>`))
 		case r.URL.Path == "/cgpt-trace":
-			_, _ = w.Write([]byte("fl=123\nloc=US\n"))
+			_, _ = w.Write([]byte("fl=123\nloc=US\nip=203.0.113.10\n"))
 		case r.URL.Path == "/openai-models":
 			w.WriteHeader(http.StatusUnauthorized)
 			_, _ = w.Write([]byte(`{"error":{"code":"invalid_api_key"}}`))
 		case r.URL.Path == "/claude-trace":
-			_, _ = w.Write([]byte("loc=US\n"))
+			_, _ = w.Write([]byte("loc=US\nip=2001:db8::21\n"))
 		case r.URL.Path == "/anthropic-models":
 			w.WriteHeader(http.StatusUnauthorized)
-		case r.URL.Path == "/grok-trace":
-			_, _ = w.Write([]byte("loc=US\n"))
-		case r.URL.Path == "/grok-api":
-			w.WriteHeader(http.StatusUnauthorized)
-		case r.URL.Path == "/meta-ai":
-			_, _ = w.Write([]byte(`<html>AbraHomeRoot.react</html>`))
-		case r.URL.Path == "/pplx-trace":
-			_, _ = w.Write([]byte("loc=US\n"))
-		case r.URL.Path == "/pplx-api":
-			w.WriteHeader(http.StatusUnauthorized)
-		case r.URL.Path == "/github":
+		case r.URL.Path == "/github" || r.URL.Path == "/releases":
 			_, _ = w.Write([]byte("Design for failure."))
 		case r.URL.Path == "/custom/v1/models":
 			w.WriteHeader(http.StatusUnauthorized)
-		case r.URL.Path == "/yt":
-			_, _ = w.Write([]byte(`"INNERTUBE_CONTEXT_GL":"US" YouTube Premium`))
-		case r.URL.Path == "/ytcdn":
-			_, _ = w.Write([]byte(`203.0.113.10 => sjc07s12`))
-		case r.URL.Path == "/nf1":
-			w.WriteHeader(http.StatusNotFound)
-		case r.URL.Path == "/nforig":
-			_, _ = w.Write([]byte(`{"country":"US"}`))
-		case r.URL.Path == "/disney":
-			_, _ = w.Write([]byte(`<html>Disney+</html>`))
-		case r.URL.Path == "/spotify":
-			_, _ = w.Write([]byte(`<html>Spotify</html>`))
-		case r.URL.Path == "/tiktok":
-			_, _ = w.Write([]byte(`{"region":"US"}`))
-		case r.URL.Path == "/gsearch":
-			w.Header().Set("Location", "https://www.google.com/sorry/index")
-			w.WriteHeader(http.StatusFound)
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -144,33 +110,22 @@ func TestRunCheckMinimalAndFullWithMockServer(t *testing.T) {
 	defer srv.Close()
 
 	ep := probeEndpoints{
-		IPv4Echo:        srv.URL + "/v4",
-		IPv6Echo:        srv.URL + "/v6",
-		GeoIPTemplate:   srv.URL + "/geo/%s",
-		Google204:       srv.URL + "/204",
-		GoogleOAuth:     srv.URL + "/oauth",
-		AntigravityAPI:  srv.URL + "/agapi",
-		GeminiWeb:       srv.URL + "/gemini",
-		ChatGPTTrace:    srv.URL + "/cgpt-trace",
-		OpenAIModels:    srv.URL + "/openai-models",
-		ChatGPTWeb:      srv.URL + "/cgpt-trace",
-		ClaudeTrace:     srv.URL + "/claude-trace",
-		AnthropicAPI:    srv.URL + "/anthropic-models",
-		GrokTrace:       srv.URL + "/grok-trace",
-		GrokAPI:         srv.URL + "/grok-api",
-		MetaAIWeb:       srv.URL + "/meta-ai",
-		PerplexityTrace: srv.URL + "/pplx-trace",
-		PerplexityAPI:   srv.URL + "/pplx-api",
-		GitHubAPI:       srv.URL + "/github",
-		YouTubePremium:  srv.URL + "/yt",
-		YouTubeCDN:      srv.URL + "/ytcdn",
-		NetflixTitle1:   srv.URL + "/nf1",
-		NetflixTitle2:   srv.URL + "/nf1",
-		NetflixOrig:     srv.URL + "/nforig",
-		DisneyPlus:      srv.URL + "/disney",
-		Spotify:         srv.URL + "/spotify",
-		TikTok:          srv.URL + "/tiktok",
-		GoogleSearch:    srv.URL + "/gsearch",
+		IPv4Echo:       srv.URL + "/v4",
+		IPv6Echo:       srv.URL + "/v6",
+		GeoIPTemplate:  srv.URL + "/geo/%s",
+		Google204:      srv.URL + "/204",
+		GoogleOAuth:    srv.URL + "/oauth",
+		AntigravityAPI: srv.URL + "/agapi",
+		CloudDaily:     srv.URL + "/daily",
+		CloudProd:      srv.URL + "/prod",
+		AICode:         srv.URL + "/aicode",
+		GeminiWeb:      srv.URL + "/gemini",
+		ChatGPTTrace:   srv.URL + "/cgpt-trace",
+		OpenAIModels:   srv.URL + "/openai-models",
+		ClaudeTrace:    srv.URL + "/claude-trace",
+		AnthropicAPI:   srv.URL + "/anthropic-models",
+		GitHubAPI:      srv.URL + "/github",
+		Releases:       srv.URL + "/releases",
 	}
 
 	customSvcs := []CustomServiceTarget{
@@ -185,21 +140,21 @@ func TestRunCheckMinimalAndFullWithMockServer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("runCheckWithEndpoints minimal: %v", err)
 	}
+	samples := minReport.Diagnostics.Exits
+	if len(samples) != 2 || samples[0].StatusCode != 200 || samples[0].Region != "US" || samples[0].Label != "A" || !samples[0].SameAsMain || samples[0].IP != "203.0.113.10" || samples[1].Label != "C" || samples[1].SameAsMain || samples[1].Family != "IPv6" {
+		t.Fatalf("bad exit grouping: %+v", samples)
+	}
 	if !minReport.DualStackMismatch {
 		t.Fatalf("expected DualStackMismatch=true (US vs HK)")
 	}
 	if !minReport.RestrictedRegion {
 		t.Fatalf("expected RestrictedRegion=true (HK on IPv6)")
 	}
-	if len(minReport.Probes) != 11 {
-		t.Fatalf("minimal mode probes = %d, want 11 (10 builtin + 1 custom)", len(minReport.Probes))
+	if len(minReport.Probes) != 9 {
+		t.Fatalf("minimal mode probes = %d, want 9 (8 builtin + 1 custom)", len(minReport.Probes))
 	}
 	for _, p := range minReport.Probes {
-		if p.ID == "antigravity_api" {
-			if p.Status != StatusWarn || p.HintKey != "hint_exit_restricted_unlock" {
-				t.Fatalf("antigravity_api on restricted exit = %s (%s), want warn/hint_exit_restricted_unlock", p.Status, p.HintKey)
-			}
-		} else if p.Status != StatusOK {
+		if p.Status != StatusOK {
 			t.Fatalf("probe %s status = %s (%s), want ok", p.ID, p.Status, p.Detail)
 		}
 		if p.Timing == nil {
@@ -208,25 +163,26 @@ func TestRunCheckMinimalAndFullWithMockServer(t *testing.T) {
 	}
 
 	// Test Full mode (also the default when Mode is omitted)
+	// The Claude web trace can be denied while its API responds normally.
+	ep.ClaudeTrace = srv.URL + "/agapi"
 	fullReport, err := runCheckWithEndpoints(context.Background(), CheckOptions{}, ep)
 	if err != nil {
 		t.Fatalf("runCheckWithEndpoints full: %v", err)
 	}
-	if len(fullReport.Probes) != 16 {
-		t.Fatalf("full mode probes = %d, want 16", len(fullReport.Probes))
+	if len(fullReport.Probes) != 11 {
+		t.Fatalf("full mode probes = %d, want 11", len(fullReport.Probes))
 	}
 	byID := map[string]ProbeResult{}
 	for _, p := range fullReport.Probes {
 		byID[p.ID] = p
 	}
-	if byID["netflix"].Status != StatusWarn || byID["netflix"].Detail != "Originals only" {
-		t.Fatalf("netflix = %+v, want warn/Originals only", byID["netflix"])
+	if web := fullReport.Diagnostics.Exits[1]; web.StatusCode != 403 || web.Label != "" || byID["claude"].Status != StatusOK || byID["chatgpt"].Region != "" {
+		t.Fatalf("web and API results must be independent: %+v", web)
 	}
-	if !strings.Contains(byID["youtube"].Detail, "CDN SJC") {
-		t.Fatalf("youtube detail = %q, want CDN SJC", byID["youtube"].Detail)
-	}
-	if byID["google_search"].Status != StatusWarn || byID["google_search"].HintKey != "hint_google_captcha" {
-		t.Fatalf("google_search = %+v, want warn/hint_google_captcha", byID["google_search"])
+	for _, id := range []string{"google_204", "github_api", "releases"} {
+		if p := byID[id]; p.Category != CategoryReference || p.Status != StatusOK {
+			t.Fatalf("reference %s = %+v", id, p)
+		}
 	}
 
 	// Test Single probe retest
@@ -335,6 +291,15 @@ func TestSpeedTestAndCancel(t *testing.T) {
 }
 
 func TestGeoIPFallbackAndIPv6Validation(t *testing.T) {
+	for err, want := range map[error]string{
+		context.DeadlineExceeded: "Timeout",
+		syscall.ENETUNREACH:      "No route",
+		syscall.EAFNOSUPPORT:     "Address family unsupported",
+	} {
+		if got := compactNetError(&net.OpError{Op: "dial", Net: "tcp6", Err: err}); got != want {
+			t.Fatalf("%v classified as %q, want %q", err, got, want)
+		}
+	}
 	var info ExitInfo
 	populateGeoIP(&info, []byte(`{"country":"JP","city":"Tokyo","org":"AS13335 Cloudflare, Inc."}`))
 	if info.CountryCode != "JP" || info.ASN != "AS13335" || info.ISP != "Cloudflare, Inc." {
@@ -543,4 +508,93 @@ func TestDialContextIPv4PreferenceAndIPv6Fallback(t *testing.T) {
 			t.Fatalf("dialed networks = %v, want [tcp tcp tcp]", nets)
 		}
 	})
+}
+
+func TestDiagnosticProbeBoundaries(t *testing.T) {
+	// Cancel before collection so even a regression cannot send a public probe.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	proxy, _ := url.Parse("http://127.0.0.1:7890")
+	for _, active := range []bool{false, true} {
+		d := collectDiagnostics(ctx, ProxyEnvInfo{TunActive: true}, proxy, "", active)
+		if !d.Explicit || len(d.DNS) != 0 || d.Leak.State != "skipped" {
+			t.Fatalf("unexpected system probes with proxy (active=%t): %+v", active, d)
+		}
+	}
+
+	leak, udp, ecs := runLeakCheck(ctx, "")
+	d := Diagnostics{Leak: leak, udpRaw: udp, ecsRaw: ecs}
+	d.finish(&CheckReport{})
+	if d.Leak.UDPState != "unknown" || d.Leak.ECSState != "unknown" {
+		t.Fatalf("missing observations must stay unknown: %+v", d.Leak)
+	}
+}
+
+func TestDiagnosticEvidence(t *testing.T) {
+	if strings.Contains(redactProxyString("https=http://user:pass@proxy:81;http=http://user:pass@proxy:82"), "pass") {
+		t.Fatal("proxy list leaks user info")
+	}
+	for _, raw := range []string{"ftp://proxy", "http://bad:99999", "http://abc:secret@%"} {
+		if _, _, _, err := resolveProxy("", ProxyEnvInfo{rawEffectiveProxy: raw}); err == nil || strings.Contains(err.Error(), "secret") {
+			t.Fatal("unsafe auto proxy fallback")
+		}
+	}
+	if _, _, _, err := resolveProxy("", ProxyEnvInfo{EffectiveMode: "system"}); err == nil {
+		t.Fatal("empty system proxy accepted")
+	}
+
+	// STUN XOR-MAPPED-ADDRESS IPv4 parsing and transaction-ID verification.
+	txID := []byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
+	pkt := make([]byte, 32)
+	binary.BigEndian.PutUint16(pkt[0:2], 0x0101)
+	binary.BigEndian.PutUint16(pkt[2:4], 12)
+	binary.BigEndian.PutUint32(pkt[4:8], stunMagicCookie)
+	copy(pkt[8:20], txID)
+	binary.BigEndian.PutUint16(pkt[20:22], 0x0020) // XOR-MAPPED-ADDRESS
+	binary.BigEndian.PutUint16(pkt[22:24], 8)
+	pkt[25] = 0x01 // IPv4
+	binary.BigEndian.PutUint32(pkt[28:32], binary.BigEndian.Uint32([]byte{203, 0, 113, 42})^stunMagicCookie)
+	if addr, ok := parseSTUNResponse(pkt, txID); !ok || addr.String() != "203.0.113.42" {
+		t.Fatalf("parseSTUNResponse = (%v, %v), want 203.0.113.42", addr, ok)
+	}
+	if _, ok := parseSTUNResponse(pkt, []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}); ok {
+		t.Fatal("parseSTUNResponse accepted mismatched transaction ID")
+	}
+
+	// DNS TXT echo parsing (Akamai concatenated and Google o-o formats).
+	ip, ecs := parseDNSEchoTXT([]string{"ip203.0.113.99", "ns2400:cb00:1009:1024::ac40:d665", "ecs203.0.113.96/27/24"})
+	if ip.String() != "2400:cb00:1009:1024::ac40:d665" || ecs.String() != "203.0.113.96/27" {
+		t.Fatalf("parseDNSEchoTXT(akamai) = (%v, %v)", ip, ecs)
+	}
+	ip, ecs = parseDNSEchoTXT([]string{"74.125.18.130", "edns0-client-subnet 203.0.113.0/24"})
+	if ip.String() != "74.125.18.130" || ecs.String() != "203.0.113.0/24" {
+		t.Fatalf("parseDNSEchoTXT(google) = (%v, %v)", ip, ecs)
+	}
+
+	// Gemini API anonymous 403 PERMISSION_DENIED should be treated as reachable, not a warning.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/trace":
+			io.WriteString(w, "loc=HK\nip=203.0.113.8")
+		case "/gemini-denied":
+			w.WriteHeader(http.StatusForbidden)
+			io.WriteString(w, `{"error":{"code":403,"message":"Permission denied on the service.","status":"PERMISSION_DENIED"}}`)
+		case "/region":
+			w.WriteHeader(http.StatusForbidden)
+			io.WriteString(w, "not available in your region")
+		default:
+			w.WriteHeader(http.StatusForbidden)
+		}
+	}))
+	defer srv.Close()
+
+	if g := probeAntigravityAPI(context.Background(), nil, srv.URL+"/gemini-denied"); g.Status != StatusOK {
+		t.Fatalf("Gemini API PERMISSION_DENIED got %+v, want StatusOK", g)
+	}
+	for _, path := range []string{"/denied", "/region"} {
+		p := probeAI(context.Background(), "claude", "Claude", nil, srv.URL+path, srv.URL+"/trace")
+		if (p.HintKey == "hint_region_blocked") != (path == "/region") {
+			t.Fatalf("wrong diagnosis: %+v", p)
+		}
+	}
 }

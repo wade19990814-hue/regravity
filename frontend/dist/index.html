@@ -965,63 +965,124 @@
         <div class="panel-scroll">
           <div class="manager-heading usage-heading">
             <h2 id="netcheckTitle" data-en="Network check" tabindex="-1">网络检测</h2>
+            <div class="netcheck-hero-actions" id="netcheckHeaderActions">
+              <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
+              <button type="button" class="btn-xs btn-outline" id="netcheckSpeedStart"><svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0 M12 14l5-5 M6 12h1 M12 7v1 M17 12h1"/></svg><span data-en="Speed test">带宽测速</span></button>
+              <button type="button" class="btn-xs btn-danger-ghost hidden" id="netcheckSpeedStop" data-en="Stop">停止</button>
+              <button type="button" class="btn-xs btn-outline" id="netcheckRun"><svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span data-en="Connectivity check">连通检测</span></button>
+            </div>
           </div>
 
-          <!-- Card 1: Verdict, Exit/Proxy Summary & On-Demand Speed Test -->
-          <section class="card netcheck-hero-card">
-            <div class="netcheck-hero-top">
-              <div class="netcheck-verdict-wrap">
-                <span class="netcheck-verdict-dot" id="netcheckVerdictDot" aria-hidden="true"></span>
-                <div class="netcheck-verdict-text" id="netcheckVerdictText" data-en="Not checked yet">尚未检测</div>
+          <section class="card netcheck-hero-card" id="netcheckHeroCard">
+            <div class="netcheck-hero-top" id="netcheckHeroTop">
+              <div class="netcheck-gauge hidden" id="netcheckGauge">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29"/>
+                  <circle cx="32" cy="32" r="29" pathLength="100" id="netcheckArc"/>
+                </svg>
+                <strong id="netcheckCount"></strong>
+                <span data-en="Services">服务</span>
               </div>
-              <div class="netcheck-hero-actions">
-                <button type="button" class="btn-xs btn-ghost hidden" id="netcheckCopyReport" data-en="Copy redacted report">复制脱敏报告</button>
-                <button type="button" class="btn-xs btn-primary" id="netcheckRun" data-en="Start check">开始检测</button>
-              </div>
-            </div>
+              <svg class="netcheck-radar" viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true">
+                <circle cx="32" cy="32" r="29" opacity=".26"/><circle cx="32" cy="32" r="19" opacity=".4"/>
+                <circle cx="32" cy="32" r="9" opacity=".55"/>
+                <path d="M32 32V3a29 29 0 0 1 24 13Z" fill="currentColor" opacity=".12"/>
+                <path d="m32 32 24-16" stroke-width="2"/>
+                <g fill="currentColor"><circle cx="32" cy="32" r="2"/><circle cx="19" cy="46" r="2.5"/><circle cx="40" cy="15" r="2.5"/></g>
+              </svg>
+              <div class="netcheck-overview">
+                <div class="netcheck-verdict-wrap">
+                  <span class="netcheck-verdict-dot" id="netcheckVerdictDot" aria-hidden="true"></span>
+                  <div class="netcheck-verdict-text" id="netcheckVerdictText" role="status" data-en="Not checked yet">尚未检测</div>
+                  <span id="netcheckVerdictTip" class="info-tip hidden" tabindex="0" role="note"></span>
+                </div>
 
-            <div class="netcheck-meta-row">
-              <div class="netcheck-meta-items" id="netcheckMetaItems"></div>
+                <div class="netcheck-env-line" id="netcheckEnvLine">
+                  <div class="netcheck-meta-items" id="netcheckMetaItems"></div>
+                </div>
+              </div>
               <button type="button" class="text-link netcheck-proxy-toggle" id="netcheckProxyToggle" aria-expanded="false" data-en="Custom proxy">指定代理</button>
             </div>
-
+            <div class="netcheck-idle-actions hidden" id="netcheckIdleActions"></div>
+            <div class="netcheck-identity-grid hidden" id="netcheckIdentityGrid"></div>
             <div class="netcheck-proxy-drawer hidden" id="netcheckProxyDrawer">
               <div class="usage-segmented" id="netcheckProxyMode" role="radiogroup" aria-label="代理模式">
                 <button type="button" class="usage-seg-btn is-active" data-proxy-mode="auto" role="radio" aria-checked="true" data-en="Follow system / env">跟随当前环境</button>
                 <button type="button" class="usage-seg-btn" data-proxy-mode="custom" role="radio" aria-checked="false" data-en="Custom proxy">指定本地代理</button>
               </div>
-              <input type="text" id="netcheckProxyInput" class="netcheck-proxy-input hidden" dir="ltr" placeholder="http://127.0.0.1:7890" aria-label="自定义代理地址" />
+              <input type="text" autocomplete="off" spellcheck="false" id="netcheckProxyInput" class="netcheck-proxy-input hidden" dir="ltr" placeholder="http://127.0.0.1:7890" aria-label="自定义代理地址" />
             </div>
-
-            <div class="netcheck-warnings hidden" id="netcheckWarnings" role="alert"></div>
+            <div class="netcheck-idle-caps hidden" id="netcheckIdleCaps">
+              <span data-en="Exit &amp; route">出口与路由</span>
+              <span data-en="Antigravity core">Antigravity 核心</span>
+              <span data-en="Model services">模型服务</span>
+              <span data-en="Website exit routing">站点出口分流</span>
+            </div>
           </section>
 
-          <!-- Card 2: Unified Services List -->
-          <section class="card netcheck-services-card hidden" id="netcheckServicesCard">
+          <section class="netcheck-services-card hidden" id="netcheckServicesCard">
             <div class="netcheck-groups" id="netcheckGroups"></div>
+            <div class="card netcheck-ref-strip hidden" id="netcheckReferences"></div>
           </section>
 
-          <!-- Independent On-Demand Speed Test Strip -->
-          <section class="card netcheck-speed-card">
-            <div class="netcheck-speed-row">
+          <details class="card netcheck-diagnostics hidden" id="netcheckDiagnostics">
+            <summary>
+              <svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
+              <span data-en="Routing &amp; leak check">分流与防泄漏</span>
+              <span class="netcheck-diag-badge hidden" id="netcheckDiagBadge"></span>
+            </summary>
+            <div class="netcheck-diag-body">
+              <div class="netcheck-diag-grid">
+                <div class="netcheck-diag-col" id="netcheckExitCol"></div>
+                <div class="netcheck-diag-col">
+                  <div class="netcheck-col-head">
+                    <span class="title-with-tip">
+                      <span data-en="Leak check">防泄漏检测</span>
+                      <span id="netcheckScopeTip" class="info-tip" tabindex="0" role="note"></span>
+                    </span>
+                    <button type="button" class="btn-xs btn-outline" id="netcheckPrivacyRun" data-en="Start check">开始检测</button>
+                  </div>
+                  <div id="netcheckLeakFacts" class="netcheck-facts"></div>
+                </div>
+              </div>
+              <div id="netcheckNotes" class="netcheck-notes hidden"></div>
+              <div id="netcheckDiff" class="netcheck-diff hidden"></div>
+            </div>
+          </details>
+
+          <!-- Independent On-Demand Speed Test Card (revealed when started) -->
+          <section class="card netcheck-speed-card hidden" id="netcheckSpeedCard">
+            <div class="netcheck-speed-head">
               <div class="netcheck-speed-title-wrap">
+                <svg class="netcheck-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0 M12 14l5-5 M6 12h1 M12 7v1 M17 12h1"/></svg>
                 <span class="netcheck-speed-title" data-en="Speed test">带宽测速</span>
                 <span class="netcheck-speed-sub" id="netcheckSpeedSub" data-en="~8 MB">约 8 MB</span>
               </div>
-              <div class="netcheck-speed-metrics">
-                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Download">下行</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedDown">—</strong></span>
-                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Upload">上行</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedUp">—</strong></span>
-                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Latency">延迟</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedLatency">—</strong></span>
-                <span class="netcheck-speed-item"><span class="netcheck-speed-stat-label" data-en="Jitter">抖动</span> <strong class="netcheck-speed-stat-val" id="netcheckSpeedJitter">—</strong></span>
-              </div>
-              <div class="netcheck-speed-actions">
-                <button type="button" class="btn-xs btn-outline" id="netcheckSpeedStart" data-en="Start speed test">开始测速</button>
-                <button type="button" class="btn-xs btn-danger-ghost hidden" id="netcheckSpeedStop" data-en="Stop">停止</button>
-              </div>
+              <span class="netcheck-diag-badge hidden" id="netcheckSpeedBadge"></span>
             </div>
             <div class="netcheck-speed-progress hidden" id="netcheckSpeedProgress">
               <div class="netcheck-speed-track"><div class="netcheck-speed-fill" id="netcheckSpeedFill"></div></div>
               <span class="netcheck-speed-stage" id="netcheckSpeedStage"></span>
+            </div>
+            <div class="netcheck-speed-grid">
+              <div class="netcheck-speed-metric is-down">
+                <span class="netcheck-speed-stat-label"><span class="netcheck-speed-arrow" aria-hidden="true">↓</span><span data-en="Download">下行</span></span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedDown">—</strong>
+                <span class="netcheck-speed-meter" aria-hidden="true"><span class="netcheck-speed-meter-fill" id="netcheckSpeedDownBar"></span></span>
+              </div>
+              <div class="netcheck-speed-metric is-up">
+                <span class="netcheck-speed-stat-label"><span class="netcheck-speed-arrow" aria-hidden="true">↑</span><span data-en="Upload">上行</span></span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedUp">—</strong>
+                <span class="netcheck-speed-meter" aria-hidden="true"><span class="netcheck-speed-meter-fill" id="netcheckSpeedUpBar"></span></span>
+              </div>
+              <div class="netcheck-speed-metric">
+                <span class="netcheck-speed-stat-label" data-en="Latency">延迟</span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedLatency">—</strong>
+              </div>
+              <div class="netcheck-speed-metric">
+                <span class="netcheck-speed-stat-label" data-en="Jitter">抖动</span>
+                <strong class="netcheck-speed-stat-val" id="netcheckSpeedJitter">—</strong>
+              </div>
             </div>
             <div class="netcheck-speed-msg hidden" id="netcheckSpeedMsg" role="status"></div>
           </section>

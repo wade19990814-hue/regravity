@@ -3,6 +3,7 @@ package netcheck
 const (
 	ModeMinimal = "minimal"
 	ModeFull    = "full"
+	ModePrivacy = "privacy"
 
 	StatusOK      = "ok"
 	StatusWarn    = "warn"
@@ -12,7 +13,7 @@ const (
 	CategoryCore      = "core"
 	CategoryAI        = "ai"
 	CategoryCustom    = "custom"
-	CategoryStreaming = "streaming"
+	CategoryReference = "reference"
 )
 
 // ProxyEnvInfo describes the detected local proxy and TUN environment.
@@ -65,7 +66,8 @@ type ProbeResult struct {
 	LatencyMs  int64        `json:"latencyMs,omitempty"`
 	JitterMs   int64        `json:"jitterMs,omitempty"`
 	Timing     *StageTiming `json:"timing,omitempty"`
-	TargetURL  string       `json:"targetUrl,omitempty"`
+	web        exitSample
+	TargetURL  string `json:"targetUrl,omitempty"`
 }
 
 // CustomServiceTarget describes an enabled custom OpenAI-compatible service to probe.
@@ -84,6 +86,7 @@ type CheckOptions struct {
 
 // CheckReport aggregates environment detection, dual-stack exit info, and probes.
 type CheckReport struct {
+	Diagnostics       Diagnostics   `json:"diagnostics"`
 	Mode              string        `json:"mode"`
 	ProxyMode         string        `json:"proxyMode"`
 	ProxyUsed         string        `json:"proxyUsed,omitempty"`
