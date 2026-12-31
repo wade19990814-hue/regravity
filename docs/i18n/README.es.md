@@ -128,7 +128,7 @@ Estas herramientas funcionan sin parchear Antigravity — dentro de `regravity.e
 - **Sesiones**: Busca a texto completo en conversaciones locales, alterna bloques de pensamiento y herramientas, copia resúmenes de traspaso, exporta Markdown o mueve sesiones antiguas de forma segura a la Papelera del sistema.
 - **Notas locales**: Cambia a la subpágina **Notas** para crear, buscar, editar y copiar notas Markdown reutilizables (con fecha y hora, sesión de origen y proyecto), convertir cualquier elemento fijado en una nota con un clic (**Guardar como nota**) y dejar que Antigravity lea o guarde notas en el chat mediante el Skill de Regravity.
 - **Uso de sesiones**: Revisa totales de tokens, tasa de aciertos de caché, coste estimado de API, mapa de calor de actividad diaria, desglose por modelo o espacio de trabajo y alertas de salud de caché.
-- **Prueba de red**: Comprueba el enrutamiento proxy/TUN y las regiones de salida **IPv4 / IPv6** (pasa el cursor para ver el proveedor ISP), verifica la disponibilidad de servicios de IA, ejecuta una prueba de velocidad bajo demanda y copia un informe censurado.
+- **Prueba de red**: Comprueba las rutas de proxy/TUN, los datos de salida **IPv4 / IPv6** (región, proveedor, ASN) y el acceso a Antigravity y a los servicios de IA. Compara las salidas de ChatGPT, Claude y Cloudflare, comprueba bajo demanda si hay fugas en **UDP/STUN y DNS/ECS del resolutor ascendente**, mide la velocidad y copia un informe sin datos sensibles. Al especificar un proxy se omiten las pruebas de DNS del sistema y UDP. La prueba opcional de STUN por IPv4 puede revelar tu IP pública y no evalúa WebRTC del navegador. Si no hay respuesta, el resultado no es concluyente.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivo de sesiones locales en modo oscuro con marcadores, pestaña Notas, bloque de razonamiento e interruptor de llamadas a herramientas"></a>
@@ -138,7 +138,7 @@ Estas herramientas funcionan sin parchear Antigravity — dentro de `regravity.e
 <p align="center"><sub>Archivo de sesiones y Notas locales independientes (conversión de pin a nota en un clic y acceso vía Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel de uso de sesiones con resumen de tokens, mapa de calor de actividad y tendencia diaria"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Resumen de tokens, tendencia diaria y uso por modelo"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Comprobación de red con proxy y regiones de salida IPv4/IPv6 enmascaradas, prueba de velocidad y estado de servicios de IA"></a>
 </p>
 

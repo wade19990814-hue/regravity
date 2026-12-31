@@ -128,7 +128,7 @@ Diese Werkzeuge funktionieren ohne Patch für Antigravity — in `regravity.exe`
 - **Sitzungen**: Durchsuchen Sie lokale Gespräche im Volltext, blenden Sie Denk- und Werkzeugblöcke ein oder aus, kopieren Sie Übergabe-Zusammenfassungen, exportieren Sie Markdown oder verschieben Sie alte Sitzungen sicher in den Papierkorb des Betriebssystems.
 - **Lokale Notizen**: Wechseln Sie zur Unterseite **Notizen**, um wiederverwendbare Markdown-Notizen (mit Zeitstempel, Quellsitzung und Projekt) zu erstellen, zu durchsuchen, zu bearbeiten und zu kopieren, jeden Pin per Klick in eine Notiz umzuwandeln (**Als Notiz speichern**) und Antigravity über den Regravity Skill im Chat Notizen lesen oder speichern zu lassen.
 - **Sitzungsverbrauch**: Prüfen Sie Token-Summen, Cache-Trefferquote, geschätzte API-Kosten, tägliche Aktivitäts-Heatmap, Aufschlüsselung nach Modell/Arbeitsbereich sowie Hinweise zur Cache-Gesundheit.
-- **Netzwerkprüfung**: Überprüfen Sie Proxy-/TUN-Routing und **IPv4 / IPv6**-Ausgangsregionen (für ISP-Infos mit der Maus darüberfahren), testen Sie die Erreichbarkeit von KI-Diensten, starten Sie bei Bedarf einen Geschwindigkeitstest und kopieren Sie einen geschwärzten Bericht.
+- **Netzwerkprüfung**: Prüfen Sie das Proxy-/TUN-Routing, die **IPv4-/IPv6**-Ausgangsdaten (Region, Anbieter, ASN) und die Erreichbarkeit von Antigravity und KI-Diensten. Vergleichen Sie die Ausgangsadressen für ChatGPT, Claude und Cloudflare, prüfen Sie bei Bedarf **UDP/STUN und vorgelagertes DNS/ECS** auf Lecks, messen Sie die Bandbreite und kopieren Sie einen bereinigten Bericht. Bei expliziter Proxy-Angabe entfallen die Tests für System-DNS und UDP. Der optionale IPv4-STUN-Test kann Ihre öffentliche IP-Adresse offenlegen und prüft WebRTC im Browser nicht. Bleibt eine Antwort aus, ist das Ergebnis offen.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokales Sitzungsarchiv im dunklen Modus mit Lesezeichen, Notizen-Tab, Denkblock und Schalter für Werkzeugaufrufe"></a>
@@ -138,7 +138,7 @@ Diese Werkzeuge funktionieren ohne Patch für Antigravity — in `regravity.exe`
 <p align="center"><sub>Sitzungsarchiv &amp; eigenständige lokale Notizen (Pin-zu-Notiz mit einem Klick &amp; per Skill abrufbar)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Sitzungsverbrauchs-Dashboard mit Token-Übersicht, Aktivitäts-Heatmap und Tagestrend"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tokenübersicht, Tagesverlauf und Verbrauch je Modell"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Netzwerkprüfung mit maskiertem Proxy und IPv4/IPv6-Ausgangsregionen, Geschwindigkeitstest und KI-Dienststatus"></a>
 </p>
 

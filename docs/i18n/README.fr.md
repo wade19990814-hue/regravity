@@ -128,7 +128,7 @@ Ces outils fonctionnent sans patcher Antigravity — dans `regravity.exe` ou dir
 - **Sessions** : Effectuez une recherche plein texte dans les conversations locales, affichez ou masquez les blocs de réflexion et d’outils, copiez des résumés de passation, exportez en Markdown ou déplacez en toute sécurité les anciennes sessions vers la Corbeille du système.
 - **Notes locales** : Passez à la sous-page **Notes** pour créer, rechercher, modifier et copier des notes Markdown réutilisables (avec horodatage, session source et projet), convertir n’importe quelle épingle en note en un clic (**Enregistrer comme note**) et laisser Antigravity lire ou enregistrer des notes dans le chat via le Skill Regravity.
 - **Utilisation des sessions** : Consultez le total de jetons, le taux de cache, le coût API estimé, la carte thermique d’activité quotidienne, la répartition par modèle ou espace de travail et les alertes de santé du cache.
-- **Diagnostic réseau** : Vérifiez le routage proxy/TUN et les régions de sortie **IPv4 / IPv6** (survolez pour voir le FAI), testez l’accessibilité des services IA, lancez un test de débit à la demande et copiez un rapport masqué.
+- **Diagnostic réseau** : Vérifiez le routage proxy/TUN, les sorties **IPv4 / IPv6** (région, fournisseur, ASN) et l’accès à Antigravity et aux services d’IA. Comparez les sorties de ChatGPT, Claude et Cloudflare, recherchez à la demande les fuites **UDP/STUN et DNS/ECS en amont**, mesurez le débit et copiez un rapport expurgé des données sensibles. Si vous spécifiez un proxy, les tests du DNS système et d’UDP sont ignorés. Le test STUN facultatif sur IPv4 peut révéler votre adresse IP publique et ne vérifie pas WebRTC dans le navigateur. En l’absence de réponse, le résultat reste indéterminé.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archive locale des sessions en mode sombre avec favoris, onglet Notes, bloc de réflexion et affichage des appels d’outils"></a>
@@ -138,7 +138,7 @@ Ces outils fonctionnent sans patcher Antigravity — dans `regravity.exe` ou dir
 <p align="center"><sub>Archive des sessions &amp; Notes locales dédiées (conversion d’épingle en note en un clic et accès via Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tableau de bord d’utilisation des sessions avec résumé des jetons, carte thermique d’activité et tendance quotidienne"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Résumé des jetons, évolution quotidienne et utilisation par modèle"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Diagnostic réseau affichant proxy et régions de sortie IPv4/IPv6 masqués, test de débit et disponibilité des services d’IA"></a>
 </p>
 

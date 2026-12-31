@@ -128,7 +128,7 @@ Te narzędzia działają bez modyfikowania Antigravity — w `regravity.exe` lub
 - **Sesje**: Przeszukuj pełnotekstowo lokalne rozmowy, przełączaj bloki rozumowania i narzędzi, kopiuj podsumowania przekazania, eksportuj Markdown lub bezpiecznie przenoś stare sesje do systemowego Kosza.
 - **Lokalne notatki**: Przejdź na podstronę **Notatki**, aby tworzyć, wyszukiwać, edytować i kopiować wielokrotnego użytku notatki Markdown (ze znacznikiem czasu, źródłową sesją i projektem), jednym kliknięciem zamieniać dowolne przypięcie w notatkę (**Zapisz jako notatkę**) oraz pozwolić Antigravity czytać i zapisywać notatki w czacie przez Regravity Skill.
 - **Zużycie sesji**: Sprawdzaj sumy tokenów, trafienia w pamięć podręczną, szacowany koszt API, mapę cieplną dziennej aktywności, podział na modele/przestrzenie robocze oraz alerty kondycji pamięci podręcznej.
-- **Test sieci**: Sprawdzaj routing proxy/TUN oraz regiony wyjścia **IPv4 / IPv6** (najedź, aby zobaczyć dostawcę ISP), testuj dostępność usług AI, uruchamiaj test prędkości na żądanie i kopiuj zanonimizowany raport.
+- **Test sieci**: Sprawdź trasy proxy/TUN, dane wyjściowe **IPv4 / IPv6** (region, dostawca, ASN) oraz dostępność Antigravity i usług AI. Porównaj adresy wyjściowe dla ChatGPT, Claude i Cloudflare, sprawdź na żądanie wycieki przez **UDP/STUN i nadrzędny DNS/ECS**, zmierz prędkość i skopiuj raport z ukrytymi danymi wrażliwymi. Po jawnym wskazaniu proxy testy systemowego DNS i UDP są pomijane. Opcjonalny test STUN przez IPv4 może ujawnić publiczny adres IP i nie sprawdza WebRTC w przeglądarce. Brak odpowiedzi nie pozwala rozstrzygnąć wyniku.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokalne archiwum sesji w trybie ciemnym z zakładkami, kartą Notatki, blokiem rozumowania i przełącznikiem wywołań narzędzi"></a>
@@ -138,7 +138,7 @@ Te narzędzia działają bez modyfikowania Antigravity — w `regravity.exe` lub
 <p align="center"><sub>Archiwum sesji i samodzielne Lokalne notatki (zamiana przypięcia w notatkę jednym kliknięciem oraz dostęp przez Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Panel zużycia sesji z podsumowaniem tokenów, mapą cieplną aktywności i dziennym trendem"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Podsumowanie tokenów, trend dzienny i zużycie według modelu"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Test sieci z zamaskowanym proxy i regionami wyjścia IPv4/IPv6, testem prędkości oraz dostępnością usług AI"></a>
 </p>
 

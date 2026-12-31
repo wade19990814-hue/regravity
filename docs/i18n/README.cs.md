@@ -128,7 +128,7 @@ Tyto nástroje fungují bez úprav Antigravity — uvnitř `regravity.exe` nebo 
 - **Relace**: Fulltextově prohledávejte místní konverzace, přepínejte bloky uvažování a nástrojů, kopírujte předávací shrnutí, exportujte Markdown nebo bezpečně přesouvejte staré relace do systémového Koše.
 - **Místní poznámky**: Přepněte na podstránku **Poznámky** a vytvářejte, hledejte, upravujte a kopírujte znovupoužitelné Markdown poznámky (s časovým razítkem, zdrojovou relací a projektem), převeďte jakoukoli připnutou položku na poznámku jedním kliknutím (**Uložit jako poznámku**) a nechte Antigravity číst či ukládat poznámky v chatu přes Regravity Skill.
 - **Využití relací**: Prohlížejte součty tokenů, míru zásahů mezipaměti, odhadovanou cenu API, tepelnou mapu denní aktivity, rozpis podle modelů/pracovních prostorů a upozornění ke stavu mezipaměti.
-- **Test sítě**: Zkontrolujte směrování proxy/TUN a výstupní regiony **IPv4 / IPv6** (po najetí zobrazí informace o ISP), otestujte dostupnost AI služeb, spusťte test rychlosti na vyžádání a zkopírujte anonymizovaný protokol.
+- **Test sítě**: Ověřte směrování přes proxy/TUN, údaje o výstupu přes **IPv4 / IPv6** (oblast, poskytovatel, ASN) a dostupnost Antigravity i služeb AI. Porovnejte výstupní adresy pro ChatGPT, Claude a Cloudflare, na vyžádání zkontrolujte úniky přes **UDP/STUN a DNS/ECS nadřazeného resolveru**, změřte rychlost a zkopírujte zprávu se skrytými citlivými údaji. Při výslovném zadání proxy se vynechají testy systémového DNS a UDP. Volitelný test STUN přes IPv4 může odhalit vaši veřejnou IP adresu a netestuje WebRTC v prohlížeči. Bez odpovědi je výsledek neprůkazný.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Lokální archiv relací v tmavém režimu se záložkami, kartou Poznámky, blokem uvažování a přepínačem volání nástrojů"></a>
@@ -138,7 +138,7 @@ Tyto nástroje fungují bez úprav Antigravity — uvnitř `regravity.exe` nebo 
 <p align="center"><sub>Archiv relací a samostatné Místní poznámky (převod pinu na poznámku jedním kliknutím a přístup přes Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Přehled využití relací se souhrnem tokenů, tepelnou mapou aktivity a denním trendem"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Přehled tokenů, denní trend a využití podle modelu"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Test sítě se skrytým proxy a výstupními regiony IPv4/IPv6, měřením rychlosti a dostupností AI služeb"></a>
 </p>
 

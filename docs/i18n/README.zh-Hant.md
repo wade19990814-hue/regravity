@@ -128,7 +128,7 @@
 - **工作階段管理**：全文檢索本機對話、折疊思考與工具呼叫區塊、複製交接摘要、匯出 Markdown，或將舊工作階段安全移至系統資源回收筒。
 - **本機筆記**：切換至獨立的 **筆記** 子頁新建、搜尋、編輯與複製可重複使用的 Markdown 筆記（自動記錄時間、來源工作階段與專案），一鍵將任意圖釘轉為筆記（**存為筆記**），並透過 Regravity Skill 讓 Antigravity 在對話中直接讀取或儲存筆記。
 - **對話用量**：檢視 token 總量、快取命中率、預估 API 費用、每日活躍熱力圖、依模型／工作區統計與快取健康提醒。
-- **網路檢測**：檢查代理／TUN 路由與 **IPv4 / IPv6** 出口地區（游標停留可檢視電信業者資訊）、測試 AI 服務連通性、按需測速並複製去識別化診斷報告。
+- **網路檢測**：檢視代理伺服器／TUN 路由與 **IPv4 / IPv6** 出口資訊（地區、電信業者及 ASN），測試 Antigravity 和 AI 服務的連線狀態，比較 ChatGPT、Claude 與 Cloudflare 的出口。可視需要執行 **UDP/STUN 與上游 DNS/ECS** 洩漏檢測或頻寬測速，並複製已隱去敏感資訊的報告。指定代理伺服器時會略過系統 DNS 和 UDP 檢測。選用的 IPv4 STUN 檢測可能會暴露公開 IP，不涵蓋瀏覽器 WebRTC。未收到回應時無法判定結果。
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="深色模式下的工作階段管理：書籤、筆記分頁、思考區塊與工具呼叫開關"></a>
@@ -138,7 +138,7 @@
 <p align="center"><sub>工作階段管理與獨立本機筆記（支援圖釘一鍵轉筆記與 Skill 呼叫）</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="對話用量儀表板：token 彙總、活躍熱力圖與每日趨勢"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="對話用量儀表板，包含 token 彙總、每日趨勢與各模型用量"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="網路檢測：遮罩後的代理與 IPv4/IPv6 出口地區、頻寬測速及 AI 服務連通性"></a>
 </p>
 

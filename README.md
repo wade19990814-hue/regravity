@@ -138,7 +138,7 @@ These tools work without patching Antigravity — inside `regravity.exe` or dire
 <p align="center"><sub>Sessions archive &amp; standalone Local Notes (one-click pin-to-note conversion &amp; Skill-accessible)</sub></p>
 
 <p align="center">
-  <a href="./docs/images/session-usage.webp"><img src="./docs/images/session-usage.webp" width="49%" alt="Session usage dashboard with token summary, activity heatmap, and daily trend"></a>
+  <a href="./docs/images/session-usage.webp"><img src="./docs/images/session-usage.webp" width="49%" alt="Session usage dashboard with token totals, daily trends and usage by model"></a>
   <a href="./docs/images/network-check.webp"><img src="./docs/images/network-check.webp" width="49%" alt="Network check showing masked proxy and IPv4/IPv6 exit regions, speed test, and AI service availability"></a>
 </p>
 

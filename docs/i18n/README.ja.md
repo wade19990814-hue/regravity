@@ -128,7 +128,7 @@
 - **セッション管理**：ローカル会話を全文検索し、思考・ツールブロックの表示切替、引き継ぎ要約のコピー、Markdown エクスポート、古いセッションの OS ゴミ箱への安全な移動を行えます。
 - **ローカルノート**：**ノート** サブページに切り替えて、タイムスタンプ・元セッション・プロジェクト付きの再利用可能な Markdown ノートを作成・検索・編集・コピーできます。ピン留め項目はワンクリック（**ノートとして保存**）でノートへ変換でき、Regravity Skill を通じてチャット内から Antigravity に読み書きさせることも可能です。
 - **セッション使用量**：トークン合計、キャッシュヒット率、推定 API コスト、日別アクティビティのヒートマップ、モデル／ワークスペース別の内訳、キャッシュ健全性アラートを確認できます。
-- **ネットワーク診断**：プロキシ／TUN ルーティングと **IPv4 / IPv6** 出口地域（ホバーで ISP 情報を表示）、AI サービスの到達性チェック、オンデマンド速度テスト、マスク済みレポートのコピーに対応します。
+- **ネットワーク診断**：プロキシ／TUN の経路、**IPv4 / IPv6** の出口情報（地域、ISP、ASN）、Antigravity と AI サービスへの接続を確認できます。ChatGPT、Claude、Cloudflare の出口を比較し、必要に応じて **UDP/STUN と上流 DNS/ECS** の漏えい検査や速度測定を実行できます。レポートは機密情報を伏せてコピーできます。プロキシを明示的に指定すると、システム DNS と UDP の検査は省略されます。任意の IPv4 STUN 検査では公開 IP アドレスが相手に伝わる可能性があり、ブラウザーの WebRTC は検査対象外です。応答がない場合は判定できません。
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="ブックマーク、ノートタブ、思考ブロック、ツール呼び出し切り替えを備えたダークモードのローカルセッション管理"></a>
@@ -138,7 +138,7 @@
 <p align="center"><sub>ローカルセッション管理と独立したローカルノート（ピンのワンクリックノート変換・Skill 連携対応）</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="トークン集計、アクティビティヒートマップ、日別推移を表示するセッション使用量ダッシュボード"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="トークン集計、日別推移、モデル別の使用量"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="マスク済みのプロキシ・IPv4/IPv6 出口地域、速度テスト、AI サービス接続状況を示すネットワーク診断"></a>
 </p>
 

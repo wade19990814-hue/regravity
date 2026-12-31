@@ -128,7 +128,7 @@
 - **세션 관리**: 로컬 대화를 전문 검색하고, 사고·도구 블록 표시를 전환하며, 인계 요약 복사, Markdown 내보내기 또는 오래된 세션의 OS 휴지통 이동을 안전하게 처리합니다.
 - **로컬 노트**: **노트** 하위 페이지로 전환해 타임스탬프·원본 세션·프로젝트 정보가 담긴 재사용 가능한 Markdown 노트를 작성·검색·편집·복사하세요. 고정한 항목은 원클릭(**노트로 저장**)으로 노트로 변환할 수 있으며, Regravity Skill을 통해 Antigravity가 채팅에서 직접 노트를 읽고 저장할 수 있습니다.
 - **세션 사용량**: 총 토큰 수, 캐시 적중률, 예상 API 비용, 일별 활동 히트맵, 모델·작업 공간별 분석, 캐시 상태 알림을 확인합니다.
-- **네트워크 진단**: 프록시·TUN 라우팅과 **IPv4 / IPv6** 출구 지역(마우스를 올리면 ISP 정보 표시)을 확인하고, AI 서비스 연결 상태 점검, 필요 시 속도 테스트 실행, 민감 정보가 가려진 보고서 복사를 지원합니다.
+- **네트워크 진단**: 프록시/TUN 경로와 **IPv4 / IPv6** 출구 정보(지역, ISP, ASN), Antigravity 및 AI 서비스 연결 상태를 확인합니다. ChatGPT, Claude, Cloudflare의 출구 주소를 비교하고 필요할 때 **UDP/STUN 및 상위 DNS/ECS** 누출 검사나 속도 측정을 실행할 수 있습니다. 보고서는 민감한 정보를 가린 상태로 복사할 수 있습니다. 프록시를 직접 지정하면 시스템 DNS 및 UDP 검사를 건너뜁니다. 선택 사항인 IPv4 STUN 검사는 공인 IP 주소를 노출할 수 있으며 브라우저 WebRTC는 검사하지 않습니다. 응답이 없으면 결과를 판단할 수 없습니다.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="북마크, 노트 탭, 사고 블록, 도구 호출 토글이 있는 다크 모드의 로컬 세션 관리"></a>
@@ -138,7 +138,7 @@
 <p align="center"><sub>세션 아카이브 및 독립 로컬 노트(원클릭 핀-노트 변환 및 Skill 연동)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="토큰 요약, 활동 히트맵, 일별 추이가 표시된 세션 사용량 대시보드"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="토큰 요약, 일별 추이 및 모델별 사용량"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="마스킹된 프록시·IPv4/IPv6 출구 지역, 속도 측정, AI 서비스 연결 상태를 보여 주는 네트워크 진단"></a>
 </p>
 

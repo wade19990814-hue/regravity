@@ -128,7 +128,7 @@ Essas ferramentas funcionam sem modificar o Antigravity — dentro do `regravity
 - **Sessões**: Faça busca em texto completo nas conversas locais, alterne blocos de raciocínio e chamadas de ferramentas, copie resumos de continuação, exporte Markdown ou envie sessões antigas com segurança para a Lixeira do sistema.
 - **Notas locais**: Acesse a subpágina **Notas** para criar, pesquisar, editar e copiar notas reutilizáveis em Markdown (com data e hora, sessão de origem e projeto), converter qualquer item fixado em nota com um clique (**Salvar como nota**) e permitir que o Antigravity leia ou salve notas no chat via Skill do Regravity.
 - **Uso de sessões**: Veja totais de tokens, taxa de acerto de cache, custo estimado de API, mapa de calor diário de atividade, detalhamento por modelo ou espaço de trabalho e alertas de saúde do cache.
-- **Teste de rede**: Verifique o roteamento de proxy/TUN e as regiões de saída **IPv4 / IPv6** (passe o mouse para ver dados do provedor), teste a disponibilidade dos serviços de IA, rode um teste de velocidade sob demanda e copie um relatório anonimizado.
+- **Teste de rede**: Verifique o roteamento de proxy/TUN, os dados de saída **IPv4 / IPv6** (região, provedor, ASN) e o acesso ao Antigravity e aos serviços de IA. Compare as saídas do ChatGPT, Claude e Cloudflare, verifique sob demanda se há vazamentos em **UDP/STUN e DNS/ECS do resolvedor upstream**, meça a velocidade e copie um relatório com os dados sensíveis ocultos. Ao especificar um proxy, os testes de DNS do sistema e UDP são ignorados. O teste opcional de STUN via IPv4 pode revelar seu IP público e não verifica o WebRTC do navegador. Sem resposta, o resultado é inconclusivo.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Arquivo de sessões locais no modo escuro com favoritos, aba Notas, bloco de raciocínio e botão de chamadas de ferramentas"></a>
@@ -138,7 +138,7 @@ Essas ferramentas funcionam sem modificar o Antigravity — dentro do `regravity
 <p align="center"><sub>Arquivo de sessões e Notas locais dedicadas (conversão de pin em nota com um clique e acesso via Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Painel de uso de sessões com resumo de tokens, mapa de calor de atividade e tendência diária"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Resumo de tokens, tendência diária e uso por modelo"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Verificação de rede com proxy e regiões de saída IPv4/IPv6 mascarados, teste de velocidade e disponibilidade de serviços de IA"></a>
 </p>
 

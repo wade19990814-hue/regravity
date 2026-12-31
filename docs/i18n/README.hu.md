@@ -128,7 +128,7 @@ Ezek az eszközök az Antigravity módosítása nélkül működnek — a `regra
 - **Munkamenetek**: Teljes szöveges keresés a helyi beszélgetésekben, gondolkodási és eszközblokkok ki-/bekapcsolása, átadási összefoglalók másolása, Markdown-exportálás, illetve régi munkamenetek biztonságos áthelyezése a rendszer Lomtárába.
 - **Helyi jegyzetek**: Váltson a **Jegyzetek** aloldalra újrahasznosítható Markdown-jegyzetek létrehozásához, kereséséhez, szerkesztéséhez és másolásához (időbélyeggel, forrásmunkamenettel és projekttel), alakítson át bármely kitűzést egy kattintással jegyzetté (**Mentés jegyzetként**), és tegye lehetővé az Antigravity számára, hogy a Regravity Skill révén csevegés közben olvassa vagy mentse a jegyzeteket.
 - **Munkamenet-használat**: Tekintse át az összesített tokeneket, a gyorsítótár-találati arányt, a becsült API-költséget, a napi aktivitási hőtérképet, a modell/munkaterület szerinti bontást és a gyorsítótár-állapot figyelmeztetéseit.
-- **Hálózat-ellenőrzés**: Ellenőrizze a proxy/TUN útválasztást és az **IPv4 / IPv6** kilépési régiókat (az egeret fölé víve látható az internetszolgáltató), tesztelje az AI-szolgáltatások elérhetőségét, futtasson igény szerinti sebességtesztet, és másoljon anonimizált jelentést.
+- **Hálózat-ellenőrzés**: Ellenőrizze a proxy/TUN útválasztást, az **IPv4 / IPv6** kilépési adatokat (régió, szolgáltató, ASN), valamint az Antigravity és az MI-szolgáltatások elérhetőségét. Hasonlítsa össze a ChatGPT, a Claude és a Cloudflare kilépési címeit, igény szerint vizsgálja meg az **UDP/STUN és a továbbító DNS-kiszolgáló DNS/ECS** adatszivárgását, mérje meg a sebességet, és másolja ki az érzékeny adatoktól megtisztított jelentést. Proxy megadásakor a rendszer DNS- és UDP-tesztje kimarad. Az opcionális IPv4-es STUN-teszt felfedheti a nyilvános IP-címét, és nem vizsgálja a böngésző WebRTC-kapcsolatát. Válasz nélkül az eredmény nem egyértelmű.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Helyi munkamenet-archívum sötét módban könyvjelzőkkel, Jegyzetek lappal, gondolkodási blokkal és eszközhívás-kapcsolóval"></a>
@@ -138,7 +138,7 @@ Ezek az eszközök az Antigravity módosítása nélkül működnek — a `regra
 <p align="center"><sub>Munkamenet-archívum és önálló Helyi jegyzetek (egy kattintásos kitűző-jegyzet átalakítás és Skill-hozzáférés)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Munkamenet-használati áttekintés tokenösszesítéssel, aktivitási hőtérképpel és napi trenddel"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tokenösszesítés, napi trend és felhasználás modellenként"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Hálózat-ellenőrzés maszkolt proxyval és IPv4/IPv6 kilépési régiókkal, sebességteszttel és AI-szolgáltatások elérhetőségével"></a>
 </p>
 

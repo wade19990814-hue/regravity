@@ -128,7 +128,7 @@ Các công cụ này hoạt động mà không cần vá Antigravity — ngay tr
 - **Phiên trò chuyện**: Tìm kiếm toàn văn hội thoại cục bộ, bật/tắt khối suy nghĩ và công cụ, sao chép tóm tắt bàn giao, xuất Markdown hoặc chuyển an toàn các phiên cũ vào Thùng rác của hệ điều hành.
 - **Ghi chú cục bộ**: Chuyển sang trang con **Ghi chú** để tạo, tìm kiếm, chỉnh sửa và sao chép các ghi chú Markdown tái sử dụng (kèm dấu thời gian, phiên nguồn và dự án), chuyển mọi mục ghim thành ghi chú trong một cú nhấp (**Lưu thành ghi chú**) và để Antigravity đọc hoặc lưu ghi chú ngay trong chat qua Regravity Skill.
 - **Mức dùng phiên**: Kiểm tra tổng số token, tỷ lệ trúng bộ nhớ đệm, chi phí API ước tính, biểu đồ nhiệt hoạt động hằng ngày, phân tách theo mô hình/không gian làm việc và cảnh báo sức khỏe bộ nhớ đệm.
-- **Kiểm tra mạng**: Kiểm tra định tuyến proxy/TUN và vùng đầu ra **IPv4 / IPv6** (di chuột để xem thông tin nhà mạng), kiểm tra khả năng kết nối tới các dịch vụ AI, chạy đo tốc độ theo yêu cầu và sao chép báo cáo đã ẩn dữ liệu nhạy cảm.
+- **Kiểm tra mạng**: Kiểm tra định tuyến proxy/TUN, thông tin đầu ra **IPv4 / IPv6** (khu vực, ISP, ASN) và khả năng kết nối với Antigravity cùng các dịch vụ AI. So sánh địa chỉ đầu ra của ChatGPT, Claude và Cloudflare, kiểm tra rò rỉ **UDP/STUN và DNS/ECS thượng nguồn** khi cần, đo tốc độ và sao chép báo cáo đã ẩn dữ liệu nhạy cảm. Khi chỉ định proxy, hệ thống bỏ qua phép thử DNS hệ thống và UDP. Phép thử STUN qua IPv4 tùy chọn có thể làm lộ địa chỉ IP công cộng và không kiểm tra WebRTC của trình duyệt. Nếu không có phản hồi thì chưa thể kết luận.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Kho lưu trữ phiên cục bộ ở chế độ tối với dấu trang, thẻ Ghi chú, khối suy nghĩ và công tắc lệnh gọi công cụ"></a>
@@ -138,7 +138,7 @@ Các công cụ này hoạt động mà không cần vá Antigravity — ngay tr
 <p align="center"><sub>Kho lưu trữ phiên và Ghi chú cục bộ độc lập (chuyển ghim thành ghi chú chỉ với một cú nhấp và truy cập qua Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Bảng tổng quan mức dùng phiên với thống kê token, biểu đồ nhiệt hoạt động và xu hướng hằng ngày"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Tổng số token, xu hướng hằng ngày và mức dùng theo mô hình"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Kiểm tra mạng hiển thị proxy và vùng IPv4/IPv6 đã che, đo tốc độ và trạng thái kết nối dịch vụ AI"></a>
 </p>
 

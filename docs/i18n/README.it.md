@@ -128,7 +128,7 @@ Questi strumenti funzionano senza modificare Antigravity — dentro `regravity.e
 - **Sessioni**: Esegui ricerche full-text nelle conversazioni locali, mostra o nascondi i blocchi di ragionamento e strumenti, copia riepiloghi di passaggio, esporta in Markdown o sposta in sicurezza le vecchie sessioni nel Cestino di sistema.
 - **Note locali**: Passa alla sottopagina **Note** per creare, cercare, modificare e copiare note riutilizzabili in Markdown (con data e ora, sessione di origine e progetto), convertire qualsiasi elemento fissato in nota con un clic (**Salva come nota**) e consentire ad Antigravity di leggere o salvare note in chat tramite la Skill di Regravity.
 - **Uso sessioni**: Controlla i totali dei token, il tasso di hit della cache, il costo API stimato, la mappa termica dell’attività giornaliera, i dettagli per modello o area di lavoro e gli avvisi sullo stato della cache.
-- **Verifica rete**: Controlla l’instradamento proxy/TUN e le regioni di uscita **IPv4 / IPv6** (passa il puntatore per i dettagli ISP), verifica la raggiungibilità dei servizi IA, avvia uno speed test su richiesta e copia un report oscurato.
+- **Verifica rete**: Verifica l’instradamento proxy/TUN, i dati di uscita **IPv4 / IPv6** (area geografica, provider, ASN) e l’accesso ad Antigravity e ai servizi di IA. Confronta gli indirizzi di uscita per ChatGPT, Claude e Cloudflare, verifica su richiesta eventuali perdite tramite **UDP/STUN e DNS/ECS a monte**, misura la velocità e copia un rapporto con i dati sensibili oscurati. Se specifichi un proxy, i test del DNS di sistema e di UDP vengono saltati. Il test STUN facoltativo su IPv4 può rivelare il tuo IP pubblico e non verifica WebRTC nel browser. In assenza di risposta il risultato è inconcludente.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Archivio sessioni locali in modalità scura con segnalibri, scheda Note, blocco di ragionamento e interruttore per le chiamate agli strumenti"></a>
@@ -138,7 +138,7 @@ Questi strumenti funzionano senza modificare Antigravity — dentro `regravity.e
 <p align="center"><sub>Archivio sessioni e Note locali dedicate (conversione da pin a nota in un clic e accesso via Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dashboard Uso sessioni con riepilogo dei token, mappa termica di attività e andamento giornaliero"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Riepilogo dei token, andamento giornaliero e utilizzo per modello"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Controllo rete con proxy e regioni di uscita IPv4/IPv6 mascherate, speed test e stato dei servizi IA"></a>
 </p>
 

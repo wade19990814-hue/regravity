@@ -128,7 +128,7 @@ Bu araçlar Antigravity’yi yamalamadan çalışır — `regravity.exe` içinde
 - **Oturumlar**: Yerel sohbetlerde tam metin araması yapın, düşünme ve araç bloklarını açıp kapatın, devir özetleri kopyalayın, Markdown dışa aktarın veya eski oturumları güvenle işletim sisteminin Geri Dönüşüm Kutusu’na taşıyın.
 - **Yerel Notlar**: **Notlar** alt sayfasına geçerek yeniden kullanılabilir Markdown notları (zaman damgası, kaynak oturum ve proje bilgisiyle) oluşturun, arayın, düzenleyin ve kopyalayın; sabitlenmiş herhangi bir öğeyi tek tıkla nota dönüştürün (**Not olarak kaydet**) ve Antigravity’nin Regravity Skill üzerinden sohbette not okuyup kaydetmesine izin verin.
 - **Oturum kullanımı**: Token toplamlarını, önbellek isabet oranını, tahmini API maliyetini, günlük etkinlik ısı haritasını, model/çalışma alanı dağılımlarını ve önbellek sağlığı uyarılarını inceleyin.
-- **Ağ testi**: Proxy/TUN yönlendirmesi ile **IPv4 / IPv6** çıkış bölgelerini (İSS bilgisi için üzerine gelin) kontrol edin, yapay zekâ hizmetlerinin erişilebilirliğini test edin, isteğe bağlı hız testi çalıştırın ve maskelenmiş bir rapor kopyalayın.
+- **Ağ testi**: Proxy/TUN yönlendirmesini, **IPv4 / IPv6** çıkış bilgilerini (bölge, İSS, ASN) ve Antigravity ile yapay zekâ hizmetlerine erişimi kontrol edin. ChatGPT, Claude ve Cloudflare çıkış adreslerini karşılaştırın, isteğe bağlı olarak **UDP/STUN ve üst DNS/ECS** sızıntılarını denetleyin, hız testi yapın ve hassas bilgileri gizlenmiş bir rapor kopyalayın. Proxy açıkça belirtilirse sistem DNS ve UDP testleri atlanır. İsteğe bağlı IPv4 STUN testi genel IP adresinizi açığa çıkarabilir ve tarayıcıdaki WebRTC bağlantısını sınamaz. Yanıt alınamazsa sonuç belirsizdir.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Koyu temada yer imleri, Notlar sekmesi, düşünme bloğu ve araç çağrısı anahtarıyla yerel oturum arşivi"></a>
@@ -138,7 +138,7 @@ Bu araçlar Antigravity’yi yamalamadan çalışır — `regravity.exe` içinde
 <p align="center"><sub>Oturum arşivi ve bağımsız Yerel Notlar (tek tıkla pinden nota dönüştürme ve Skill erişimi)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Token özeti, etkinlik ısı haritası ve günlük eğilim içeren oturum kullanımı panosu"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Token özeti, günlük eğilim ve modele göre kullanım"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Gizlenmiş proxy ve IPv4/IPv6 çıkış bölgeleri, hız testi ve yapay zekâ servis erişilebilirliğini gösteren ağ kontrolü"></a>
 </p>
 

@@ -128,7 +128,7 @@ Alat-alat ini bekerja tanpa menambal Antigravity — di dalam `regravity.exe` at
 - **Sesi**: Cari percakapan lokal secara teks penuh, alihkan blok pemikiran dan alat, salin ringkasan serah terima, ekspor Markdown, atau pindahkan sesi lama ke Recycle Bin sistem dengan aman.
 - **Catatan Lokal**: Buka sub-halaman **Catatan** untuk membuat, mencari, menyunting, dan menyalin catatan Markdown yang dapat dipakai ulang (dilengkapi stempel waktu, sesi sumber, dan proyek), mengubah item yang disematkan menjadi catatan dalam satu klik (**Simpan sebagai catatan**), serta membiarkan Antigravity membaca atau menyimpan catatan langsung di obrolan lewat Regravity Skill.
 - **Penggunaan sesi**: Periksa total token, rasio hit cache, estimasi biaya API, peta panas aktivitas harian, rincian per model/ruang kerja, serta peringatan kesehatan cache.
-- **Cek jaringan**: Periksa perutean proxy/TUN serta wilayah keluar **IPv4 / IPv6** (arahkan kursor untuk info ISP), uji jangkauan layanan AI, jalankan uji kecepatan sesuai permintaan, dan salin laporan yang sudah disamarkan.
+- **Cek jaringan**: Periksa perutean proksi/TUN, informasi jalur keluar **IPv4 / IPv6** (wilayah, ISP, ASN), serta akses ke Antigravity dan layanan AI. Bandingkan alamat keluar ChatGPT, Claude, dan Cloudflare, periksa kebocoran **UDP/STUN dan DNS/ECS hulu** sesuai kebutuhan, uji kecepatan, dan salin laporan dengan data sensitif disamarkan. Jika proksi ditentukan secara eksplisit, pengujian DNS sistem dan UDP dilewati. Uji STUN IPv4 opsional dapat mengungkap IP publik Anda dan tidak menguji WebRTC peramban. Tanpa respons, hasilnya belum dapat disimpulkan.
 
 <p align="center">
   <a href="../images/sessions-archive.webp"><img src="../images/sessions-archive.webp" width="49%" alt="Arsip sesi lokal dalam mode gelap dengan markah, tab Catatan, blok pemikiran, dan sakelar pemanggilan alat"></a>
@@ -138,7 +138,7 @@ Alat-alat ini bekerja tanpa menambal Antigravity — di dalam `regravity.exe` at
 <p align="center"><sub>Arsip sesi &amp; Catatan Lokal mandiri (konversi sematan ke catatan satu klik &amp; dapat diakses Skill)</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Dasbor penggunaan sesi dengan ringkasan token, peta panas aktivitas, dan tren harian"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="Ringkasan token, tren harian, dan penggunaan per model"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="Cek jaringan menampilkan proxy dan wilayah keluar IPv4/IPv6 tersamarkan, uji kecepatan, serta ketersediaan layanan AI"></a>
 </p>
 

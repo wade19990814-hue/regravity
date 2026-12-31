@@ -138,7 +138,7 @@
 <p align="center"><sub>会话管理与独立本地笔记（支持图钉一键转笔记及 Skill 调用）</sub></p>
 
 <p align="center">
-  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="会话用量看板：总 token、活跃热力图与每日趋势"></a>
+  <a href="../images/session-usage.webp"><img src="../images/session-usage.webp" width="49%" alt="会话用量看板，包含 token 汇总、每日趋势与各模型用量"></a>
   <a href="../images/network-check.webp"><img src="../images/network-check.webp" width="49%" alt="网络检测：脱敏代理与 IPv4/IPv6 出口地区、带宽测速及 AI 服务连通性"></a>
 </p>
 
