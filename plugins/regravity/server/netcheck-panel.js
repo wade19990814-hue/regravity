@@ -1014,10 +1014,13 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText,
     speedProgress.classList.toggle('hidden', !runningSpeed);
   }
 
+  let lastIdleLayout = null;
   function syncIdleLayout(isIdle) {
     if (panelRoot) panelRoot.classList.toggle('is-idle', isIdle);
     if (idleActions) idleActions.classList.toggle('hidden', !isIdle);
     if (idleCaps) idleCaps.classList.toggle('hidden', !isIdle);
+    // Re-inserting a button into its current parent can clear keyboard focus.
+    if (lastIdleLayout === isIdle) return;
     if (isIdle) {
       if (idleActions) idleActions.append(btnRun, btnSpeedStart);
       if (envLine) envLine.append(btnProxyToggle);
@@ -1025,6 +1028,7 @@ function createNetcheckPanel({ backend, label, copyText, isPrivacyOn, errorText,
       if (headerActions) headerActions.append(btnCopyReport, btnSpeedStart, btnSpeedStop, btnRun);
       if (heroTop) heroTop.append(btnProxyToggle);
     }
+    lastIdleLayout = isIdle;
   }
 
   function renderAll() {
