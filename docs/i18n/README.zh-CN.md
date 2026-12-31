@@ -157,7 +157,8 @@
 
 ## 更新与还原
 
-- **更新**：看到 **设置** 旁出现蓝点时可直接在线更新，或手动替换 `regravity.exe`。客户端更新后，重新打开 Regravity 即可一键恢复上次的语言与功能设置。
+- **更新 Regravity**。看到 **设置** 旁的蓝点时，可在线更新，也可手动替换 `regravity.exe`。要让已启用的功能用上新版改进，彻底退出 Antigravity，点击 **功能增强 → 重新应用并重启**，无需更改任何开关。
+- **Antigravity 更新后**，重新打开 Regravity 即可一键恢复上次的语言与功能设置。
 - **还原**：退出 Antigravity 后进入 **设置 → 还原官方版本**（请保留 `resources/app.asar.clean-backup`）。即时钩子与配套插件可在 **功能增强** 中单独关闭。
 
 <details>

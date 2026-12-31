@@ -157,7 +157,8 @@ Once enabled, you can ask Antigravity directly in chat: *"Search my local notes 
 
 ## Update and restore
 
-- **Update**: Check **Settings** when the blue dot appears, or replace `regravity.exe`. After an Antigravity update, reopen Regravity to restore your language and features in one click.
+- **Update Regravity** from **Settings** when the blue dot appears, or replace `regravity.exe`. To refresh the features already applied to Antigravity, quit Antigravity completely and choose **Features → Reapply and restart**. This keeps your current selections.
+- **After an Antigravity update**, reopen Regravity to restore your language and features in one click.
 - **Restore**: Quit Antigravity and choose **Settings → Restore original** (keep `resources/app.asar.clean-backup` in place). Instant hooks and the companion plugin can be toggled off independently under **Features**.
 
 <details>

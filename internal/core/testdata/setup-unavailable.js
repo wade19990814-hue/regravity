@@ -43,7 +43,7 @@ verify(async () => {
   check('backup verification failure is translated', byId('statusDesc').textContent.includes('校验失败'), true);
 
   window.go.app.App.GetStatus = () => new Promise((_, reject) => { rejectRefresh = reject; });
-  byId('installationButton').click();
+  check('an existing customized installation offers reapply immediately', visible(byId('btnReapply')), true);
   byId('btnReapply').click();
   await settle();
   check('apply remains busy until the new status is loaded', primary.disabled && byId('btnChangePath').disabled, true);

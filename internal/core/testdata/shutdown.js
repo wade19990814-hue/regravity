@@ -38,12 +38,14 @@ verify(async () => {
   const byId = id => document.getElementById(id);
   const metrics = byId('sessionMetrics');
   const apply = byId('btnPrimaryAction');
+  const reapply = byId('btnReapply');
   const message = byId('msgModal');
   const retry = byId('btnForceRetry');
   const restoreConfirm = byId('restoreConfirmModal');
   await settle(200);
   check('enhanced translation starts off when installed language is en',
     byId('translationLocale').value, 'en');
+  check('stock installation has nothing to reapply', reapply.getClientRects().length, 0);
   metrics.click();
   check('English can be combined with metrics', metrics.checked && !metrics.disabled, true);
   check('unapplied preference is visible', byId('sessionMetricsDetail').textContent, '应用后开启');
@@ -53,8 +55,9 @@ verify(async () => {
   check('successful apply needs no dialog', message.open || restoreConfirm.open, false);
 
   nextError = running;
-  byId('installationButton').click();
-  byId('btnReapply').click();
+  check('applied settings can be reapplied directly from Features', reapply.getClientRects().length > 0 && !reapply.disabled, true);
+  reapply.click();
+  check('reapply is locked while applying', reapply.disabled, true);
   await settle();
   check('a running installation offers force retry', message.open && !retry.classList.contains('hidden'), true);
   check('the prompt tells users to exit Antigravity first',
@@ -68,16 +71,14 @@ verify(async () => {
   check('cancel does not retry', !message.open && calls.length === 2, true);
 
   nextError = running;
-  byId('installationButton').click();
-  byId('btnReapply').click();
+  reapply.click();
   await settle();
   retry.click();
   await settle();
   check('force retry finishes in a single click', message.open, false);
 
   nextError = new Error('closing Antigravity: simulated process query failure');
-  byId('installationButton').click();
-  byId('btnReapply').click();
+  reapply.click();
   await settle();
   check('other failures only show diagnostics', message.open && retry.classList.contains('hidden'), true);
   byId('btnMsgLogs').click();
@@ -91,6 +92,7 @@ verify(async () => {
   byId('btnCancelRestore').click();
   byId('navFeatures').click();
   metrics.click();
+  check('pending edits offer only the normal apply action', reapply.getClientRects().length === 0 && apply.getClientRects().length > 0, true);
   nextError = running;
   apply.click();
   check('turning off metrics starts a normal restore directly', !restoreConfirm.open && calls[5][0] === 'restore' && calls[5][2] === false, true);
@@ -127,7 +129,7 @@ verify(async () => {
   apply.click();
   check('picker locked during apply', pointer.disabled, true);
   await settle();
-  check('pointer alone applies without reverting to stock', installed.CursorStyle === 'gemini' && !byId('btnReapply').classList.contains('hidden'), true);
+  check('pointer alone applies without reverting to stock', installed.CursorStyle === 'gemini' && reapply.getClientRects().length > 0, true);
   pointer.click();
   choices[1].click();
   check('changing only the style is pending', byId('changeSummary').textContent.includes('新叶'), true);
@@ -147,7 +149,7 @@ verify(async () => {
   await settle();
   check('English with only the slider', installed.EffortSlider && !installed.SessionMetrics, true);
   check('applied slider stays enabled with no pending change',
-    slider.checked && byId('effortSliderDetail').textContent === '' && !byId('btnReapply').classList.contains('hidden'), true);
+    slider.checked && byId('effortSliderDetail').textContent === '' && reapply.getClientRects().length > 0, true);
   metrics.click();
   apply.click();
   await settle();

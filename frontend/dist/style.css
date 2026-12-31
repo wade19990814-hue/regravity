@@ -765,11 +765,19 @@ button:disabled, input:disabled, select:disabled { cursor: default; opacity: .52
 
 /* Client changes stay separate from settings that take effect immediately. */
 #featuresPanel .features-heading {
+  flex-wrap: wrap;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
 }
 #featuresTitle { margin-inline-end: 0; }
-#btnSecondaryAction { margin-inline-start: auto; font-size: var(--fs-base); }
+.feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.feature-actions .btn { font-size: var(--fs-base); }
 .installation-button, .feature-tabs button {
   background: transparent;
   border: 0;
@@ -2220,8 +2228,7 @@ dialog.model-settings { width: min(720px, 94vw); }
   #featuresPanel .features-heading { border: none; padding-bottom: 0; }
   #featuresPanel .panel-scroll { gap: 8px; }
   #featuresTitle { font-size: var(--fs-xl); }
-  #btnSecondaryAction { padding: 6px 10px; }
-  .features-heading { flex-wrap: wrap; }
+  .feature-actions .btn { padding: 6px 10px; }
 }
 @media (max-height: 595px) {
   .feature-columns { --option-height: 43px; }

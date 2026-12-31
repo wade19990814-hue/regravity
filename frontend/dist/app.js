@@ -238,6 +238,7 @@
   var elProgressStage = document.getElementById('progressStage');
   var elProgressDetail = document.getElementById('progressDetail');
   var elBtnPrimaryAction = document.getElementById('btnPrimaryAction');
+  const featureActions = document.getElementById('featureActions');
   var elBtnSecondaryAction = document.getElementById('btnSecondaryAction');
   var elBtnRestore = document.getElementById('btnRestore');
   var elTranslationLocale = document.getElementById('translationLocale');
@@ -953,7 +954,6 @@
     elAppVersion.textContent = st?.AppVersion ? 'v' + st.AppVersion : t('版本未知');
 
     elStatusPill.className = 'status-pill hidden';
-    elBtnSecondaryAction.classList.add('hidden');
     elBtnRestore.classList.add('hidden');
     elRestoreRow.classList.add('hidden');
 
@@ -1130,7 +1130,7 @@
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     cursorButton.disabled = isOperating || !currentStatus;
     installationButton.disabled = isOperating;
-    btnReapply.classList.add('hidden');
+    btnReapply.disabled = isOperating;
     if (elMessagePins) elMessagePins.disabled = isOperating || !currentStatus;
     var modelsSupported = currentStatus ? currentStatus.AccountModelsSupported !== false : false;
     if (elAccountModelsFeature) {
@@ -1144,6 +1144,7 @@
     renderCompanionPluginDetails();
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
+      featureActions.classList.add('hidden');
       elEffortSliderDetail.textContent = elFloatingHudDetail.textContent = elSessionMetricsDetail.textContent = '';
       elEffortSliderDetail.dataset.state = elFloatingHudDetail.dataset.state = elSessionMetricsDetail.dataset.state = '';
       if (elMessagePinsDetail) {
@@ -1172,7 +1173,9 @@
     var pinsChanged = elMessagePins ? (Boolean(currentStatus.MessagePins) !== elMessagePins.checked) : false;
     var accountModelsChanged = elAccountModelsFeature ? (Boolean(currentStatus.AccountModels) !== elAccountModelsFeature.checked) : false;
     var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || pinsChanged || cursorChanged || accountModelsChanged;
-    btnReapply.classList.toggle('hidden', hasChanges || !isCustomized(currentStatus) || isOperating);
+    const customized = isCustomized(currentStatus);
+    featureActions.classList.toggle('hidden', Boolean(hasChanges));
+    btnReapply.classList.toggle('hidden', !customized);
 
     elNavFeaturesDot.classList.toggle('hidden', !hasChanges);
 
@@ -1189,7 +1192,7 @@
     if (hasChanges) {
       elStatusPill.className = 'status-pill pending';
       elStatusLabel.textContent = t('待应用');
-    } else if (isCustomized(currentStatus)) {
+    } else if (customized) {
       elStatusPill.className = 'status-pill ok';
       elStatusLabel.textContent = t('已应用');
     } else {
@@ -1203,7 +1206,6 @@
     elBtnPrimaryAction.disabled = isOperating || !hasChanges;
     elBtnPrimaryAction.className = hasChanges ? 'btn btn-primary' : 'btn hidden';
     syncActionRowVisibility();
-    elBtnSecondaryAction.classList.toggle('hidden', Boolean(hasChanges));
 
     const changes = languageChanged ? [localeLabel(currentStatus.CurrentLanguage) + ' → ' + localeLabel(selectedLocale)] : [];
     elTranslationLocale.classList.toggle('is-pending', Boolean(languageChanged));

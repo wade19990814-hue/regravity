@@ -161,7 +161,10 @@
               <span id="appVersion" data-en="Detecting…">检测中...</span>
               <svg class="down-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
             </button>
-            <button type="button" class="btn btn-outline hidden" id="btnSecondaryAction" data-en="Open Antigravity">打开 Antigravity</button>
+            <div class="feature-actions hidden" id="featureActions">
+              <button type="button" class="btn btn-ghost hidden" id="btnReapply" data-en="Reapply and restart">重新应用并重启</button>
+              <button type="button" class="btn btn-outline" id="btnSecondaryAction" data-en="Open Antigravity">打开 Antigravity</button>
+            </div>
           </div>
           <section popover="auto" class="settings-popover" id="statusCard" aria-labelledby="installationButton">
             <div class="card-header-line">
@@ -174,7 +177,6 @@
             <div class="path-display" id="appPathDisplay" data-en="Looking for Antigravity…">正在检测安装位置…</div>
             <div class="installation-actions">
               <button type="button" class="btn-sm btn-outline" id="btnChangePath" data-en="Change location">更改位置</button>
-              <button type="button" class="btn-sm btn-outline hidden" id="btnReapply" data-en="Reapply">重新应用</button>
             </div>
           </section>
           <p class="status-desc" id="statusDesc" role="status"></p>
