@@ -1,8 +1,9 @@
 ---
 name: design-injected-ui
 description: >-
-  Design or debug Regravity setup, injected overlays and plugin UI. Use for
-  visible behavior, layout, accessibility and UI regressions.
+  Design, implement or debug Regravity's Windows setup window, injected
+  Antigravity overlays and standalone plugin panel. Use for layout, interaction,
+  accessibility, preview delivery and visual parity between the two editions.
 ---
 
 # Design and verify Regravity UI
@@ -10,8 +11,8 @@ description: >-
 Read [design principles](../../../docs/design-principles.md). Use the sections for the affected surface. A localized fix can follow the existing design and proceed directly to verification.
 
 ## Inspect the affected surface
-1. For Antigravity client overlays, inspect `resources/app.asar.clean-backup`
-   and the real renderer JSX embedded in `resources/bin/language_server.exe`
+1. For Antigravity client overlays, inspect the matching unpatched archive
+   and real renderer code embedded in `resources/bin/language_server.exe`
    (`main.js`) first—never rely on simplified test fixtures or guess wrapper
    divs, selectors, or state ownership. Mirror the real wrapper hierarchy in
    `internal/core/testdata/*.html` and match React Fiber state by prop shape,
@@ -19,10 +20,13 @@ Read [design principles](../../../docs/design-principles.md). Use the sections f
 2. Identify native affordances to integrate with functionally (e.g., native
    selection pill, native left navigator rail, native theme tokens) instead of
    bolting on duplicate buttons or hijacking core controls like the send button.
-3. For setup-window and plugin UI features, check existing panels
-   (`frontend/dist/index.html`, `app.js`, `style.css`, `plugins/regravity/server/app.html`)
-   for exact helper names (`t`, `tf`, `showMessage`, `setOperatingState`),
-   existing tokens, and visual patterns before editing.
+3. For setup-window work, trace `frontend/dist/index.html` through `app.js`,
+   the panel script and its Wails backend. For the plugin, trace
+   `plugins/regravity/server/app.html` through `callServerTool` and `mcp.mjs`.
+   The host assembles the panel at `resources/read`. Opening the HTML file
+   directly omits injected scripts and styles.
+   Keep setup labels in Chinese with an English key and translations in
+   `setup-locales.js`. Plugin controls use Chinese and English.
 4. Before defining or changing scale tokens (font sizes, radii, spacing), measure
    the actual value distribution across all target surfaces first so the scale
    matches real usage instead of guessing. Reuse existing core discovery helpers
@@ -32,7 +36,7 @@ Read [design principles](../../../docs/design-principles.md). Use the sections f
 
 - For new capabilities, check [official documentation](https://antigravity.google/docs/), release notes and installed built-in skills. Identify the remaining user need and prefer supported extension points.
 - Trace the trigger, visible state, data source and opt-in behavior. Reuse existing terminology, components and storage. Preserve standalone operation and cross-runtime contracts.
-- Prefer targeted subtraction over sweeping redesigns: remove or fold controls that are genuinely redundant, self-contradictory, or misaligned across surfaces, leave working navigation and layouts intact, and confirm the narrowed change list before editing.
+- Keep the primary result and action visible. Hide sections with no measurements. Use the shared keyboard-focusable `.info-tip` for explanations. Preserve working navigation and the latest approved design.
 - When a meaningful choice remains about interaction or placement, show a small prototype or comparison and resolve that decision once. For broad visual changes compare light and dark states. Follow a supplied design directly when it settles the choice.
 - Keep technical debugging local to the failed behavior. Inspect the recent diff and reproduce against the real host state before adding workarounds.
 
@@ -51,16 +55,36 @@ Read [design principles](../../../docs/design-principles.md). Use the sections f
    removing or folding controls with persisted state, check desktop, plugin
    `app.html` (including `I18N`), `setup-locales.js` orphan keys, and migration
    of existing user state on disk.
-6. **Windows live-delivery verification**:
-   - Check `Get-Process regravity | Select-Object Path, MainWindowTitle` before
-     reporting that the new build is running. Launch GUI binaries detached via
-     `explorer.exe "<path>"` rather than plain `Start-Process` (which terminates
-     with the tool's Windows Job Object). For
-     shell icons, inspect the live HWND and use a fresh filename to distinguish
-     Explorer caching from an incorrect resource. Do not clear system caches
-     or restart Explorer as a routine check.
+6. For a requested preview, reuse the agreed destination and filename. Check
+   the running process by full path before replacing the executable.
+   `build.ps1` clears `build/bin` for GUI builds. If that directory has unrelated
+   files, use a distinct Wails output name without cleaning it. Refresh packed assets with `go run ./internal/cmd/packlocales`
+   before a manual `packedlocales` build. Compare the delivered file with the
+   build output and remove only temporary copies created for this task.
+   Verify the process path before saying a preview is running. An updated
+   embedded plugin does not establish that an installed plugin was upgraded.
+   For a requested GUI launch on Windows, use `explorer.exe "<path>"` to detach
+   it from the shell job. For icon problems, inspect the live HWND before
+   attributing a stale icon to the build. Leave Explorer and its caches intact.
 
 ## Surface-Specific Non-Negotiables
+
+### Network check
+
+- Preserve the requested edition scope. For paired changes, keep these files byte-identical. `TestStandaloneRegravityPluginBundle` checks them.
+
+  | Setup under `frontend/dist/` | Plugin under `plugins/regravity/server/` |
+  | --- | --- |
+  | `netcheck.js` | `netcheck-panel.js` |
+  | `netcheck.css` | `netcheck.css` |
+  | `shared-ui.js` | `shared-ui.js` |
+
+- The two HTML shells own their markup. Preserve the plugin's custom endpoint editor and staged speed calls. Check the MCP resource injection and the browser fixture together when changing an asset or placeholder.
+- Compare `internal/netcheck/` with `netcheck.mjs` and `network-diagnostics.mjs` in the plugin server. Keep API reachability, HTTPS exit observations and optional leak checks distinct. Opening the tab reads the environment only. With an explicit proxy, skip system DNS, direct reference and active UDP probes in the backend. An invalid proxy must fail without a direct retry.
+- Missing samples or a silent STUN server cannot confirm matching exits. Preserve the same-family comparison, masked display and redacted copy. On a route change, discard stale speed results from both the card and report. Canceling a speed test must close the partial card.
+- Use `TestNetcheckPanelInBrowser` for setup interactions and `TestPluginAppInBrowser` for plugin wiring. For changed probes, choose the relevant case in `internal/netcheck/netcheck_test.go` or `plugins/regravity/server/netcheck.test.mjs`. `TestPluginNetcheckContract` compares custom probes. Use local fixtures for network states. For responsive changes, include the narrow plugin pane and long English labels.
+
+### Injected overlays
 
 - **Floating HUD (`assets/patches/floating-hud.jsfrag`)**:
   - Keep `TestFloatingHudNode` (`testdata/floating-hud-node.js`) scoped to Electron
