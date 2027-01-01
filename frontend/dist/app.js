@@ -742,7 +742,13 @@
     }),
     cursorName,
     localeLabel,
-    onNavigate: target => switchView(target),
+    onNavigate: (target, focusTab) => {
+      const previous = activeView;
+      switchView(target);
+      if (focusTab && activeView === target && activeView !== previous) {
+        navViews.find(([name]) => name === target)?.[1].focus();
+      }
+    },
     onOpenSession(sessionId) {
       if (!sessionId) return;
       sessionsPanel.openSession(sessionId);
