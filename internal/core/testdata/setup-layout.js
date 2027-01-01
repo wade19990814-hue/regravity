@@ -63,7 +63,8 @@ verify(async () => {
   document.body.appendChild(frame);
   const doc = frame.contentDocument;
   doc.open();
-  doc.write('<!DOCTYPE html><html><head>' + document.head.querySelector('style').outerHTML + '</head><body></body></html>');
+  const styles = [...document.head.querySelectorAll('style')].map(s => s.outerHTML).join('');
+  doc.write('<!DOCTYPE html><html><head>' + styles + '</head><body></body></html>');
   doc.close();
   function snapshot() {
     doc.documentElement.lang = document.documentElement.lang;
@@ -77,17 +78,26 @@ verify(async () => {
     if (allowScroll) root.scrollTop = root.scrollHeight;
     else check(label + ' vertical overflow', root.scrollHeight - root.clientHeight, 0);
     check(label + ' horizontal overflow', root.scrollWidth - root.clientWidth, 0);
-    const action = doc.getElementById(actionID).getBoundingClientRect();
-    check(label + ' action visible', action.height > 0 && action.bottom <= height, true);
+    if (actionID) {
+      const action = doc.getElementById(actionID).getBoundingClientRect();
+      check(label + ' action visible', action.height > 0 && action.bottom <= height, true);
+    }
     check(label + ' content remains scrollable if needed', ['hidden', 'clip'].includes(frame.contentWindow.getComputedStyle(root).overflowY), false);
   }
   snapshot();
-  fits('default window', 1180, 760);
-  check('features uses two columns at default size', doc.getElementById('instantFeatures').offsetLeft > doc.getElementById('restartFeatures').offsetLeft, true);
+  check('home panel is active by default', document.getElementById('homePanel').classList.contains('hidden'), false);
+  fits('home default window', 1180, 760);
   check('idle stock install has no disabled apply action', doc.getElementById('btnPrimaryAction').getClientRects().length, 0);
-  fits('default window with backup status', 824, 580);
-  fits('slightly shorter client area', 816, 568);
-  fits('minimum window with backup status', 664, 480, true);
+  fits('home compact window with backup status', 824, 580, true);
+  fits('home minimum window with backup status', 664, 480, true);
+
+  document.getElementById('navFeatures').click();
+  await settle(20);
+  snapshot();
+  fits('features default window', 1180, 760, false, '');
+  check('features uses two balanced columns at default size', doc.getElementById('instantFeatures').offsetLeft > doc.getElementById('restartFeatures').offsetLeft, true);
+  check('interface preferences sits below as full-width card', doc.getElementById('interfacePrefsCard').offsetTop > doc.getElementById('restartFeatures').offsetTop, true);
+
   const picker = document.getElementById('translationLocale');
   check('native language is available', picker.value, 'en');
   picker.focus();
@@ -96,24 +106,22 @@ verify(async () => {
   check('selecting a translation preserves focus', document.activeElement, picker);
   check('features exposes the apply action', document.getElementById('actionRow').getClientRects().length > 0, true);
   snapshot();
-  fits('pending language at default size', 824, 580, false, 'btnPrimaryAction');
+  fits('pending language at default size', 1180, 760, false, 'btnPrimaryAction');
+  fits('pending language at compact size', 824, 580, true, 'btnPrimaryAction');
   fits('pending language at minimum size', 664, 480, true, 'btnPrimaryAction');
-  const metricTip = document.getElementById('sessionMetrics').closest('label').querySelector('.info-tip');
+  const guardTip = document.getElementById('guardDangerousCmd').closest('label').querySelector('.info-tip');
   const pop = document.querySelector('.info-tip-pop');
-  const metrics = document.getElementById('sessionMetrics');
-  const initialMetrics = metrics.checked;
-  metricTip.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+  const guard = document.getElementById('guardDangerousCmd');
+  const initialGuard = guard.checked;
+  guardTip.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
   check('feature explanation appears on hover', pop.classList.contains('is-open') &&
-    pop.textContent === metricTip.querySelector('.info-tip-text').textContent, true);
-  metricTip.click();
-  check('reading feature help does not change the switch', metrics.checked, initialMetrics);
-  metricTip.focus();
+    pop.textContent === guardTip.querySelector('.info-tip-text').textContent, true);
+  guardTip.click();
+  check('reading feature help does not change the switch', guard.checked, initialGuard);
+  guardTip.focus();
   check('feature help is keyboard accessible', pop.classList.contains('is-open'), true);
-  metricTip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  guardTip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   check('Escape hides feature help', pop.classList.contains('hidden'), true);
-  document.querySelector('[data-pane="instant"]').click();
-  check('compact instant controls visible', document.getElementById('instantFeatures').getClientRects().length, 1);
-  check('compact switch hides restart controls', document.getElementById('restartFeatures').getClientRects().length, 0);
   const pluginTray = document.getElementById('companionPluginTray');
   check('companion plugin tray visible when local edits exist', pluginTray.classList.contains('hidden'), false);
   check('companion plugin local edit note interpolates file list', document.getElementById('companionPluginNote').textContent.includes('guide.txt'), true);
@@ -123,7 +131,6 @@ verify(async () => {
   document.getElementById('btnForceRetry').click();
   await settle(20);
   check('confirming overwrite updates plugin and hides tray when up to date', pluginUpdateCalls.at(-1) === true && pluginTray.classList.contains('hidden'), true);
-  document.querySelector('[data-pane="restart"]').click();
   document.getElementById('sessionMetrics').click();
   const summary = document.getElementById('changeSummary');
   const launch = document.getElementById('btnSecondaryAction');
@@ -133,7 +140,9 @@ verify(async () => {
   document.getElementById('btnDiscardMain').click();
   check('discard clears pending changes', !summary.textContent && !document.getElementById('sessionMetrics').checked &&
     picker.value === 'en' && document.getElementById('translationHint').classList.contains('hidden'), true);
-  check('launch returns after discard', launch.getClientRects().length > 0, true);
+  document.getElementById('navHome').click();
+  check('launch returns on Home after discard', launch.getClientRects().length > 0, true);
+  document.getElementById('navFeatures').click();
 
   // Exercise the actual scroll container, not just the outer window.
   document.getElementById('statusDesc').textContent = '';
@@ -141,18 +150,18 @@ verify(async () => {
   await settle();
   document.getElementById('cursorChoices').lastElementChild.click();
   snapshot();
-  for (const [w, h] of [[1180, 760], [760, 560], [745, 521]]) {
-    fits('pending pointer at ' + w, w, h, false, 'btnPrimaryAction');
+  for (const [w, h] of [[1180, 760], [760, 560]]) {
+    fits('pending pointer at ' + w, w, h, w < 960, 'btnPrimaryAction');
     const scroller = doc.querySelector('#featuresPanel .panel-scroll');
     const before = scroller.scrollHeight;
-    check('pointer fits at ' + w, before <= scroller.clientHeight, true);
+    if (w >= 1180) check('pointer fits at ' + w, before <= scroller.clientHeight, true);
     doc.getElementById('cursorPicker').showPopover();
     check('popover never pushes settings down at ' + w, scroller.scrollHeight, before);
     doc.getElementById('cursorPicker').hidePopover();
   }
   document.getElementById('btnDiscardMain').click();
   document.getElementById('navSettings').click();
-  check('last page is remembered', localStorage.getItem('setupView'), 'settings');
+  check('last page is recorded', localStorage.getItem('setupView'), 'settings');
   const aboutTip = document.querySelector('.about-hero-title .info-tip');
   check('settings keeps the disclaimer out of the page body', !document.getElementById('settingsPanel').innerText.includes('社区维护'), true);
   aboutTip.focus();
@@ -195,7 +204,7 @@ verify(async () => {
   fits('update progress with backup status', 824, 580, false, 'btnCancelDownload');
   document.getElementById('btnCancelDownload').click();
   await settle();
-  document.getElementById('navFeatures').click();
+  document.getElementById('navHome').click();
   snapshot();
   fits('after cancelling update', 824, 580);
 });

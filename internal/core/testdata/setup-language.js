@@ -38,6 +38,7 @@ verify(async () => {
   extractLabels(createSessionsPanel.toString());
   extractLabels(createUsagePanel.toString());
   extractLabels(createNetcheckPanel.toString());
+  extractLabels(createHomePanel.toString());
   for (const node of document.querySelectorAll('[data-en],[data-en-title]')) {
     if (node.dataset.en) allUiKeys.add(node.dataset.en);
     if (node.dataset.enTitle) allUiKeys.add(node.dataset.enTitle);
@@ -59,8 +60,10 @@ verify(async () => {
     picker.value = code;
     picker.dispatchEvent(new Event('change'));
   }
-  check('features is the home page', byId('navFeatures').getAttribute('aria-selected'), 'true');
-  check('translation picker lives on Features home page', byId('featuresPanel').contains(picker), true);
+  check('home is the default landing page', byId('navHome').getAttribute('aria-selected'), 'true');
+  byId('navFeatures').click();
+  check('features tab selects Features panel', byId('navFeatures').getAttribute('aria-selected'), 'true');
+  check('translation picker lives on Features page', byId('featuresPanel').contains(picker), true);
   check('enhanced translation starts off by default', picker.value, 'en');
   check('picker includes native mode', picker.options[0].value, 'en');
   check('no English prerequisite for native mode', byId('translationHint').classList.contains('hidden'), true);

@@ -43,6 +43,7 @@ verify(async () => {
   const retry = byId('btnForceRetry');
   const restoreConfirm = byId('restoreConfirmModal');
   await settle(200);
+  byId('navFeatures').click();
   check('enhanced translation starts off when installed language is en',
     byId('translationLocale').value, 'en');
   check('stock installation has nothing to reapply', reapply.getClientRects().length, 0);

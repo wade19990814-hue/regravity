@@ -2473,6 +2473,11 @@ function createSessionsPanel({ backend, label, getLanguage, formatShortTime, cop
         pendingOpenId = id;
       }
     },
+    openSubView(next) {
+      if (next === 'bookmarks' || next === 'notes' || next === 'all') {
+        switchSubView(next);
+      }
+    },
     languageChanged() {
       syncStaticPlaceholders();
       renderList();

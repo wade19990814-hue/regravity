@@ -190,6 +190,7 @@
 
   var elAppVersionBadge = document.getElementById('appVersionBadge');
   var elSidebarVersion = document.getElementById('sidebarVersion');
+  var elNavHome = document.getElementById('navHome');
   var elNavFeatures = document.getElementById('navFeatures');
   var elNavGoogle = document.getElementById('navGoogle');
   var elOpenModels = document.getElementById('openModels');
@@ -198,6 +199,7 @@
   var elNavSessions = document.getElementById('navSessions');
   var elNavNetcheck = document.getElementById('navNetcheck');
   var elNavSettings = document.getElementById('navSettings');
+  var elHomePanel = document.getElementById('homePanel');
   var elFeaturesPanel = document.getElementById('featuresPanel');
   var elUsagePanel = document.getElementById('usagePanel');
   var elSessionsPanel = document.getElementById('sessionsPanel');
@@ -221,7 +223,7 @@
   var hour = 60 * 60 * 1000;
   var updateCache = {};
   var toolVersion = '';
-  var activeView = 'features';
+  var activeView = 'home';
   var pendingView = null;
   var elAppVersion = document.getElementById('appVersion');
   var elAppPathDisplay = document.getElementById('appPathDisplay');
@@ -247,6 +249,8 @@
   var elEffortSlider = document.getElementById('effortSlider');
   var elFloatingHud = document.getElementById('floatingHud');
   const installationButton = document.getElementById('installationButton');
+  const featuresVersionChip = document.getElementById('featuresVersionChip');
+  const featuresVersionText = document.getElementById('featuresVersionText');
   const statusCard = document.getElementById('statusCard');
   const btnReapply = document.getElementById('btnReapply');
   const cursorButton = document.getElementById('cursorButton');
@@ -254,24 +258,22 @@
   const cursorChoices = document.getElementById('cursorChoices');
   const cursorValue = document.getElementById('cursorValue');
   const cursorSystem = document.getElementById('cursorSystem');
-  const featureColumns = document.getElementById('featureColumns');
-  const featureTabs = featureColumns.querySelectorAll('[data-pane]');
   const cursors = regravityCursors();
 
-  function showFeaturePane(view) {
-    featureColumns.dataset.view = view;
-    featureTabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.pane === view)));
-  }
-  featureTabs.forEach(tab => tab.addEventListener('click', () => showFeaturePane(tab.dataset.pane)));
-
   // Use the top layer so opening a picker never increases the panel's scroll height.
-  function bindPopover(button, panel) {
+  function bindPopover(triggers, panel) {
+    const buttons = Array.isArray(triggers) ? triggers.filter(Boolean) : [triggers].filter(Boolean);
+    let anchor = buttons[0] || null;
+    buttons.forEach(btn => btn.addEventListener('click', () => { anchor = btn; }));
     function position() {
       if (!panel.matches(':popover-open')) return;
-      const box = button.getBoundingClientRect();
+      const target = (anchor && anchor.getClientRects().length) ? anchor : buttons.find(b => b.getClientRects().length) || anchor;
+      if (!target) return;
+      const box = target.getBoundingClientRect();
       const width = panel.offsetWidth, height = panel.offsetHeight;
       const x = document.dir === 'rtl' ? box.left : box.right - width;
-      const y = box.bottom + height + 14 <= innerHeight ? box.bottom + 6 : box.top - height - 6;
+      const preferredY = box.bottom + height + 14 <= innerHeight ? box.bottom + 6 : box.top - height - 6;
+      const y = Math.min(preferredY, innerHeight - height - 8);
       panel.style.left = Math.max(8, Math.min(x, innerWidth - width - 8)) + 'px';
       panel.style.top = Math.max(8, y) + 'px';
     }
@@ -280,9 +282,12 @@
     });
     panel.addEventListener('toggle', position);
     window.addEventListener('resize', position);
-    elFeaturesPanel.querySelector('.panel-scroll').addEventListener('scroll', position, {passive: true});
+    [elHomePanel, elFeaturesPanel].forEach(p => {
+      const scroller = p?.querySelector('.panel-scroll');
+      if (scroller) scroller.addEventListener('scroll', position, {passive: true});
+    });
   }
-  bindPopover(installationButton, statusCard);
+  bindPopover([installationButton, featuresVersionChip], statusCard);
   bindPopover(cursorButton, cursorPicker);
 
   cursors.forEach(item => {
@@ -525,6 +530,7 @@
     usagePanel.languageChanged();
     sessionsPanel.languageChanged();
     netcheckPanel.languageChanged();
+    homePanel.languageChanged();
     renderUpdateNotice();
     renderLogs();
     renderStatus();
@@ -542,11 +548,13 @@
   }
 
   function syncActionRowVisibility() {
-    const showActions = activeView === 'features' && (statusFailure || !elBtnPrimaryAction.classList.contains('hidden'));
+    const showActions = (activeView === 'features' || (activeView === 'home' && statusFailure)) &&
+      (statusFailure || !elBtnPrimaryAction.classList.contains('hidden'));
     elActionRow.classList.toggle('hidden', !isOperating && !showActions);
   }
 
   var navViews = [
+    ['home', elNavHome, elHomePanel],
     ['features', elNavFeatures, elFeaturesPanel],
     ['google', elNavGoogle, null],
     ['models', elOpenModels, null],
@@ -581,6 +589,9 @@
     }
     try { localStorage.setItem('setupView', target); } catch (err) { /* Session only. */ }
     const prev = activeView;
+    if (prev === 'home' && target !== 'home') {
+      homePanel.toggle(false);
+    }
     if (prev === 'usage' && target !== 'usage') {
       usagePanel.toggle(false);
     }
@@ -599,6 +610,9 @@
       accountsPanel.toggle(false);
     }
     applyNavState(target);
+    if (target === 'home') {
+      homePanel.toggle(true);
+    }
     if (target === 'usage') {
       usagePanel.toggle(true);
     }
@@ -660,7 +674,7 @@
     hasPendingSetup: hasPendingNonModelChanges,
     applyWithModels: applyUnifiedWithModels,
     onToggle(open) {
-      if (!open && (activeView === 'models' || activeView === 'google' || activeView === 'routing')) applyNavState('features');
+      if (!open && (activeView === 'models' || activeView === 'google' || activeView === 'routing')) applyNavState('home');
     }
   });
   function formatShortTime(ms) {
@@ -689,12 +703,55 @@
     copyText,
     errorText
   });
+  let sharedNetEnvPromise = null;
+  function getSharedNetworkEnv() {
+    const app = backend();
+    if (!app || typeof app.GetNetworkEnv !== 'function') return Promise.resolve(null);
+    if (!sharedNetEnvPromise) {
+      sharedNetEnvPromise = app.GetNetworkEnv().catch(err => {
+        sharedNetEnvPromise = null;
+        throw err;
+      });
+    }
+    return sharedNetEnvPromise;
+  }
   const netcheckPanel = createNetcheckPanel({
-    backend,
+    backend: () => {
+      const app = backend();
+      return app ? Object.assign(Object.create(app), { GetNetworkEnv: getSharedNetworkEnv }) : null;
+    },
     label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
     copyText,
     isPrivacyOn: () => Boolean(document.getElementById('accountPrivacy')?.checked),
     errorText
+  });
+  const homePanel = createHomePanel({
+    backend: () => {
+      const app = backend();
+      return app ? Object.assign(Object.create(app), { GetNetworkEnv: getSharedNetworkEnv }) : null;
+    },
+    label: (zh, en) => setupLanguage === 'zh-CN' ? zh : fromEnglish(en),
+    isPrivacyOn: () => Boolean(document.getElementById('accountPrivacy')?.checked),
+    getStatus: () => currentStatus,
+    getExtras: () => ({
+      statusFailure,
+      compactRehydrate: Boolean(elCompactRehydrate?.checked),
+      companionPlugin: companionPluginState,
+      guardDangerous: Boolean(elGuardDangerousCmd?.checked),
+      guardSensitive: Boolean(elGuardSensitiveFiles?.checked),
+    }),
+    cursorName,
+    localeLabel,
+    onNavigate: target => switchView(target),
+    onOpenSession(sessionId) {
+      if (!sessionId) return;
+      sessionsPanel.openSession(sessionId);
+      switchView('sessions');
+    },
+    onOpenSessionsSubView(sub) {
+      sessionsPanel.openSubView(sub);
+      switchView('sessions');
+    },
   });
   function errorText(err) {
     if (!err) return t('未知错误');
@@ -723,6 +780,7 @@
     renderLogs();
     renderStatus();
     netcheckPanel.privacyChanged();
+    homePanel.privacyChanged();
   });
   function renderLogs() {
     const hidden = setupLanguage === 'zh-CN' ? '详情已打码' : fromEnglish('Details hidden');
@@ -761,8 +819,8 @@
 
   function setOperatingState(operating, stage, detail) {
     isOperating = operating;
-    [elNavFeatures, elNavGoogle, elOpenModels, elNavRouting, elNavUsage, elNavSessions, elNavNetcheck, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
-      btn.disabled = operating;
+    [elNavHome, elNavFeatures, elNavGoogle, elOpenModels, elNavRouting, elNavUsage, elNavSessions, elNavNetcheck, elNavSettings, elBtnDiscardMain].forEach(function (btn) {
+      if (btn) btn.disabled = operating;
     });
     if (operating) {
       statusCard.hidePopover();
@@ -912,6 +970,7 @@
     refreshCompanionPlugin();
     renderStatus();
     renderTranslationLocale();
+    homePanel.statusChanged();
   }
 
   function setStatusFailure(kind, err) {
@@ -921,6 +980,7 @@
     refreshCompanionPlugin();
     renderStatus();
     renderTranslationLocale();
+    homePanel.statusChanged();
   }
 
   function refreshStatus() {
@@ -952,6 +1012,9 @@
     elAppPathDisplay.dir = visiblePath ? 'ltr' : 'auto';
     elAppPathDisplay.title = visiblePath || '';
     elAppVersion.textContent = st?.AppVersion ? 'v' + st.AppVersion : t('版本未知');
+    if (featuresVersionText) {
+      featuresVersionText.textContent = st?.AppVersion ? 'Antigravity v' + st.AppVersion : 'Antigravity';
+    }
 
     elStatusPill.className = 'status-pill hidden';
     elBtnRestore.classList.add('hidden');
@@ -1018,6 +1081,7 @@
     if (elGuardDangerousCmd) elGuardDangerousCmd.checked = Boolean(hx.guardDangerousCommands);
     if (elGuardSensitiveFiles) elGuardSensitiveFiles.checked = Boolean(hx.guardSensitiveFiles);
     renderHookExtrasDetails();
+    homePanel.extrasChanged();
   }
 
   function promptCompanionPluginOverwrite(modified, onConfirm) {
@@ -1040,6 +1104,7 @@
       elCompanionPlugin.checked = Boolean(st.installed);
     }
     renderCompanionPluginDetails();
+    homePanel.extrasChanged();
     // If a managed companion plugin has local edits that conflict with a newer bundle,
     // prompt once per session instead of silently overwriting user modifications.
     var modified = Array.isArray(st.modifiedFiles) ? st.modifiedFiles : [];
@@ -1130,6 +1195,7 @@
     elEffortSlider.disabled = elFloatingHud.disabled = elSessionMetrics.disabled = isOperating || !currentStatus;
     cursorButton.disabled = isOperating || !currentStatus;
     installationButton.disabled = isOperating;
+    if (featuresVersionChip) featuresVersionChip.disabled = isOperating;
     btnReapply.disabled = isOperating;
     if (elMessagePins) elMessagePins.disabled = isOperating || !currentStatus;
     var modelsSupported = currentStatus ? currentStatus.AccountModelsSupported !== false : false;
@@ -1142,6 +1208,7 @@
     if (elGuardSensitiveFiles) elGuardSensitiveFiles.disabled = hookDisabled;
     renderHookExtrasDetails();
     renderCompanionPluginDetails();
+    homePanel.extrasChanged();
     elBtnPrimaryAction.title = currentStatus ? t('应用后会重启 Antigravity') : '';
     if (!currentStatus) {
       featureActions.classList.add('hidden');
@@ -1175,7 +1242,7 @@
     var hasChanges = languageChanged || metricsChanged || sliderChanged || hudChanged || pinsChanged || cursorChanged || accountModelsChanged;
     const customized = isCustomized(currentStatus);
     featureActions.classList.toggle('hidden', Boolean(hasChanges));
-    btnReapply.classList.toggle('hidden', !customized);
+    btnReapply.classList.toggle('hidden', !customized || Boolean(hasChanges));
 
     elNavFeaturesDot.classList.toggle('hidden', !hasChanges);
 
@@ -1457,6 +1524,7 @@
       if (!prev || isOperating) return;
       loadPreviousSetup(prev);
       renderTranslationLocale();
+      switchView('features');
     });
   }
   if (elBtnApplyPreviousSetup) {
@@ -1504,6 +1572,7 @@
         currentStatus.CompactRehydrateRuntime = runtimeName;
       }
       renderRehydrateDetail(enabled, runtimeName);
+      homePanel.extrasChanged();
       appendLog('rehydrate-toggle', t('[操作] 应用 ') + t(' · 压缩防遗忘：') + (enabled ? t('开启') : t('关闭')));
     } catch (err) {
       elCompactRehydrate.checked = !desired;
@@ -1561,6 +1630,7 @@
     try {
       companionPluginBusy = true;
       renderCompanionPluginDetails();
+    homePanel.extrasChanged();
       var res = await fn();
       companionPluginBusy = false;
       applyCompanionPluginState(res);
@@ -1575,6 +1645,7 @@
     } finally {
       companionPluginBusy = false;
       renderCompanionPluginDetails();
+    homePanel.extrasChanged();
     }
   }
 
@@ -1871,10 +1942,7 @@
       loadLocales();
     }
     refreshStatus().then(function () {
-      if (!currentStatus || currentStatus.StateIsStale || activeView !== 'features' || isOperating) return;
-      let last;
-      try { last = localStorage.getItem('setupView'); } catch (err) { return; }
-      if (last && navViews.some(([name]) => name === last)) switchView(last);
+      if (activeView === 'home') homePanel.toggle(true);
     });
   }
 
