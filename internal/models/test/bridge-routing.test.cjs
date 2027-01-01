@@ -217,6 +217,103 @@ test('native Gemini HTTP 429 with responseMimeType application/json skips extern
   assert.equal(recorded.some(e => e.event === 'fallback'), false);
 });
 
+test('native transport errors return safe gateway statuses and preserve real HTTP errors', async t => {
+  const failures = [];
+  const replies = [
+    new Error('net::ERR_SSL_PROTOCOL_ERROR secret-url'),
+    new TypeError('fetch failed', { cause: { code: 'UND_ERR_HEADERS_TIMEOUT' } }),
+    new Response('invalid request', { status: 400 }),
+  ];
+  const bridge = await startBridge({
+    official: OFFICIAL, authorize: async () => true, connections: () => [],
+    record(event, count, _model, extra) {
+      if (event === 'request-failed') failures.push({ count, ...extra });
+    },
+    async send() {
+      const reply = replies.shift();
+      if (reply instanceof Error) throw reply;
+      return reply;
+    },
+  });
+  t.after(() => bridge.close());
+  const request = () => fetch(bridge.endpoint + '/v1internal:generateContent', {
+    method: 'POST', body: JSON.stringify({ model: 'primary', request: {} }),
+  });
+  for (const [status, name, code] of [
+    [502, 'UNAVAILABLE', 'ERR_SSL_PROTOCOL_ERROR'],
+    [504, 'DEADLINE_EXCEEDED', 'UND_ERR_HEADERS_TIMEOUT'],
+  ]) {
+    const response = await request();
+    assert.equal(response.status, status);
+    assert.deepEqual(await response.json(), { error: { code: status, status: name, message: code } });
+    const failure = failures.shift();
+    assert.equal(failure.code, code);
+    assert.equal(failure.phase, 'headers');
+    assert.equal(failure.count, status);
+    assert.doesNotMatch(JSON.stringify(failure), /secret-url/);
+  }
+  const response = await request();
+  assert.equal(response.status, 400);
+  assert.equal(await response.text(), 'invalid request');
+  assert.deepEqual(failures, []);
+});
+
+test('native stream fails over only before output and distinguishes upstream reset from client cancellation', { timeout: 20000 }, async t => {
+  const calls = [];
+  const failures = [];
+  const cancelled = Promise.withResolvers();
+  const partial = Buffer.from('data: {"response":{"modelVersion":"primary"}}\n\n');
+  let source;
+  let beforeOutput = true;
+  const bridge = await startBridge({
+    official: OFFICIAL, authorize: async () => true, connections: () => [],
+    getRouting: () => ({ fallbackEnabled: true, fallbackChain: ['native:backup'] }),
+    record(event, count, _model, extra) {
+      if (event !== 'request-failed') return;
+      failures.push(extra);
+      if (extra?.direction === 'downstream') cancelled.resolve();
+    },
+    async send(_url, init) {
+      const { model } = JSON.parse(init.body);
+      calls.push(model);
+      const headers = { 'content-type': 'text/event-stream' };
+      if (model === 'backup') return new Response('data: recovered\n\n', { headers });
+      return new Response(new ReadableStream({
+        start(controller) {
+          source = controller;
+          if (beforeOutput) controller.error(new Error('net::ERR_CONNECTION_RESET'));
+          else controller.enqueue(partial);
+        },
+      }), { headers });
+    },
+  });
+  t.after(() => bridge.close());
+  const request = () => fetch(bridge.endpoint + '/v1internal:streamGenerateContent?alt=sse', {
+    method: 'POST', body: JSON.stringify({ model: 'primary', request: {} }),
+  });
+  assert.match(await (await request()).text(), /data: recovered/);
+  assert.deepEqual(calls.splice(0), ['primary', 'backup']);
+  assert.equal(failures.shift().forwardedBytes, 0);
+
+  beforeOutput = false;
+  const reader = (await request()).body.getReader();
+  assert.deepEqual(Buffer.from((await reader.read()).value), partial);
+  source.error(new Error('net::ERR_CONNECTION_RESET private-message'));
+  await assert.rejects(reader.read());
+  const failure = failures.shift();
+  assert.equal(failure.direction, 'upstream');
+  assert.equal(failure.code, 'ERR_CONNECTION_RESET');
+  assert.equal(failure.forwardedBytes, partial.length);
+  assert.ok(failure.durationMs >= 0);
+  assert.doesNotMatch(JSON.stringify(failure), /private-message|modelVersion/);
+
+  const response = await request();
+  await response.body.cancel();
+  await cancelled.promise;
+  assert.equal(failures.shift().forwardedBytes, partial.length);
+  assert.deepEqual(calls, ['primary', 'primary']);
+});
+
 test('external model 503 fails over to second custom model, while mid-stream error after chunk never fails over', async t => {
   const primaryRow = { id: '111111111111', authType: 'custom', model: 'primary-custom', displayName: 'Primary Custom', reasoningEfforts: [] };
   const backupRow = { id: '222222222222', authType: 'custom', model: 'backup-custom', displayName: 'Backup Custom', reasoningEfforts: [] };

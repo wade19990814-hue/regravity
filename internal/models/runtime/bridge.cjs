@@ -31,6 +31,29 @@ const nativeGet = /^\/v1internal(?:\/(?:agentPlugins(?:\/[\w-]+)?|buildWithGoogl
 const drop = new Set(['host', 'connection', 'transfer-encoding', 'content-length',
   'accept-encoding', 'proxy-authorization', 'proxy-connection', 'keep-alive', 'upgrade', 'te', 'trailer']);
 
+const timeoutCodes = new Set([
+  'ERR_TIMED_OUT', 'ERR_CONNECTION_TIMED_OUT', 'ETIMEDOUT',
+  'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
+]);
+const networkCodes = new Set([
+  'ERR_SSL_PROTOCOL_ERROR', 'ERR_CONNECTION_CLOSED', 'ERR_CONNECTION_RESET',
+  'ERR_CONNECTION_ABORTED', 'ERR_CONNECTION_REFUSED', 'ERR_CONNECTION_FAILED',
+  'ERR_NETWORK_CHANGED', 'ERR_NAME_NOT_RESOLVED', 'ERR_INTERNET_DISCONNECTED',
+  'ERR_HTTP2_PROTOCOL_ERROR', 'ERR_INCOMPLETE_CHUNKED_ENCODING', 'ERR_CONTENT_LENGTH_MISMATCH',
+  'ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'EHOSTUNREACH',
+  'ENETUNREACH', 'ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_SOCKET',
+]);
+
+// Allow only known codes. The raw message can include a URL or request data.
+function transportCode(error) {
+  for (const err of [error, error?.cause]) {
+    if (err?.name === 'TimeoutError') return 'ETIMEDOUT';
+    const code = /\bnet::(ERR_[A-Z0-9_]+)\b/.exec(err?.message)?.[1] || err?.code;
+    if (timeoutCodes.has(code) || networkCodes.has(code)) return code;
+  }
+  return 'UPSTREAM_IO_ERROR';
+}
+
 // Match the client end of this accepted connection against the Windows TCP
 // owner table. Keep the decision only for that socket and that child process.
 function languagePeer(languageProcess) {
@@ -252,32 +275,60 @@ async function startBridge({
           }
           const url = new URL(official + path);
           if (url.origin !== official) throw new Error('Invalid Cloud Code destination');
-          const response = await send(url.href, {
-            method: req.method,
-            headers,
-            body: nativeBody.length ? nativeBody : undefined,
-            signal: controller.signal,
-            redirect: 'manual',
-            credentials: 'omit',
-          });
+          const started = performance.now();
+          let forwardedBytes = 0;
+          const transportFailure = (code, phase) => {
+            const downstream = controller.signal.aborted || res.destroyed;
+            if (downstream) code = 'CLIENT_DISCONNECTED';
+            const status = timeoutCodes.has(code) ? 504 : 502;
+            record('request-failed', downstream || res.headersSent ? undefined : status, undefined, {
+              direction: downstream ? 'downstream' : 'upstream', phase, code, forwardedBytes,
+              durationMs: Math.round(performance.now() - started),
+            });
+            if (downstream) {
+              controller.abort();
+              return controller.signal.reason;
+            }
+            return Object.assign(new Error(code), { status, transport: true });
+          };
+          let response;
+          try {
+            response = await send(url.href, {
+              method: req.method,
+              headers,
+              body: nativeBody.length ? nativeBody : undefined,
+              signal: controller.signal,
+              redirect: 'manual',
+              credentials: 'omit',
+            });
+          } catch (error) {
+            throw transportFailure(transportCode(error), 'headers');
+          }
           if (effectiveModel && /^[a-z0-9_.-]{1,100}$/i.test(effectiveModel)) {
             record('native-generation', response.status, effectiveModel);
           }
           const outgoing = Object.fromEntries([...response.headers].filter(([key]) => !drop.has(key) && key !== 'content-encoding'));
           if (!response.ok) {
             const retryAfter = response.headers.get('retry-after');
+            const readErrorBody = async () => {
+              try {
+                return Buffer.from(await response.arrayBuffer());
+              } catch (error) {
+                throw transportFailure(transportCode(error), 'body');
+              }
+            };
             if (isFallback) {
               if (isSmartRouted && effectiveModel === model) {
                 // The smart route failed and the original model also rejected
                 // the call. Preserve its actual error if no further route works.
-                originalNativeError = { status: response.status, headers: outgoing, body: Buffer.from(await response.arrayBuffer()) };
+                originalNativeError = { status: response.status, headers: outgoing, body: await readErrorBody() };
               } else {
                 await response.body?.cancel?.().catch(() => {});
               }
               throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status, retryAfter });
             }
             if (canRetry && (fallbackOnAnyError || isRetryableStatus(response.status))) {
-              const errorBody = Buffer.from(await response.arrayBuffer());
+              const errorBody = await readErrorBody();
               const err = new Error(`HTTP ${response.status}`);
               err.status = response.status;
               if (retryAfter) err.retryAfter = retryAfter;
@@ -285,14 +336,30 @@ async function startBridge({
               throw err;
             }
           }
-          // A tool continuation can suppress the fallback notice. The native
-          // stream still needs its own headers before any notice or body bytes.
-          res.writeHead(response.status, outgoing);
-          if (!isFallback || (isStreaming && outgoing['content-type']?.includes('text/event-stream'))) {
-            await emit?.(NATIVE_STREAM_PASSTHROUGH);
+          // Commit only on actual output, including a fallback notice. pipeline()
+          // would destroy res on an upstream read error before we could recover.
+          if (!response.ok) res.writeHead(response.status, outgoing);
+          try {
+            if (response.body) {
+              for await (const chunk of Readable.fromWeb(response.body, { signal: controller.signal })) {
+                if (!chunk.length) continue;
+                if (!res.headersSent) {
+                  res.writeHead(response.status, outgoing);
+                  if (!isFallback || !isStreaming || outgoing['content-type']?.includes('text/event-stream')) {
+                    await emit?.(NATIVE_STREAM_PASSTHROUGH);
+                  }
+                }
+                const ready = res.write(chunk);
+                forwardedBytes += chunk.length;
+                if (!ready) await once(res, 'drain', { signal: controller.signal });
+              }
+            }
+          } catch (error) {
+            throw transportFailure(transportCode(error), 'body');
           }
-          if (response.body) await pipeline(Readable.fromWeb(response.body), res);
-          else res.end();
+          if (!res.headersSent && response.status === 200) throw transportFailure('EMPTY_RESPONSE', 'body');
+          if (!res.headersSent) res.writeHead(response.status, outgoing);
+          res.end();
         };
 
         const runExternal = async (target, emit, { isPrimary, isFallback, allowForeignToolState, cloneRequest, primaryConnection, primaryEffort }) => {
@@ -598,11 +665,15 @@ async function startBridge({
         res.writeHead(upstream.status, upstream.headers).end(upstream.body);
         return;
       }
-      record('request-failed', Number.isInteger(error.status) ? error.status : undefined);
+      if (!error.transport) record('request-failed', Number.isInteger(error.status) ? error.status : undefined);
       if (res.headersSent) res.destroy();
-      else res.writeHead(400, { 'content-type': 'application/json' }).end(JSON.stringify({
-        error: { code: 400, message: error.message, status: 'FAILED_PRECONDITION' }
-      }));
+      else {
+        const code = error.transport ? error.status : 400;
+        const status = code === 504 ? 'DEADLINE_EXCEEDED' : code === 502 ? 'UNAVAILABLE' : 'FAILED_PRECONDITION';
+        res.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify({
+          error: { code, message: error.message, status }
+        }));
+      }
     }
   });
   server.listen(0, '127.0.0.1');
