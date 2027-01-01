@@ -50,14 +50,19 @@ function createHomePanel({
 
   function formatRelative(ms) {
     if (!ms) return '';
-    const diff = Math.max(0, Date.now() - ms);
+    const now = Date.now();
+    const diff = Math.max(0, now - ms);
     const mins = Math.floor(diff / 60000);
     if (mins < 1) return label('刚刚', 'Just now');
     if (mins < 60) return label('$1 分钟前', '$1m ago').replace('$1', String(mins));
     const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return label('$1 小时前', '$1h ago').replace('$1', String(hrs));
+    if (hrs >= 24 && hrs < 48) {
+      const yesterday = new Date(now);
+      yesterday.setDate(yesterday.getDate() - 1);
+      if (new Date(Number(ms)).toDateString() === yesterday.toDateString()) return label('昨天', 'Yesterday');
+    }
+    if (hrs < 48) return label('$1 小时前', '$1h ago').replace('$1', String(hrs));
     const days = Math.floor(hrs / 24);
-    if (days === 1) return label('昨天', 'Yesterday');
     if (days < 30) return label('$1 天前', '$1d ago').replace('$1', String(days));
     const d = new Date(ms);
     return (d.getMonth() + 1) + '/' + d.getDate();
