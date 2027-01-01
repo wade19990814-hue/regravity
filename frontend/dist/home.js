@@ -58,6 +58,7 @@ function createHomePanel({
     const hrs = Math.floor(mins / 60);
     if (hrs >= 24 && hrs < 48) {
       const yesterday = new Date(now);
+      yesterday.setHours(0, 0, 0, 0);
       yesterday.setDate(yesterday.getDate() - 1);
       if (new Date(Number(ms)).toDateString() === yesterday.toDateString()) return label('昨天', 'Yesterday');
     }
