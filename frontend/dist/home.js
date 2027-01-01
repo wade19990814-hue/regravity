@@ -507,13 +507,13 @@ function createHomePanel({
 
   // Bind navigation triggers on Home cards & buttons
   document.querySelectorAll('#homePanel [data-home-nav]').forEach(node => {
-    const go = () => {
-      if (onNavigate) onNavigate(node.dataset.homeNav);
+    const go = focusTab => {
+      if (onNavigate) onNavigate(node.dataset.homeNav, focusTab);
     };
-    node.addEventListener('click', go);
+    node.addEventListener('click', e => go(e.detail === 0));
     if (node.tagName !== 'BUTTON') {
       node.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(true); }
       });
     }
   });
